@@ -1,0 +1,43 @@
+K+S JEDC2010 + Detailed Labor Market
+====================================
+
+Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings ca be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
+
+The integration of the model in LSD is partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injectd from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
+
+The labor market can be set up in some different dimensions/scenarios:
+
+Learning cumulativeness (parameter flagLearnByUsing)
+-----------------------
+0 - no learning-by-using
+1 - learning-by-using at the firm level
+2 - learning-by-using at the worker level (not implemented yet)
+
+Level of wage heteregeneity (parameter flagHeterWages)
+---------------------------
+0 - firm and worker level homogeneous
+1 - firm-level heterogeneity only (not implemented yet)
+2 - firm-level heterogeneity with union bargaining
+3 - firm and worker-level heterogeneity (not implemented yet)
+
+Hiring process (parameter flagHiring)
+--------------
+0 - purely centralized (national union)
+1 - purely decentralized (no form of coordination among workers/firms)
+
+Firing rule operation (parameter flagFireRule)
+---------------------
+0 - never fires (always except for retirement) ("Japanese mode")
+1 - never fires with sharing ("German mode")
+2 - only fire if firm downsizing ("French mode")
+3 - only fire if firm is at losses ("Italian mode")
+4 - fire if payback is achieved ("American mode")
+5 - always fire when contract ends ("Brazilian mode")
+6 - regime X until t=T and then regime Y
+
+Other relevant parameters
+-------------------------
+nQueues = number of firms where a worker queues at when seaching for a job
+retireAge = maximum number of periods a worker may stay in a firm (before "retiring")
+
+
