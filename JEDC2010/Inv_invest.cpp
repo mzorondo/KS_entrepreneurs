@@ -1,0 +1,410 @@
+void INVEST(void)									// Investimenti
+
+{
+	EId = 0;
+	flag = 0;
+	agetop = 0;
+
+	for (j = 1; j <= N2; j++)
+	{
+		if (dt(j) != Deb2(1, j))
+			plog("\n ERRORE: Debito cambiato INV1!!!");
+	}
+
+	npayback = 0;
+
+	for (j = 1; j <= N2; j++)
+	{
+		if (dt(j) != Deb2(1, j))
+		{
+			if (!fast)
+				plog("\n BUG INV!!!");
+			Deb2(1, j) = dt(j);
+		}
+
+		EXPECT();
+		if (Kexp(j) == 1 && flagENTRY >= 2){			// Se impresa entra periodo t-2
+			De(1, j) = u*K(j);							// De = u*K
+			if (De(1, j) <= 0)
+			{
+				char out[128];
+				sprintf(out, "\n ERRORE: Kexp=1 & De=0!!! %lf %lf %d", De(1, j), K(j), j);
+				plog(out);
+			}
+		}
+		Ne(j) = De(1, j)*theta;						// scorte attese
+
+		Qd(j) = De(1, j) + Ne(j) - N(2, j);					// produzione desiderata
+
+		if (Qd(j) < 0)
+			Qd(j) = 0;
+
+		if (t == 1)
+			Kd(j) = Qd(j);							// capitale desiderato
+		else
+			Kd(j) = Qd(j) / u;
+
+		Ktrig(j) = K(j)*(1 + alfa);						// calcolo soglia per investimento
+		Ktrig(j) = ROUND(Ktrig(j) / dim_mach)*dim_mach;	// arrotondamento K trigger
+		Ktop(j) = K(j)*(1 + alfasup);					// calcolo limite superiore per investimento
+		Ktop(j) = ROUND(Ktop(j) / dim_mach)*dim_mach;	// arrotondamento K top
+
+		if (Kd(j) >= Ktrig(j))						// calcolo investimento espansione 
+		{
+			if (alfa > 0)
+				EId(j) = Ktrig(j) - K(j);				// desiderato
+			else									// se non c'e trigger, comunque gli 
+			{										// investimenti incontrano un limiter superiore
+				if (alfasup > 0 && Kd(j) > Ktop(j))
+				{
+					EId(j) = Ktop(j) - K(j);
+					contalfasup++;
+				}
+				else
+					EId(j) = floor((Kd(j) - K(j)) / dim_mach)*dim_mach;
+			}
+		}
+		else EId(j) = 0;
+
+		if (flagENTRY >= 2 && Ke(j)>0)				// Se impresa e entrata periodo t-1
+		{											// si deve comprare il K
+			Kd(j) = Ke(j);
+			EId(j) = Kd(j);
+		}
+
+		if (Qd(j) > K(j))							// Se produzione desiderata > capacita
+		{											// produttiva dopo investimento,
+			Qd(j) = K(j);								// va ridotta!
+		}
+
+		SCRAPPING();								// calcolo investimenti sostituzione
+
+		if (Qd(j) > 0 && Qd(j) < K(j))				// Produzione minore capitale: uso
+		{
+			COSTPROD();								// macchine pi‚àöœÄ produttive
+		}
+		else
+		{
+			A2e(j) = A2(j);
+			c2e(j) = c2(1, j);
+
+		}
+
+		PRODORD();						// calcolo investimenti totali domandati con credito
+	}
+
+	if (flag == 1 && !fast)
+		plog("\n I < EId + SId!!!");
+	if (flag == 2 && !fast)
+		plog("\n Q2 < Qd!!!");
+
+	Itot = 0;
+	ninv = 0;
+	for (j = 1; j <= N2; j++)
+	{
+		Itot += I(1, j);
+		if (I(1, j) < 0 || EI(1, j) < 0 || SI(1, j) < 0)
+		{
+			plog("\n ERRORE: I < 0 ");
+		}
+		if (I(1, j) == 0)
+			ninv++;
+	}
+	Itot /= dim_mach;
+
+	if (agetop > agemax + 1 && !fast)
+	{
+		char out[128];
+		sprintf(out, "\n Age scrapping macchinari: %lf", agetop);
+		plog(out);
+	}
+}
+
+//------------------------------------------------------------------------------------------
+
+void EXPECT(void)						// Aspettative domanda imprese industria 2
+
+{
+	switch (flagEXP)
+	{
+	case 0:							// Aspettative miopi
+		De(1, j) = D2(2, j);
+		break;
+	case 1:						// Aspettative miopi con memoria 1-4
+		De(1, j) = beta1*D2(2, j) + beta2*D2(3, j) + beta3*D2(4, j) + beta3*D2(5, j);
+		break;
+	case 2:						// Aspettative accelerative GD 
+		if (D2(3, j) <= 0)
+			D2(3, j) = 1;
+		De(1, j) = (1 + beta*(D2(2, j) - D2(3, j)) / D2(3, j)) * D2(2, j);
+		break;
+	case 3:						// Aspettative adattive
+		De(1, j) = De(2, j) + delta1*(D2(2, j) - De(2, j));
+		break;
+	case 4:						// Aspettative estrapolative - accelerative
+		if (D2(3, j) <= 0)
+			D2(3, j) = 1;
+		if (GDP(3) <= 0)
+			GDP(3) = 1;
+		De(1, j) = (1 + delta5*(D2(2, j) - D2(3, j)) / D2(3, j) + delta6*(GDP(2) - GDP(3)) / GDP(3))*D2(2, j);
+		break;
+	default:
+		plog("\n ERRORE aspettative!");
+	}
+}
+
+//------------------------------------------------------------------------------------------
+
+void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
+
+{
+	SId(j) = 0;
+	indforn = int(fornit(j));
+
+	for (i = 1; i <= N1; i++)
+	{
+		for (tt = t0; tt <= t; tt++)
+		{
+			if (age[tt - 1][i - 1][j - 1] > agetop)
+				agetop = age[tt - 1][i - 1][j - 1];
+			C_pb[tt - 1][i - 1][j - 1] = 0;
+			g_pb[tt - 1][i - 1][j - 1] = 0;								// Se macchina non deve essere
+			if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < A1(indforn))	// sostituita (>b) g_pb rimane 0
+			{													// altrimenti memorizzo numero 
+				//payback=p1/(w(2)/A(tt,i)-w(2)/A1(indforn));	// macchine da sostituire. 
+				if (w(2) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
+					payback = p1(1, indforn) / (w(2) / A(tt, i) - w(2) / A1(indforn));
+				else 
+					plog("\n ERRORE: payback divisione per zero!!!");
+
+				if (payback <= b)
+				{
+					npayback++;
+					if (contSI == 0 && !fast)
+						plog("\n Primo Scrapping!!!");
+					contSI++;
+					g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
+					C_pb[tt - 1][i - 1][j - 1] = C(tt, i);			// costo produzione macchine sostituire
+					SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati					
+				}
+			}
+			if (g[tt - 1][i - 1][j - 1] > 0 && g_pb[tt - 1][i - 1][j - 1] == 0 && age[tt - 1][i - 1][j - 1] > agemax)
+			{ // Macchine scrappate anche se superano et‚àö‚Ä† massima
+				//npayback++;
+				g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
+				C_pb[tt - 1][i - 1][j - 1] = C(tt, i);			// costo produzione macchine sostituire
+				SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati
+			}
+		}
+	}
+}
+
+//-------------------------------------------------------------------------------------------
+
+void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desiderati
+{
+	A2e(j) = 0;
+	c2e(j) = 0;
+	nmachprod = ceil(Qd(j) / dim_mach);			// Numero di macchine necessarie per produzione
+	nmp_temp = nmachprod;
+
+	machtemp = K(j) / dim_mach;
+	contmach = 0;
+	for (i = 1; i <= N1; i++)
+	{
+		for (tt = t0; tt <= t; tt++)
+		{
+			machtemp -= g_c[tt - 1][i - 1][j - 1];
+			contmach += g_c[tt - 1][i - 1][j - 1];
+		}
+	}
+	if (machtemp != 0 || K(j) == 0)
+	{
+		char out[128];
+		sprintf(out, "\n ERRORE: K != g[]!!!   %lf", machtemp);
+		plog(out);
+		//n_mach(j)=contmach;
+		//K(j)=n_mach(j)*dim_mach;
+	}
+
+	while (nmp_temp > 0)				// Cicla finche non troviamo il mix di macchine
+	{									// piu produttivo
+		Amax = 0;
+		imax = 0;
+		jmax = 0;
+		tmax = 0;
+
+		for (i = 1; i <= N1; i++)			// Trovo macchina con produttivita massima
+		{
+			for (tt = t0; tt <= t; tt++)
+			{
+				if (g_c[tt - 1][i - 1][j - 1] > 0 && A(tt, i) > Amax)
+				{
+					Amax = A(tt, i);
+					imax = i;
+					jmax = j;
+					tmax = tt;
+				}
+			}
+		}
+
+		if (nmachprod>0)
+		{
+			if (g_c[tmax - 1][imax - 1][jmax - 1] >= nmp_temp)	// Produzione resid. <= dim. macchina
+			{
+				A2e(j) += A(tmax, imax)*nmp_temp / nmachprod;
+				c2e(j) += C(tmax, imax)*nmp_temp / nmachprod;
+				g_c[tmax - 1][imax - 1][jmax - 1] -= nmp_temp;
+				nmp_temp = 0;									// usciamo da while
+			}
+			else											// Produzione resid. > dim. macchina
+			{
+				A2e(j) += A(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
+				c2e(j) += C(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
+				nmp_temp -= g_c[tmax - 1][imax - 1][jmax - 1];
+				g_c[tmax - 1][imax - 1][jmax - 1] = 0;				// Eliminiamo macchina + produttiva
+			}												// in modo che non sia scelta
+		}
+		else 
+			plog("\n ERRORE: nmachprod = 0!!!");
+	}
+}
+
+//-------------------------------------------------------------------------------------------
+
+void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti				
+{
+	EI(1, j) = 0;		// Nota: l'impresa ha uscite effettive per la produzione, mentre 					
+	SI(1, j) = 0;		// per gli investimenti effettua calcoli prudenziali				
+	I(1, j) = 0;
+
+	if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
+	{
+		plog("\n ERRORE: Deb > Debmax!!! +++");
+	}
+
+	if (c2e(j)*Qd(j) <= W2(1, j))	// Determina produzione
+	{
+		Q2(1, j) = Qd(j);
+		W2(1, j) -= c2e(j)*Qd(j);
+	}
+	else
+	{
+		if (c2e(j)*Qd(j) <= W2(1, j) + debres2(j))
+		{
+			Deb2(1, j) += c2e(j)*Qd(j) - W2(1, j);
+			debres2(j) -= c2e(j)*Qd(j) - W2(1, j);
+			Q2(1, j) = Qd(j);
+			W2(1, j) = 1;
+		}
+		else
+		{
+			if (c2e(j) > 0)
+				Q2(1, j) = (W2(1, j) + debres2(j)) / c2e(j);
+			else 
+				plog("\n ERRORE: c2e(j) == 0!!!");
+			W2(1, j) = 1;
+			Deb2(1, i) += debres2(j);
+			debres2(j) = 0;
+			if (Q2(1, j) < 1)		// Se impresa non riesce a produrre, muore
+			{
+				f2(1, j) = 0;
+				f2(2, j) = 0;
+				f2(3, j) = 0;
+				W2(1, j) = 0;
+			}
+			flag = 2;
+			if (I(2, j) > 0)  // conto quante imprese che hanno pagate macchine non riescono a produrre
+				contQI++;
+			if (flagENTRY >= 2 && Kexp(j) == 1)
+			{
+				plog("\n ERRORE: Kexp=1 e Debito x Prod.!!!");
+			}
+		}
+	}
+
+	if (flagENTRY >= 2 && Ke(j)>0)
+		Ld2(j) = 0;
+	else
+	{
+		if (A2e(j) > 0)
+			Ld2(j) = Q2(1, j) / A2e(j);				// Domanda lavoro
+		else 
+			plog("\n ERRORE: A2e(j) == 0!!!");
+	}
+
+	NW = W2(1, j);								// Calcoli teorici e prudenziali per determinare investimenti
+	prestmax = phi2*mol(j);					// Limite max a nuovi prestiti (ratio: prudenza)
+	if (prestmax < 0)
+		prestmax = 0;
+	if (debres2(j) > prestmax)
+		prestmax = debres2(j);
+	indforn = int(fornit(j));
+	if ((EId(j) / dim_mach)*p1(1, indforn) < NW)
+	{
+		EI(1, j) = EId(j);
+		NW -= (EId(j) / dim_mach)*p1(1, indforn);
+	}
+	else
+	{
+		p1prova = p1(1, indforn);				// Necessario altrimenti mi crea function p1!
+		if (p1prova <= 0)
+			plog("\n ERRORE p1 <=0!!!");
+		if ((EId(j) / dim_mach)*p1prova - NW <= prestmax)
+		{
+			EI(1, j) = EId(j);
+			prestmax -= (EId(j) / dim_mach)*p1(1, indforn) - NW;
+			NW = 0;
+		}
+		else
+		{
+			EI(1, j) = floor((NW + prestmax) / p1(1, indforn))*dim_mach;
+			if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) == 0)		// Impresa appena entrata..
+			{
+				if (NW + prestmax >= p1(1, indforn))				// ... compra 1 macchina
+					EI(1, j) = dim_mach;
+				else										// ... o muore
+				{
+					Ke(j) = 0;
+					f2(1, j) = 0;
+					f2(2, j) = 0;
+					f2(3, j) = 0;
+					plog("\n ERRORE: imprese entrate non riescono ad investire!!!");
+				}
+			}
+			prestmax = 0;
+			NW = 0;
+		}
+	}
+
+	if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) <= 0) {
+		plog("\n ERRORE: imprese entrate non investono!!!");
+	}
+
+	indforn = int(fornit(j));
+	p1prova = p1(1, indforn);					// Necessario altrimenti mi crea function p1!
+	if (p1prova <= 0)
+		plog("\n ERRORE p1 <=0!!!");
+	if ((SId(j) / dim_mach)*p1prova < NW)
+	{
+		SI(1, j) = SId(j);
+	}
+	else
+	{
+		if ((SId(j) / dim_mach)*p1prova - NW <= prestmax)
+		{
+			SI(1, j) = SId(j);
+		}
+		else
+		{
+			SI(1, j) = floor((NW + prestmax) / p1(1, indforn))*dim_mach;
+		}
+	}
+
+	I(1, j) = EI(1, j) + SI(1, j);			// Investimenti domandati totali impresa
+	if (flag != 2)
+	{
+		if (EI(1, j) < EId(j) || SI(1, j) < SId(j))
+			flag = 1;
+	}
+}

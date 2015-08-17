@@ -1,0 +1,218 @@
+void INITIALIZE(void)
+{
+	srand(::seed);						// use LSD global seed value
+
+	if (alfa > alfasup)
+		plog("\n ERRORE: alfa > alfasup!");
+
+	Ir2 = 1;
+	w = w0;								// Inizializzo salario
+	wstar = w0;
+	Am(2) = A0;							// Inizializzo produttivita media
+	A1 = A0;								// Inizializzo produttivita imprese macchinari
+	A1p = A0;
+	A2 = A0;
+
+	cpi(2) = (1 + mi2)*w0 / A0;				// Inizializzo cpi
+	ppi(2) = (1 + mi1)*w0 / A0;
+	A = A0;								// Inizializzo produttivita macchinari
+	C = w0 / A0;							// Inizializzo costi macchine: C=w/A
+	c2 = w0 / A0;
+	c1 = w0 / (A0*a);
+	p2 = (1 + mi2)*w0 / A0;
+	p1 = (1 + mi1)*w0 / (A0*a);
+
+	Em2 = 1;								// delle 2 industrie
+	l2 = 1;								// Uguali ad 1 per via del logaritmo
+	W1 = W10;
+	W2 = W20;
+	K = K0;								// Inizializzo capitale impresa
+	LS = LS0;
+	U(2) = 1;
+	N1r = double(N1);
+	N2r = double(N2);
+	E2 = 1;
+	f1 = 1 / N1r;
+	f2 = 1 / N2r;
+	ueff = 0;
+	next1 = 0;
+	next2 = 0;
+	t0 = 1;
+
+	if (flagC == 1)
+		G = 0.005*LS0;
+	else G = 0;
+
+	Deb1 = 0;
+	Deb2 = 0;
+	nextmax1 = 0;
+	nextmax2 = 0;
+	diff_w = 0;
+	diff_cpi = 0;
+	i = 0;
+	EI = 0;
+	SI = dim_mach;						// Scrappo una macchina per turno
+	I = dim_mach;
+
+	if (flagTC == 2 && flagTCGEN == 1)		// Con progresso tecnico deterministico inizializzo
+	{									// per scrappare tutte macchine ogni turno
+		Am = 1 / 1.005;
+		SI = K0;
+		I = K0;
+		A1 = A0*(1 + uu);
+	}
+
+	Q1 = 0;
+	mat2d = 0;
+	Q2 = 0;
+	Divtot = 0;
+	die = 0;
+	Cpast = 0;
+	mu2 = mi2;
+	Netot = 0;
+	flagA2 = 0;
+	flagA1 = 0;
+	Gtot = 0;
+	GonGDP = 0;
+	parbermax = 0;
+	parbermax1 = 0;
+	Ke = 0;
+	Kexp = 0;
+	f2max = 0;
+	Td[0] = 0;
+	Pat = 0;
+	Patw = 0;
+	Umean = 0;
+	size1 = 0;
+	size2 = 0;
+	//if (aliq>0)
+	//	Deb=-w0*LS0*wu*0.9567;
+	//else
+	Deb = 0;
+
+	step = N2 / N1;							// Inizializzo matrice matching macchine
+	cont = 0;
+
+	if (N2%N1 != 0)
+		plog("\n ERRORE DI INIZIALIZZAZIONE!!!!!");
+	Match = 0;
+
+	for (i = 1; i <= N1; i++)
+	{
+		cont += step;
+		for (j = 0; j<step; j++)
+		{
+			Match(cont - j, i) = 1;
+			fornit(cont - j) = i;
+		}
+	}
+
+	for (tt = 1; tt <= T; tt++)
+	{
+		for (i = 1; i <= N1; i++)
+		{
+			for (j = 1; j <= N2; j++)
+			{
+				g[tt - 1][i - 1][j - 1] = 0;
+				gtemp[tt - 1][i - 1][j - 1] = 0;
+				g_c[tt - 1][i - 1][j - 1] = 0;
+				age[tt - 1][i - 1][j - 1] = 0;
+			}
+		}
+	}
+
+	for (j = 1; j <= N2; j++)					// Inizializzo matrice 3d frequenze macchine
+	{
+		n_mach(j) = K(j) / dim_mach;
+		age0 = agemax + 1;
+		Amax = agemax + 1;
+		if (n_mach(j) <= 0)
+			plog("\n ERRORE Inizializzazione!!!");
+		while (n_mach(j) > 0)
+		{
+			i++;	// Solo le macchine di prima generazione (tt=1)		 
+			if (i > N1)
+				i = 1;
+			if (fornit(j) != i)
+			{
+				g[0][i - 1][j - 1]++;	// hanno frequenza diversa da zero.	
+				gtemp[0][i - 1][j - 1]++;
+				g_c[0][i - 1][j - 1]++;
+				age[0][i - 1][j - 1] = age0;
+				age0--;
+				if (age0 < 1)
+					age0 = agemax + 1;
+				n_mach(j)--;
+				if (flagTCGEN == 1 && flagTC == 2)
+					age[0][i - 1][j - 1] = 1;  // Con progresso tecnico det, evitiamo scrapping x eta
+
+			}
+		}
+
+	}
+
+	// Inizializzazione D2(t-1) sotto hp steady state uguale x tutte le imprese
+	if (flagC == 2)
+	{
+		if (flagTCGEN == 1)
+			D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N2r*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
+		if (flagTCGEN == 2 && flagTAX == 1)
+			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N2r*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
+		if (flagTCGEN == 2 && flagTAX == 2)
+			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N2r*(1 - wu) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu)*w(2) / A2(1)));
+	}
+	else D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N2r) / (p2(1, 1) - w(2) / A2(1));
+
+	D2 = D20 / N2r;
+	De = D20 / N2r;								// Aspettative adattive miopi
+
+	Ne = theta*D20 / N2r;
+	N = theta*D20 / N2r;
+	Nm = (theta*D20 / N2r)*p2(1, 1);
+	S1 = (((I(2, 1) / dim_mach)*N2r) / N1r)*p1(1, 1);
+	S2 = D20 / N2r*p2(1, 1);
+	dNtot2 = 0;
+
+	step = N2 / N1;							// Inizializzo matrice matching macchine
+	cont = 0;
+
+	if (N2%N1 != 0)
+		plog("\n ERRORE DI INIZIALIZZAZIONE!!!!!");
+
+	Match = 0;
+
+	for (i = 1; i <= N1; i++)
+	{
+		cont += step;
+		for (j = 0; j<step; j++)
+		{
+			Match(cont - j, i) = 1;
+			fornit(cont - j) = i;
+		}
+	}
+
+	if (flagTCGEN == 2)						// Se progresso tecnico endogeno e inizio turno, devo lanciare innovazione
+	{
+		A1top = A0;							// Inizializzo frontiera endogena
+		A1ptop = A0;
+		A1front = A0;							// Inizializzo frontiera esogena
+		A1pfront = A0;
+		A1f = A0;
+		A1pf = A0;
+		RD = nu*S1(2, 1);						// Inizializzo R&D.	
+		t = 0;
+		TECHANGEND();						// procedura fuori dal ciclo temporale
+		S1 = (((I(2, 1) / dim_mach)*N2r) / N1r)*p1(1, 1);
+		A1top(2) = A1top(1);
+		A1ptop(2) = A1ptop(1);
+		A1front(2) = A1front(1);
+		A1pfront(2) = A1pfront(1);
+	}
+	else {
+		RD = 0;								// Azzero R&D e domanda lavoro
+		Ld1rd = 0;
+		LD1rdtot = 0;
+	}
+
+	tao = 1;									// Generazione macchinari
+}

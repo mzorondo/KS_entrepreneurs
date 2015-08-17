@@ -1,0 +1,124 @@
+// Define Constant parameters
+long N1;				// Numero imprese industria machine tools
+long N2;				// Numero imprese industria manufatturiera
+long T;					// Numero cicli temporali
+
+double nu;				// Parametro spesa R&D
+
+double xi;				// Alloca spesa R&D tra innovazione e imitazione (=1 solo innovazione)
+
+double o1;				// Produttività spesa in R&D innovazione (0.3)
+double o2;				// Produttività spesa in R&D imitazione (0.3)
+
+double uu3;				// Tasso di crescita frontiera esogena produttività macchinari
+double uu4;				// Tasso di crescita frontiera esogena produttività processo
+
+double uu5;				// Limite negativo variazione produttività macchinari
+double uu6;				// Limite positivo variazione produttività macchinari
+
+double uu7;				// Limite max supporto entry frontiera endogena
+
+long N1f;				// Numero imprese straniere
+double uinf;			// Limite inferiore supporto Uniforme innovazione frontiera esogena
+double usup;			// Limite superiore supporto Uniforme innovazione frontiera esogena
+
+double b_a1;			// Parametro alfa distribuzione Beta innovazione (3)
+double b_b1;			// Parametro beta distribuzione Beta innovazione (3)
+
+double b_a2;			// Parametro alfa distribuzione Beta entry (2)
+double b_b2;			// Parametro beta distribuzione Beta entry (4)
+
+double b_a3;			// Parametro alfa distribuzione Beta innovazione frontiera (3)
+double b_b3;			// Parametro beta distribuzione Beta innovazione frontiera (3)
+
+double patdur;			// Parametro durata patent
+double patbre;			// Parametro breadth patent
+
+double w1sup;			// Perc. max ricchezza netta imprese entranti settore 1
+double w1inf;			// Perc. min ricchezza netta imprese entranti settore 1
+double w2sup;			// Perc. max ricchezza netta imprese entranti settore 2
+double w2inf;			// Perc. min ricchezza netta imprese entranti settore 2
+double ksup;			// Capitale max. imprese entranti settore 2
+double kinf;			// Capitale max. imprese entranti settore 2
+
+double phi1;			// Regola credito massimo
+double phi2;			// Regola credito max per investimenti
+
+double mi2;				// Mark-up industria 2 (0.18 - 0.3)
+double mi1;				// Mark-up industria 1
+double deltami2;		// Parametro variazione mark-up flessibile (0.075)
+
+double Gamma;			// Regola numero nuovi clienti contattati da imprese macchin
+double f1max;			// Tetto antitrust settore 1. Se f1max >=1 --> no antitrust
+double chi;				// Replicator dynamics industria consumption good
+
+double omega1;			// Competitività prezzo manufactoring
+double omega2;			// Competitività domanda non soddisfatta manufactoring
+
+double psi1;			// Salario inflazione
+double psi2;			// Salario produttività
+double psi3;			// Salario disoccupazione
+
+double ustar;			// Disoccupazione naturale
+
+double exit2;			// Market share per uscita industria manifatturiera
+
+double w_min;			// Salario sussistenza
+double pmin;			// Limite inferiore prezzi imprese 0.01
+
+double mdw;				// Massima variazione salario
+
+double theta;			// Scorte attese
+double u;				// Utilizzo capacità produttiva
+
+double alfa;			// Trigger investimenti
+double alfasup;
+
+double b;				// Pay-back (320)
+
+double dim_mach;		// Dimensione macchinario
+
+double eta;				// Crescita offerta lavoro
+
+double r;				// Tasso esogeno
+
+double agemax;
+
+double wu;				// Salario disoccupazione
+double aliq;			// Aliquota imposta
+
+double a;				// Parametro scala
+
+double A0;				// Inizializzazione produttività
+double LS0;				// Inizializzazione offerta lavoro iniziale
+double W10;				// Inizializzazione ricchezza netta
+double W20;
+double w0;				// Inizializzazione salario
+double K0;				// Inizializzazione stock capitale iniziale
+
+////////////////////////////////////////////////////////////////////////////////
+
+double sticky;			// threshold sticky wages
+
+double d1;				// Aliquota dividendi
+double d2;
+
+double gdrift;
+double gpar;
+
+double uu;				// Tasso di crescita progresso tecnico esogeno costante
+double uu1;				// Supporto uniforme innovazione processo esogena
+double uu2;				// Supporto uniforme innovazione prodotto esogena
+
+double beta1;			// Parametro t-1 aspettative miopi
+double beta2;			// Parametro t-2 aspettative miopi
+double beta3;			// Parametro t-3 aspettative miopi
+double beta4;			// Parametro t-4 aspettative miopi
+
+double beta;			// Parametro aspettative accelerative GD
+
+double delta1;			// Parametro aspettative first order adaptive
+
+double delta5;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005
+double delta6;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005
+

@@ -1,0 +1,290 @@
+void PRODMACH(void)						// Produzione imprese macchinari
+{
+	Q1 = 0;
+	D1 = 0;
+	flag = 0;
+	Itot = 0;
+	D1tot = 0;
+
+	for (i = 1; i <= N1; i++)
+	{
+		if (W1(1, i) <= 0)
+		{
+			char out[256];
+			sprintf(out, "\n ERRORE: W1 < 0 prima Prodmach %lf", W1(1, i));
+			plog(out);
+		}
+
+		Debmax1(i) = phi1*S1(2, i);
+		if (phi1*W1(2, i) > Debmax1(i))
+			Debmax1(i) = phi1*W1(2, i);
+		if (Debmax1(i) > Deb1(2, i))
+			debres1(i) = Debmax1(i) - Deb1(2, i);
+		else debres1(i) = 0;
+		for (j = 1; j <= N2; j++)					// Calcolo domanda di ogni impresa
+		{
+			Itot += I(1, j);
+			if (Match(j, i) == 1)
+			{
+				D1(i) += I(1, j) / dim_mach;
+				D1tot += I(1, j) / dim_mach;
+			}
+		}
+		if (c1(i)*D1(i) <= W1(2, i) + S1(1, i) - RD(2, i))		// Data situazione finanziaria, calcolo
+		{												// produzione imprese macchinari
+			Q1(i) = D1(i);
+			W1(1, i) = W1(2, i) - c1(i)*D1(i) + S1(1, i) - RD(2, i);
+			Deb1(1, i) = Deb1(2, i);
+
+		}
+		else
+		{
+			if (c1(i)*D1(i) <= W1(2, i) + S1(1, i) - RD(2, i) + debres1(i))
+			{
+				Q1(i) = D1(i);
+				Deb1(1, i) += c1(i)*D1(i) - W1(2, i) - S1(1, i) + RD(2, i);
+				debres1(i) -= c1(i)*D1(i) - W1(2, i) - S1(1, i) + RD(2, i);
+				W1(1, i) = 1;
+
+			}
+			else
+			{
+				if (flagdieP == 0)
+				{
+					if (c1(i)>0)
+						Q1(i) = floor((W1(2, i) + S1(1, i) - RD(2, i) + debres1(i)) / c1(i));	// Credit constrained
+					else 
+						plog("\n ERRORE: c1(i) = 0 !!! ");
+				}
+				else
+					Q1(i) = D1(i);										// No credit constrain
+				Deb1(1, i) += c1(i)*D1(i) - W1(2, i) - S1(1, i) + RD(2, i);
+				W1(1, i) = 1;
+
+				if (Q1(i) >= 1)
+				{
+					//Deb1(1,i)+=debres1(i);
+					debres1(i) = 0;
+					W1(1, i) = 1;
+				}
+				else								// Impresa muore
+				{
+					Q1(i) = 0;
+					if (D1(i)>0)
+					{
+						W1(1, i) = 0;
+						W1(2, i) = 0;
+					}
+				}
+			}
+		}
+
+		if (D1(i) > Q1(i))							// Domanda > produzione
+		{
+			flag = 1;
+			for (j = 1; j <= N2; j++)
+			{										// Imprese beni di consumo sono razionate
+				if (Match(j, i) == 1)
+				{
+					if (D1(i) > 0)
+						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / D1(i))*dim_mach;
+					else 
+						plog("\n ERRORE: D1(i) = 0!!!");
+					if (I(1, j) < EI(1, j))			// Dato razionamento, ripartizione investimenti
+						EI(1, j) = I(1, j);
+					SI(1, j) = I(1, j) - EI(1, j);
+					if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) == 0)	// se impresa appena entrata si compra
+						EI(1, j) = dim_mach;						// 1 macchina
+				}
+			}
+		}
+		if (A1p(i)>0)
+			Ld1(i) = Q1(i) / (A1p(i)*a);					// Domanda lavoro
+		else 
+			plog("\n ERRORE: A1p(i)=0!!!");
+		if (W1(1, i) <= 0)
+		{
+			char out[256];
+			sprintf(out, "\n ERRORE: W1 < 0 dopo Prodmach %lf", W1(1, i));
+			plog(out);
+		}
+	}
+
+	if (flag == 1 && !fast)
+		plog("\n Produzione macchinari razionata!");
+
+	LABOR();								// Calcolo domanda di lavoro nei due settori
+
+	Itot /= dim_mach;
+
+	for (j = 1; j <= N2; j++)				// Aggiorno matrice temporanea frequenze macchine 
+	{
+		if (SI(1, j) > 0)				// Cancellazione macchine scrappate
+		{
+			CANCMACH();
+		}
+
+		for (i = 1; i <= N1; i++)
+		{
+			for (tt = t0; tt <= t; tt++)
+			{
+				if (gtemp[tt - 1][i - 1][j - 1] == 0)
+					age[tt - 1][i - 1][j - 1] = 0;
+			}
+		}
+		indforn = int(fornit(j));
+		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / dim_mach;
+
+		if (I(1, j) > 0)
+		{
+			if (gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / dim_mach)
+				age[t - 1][indforn - 1][j - 1] = 0;
+		}
+	}
+}
+
+//-----------------------------------------------------------------------------------------
+
+void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
+{
+	LD2tot = Ld2.Sum();
+	LD1tot = Ld1.Sum();
+
+	if (flagEXTRA == 1 && LD1rdtot + LD2tot + LD1tot>LS)
+	{
+		LS *= 1.02;
+	}
+	LSe = LS;
+
+	if (LD1rdtot < LSe)
+		LSe -= LD1rdtot;
+	else
+	{
+		char out[256];
+		sprintf(out, "\n ERRORE: LD1rdtot > LS!!!   %lf", LD1rdtot);
+		plog(out);
+	}
+
+	if (LD2tot + LD1tot <= LSe)
+		LSe = LSe - LD1tot - LD2tot;							// Disoccupazione
+	else
+	{
+		if (!fast)
+			plog("\n Piena occupazione!!!");
+		contFE++;
+
+		for (j = 1; j <= N2; j++)
+		{
+			Q2(1, j) = Q2(1, j)*LSe / (LD1tot + LD2tot);						// Riduco produzione imprese
+			Ld2(j) = Ld2(j)*LSe / (LD1tot + LD2tot);							// Ricalcolo domanda lavoro	
+		}
+
+		for (i = 1; i <= N1; i++)
+		{
+			Qpast = Q1(i);
+			if (Qpast > 0)
+			{
+				Q1(i) = floor(Q1(i)*LSe / (LD1tot + LD2tot));
+				Ld1(i) = Ld1(i)*LSe / (LD1tot + LD2tot);					// Domanda lavoro
+				for (j = 1; j <= N2; j++)
+				{
+					if (Match(j, i) == 1)
+					{
+						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / Qpast)*dim_mach;
+						if (flagENTRY >= 2 && Ke(j)>0 && I(1, j) == 0)	// E' necessario per evitare che chi entra rimanga senza K
+						{
+							I(1, j) = dim_mach;
+							Q1(i)++;
+							Ld1(i) += 1 / (A1p(i)*a);					// aggiungo lavoratori per produrre macchina
+							//plog("\n Nuova impresa senza K per arrotondamento! Forzato K=1!");
+						}
+						if (I(1, j)<EI(1, j))			// Dato razionamento, ripartizione investimenti
+						{
+							EI(1, j) = I(1, j);
+						}
+						SI(1, j) = I(1, j) - EI(1, j);
+					}
+				}
+			}
+			//LD2tot=Ld2.Sum();
+			//LD1tot=Ld1.Sum();
+		}
+		LD2tot = Ld2.Sum();
+		LD1tot = Ld1.Sum();
+	}
+	LD = LD1tot + LD2tot + LD1rdtot;
+	LD2 = LD1tot + LD2tot;
+	if (LD >= LS*(1 + 0.02))//|| LD < LS-0.1)
+	{
+		char out[256];
+		sprintf(out, "\n ERRORE: LD > LS dopo rescaling!!!\t\tLD: %lf\t\t LS: %lf", LD, LS);
+		plog(out);
+	}
+
+}
+
+//------------------------------------------------------------------------------------------
+
+void CANCMACH(void)
+
+// Elimina dalla matrice delle frequenze assolute macchine effettivamente scrappate.
+// Se l'impresa non ha abbastanza risorse finanziarie per sostituire tutte le 
+// macchine; ci sar‚àö‚Ä† una sostituzione parziale: le macchine saranno sostituite in
+// base al loro costo di produzione.
+
+{
+	scrapmax = SI(1, j) / dim_mach;			// numero max di macchine che si possono scrappare
+
+	for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
+	{									// cioe quella che dovra essere sostituita per prima
+		for (tt = t0; tt <= t; tt++)
+		{
+			if (scrapmax > 0 && g_pb[tt - 1][i - 1][j - 1] > 0 && age[tt - 1][i - 1][j - 1]>agemax)
+			{
+				if (g_pb[tt - 1][i - 1][j - 1] >= scrapmax)	// Frequenze assoluta macchina con costo 
+				{												// max >= numero macchine che si possono sostituire
+					gtemp[tt - 1][i - 1][j - 1] -= scrapmax;	// Riduco frequenze assolute macchine sostituite
+					g_pb[tt - 1][i - 1][j - 1] -= scrapmax;
+					scrapmax = 0;								// Esco da ciclo while
+				}
+				else											// Frequenze assoluta macchina con costo max <
+				{												// numero macchine che si possono sostituire
+					scrapmax -= g_pb[tt - 1][i - 1][j - 1];	// Riduco contatore while
+					gtemp[tt - 1][i - 1][j - 1] -= g_pb[tt - 1][i - 1][j - 1];				// Azzero frequenza assoluta macchinario
+					g_pb[tt - 1][i - 1][j - 1] = 0;
+				}
+
+			}
+		}
+	}
+	// Posizione macchine nella matrice conta
+	while (scrapmax > 0)					// sono scrappate prima macchine con indice basso
+	{
+		cmax = 0;
+		for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
+		{									// cioe quella che dovra essere sostituita per prima
+			for (tt = t0; tt <= t; tt++)
+			{
+				if (g_pb[tt - 1][i - 1][j - 1] > 0 && C_pb[tt - 1][i - 1][j - 1] > cmax)
+				{
+					ind_i = i;					// Memorizzo indici macchina con costo massimo
+					ind_tt = tt;
+					cmax = C_pb[tt - 1][i - 1][j - 1]; // Aggiorno costo massimo
+				}
+			}
+		}
+
+		if (g_pb[ind_tt - 1][ind_i - 1][j - 1] >= scrapmax)	// Frequenze assoluta macchina con costo 
+		{												// max >= numero macchine che si possono sostituire
+			gtemp[ind_tt - 1][ind_i - 1][j - 1] -= scrapmax;	// Riduco frequenze assolute macchine sostituite
+			g_pb[ind_tt - 1][ind_i - 1][j - 1] -= scrapmax;
+			scrapmax = 0;								// Esco da ciclo while
+		}
+		else											// Frequenze assoluta macchina con costo max <
+		{												// numero macchine che si possono sostituire
+			scrapmax -= g_pb[ind_tt - 1][ind_i - 1][j - 1];	// Riduco contatore while
+			gtemp[ind_tt - 1][ind_i - 1][j - 1] = 0;			// Azzero frequenza assoluta macchinario
+			g_pb[ind_tt - 1][ind_i - 1][j - 1] = 0;
+		}
+	}
+}

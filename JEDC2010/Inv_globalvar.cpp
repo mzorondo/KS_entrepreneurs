@@ -1,0 +1,484 @@
+/******************************************************************************
+	KScountry object class
+	----------------------
+	
+	This object "encapsulates" the entire K+S model as C++ object, allowing
+	for its integration in any C++ project.
+	
+ ******************************************************************************/
+ 
+struct KScountry
+{
+// Define class methods
+#include "Inv_brochure.cpp"
+#include "Inv_compet.cpp"
+#include "Inv_entryexit.cpp"
+#include "Inv_initialize.cpp"
+#include "Inv_invest.cpp"
+#include "Inv_main.cpp"
+#include "Inv_mach.cpp"
+#include "Inv_macro.cpp"
+#include "Inv_prodmach.cpp"
+#include "Inv_profit.cpp"
+#include "Inv_techange.cpp"
+#include "Inv_update.cpp"
+
+// Define flags & parameters
+#include "investment_flag.h"
+#include "investment_constant.h"
+
+// Constructor
+KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
+		 T( lsdT ), N2( lsdN2 ), N1( lsdN1 ), N1f( lsdN1f )
+{
+	void error_hard(void);		// LSD crash management
+	
+	// allocate dynamic space for arrays (allow for heterogeneous countries)
+	g = new double**[T];		// matrice 3D frequenze macchine
+	g_pb = new double**[T];		// matrice 3D per frequenze macchine pay_back
+	C_pb = new double**[T];		// matrice 3D per costi macchine pay_back
+	g_c = new double**[T];		// matrice 3D frequenze macchine per calcolo costo produzione
+	gtemp = new double**[T];	// matrice 3D frequenze macchine temporanea
+	age = new int**[T];			// matrice 3D età macchine
+	Td = new double[N1 + 1];		// vettore distanza tecnologica
+	Tdw = new double[N1 + N1f + 1];
+	
+	if(g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || 
+	   gtemp == NULL || age == NULL || Td == NULL || Tdw == NULL)
+	{
+		plog( "\n Error: out of memory." );
+		error_hard( );
+	}
+
+	for(int i = 0; i < T; ++i)
+	{
+		g[i] = new double*[N1];		
+		g_pb[i] = new double*[N1];	
+		C_pb[i] = new double*[N1];	
+		g_c[i] = new double*[N1];	
+		gtemp[i] = new double*[N1];	
+		age[i] = new int*[N1];		
+		
+		if(g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || 
+		   g_c[i] == NULL || gtemp[i] == NULL || age[i] == NULL)
+		{
+			plog( "\n Error: out of memory." );
+			error_hard( );
+		}
+
+		for(int j = 0; j < N1; ++j)
+		{
+			g[i][j] = new double[N2];		
+			g_pb[i][j] = new double[N2];	
+			C_pb[i][j] = new double[N2];	
+			g_c[i][j] = new double[N2];	
+			gtemp[i][j] = new double[N2];	
+			age[i][j] = new int[N2];		
+
+			if(g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || 
+			   g_c[i][j] == NULL || gtemp[i][j] == NULL || age[i][j] == NULL)
+			{
+				plog( "\n Error: out of memory." );
+				error_hard( );
+			}
+		}
+	}
+}
+
+// Destructor
+~KScountry(void)
+{
+	// de-allocate dynamic space for arrays
+	for(int i = 0; i < T; ++i)
+	{
+		for(int j = 0; j < N1; ++j)
+		{
+			delete [] g[i][j]; 
+			delete [] g_pb[i][j]; 
+			delete [] C_pb[i][j]; 
+			delete [] g_c[i][j]; 
+			delete [] gtemp[i][j]; 
+			delete [] age[i][j];
+		}
+					  
+		delete [] g[i]; 
+		delete [] g_pb[i]; 
+		delete [] C_pb[i]; 
+		delete [] g_c[i]; 
+		delete [] gtemp[i]; 
+		delete [] age[i];
+	}
+	
+	delete [] g; 
+	delete [] g_pb; 
+	delete [] C_pb; 
+	delete [] g_c; 
+	delete [] gtemp; 
+	delete [] age; 
+	delete [] Td; 
+	delete [] Tdw;
+}
+
+// Define global variables
+
+// Imprese settore machine tools
+
+Matrix W1{2,(int)N1};			// Ricchezza netta
+Matrix S1{2,(int)N1};			// Sales
+Matrix Deb1{2,(int)N1};			// Fatturato
+Matrix p1{2,(int)N1};			// Prezzo
+Matrix RD{2,(int)N1};			// Spesa R&D
+Matrix size1{2,(int)N1};		// Size imprese
+Matrix f1{2,(int)N1};			// Quota di mercato imprese 
+
+RowVector Q1{(int)N1};			// Produzione
+RowVector D1{(int)N1};			// Domanda
+RowVector tao{(int)N1};			// Generazione macchinario
+RowVector A1{(int)N1};			// Produttività macchinario prodotto
+RowVector Anew{(int)N1};		// Produttività nuovo macchinario
+RowVector A1inn{(int)N1};		// Produttività macchinario innovazione
+RowVector A1pinn{(int)N1};		// Produttività processo innovazione 
+RowVector A1imm{(int)N1};		// Produttività macchinario innovazione
+RowVector A1pimm{(int)N1};		// Produttività processo innovazione
+RowVector Pi1{(int)N1};			// Profitti
+RowVector Ld1{(int)N1};			// Domanda di lavoro
+RowVector Ld1rd{(int)N1};		// Domanda lavoro R&D
+RowVector ee1{(int)N1};			// Vettore per entrata imprese
+RowVector ind_ee1{(int)N1};		// Vettore indici per entrata imprese
+RowVector nclient{(int)N1};		// Numero clienti
+RowVector Debmax1{(int)N1};		// Debito massimo
+RowVector debres1{(int)N1};		// Linea di credito residua
+RowVector div1{(int)N1};		// Dividendi
+RowVector die{(int)N1};
+RowVector c1{(int)N1};			// Costi produzione
+RowVector A1p{(int)N1};			// Produttività
+RowVector RDin{(int)N1};		// Spesa R&D innovazione
+RowVector RDim{(int)N1};		// Spesa R&D imitazione
+RowVector Inn{(int)N1};			// Vettore flag =1 se impresa innova
+RowVector Imm{(int)N1};			// Vettore flag =1 se impresa imita
+RowVector Pat{(int)N1};			// Vettore anni durata residua patent
+RowVector flagA1{(int)N1};		// Vettore di flag per file persistenza produttivita
+RowVector A1f{(int)N1};			// Vettore produttività imprese straniere
+RowVector A1pf{(int)N1};		// Vettore tecnologia imprse straniere
+RowVector A1w{(int)N1+(int)N1f};// Vettore tecnologia mondiale (frontiera esogena)
+RowVector A1pw{(int)N1+(int)N1f};// Vettore tecnologia mondiale (frontiera esogena)
+RowVector Patw{(int)N1+(int)N1f};// Vettore durata residua Patent con imprese mondiali
+
+// Imprese settore manifatturiero
+
+Matrix D2{5,(int)N2};			// Domanda (N2 = numero imprese, 2 = memoria tempo)
+Matrix De{3,(int)N2};			// Domanda attesa
+Matrix f2{3,(int)N2};			// Market share
+Matrix E2{2,(int)N2};			// Competitivit‡
+Matrix c2{2,(int)N2};			// Costo unitario di produzione
+Matrix Q2{2,(int)N2};			// Produzione
+Matrix N{2,(int)N2};			// Scorte
+Matrix Nm{2,(int)N2};
+Matrix W2{2,(int)N2};			// Ricchezza netta
+Matrix size2{2,(int)N2};		// Size imprese
+Matrix I{2,(int)N2};			// Investimento totale impresa
+Matrix EI{2,(int)N2};			// Investimento espansione effettivo
+Matrix SI{2,(int)N2};			// Investimento sostituzione
+Matrix S2{2,(int)N2};			// Fatturato
+Matrix Deb2{2,(int)N2};			// Stock debito
+Matrix p2{2,(int)N2};			// Prezzo
+Matrix mu2{2,(int)N2};			// Vettore mark-up
+
+ColumnVector Em2{2};			// Competitività media settore manifatturiero
+
+RowVector EId{(int)N2};			// Investimento espansione desiderato
+RowVector SId{(int)N2};			// Investimento sostituzione desiderato
+RowVector A2{(int)N2};			// Produttività media 
+RowVector A2e{(int)N2};			// Produttività effettiva
+RowVector c2e{(int)N2};			// Costo di produzione effettivo
+RowVector Ld2{(int)N2};			// Domanda di lavoro
+RowVector l2{(int)N2};			// Domanda non soddisfatta
+RowVector n_mach{(int)N2};		// Numero macchine impresa j
+RowVector Qd{(int)N2};			// Produzione desiderata
+RowVector K{(int)N2};			// Capitale
+RowVector Kd{(int)N2};			// Capitale desiderato
+RowVector Ktrig{(int)N2};		// Capitale trigger
+RowVector Ktop{(int)N2};		// Capitale max
+RowVector Ke{(int)N2};			// Capitale imprese entranti
+RowVector Pi2{(int)N2};			// Profitti
+RowVector ueff{(int)N2};		// Percentuale utilizzo capacità produttiva
+RowVector ee2{(int)N2};			// Vettore per entrata imprese
+RowVector ind_ee2{(int)N2};		// Vettore indici per entrata imprese
+RowVector Q2temp{(int)N2};
+RowVector f_temp2{(int)N2};
+RowVector D_temp2{(int)N2};
+RowVector dN{(int)N2};			// Variazione scorte
+RowVector dNm{(int)N2};
+RowVector Debmax2{(int)N2};		// Debito massimo
+RowVector debres2{(int)N2};		// Linea dicredito residua
+RowVector fornit{(int)N2};		// Indice fornitore macchine
+RowVector Cmach{(int)N2};		// Costo macchine
+RowVector Ne{(int)N2};			// Scorte attese
+RowVector mol{(int)N2};			// Margine operativo lordo
+RowVector CF{(int)N2};			// Cash Flow
+RowVector dt{(int)N2};			// Cash Flow
+RowVector div2{(int)N2};
+RowVector flagA2{(int)N2};		// Vettore flag per file produttività
+RowVector Kexp{(int)N2};		// Vettore flag per aspettative con entry a K variabile settore 2
+
+// Variabili Generali
+
+double ***g;					// matrice 3D frequenze macchine
+double ***g_pb;					// matrice 3D per frequenze macchine pay_back
+double ***C_pb;					// matrice 3D per costi macchine pay_back
+double ***g_c;					// matrice 3D frequenze macchine per calcolo costo produzione
+double ***gtemp;				// matrice 3D frequenze macchine temporanea
+int ***age;						// matrice 3D età macchine
+double *Td;						// vettore distanza tecnologica
+double *Tdw;
+
+Matrix A{(int)T,(int)N1};		// Matrice che contiene produttivit‡ macchine esistenti
+Matrix C{(int)T,(int)N1};		// Matrice che contiene costi macchine esistenti 
+Matrix Match{(int)N2,(int)N1};	// Matrice matching tra fornitori/client
+Matrix mat2d{(int)T,(int)N1};
+
+ColumnVector Am{2};				// Produttività media
+ColumnVector cpi{2};			// Indice prezzi al consumo
+ColumnVector ppi{2};			// Indice prezzi produzione 
+ColumnVector U{2};				// Tasso di disoccupazione
+ColumnVector w{3};				// Salario
+ColumnVector G{2};				// Componente domanda esogena
+ColumnVector ftot{3};			// Somma market share
+ColumnVector diff_w{2};			// Diff. prima salario
+ColumnVector diff_cpi{2};		// Diff. cpi
+ColumnVector GDP{3};			// GDP
+ColumnVector Divtot{2};			// Dividendi totali
+ColumnVector A1front{2};		// Produttività macchinari frontiera esogena
+ColumnVector A1pfront{2};		// Produttività processo frontiera esogena
+ColumnVector A1top{2};			// Produttività macchinari frontiera endogena
+ColumnVector A1ptop{2};			// Produttività processo frontiera endogena
+ColumnVector wstar{2};			// optimal nominal wage
+
+double Cons;					// Consumi
+double Imon;					// Investimenti monetari
+double EItot;					// Investimenti d'espansione totali reali
+double SItot;					// Investimenti sostituzione totali reali
+double Y;						// GDP
+double LS;						// Offerta totale lavoro	
+double LD;						// Domanda totale lavoro
+double LD2;						// Domanda totale lavoro - R&D
+double Pitot1;					// Profitti totali industria 1
+double Pitot2;					// Profitti totali industria 2
+double Pitot;					// Profitti totali economia
+double Wtot1;					// Net worth totale industria 1
+double Wtot2;					// Net worth totale industria 2
+double Wtot;					// Net worth totale 
+double Stot1;					// Total sales sector 1
+double Stot2;					// Total sales sector 2
+double maxtao;					// Massima generazione raggiunta
+double scrapmax;				// Numero massimo macchine scrappate
+double payback;					// Risultato payback
+double cmax;					// Costo massimo per payback
+double N1r;						// Numero imprese industria 1 in tipo real
+double N2r;						// Numero imprese industria 2 in tipo real
+double N2eff;					// Numero imprese effettivo
+double epss;					// Random number from Normal distribution
+double NW;						// Net Worth per razionamento
+double LD1tot;					// Domanda lavoro aggregata industria machine tool
+double LD2tot;					// Domanda di lavoro aggregata industria manifatturiera
+double LD1rdtot;				// Domanda di lavoro aggregata R&D
+double Ntot;					// Scorte totali
+double l2m;						// Medie
+double p2m;
+double LSe;
+double LD2e;
+double d_cpi;
+double d_Am;
+double d_U;
+double Qtot1;
+double Qtot2;
+double W1m;
+double W2m;
+double Creal;
+double Ir;
+double Ir2;
+double dNtot;
+double dw;
+double avg_prod;
+double avg_w;
+double avg_y;
+double avg_LS;
+double Y0;
+double GDP1;
+double Am0;
+double TFP;
+double Debtot1;
+double Debtot2;
+double nmachprod;
+double nmp_temp;
+double Amax;
+double prestmax;
+double A1m;
+double ftot1;
+double Itot;
+double D1tot;
+double Qpast;
+double gcont;
+double npayback;
+double mintao;
+double Q2tot;
+double D2tot;
+double Cpast;
+double l2tot;
+double machtemp;
+double Am1;
+double Am2;
+double Cres;
+double Cresbis;
+double Amm;
+double p1m;
+double c1m;
+double S1m;
+double Q1m;
+double age0;
+double Netot;
+double Nt1tot;
+double Nt2tot;
+double D20;
+double agetop;
+double m2m;
+double dNmtot;
+double Cmon;
+double GDPm;
+double A_mi;
+double A1_mi;
+double A_sd;
+double A2scr;
+double A1scr;
+double A_mi_nolog;
+
+double LD0; // Variabili in più rispetto a inv_GD
+double avg_LD;
+double Pi20;
+double avg_Pi2;
+double Pi10;
+double avg_Pi1;
+double GDPonPi;
+double GDPonPi1;
+double GDPonPi2;
+double dNonGDP;
+double IonK;
+double dNtot2;
+double rw;
+double nclientmax;
+double contQI;
+double contalfasup;
+double contQtot1;
+double contINN;
+double contIMM;
+double contfront;
+double contfront2;
+double contA1entry;
+double contA1front;
+double contFE;
+double contCC;
+double contcpi1;
+double contppi1;
+double contIMMnaz;
+double contIMMfor;
+double Gtot;
+double GonGDP;
+double Tax;
+double Deb;
+double Def;
+double DebonGDP;
+double DefonGDP;
+double c2tot;
+double Mutot;
+double rnd;
+double parbertot;
+double parbertot1;
+double Inntot1;
+double Inntot2;
+double Immtot1;
+double Immtot2;
+double parbermax;
+double parbermax1;
+double tbermax;
+double tbermax1;
+double ninv;
+double A1max;
+double A1pmax;
+double Km;
+double f2exit;
+double n2exit;
+double f2max;
+double Tdtot;
+double tax1;
+double p1prova;
+double DebonGDPm1;
+double DebonGDPm2;
+double contSI;
+double Umean;
+double contMONOP;
+double H1;
+double H2; 
+double DF1;
+double DF2;
+double HI;
+double HIn;
+double IxHI;
+double IxHIn;
+double N2lI;
+double N2hI;
+double N2lEI;
+double N2hEI;
+double contmach;
+double umin;
+double A1fmax;
+double A1pfmax;
+double A1fmin;
+double A1pfmin;
+double A1favg;
+double A1pfavg;
+double A1fstd;
+double A1pfstd;
+double A1ratio;
+double A1pratio;
+double Am1bis;
+double A1avg;
+double A1pavg;
+
+float rnf;
+float parber;					// Parametro Bernulli
+
+int i;							// Indici per cicli
+int j;							
+int t;
+int ii;
+int jj;
+int iii;						
+int jjj;							
+int ttt;
+int tt;
+int n;
+int num;						// numero per salvare file
+int jmax;						// indici per massimi
+int tmax;
+int imax;
+int ind_i;
+int ind_tt;
+int indforn;
+int flag;						// flag
+int rni;						// Random number
+int t0;
+int t00;
+int nwm1;
+int nwm2;
+int cont;
+int nsize;
+int newbroch;					// Numero di nuovi clienti da contattare
+int step;
+int stepbis;
+int nextmax1;
+int nextmax2;
+int next1;						// Numero uscite industria 1
+int next2;						// Numero uscite industria 2
+int imc;
+int errFULLEMP;					// flag errore full employment
+};

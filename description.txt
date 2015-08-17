@@ -7,23 +7,32 @@ The integration of the model in LSD is partial. The full C code implementing K+S
 
 The labor market can be set up in some different dimensions/scenarios:
 
-Learning cumulativeness (parameter flagLearnByUsing)
------------------------
-0 - no learning-by-using
-1 - learning-by-using at the firm level
-2 - learning-by-using at the worker level (not implemented yet)
+Feed labor market results back into main K+S (parameter flagFeedLaborMkt)
+--------------------------------------------
+0 - do not feed back (K+S is not affected by labor market)
+1 - feed back results (labor market influences main K+S)
 
-Level of wage heteregeneity (parameter flagHeterWages)
----------------------------
-0 - firm and worker level homogeneous
-1 - firm-level heterogeneity only (not implemented yet)
-2 - firm-level heterogeneity with union bargaining
-3 - firm and worker-level heterogeneity (not implemented yet)
+Job search mode (parameter flagSearchMode)
+---------------
+0 - always search
+1 - search only if unemployed
+2 - search if wage is below average
 
-Hiring process (parameter flagHiring)
---------------
-0 - purely centralized (national union)
-1 - purely decentralized (no form of coordination among workers/firms)
+Sector 1 search mode (parameter flagSearchSect1)
+--------------------
+0 - most skilled (flagFirstMover=0) / expensive (flagFirstMover=0)
+1 - random
+
+Job search discouragement (parameter flagSearchDisc)
+-------------------------
+0 - always search
+1 - global search probability (aggregate unemployment)
+2 - individual search probability (individual unemployment)
+
+First-mover in hiring (parameter flagFirstMover)
+---------------------
+0 - firms move first
+1 - workers move first
 
 Firing rule operation (parameter flagFireRule)
 ---------------------
@@ -33,11 +42,34 @@ Firing rule operation (parameter flagFireRule)
 3 - only fire if firm is at losses ("Italian mode")
 4 - fire if payback is achieved ("American mode")
 5 - always fire when contract ends ("Brazilian mode")
-6 - regime X until t=T and then regime Y
+6 - regime 5 until t=T and then regime Y ("increasing protection")
 
-Other relevant parameters
--------------------------
+Wage indexation (parameter flagIndexWage)
+---------------
+0 - no wage adustment during employment
+1 - periodic wage adjustment (according to flagHeterWages)
+
+Level of wage heteregeneity (parameter flagHeterWage)
+---------------------------
+0 - firm and worker level homogeneous
+1 - firm-level heterogeneity only (require flagFirstMover=0)
+2 - firm and worker-level heterogeneity
+
+Wage premium mode (parameter flagWagePremium)
+-----------------
+0 - no premium (keep current wage)
+1 - indexation mechanism (WP1)
+2 - endogenous mechanism (WP2)
+
+Learning cumulativeness (parameter flagLearnByUsing)
+-----------------------
+0 - no learning-by-using
+1 - learning-by-using at the worker level
+
+Other (new) relevant parameters
+-------------------------------
 nQueues = number of firms where a worker queues at when seaching for a job
-retireAge = maximum number of periods a worker may stay in a firm (before "retiring")
+Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
+wMin = minimum wage imposed on firms when hiring
 
 

@@ -1,0 +1,92 @@
+void UPDATE(void)							// Aggiorno variabili per prossimo turno
+{
+	Em2(2) = Em2(1);
+	Am(2) = Am(1);
+	cpi(2) = cpi(1);
+	ppi(2) = ppi(1);
+	diff_cpi(2) = diff_cpi(1);
+	U(2) = U(1);
+	w(3) = w(2);
+	w(2) = w(1);
+	wstar(2) = wstar(1);
+	diff_w(2) = diff_w(1);
+	GDP(3) = GDP(2);
+	GDP(2) = GDP(1);
+	G(2) = G(1);
+	Divtot(2) = Divtot(1);
+	Ir2 = Ir;
+	dNtot2 = dNtot;
+	A1front(2) = A1front(1);
+	A1pfront(2) = A1pfront(1);
+	A1top(2) = A1top(1);
+	A1ptop(2) = A1ptop(1);
+
+	for (i = 1; i <= N1; i++)
+	{
+		W1(2, i) = W1(1, i);
+		S1(2, i) = S1(1, i);
+		Deb1(2, i) = Deb1(1, i);
+		p1(2, i) = p1(1, i);
+		RD(2, i) = RD(1, i);
+		size1(2, i) = size1(1, i);
+		f1(2, i) = f1(1, i);
+	}
+
+	for (j = 1; j <= N2; j++)
+	{
+		E2(2, j) = E2(1, j);
+		f2(3, j) = f2(2, j);
+		f2(2, j) = f2(1, j);
+		W2(2, j) = W2(1, j);
+		D2(5, j) = D2(4, j);
+		D2(4, j) = D2(3, j);
+		D2(3, j) = D2(2, j);
+		D2(2, j) = D2(1, j);
+		De(3, j) = De(2, j);
+		De(2, j) = De(1, j);
+		Q2(2, j) = Q2(1, j);
+		c2(2, j) = c2(1, j);
+		N(2, j) = N(1, j);
+		Nm(2, j) = Nm(1, j);
+		I(2, j) = I(1, j);
+		EI(2, j) = EI(1, j);
+		SI(2, j) = SI(1, j);
+		S2(2, j) = S2(1, j);
+		Deb2(2, j) = Deb2(1, j);
+		p2(2, j) = p2(1, j);
+		mu2(2, j) = mu2(1, j);
+		size2(2, j) = size2(1, j);
+
+		for (i = 1; i <= N1; i++)						// Aumento eta macchine
+		{
+			for (tt = t0; tt <= t; tt++)
+			{
+				if (gtemp[tt - 1][i - 1][j - 1] > 0)
+					age[tt - 1][i - 1][j - 1]++;
+			}
+		}
+	}
+}
+
+//--------------------------------------------------------------------------------------------
+
+void OVERBOOST(void)
+
+{
+	t00 = t0;
+	flag = 0;
+	mintao = tao.Minimum();
+	for (tt = t00; tt <= t && flag == 0; tt++)
+	{
+		for (i = 1; i <= N1 && flag == 0; i++)
+		{
+			for (j = 1; j <= N2 && flag == 0; j++)
+			{
+				if (g[tt - 1][i - 1][j - 1] > 0 || gtemp[tt - 1][i - 1][j - 1] > 0)
+					flag = 1;
+			}
+		}
+		if (flag == 0)
+			t0++;
+	}
+}
