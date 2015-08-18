@@ -626,7 +626,7 @@ v[0] = 0;										// productivity accumulator
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_A2" );
-	if ( ! isnan( v[1] ) )
+	if ( ! std::isnan( v[1] ) )
 	{
 		v[0] += v[1];
 		++i;
