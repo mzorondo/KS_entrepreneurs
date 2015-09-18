@@ -15,7 +15,6 @@ struct KScountry
 #include "Inv_entryexit.cpp"
 #include "Inv_initialize.cpp"
 #include "Inv_invest.cpp"
-#include "Inv_main.cpp"
 #include "Inv_mach.cpp"
 #include "Inv_macro.cpp"
 #include "Inv_prodmach.cpp"

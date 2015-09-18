@@ -138,10 +138,6 @@ Extend the firm (sector 2) and worker objects in this object to allow for
 the more sophisticated labor market (it is run only once).
 */
 
-fast = false;									// enable verbose logging
-
-V( "initCountry" );								// make sure country already ok
-
 // count objects for workers
 i = 0;
 CYCLE( cur, "Worker" )
@@ -587,12 +583,11 @@ Result is scaled according to the defined scale
 
 V( "L1" );										// make sure sector 1 is done
 
-i = 0;											// count the worker objects
-CYCLE( cur, "Worker" )
-	if ( VS( cur, "_employed" ) == 2 )			// allocated in sector 1?
-		++i;
+v[0] = 0;										// labor demand accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_L2" );
 
-RESULT( i * V( "laborScale" ) )					// adjust for scale
+RESULT( v[0] )
 
 
 EQUATION( "Le" )
@@ -626,7 +621,7 @@ v[0] = 0;										// productivity accumulator
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_A2" );
-	if ( ! std::isnan( v[1] ) )
+	if ( ! isnan( v[1] ) )
 	{
 		v[0] += v[1];
 		++i;
@@ -671,6 +666,39 @@ CYCLE( cur, "Worker" )
 	i += VS( cur, "_appl2" );
 
 RESULT( i * V( "laborScale" ) / V( "Le" ) )		// sum ( wr ) * scale / L
+
+
+EQUATION( "Lentry2" )
+/*
+Entry rate of labor (hires over labor employed) in sector 2
+*/
+
+v[1] = V( "L2" );
+
+RESULT( ( v[1] > 0 ) ? V( "hires2" ) / v[1] : 0 )
+
+
+EQUATION( "Lexit2" )
+/*
+Exit rate of labor (fires over labor employed) in sector 2
+*/
+
+v[1] = V( "L2" );
+
+RESULT( ( v[1] > 0 ) ? V( "fires2" ) / v[1] : 0 )
+
+
+EQUATION( "Lvacan2" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in sector 2
+*/
+
+v[1] = V( "L2" );
+
+v[0] = ( v[1] > 0 ) ? V( "LD2tot" ) / v[1] - 1 : 0;
+v[0] = max( 0, v[0] );							// no negative vacancy
+
+RESULT( v[0] )
 
 
 EQUATION( "woAvg2" )
@@ -756,9 +784,10 @@ when choosing where to queue for jobs (bigger firms get more applicants)
 
 i = 0;											// firm index in array
 v[1] = 0;										// cumulative market share
+v[2] = 1 / V( "N2" );							// share in t=1 (same for all)
 CYCLE( cur, "Firm2" )
 {
-	v[1] += VS( cur, "_f2" );
+	v[1] += ( t == 1 ) ? v[2] : VLS( cur, "_f2", 1 );
 	firms2wgtd[ i++ ] = v[1];
 }
 
@@ -851,7 +880,7 @@ else
 
 		case 3:									// only fire if firm at losses
 			// production being reduced and extra capacity is expected?
-			if ( V( "_Pi2" ) < 0 && v[1] > 0 )	// workers have to be fired?
+			if ( VL( "_Pi2", 1 ) < 0 && v[1] > 0 )	// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
 			break;
 
@@ -882,7 +911,7 @@ Wage offer to workers in queue of firm in sector 2
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	v[0] = V( "w" );							// use K+S set wage
 else
-	if ( V( "flagFirstMover" ) == 0.0 )			// firms move first?
+	if ( V( "flagFirstMover" ) == 0 )			// firms move first?
 	{											// yes: set premium wage
 		switch ( ( int ) V( "flagWagePremium" ) )// define wage premium type
 		{
@@ -1005,7 +1034,7 @@ EQUATION( "_d_L2" )
 Effective variation in the number of workers of firm (absolute)
 */
 
-RESULT( V( "_L2" ) - ( V( "_entrant2" ) ? NAN : VL( "_L2", 1 ) ) )
+RESULT( V( "_L2" ) - ( V( "_entrant2" ) ? 0 : VL( "_L2", 1 ) ) )
 
 
 EQUATION( "_Lu2" )
@@ -1043,7 +1072,7 @@ v[1] = VL( "_A2", 1 );
 
 // handle entrants and initial periods
 if ( V( "_entrant2" ) || v[1] <= 0.0 )
-	v[0] = NAN;
+	v[0] = 0;
 else
 	v[0] = V( "_A2" ) / v[1] - 1;
 
@@ -1087,7 +1116,7 @@ Desired production change (absolute) for a firm in sector 2,
 considering its previous potential as base
 */
 
-RESULT( V( "_Qd2" ) - ( V( "_entrant2" ) ? NAN : VL( "_Qp2", 1 ) ) )
+RESULT( V( "_Qd2" ) - ( V( "_entrant2" ) ? 0 : VL( "_Qp2", 1 ) ) )
 
 
 EQUATION( "_hires2" )
@@ -1411,7 +1440,7 @@ switch ( ( int ) V( "flagSearchDisc" ) )		// handle discouragement mode
 		break;
 }
 
-RESULT( v[0] )
+RESULT( min( v[0], 1 ) )
 
 
 /*---------------------------- Support equations -----------------------------*/

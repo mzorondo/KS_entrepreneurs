@@ -112,9 +112,15 @@ void PRODMACH(void)						// Produzione imprese macchinari
 
 	if (flag == 1 && !fast)
 		plog("\n Produzione macchinari razionata!");
+}
+// original PRODMACH was split here, so LABOR can be managed in the main K+S loop
+// ADJMACH was created to finish the machine number adjustment after LABEL
+//	LABOR();								// Calcolo domanda di lavoro nei due settori
 
-	LABOR();								// Calcolo domanda di lavoro nei due settori
-
+void ADJMACH( void )					// adjust number of machines (capital stock)
+										// in sector 2 according to the labor adjusted
+										// investment and capital
+{
 	Itot /= dim_mach;
 
 	for (j = 1; j <= N2; j++)				// Aggiorno matrice temporanea frequenze macchine 

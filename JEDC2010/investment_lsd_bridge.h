@@ -9,7 +9,8 @@ CYCLES( root, cur, "Country" )					// scan all country objects
 	VS( cur, "initCountry" );					// initialize country
 
 use_nan = true;									// allow "Not a Number" values
-fast = true;									// disable verbose logging
+fast = false;									// disable verbose logging
+invalidHooks = true;							// enable non-standard hook pointers
 
 PARAMETER;										// execute only once
 
@@ -146,7 +147,35 @@ WRITE_COUNTRY( delta1, V( "delta1" ) );
 WRITE_COUNTRY( delta5, V( "delta5" ) );
 WRITE_COUNTRY( delta6, V( "delta6" ) );
 
-RUN_COUNTRY( initialize0 );						// initialize 
+// reset K+S internal counters
+WRITE_COUNTRY( num, 100 );
+WRITE_COUNTRY( contQI, 0 );
+WRITE_COUNTRY( contalfasup, 0 );
+WRITE_COUNTRY( contQtot1, 0 );
+WRITE_COUNTRY( contINN, 0 );
+WRITE_COUNTRY( contIMM, 0 );
+WRITE_COUNTRY( contfront, 0 );
+WRITE_COUNTRY( contfront2, 0 );
+WRITE_COUNTRY( contA1entry, 0 );
+WRITE_COUNTRY( contA1front, 0 );
+WRITE_COUNTRY( contFE, 0 );
+WRITE_COUNTRY( DebonGDPm1, 0 );
+WRITE_COUNTRY( DebonGDPm2, 0 );
+WRITE_COUNTRY( contSI, 0 );
+WRITE_COUNTRY( contMONOP, 0 );
+WRITE_COUNTRY( contcpi1, 0 );
+WRITE_COUNTRY( contppi1, 0 );
+WRITE_COUNTRY( contCC, 0 );
+WRITE_COUNTRY( contIMMnaz, 0 );
+WRITE_COUNTRY( contIMMfor, 0 );
+WRITE_COUNTRY( umin, 0 );
+
+// initialize derived variables and seed random number generator
+RUN_COUNTRY( INITIALIZE );
+
+// initialize labor market
+V( "initLabor" );
+
 
 PARAMETER;										// execute only once per country
 
@@ -169,9 +198,91 @@ RESULT( t )
 EQUATION( "timeStep" )
 /*
 Execute one timestep of K+S code
+This equation replicate the main loop of original K+S code
 */
 
-RUN_COUNTRY( t_step, t );
+WRITE_COUNTRY( t, t );							// synchro K+S time with LSD
+
+// the update of K+S variables was postponed to allow for consistency in LSD
+// when retrieving lagged variables (was at the end of the loop before)
+if ( t > 1 )
+{
+	RUN_COUNTRY( UPDATE );						// update last period variables
+	RUN_COUNTRY( OVERBOOST );					// disable search of old tech.
+}
+
+// sector 2 firms receive machines ordered last period, scrap old machines and
+// update productivity, cost, debt and net worth structures (including exits)
+RUN_COUNTRY( MACH );
+
+// sector 1 firms prepare machine brochure and sector 2 firms choose suppliers
+RUN_COUNTRY( BROCHURE ); 
+
+// define expected demand, desired and effective production and capital, labor 
+// demand and investiment required for sector 2 firms
+RUN_COUNTRY( INVEST );
+
+// sector 1 machine production, capital and investment required (including exit)
+// and total unbounded labor demand
+RUN_COUNTRY( PRODMACH );
+
+// adjust labor demand, investment and production in all sectors according to 
+// the effective labor available to firms
+RUN_COUNTRY( LABOR );
+
+V( "L2" );
+
+// adjust number of machines (capital stock) in sector 2 according to the labor
+// adjusted investment and capital
+RUN_COUNTRY( ADJMACH );
+
+// sector 2 firms competitivity & market shares (replicator)
+RUN_COUNTRY( COMPET2 );
+
+// determine profits, net worth, cash flow, consumption, cpi, inventories
+// (also exit firms for financial reason)
+RUN_COUNTRY( PROFIT );
+
+// update aggregated variables
+RUN_COUNTRY( MACRO );
+
+// Entry & Exit
+RUN_COUNTRY( ENTRYEXIT );	
+
+// do technical change according to the regime
+switch ( ( int ) V( "flagTCGEN") )
+{
+	case 1:
+		RUN_COUNTRY( TECHANGEX );	// Technical change exogenous
+		break;
+	case 2:
+		RUN_COUNTRY( TECHANGEND );  // Technical change endogenous
+		break;
+}
+
+/* ---------------------------- do support tasks ---------------------------- */
+
+// set initial references
+if ( t == 1 ) 
+{
+	WRITE_COUNTRY( Y0, V_COUNTRY( Y ) );
+	WRITE_COUNTRY( Am0, V_OBJ_COUNTRY( Am, 1 ) );
+	WRITE_COUNTRY( LD0, V_COUNTRY( LD ) );
+	WRITE_COUNTRY( Pi20, V_COUNTRY( Pitot2 ) );
+	WRITE_COUNTRY( Pi10, V_COUNTRY( Pitot1 ) );
+}
+
+// record maximum Bernulli parameter (technical change process)
+if ( V_COUNTRY( parbertot ) > V_COUNTRY( parbermax ) )	// innovation parameter
+{
+	WRITE_COUNTRY( parbermax, V_COUNTRY( parbertot ) );
+	WRITE_COUNTRY( tbermax, t );
+}
+if ( V_COUNTRY( parbertot1 ) > V_COUNTRY( parbermax1 ) )// imitation parameter
+{
+	WRITE_COUNTRY( parbermax1, V_COUNTRY( parbertot1 ) );
+	WRITE_COUNTRY( tbermax1, t );
+}
 
 RESULT( t )
 
