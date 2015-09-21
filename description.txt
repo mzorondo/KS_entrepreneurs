@@ -68,7 +68,7 @@ Learning cumulativeness (parameter flagLearnByUsing)
 
 Other (new) relevant parameters
 -------------------------------
-nQueues = number of firms where a worker queues at when seaching for a job
+nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
 wMin = minimum wage imposed on firms when hiring
 

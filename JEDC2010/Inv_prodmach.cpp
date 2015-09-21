@@ -99,7 +99,7 @@ void PRODMACH(void)						// Produzione imprese macchinari
 			}
 		}
 		if (A1p(i)>0)
-			Ld1(i) = Q1(i) / (A1p(i)*a);					// Domanda lavoro
+			Ld1(1, i) = Q1(i) / (A1p(i)*a);					// Domanda lavoro
 		else 
 			plog("\n ERRORE: A1p(i)=0!!!");
 		if (W1(1, i) <= 0)
@@ -116,6 +116,8 @@ void PRODMACH(void)						// Produzione imprese macchinari
 // original PRODMACH was split here, so LABOR can be managed in the main K+S loop
 // ADJMACH was created to finish the machine number adjustment after LABEL
 //	LABOR();								// Calcolo domanda di lavoro nei due settori
+
+//-----------------------------------------------------------------------------------------
 
 void ADJMACH( void )					// adjust number of machines (capital stock)
 										// in sector 2 according to the labor adjusted
@@ -153,10 +155,19 @@ void ADJMACH( void )					// adjust number of machines (capital stock)
 
 void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 {
-	LD2tot = Ld2.Sum();
-	LD1tot = Ld1.Sum();
-
-	if (flagEXTRA == 1 && LD1rdtot + LD2tot + LD1tot>LS)
+	LD1dtot = LD2dtot = 0;
+	for ( i = 1; i <= N1; i++ )
+	{
+		LD1dtot += Ld1d( i ) = Ld1( 1, i );		// save desired labor demand (before shortage)
+		Qd1( i ) = Q1( i );						// and desired production (before labor shortage & after financial constraint)
+	}
+	for ( j = 1; j <= N2; j++ )
+	{
+		LD2dtot += Ld2d( j ) = Ld2( 1, j );
+		Qd2( j ) = Q2( 1, j );
+	}
+	
+	if (flagEXTRA == 1 && LD1rdtot + LD2dtot + LD1dtot>LS)
 	{
 		LS *= 1.02;
 	}
@@ -171,8 +182,8 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 		plog(out);
 	}
 
-	if (LD2tot + LD1tot <= LSe)
-		LSe = LSe - LD1tot - LD2tot;							// Disoccupazione
+	if (LD2dtot + LD1dtot <= LSe)
+		LSe = LSe - LD1dtot - LD2dtot;							// Disoccupazione
 	else
 	{
 		if (!fast)
@@ -181,8 +192,8 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 
 		for (j = 1; j <= N2; j++)
 		{
-			Q2(1, j) = Q2(1, j)*LSe / (LD1tot + LD2tot);						// Riduco produzione imprese
-			Ld2(j) = Ld2(j)*LSe / (LD1tot + LD2tot);							// Ricalcolo domanda lavoro	
+			Q2(1, j) = Q2(1, j)*LSe / (LD1dtot + LD2dtot);						// Riduco produzione imprese
+			Ld2(1, j) = Ld2(1, j)*LSe / (LD1dtot + LD2dtot);							// Ricalcolo domanda lavoro	
 		}
 
 		for (i = 1; i <= N1; i++)
@@ -190,8 +201,8 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 			Qpast = Q1(i);
 			if (Qpast > 0)
 			{
-				Q1(i) = floor(Q1(i)*LSe / (LD1tot + LD2tot));
-				Ld1(i) = Ld1(i)*LSe / (LD1tot + LD2tot);					// Domanda lavoro
+				Q1(i) = floor(Q1(i)*LSe / (LD1dtot + LD2dtot));
+				Ld1(1, i) = Ld1(1, i)*LSe / (LD1dtot + LD2dtot);					// Domanda lavoro
 				for (j = 1; j <= N2; j++)
 				{
 					if (Match(j, i) == 1)
@@ -201,7 +212,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 						{
 							I(1, j) = dim_mach;
 							Q1(i)++;
-							Ld1(i) += 1 / (A1p(i)*a);					// aggiungo lavoratori per produrre macchina
+							Ld1(1, i) += 1 / (A1p(i)*a);					// aggiungo lavoratori per produrre macchina
 							//plog("\n Nuova impresa senza K per arrotondamento! Forzato K=1!");
 						}
 						if (I(1, j)<EI(1, j))			// Dato razionamento, ripartizione investimenti
@@ -212,21 +223,43 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 					}
 				}
 			}
-			//LD2tot=Ld2.Sum();
-			//LD1tot=Ld1.Sum();
 		}
-		LD2tot = Ld2.Sum();
-		LD1tot = Ld1.Sum();
 	}
+
+	// compute hires and fires for both sectors
+	LD1tot = hires1tot = fires1tot = LD2tot = hires2tot = fires2tot = 0;
+	for ( i = 1; i <= N1; i++ )
+	{
+		int hires = Ld1( 1, i ) - Ld1( 2, i );
+		hires1tot += hires1( i ) = max( 0, hires );
+		fires1tot += fires1( i ) = max( 0, - hires );
+		LD1tot += Ld1( 1, i );
+	}
+	for ( j = 1; j <= N2; j++ )
+	{
+		int hires = Ld2( 1, j ) - Ld2( 2, j );
+		hires2tot += hires2( j ) = max( 0, hires );
+		fires2tot += fires2( j ) = max( 0, - hires );
+		LD2tot += Ld2( 1, j );
+	}
+	
 	LD = LD1tot + LD2tot + LD1rdtot;
 	LD2 = LD1tot + LD2tot;
+	
+	// compute labor market indicators
+	Lentry1 = ( LD1tot > 0 ) ? hires1tot / LD1tot : 0;
+	Lentry2 = ( LD2tot > 0 ) ? hires2tot / LD2tot : 0;
+	Lexit1 = ( LD1tot > 0 ) ? fires1tot / LD1tot : 0;
+	Lexit2 = ( LD2tot > 0 ) ? fires2tot / LD2tot : 0;
+	Lvacan1 = ( LD1tot > 0 ) ? LD1dtot / LD1tot - 1 : 0;
+	Lvacan2 = ( LD2tot > 0 ) ? LD2dtot / LD2tot - 1 : 0;
+	
 	if (LD >= LS*(1 + 0.02))//|| LD < LS-0.1)
 	{
 		char out[256];
 		sprintf(out, "\n ERRORE: LD > LS dopo rescaling!!!\t\tLD: %lf\t\t LS: %lf", LD, LS);
 		plog(out);
 	}
-
 }
 
 //------------------------------------------------------------------------------------------

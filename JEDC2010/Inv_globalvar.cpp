@@ -129,8 +129,10 @@ Matrix p1{2,(int)N1};			// Prezzo
 Matrix RD{2,(int)N1};			// Spesa R&D
 Matrix size1{2,(int)N1};		// Size imprese
 Matrix f1{2,(int)N1};			// Quota di mercato imprese 
+Matrix Ld1{2,(int)N1};			// Domanda di lavoro effective (after shortage adjustment)
 
-RowVector Q1{(int)N1};			// Produzione
+RowVector Q1{(int)N1};			// Produzione (after labor shortage & financial constraint)
+RowVector Qd1{(int)N1};			// Produzione desiderata (after financial constraint)
 RowVector D1{(int)N1};			// Domanda
 RowVector tao{(int)N1};			// Generazione macchinario
 RowVector A1{(int)N1};			// Produttività macchinario prodotto
@@ -140,8 +142,10 @@ RowVector A1pinn{(int)N1};		// Produttività processo innovazione
 RowVector A1imm{(int)N1};		// Produttività macchinario innovazione
 RowVector A1pimm{(int)N1};		// Produttività processo innovazione
 RowVector Pi1{(int)N1};			// Profitti
-RowVector Ld1{(int)N1};			// Domanda di lavoro
+RowVector Ld1d{(int)N1};		// Domanda di lavoro desired (before shortage adjustment)
 RowVector Ld1rd{(int)N1};		// Domanda lavoro R&D
+RowVector fires1{(int)N1};		// number of fired workers in period
+RowVector hires1{(int)N1};		// number of hired workers in period
 RowVector ee1{(int)N1};			// Vettore per entrata imprese
 RowVector ind_ee1{(int)N1};		// Vettore indici per entrata imprese
 RowVector nclient{(int)N1};		// Numero clienti
@@ -170,7 +174,7 @@ Matrix De{3,(int)N2};			// Domanda attesa
 Matrix f2{3,(int)N2};			// Market share
 Matrix E2{2,(int)N2};			// Competitivit‡
 Matrix c2{2,(int)N2};			// Costo unitario di produzione
-Matrix Q2{2,(int)N2};			// Produzione
+Matrix Q2{2,(int)N2};			// Produzione (after labor shortage & financial constraint)
 Matrix N{2,(int)N2};			// Scorte
 Matrix Nm{2,(int)N2};
 Matrix W2{2,(int)N2};			// Ricchezza netta
@@ -182,6 +186,7 @@ Matrix S2{2,(int)N2};			// Fatturato
 Matrix Deb2{2,(int)N2};			// Stock debito
 Matrix p2{2,(int)N2};			// Prezzo
 Matrix mu2{2,(int)N2};			// Vettore mark-up
+Matrix Ld2{2,(int)N2};			// Domanda di lavoro effective (after shortage adjustment)
 
 ColumnVector Em2{2};			// Competitività media settore manifatturiero
 
@@ -190,10 +195,13 @@ RowVector SId{(int)N2};			// Investimento sostituzione desiderato
 RowVector A2{(int)N2};			// Produttività media 
 RowVector A2e{(int)N2};			// Produttività effettiva
 RowVector c2e{(int)N2};			// Costo di produzione effettivo
-RowVector Ld2{(int)N2};			// Domanda di lavoro
+RowVector Ld2d{(int)N2};		// Domanda di lavoro desired (before shortage adjustment)
+RowVector fires2{(int)N2};		// number of fired workers in period
+RowVector hires2{(int)N2};		// number of hired workers in period
 RowVector l2{(int)N2};			// Domanda non soddisfatta
 RowVector n_mach{(int)N2};		// Numero macchine impresa j
-RowVector Qd{(int)N2};			// Produzione desiderata
+RowVector Qd{(int)N2};			// Produzione desiderata (before financial constraint)
+RowVector Qd2{(int)N2};			// Produzione desiderata (after financial constraint)
 RowVector K{(int)N2};			// Capitale
 RowVector Kd{(int)N2};			// Capitale desiderato
 RowVector Ktrig{(int)N2};		// Capitale trigger
@@ -278,9 +286,21 @@ double N2r;						// Numero imprese industria 2 in tipo real
 double N2eff;					// Numero imprese effettivo
 double epss;					// Random number from Normal distribution
 double NW;						// Net Worth per razionamento
-double LD1tot;					// Domanda lavoro aggregata industria machine tool
-double LD2tot;					// Domanda di lavoro aggregata industria manifatturiera
+double LD1tot;					// Domanda lavoro aggregata industria machine tool (effective)
+double LD2tot;					// Domanda di lavoro aggregata industria manifatturiera (effective)
 double LD1rdtot;				// Domanda di lavoro aggregata R&D
+double LD1dtot;					// Domanda lavoro aggregata industria machine tool (desired)
+double LD2dtot;					// Domanda di lavoro aggregata industria manifatturiera (desired)
+double hires1tot;				// total hires in sector 1 (effective)
+double hires2tot;				// total hires in sector 2 (effective)
+double fires1tot;				// total fires in sector 1 (effective)
+double fires2tot;				// total fires in sector 2 (effective)
+double Lentry1;					// labor entry rate in sector 1
+double Lentry2;					// labor entry rate in sector 2
+double Lexit1;					// labor exit rate in sector 1
+double Lexit2;					// labor exit rate in sector 2
+double Lvacan1;					// labor vacancy rate in sector 1
+double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
 double l2m;						// Medie
 double p2m;

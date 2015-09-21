@@ -9,8 +9,11 @@ CYCLES( root, cur, "Country" )					// scan all country objects
 	VS( cur, "initCountry" );					// initialize country
 
 use_nan = true;									// allow "Not a Number" values
-fast = false;									// disable verbose logging
+fast = true;									// disable verbose logging
+
+#if _LSD_MAJOR_ >= 7							// check for LSD 7.0 or higher
 invalidHooks = true;							// enable non-standard hook pointers
+#endif
 
 PARAMETER;										// execute only once
 
@@ -230,7 +233,7 @@ RUN_COUNTRY( PRODMACH );
 // the effective labor available to firms
 RUN_COUNTRY( LABOR );
 
-V( "L2" );
+V( "L2e" );
 
 // adjust number of machines (capital stock) in sector 2 according to the labor
 // adjusted investment and capital
@@ -405,48 +408,6 @@ Total sales of sector 2.
 */
 RESULT( V_COUNTRY( Stot2 ) )
 
-EQUATION( "LD" )
-/*
-Labor aggregated Demand.
-*/
-RESULT( V_COUNTRY( LD ) )
-
-EQUATION( "LS" )
-/*
-Labor supply
-*/
-RESULT( V_COUNTRY( LS ) )
-
-EQUATION( "U" )
-/*
-Unemployment rate.
-*/
-RESULT( V_OBJ_COUNTRY( U, 1 ) )
-
-EQUATION( "d_U" )
-/*
-Unemployment rate change rate (bounded)
-*/
-RESULT( V_COUNTRY( d_U ) )
-
-EQUATION( "w" )
-/*
-Average nominal wage.
-*/
-RESULT( V_OBJ_COUNTRY( w, 2 ) )
-
-EQUATION( "diff_w" )
-/*
-Average nominal wage first difference (in log).
-*/
-RESULT( V_OBJ_COUNTRY( diff_w, 2 ) )
-
-EQUATION( "rw" )
-/*
-Average real wage.
-*/
-RESULT( V_COUNTRY( rw ) )
-
 EQUATION( "ppi" )
 /*
 Production Price Index.
@@ -555,18 +516,6 @@ Average Markup of sector 2.
 */
 RESULT( V_COUNTRY( Mutot ) )
 
-EQUATION( "LD1tot" )
-/*
-Labor demand for sector 1
-*/
-RESULT( V_COUNTRY( LD1tot ) )
-
-EQUATION( "LD2tot" )
-/*
-Labor demand for sector 1
-*/
-RESULT( V_COUNTRY( LD2tot ) )
-
 EQUATION( "H1" )
 /*
 Herfindahl-Hirschman Index for sector 1.
@@ -614,6 +563,132 @@ EQUATION( "DF2" )
 Sum of Marke Share changes (delta) in sector 2.
 */
 RESULT( V_COUNTRY( DF2 ) )
+
+EQUATION( "LD" )
+/*
+Labor aggregated Demand.
+*/
+RESULT( V_COUNTRY( LD ) )
+
+EQUATION( "LS" )
+/*
+Labor supply
+*/
+RESULT( V_COUNTRY( LS ) )
+
+EQUATION( "LD1tot" )
+/*
+Final labor demand for sector 1 (after shortages).
+*/
+RESULT( V_COUNTRY( LD1tot ) )
+
+EQUATION( "LD2tot" )
+/*
+Final labor demand for sector 2 (after shortages).
+*/
+RESULT( V_COUNTRY( LD2tot ) )
+
+EQUATION( "LD1dtot" )
+/*
+Desired labor demand for sector 1 (before shortages).
+*/
+RESULT( V_COUNTRY( LD1dtot ) )
+
+EQUATION( "LD2dtot" )
+/*
+Desired labor demand for sector 2 (before shortages).
+*/
+RESULT( V_COUNTRY( LD2dtot ) )
+
+EQUATION( "fires1tot" )
+/*
+Number of fires in sector 1.
+*/
+RESULT( V_COUNTRY( fires1tot ) )
+
+EQUATION( "fires2tot" )
+/*
+Number of fires in sector 2.
+*/
+RESULT( V_COUNTRY( fires2tot ) )
+
+EQUATION( "hires1tot" )
+/*
+Number of hires in sector 1.
+*/
+RESULT( V_COUNTRY( hires1tot ) )
+
+EQUATION( "hires2tot" )
+/*
+Number of hires in sector 2.
+*/
+RESULT( V_COUNTRY( hires2tot ) )
+
+EQUATION( "Lentry1" )
+/*
+Entry rate of labor (hires over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lentry1 ) )
+
+EQUATION( "Lentry2" )
+/*
+Entry rate of labor (hires over labor employed) in sector 2.
+*/
+RESULT( V_COUNTRY( Lentry2 ) )
+
+EQUATION( "Lexit1" )
+/*
+Exit rate of labor (fires over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lexit1 ) )
+
+EQUATION( "Lexit2" )
+/*
+Exit rate of labor (fires over labor employed) in sector 2.
+*/
+RESULT( V_COUNTRY( Lexit2 ) )
+
+EQUATION( "Lvacan1" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lvacan1 ) )
+
+EQUATION( "Lvacan2" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in sector 2.
+*/
+RESULT( V_COUNTRY( Lvacan2 ) )
+
+EQUATION( "U" )
+/*
+Unemployment rate.
+*/
+RESULT( V_OBJ_COUNTRY( U, 1 ) )
+
+EQUATION( "d_U" )
+/*
+Unemployment rate change rate (bounded)
+*/
+RESULT( V_COUNTRY( d_U ) )
+
+EQUATION( "w" )
+/*
+Average nominal wage.
+*/
+RESULT( V_OBJ_COUNTRY( w, 2 ) )
+
+EQUATION( "diff_w" )
+/*
+Average nominal wage first difference (in log).
+*/
+RESULT( V_OBJ_COUNTRY( diff_w, 2 ) )
+
+EQUATION( "rw" )
+/*
+Average real wage.
+*/
+RESULT( V_COUNTRY( rw ) )
 
 
 /*============ BRIDGES TO EXISTING VARIABLES IN K+S (FIRM LEVEL) =============*/
@@ -743,6 +818,12 @@ else
 	v[3] = NAN;
 RESULT( v[3] )
 
+EQUATION( "_ind_ee2" )
+/*
+Indicates entry in market this period (=1) or not (=0) in sector 2
+*/
+RESULT( VS_OBJ_COUNTRY( PARENT, ind_ee2, V( "ID2" ) ) )
+
 EQUATION( "_f2" )
 /*
 Market share of a firm in sector 2
@@ -761,9 +842,21 @@ Profits of a firm in sector 2
 */
 RESULT( VS_OBJ_COUNTRY( PARENT, Pi2, V( "ID2" ) ) )
 
+EQUATION( "_Q2" )
+/*
+Effective production volume for a firm in sector 2 (after labor & financial constraints)
+*/
+RESULT( VS_OBJ_COUNTRY( PARENT, Q2, 1, V( "ID2" ) ) )
+
 EQUATION( "_Qd2" )
 /*
-Desired production volume for a firm in sector 2
+Desired production volume for a firm in sector 2 (after financial constraint)
+*/
+RESULT( VS_OBJ_COUNTRY( PARENT, Qd2, V( "ID2" ) ) )
+
+EQUATION( "_Qf2" )
+/*
+Production volume restriction before financial constraint for a firm in sector 2
 */
 RESULT( VS_OBJ_COUNTRY( PARENT, Qd, V( "ID2" ) ) )
 

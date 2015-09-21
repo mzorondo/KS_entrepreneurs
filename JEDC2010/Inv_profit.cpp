@@ -88,7 +88,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 
 		Pitot1 += Pi1(i);								// Profitti industria 1
 		Wtot1 += W1(1, i);								// Ricchezza industria 1
-		//size1(1,i)=Ld1(i);							// Size imprese 1
+		//size1(1,i)=Ld1(1, i);							// Size imprese 1
 		size1(1, i) = Q1(i);
 	}
 
@@ -148,7 +148,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		else
 			ueff(j) = Q2(1, j) / K(j);							// % utilizzo capacita produttiva
 		Qtot2 += Q2(1, j);
-		//size2(1,j)=Ld2(j);
+		//size2(1,j)=Ld2(1, j);
 		if (D2(1, j) >= Q2(1, j) + N(2, j))
 		{
 			S2(1, j) = p2(1, j)*(Q2(1, j) + N(2, j));

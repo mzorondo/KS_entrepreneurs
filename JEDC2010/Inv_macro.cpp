@@ -54,7 +54,7 @@ void MACRO(void)						// Calcolo variabili macro
 		Am2 += A2e(j)*f2(1, j);
 		if (LD2>0)
 		{
-			Am(1) += Ld2(j) / LD2*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
+			Am(1) += Ld2(1, j) / LD2*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
 		}													// Dividere per LD2 per non conteggiare lavoratori R&D
 		//else plog("\n ERRORE LD2==0!!!");
 		DF2 += fabs(f2(1, j) - f2(2, j));							// Calcolo indice variabilita quote mercato
@@ -149,7 +149,7 @@ void MACRO(void)						// Calcolo variabili macro
 		}
 		if (LD2>0)
 		{
-			Am(1) += Ld1(i) / LD2*A1p(i);					// Dividere per LD per conteggiare anche lavoratori R&D
+			Am(1) += Ld1(1, i) / LD2*A1p(i);					// Dividere per LD per conteggiare anche lavoratori R&D
 		}												// Dividere per LD2 per non conteggiare lavoratori R&D
 		//else plog("\n ERRORE: LD2=0!!!");
 	}

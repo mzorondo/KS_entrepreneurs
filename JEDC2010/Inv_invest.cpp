@@ -324,11 +324,11 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 	}
 
 	if (flagENTRY >= 2 && Ke(j)>0)
-		Ld2(j) = 0;
+		Ld2(1, j) = 0;
 	else
 	{
 		if (A2e(j) > 0)
-			Ld2(j) = Q2(1, j) / A2e(j);				// Domanda lavoro
+			Ld2(1, j) = Q2(1, j) / A2e(j);				// Domanda lavoro
 		else 
 			plog("\n ERRORE: A2e(j) == 0!!!");
 	}

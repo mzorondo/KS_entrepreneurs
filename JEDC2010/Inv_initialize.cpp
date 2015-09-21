@@ -89,6 +89,8 @@ void INITIALIZE(void)
 	//	Deb=-w0*LS0*wu*0.9567;
 	//else
 	Deb = 0;
+	Ld1 = 0;
+	Ld2 = 0;
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;

@@ -30,6 +30,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		RD(2, i) = RD(1, i);
 		size1(2, i) = size1(1, i);
 		f1(2, i) = f1(1, i);
+		Ld1(2, i) = Ld1(1, i);
 	}
 
 	for (j = 1; j <= N2; j++)
@@ -56,6 +57,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		p2(2, j) = p2(1, j);
 		mu2(2, j) = mu2(1, j);
 		size2(2, j) = size2(1, j);
+		Ld2(2, j) = Ld2(1, j);
 
 		for (i = 1; i <= N1; i++)						// Aumento eta macchine
 		{
