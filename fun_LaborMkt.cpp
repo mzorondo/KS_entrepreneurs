@@ -273,7 +273,6 @@ As result, the variable contains the total number of hires.
 void shuffle_array( object **ptr, int size, set *list );
 void quit_worker( object *worker );
 
-
 V( "hires1e" );									// make sure sector 1 is done
 
 k = VS( root, "laborScale" );					// labor scaling
@@ -385,10 +384,11 @@ void quit_worker( object *worker );
 V( "entries2e" );								// make sure entry is done
 V( "fires1e" );									// make sure firing is done
 V( "fires2e" );									// in both sectors
-V( "applAvg2" );								// and applications are done
+V( "applAvg" );									// and applications are done
 V( "woAvg2" );									// ensure firms have set offers
 
 k = VS( root, "laborScale" );					// labor scaling
+WRITE( "quits1", 0 );							// reset worker quits counter
 
 // hires in sector 1 plus slack (s), scaled and rounded up
 j = ceil( ( V( "LD1dtot" ) - VL( "L1e", 1 ) ) * ( 1 + V( "s" ) ) / k );
@@ -675,16 +675,42 @@ RESULT( i )										// sum ( entries )
 EQUATION( "fires2e" )
 /*
 Workers fired in sector 2
+Also starts the counter for quits in sector 2 (to be updated in 'hire1'/'hire2')
 */
 
 i = 0;											// count the fires
 CYCLE( cur, "Firm2" )
+{
 	i += VS( cur, "_fires2e" );
+	WRITES( cur, "_quits2", 0 );				// reset quits
+}
 
 RESULT( i )										// sum ( fires )
 
 
-EQUATION( "applAvg2" )
+EQUATION( "quits1" )
+/*
+Number of workers quitting jobs (not fired) in period in sector 1.
+Should never be called by LSD, as the variable is calculated in equation
+for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+*/
+
+RESULT( -1 )
+
+
+EQUATION( "quits2" )
+/*
+Workers quitting (not fired) in sector 2
+*/
+
+i = 0;											// count the quits
+CYCLE( cur, "Firm2" )
+	i += VS( cur, "_quits2" );
+
+RESULT( i )										// sum ( quits )
+
+
+EQUATION( "applAvg" )
 /*
 Number of worker applications for firms in sector 2
 Required to make sure all workers have applied for jobs (if applicable)
@@ -692,7 +718,7 @@ Required to make sure all workers have applied for jobs (if applicable)
 
 i = 0;											// count the applications
 CYCLE( cur, "Worker" )
-	i += VS( cur, "_appl2" );
+	i += VS( cur, "_appl" );
 
 RESULT( i * V( "laborScale" ) / V( "Le" ) )		// sum ( wr ) * scale / L
 
@@ -709,12 +735,12 @@ RESULT( ( v[1] > 0 ) ? V( "hires2e" ) / v[1] : 0 )
 
 EQUATION( "Lexit2e" )
 /*
-Exit rate of labor (fires over labor employed) in sector 2 (effective)
+Exit rate of labor (fires+quits over labor employed) in sector 2 (effective)
 */
 
 v[1] = V( "L2e" );
 
-RESULT( ( v[1] > 0 ) ? V( "fires2e" ) / v[1] : 0 )
+RESULT( ( v[1] > 0 ) ? ( V( "fires2e" ) + V( "quits2" ) ) / v[1] : 0 )
 
 
 EQUATION( "Lvacan2e" )
@@ -983,7 +1009,7 @@ else
 	}
 	else										// no: pick the cheapest workers
 	{
-		V( "applAvg2" );						// ensure applications are done
+		V( "applAvg" );							// ensure applications are done
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
@@ -1025,7 +1051,7 @@ Final number of candidades for firm in sector 2 (absolute)
 Result is scaled according to the defined scale
 */
 
-V( "applAvg2" );								// make sure applications done
+V( "applAvg" );									// make sure applications done
 
 RESULT( EXECS_OBJ( p, extFirm2, candidates, size ) * V( "laborScale" ) )
 
@@ -1079,8 +1105,14 @@ Labor potential productivity for firm in sector 2
 */
 
 v[1] = V( "_L2e" );								// effective number of workers
+v[2] = V( "_Qp2e" );							// potential capacity
 
-RESULT( v[1] == 0 ? 0 : V( "_Qp2e" ) / v[1] )
+if ( v[1] == 0 || v[2] == 0 )					// invalid data?
+	v[0] = CURRENT;								// keep current productivity
+else
+	v[0] = v[2] / v[1];							// calculate new
+
+RESULT( v[0] )
 
 
 EQUATION( "_d_A2e" )
@@ -1114,7 +1146,7 @@ Potential production with existing workers for a firm in sector 2
 
 v[0] = 0;										// accumulators
 
-CYCLES_OBJ( p, it, extFirm2, workers )		// run over all firm's workers
+CYCLES_OBJ( p, it, extFirm2, workers )			// run over all firm's workers
 	v[0] += VS( it->ptr, "_Qp" );				// add worker potential
 
 RESULT( v[0] )
@@ -1142,6 +1174,16 @@ RESULT( V( "_Qd2" ) - ( V( "_ind_ee2" ) ? 0 : VL( "_Qp2e", 1 ) ) )
 EQUATION( "_hires2e" )
 /*
 Effective number of workers hired in period for firm in sector 2.
+Should never be called by LSD, as the variable is calculated in equation
+for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+*/
+
+RESULT( -1 )
+
+
+EQUATION( "_quits2" )
+/*
+Number of workers quitting jobs (not fired) in period for firm in sector 2.
 Should never be called by LSD, as the variable is calculated in equation
 for variable "hires2e" (aggregated hires) above, return -1 indicates error.
 */
@@ -1284,10 +1326,10 @@ for ( i = 1; i <= v[1]; ++i )
 RESULT( v[0] / v[1] )
 
 
-EQUATION( "_appl2" )
+EQUATION( "_appl" )
 /*
-Number of job applications for firms in sector 2 in the period.
-Also insert candidate in the corresponding sector 1 and 2 firms' queues.
+Number of job applications for firms in the period.
+Insert candidate in the corresponding sector 1 and 2 firms' queues.
 */
 
 k = V( "_employed" );							// employment status to define
@@ -1317,7 +1359,7 @@ V( "firms2wgtd" );								// make sure weights are updat.
 EXECS_OBJ( p, extWorker, targetFirms, clear );	// clear existing targets list
 
 // apply to each queue, until all are done, skipping repeated firms
-i = 0; 											// max number of iterations
+i = 0; 											// number of iterations limiter
 while ( EXECS_OBJ( p, extWorker, targetFirms, size ) < l )
 {
 	double acMS = RND;							// take a random number in [0,1]
@@ -1355,7 +1397,7 @@ CYCLES_OBJ( p, it, extWorker, targetFirms )
 	// add application to the job queue of corresponding firm in sector 2
 	EXECS_OBJ( it->ptr, extFirm2, candidates, push_back, applic );
 
-if ( l > 0 && V( "_employed" ) != 1 )			// apply to setor 1 if not there
+if ( l > 0 && k != 1 )			// apply to setor 1 if not there
 	firms1candidates.push_back( applic );		// sector 1 queue pool
 
 RESULT( EXECS_OBJ( p, extWorker, targetFirms, size ) )
@@ -1704,13 +1746,19 @@ void shuffle_array( object **array, int size, set *list )
 void quit_worker( object *worker )
 {
 	set::iterator it;
+	object *cur;
+	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
 		it = find_elem( &firms1workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != firms1workers.end() )
+		{
+			SEARCHS( worker->up, "quits1" );
+			INCRS( cur, "quits1", 1 );
 			firms1workers.erase( it );
+		}
 	}
 	else										// no: assume sector 2
 	{
@@ -1721,6 +1769,10 @@ void quit_worker( object *worker )
 						( int ) VS( worker, "ID" ) );
 		// remove from previous employer's workers list, if found
 		if ( it != EXECS_OBJ( firm, extFirm2, workers, end ) )
+		{
+			cur = VS_OBJ( worker, extWorker, employer2 );
+			INCRS( cur, "_quits2", 1 );
 			EXECS_OBJ( firm, extFirm2, workers, erase, it );
+		}
 	}
 }
