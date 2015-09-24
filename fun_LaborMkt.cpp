@@ -625,6 +625,23 @@ Effective unemployment rate
 RESULT( 1 - ( V( "L1e" ) + V( "L2e" ) ) / V( "Le" ) )
 
 
+EQUATION( "d_Ue" )
+/*
+Effective variation in the unemployment, SUBJECT TO LIMITS
+*/
+
+v[1] = V( "Ue" );								// t period unemployment
+v[2] = VL( "Ue", 1 );							// t-1 period unemployment
+v[3] = V( "mdw" );								// multiple to define limits
+
+v[0] = ( v[2] > 0 ) ? v[1] / v[2] - 1 : 0;
+
+v[0] = min( v[0], v[2] * v[3] );				// apply limit
+v[0] = max( v[0], - v[2] * v[3] );
+
+RESULT( v[0] )
+
+
 EQUATION( "Luavg2e" )
 /*
 Average labor utilization in firms in sector 2
@@ -658,6 +675,23 @@ CYCLE( cur, "Firm2" )
 }
 
 RESULT( v[0] / i )								// sum ( prod. ) / num. cases
+
+
+EQUATION( "d_Aavg2e" )
+/*
+Effective variation in the average productivity in sector 2, SUBJECT TO LIMITS
+*/
+
+v[1] = V( "Aavg2e" );							// t period productivity
+v[2] = VL( "Aavg2e", 1 );						// t-1 period productivity
+v[3] = V( "mdw" );								// multiple to define limits
+
+v[0] = ( v[2] > 0 ) ? v[1] / v[2] - 1 : 0;
+
+v[0] = min( v[0], v[2] * v[3] );				// apply limits
+v[0] = max( v[0], - v[2] * v[3] );
+
+RESULT( v[0] )
 
 
 EQUATION( "entries2e" )
@@ -745,7 +779,8 @@ RESULT( ( v[1] > 0 ) ? ( V( "fires2e" ) + V( "quits2" ) ) / v[1] : 0 )
 
 EQUATION( "Lvacan2e" )
 /*
-Vacancy rate of labor (unfilled positions over labor employed) in sector 2 (effective)
+Vacancy rate of labor (unfilled positions over labor employed) in sector 2
+ (effective)
 */
 
 v[1] = V( "L2e" );
@@ -766,6 +801,30 @@ CYCLE( cur, "Firm2" )							// scan all firms in sector 2
 	v[0] += VS( cur, "_wo2" );
 
 RESULT( v[0] / V( "N2" ) )						// compute average
+
+
+EQUATION( "wrAvg" )
+/*
+Average wage requested by workers
+*/
+
+v[0] = 0;										// requests accumulator
+CYCLE( cur, "Worker" )							// scan all workers
+	v[0] += VS( cur, "_wr" );
+
+RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
+
+
+EQUATION( "wsAvg" )
+/*
+Average satisficing wage of workers
+*/
+
+v[0] = 0;										// requests accumulator
+CYCLE( cur, "Worker" )							// scan all workers
+	v[0] += VS( cur, "_ws" );
+
+RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
 
 
 EQUATION( "wAvg" )
@@ -984,8 +1043,8 @@ else
 				v[6] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
 				// productivity (firm), consider entrants
 				v[7] = V( "_ind_ee2" ) ? 0 : VL( "_A2e", 1 );
-				v[8] = VL( "d_U", 1 );			// delta unemployment (t-1)
-				v[9] = VL( "U", 1 );			// unemployment (t-1)
+				v[8] = VL( "d_Ue", 1 );			// delta unemployment (t-1)
+				v[9] = VL( "Ue", 1 );			// unemployment (t-1)
 
 				// handle initial periods
 				v[11] = v[5] == 0 ? 0 : v[4] / v[5];
@@ -1241,14 +1300,14 @@ else
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[4] = VL( "d_cpi", 1 );					// delta inflation (t-1)
 	v[5] = VL( "cpi", 1 );						// inflation (t-1)
-	v[8] = VL( "d_U", 1 );						// delta unemployment (t-1)
-	v[9] = VL( "U", 1 );						// unemployment (t-1)
+	v[8] = VL( "d_Ue", 1 );						// delta unemployment (t-1)
+	v[9] = VL( "Ue", 1 );						// unemployment (t-1)
 	
 	switch ( ( int ) V( "flagHeterWage" ) )		// how consider productivity?
 	{	
 		case 0:									// all homogeneous (K+S std.)
-			v[6] = VL( "d_Am", 1 );				// delta productivity (global)
-			v[7] = VL( "Am", 1 );				// avg. productivity (global)
+			v[6] = VL( "d_Aavg2e", 1 );				// delta productivity (global)
+			v[7] = VL( "Aavg2e", 1 );				// avg. productivity (global)
 			break;	
 		case 1:									// firm-level heterogeneity
 			if ( VS( cur, "_ind_ee2" ) )		// handle entrants
