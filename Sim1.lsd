@@ -298,11 +298,15 @@ Label Root
 		Var: d_Ue
 		Var: sAvg2
 		Var: woAvg2
+		Var: woMax2
+		Var: woMin2
 		Var: wAvg
 		Var: wAvgEmp
 		Var: wAvg1
 		Var: wAvg2
 		Var: wrAvg
+		Var: wrMin
+		Var: wrMax
 		Var: wsAvg
 		Var: wGini
 		Var: wLogSD
@@ -526,7 +530,7 @@ Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
 Param: Ts 0 n + n n	4
-Param: wMin 0 n + n n	0
+Param: wMin 0 n + n n	0.1
 Param: woErrSD 0 n + n n	0.1
 Param: nQemp 0 n + n n	5
 Param: nQunemp 0 n + n n	5
@@ -551,11 +555,15 @@ Var: Ue 1 s + n n	0
 Var: d_Ue 1 n + n n	0
 Var: sAvg2 0 s + n n
 Var: woAvg2 1 s + n n	0
+Var: woMax2 1 s + n n	0
+Var: woMin2 0 s + n n
 Var: wAvg 1 s + n n	0
 Var: wAvgEmp 0 s + n n
 Var: wAvg1 0 s + n n
 Var: wAvg2 1 s + n n	0
 Var: wrAvg 0 s + n n
+Var: wrMin 0 s + n n
+Var: wrMax 0 s + n n
 Var: wsAvg 0 s + n n
 Var: wGini 0 s + n n
 Var: wLogSD 0 s + n n
@@ -1787,7 +1795,6 @@ Variable_dw
 Periodic (centralized) wage adjustment factor.
 
 'dw' appears in the equation for: _w.
-
 _INIT_
 
 END_DESCRIPTION
@@ -1863,9 +1870,14 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_flagHeterWage
-Level of wage heteregeneity
+Level of wage heteregeneity:
+0 - firm and worker level homogeneous (K+S default)
+1 - firm-level heterogeneity only (require flagFirstMover=0)
+2 - firm and worker-level heterogeneity
+
+'flagHeterWage' appears in the equation for: hires2e, _wo2, _w, _wr.
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagWagePremium
@@ -1986,7 +1998,7 @@ END_DESCRIPTION
 Parameter_wMin
 Minimum wage imposed to hiring firms (>=0)
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_woErrSD
@@ -2149,6 +2161,25 @@ _INIT_
  All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_woMax2
+Highest wage offered by a firm in sector 2.
+Also sorts the firms offer list in decreasing order.
+
+'woMax2' appears in the equation for: initLaborMkt, hires1e, _w.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_woMin2
+Lowest wage offered by a firm in sector 2.
+Never called, value is updated in woMax2 because of list management
+because of the risk list being already destroyed when called.
+
+'woMin2' appears in the equation for: woMax2.
+_INIT_
+
+END_DESCRIPTION
+
 Variable_wAvg
 Average wage received by workers (including unemployment benefits)
 _INIT_
@@ -2183,6 +2214,22 @@ Variable_wrAvg
 Average wage requested by workers
 
 'wrAvg' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wrMin
+Lowest wage requested by workers
+
+'wrMin' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wrMax
+Highest wage requested by workers
+
+'wrMax' appears in the equation for: wrMin.
 _INIT_
 
 END_DESCRIPTION
@@ -2256,6 +2303,10 @@ _INIT_
 END_DESCRIPTION
 
 Variable_quits1
+Number of workers quitting jobs (not fired) in period in sector 1.
+Should never be called by LSD, as the variable is calculated in equation
+for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+
 'quits1' appears in the equation for: hires1e.
 _INIT_
 All 1 instances equal to 0.
@@ -2264,7 +2315,7 @@ END_DESCRIPTION
 Variable_quits2
 Workers quitting (not fired) in sector 2
 
-'quits2' appears in the equation for: (never used).
+'quits2' appears in the equation for: Lexit2e.
 _INIT_
 
 END_DESCRIPTION

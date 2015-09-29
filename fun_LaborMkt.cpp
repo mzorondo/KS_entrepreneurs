@@ -6,7 +6,7 @@
 #include "fun_head.h"							// LSD definitions
 
 // workaround for gcc bug when using LSD 6.4
-#if _LSD_MAJOR_ < 7								// check for LSD lower than 7.0
+#ifndef _LSD_MAJOR_								// check for LSD lower than 7.0
 #define NAMESPACE std::
 #endif
 
@@ -164,7 +164,8 @@ CYCLE( cur, "Worker" )
 }
 
 // synchronize lagged aggregated variables initial values
-WRITEL( "wAvg", v[1], -1 );						// set average previous wage
+WRITEL( "woMax2", v[1], -1 );						// set initial wages
+WRITEL( "wAvg", v[1], -1 );
 WRITEL( "wAvg2", v[1], -1 );
 WRITEL( "woAvg2", v[1], -1 );
 
@@ -439,11 +440,9 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 
 // hires in sector 1, scaled and rounded up
 j = ceil( ( v[2] + v[3] - VL( "L1e", 1 ) ) / k );
-			
-// sort firms in sector 2 according to offer value (descending) 
-firms2wo.sort( descend );
-it = firms2wo.begin();
-v[5] = it->attr;								// use best wage offer
+
+// get current top wage offered (and also sort the offers list)
+v[5] = V( "woMax2" );
 
 if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled/expens.?
 	// sort sector 1 candidate list in decreasing skills/wages order
@@ -886,6 +885,33 @@ CYCLE( cur, "Firm2" )							// scan all firms in sector 2
 RESULT( v[0] / V( "N2" ) )						// compute average
 
 
+EQUATION( "woMax2" )
+/*
+Highest wage offered by a firm in sector 2.
+Also sorts the firms offer list in decreasing order.
+*/
+
+firms2wo.sort( descend );						// sort according to value
+
+it = firms2wo.end();							// end of list (no firm)
+--it;											// pointer to last firm
+WRITE( "woMin2", it->attr );					// update min here (timing)
+
+it = firms2wo.begin();							// pointer to first firm
+
+RESULT( it->attr )								// best offer value
+
+
+EQUATION( "woMin2" )
+/*
+Lowest wage offered by a firm in sector 2.
+Never called, value is updated in woMax2 because of list management
+because of the risk list being already destroyed when called.
+*/
+
+RESULT( -1 )									// signal error if called
+
+
 EQUATION( "wrAvg" )
 /*
 Average wage requested by workers
@@ -896,6 +922,38 @@ CYCLE( cur, "Worker" )							// scan all workers
 	v[0] += VS( cur, "_wr" );
 
 RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
+
+
+EQUATION( "wrMax" )
+/*
+Highest wage requested by workers
+*/
+
+v[0] = 0;										// current max = 0
+CYCLE( cur, "Worker" )							// scan all workers
+{
+	v[1] = VS( cur, "_wr" );
+	if ( v[1] > v[0] )
+		v[0] = v[1];
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "wrMin" )
+/*
+Lowest wage requested by workers
+*/
+
+v[0] = V( "wrMax" );							// current min = max
+CYCLE( cur, "Worker" )							// scan all workers
+{
+	v[1] = VS( cur, "_wr" );
+	if ( v[1] < v[0] )
+		v[0] = v[1];
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "wsAvg" )
@@ -1181,7 +1239,7 @@ else
 				break;
 
 			case 2:
-				// introduce some noise it he firm reading of the average offers
+				// introduce some noise it the firm reading of the average offers
 				v[14] = VL( "woAvg2", 1 );
 				v[14] = norm( v[14], V( "woErrSD" ) * v[14] );
 				if ( CURRENT != 0 )				// valid  offer last period?
@@ -1194,12 +1252,16 @@ else
 	else										// no: pick the cheapest workers
 	{
 		V( "applAvg" );							// ensure applications are done
+		k = V( "laborScale" );					// labor scaling
+		j = ceil( V( "_d_Ld2e" ) * ( 1 + V( "s" ) ) / k );
+												// number of workers (scaled)
+		// sort firm's candidate list in increasing wages order
+		EXEC_EXT( extFirm2, candidates, sort, ascend );
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
-		v[10] = V( "_Ld2e" ) / V( "laborScale" );// number of workers (scaled)
 		CYCLE_EXT( it, extFirm2, candidates )	// run over all firm's workers
-			if ( ++i >= v[10] )
+			if ( ++i >= j )
 				break;							// stop when enough workers
 
 		v[0] = it->attr;						// i-th worker wage
@@ -1217,14 +1279,11 @@ if ( ! V( "_ind_ee2" ) )
 		v[0] = v[15];
 }
 
-// save offer in global offers set if required (because attr = wr)
-if ( V( "flagFirstMover" ) == 0 )
-{
-	setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
-	firms2wo.push_back( offer );
-}
+// save offer in global offers set
+setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
+firms2wo.push_back( offer );
 
-RESULT( v[0] )									// return highest wage in group
+RESULT( v[0] )
 
 
 /*---------------------------- Support equations -----------------------------*/
@@ -1444,7 +1503,9 @@ EQUATION( "_w" )
 Effective wage received
 */
 
-if ( ! V( "_employed" ) )						// unemployed?
+l = V( "_employed" );							// employment situation
+
+if ( ! l )										// unemployed?
 	if ( V( "flagC" ) == 2 )					// unemployment wage available?
 		v[0] = VL( "wAvg", 1 ) * V( "wu" );		// calculate benefit
 	else
@@ -1457,10 +1518,6 @@ else
 	if ( V( "flagHeterWage" ) == 0 )			// homogeneous wages
 		END_EQUATION( V( "w" ) );				// use K+S generated value
 
-	if ( V( "_employed" ) == 1 )				// handle sector 1 workers
-		END_EQUATION( CURRENT * ( 1 + V( "dw" ) ) );// use K+S generated value
-
-	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// productivity adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
@@ -1469,26 +1526,34 @@ else
 	v[8] = VL( "d_Ue", 1 );						// delta unemployment (t-1)
 	v[9] = VL( "Ue", 1 );						// unemployment (t-1)
 	
-	switch ( ( int ) V( "flagHeterWage" ) )		// how consider productivity?
-	{	
-		case 0:									// all homogeneous (K+S std.)
-			END_EQUATION( V( "w" ) );			// use K+S generated value
-			break;	
-		case 1:									// firm-level heterogeneity
-			if ( VS( cur, "_ind_ee2" ) )		// handle entrants
-				v[6] = v[7] = 0;
-			else
-			{
-				v[6] = VLS( cur, "_d_A2e", 1 );	// delta productivity (firm)
-				v[7] = VLS( cur, "_A2e", 1 );	// productivity (firm)
-			}
-			break;	
-		case 2:									// worker-level heterogeneity
-			v[6] = VL( "_d_s", 1 );				// delta skills (worker)
-			v[7] = VL( "_s", 1 );				// skills (worker)
-			break;
+	if ( l == 1 )								// worker in sector 1?
+	{
+		v[6] = VL( "d_Am", 1 );					// average productivity change
+		v[7] = VL( "Am", 1 );					// average productivity
 	}
-
+	else										// sector 2 workers
+	{
+		cur = V_EXT( extWorker, employer2 );		// pointer to employer
+		switch ( ( int ) V( "flagHeterWage" ) )		// how consider productivity?
+		{	
+			case 0:									// all homogeneous (K+S std.)
+				END_EQUATION( V( "w" ) );			// use K+S generated value
+				break;	
+			case 1:									// firm-level heterogeneity
+				if ( VS( cur, "_ind_ee2" ) )		// handle entrants
+					v[6] = v[7] = 0;
+				else
+				{
+					v[6] = VLS( cur, "_d_A2e", 1 );	// delta productivity (firm)
+					v[7] = VLS( cur, "_A2e", 1 );	// productivity (firm)
+				}
+				break;	
+			case 2:									// worker-level heterogeneity
+				v[6] = VL( "_d_s", 1 );				// delta skills (worker)
+				v[7] = VL( "_s", 1 );				// skills (worker)
+				break;
+		}
+	}
 	// handle initial periods
 	v[11] = v[5] == 0 ? 0 : v[4] / v[5];
 	v[12] = v[7] == 0 ? 0 : v[6] / v[7];
@@ -1499,7 +1564,8 @@ else
 	v[0] = CURRENT * v[10];
 
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( V( "flagFireRule" ) == 1 && cur != NULL && ! VS( cur, "_ind_ee2" ) )
+	if ( l == 2 && V( "flagFireRule" ) == 1 && 
+		 cur != NULL && ! VS( cur, "_ind_ee2" ) )
 	{
 		v[11] = V( "_wfull" ) * v[10];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[11] );				// keep wage ceiling updated
@@ -1523,15 +1589,12 @@ Requested/required wage to accept job offer
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	END_EQUATION( V( "w" ) );
 
-v[1] = V( "_wR" );								// reservation wage
-v[2] = V( "_ws" );								// satisfacing wage
-v[3] = VL( "_w", 1 );							// last wage
-v[4] = V( "epsilon" );							// adjustment step
-
 if ( ! V( "_employed" ) )						// unemployed?
-	v[0] = max( v[1], v[2] );					// yes: base on satisfacing wage
+	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
 else
-	v[0] = v[3] * ( 1 + v[4] );					// no: base on last wage
+	v[0] = CURRENT * ( 1 + V( "epsilon" ) );	// no: base on last wage
+
+v[0] = max( v[0], V( "wMin" ) );				// adjust to minimum if needed
 
 RESULT( v[0] )
 
@@ -1992,8 +2055,7 @@ void quit_worker( object *worker )
 		// remove from sector 1 workers pool, if found
 		if ( it != firms1workers.end() )
 		{
-			cur = SEARCHS( worker->up, "quits1" );
-			INCRS( cur, "quits1", k );
+			INCRS( worker->up, "quits1", k );
 			firms1workers.erase( it );
 		}
 	}
