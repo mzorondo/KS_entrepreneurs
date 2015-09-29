@@ -1,3 +1,6 @@
+// Include c/c++ Libraries
+#include <sstream>
+
 // Include Newmat Libraries
 #include <newmat.h>
 #include <newmatio.h>

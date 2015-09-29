@@ -722,7 +722,7 @@ v[1] = VS_OBJ_COUNTRY( PARENT, nclient, v[0] );
 v[2] = VS_OBJ_COUNTRY( PARENT, W1, 1, v[0] );
 v[3] = VS_OBJ_COUNTRY( PARENT, A1p, v[0] );
 v[4] = VS_COUNTRY( PARENT, A_mi );
-if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! isinf( v[4] ) )
+if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! NAMESPACE isinf( v[4] ) )
 	v[5] = log( v[3] ) - v[4];
 else
 	v[5] = NAN;
@@ -739,7 +739,7 @@ v[3] = VS_OBJ_COUNTRY( PARENT, W2, 1, v[0] );
 v[4] = VS_OBJ_COUNTRY( PARENT, Ke, v[0] );
 v[5] = VS_OBJ_COUNTRY( PARENT, A2, v[0] );
 v[6] = VS_COUNTRY( PARENT, A_mi );
-if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! isinf( v[6] ) )
+if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! NAMESPACE isinf( v[6] ) )
 	v[7] = log( v[5] ) - v[6];
 else
 	v[7] = NAN;

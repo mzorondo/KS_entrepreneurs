@@ -1,9 +1,16 @@
-#include "fun_head.h"
-#include "investment_include.h"					// define all K+S variables
-
+// C++ additional standard libraries used
 #include <algorithm>							// sort library
 #include <list>									// list container library
 #include <vector>								// vector container library
+
+#include "fun_head.h"							// LSD definitions
+
+// workaround for gcc bug when using LSD 6.4
+#if _LSD_MAJOR_ < 7								// check for LSD lower than 7.0
+#define NAMESPACE std::
+#endif
+
+#include "investment_include.h"					// define all K+S variables
 
 using namespace std;							// libraries name space default
 
