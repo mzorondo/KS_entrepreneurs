@@ -146,6 +146,7 @@ RowVector Ld1d{(int)N1};		// Domanda di lavoro desired (before shortage adjustme
 RowVector Ld1rd{(int)N1};		// Domanda lavoro R&D
 RowVector fires1{(int)N1};		// number of fired workers in period
 RowVector hires1{(int)N1};		// number of hired workers in period
+RowVector w1{(int)N1};			// average wage paid in previous period
 RowVector ee1{(int)N1};			// Vettore per entrata imprese
 RowVector ind_ee1{(int)N1};		// Vettore indici per entrata imprese
 RowVector nclient{(int)N1};		// Numero clienti
@@ -169,10 +170,10 @@ RowVector Patw{(int)N1+(int)N1f};// Vettore durata residua Patent con imprese mo
 
 // Imprese settore manifatturiero
 
-Matrix D2{5,(int)N2};			// Domanda (N2 = numero imprese, 2 = memoria tempo)
+Matrix D2{5,(int)N2};			// Domanda (N2 = numero imprese, 5 = memoria tempo)
 Matrix De{3,(int)N2};			// Domanda attesa
 Matrix f2{3,(int)N2};			// Market share
-Matrix E2{2,(int)N2};			// Competitivit‡
+Matrix E2{2,(int)N2};			// Competitivita
 Matrix c2{2,(int)N2};			// Costo unitario di produzione
 Matrix Q2{2,(int)N2};			// Produzione (after labor shortage & financial constraint)
 Matrix N{2,(int)N2};			// Scorte
@@ -188,16 +189,18 @@ Matrix p2{2,(int)N2};			// Prezzo
 Matrix mu2{2,(int)N2};			// Vettore mark-up
 Matrix Ld2{2,(int)N2};			// Domanda di lavoro effective (after shortage adjustment)
 
-ColumnVector Em2{2};			// Competitività media settore manifatturiero
+ColumnVector Em2{2};			// Competitivita media settore manifatturiero
 
 RowVector EId{(int)N2};			// Investimento espansione desiderato
 RowVector SId{(int)N2};			// Investimento sostituzione desiderato
-RowVector A2{(int)N2};			// Produttività media 
-RowVector A2e{(int)N2};			// Produttività effettiva
+RowVector A2{(int)N2};			// Produttivita media
+RowVector A2e{(int)N2};			// Produttivita effettiva
+RowVector A2p{(int)N2};			// Potential productivity considering labor skills
 RowVector c2e{(int)N2};			// Costo di produzione effettivo
 RowVector Ld2d{(int)N2};		// Domanda di lavoro desired (before shortage adjustment)
 RowVector fires2{(int)N2};		// number of fired workers in period
 RowVector hires2{(int)N2};		// number of hired workers in period
+RowVector w2{(int)N2};			// average wage paid in previous period
 RowVector l2{(int)N2};			// Domanda non soddisfatta
 RowVector n_mach{(int)N2};		// Numero macchine impresa j
 RowVector Qd{(int)N2};			// Produzione desiderata (before financial constraint)
@@ -239,7 +242,7 @@ int ***age;						// matrice 3D età macchine
 double *Td;						// vettore distanza tecnologica
 double *Tdw;
 
-Matrix A{(int)T,(int)N1};		// Matrice che contiene produttivit‡ macchine esistenti
+Matrix A{(int)T,(int)N1};		// Matrice che contiene produttivita macchine esistenti
 Matrix C{(int)T,(int)N1};		// Matrice che contiene costi macchine esistenti 
 Matrix Match{(int)N2,(int)N1};	// Matrice matching tra fornitori/client
 Matrix mat2d{(int)T,(int)N1};
@@ -262,6 +265,7 @@ ColumnVector A1ptop{2};			// Produttività processo frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
 
 double Cons;					// Consumi
+double Scons;					// accumulated consumers savings (unfulfilled consumption)
 double Imon;					// Investimenti monetari
 double EItot;					// Investimenti d'espansione totali reali
 double SItot;					// Investimenti sostituzione totali reali
@@ -295,17 +299,13 @@ double hires1tot;				// total hires in sector 1 (effective)
 double hires2tot;				// total hires in sector 2 (effective)
 double fires1tot;				// total fires in sector 1 (effective)
 double fires2tot;				// total fires in sector 2 (effective)
-double Lentry1;					// labor entry rate in sector 1
 double Lentry2;					// labor entry rate in sector 2
-double Lexit1;					// labor exit rate in sector 1
 double Lexit2;					// labor exit rate in sector 2
-double Lvacan1;					// labor vacancy rate in sector 1
 double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
 double l2m;						// Medie
 double p2m;
 double LSe;
-double LD2e;
 double d_cpi;
 double d_Am;
 double d_U;
@@ -318,10 +318,6 @@ double Ir;
 double Ir2;
 double dNtot;
 double dw;
-double avg_prod;
-double avg_w;
-double avg_y;
-double avg_LS;
 double Y0;
 double GDP1;
 double Am0;
@@ -336,43 +332,33 @@ double A1m;
 double ftot1;
 double Itot;
 double D1tot;
-double Qpast;
-double gcont;
 double npayback;
 double mintao;
 double Q2tot;
 double D2tot;
 double Cpast;
-double l2tot;
 double machtemp;
 double Am1;
 double Am2;
 double Cres;
 double Cresbis;
-double Amm;
 double p1m;
 double c1m;
 double S1m;
-double Q1m;
 double age0;
 double Netot;
 double Nt1tot;
 double Nt2tot;
 double D20;
 double agetop;
-double m2m;
 double dNmtot;
 double Cmon;
 double GDPm;
 double A_mi;
 double A1_mi;
 double A_sd;
-double A2scr;
-double A1scr;
-double A_mi_nolog;
 
 double LD0; // Variabili in più rispetto a inv_GD
-double avg_LD;
 double Pi20;
 double avg_Pi2;
 double Pi10;
@@ -457,13 +443,10 @@ double A1favg;
 double A1pfavg;
 double A1fstd;
 double A1pfstd;
-double A1ratio;
-double A1pratio;
 double Am1bis;
 double A1avg;
 double A1pavg;
 
-float rnf;
 float parber;					// Parametro Bernulli
 
 int i;							// Indici per cicli
@@ -490,7 +473,6 @@ int t00;
 int nwm1;
 int nwm2;
 int cont;
-int nsize;
 int newbroch;					// Numero di nuovi clienti da contattare
 int step;
 int stepbis;
@@ -498,6 +480,4 @@ int nextmax1;
 int nextmax2;
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
-int imc;
-int errFULLEMP;					// flag errore full employment
 };

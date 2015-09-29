@@ -1,6 +1,3 @@
-// Include c/c++ Libraries
-#include <sstream>
-
 // Include Newmat Libraries
 #include <newmat.h>
 #include <newmatio.h>
@@ -28,5 +25,11 @@ string LONGSTR(long);				// Convert int to string
 #define VS_OBJ_COUNTRY( O, X, ... ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0. )
 #define WRITE_COUNTRY( X, Y ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X = Y;
 #define WRITES_COUNTRY( O, X, Y ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X = Y;
-#define RUN_COUNTRY( X, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ );
-#define RUNS_COUNTRY( O, X, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ );
+#define WRITE_OBJ_COUNTRY( X, Y, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) = Y;
+#define WRITES_OBJ_COUNTRY( O, X, Y, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) = Y;
+#define EXEC_COUNTRY( X, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ );
+#define EXECS_COUNTRY( O, X, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ );
+
+// access to K+S 3D arrays
+#define V_3DA_COUNTRY( X, Y, W, Z ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ][ Z ] : 0. )
+#define VS_3DA_COUNTRY( O, X, Y, W, Z ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ][ Z ] : 0. )

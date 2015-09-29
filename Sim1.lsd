@@ -28,7 +28,6 @@ Label Root
 			Var: _L2e
 			Var: _Lc2
 			Var: _Ld2e
-			Var: _d_L2e
 			Var: _d_Ld2e
 			Var: _Lu2e
 			Var: _Pi2
@@ -43,6 +42,7 @@ Label Root
 			Var: _f2
 			Var: _p2
 			Var: _wo2
+			Var: _wAvg2
 			Var: _ind_ee2
 			Var: _fires2e
 			Var: _hires2e
@@ -99,6 +99,7 @@ Label Root
 		Param: flagTCGEN
 		Param: flagTC
 		Param: A0
+		Param: Crec
 		Param: K0
 		Param: LS0
 		Param: N1
@@ -207,12 +208,10 @@ Label Root
 		Var: LD2tot
 		Var: LD1dtot
 		Var: LD2dtot
+		Var: LD1rdtot
 		Var: LS
-		Var: Lentry1
 		Var: Lentry2
-		Var: Lexit1
 		Var: Lexit2
-		Var: Lvacan1
 		Var: Lvacan2
 		Var: Mutot
 		Var: Ntot
@@ -225,6 +224,7 @@ Label Root
 		Var: Pitot2
 		Var: Qtot1
 		Var: Qtot2
+		Var: Scons
 		Var: Stot1
 		Var: Stot2
 		Var: SItot
@@ -278,7 +278,8 @@ Label Root
 		Param: nQunemp
 		Param: laborScale
 		Func: updFirms2ptr
-		Var: initLabor
+		Var: initLaborMkt
+		Var: feedLaborMkt
 		Var: Aavg2e
 		Var: d_Aavg2e
 		Var: Le
@@ -297,6 +298,9 @@ Label Root
 		Var: sAvg2
 		Var: woAvg2
 		Var: wAvg
+		Var: wAvgEmp
+		Var: wAvg1
+		Var: wAvg2
 		Var: wrAvg
 		Var: wsAvg
 		Var: wGini
@@ -321,8 +325,8 @@ Label Root
 }
 
 
-
 DATA
+
 Object: Root C	1
 Var: init 0 n + n n
 Var: runCountry 0 n + n n
@@ -335,7 +339,7 @@ Param: flagENTRY 0 n + n n	3
 Param: flagdie 0 n + n n	1
 Param: flagdieW 0 n + n n	1
 Param: flagdieP 0 n + n n	1
-Param: flagTAX 0 n + n n	2
+Param: flagTAX 0 n + n n	1
 Param: flagPC 0 n + n n	0
 Param: flagC 0 n + n n	2
 Param: flagCN 0 n + n n	1
@@ -347,6 +351,7 @@ Param: flagSticky 0 n + n n	0
 Param: flagTCGEN 0 n + n n	2
 Param: flagTC 0 n + n n	1
 Param: A0 0 n + n n	1
+Param: Crec 0 n + n n	0.2
 Param: K0 0 n + n n	800
 Param: LS0 0 n + n n	250000
 Param: N1 0 n + n n	50
@@ -455,12 +460,10 @@ Var: LD1tot 0 s + n n
 Var: LD2tot 0 s + n n
 Var: LD1dtot 0 s + n n
 Var: LD2dtot 0 s + n n
+Var: LD1rdtot 0 s + n n
 Var: LS 0 n + n n
-Var: Lentry1 0 n + n n
 Var: Lentry2 0 s + n n
-Var: Lexit1 0 n + n n
 Var: Lexit2 0 s + n n
-Var: Lvacan1 0 n + n n
 Var: Lvacan2 0 s + n n
 Var: Mutot 0 n + n n
 Var: Ntot 0 n + n n
@@ -473,6 +476,7 @@ Var: Pitot1 0 n + n n
 Var: Pitot2 0 s + n n
 Var: Qtot1 0 n + n n
 Var: Qtot2 0 s + n n
+Var: Scons 0 s + n n
 Var: Stot1 0 n + n n
 Var: Stot2 0 n + n n
 Var: SItot 0 n + n n
@@ -481,7 +485,7 @@ Var: U 1 s + n n	0
 Var: d_U 1 n + n n	0
 Var: Wtot1 0 n + n n
 Var: Wtot2 0 n + n n
-Var: cpi 1 n + n n	0
+Var: cpi 1 s + n n	0
 Var: d_cpi 1 n + n n	0
 Var: diff_cpi 0 n + n n
 Var: hires1tot 0 s + n n
@@ -490,11 +494,11 @@ Var: fires1tot 0 s + n n
 Var: fires2tot 0 s + n n
 Var: next1 0 n + n n
 Var: next2 0 n + n n
-Var: ppi 0 n + n n
+Var: ppi 0 s + n n
 Var: rw 0 s + n n
 Var: w 0 s + n n
 Var: diff_w 0 n + n n
-Param: flagFeedLaborMkt 0 n + n n	0
+Param: flagFeedLaborMkt 0 n + n n	1
 Param: flagSearchMode 0 n + n n	0
 Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
@@ -526,7 +530,8 @@ Param: nQemp 0 n + n n	5
 Param: nQunemp 0 n + n n	5
 Param: laborScale 0 n + n n	1
 Func: updFirms2ptr 0 n + n n
-Var: initLabor 0 n + n n
+Var: initLaborMkt 0 n + n n
+Var: feedLaborMkt 0 n + n n
 Var: Aavg2e 1 s + n n	0
 Var: d_Aavg2e 1 n + n n	0
 Var: Le 0 s + n n
@@ -545,6 +550,9 @@ Var: d_Ue 1 n + n n	0
 Var: sAvg2 0 s + n n
 Var: woAvg2 1 s + n n	0
 Var: wAvg 1 s + n n	0
+Var: wAvgEmp 0 s + n n
+Var: wAvg1 0 s + n n
+Var: wAvg2 1 s + n n	0
 Var: wrAvg 0 s + n n
 Var: wsAvg 0 s + n n
 Var: wGini 0 s + n n
@@ -579,7 +587,6 @@ Var: _A2scr 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Lc2 0 n + n n
 Var: _Ld2e 0 n + n n
-Var: _d_L2e 0 n + n n
 Var: _d_Ld2e 0 n + n n
 Var: _Lu2e 0 n + n n
 Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -594,6 +601,7 @@ Var: _S2 0 n + n n
 Var: _f2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _p2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _wAvg2 0 n + n n
 Var: _ind_ee2 0 n + n n
 Var: _fires2e 0 n + n n
 Var: _hires2e 0 n + n n
@@ -626,10 +634,10 @@ Var: _Tu 0 n + n n
 Var: _Te 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
 SIM_NUM 1
-SEED 3
+SEED 2
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
-MODELREPORT modelreport.html
+ MODELREPORT modelreport.html
 
 DESCRIPTION
 
@@ -718,7 +726,7 @@ flag per applicazione tasse
 =1 tasse su profitti e salari
 =2 tasse solo su profitti
 _INIT_
- All 1 instances equal to 2.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagPC
@@ -736,10 +744,11 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_flagCN
-flag contabilità nazionale: 1 C =  Q2+N
-			    0 C >= Q2+N
+flag contabilità nazionale: 0 C =  Q2+N
+			    1 C >= Q2+N
+                            2 C >= Q2+N with limit
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagGDP
@@ -770,7 +779,7 @@ END_DESCRIPTION
 Parameter_flagEXTRA
 Flag per marocchini in forza lavoro =1 marocchi
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagSticky
@@ -801,6 +810,12 @@ Parameter_A0
 Inizializzazione produttività
 _INIT_
  All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_Crec
+Unfulfilled past consumption recover limit (as fraction of current consumption)
+_INIT_
+All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_K0
@@ -992,7 +1007,7 @@ END_DESCRIPTION
 Parameter_w0
 Inizializzazione salario
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_f1max
@@ -1496,14 +1511,16 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_LS
-Labor supply
+Variable_LD1rdtot
+Final R&D labor demand for sector 1.
+
+'LD1rdtot' appears in the equation for: hires1e.
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Lentry1
-Entry rate of labor (hires over labor employed) in sector 1
+Variable_LS
+Labor supply
 _INIT_
 
 END_DESCRIPTION
@@ -1514,20 +1531,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Lexit1
-Exit rate of labor (fires over labor employed) in sector 1
-_INIT_
-
-END_DESCRIPTION
-
 Variable_Lexit2
 Exit rate of labor (fires over labor employed) in sector 2
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Lvacan1
-Vacancy rate of labor (unfilled positions over labor employed) in sector 1
 _INIT_
 
 END_DESCRIPTION
@@ -1626,6 +1631,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Scons
+accumulated consumers savings (unfulfilled consumption)
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Stot1
 'Stot1' appears in the equation for: .
 _INIT_
@@ -1688,8 +1699,10 @@ Variable_cpi
 Consumption Price Index.
 
 'cpi' appears in the equation for: (Never Used).
+
 _INIT_
  All 1 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable_d_cpi
@@ -1750,6 +1763,7 @@ Variable_ppi
 Production Price Index.
 
 'ppi' appears in the equation for: (Never Used).
+
 _INIT_
 
 END_DESCRIPTION
@@ -1783,7 +1797,7 @@ Feed labor market results back into main K+S country object
 0 - do not feed back (K+S is not affected by labor market)
 1 - feed back results (labor market influences main K+S)
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagSearchMode
@@ -1997,8 +2011,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_initLabor
+Variable_initLaborMkt
 Initialize labor-specific objects and settings
+_INIT_
+
+END_DESCRIPTION
+
+Variable_feedLaborMkt
+(no description available)
 _INIT_
 
 END_DESCRIPTION
@@ -2125,6 +2145,30 @@ Variable_wAvg
 Average wage received by workers (including unemployment benefits)
 _INIT_
  All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wAvgEmp
+Average wage received by employed workers (excluding unemployment benefits)
+
+'wAvgEmp' appears in the equation for: feedLaborMkt.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wAvg1
+Average wage received by workers in sector 1
+
+'wAvg1' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wAvg2
+Average wage received by workers in sector 2
+
+'wAvg2' appears in the equation for: (never used).
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_wrAvg
@@ -2303,8 +2347,10 @@ Variable__A2e
 Labor potential productivity for firm in sector 2
 
 '_A2e' appears in the equation for: Aavg2e, _d_Ld2e, _wo2, _d_A2e, _w.
+
 _INIT_
 All 200 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable__d_A2e
@@ -2323,8 +2369,10 @@ END_DESCRIPTION
 
 Variable__L2e
 Effective labor available for firm in sector 2
+
 _INIT_
  All 200 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable__Lc2
@@ -2339,14 +2387,9 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__d_L2e
-Effective variation in the number of workers of firm
-_INIT_
-
-END_DESCRIPTION
-
 Variable__d_Ld2e
 Expected incremental labor demand of firm in sector 2 for the period
+
 _INIT_
 
 END_DESCRIPTION
@@ -2365,18 +2408,22 @@ END_DESCRIPTION
 
 Variable__Q2
 Effective production volume for a firm in sector 2 (from K+S)
+
 _INIT_
 
 END_DESCRIPTION
 
 Variable__Q2e
 Effective production volume
+
 _INIT_
  All 200 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable__Qd2
 Desired production volume
+
 _INIT_
 
 END_DESCRIPTION
@@ -2395,6 +2442,7 @@ END_DESCRIPTION
 
 Variable__d_Qd2e
 Desired production change (absolute)
+
 _INIT_
 
 END_DESCRIPTION
@@ -2427,6 +2475,15 @@ Variable__wo2
 Wage offered to workers in queue of firm in sector 2
 _INIT_
  All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__wAvg2
+Average wage paid by firm in sector 2
+
+'_wAvg2' appears in the equation for: feedLaborMkt, wAvg2.
+
+_INIT_
+
 END_DESCRIPTION
 
 Variable__ind_ee2
@@ -2595,8 +2652,10 @@ END_DESCRIPTION
 
 Variable__Qp
 Potential production with current worker skills in current technology
+
 _INIT_
- All 250 instances equal to 0.
+All 1000 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable__Tu

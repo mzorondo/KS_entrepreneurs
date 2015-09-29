@@ -122,3 +122,4 @@ double delta1;			// Parametro aspettative first order adaptive
 double delta5;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005
 double delta6;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005
 
+double Crec;			// Unfulfilled past consumption recover limit (as fraction of current consumption)

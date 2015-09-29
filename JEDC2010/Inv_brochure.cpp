@@ -46,7 +46,7 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 			if (A1(i) > 0)
 			{
 				//if (Match(j,i)==1 && A1(i)/p1(1,i) > A1(indforn)/p1(1,indforn)) // Impresa sceglie fornitore con max A/p
-				if (Match(j, i) == 1 && p1(1, i)*(w(2) / A1(i))*b < p1(1, indforn)*(w(2) / A1(indforn))*b) //Impresa sceglie fornitore con minore p*c*b 
+				if (Match(j, i) == 1 && p1(1, i)*(w1(i) / A1(i))*b < p1(1, indforn)*(w1(i) / A1(indforn))*b) //Impresa sceglie fornitore con minore p*c*b 
 					indforn = i;
 			}
 			else 

@@ -81,13 +81,16 @@ void INVEST(void)									// Investimenti
 
 		if (Qd(j) > 0 && Qd(j) < K(j))				// Produzione minore capitale: uso
 		{
-			COSTPROD();								// macchine pi‚àöœÄ produttive
+			COSTPROD();								// macchine piu produttive
 		}
 		else
 		{
-			A2e(j) = A2(j);
+			// if LSD labor market, use the productivity potential considering the labor skills
+			if ( VS( root, "flagFeedLaborMkt" ) == 1 && t > 2 )	// potential only valid for t>2
+				A2e(j) = A2p(j);
+			else
+				A2e(j) = A2(j);
 			c2e(j) = c2(1, j);
-
 		}
 
 		PRODORD();						// calcolo investimenti totali domandati con credito
@@ -171,9 +174,9 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			g_pb[tt - 1][i - 1][j - 1] = 0;								// Se macchina non deve essere
 			if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < A1(indforn))	// sostituita (>b) g_pb rimane 0
 			{													// altrimenti memorizzo numero 
-				//payback=p1/(w(2)/A(tt,i)-w(2)/A1(indforn));	// macchine da sostituire. 
-				if (w(2) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
-					payback = p1(1, indforn) / (w(2) / A(tt, i) - w(2) / A1(indforn));
+				//payback=p1/(w2(j)/A(tt,i)-w2(j)/A1(indforn));	// macchine da sostituire. 
+				if (w2(j) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
+					payback = p1(1, indforn) / (w2(j) / A(tt, i) - w2(j) / A1(indforn));
 				else 
 					plog("\n ERRORE: payback divisione per zero!!!");
 
@@ -189,7 +192,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 				}
 			}
 			if (g[tt - 1][i - 1][j - 1] > 0 && g_pb[tt - 1][i - 1][j - 1] == 0 && age[tt - 1][i - 1][j - 1] > agemax)
-			{ // Macchine scrappate anche se superano et‚àö‚Ä† massima
+			{ // Macchine scrappate anche se superano eta massima
 				//npayback++;
 				g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 				C_pb[tt - 1][i - 1][j - 1] = C(tt, i);			// costo produzione macchine sostituire
@@ -268,6 +271,10 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 		else 
 			plog("\n ERRORE: nmachprod = 0!!!");
 	}
+	
+	// if LSD labor market, use the productivity potential considering the labor skills
+	if ( VS( root, "flagFeedLaborMkt" ) == 1 && t > 2 )		// potential only valid for t>2
+		A2e = A2p;
 }
 
 //-------------------------------------------------------------------------------------------
@@ -304,7 +311,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 			else 
 				plog("\n ERRORE: c2e(j) == 0!!!");
 			W2(1, j) = 1;
-			Deb2(1, i) += debres2(j);
+			Deb2(1, j) += debres2(j);
 			debres2(j) = 0;
 			if (Q2(1, j) < 1)		// Se impresa non riesce a produrre, muore
 			{
@@ -316,9 +323,9 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 			flag = 2;
 			if (I(2, j) > 0)  // conto quante imprese che hanno pagate macchine non riescono a produrre
 				contQI++;
-			if (flagENTRY >= 2 && Kexp(j) == 1)
+			if (flagENTRY >= 2 && Kexp(j) == 1 && !fast)
 			{
-				plog("\n ERRORE: Kexp=1 e Debito x Prod.!!!");
+				plog("\n Kexp=1 e Debito x Prod.!!!");
 			}
 		}
 	}

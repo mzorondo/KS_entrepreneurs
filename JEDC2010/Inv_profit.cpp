@@ -107,10 +107,27 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		}
 	}
 
+	Cons = w(2)*LD + Divtot(2) + G(1);				// base consumption
+	
 	if (flagCN == 1)
-		Cons = w(2)*LD + Divtot(2) + G(1) + Cpast*(1 + r);
+		Cons += Cpast*(1 + r);		// recover all constrained consumption this period
 	else
-		Cons = w(2)*LD + Divtot(2) + G(1);
+	// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
+	// so recover up to a limit of current consumption is implemented for flagCN=2
+	{
+		Cpast += Scons;				// past savings not spent yet
+		Cpast *= 1 + r;				// accrue interest on savings
+		if ( Cpast < ( Cons * Crec ) )
+		{
+			Cons += Cpast;			// if under limit, use all savings
+			Scons = 0;
+		}
+		else
+		{
+			Cons *= 1 + Crec;		// if not, spend the limit and save the rest
+			Scons = Cpast - Cons * Crec;
+		}
+	}
 
 	if (flagTAX == 1)			// Tasse su consumi
 	{
@@ -188,7 +205,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		dNtot += dN(j);
 		dNmtot += dNm(j);
 
-		CF(j) = Pi2(j) + c2e(j)*Q2(1, j) - div2(j);
+		CF(j) += Pi2(j) + c2e(j)*Q2(1, j) - div2(j);		// consider paid tax
 
 		if (Deb2(1, j) < 0)
 			plog("\n ERRORE: debito negativo!");

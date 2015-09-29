@@ -7,6 +7,8 @@ void INITIALIZE(void)
 
 	Ir2 = 1;
 	w = w0;								// Inizializzo salario
+	w1 = w0;
+	w2 = w0;
 	wstar = w0;
 	Am(2) = A0;							// Inizializzo produttivita media
 	A1 = A0;								// Inizializzo produttivita imprese macchinari
@@ -21,6 +23,7 @@ void INITIALIZE(void)
 	c1 = w0 / (A0*a);
 	p2 = (1 + mi2)*w0 / A0;
 	p1 = (1 + mi1)*w0 / (A0*a);
+	Scons = 0;							// accumulated consumers savings (unfulfilled consumption)
 
 	Em2 = 1;								// delle 2 industrie
 	l2 = 1;								// Uguali ad 1 per via del logaritmo

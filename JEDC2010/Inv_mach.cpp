@@ -7,12 +7,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		for (i = 1; i <= N1; i++)
 		{
 			A(1, i) = A0*(1 + uu);
-			C(1, i) = w(2) / (A0*(1 + uu));
+			C(1, i) = w1(i) / (A0*(1 + uu));
 		}
 	}
 
 	N2eff = N2r;													// Numero imprese effettivo
-	for (j = 1; j >= N2; j++)										// Ke pu‚àö‚â§ essere > 0 solo se entry nel settore 2
+	for (j = 1; j >= N2; j++)										// Ke puo essere > 0 solo se entry nel settore 2
 	{															// non e random
 		if (Ke(j)>0 && flagENTRY<2)
 			plog("\n ERRORE: entry settore 2 Ke!!!!");
@@ -37,25 +37,21 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		S1(1, i) = 0;
 		for (tt = t0; tt <= t; tt++)
 		{
-			for (j = 1; j <= N2; j++)
+			if (A(tt, i) > 0)
+				C(tt, i) = w1(i) / A(tt, i);
+			else
 			{
-				if (A(tt, i) > 0)
-					C(tt, i) = w(2) / A(tt, i);
-				else
-				{
-					A(tt, i) = A(tt - 1, i);
-					C(tt, i) = C(tt - 1, i);
-					plog("\n ERRORE: A(tt,i) = 0!!!");
-				}
+				A(tt, i) = A(tt - 1, i);
+				C(tt, i) = C(tt - 1, i);
+				plog("\n ERRORE: A(tt,i) = 0!!!");
 			}
 		}
-		if (c1(i) > 0)
-			c1(i) = w(2) / (A1p(i)*a);
-		else
+		if (A1p(i) <= 0)
 		{
 			A1p(i) = 0.01;
 			plog("\n ERRORE: A1p(i) = 0!!!");
 		}
+		c1(i) = w1(i) / (A1p(i)*a);
 		p1(1, i) = (1 + mi1)*c1(i);
 		if (p1(1, i) < pmin)
 		{
@@ -84,7 +80,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				g[tt - 1][i - 1][j - 1] = gtemp[tt - 1][i - 1][j - 1];
 				g_c[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 
-				if (g[tt - 1][i - 1][j - 1] > 0 && w(3) / A(tt, i) > p2(2, j) && flagPC == 1)
+				if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / A(tt, i) > p2(2, j) && flagPC == 1)
 				{
 					plog("\n ERRORE: c(j) < p2(2,j)!!!");
 					K(j) -= g[tt - 1][i - 1][j - 1] * dim_mach;
@@ -135,6 +131,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				p2(1, j) = pmin;
 				if (p2(2, j) < pmin)
 					p2(2, j) = pmin;
+				if ( ! fast )
+					plog("\n Warning: p2 = pmin!!! ");
+				
 			}
 		}
 	}

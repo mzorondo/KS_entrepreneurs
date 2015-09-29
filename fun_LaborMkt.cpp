@@ -77,24 +77,6 @@ struct vintageElem								// element of table of vintages
 
 /*============================ ADDITIONAL MACROS =============================*/
 
-// macros to simplify using LSD object "hooked" additional attributes
-#define P_OBJ( PTR, CLASS ) \
-	( reinterpret_cast< CLASS * >( PTR->hook ) )
-#define VS_OBJ( PTR, CLASS, OBJ ) \
-	( P_OBJ( PTR, CLASS ) -> OBJ )
-#define WRITES_OBJ( PTR, CLASS, OBJ, VAL ) \
-	( P_OBJ( PTR, CLASS ) -> OBJ = VAL )
-#define EXECS_OBJ( PTR, CLASS, OBJ, METHOD, ... ) \
-	( P_OBJ( PTR, CLASS ) -> OBJ.METHOD( __VA_ARGS__ ) )
-#define CYCLES_OBJ( PTR, ITER, CLASS, OBJ ) \
-	for ( ITER = EXECS_OBJ( PTR, CLASS, OBJ, begin ); \
-		  ITER != EXECS_OBJ( PTR, CLASS, OBJ, end ); ++ITER )
-		  
-// additional macros to access K+S 3D arrays
-#define VS_3DA_COUNTRY( O, X, Y, W, Z ) \
-( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) \
-	-> X[ Y ][ W ][ Z ] : 0. )
-
 // macros to pack/unpack vintage (machine technological generation) data
 #define VINTAGE( X, Y ) \
 	( trunc( X ) + ( double ) trunc( Y ) / 10000 )
@@ -129,15 +111,15 @@ MODELBEGIN
 
 #include "investment_lsd_bridge.h"				// update LSD variables with K+S
 
+fast = true;									// enable full logging (=false)
+
 /*============== LABOR MARKET ADDITIONAL INITIALIZATION TASKS ================*/
 
-EQUATION( "initLabor" )
+EQUATION( "initLaborMkt" )
 /*
 Extend the firm (sector 2) and worker objects in this object to allow for 
 the more sophisticated labor market (it is run only once).
 */
-
-fast = false;									// enable full logging
 
 // count objects for workers
 i = 0;
@@ -168,14 +150,16 @@ CYCLE( cur, "Worker" )
 	WRITELS( cur, "_w", v[1], -2 );				// set wage t = -1
 	WRITELS( cur, "_w", v[1], -3 );				// set wage t = -2
 	WRITELS( cur, "_w", v[1], -4 );				// set wage t = -3
+	WRITELS( cur, "_s", 1, -1 );				// set skills at t = 0
 	WRITES( cur, "_wR", v[2] );					// set reservation wage
 	WRITES( cur, "_Tc", v[3] );					// set work contract term
-	cur->hook = reinterpret_cast< object * >( new extWorker );
+	ADDS_EXT( cur, extWorker );					// add extended data
 }
 
 // synchronize lagged aggregated variables initial values
-WRITEL( "wAvg", v[1], 0 );						// set average previous wage
-WRITEL( "woAvg2", v[1], 0 );
+WRITEL( "wAvg", v[1], -1 );						// set average previous wage
+WRITEL( "wAvg2", v[1], -1 );
+WRITEL( "woAvg2", v[1], -1 );
 
 // clear sector 1 worker pool and candidates queue
 firms1workers.clear();
@@ -187,13 +171,17 @@ CYCLE( cur, "Firm2" )
 {
 	WRITELS( cur, "_wo2", v[1], -1 );			// set last offered wage
 	WRITELS( cur, "_p2", ( 1 + V( "mi2" ) ) * v[1] / V( "A0" ), -1 );// price
-	cur->hook = reinterpret_cast< object * >( new extFirm2 );
+	ADDS_EXT( cur, extFirm2 );					// allocate extended data
 }
 
 // allocate and initialize the table of vintages productivities and skills
 vintProd = new vintageElem *[ max_step ];
 k = V( "N1" );
-v[4] = V( "sigmaA2" );
+if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+	v[4] = 1;									// start with maximum skills
+else
+	v[4] = V( "sigmaA2" );
+
 for ( i = 0; i < max_step; ++i )
 {
 	vintProd[ i ] = new vintageElem [ k ];
@@ -231,18 +219,51 @@ RESULT( 1 )
 
 /*================= BACK BRIDGE FROM LSD EQUATIONS TO K+S  ===================*/
 
-EQUATION( "feedCountry" )
+EQUATION( "feedLaborMkt" )
 /*
 Feed labor market results back into main K+S country object
 */
 
-l =  V( "flagFeedLaborMkt" );					// feed back flag
-if ( l == 1 )
+if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 {
+	// first make sure labor market is closed for the period
+	WRITE_COUNTRY( hires1tot, V( "hires1e" ) );	// hires in sector 1
+	WRITE_COUNTRY( hires2tot, V( "hires2e" ) );	// hires in sector 2
+	WRITE_COUNTRY( fires1tot, V( "fires1e" ) );	// fires in sector 1
+	WRITE_COUNTRY( fires2tot, V( "fires2e" ) );	// fires in sector 2
+
+	v[1] = V( "LD1tot" ) + V( "LD1rdtot" );		// total workers in sector 1
+	v[2] = V( "L2e" );
 	
+	WRITE_COUNTRY( LS, V( "Le" ) );				// total labor supply
+	WRITE_COUNTRY( LD, v[1] + v[2] );			// total labor demand
+	WRITE_COUNTRY( LD2, v[1] + v[2] - V( "LD1rdtot" ) );	// demand except R&D
+	WRITE_COUNTRY( LD2tot, v[2] );				// labor demand in sector 2
+	WRITE_COUNTRY( Lentry2, V( "Lentry2e" ) );	// labor entry rate in sector 2
+	WRITE_COUNTRY( Lexit2, V( "Lexit2e" ) );	// labor exit rate in sector 2
+	WRITE_COUNTRY( Lvacan2, V( "Lvacan2e" ) );	// labor vacan rate in sector 2
+	WRITE_OBJ_COUNTRY( w, V( "wAvgEmp" ), 1 );	// average wage for employed
+
+	v[2] = V( "wAvg1");							// average wage in sector 1
+
+	// inject firm level data
+	CYCLE( cur, "Firm1" )						// sector 1 firms
+	{
+		i = VS( cur, "ID1" );					// firm ID
+		WRITE_OBJ_COUNTRY( w1, v[2], i );
+	}
+
+	CYCLE( cur, "Firm2" )						// sector 2 firms
+	{
+		j = VS( cur, "ID2" );					// firm ID
+		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j ); 
+		WRITE_OBJ_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 
+		WRITE_OBJ_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j ); 
+		WRITE_OBJ_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 
+	}
 }
 
-RESULT( l )
+RESULT( V( "flagFeedLaborMkt" ) )
 
 
 /*======================== COUNTRY OBJECT EQUATIONS ==========================*/
@@ -275,10 +296,10 @@ void quit_worker( object *worker );
 
 V( "hires1e" );									// make sure sector 1 is done
 
-k = VS( root, "laborScale" );					// labor scaling
+k = V( "laborScale" );							// labor scaling
 int hStrat = V( "flagFirstMover" );				// hiring strategy
 
-if ( hStrat == 1 )								// workers move first?
+if ( hStrat == 1 || V( "flagHeterWage" ) == 0 )	// workers move first / centr. w
 	// shuffle the firms list to force random pickup every time step
 	shuffle_array( firms2ptr, V( "N2" ), &firms2wo );
 
@@ -286,13 +307,13 @@ if ( hStrat == 1 )								// workers move first?
 for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 {
 	cur = it->ptr;								// pointer to current firm
-
+	
 	if ( hStrat == 0 )							// firms move first?
 		// sort firm's candidate list in decreasing skills order
-		EXECS_OBJ( cur, extFirm2, candidates, sort, descend );
+		EXECS_EXT( cur, extFirm2, candidates, sort, descend );
 	else
 		// sort firm's candidate list in increasing wages order
-		EXECS_OBJ( cur, extFirm2, candidates, sort, ascend );
+		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
 
 	// firm current net demand for workers plus slack (s) scaled and rounded up
 	j = ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "s" ) ) / k );
@@ -300,20 +321,22 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 
 	// hire the most skilled or cheaper candidates until queue is exhausted
 	l = 0;										// firm hiring counter
-	while ( j > 0 && EXECS_OBJ( cur, extFirm2, candidates, size ) > 0 )
+	while ( j > 0 && EXECS_EXT( cur, extFirm2, candidates, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
-		setElem candidate = EXECS_OBJ( cur, extFirm2, candidates, front );
+		setElem candidate = EXECS_EXT( cur, extFirm2, candidates, front );
 		cur1 = candidate.ptr;					// pointer to current worker
+		v[2] = VS( cur1, "_justHired" );
+		v[3] = VS( cur1, "_employed" );
+		v[4] = VS( cur1, "_wr" );
 
 		// candidate not yet hired in this period and offered wage ok?
 		// if already employed, requires a strictly better wage to change jobs
-		if ( ! VS( cur1, "_justHired" ) && 
-			( ( ! VS( cur1, "_employed" ) && VS( cur1, "_wr" ) <= v[1] ) ||
-			  ( VS( cur1, "_employed" ) && VS( cur1, "_wr" ) < v[1] ) ) )
+		if ( ! v[2] && ( ( ! v[3] && v[4] <= v[1] ) || 
+						 ( v[3] && v[4] < v[1] ) ) )
 		{
 			// already employed? First quit current job
-			if ( VS( cur1, "_employed" ) )
+			if ( v[3] )
 				quit_worker( cur1 );
 
 			// set wage
@@ -322,19 +345,19 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 			// flag hiring and set employer and vintage to be used by worker
 			WRITES( cur1, "_justHired", 1 );
 			WRITES( cur1, "_employed", 2 );		// job in sector 2
-			WRITES_OBJ( cur1, extWorker, employer2, it->ptr );
+			WRITES_EXT( cur1, extWorker, employer2, it->ptr );
 			WRITES( cur1, "_vintage", VINTAGE( t, VS( cur, "_fornit" ) ) );
 			// add worker to the firm's worker list
-			EXECS_OBJ( cur, extFirm2, workers, push_back, candidate );
+			EXECS_EXT( cur, extFirm2, workers, push_back, candidate );
 			++i;								// scaled count hire (total)
 			++l;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
 		}
 		// remove worker from candidate queue
-		EXECS_OBJ( cur, extFirm2, candidates, pop_front );
+		EXECS_EXT( cur, extFirm2, candidates, pop_front );
 	}
 	WRITES( cur, "_hires2e", l * k );			// update hires count for firm
-	EXECS_OBJ( cur, extFirm2, candidates, clear );// clear job application queue
+	EXECS_EXT( cur, extFirm2, candidates, clear );// clear job application queue
 }
 firms2wo.clear();								// clear offers set
 
@@ -348,11 +371,19 @@ Workers are fired according to their employment age (older workers first),
 so retiring age is not controlled in sector 1.
 */
 
-k = VS( root, "laborScale" );					// labor scaling
+k = V( "laborScale" );							// labor scaling
+v[1] = V( "Le" );								// available labor force
+v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
+v[3] = V( "LD1dtot" );							// production labor in sector 1
+v[4] = V( "LD2dtot" );							// production labor in sector 2
 
-// fires in sector 1 minus slack (s), scaled and rounded down
-j = floor( ( VL( "L1e", 1 ) - V( "LD1dtot" ) ) * ( 1 - V( "s" ) ) / k );
+// split possible labor shortage proportionally (to avoid crashes)
+if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
+	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// scaling factor
 
+// hires in sector 1, scaled and rounded up
+j = floor( ( VL( "L1e", 1 ) - v[2] - v[3] ) / k );
+			
 // check firing worker by worker in sector 1 pool, older workers fired first
 for ( i = 0, it = firms1workers.begin(); i < j && it != firms1workers.end(); )
 {
@@ -387,16 +418,25 @@ V( "fires2e" );									// in both sectors
 V( "applAvg" );									// and applications are done
 V( "woAvg2" );									// ensure firms have set offers
 
-k = VS( root, "laborScale" );					// labor scaling
+k = V( "laborScale" );							// labor scaling
+v[1] = V( "Le" );								// available labor force
+v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
+v[3] = V( "LD1dtot" );							// production labor in sector 1
+v[4] = V( "LD2dtot" );							// production labor in sector 2
+
 WRITE( "quits1", 0 );							// reset worker quits counter
 
-// hires in sector 1 plus slack (s), scaled and rounded up
-j = ceil( ( V( "LD1dtot" ) - VL( "L1e", 1 ) ) * ( 1 + V( "s" ) ) / k );
+// split possible labor shortage proportionally (to avoid crashes)
+if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
+	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// scaling factor
 
+// hires in sector 1, scaled and rounded up
+j = ceil( ( v[2] + v[3] - VL( "L1e", 1 ) ) / k );
+			
 // sort firms in sector 2 according to offer value (descending) 
 firms2wo.sort( descend );
 it = firms2wo.begin();
-v[1] = it->attr;								// use best wage offer
+v[5] = it->attr;								// use best wage offer
 
 if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled/expens.?
 	// sort sector 1 candidate list in decreasing skills/wages order
@@ -413,19 +453,19 @@ while ( j > 0 && firms1candidates.size() > 0 )
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
-	if ( VS( cur, "_wr" ) <= v[1] )
+	if ( VS( cur, "_wr" ) <= v[5] )
 	{
 		// already employed? First quit current job
 		if ( VS( cur, "_employed" ) )
 			quit_worker( cur );
 
 		// set wage
-		candidate.attr = v[1];					// save initial wage in list
-		WRITES( cur, "_w", v[1] );				// update worker object
+		candidate.attr = v[5];					// save initial wage in list
+		WRITES( cur, "_w", v[5] );				// update worker object
 		// flag hiring and set employer and vintage to be used by worker
 		WRITES( cur, "_justHired", 1 );
 		WRITES( cur, "_employed", 1 );			// job in sector 1
-		WRITES_OBJ( cur, extWorker, employer2, NULL );	// not applicable for
+		WRITES_EXT( cur, extWorker, employer2, NULL );	// not applicable for
 		WRITES( cur, "_vintage", 0.0 );			// sector 1
 		// add worker to the sector 1 worker pool
 		firms1workers.push_back( candidate );
@@ -606,15 +646,50 @@ RESULT( v[0] )
 
 EQUATION( "Le" )
 /*
-Effective work force (labor) size
+Effective work force (labor) size, increase workforce if full employment and
+flagEXTRA is set to 1
 Result is scaled according to the defined scale
 */
+
+k = V( "laborScale" );							// labor scaling
 
 i = 0;											// count the worker objects
 CYCLE( cur, "Worker" )
 	++i;
 
-RESULT( i * V( "laborScale" ) )					// adjust for scale
+l = i * k;										// adjust for scale
+	
+v[0] = V( "eta" );								// population growth rate
+
+// growing workforce and demand is higher than labor supply?
+if ( V( "flagEXTRA" ) == 1 && 
+	 ( V( "LD1rdtot" ) + V( "LD1dtot" ) + V( "LD2dtot" ) ) > l )
+	v[0] += 0.02;								// lump grow in labor suppy
+	
+j = l * ( 1 + v[0] );							// grow population
+
+v[1] = V( "wu" ) * VL( "wAvg", 1 );				// unemployed wage (benefit)
+v[2] = V( "Tc" );								// contract term
+	
+for ( ; l < j ; l += k ) 						// add missing workers
+{	
+	cur = ADDOBJ( "Worker" );	
+	WRITES( cur, "ID", ++i );					// new ID
+	WRITES( cur, "_employed", 0 );				// unemployed
+	if ( t > 4 )								// set wage lags
+		WRITELS( cur, "_w", v[1], t - 4 );
+	if ( t > 3 )
+		WRITELS( cur, "_w", v[1], t - 3 );	
+	if ( t > 2 )
+		WRITELS( cur, "_w", v[1], t - 2 );	
+	if ( t > 1 )
+		WRITELS( cur, "_w", v[1], t - 1 );	
+	WRITES( cur, "_wR", v[1] );					// reservation wage
+	WRITES( cur, "_Tc", v[2] );					// set work contract term
+	ADDS_EXT( cur, extWorker );					// allocate extended data
+}
+
+RESULT( l )
 
 
 EQUATION( "Ue" )
@@ -715,8 +790,8 @@ Also starts the counter for quits in sector 2 (to be updated in 'hire1'/'hire2')
 i = 0;											// count the fires
 CYCLE( cur, "Firm2" )
 {
-	i += VS( cur, "_fires2e" );
 	WRITES( cur, "_quits2", 0 );				// reset quits
+	i += VS( cur, "_fires2e" );
 }
 
 RESULT( i )										// sum ( fires )
@@ -750,11 +825,12 @@ Number of worker applications for firms in sector 2
 Required to make sure all workers have applied for jobs (if applicable)
 */
 
+j = V( "Le" );									// updated labor supply
 i = 0;											// count the applications
 CYCLE( cur, "Worker" )
 	i += VS( cur, "_appl" );
 
-RESULT( i * V( "laborScale" ) / V( "Le" ) )		// sum ( wr ) * scale / L
+RESULT( i * V( "laborScale" ) / j )				// sum ( wr ) * scale / Le
 
 
 EQUATION( "Lentry2e" )
@@ -827,6 +903,35 @@ CYCLE( cur, "Worker" )							// scan all workers
 RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
 
 
+EQUATION( "wAvg1" )
+/*
+Average wage paid by firms in sector 1
+*/
+
+k = V( "laborScale" );							// labor scaling
+v[0] = 0;										// wage accumulator
+v[1] = V( "L1e" );								// workers in sector 1
+
+for ( it = firms1workers.begin( ); it != firms1workers.end( ); ++it )
+	v[0] += VS( it->ptr, "_w" );
+
+RESULT( ( v[1] > 0 ) ? v[0] * k / v[1] : 0 )	// compute average
+
+
+EQUATION( "wAvg2" )
+/*
+Weighted average wage paid by firms in sector 2
+*/
+
+v[0] = 0;										// wage average accumulator
+v[1] = V( "L2e" );								// workers in sector 2
+
+CYCLE( cur, "Firm2" )							// scan all firms
+	v[0] += VS( cur, "_wAvg2" ) * VS( cur, "_L2e" );
+
+RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )	// compute average
+
+
 EQUATION( "wAvg" )
 /*
 Average wage received by workers (including unemployment benefits)
@@ -837,6 +942,19 @@ CYCLE( cur, "Worker" )							// scan all workers
 	v[0] += VS( cur, "_w" );
 
 RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
+
+
+EQUATION( "wAvgEmp" )
+/*
+Average wage received by employed workers (excluding unemployment benefits)
+*/
+
+v[0] = 0;										// wage accumulator
+CYCLE( cur, "Worker" )							// scan all workers
+	if ( VS( cur, "_employed" ) )				// account only employed
+		v[0] += VS( cur, "_w" );
+
+RESULT( v[0] * V( "laborScale" ) / ( V( "L1e" ) + V( "L2e" ) ) )	// average
 
 
 EQUATION( "wLogSD" )
@@ -1073,7 +1191,7 @@ else
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
 		v[10] = V( "_Ld2e" ) / V( "laborScale" );// number of workers (scaled)
-		CYCLES_OBJ( p, it, extFirm2, candidates )// run over all firm's workers
+		CYCLE_EXT( it, extFirm2, candidates )	// run over all firm's workers
 			if ( ++i >= v[10] )
 				break;							// stop when enough workers
 
@@ -1104,6 +1222,28 @@ RESULT( v[0] )									// return highest wage in group
 
 /*---------------------------- Support equations -----------------------------*/
 
+EQUATION( "_wAvg2" )
+/*
+Average wage paid by firm in sector 2
+*/
+
+k = V( "laborScale" );							// labor scaling
+v[0] = 0;										// wage accumulator
+v[1] = V( "_L2e" );								// workers in firm
+v[2] = VL( "wAvg2", 1 );						// sector past average
+
+if ( v[1] == 0 )								// if no worker in firm
+	v[0] = v[2];								// use sector average
+else
+{
+	CYCLE_EXT( it, extFirm2, workers )			// run through all employees
+		v[0] += VS( it->ptr, "_w" );			// adding wages
+	v[0] *= k / v[1];
+}
+
+RESULT( v[0] )
+
+
 EQUATION( "_Lc2" )
 /*
 Final number of candidades for firm in sector 2 (absolute)
@@ -1112,7 +1252,7 @@ Result is scaled according to the defined scale
 
 V( "applAvg" );									// make sure applications done
 
-RESULT( EXECS_OBJ( p, extFirm2, candidates, size ) * V( "laborScale" ) )
+RESULT( EXEC_EXT( extFirm2, candidates, size ) * V( "laborScale" ) )
 
 
 EQUATION( "_Ld2e" )
@@ -1131,15 +1271,7 @@ Result is scaled according to the defined scale
 
 V( "hires2e" );									// make sure hiring done
 
-RESULT( EXECS_OBJ( p, extFirm2, workers, size ) * V( "laborScale" ) )
-
-
-EQUATION( "_d_L2e" )
-/*
-Effective variation in the number of workers of firm (absolute)
-*/
-
-RESULT( V( "_L2e" ) - VL( "_L2e", 1 ) )
+RESULT( EXEC_EXT( extFirm2, workers, size ) * V( "laborScale" ) )
 
 
 EQUATION( "_Lu2e" )
@@ -1190,12 +1322,45 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_d_Qd2e" )
+/*
+Desired production change (absolute) for a firm in sector 2, 
+considering its previous potential as base
+*/
+
+v[1] = V( "_Qd2" );								// desired production
+
+if ( V("_Q2") < 1 )								// is firm exiting ?
+	v[0] = 0;
+else
+	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
+		v[0] = v[1];							// start from zero
+	else
+		v[0] = v[1] - VL( "_Qp2e", 1 );			// estimate change
+
+RESULT( v[0] )
+
+
 EQUATION( "_Q2e" )
 /*
 Effective production for a firm in sector 2
 */
 
-RESULT( min( V( "_Qd2" ), V( "_Qp2e" ) ) )		// Q = min( desired, potential )
+v[1] = V( "_Qd2" );								// desired production
+v[2] = V( "_Qp2e" );							// potential production
+
+if ( V("_Q2") < 1 )								// is firm exiting?
+	v[0] = 0;
+else
+	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
+		v[0] = v[1];							// start from zero
+	else
+		if ( v[1] > v[2] ) 
+			v[0] = v[2];						// production labor constrained
+		else
+			v[0] = v[1];						// ok to produce desired quant.
+
+RESULT( v[0] )
 
 
 EQUATION( "_Qp2e" )
@@ -1203,9 +1368,9 @@ EQUATION( "_Qp2e" )
 Potential production with existing workers for a firm in sector 2
 */
 
-v[0] = 0;										// accumulators
+v[0] = 0;										// accumulator
 
-CYCLES_OBJ( p, it, extFirm2, workers )			// run over all firm's workers
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 	v[0] += VS( it->ptr, "_Qp" );				// add worker potential
 
 RESULT( v[0] )
@@ -1219,15 +1384,6 @@ Capacity (capital+labor) utilization for a firm in sector 2
 v[1] = V( "_Qp2e" );							// effective production
 
 RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// util = real / potential
-
-
-EQUATION( "_d_Qd2e" )
-/*
-Desired production change (absolute) for a firm in sector 2, 
-considering its previous potential as base
-*/
-
-RESULT( V( "_Qd2" ) - ( V( "_ind_ee2" ) ? 0 : VL( "_Qp2e", 1 ) ) )
 
 
 EQUATION( "_hires2e" )
@@ -1290,11 +1446,14 @@ else
 {
 	if ( V ( "flagIndexWage" ) == 0 )			// no wage adjustment?
 		END_EQUATION( CURRENT );
-	// handle sector 1 workers
-	if ( V( "_employed" ) == 1 && V( "flagHeterWage" ) != 0 )
-		END_EQUATION( CURRENT );
 
-	cur = VS_OBJ( p, extWorker, employer2 );	// pointer to employer
+	if ( V( "flagHeterWage" ) == 0 )			// homogeneous wages
+		END_EQUATION( V( "w" ) );				// use K+S generated value
+
+	if ( V( "_employed" ) == 1 )				// handle sector 1 workers
+		END_EQUATION( CURRENT * ( 1 + V( "dw" ) ) );// use K+S generated value
+
+	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// productivity adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
@@ -1306,8 +1465,7 @@ else
 	switch ( ( int ) V( "flagHeterWage" ) )		// how consider productivity?
 	{	
 		case 0:									// all homogeneous (K+S std.)
-			v[6] = VL( "d_Aavg2e", 1 );				// delta productivity (global)
-			v[7] = VL( "Aavg2e", 1 );				// avg. productivity (global)
+			END_EQUATION( V( "w" ) );			// use K+S generated value
 			break;	
 		case 1:									// firm-level heterogeneity
 			if ( VS( cur, "_ind_ee2" ) )		// handle entrants
@@ -1415,11 +1573,11 @@ switch ( ( int ) V( "flagSearchMode") )
 
 V( "firms2wgtd" );								// make sure weights are updat. 
 
-EXECS_OBJ( p, extWorker, targetFirms, clear );	// clear existing targets list
+EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
 
 // apply to each queue, until all are done, skipping repeated firms
 i = 0; 											// number of iterations limiter
-while ( EXECS_OBJ( p, extWorker, targetFirms, size ) < l )
+while ( EXEC_EXT( extWorker, targetFirms, size ) < l )
 {
 	double acMS = RND;							// take a random number in [0,1]
 	
@@ -1433,10 +1591,10 @@ while ( EXECS_OBJ( p, extWorker, targetFirms, size ) < l )
 	// add firm to targets list
 	const setElem target = 
 		{ .ID = firm, .ptr = firms2ptr[ firm - 1 ], .attr = 0 };
-	EXECS_OBJ( p, extWorker, targetFirms, push_back, target );
+	EXEC_EXT( extWorker, targetFirms, push_back, target );
 
 	// but remove previous instance if firm is repeated
-	EXECS_OBJ( p, extWorker, targetFirms, unique, sameID );
+	EXEC_EXT( extWorker, targetFirms, unique, sameID );
 
 	if ( ++i > ( 2 * v[1] ) )					// probably too few firms?
 		break;									// stop searching
@@ -1452,14 +1610,14 @@ else											// no: workers move first
 const setElem applic = { .ID = j, .ptr = p, .attr = v[2] };
 
 // insert worker application in the selected firms' queues
-CYCLES_OBJ( p, it, extWorker, targetFirms )
+CYCLE_EXT( it, extWorker, targetFirms )
 	// add application to the job queue of corresponding firm in sector 2
-	EXECS_OBJ( it->ptr, extFirm2, candidates, push_back, applic );
+	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
 
 if ( l > 0 && k != 1 )			// apply to setor 1 if not there
 	firms1candidates.push_back( applic );		// sector 1 queue pool
 
-RESULT( EXECS_OBJ( p, extWorker, targetFirms, size ) )
+RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
 
 
 EQUATION( "_vintage" )
@@ -1475,7 +1633,7 @@ version of the model (to keep the production engine independent).
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0.0 );						// vintage = 0.0
 
-cur = VS_OBJ( p, extWorker, employer2 );		// pointer to employer
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 if ( T0( CURRENT ) < VS( cur, "_oldVint2" ) )	// vint. no longer used in firm?
 	v[0] = VINTAGE( t, VS( cur, "_fornit" ) );	// yes: adopt current vintage
@@ -1518,7 +1676,7 @@ Result is scaled according to the defined scale
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// payback = 0
 
-cur = VS_OBJ( p, extWorker, employer2 );		// pointer to employer
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 v[1] = VL( "_vintage", 1 );						// worker last vintage
 if ( v[1] == 0.0 )								// new worker (no experience)?
@@ -1625,7 +1783,7 @@ Result is already scaled from Qp
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no production
 
-cur = VS_OBJ( p, extWorker, employer2 );		// pointer to employer
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 RESULT( V( "_Qp" ) * VS( cur, "_Lu2e" ) )		// Q = Qp * Lut
 
@@ -1680,10 +1838,10 @@ void close_sim( void )
 	object *cur;
 
 	CYCLES( root, cur, "Firm2" )				// free Firm2 extensions
-		delete reinterpret_cast< extFirm2 * >( cur->hook );
+		DELETES_EXT( cur, extFirm2 );
 
 	CYCLES( root, cur, "Worker" )				// free Worker extensions
-		delete reinterpret_cast< extWorker * >( cur->hook );
+		DELETES_EXT( cur, extWorker );
 
 	CYCLES( root, cur, "Country" )				// scan all country objects
 		DELETE_COUNTRY( cur );					// reclaim allocated memory
@@ -1696,18 +1854,20 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	// attribute paybacks and order workers set if required
 	if ( mode == MODE_ADJ || mode == MODE_PBACK )
 	{
-		CYCLES_OBJ( firm, it, extFirm2, workers )	// run over all workers
+		CYCLES_EXT( firm, it, extFirm2, workers )	// run over all workers
 			it->attr = VLS( it->ptr, "_pBack", 1 );	// and save payback to list
 
-		EXECS_OBJ( firm, extFirm2, workers, sort, ascend );
+		EXECS_EXT( firm, extFirm2, workers, sort, ascend );
 	}
 
-	i = 0;										// fired workers counter
+	i = j = 0;									// fired/quit workers counter
+	k = VS( root, "laborScale" );				// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( root, "s" );				// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
 	int Tr = VS( root, "Tr" );					// retiring age
-
+	double unBenef = VLS( root, "wAvg", 1 ) * VS( root, "wu" );
+												// unemployment benefit in t
 	// check firing worker by worker
 	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
 		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
@@ -1717,7 +1877,16 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		it1 = it++;								// save current, points next
 		int Te = VLS( worker, "_Te", 1 ) + 1;
 
-		// contract not finished and fim not exiting market?
+		// wage under unemployment benefit? Worker quits
+		if ( VS( worker, "_w" ) < unBenef )
+		{
+			fire = true;
+			++j; 								// one more quit
+			INCRS( firm, "_quits2", k );		// account quitting
+		}
+			
+		
+		// contract not finished and firm not exiting market?
 		if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
 			continue;							// go to next worker
 
@@ -1756,11 +1925,11 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		{
 			WRITES( worker, "_employed", 0 );	// register fire
 			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
-			EXECS_OBJ( firm, extFirm2, workers, erase, it1 );
+			EXECS_EXT( firm, extFirm2, workers, erase, it1 );
 			++i;								// scaled equivalent fires
 		}
 	}
-	return i * VS( root, "laborScale" );
+	return ( i - j ) * k;
 }
 
 
@@ -1807,6 +1976,8 @@ void quit_worker( object *worker )
 	set::iterator it;
 	object *cur;
 	
+	k = VS( root, "laborScale" );				// labor scaling
+	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
@@ -1814,24 +1985,24 @@ void quit_worker( object *worker )
 		// remove from sector 1 workers pool, if found
 		if ( it != firms1workers.end() )
 		{
-			SEARCHS( worker->up, "quits1" );
-			INCRS( cur, "quits1", 1 );
+			cur = SEARCHS( worker->up, "quits1" );
+			INCRS( cur, "quits1", k );
 			firms1workers.erase( it );
 		}
 	}
 	else										// no: assume sector 2
 	{
 		// get pointer to current employer
-		object *firm = VS_OBJ( worker, extWorker, employer2 );
+		object *firm = VS_EXT( worker, extWorker, employer2 );
 		// get pointer in current employer workers list
-		it = find_elem( &( P_OBJ( firm, extFirm2 )->workers ), 
+		it = find_elem( &( PS_EXT( firm, extFirm2 )->workers ), 
 						( int ) VS( worker, "ID" ) );
 		// remove from previous employer's workers list, if found
-		if ( it != EXECS_OBJ( firm, extFirm2, workers, end ) )
+		if ( it != EXECS_EXT( firm, extFirm2, workers, end ) )
 		{
-			cur = VS_OBJ( worker, extWorker, employer2 );
-			INCRS( cur, "_quits2", 1 );
-			EXECS_OBJ( firm, extFirm2, workers, erase, it );
+			cur = VS_EXT( worker, extWorker, employer2 );
+			INCRS( cur, "_quits2", k );
+			EXECS_EXT( firm, extFirm2, workers, erase, it );
 		}
 	}
 }

@@ -352,25 +352,34 @@ void MACRO(void)						// Calcolo variabili macro
 	//		 dw=-0.5;
 	//	 if (dw>0.5)
 	//		 dw=0.5;
-
-	if (flagSticky == 0)
-		w(1) = w(2)*(1 + dw);
-	else
+	
+	// if LSD labor market is generating heterogeneous wages, stop here
+	if ( VS( root, "flagFeedLaborMkt" ) == 0 || VS( root,  "flagHeterWage" ) == 0)
 	{
-		wstar(1) = wstar(2)*(1 + dw);
-		rnd = RND;
-		if (rnd > sticky)
-			w(1) = wstar(1);
-		else w(1) = w(2);
-	}
+		if (flagSticky == 0)
+			w(1) = w(2)*(1 + dw);
+		else
+		{
+			wstar(1) = wstar(2)*(1 + dw);
+			rnd = RND;
+			if (rnd > sticky)
+				w(1) = wstar(1);
+			else w(1) = w(2);
+		}
 
-	if (w(1) < w_min - 0.001)
-	{
-		char out[128];
-		sprintf(out, "\n ERRORE: salario inferiore a livello sussistenza!!!  w: %lf", w(1));
-		plog(out);
-		w(1) = w_min;										// Salario sussistenza
+		if (w(1) < w_min - 0.001)
+		{
+			char out[128];
+			sprintf(out, "\n ERRORE: salario inferiore a livello sussistenza!!!  w: %lf", w(1));
+			plog(out);
+			w(1) = w_min;										// Salario sussistenza
+		}
+	
+		// set next period firm level wages (all the same)
+		w1 = w(1);
+		w2 = w(1);
 	}
+	
 	diff_w(1) = log(w(1)) - log(w(2));
 	diff_cpi(1) = log(cpi(1)) - log(cpi(2));
 

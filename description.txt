@@ -51,7 +51,7 @@ Wage indexation (parameter flagIndexWage)
 
 Level of wage heteregeneity (parameter flagHeterWage)
 ---------------------------
-0 - firm and worker level homogeneous
+0 - firm and worker level homogeneous (K+S default)
 1 - firm-level heterogeneity only (require flagFirstMover=0)
 2 - firm and worker-level heterogeneity
 

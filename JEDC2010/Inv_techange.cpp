@@ -129,8 +129,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				plog("\n ERRORE: nclinet < 1!!!");
 			}
 		}
-		if (w(1)>0)
-			Ld1rd(i) = RD(1, i) / w(1);								// Domanda lavoratori R&D
+		if (w1(i)>0)
+			Ld1rd(i) = RD(1, i) / w1(i);								// Domanda lavoratori R&D
 		else 
 			plog("\n ERRORE: w=0!!!");
 		if (flagRD == 0)											// R&D nominale (utilizza fatturato)
@@ -347,7 +347,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				plog("\n ERRORE: A1=0!!!");
 		}
 
-		if (((1 + mi1)*w(1) / (A1pimm(i)*a))*(w(1) / A1imm(i))*b < ((1 + mi1)*w(1) / (A1p(i)*a))*(w(1) / A1(i))*b)
+		if (((1 + mi1)*w1(i) / (A1pimm(i)*a))*(w1(i) / A1imm(i))*b < ((1 + mi1)*w1(i) / (A1p(i)*a))*(w1(i) / A1(i))*b)
 		{													// Scelgo macchina con minore p*c*b
 			A1(i) = A1imm(i);									// Aggiorno produttivita macchinario impresa i
 			A1p(i) = A1pimm(i);								// Aggiorno produttivita processo impresa i
@@ -360,7 +360,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 		}
 
-		if (((1 + mi1)*w(1) / (A1pinn(i)*a))*(w(1) / A1inn(i))*b < ((1 + mi1)*w(1) / (A1p(i)*a))*(w(1) / A1(i))*b)
+		if (((1 + mi1)*w1(i) / (A1pinn(i)*a))*(w1(i) / A1inn(i))*b < ((1 + mi1)*w1(i) / (A1p(i)*a))*(w1(i) / A1(i))*b)
 		{													// Scelgo macchina con minore p*c*b				
 			tao(i)++;										// Incremento generazione macchinari
 			A1(i) = A1inn(i);									// Aggiorno produttivita macchinario impresa i

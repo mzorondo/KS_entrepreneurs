@@ -198,8 +198,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 
 		for (i = 1; i <= N1; i++)
 		{
-			Qpast = Q1(i);
-			if (Qpast > 0)
+			if (Qd1(i) > 0)
 			{
 				Q1(i) = floor(Q1(i)*LSe / (LD1dtot + LD2dtot));
 				Ld1(1, i) = Ld1(1, i)*LSe / (LD1dtot + LD2dtot);					// Domanda lavoro
@@ -207,7 +206,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 				{
 					if (Match(j, i) == 1)
 					{
-						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / Qpast)*dim_mach;
+						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / Qd1(i))*dim_mach;
 						if (flagENTRY >= 2 && Ke(j)>0 && I(1, j) == 0)	// E' necessario per evitare che chi entra rimanga senza K
 						{
 							I(1, j) = dim_mach;
@@ -246,12 +245,9 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 	LD = LD1tot + LD2tot + LD1rdtot;
 	LD2 = LD1tot + LD2tot;
 	
-	// compute labor market indicators
-	Lentry1 = ( LD1tot > 0 ) ? hires1tot / LD1tot : 0;
+	// compute sector 2 labor market indicators
 	Lentry2 = ( LD2tot > 0 ) ? hires2tot / LD2tot : 0;
-	Lexit1 = ( LD1tot > 0 ) ? fires1tot / LD1tot : 0;
 	Lexit2 = ( LD2tot > 0 ) ? fires2tot / LD2tot : 0;
-	Lvacan1 = ( LD1tot > 0 ) ? LD1dtot / LD1tot - 1 : 0;
 	Lvacan2 = ( LD2tot > 0 ) ? LD2dtot / LD2tot - 1 : 0;
 	
 	if (LD >= LS*(1 + 0.02))//|| LD < LS-0.1)
@@ -268,7 +264,7 @@ void CANCMACH(void)
 
 // Elimina dalla matrice delle frequenze assolute macchine effettivamente scrappate.
 // Se l'impresa non ha abbastanza risorse finanziarie per sostituire tutte le 
-// macchine; ci sar‚àö‚Ä† una sostituzione parziale: le macchine saranno sostituite in
+// macchine; ci sara una sostituzione parziale: le macchine saranno sostituite in
 // base al loro costo di produzione.
 
 {
