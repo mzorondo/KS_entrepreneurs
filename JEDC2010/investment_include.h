@@ -1,4 +1,5 @@
 // Include c/c++ Libraries
+#include <float.h>
 #include <sstream>
 
 // Include Newmat Libraries

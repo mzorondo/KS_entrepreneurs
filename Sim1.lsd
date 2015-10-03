@@ -273,7 +273,7 @@ Label Root
 		Param: Tp
 		Param: Tr
 		Param: Ts
-		Param: wMin
+		Param: wMinPolicy
 		Param: woErrSD
 		Param: nQemp
 		Param: nQunemp
@@ -304,12 +304,6 @@ Label Root
 		Var: wAvgEmp
 		Var: wAvg1
 		Var: wAvg2
-		Var: wrAvg
-		Var: wrMin
-		Var: wrMax
-		Var: wsAvg
-		Var: wGini
-		Var: wLogSD
 		Var: applAvg
 		Var: entries2e
 		Var: fires1e
@@ -321,6 +315,21 @@ Label Root
 		Var: quits1
 		Var: quits2
 		Var: searchProb
+		Param: wGini
+		Param: wLogSD
+		Param: wMax
+		Param: wMin
+		Param: wMaxEmp
+		Param: wMinEmp
+		Param: wLogSDEmp
+		Param: wrAvg
+		Param: wrLogSD
+		Param: wrMax
+		Param: wrMin
+		Param: wsAvg
+		Param: wsLogSD
+		Param: wsMax
+		Param: wsMin
 
 	}
 
@@ -330,8 +339,8 @@ Label Root
 }
 
 
-
 DATA
+
 Object: Root C	1
 Var: init 0 n + n n
 Var: runCountry 0 n + n n
@@ -530,7 +539,7 @@ Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
 Param: Ts 0 n + n n	4
-Param: wMin 0 n + n n	0.1
+Param: wMinPolicy 0 n + n n	0.1
 Param: woErrSD 0 n + n n	0.1
 Param: nQemp 0 n + n n	5
 Param: nQunemp 0 n + n n	5
@@ -555,18 +564,12 @@ Var: Ue 1 s + n n	0
 Var: d_Ue 1 n + n n	0
 Var: sAvg2 0 s + n n
 Var: woAvg2 1 s + n n	0
-Var: woMax2 1 s + n n	0
+Var: woMax2 0 s + n n
 Var: woMin2 0 s + n n
-Var: wAvg 1 s + n n	0
-Var: wAvgEmp 0 s + n n
+Var: wAvg 0 s + n n
+Var: wAvgEmp 1 s + n n	0
 Var: wAvg1 0 s + n n
 Var: wAvg2 1 s + n n	0
-Var: wrAvg 0 s + n n
-Var: wrMin 0 s + n n
-Var: wrMax 0 s + n n
-Var: wsAvg 0 s + n n
-Var: wGini 0 s + n n
-Var: wLogSD 0 s + n n
 Var: applAvg 0 s + n n
 Var: entries2e 0 s + n n
 Var: fires1e 0 s + n n
@@ -578,6 +581,21 @@ Var: oldVint2 1 s + n n	1
 Var: quits1 0 s + n n
 Var: quits2 0 s + n p
 Var: searchProb 0 s + n n
+Param: wGini 0 s + n n	0
+Param: wLogSD 0 s + n n	0
+Param: wMax 0 s + n n	0
+Param: wMin 0 s + n n	0
+Param: wMaxEmp 0 s + n n	0
+Param: wMinEmp 0 s + n n	0
+Param: wLogSDEmp 0 s + n n	0
+Param: wrAvg 0 s + n n	0
+Param: wrLogSD 0 s + n n	0
+Param: wrMax 0 s + n n	0
+Param: wrMin 0 s + n n	0
+Param: wsAvg 0 s + n n	0
+Param: wsLogSD 0 s + n n	0
+Param: wsMax 0 s + n n	0
+Param: wsMin 0 s + n n	0
 
 Object: Firm1 C	50
 Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -647,7 +665,7 @@ SIM_NUM 1
 SEED 2
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
-MODELREPORT modelreport.html
+ MODELREPORT modelreport.html
 
 DESCRIPTION
 
@@ -1995,8 +2013,9 @@ _INIT_
  All 1 instances equal to 4.
 END_DESCRIPTION
 
-Parameter_wMin
-Minimum wage imposed to hiring firms (>=0)
+Parameter_wMinPolicy
+Minimum wage imposed to hiring firms by government policy (>=0)
+Usually having at least a small value (like 0.1) is recommended for avoiding wages getting to zero and producing problems in the simulation (divisions by 0).
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
@@ -2191,7 +2210,7 @@ Average wage received by employed workers (excluding unemployment benefits)
 
 'wAvgEmp' appears in the equation for: feedLaborMkt.
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_wAvg1
@@ -2208,50 +2227,6 @@ Average wage received by workers in sector 2
 'wAvg2' appears in the equation for: (never used).
 _INIT_
 All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_wrAvg
-Average wage requested by workers
-
-'wrAvg' appears in the equation for: (never used).
-_INIT_
-
-END_DESCRIPTION
-
-Variable_wrMin
-Lowest wage requested by workers
-
-'wrMin' appears in the equation for: (never used).
-_INIT_
-
-END_DESCRIPTION
-
-Variable_wrMax
-Highest wage requested by workers
-
-'wrMax' appears in the equation for: wrMin.
-_INIT_
-
-END_DESCRIPTION
-
-Variable_wsAvg
-Average satisficing wage of workers
-
-'wsAvg' appears in the equation for: (never used).
-_INIT_
-
-END_DESCRIPTION
-
-Variable_wGini
-Wage dispersion measured by the Gini index using the Jasso-Deaton formula
-_INIT_
-
-END_DESCRIPTION
-
-Variable_wLogSD
-Wage dispersion measured by the standard deviation of the wage log
-_INIT_
-
 END_DESCRIPTION
 
 Variable_applAvg
@@ -2324,6 +2299,139 @@ Variable_searchProb
 Probability of searching for job in period (global level)
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_wGini
+Wage dispersion measured by the Gini index using the Jasso-Deaton formula
+(this is a statistics result, not a model parameter)
+
+'wGini' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wLogSD
+Wage dispersion measured by the standard deviation of the wage log
+(this is a statistics result, not a model parameter)
+
+'wLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMax
+Highest wage in period
+(this is a statistics result, not a model parameter)
+
+'wMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMin
+Lowest wage
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMaxEmp
+Highest wage of employed workers
+(this is a statistics result, not a model parameter)
+
+'wMaxEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMinEmp
+lowest wage of employed workers
+(this is a statistics result, not a model parameter)
+
+'wMinEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wLogSDEmp
+Employed workers wage standard deviation of wage log
+(this is a statistics result, not a model parameter)
+
+'wLogSDEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrAvg
+Average wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrAvg' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrLogSD
+Requested log wage standard deviation
+(this is a statistics result, not a model parameter)
+
+'wrLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrMax
+Highest wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrMin
+Lowest wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrMin' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsAvg
+Average satisficing wage of workers
+(this is a statistics result, not a model parameter)
+
+'wsAvg' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsLogSD
+Satisficing log wage standard deviation
+(this is a statistics result, not a model parameter)
+
+'wsLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsMax
+Highest satisficing wage
+(this is a statistics result, not a model parameter)
+
+'wsMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsMin
+Lowest satiscificing wage
+(this is a statistics result, not a model parameter)
+
+'wsMin' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Object_Firm1

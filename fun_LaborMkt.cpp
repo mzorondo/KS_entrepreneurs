@@ -118,7 +118,7 @@ MODELBEGIN
 
 #include "investment_lsd_bridge.h"				// update LSD variables with K+S
 
-fast = true;									// enable full logging (=false)
+fast = false;									// enable full logging (=false)
 
 /*============== LABOR MARKET ADDITIONAL INITIALIZATION TASKS ================*/
 
@@ -164,8 +164,7 @@ CYCLE( cur, "Worker" )
 }
 
 // synchronize lagged aggregated variables initial values
-WRITEL( "woMax2", v[1], -1 );						// set initial wages
-WRITEL( "wAvg", v[1], -1 );
+WRITEL( "wAvgEmp", v[1], -1 );					// set initial wages
 WRITEL( "wAvg2", v[1], -1 );
 WRITEL( "woAvg2", v[1], -1 );
 
@@ -674,7 +673,7 @@ if ( V( "flagEXTRA" ) == 1 &&
 	
 j = l * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wu" ) * VL( "wAvg", 1 );				// unemployed wage (benefit)
+v[1] = V( "wu" ) * VL( "wAvgEmp", 1 );			// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
 for ( ; l < j ; l += k ) 						// add missing workers
@@ -912,62 +911,6 @@ because of the risk list being already destroyed when called.
 RESULT( -1 )									// signal error if called
 
 
-EQUATION( "wrAvg" )
-/*
-Average wage requested by workers
-*/
-
-v[0] = 0;										// requests accumulator
-CYCLE( cur, "Worker" )							// scan all workers
-	v[0] += VS( cur, "_wr" );
-
-RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
-
-
-EQUATION( "wrMax" )
-/*
-Highest wage requested by workers
-*/
-
-v[0] = 0;										// current max = 0
-CYCLE( cur, "Worker" )							// scan all workers
-{
-	v[1] = VS( cur, "_wr" );
-	if ( v[1] > v[0] )
-		v[0] = v[1];
-}
-
-RESULT( v[0] )
-
-
-EQUATION( "wrMin" )
-/*
-Lowest wage requested by workers
-*/
-
-v[0] = V( "wrMax" );							// current min = max
-CYCLE( cur, "Worker" )							// scan all workers
-{
-	v[1] = VS( cur, "_wr" );
-	if ( v[1] < v[0] )
-		v[0] = v[1];
-}
-
-RESULT( v[0] )
-
-
-EQUATION( "wsAvg" )
-/*
-Average satisficing wage of workers
-*/
-
-v[0] = 0;										// requests accumulator
-CYCLE( cur, "Worker" )							// scan all workers
-	v[0] += VS( cur, "_ws" );
-
-RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
-
-
 EQUATION( "wAvg1" )
 /*
 Average wage paid by firms in sector 1
@@ -1000,77 +943,135 @@ RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )	// compute average
 EQUATION( "wAvg" )
 /*
 Average wage received by workers (including unemployment benefits)
-*/
-
-v[0] = 0;										// wage accumulator
-CYCLE( cur, "Worker" )							// scan all workers
-	v[0] += VS( cur, "_w" );
-
-RESULT( v[0] * V( "laborScale" ) / V( "Le" ) )	// compute average
-
-
-EQUATION( "wAvgEmp" )
-/*
-Average wage received by employed workers (excluding unemployment benefits)
-*/
-
-v[0] = 0;										// wage accumulator
-CYCLE( cur, "Worker" )							// scan all workers
-	if ( VS( cur, "_employed" ) )				// account only employed
-		v[0] += VS( cur, "_w" );
-
-RESULT( v[0] * V( "laborScale" ) / ( V( "L1e" ) + V( "L2e" ) ) )	// average
-
-
-EQUATION( "wLogSD" )
-/*
-Wage dispersion measured by the standard deviation of the wage log
+Also updates several worker level wage statistics at once:
+	wMax: highest wage
+	wMin: lowest wage
+	wrAvg: average wage requested by workers
+	wrMax: highest wage requested by workers
+	wrMin: lowest wage requested by workers
+	wsAvg: average satisficing wage of workers
+	wsMax: highest satisficing wage of workers
+	wsMin: lowest satisficing wage of workers
+	wLogSD: wage dispersion measured by the standard deviation of wage log
+	wrLogSD: log wage requested standard deviation
+	wsLogSD: satisficing log wage standard deviation
+	wGini: wage dispersion measured by the Gini index (Jasso-Deaton formula)
 */
 
 i = 0;											// counter
-v[1] = v[2] = 0;								// accumulators
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+v[11] = v[12] = v[13] = v[14] = 0;
+v[21] = v[22] = v[23] = v[24] = 0;
+v[5] = v[15] = v[25] = DBL_MAX;					// minimum register
+
+j = trunc( V( "Le" ) / V( "laborScale" ) );		// real number of worker objects
+double *rank = new double[ j ];					// allocate space for rank
+
 CYCLE( cur, "Worker" )							// consider all workers
 {
-	v[3] = log( VS( cur, "_w" ) );				// current wage log
-	v[1] += v[3];
-	v[2] += pow( v[3], 2 );
-	++i;
+	v[0] = VS( cur, "_w" );						// current wage
+	v[1] += v[0];								// sum of wages
+	v[2] += log( v[0] );						// sum of log wages
+	v[3] += pow( log( v[0] ), 2 );				// sum of squared log wages
+	v[4] = max( v[0], v[4] );					// max wage
+	v[5] = min( v[0], v[5] );					// min wage
+	
+	rank[ i++ ] = v[0];							// insert wage int rank array
+	
+	v[0] = VS( cur, "_ws" );					// current satisfacing wage
+	v[11] += v[0];								// sum of satisfacing wages
+	v[12] += log( v[0] );						// sum of log satisfacing wages
+	v[13] += pow( log( v[0] ), 2 );				// sum of sq. log satisf. wages
+	v[14] = max( v[0], v[14] );					// max satisfacing wage
+	v[15] = min( v[0], v[15] );					// min satisfacing wage
+	
+	v[0] = VS( cur, "_wr" );					// current requested wage
+	v[21] += v[0];								// sum of requested wages
+	v[22] += log( v[0] );						// sum of log requested wages
+	v[23] += pow( log( v[0] ), 2 );				// sum of sq. log req.  wages
+	v[24] = max( v[0], v[24] );					// max requested wage
+	v[25] = min( v[0], v[25] );					// min requested wage
 }
 
-// apply the SD formula
-v[0] = sqrt( ( v[2] / i ) - pow( v[1] / i, 2 ) );
+// averages
+v[6] = v[1] / i;								// average of wages
+v[16] = v[11] / i;								// average of satisfacing wages
+v[26] = v[21] / i;								// average of requested wages
 
-RESULT( v[0] )
-
-
-EQUATION( "wGini" )
-/*
-Wage dispersion measured by the Gini index using the Jasso-Deaton formula
-*/
-
-v[1] = trunc( V( "Le" ) / V( "laborScale" ) );	// real number of worker objects
-
-double *rank = new double[ ( long ) v[1] ];		// allocate space for rank
-
-long i = 0;										// get workers wages into rank
-CYCLE( cur, "Worker" )
-	rank[ i++ ] = VS( cur, "_w" );
+// SDs
+v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+v[17] = sqrt( ( v[13] / i ) - pow( v[12] / i, 2 ) );// SD of log satisf. wages
+v[27] = sqrt( ( v[23] / i ) - pow( v[22] / i, 2 ) );// SD of log req. wages
 
 // sort rank in descending order
-sort( rank, rank + ( long ) v[1], greater< double >() );
+sort( rank, rank + j, greater< double >() );
 
-for ( v[2] = v[3] = 0, i = 0; i < ( long ) v[1]; ++i )
+for ( v[8] = v[9] = 0, k = 0; k < j; ++k )
 {
-	v[2] += ( i + 1 ) * rank[ i ];				// sum rank x wage
-	v[3] += rank[ i ];							// sum wage
+	v[8] += ( k + 1 ) * rank[ k ];				// sum rank x wage
+	v[9] += rank[ k ];							// sum wage
 }
 
 delete [] rank;
 
 // apply the Jasso-Deaton formula
-v[0] = ( v[1] + 1 ) / ( v[1] - 1 ) - 2 * v[2] / ( ( v[1] - 1 ) * v[3] );
+v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 
-RESULT( v[0] )
+// write results into parameters
+WRITE( "wsAvg", v[16] );						// average satisficing wage
+WRITE( "wrAvg", v[26] );						// average requested wage
+WRITE( "wLogSD", v[7] );						// log wage SD
+WRITE( "wsLogSD", v[17] );						// log satisficing wage SD
+WRITE( "wrLogSD", v[27] );						// log requested wage SD
+WRITE( "wMax", v[4] );							// max wage
+WRITE( "wsMax", v[14] );						// max satisficing wage
+WRITE( "wrMax", v[24] );						// max requested wage
+WRITE( "wMin", v[5] );							// min wage
+WRITE( "wsMin", v[15] );						// min satisficing wage
+WRITE( "wrMin", v[25] );						// min requested wage
+WRITE( "wGini", v[10] );						// Gini index
+
+if ( j != i )
+	plog ( "Error: wrong number of Worker objects!" );
+
+RESULT( v[6] )
+
+
+EQUATION( "wAvgEmp" )
+/*
+Average wage received by employed workers (excluding unemployment benefits)
+Also updates other worker level wage statistics at once:
+	wMaxEmp: highest wage of employed workers
+	wMinEmp: lowest wage of employed workers
+	wLogSDEmp: employed workers wage standard deviation of wage log
+*/
+
+i = 0;											// counter
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+v[5] = DBL_MAX;									// minimum register
+
+CYCLE( cur, "Worker" )							// consider all workers
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		v[0] = VS( cur, "_w" );					// current wage
+		v[1] += v[0];							// sum of wages
+		v[2] += log( v[0] );					// sum of log wages
+		v[3] += pow( log( v[0] ), 2 );			// sum of squared log wages
+		v[4] = max( v[0], v[4] );				// max wage
+		v[5] = min( v[0], v[5] );				// min wage
+		
+		++i;
+	}
+
+v[6] = v[1] / i;								// average of wages
+v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+
+// write results into parameters
+WRITE( "wLogSDEmp", v[7] );						// log wage SD
+WRITE( "wMaxEmp", v[4] );						// max wage
+WRITE( "wMinEmp", v[5] );						// min wage
+
+RESULT( v[6] )
 
 
 EQUATION( "firms2wgtd" )
@@ -1205,15 +1206,21 @@ EQUATION( "_wo2" )
 Wage offer to workers in queue of firm in sector 2
 */
 
+l = V( "_ind_ee2" );							// entrant in period flag
+
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	v[0] = V( "w" );							// use K+S set wage
 else
 	if ( V( "flagFirstMover" ) == 0 )			// firms move first?
 	{											// yes: set premium wage
+		if ( l )								// if entrant
+			v[0] = VL( "woAvg2", 1 );			// use market average as base
+		else
+			v[0] = CURRENT;
+		
 		switch ( ( int ) V( "flagWagePremium" ) )// define wage premium type
 		{
 			case 0:								// no premium
-				v[0] = CURRENT;
 				break;
 			
 			case 1:								// indexed premium (WP1)
@@ -1234,16 +1241,15 @@ else
 				v[12] = v[7] == 0 ? 0 : v[6] / v[7];
 				v[13] = v[9] == 0 ? 0 : v[8] / v[9];
 
-				v[0] = CURRENT * 
-					   ( 1 + v[1] * v[11] + v[2] * v[12] + v[3] * v[13] );
+				v[0] *= ( 1 + v[1] * v[11] + v[2] * v[12] + v[3] * v[13] );
 				break;
 
 			case 2:
 				// introduce some noise it the firm reading of the average offers
 				v[14] = VL( "woAvg2", 1 );
 				v[14] = norm( v[14], V( "woErrSD" ) * v[14] );
-				if ( CURRENT != 0 )				// valid  offer last period?
-					v[0] = CURRENT * ( 1 + max( v[14] / CURRENT - 1, 0 ) );
+				if ( v[0] != 0 )				// valid  offer last period?
+					v[0] *= 1 + max( v[14] / v[0] - 1, 0 );
 				else							// no: use market average
 					v[0] = VL( "woAvg2", 1 );
 				break;
@@ -1268,10 +1274,10 @@ else
 	}
 
 // under minimum wage?
-v[0] = max( v[0], V( "wMin" ) );				// adjust if necessary
+v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 
 // check if non-entrant firm is able to pay wage
-if ( ! V( "_ind_ee2" ) )
+if ( ! l )
 {
 	v[15] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + V( "muMin" ) );	
 												// max wage for minimum markup
@@ -1507,7 +1513,7 @@ l = V( "_employed" );							// employment situation
 
 if ( ! l )										// unemployed?
 	if ( V( "flagC" ) == 2 )					// unemployment wage available?
-		v[0] = VL( "wAvg", 1 ) * V( "wu" );		// calculate benefit
+		v[0] = VL( "wAvgEmp", 1 ) * V( "wu" );	// calculate benefit
 	else
 		v[0] = 0;
 else
@@ -1575,7 +1581,7 @@ else
 	}
 	
 	// under minimum wage?
-	v[0] = max( v[0], V( "wMin" ) );			// adjust if necessary
+	v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 }
 
 RESULT( v[0] )
@@ -1594,7 +1600,7 @@ if ( ! V( "_employed" ) )						// unemployed?
 else
 	v[0] = CURRENT * ( 1 + V( "epsilon" ) );	// no: base on last wage
 
-v[0] = max( v[0], V( "wMin" ) );				// adjust to minimum if needed
+v[0] = max( v[0], V( "wMinPolicy" ) );				// adjust to minimum if needed
 
 RESULT( v[0] )
 
@@ -1936,7 +1942,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	xsCap *= 1 - VS( root, "s" );				// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
 	int Tr = VS( root, "Tr" );					// retiring age
-	double unBenef = VLS( root, "wAvg", 1 ) * VS( root, "wu" );
+	double unBenef = VLS( root, "wAvgEmp", 1 ) * VS( root, "wu" );
 												// unemployment benefit in t
 	// check firing worker by worker
 	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
