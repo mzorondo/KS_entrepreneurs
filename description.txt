@@ -49,6 +49,11 @@ Wage indexation (parameter flagIndexWage)
 0 - no wage adustment during employment
 1 - periodic wage adjustment (according to flagHeterWages)
 
+Limit negative productivity indexation (parameter flagNegProdWage)
+--------------------------------------
+0 - Negative productivity shocks on wages are allowed
+1 - Negative productivity shocks on wages are capped at 0
+
 Level of wage heteregeneity (parameter flagHeterWage)
 ---------------------------
 0 - firm and worker level homogeneous (K+S default)

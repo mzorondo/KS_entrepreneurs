@@ -710,14 +710,13 @@ EQUATION( "d_Ue" )
 Effective variation in the unemployment, SUBJECT TO LIMITS
 */
 
-v[1] = V( "Ue" );								// t period unemployment
-v[2] = VL( "Ue", 1 );							// t-1 period unemployment
-v[3] = V( "mdw" );								// multiple to define limits
+v[1] = VL( "Ue", 1 );							// t-1 period unemployment
+v[2] = V( "mdw" );								// multiple to define limits
 
-v[0] = ( v[2] > 0 ) ? v[1] / v[2] - 1 : 0;
+v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
 
-v[0] = min( v[0], v[2] * v[3] );				// apply limit
-v[0] = max( v[0], - v[2] * v[3] );
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
 
@@ -762,14 +761,13 @@ EQUATION( "d_Aavg2e" )
 Effective variation in the average productivity in sector 2, SUBJECT TO LIMITS
 */
 
-v[1] = V( "Aavg2e" );							// t period productivity
-v[2] = VL( "Aavg2e", 1 );						// t-1 period productivity
-v[3] = V( "mdw" );								// multiple to define limits
+v[1] = VL( "Aavg2e", 1 );						// t-1 period productivity
+v[2] = V( "mdw" );								// multiple to define limits
 
-v[0] = ( v[2] > 0 ) ? v[1] / v[2] - 1 : 0;
+v[0] = ( v[1] > 0 ) ? V( "Aavg2e" ) / v[1] - 1 : 0;
 
-v[0] = min( v[0], v[2] * v[3] );				// apply limits
-v[0] = max( v[0], - v[2] * v[3] );
+v[0] = min( v[0], v[1] * v[2] );				// apply limits
+v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
 
@@ -929,15 +927,31 @@ RESULT( ( v[1] > 0 ) ? v[0] * k / v[1] : 0 )	// compute average
 EQUATION( "wAvg2" )
 /*
 Weighted average wage paid by firms in sector 2
+Also updates:
+	Llarg2: number of workers of largest firm in sector 2
+	wAvgLarg2: average wage paid by largest firm in sector 2
 */
 
-v[0] = 0;										// wage average accumulator
-v[1] = V( "L2e" );								// workers in sector 2
+v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
+v[3] = V( "L2e" );								// workers in sector 2
 
 CYCLE( cur, "Firm2" )							// scan all firms
-	v[0] += VS( cur, "_wAvg2" ) * VS( cur, "_L2e" );
+{
+	v[4] = VS( cur, "_wAvg2" );
+	v[5] =  VS( cur, "_L2e" );
+	v[0] += v[4] * v[5];
+	
+	if ( v[5] > v[1] )							// largest firm yet?
+	{
+		v[1] = v[5];
+		v[2] = v[4];							// average wage of largest
+	}
+}
 
-RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )	// compute average
+WRITE( "Llarg2", v[1] );						// save largest worker number
+WRITE( "wAvgLarg2", v[2] );						// save largest average wage
+
+RESULT( ( v[3] > 0 ) ? v[0] / v[3] : 0 )		// compute average
 
 
 EQUATION( "wAvg" )
@@ -1227,29 +1241,24 @@ else
 				v[1] = V( "psi1" );				// inflation adjust. parameter
 				v[2] = V( "psi2" );				// productivity adjust. param.
 				v[3] = V( "psi3" );				// unemploym. adjust. parameter
-				v[4] = VL( "d_cpi", 1 );		// delta inflation (t-1)
-				v[5] = VL( "cpi", 1 );			// inflation (t-1)
-				// delta productivity (firm), consider entrants
-				v[6] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
-				// productivity (firm), consider entrants
-				v[7] = V( "_ind_ee2" ) ? 0 : VL( "_A2e", 1 );
-				v[8] = VL( "d_Ue", 1 );			// delta unemployment (t-1)
-				v[9] = VL( "Ue", 1 );			// unemployment (t-1)
+				v[4] = V( "d_cpi" );			// inflation variation
+				// productivity variation (firm), consider entrants
+				v[5] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
 
-				// handle initial periods
-				v[11] = v[5] == 0 ? 0 : v[4] / v[5];
-				v[12] = v[7] == 0 ? 0 : v[6] / v[7];
-				v[13] = v[9] == 0 ? 0 : v[8] / v[9];
+				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
+					v[5] = max( 0, v[5] );		// apply limit if enabled
+					
+				v[6] = VL( "d_Ue", 1 );			// unemployment variation
 
-				v[0] *= ( 1 + v[1] * v[11] + v[2] * v[12] + v[3] * v[13] );
+				v[0] *= ( 1 + v[1] * v[4] + v[2] * v[5] + v[3] * v[6] );
 				break;
 
 			case 2:
 				// introduce some noise it the firm reading of the average offers
-				v[14] = VL( "woAvg2", 1 );
-				v[14] = norm( v[14], V( "woErrSD" ) * v[14] );
+				v[7] = VL( "woAvg2", 1 );
+				v[7] = norm( v[7], V( "woErrSD" ) * v[7] );
 				if ( v[0] != 0 )				// valid  offer last period?
-					v[0] *= 1 + max( v[14] / v[0] - 1, 0 );
+					v[0] *= 1 + max( v[7] / v[0] - 1, 0 );
 				else							// no: use market average
 					v[0] = VL( "woAvg2", 1 );
 				break;
@@ -1384,12 +1393,16 @@ Firm productivity rate of change (%)
 */
 
 v[1] = VL( "_A2e", 1 );
+v[2] = V( "mdw" );								// multiple to define limits
 
 // handle entrants and initial periods
 if ( V( "_ind_ee2" ) || v[1] <= 0.0 )
 	v[0] = 0;
 else
 	v[0] = V( "_A2e" ) / v[1] - 1;
+
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
 
@@ -1527,57 +1540,47 @@ else
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// productivity adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[4] = VL( "d_cpi", 1 );					// delta inflation (t-1)
-	v[5] = VL( "cpi", 1 );						// inflation (t-1)
-	v[8] = VL( "d_Ue", 1 );						// delta unemployment (t-1)
-	v[9] = VL( "Ue", 1 );						// unemployment (t-1)
+	v[4] = V( "d_cpi" );						// inflation variation
+	v[6] = VL( "d_Ue", 1 );						// unemployment variation
 	
 	if ( l == 1 )								// worker in sector 1?
-	{
-		v[6] = VL( "d_Am", 1 );					// average productivity change
-		v[7] = VL( "Am", 1 );					// average productivity
-	}
+		v[5] = V( "d_Am" );						// average productivity variation
 	else										// sector 2 workers
 	{
-		cur = V_EXT( extWorker, employer2 );		// pointer to employer
-		switch ( ( int ) V( "flagHeterWage" ) )		// how consider productivity?
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		switch ( ( int ) V( "flagHeterWage" ) )	// how consider productivity?
 		{	
-			case 0:									// all homogeneous (K+S std.)
-				END_EQUATION( V( "w" ) );			// use K+S generated value
+			case 0:								// all homogeneous (K+S std.)
+				END_EQUATION( V( "w" ) );		// use K+S generated value
 				break;	
-			case 1:									// firm-level heterogeneity
-				if ( VS( cur, "_ind_ee2" ) )		// handle entrants
-					v[6] = v[7] = 0;
+			case 1:								// firm-level heterogeneity
+				if ( VS( cur, "_ind_ee2" ) )	// handle entrants
+					v[5] = 0;
 				else
-				{
-					v[6] = VLS( cur, "_d_A2e", 1 );	// delta productivity (firm)
-					v[7] = VLS( cur, "_A2e", 1 );	// productivity (firm)
-				}
+					v[5] = VLS( cur, "_d_A2e", 1 );	// product. variation (firm)
+
+				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
+					v[5] = max( 0, v[5] );		// apply limit if enabled
 				break;	
-			case 2:									// worker-level heterogeneity
-				v[6] = VL( "_d_s", 1 );				// delta skills (worker)
-				v[7] = VL( "_s", 1 );				// skills (worker)
+			case 2:								// worker-level heterogeneity
+				v[5] = VL( "_d_s", 1 );			// delta skills (worker)
 				break;
 		}
 	}
-	// handle initial periods
-	v[11] = v[5] == 0 ? 0 : v[4] / v[5];
-	v[12] = v[7] == 0 ? 0 : v[6] / v[7];
-	v[13] = v[9] == 0 ? 0 : v[8] / v[9];
 
 	// adjust wage by composite index
-	v[10] = 1 + v[1] * v[11] + v[2] * v[12] + v[3] * v[13];
-	v[0] = CURRENT * v[10];
+	v[7] = 1 + v[1] * v[4] + v[2] * v[5] + v[3] * v[6];
+	v[0] = CURRENT * v[7];
 
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
 	if ( l == 2 && V( "flagFireRule" ) == 1 && 
 		 cur != NULL && ! VS( cur, "_ind_ee2" ) )
 	{
-		v[11] = V( "_wfull" ) * v[10];			// pre sharing wage ceiling
-		WRITE( "_wfull", v[11] );				// keep wage ceiling updated
+		v[8] = V( "_wfull" ) * v[7];			// pre sharing wage ceiling
+		WRITE( "_wfull", v[8] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
 		v[0] *= 1 + V( "rho" ) * VS( cur, "_d_Qd2e" ) / VLS( cur, "_Q2e", 1 );
-		v[0] = max( v[0], v[11] );
+		v[0] = max( v[0], v[8] );
 	}
 	
 	// under minimum wage?
@@ -1884,8 +1887,14 @@ Worker skills change rate (%)
 */
 
 v[1] = VL( "_s", 1 );
+v[2] = V( "mdw" );								// multiple to define limits
 
-RESULT( v[1] != 0 ? V( "_s" ) / VL( "_s", 1 ) - 1 : 0 )
+v[0] = ( v[1] != 0 ) ? V( "_s" ) / v[1] - 1 : 0;
+
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
+
+RESULT( v[0] )
 
 
 MODELEND

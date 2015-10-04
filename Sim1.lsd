@@ -254,6 +254,7 @@ Label Root
 		Param: flagFirstMover
 		Param: flagFireRule
 		Param: flagIndexWage
+		Param: flagNegProdWage
 		Param: flagHeterWage
 		Param: flagWagePremium
 		Param: flagLearnByUsing
@@ -315,6 +316,8 @@ Label Root
 		Var: quits1
 		Var: quits2
 		Var: searchProb
+		Param: Llarg2
+		Param: wAvgLarg2
 		Param: wGini
 		Param: wLogSD
 		Param: wMax
@@ -448,8 +451,8 @@ Param: theta 0 n + n n	0.1
 Param: xi 0 n + n n	0.5
 Var: initCountry 0 n + n n
 Var: timeStep 0 n + n n
-Var: Am 1 n + n n	0
-Var: d_Am 1 n + n n	0
+Var: Am 0 n + n n
+Var: d_Am 0 n + n n
 Var: Am1 0 n + n n
 Var: Am2 0 s + n n
 Var: A_sd 0 n + n n
@@ -495,12 +498,12 @@ Var: Stot1 0 n + n n
 Var: Stot2 0 n + n n
 Var: SItot 0 n + n n
 Var: Tax 0 n + n n
-Var: U 1 s + n n	0
-Var: d_U 1 n + n n	0
+Var: U 0 s + n n
+Var: d_U 0 n + n n
 Var: Wtot1 0 n + n n
 Var: Wtot2 0 n + n n
-Var: cpi 1 s + n n	0
-Var: d_cpi 1 n + n n	0
+Var: cpi 0 s + n n
+Var: d_cpi 0 n + n n
 Var: diff_cpi 0 n + n n
 Var: hires1tot 0 s + n n
 Var: hires2tot 0 s + n n
@@ -520,6 +523,7 @@ Param: flagSearchDisc 0 n + n n	0
 Param: flagFirstMover 0 n + n n	0
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
+Param: flagNegProdWage 0 n + n n	1
 Param: flagHeterWage 0 n + n n	0
 Param: flagWagePremium 0 n + n n	1
 Param: flagLearnByUsing 0 n + n n	0
@@ -581,6 +585,8 @@ Var: oldVint2 1 s + n n	1
 Var: quits1 0 s + n n
 Var: quits2 0 s + n p
 Var: searchProb 0 s + n n
+Param: Llarg2 0 s + n n	0
+Param: wAvgLarg2 0 s + n n	0
 Param: wGini 0 s + n n	0
 Param: wLogSD 0 s + n n	0
 Param: wMax 0 s + n n	0
@@ -1887,6 +1893,15 @@ _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_flagNegProdWage
+Limit negative productivity indexation of wages
+0 - Negative productivity shocks on wages are allowed
+1 - Negative productivity shocks on wages are capped at 0
+
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_flagHeterWage
 Level of wage heteregeneity:
 0 - firm and worker level homogeneous (K+S default)
@@ -2299,6 +2314,24 @@ Variable_searchProb
 Probability of searching for job in period (global level)
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_Llarg2
+number of workers of largest firm in sector 2
+(this is a statistics result, not a model parameter)
+
+'Llarg2' appears in the equation for: wAvg2.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wAvgLarg2
+average wage paid by largest firm in sector 2
+(this is a statistics result, not a model parameter)
+
+'wAvgLarg2' appears in the equation for: wAvg2.
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_wGini
