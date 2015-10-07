@@ -713,6 +713,12 @@ else
 	v[1] = NAN;
 RESULT( v[1] )
 
+EQUATION( "_A2eOrig" )
+/*
+Original effective productivity of a firm in sector 2.
+*/
+RESULT( VS_OBJ_COUNTRY( PARENT, A2e, V( "ID2" ) ) )
+
 EQUATION( "_A1scr" )
 /*
 Normalized productivity of a firm in sector 1.

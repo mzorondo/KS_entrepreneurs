@@ -120,6 +120,8 @@ MODELBEGIN
 
 fast = false;									// enable full logging (=false)
 
+//DEBUG											// enable debug mode (SLOW!!!)
+
 /*============== LABOR MARKET ADDITIONAL INITIALIZATION TASKS ================*/
 
 EQUATION( "initLaborMkt" )
@@ -148,7 +150,7 @@ else
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
 v[1] = V( "w0" );								// initial wage
-v[2] = V( "wu" );								// unemployed wage (benefit)
+v[2] = V( "wMinPolicy" ) * V( "wu" );			// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 CYCLE( cur, "Worker" )
 {
@@ -388,9 +390,9 @@ v[4] = V( "LD2dtot" );							// production labor in sector 2
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// scaling factor
 
-// hires in sector 1, scaled and rounded up
+// fires in sector 1, scaled and rounded up
 j = floor( ( VL( "L1e", 1 ) - v[2] - v[3] ) / k );
-			
+
 // check firing worker by worker in sector 1 pool, older workers fired first
 for ( i = 0, it = firms1workers.begin(); i < j && it != firms1workers.end(); )
 {
@@ -494,6 +496,9 @@ Number of workers is scaled according to the defined scale.
 
 k = V( "N1" );									// copy as integer
 l = VL( "oldVint2", 1 );						// oldest vintage in last period
+v[0] = VINTAGE( 1, 1 );							// initial top vintage
+v[1] = VS_OBJ_COUNTRY( PARENT, A, 1, 1 );		
+
 
 for ( i = l; i < t ; ++i )						// prepare for average calc.
 	for ( j = 0; j < k; ++j )
@@ -501,7 +506,16 @@ for ( i = l; i < t ; ++i )						// prepare for average calc.
 		vintProd[ i ][ j ].sAvgLag = vintProd[ i ][ j ].sAvg;
 		vintProd[ i ][ j ].sAvg = 0.0;
 		vintProd[ i ][ j ].workers = 0;
+
+		// look fot top vintage
+		if ( V_OBJ_COUNTRY( A, i + 1, j + 1 ) > v[1] )
+		{
+			v[0] = VINTAGE( i + 1, j + 1 );		// save new top
+			v[1] = V_OBJ_COUNTRY( A, i + 1, j + 1 );
+		}
 	}
+
+WRITE( "topVint2", v[0] );						// save top vintage
 
 v[0] = v[1] = 0;								// global accumulators
 v[2] = V( "laborScale" );						// workers to objects ratio
@@ -548,6 +562,28 @@ for ( i = l; i < t; ++i )						// update public skills
 }
 
 RESULT( v[1] == 0 ? V( "sigmaA2" ) : v[0] / v[1] )
+
+
+EQUATION( "wMinPolicy" )
+/*
+Minimum wage set by government policy
+*/
+
+v[0] = VL( "wMinPolicy", 1 );					// previous period min wage
+
+if ( V( "flagIndexMinWage" ) != 0 )				// if minimum wage is indexed
+{												// and it is time
+	v[1] = V( "psi1" );							// inflation adjust. parameter
+	v[2] = V( "psi2" );							// general prod. adjust. param.
+	v[3] = V( "psi3" );							// unemploym. adjust. parameter
+	v[5] = V( "d_cpi" );						// inflation variation
+	v[6] = V( "d_Am");							// general productivity variat.
+	v[7] = VL( "d_Ue", 1 );						// unemployment variation
+
+	v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7];
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "searchProb" )
@@ -673,7 +709,7 @@ if ( V( "flagEXTRA" ) == 1 &&
 	
 j = l * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wu" ) * VL( "wAvgEmp", 1 );			// unemployed wage (benefit)
+v[1] = V( "wMinPolicy" ) * V( "wu" );			// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
 for ( ; l < j ; l += k ) 						// add missing workers
@@ -958,6 +994,7 @@ EQUATION( "wAvg" )
 /*
 Average wage received by workers (including unemployment benefits)
 Also updates several worker level wage statistics at once:
+	wAvgReal: real average wage (cpi adjusted)
 	wMax: highest wage
 	wMin: lowest wage
 	wrAvg: average wage requested by workers
@@ -1031,7 +1068,11 @@ delete [] rank;
 // apply the Jasso-Deaton formula
 v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 
+v[0] = V( "cpi" );								// consumer price index
+v[0] = v[0] == 0 ? 1 : v[0];					// handle initial period
+
 // write results into parameters
+WRITE( "wAvgReal", v[6] / v[0] );			// real wage
 WRITE( "wsAvg", v[16] );						// average satisficing wage
 WRITE( "wrAvg", v[26] );						// average requested wage
 WRITE( "wLogSD", v[7] );						// log wage SD
@@ -1055,6 +1096,7 @@ EQUATION( "wAvgEmp" )
 /*
 Average wage received by employed workers (excluding unemployment benefits)
 Also updates other worker level wage statistics at once:
+	wAvgRealEmp: real average wage (cpi adjusted) of employed workers
 	wMaxEmp: highest wage of employed workers
 	wMinEmp: lowest wage of employed workers
 	wLogSDEmp: employed workers wage standard deviation of wage log
@@ -1080,7 +1122,11 @@ CYCLE( cur, "Worker" )							// consider all workers
 v[6] = v[1] / i;								// average of wages
 v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
 
+v[0] = V( "cpi" );								// consumer price index
+v[0] = v[0] == 0 ? 1 : v[0];					// handle initial period
+
 // write results into parameters
+WRITE( "wAvgRealEmp", v[6] / v[0] );			// real wage
 WRITE( "wLogSDEmp", v[7] );						// log wage SD
 WRITE( "wMaxEmp", v[4] );						// max wage
 WRITE( "wMinEmp", v[5] );						// min wage
@@ -1174,8 +1220,13 @@ if ( V( "_ind_ee2" ) )							// firm just entered?
 else
 {
 	v[0] = 0;									// workers to fire
-	v[1] = VL( "_Qp2e", 1 ) - V( "_Qd2" );		// expected extra capacity
+	v[1] = max( VL( "_Qp2e", 1 ) - V( "_Qd2" ), 0 );// expected extra capacity
 
+	// Check if would fire too many workers because of scaling (# of "modules")
+	v[2] = V( "laborScale" ) * VL( "_A2e", 1 );	// prod.-adjusted module size
+	v[1] /= v[2];		 						// # of modules to fire
+	v[1] = floor( v[1] ) * v[2];				// rounded down capacity shrink
+	
 	switch ( ( int ) V( "flagFireRule" ) )
 	{
 		case 0:									// never fire (exc. retirement)
@@ -1239,26 +1290,29 @@ else
 			
 			case 1:								// indexed premium (WP1)
 				v[1] = V( "psi1" );				// inflation adjust. parameter
-				v[2] = V( "psi2" );				// productivity adjust. param.
+				v[2] = V( "psi2" );				// general prod. adjust. param.
 				v[3] = V( "psi3" );				// unemploym. adjust. parameter
-				v[4] = V( "d_cpi" );			// inflation variation
+				v[4] = V( "psi4" );				// firm prod. adjust. parameter
+				v[5] = V( "d_cpi" );			// inflation variation
+				v[6] = V( "d_Am");				// general productivity variat.
+				v[7] = VL( "d_Ue", 1 );			// unemployment variation
 				// productivity variation (firm), consider entrants
-				v[5] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
-
+				v[8] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
-					v[5] = max( 0, v[5] );		// apply limit if enabled
-					
-				v[6] = VL( "d_Ue", 1 );			// unemployment variation
+					v[8] = max( 0, v[8] );		// apply limit if enabled
+				// make sure total productivity effect is bounded to 1
+				if ( ( v[2] + v[4] ) > 1 )
+					v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
 
-				v[0] *= ( 1 + v[1] * v[4] + v[2] * v[5] + v[3] * v[6] );
+				v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
 				break;
 
 			case 2:
 				// introduce some noise it the firm reading of the average offers
-				v[7] = VL( "woAvg2", 1 );
-				v[7] = norm( v[7], V( "woErrSD" ) * v[7] );
+				v[9] = VL( "woAvg2", 1 );
+				v[9] = norm( v[9], V( "woErrSD" ) * v[9] );
 				if ( v[0] != 0 )				// valid  offer last period?
-					v[0] *= 1 + max( v[7] / v[0] - 1, 0 );
+					v[0] *= 1 + max( v[9] / v[0] - 1, 0 );
 				else							// no: use market average
 					v[0] = VL( "woAvg2", 1 );
 				break;
@@ -1288,10 +1342,10 @@ v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 // check if non-entrant firm is able to pay wage
 if ( ! l )
 {
-	v[15] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + V( "muMin" ) );	
+	v[10] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + V( "muMin" ) );	
 												// max wage for minimum markup
-	if ( v[15] > 0 && v[0] > v[15] )			// over max?
-		v[0] = v[15];
+	if ( v[10] > 0 && v[0] > v[10] )			// over max?
+		v[0] = v[10];
 }
 
 // save offer in global offers set
@@ -1526,7 +1580,7 @@ l = V( "_employed" );							// employment situation
 
 if ( ! l )										// unemployed?
 	if ( V( "flagC" ) == 2 )					// unemployment wage available?
-		v[0] = VL( "wAvgEmp", 1 ) * V( "wu" );	// calculate benefit
+		v[0] = V( "wMinPolicy" ) * V( "wu" );	// calculate benefit
 	else
 		v[0] = 0;
 else
@@ -1538,13 +1592,15 @@ else
 		END_EQUATION( V( "w" ) );				// use K+S generated value
 
 	v[1] = V( "psi1" );							// inflation adjust. parameter
-	v[2] = V( "psi2" );							// productivity adjust. param.
+	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[4] = V( "d_cpi" );						// inflation variation
-	v[6] = VL( "d_Ue", 1 );						// unemployment variation
+	v[4] = V( "psi4" );							// firm prod. adjust. parameter
+	v[5] = V( "d_cpi" );						// inflation variation
+	v[6] = V( "d_Am");							// general productivity variat.
+	v[7] = VL( "d_Ue", 1 );						// unemployment variation
 	
 	if ( l == 1 )								// worker in sector 1?
-		v[5] = V( "d_Am" );						// average productivity variation
+		v[8] = v[6];							// average productivity variation
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
@@ -1555,32 +1611,36 @@ else
 				break;	
 			case 1:								// firm-level heterogeneity
 				if ( VS( cur, "_ind_ee2" ) )	// handle entrants
-					v[5] = 0;
+					v[8] = 0;
 				else
-					v[5] = VLS( cur, "_d_A2e", 1 );	// product. variation (firm)
+					v[8] = VLS( cur, "_d_A2e", 1 );	// product. variation (firm)
 
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
-					v[5] = max( 0, v[5] );		// apply limit if enabled
+					v[8] = max( 0, v[8] );		// apply limit if enabled
 				break;	
 			case 2:								// worker-level heterogeneity
-				v[5] = VL( "_d_s", 1 );			// delta skills (worker)
+				v[8] = VL( "_d_s", 1 );			// delta skills (worker)
 				break;
 		}
 	}
 
+	// make sure total productivity effect is bounded to 1
+	if ( ( v[2] + v[4] ) > 1 )
+		v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
+
 	// adjust wage by composite index
-	v[7] = 1 + v[1] * v[4] + v[2] * v[5] + v[3] * v[6];
-	v[0] = CURRENT * v[7];
+	v[9] = 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
+	v[0] = CURRENT * v[9];
 
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
 	if ( l == 2 && V( "flagFireRule" ) == 1 && 
 		 cur != NULL && ! VS( cur, "_ind_ee2" ) )
 	{
-		v[8] = V( "_wfull" ) * v[7];			// pre sharing wage ceiling
-		WRITE( "_wfull", v[8] );				// keep wage ceiling updated
+		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
+		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
 		v[0] *= 1 + V( "rho" ) * VS( cur, "_d_Qd2e" ) / VLS( cur, "_Q2e", 1 );
-		v[0] = max( v[0], v[8] );
+		v[0] = max( v[0], v[10] );
 	}
 	
 	// under minimum wage?
@@ -1839,18 +1899,28 @@ RESULT( v[0] )
 EQUATION( "_Qp" )
 /*
 Potential production with current worker skills in current technology
+If not using any technology, assume public skills in top technology
 Result is scaled according to the defined scale
 */
 
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// no production
+    END_EQUATION( 0 );							// no production
 
 v[1] = V( "_s" ); 								// worker skills
 v[2] = V( "_vintage" );							// worker current vintage
-v[3] = VS_OBJ_COUNTRY( PARENT, A, T0( v[2] ), FIRM1( v[2] ) );
-												// vintage max productivity
 
-RESULT( v[1] * v[3] * V( "laborScale" ) )		// Qp = s * A * scale
+if ( v[2] > 0 )									// valid vintage?
+	v[0] = v[1] * VS_OBJ_COUNTRY( PARENT, A, T0( v[2] ), FIRM1( v[2] ) );
+												// worker effective productivity
+else
+{												// no vintage assigned, use
+	v[3] = V( "topVint2" );						// top productivity vintage
+	i = T0( v[3] ) - 1;
+	j = FIRM1( v[3] ) - 1;						// under public skills
+	v[0] = vintProd[ i ][ j ].sp * VS_OBJ_COUNTRY( PARENT, A, i + 1, j + 1 );
+}
+
+RESULT( v[0] * V( "laborScale" ) )				// Qp = Aeff * scale
 
 
 EQUATION( "_Q" )
@@ -1951,7 +2021,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	xsCap *= 1 - VS( root, "s" );				// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
 	int Tr = VS( root, "Tr" );					// retiring age
-	double unBenef = VLS( root, "wAvgEmp", 1 ) * VS( root, "wu" );
+	double unBenef = VS( root, "wMinPolicy" ) * VS( root, "wu" );
 												// unemployment benefit in t
 	// check firing worker by worker
 	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();

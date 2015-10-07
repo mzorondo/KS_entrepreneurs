@@ -24,6 +24,7 @@ Label Root
 			Var: _A2
 			Var: _A2e
 			Var: _d_A2e
+			Var: _A2eOrig
 			Var: _A2scr
 			Var: _L2e
 			Var: _Lc2
@@ -177,6 +178,7 @@ Label Root
 		Param: psi1
 		Param: psi2
 		Param: psi3
+		Param: psi4
 		Param: chi
 		Param: theta
 		Param: xi
@@ -254,6 +256,7 @@ Label Root
 		Param: flagFirstMover
 		Param: flagFireRule
 		Param: flagIndexWage
+		Param: flagIndexMinWage
 		Param: flagNegProdWage
 		Param: flagHeterWage
 		Param: flagWagePremium
@@ -274,7 +277,6 @@ Label Root
 		Param: Tp
 		Param: Tr
 		Param: Ts
-		Param: wMinPolicy
 		Param: woErrSD
 		Param: nQemp
 		Param: nQunemp
@@ -298,6 +300,7 @@ Label Root
 		Var: Ue
 		Var: d_Ue
 		Var: sAvg2
+		Var: wMinPolicy
 		Var: woAvg2
 		Var: woMax2
 		Var: woMin2
@@ -317,7 +320,10 @@ Label Root
 		Var: quits2
 		Var: searchProb
 		Param: Llarg2
+		Param: topVint2
 		Param: wAvgLarg2
+		Param: wAvgReal
+		Param: wAvgRealEmp
 		Param: wGini
 		Param: wLogSD
 		Param: wMax
@@ -399,7 +405,7 @@ Param: uu4 0 n + n n	0.0275
 Param: uu5 0 n + n n	-0.15
 Param: uu6 0 n + n n	0.15
 Param: uu7 0 n + n n	0.3
-Param: wu 0 n + n n	0.4
+Param: wu 0 n + n n	0.8
 Param: w0 0 n + n n	1
 Param: f1max 0 n + n n	1
 Param: gdrift 0 n + n n	42000
@@ -446,6 +452,7 @@ Param: phi2 0 n + n n	2
 Param: psi1 0 n + n n	0
 Param: psi2 0 n + n n	1
 Param: psi3 0 n + n n	0
+Param: psi4 0 n + n n	0.5
 Param: chi 0 n + n n	-1
 Param: theta 0 n + n n	0.1
 Param: xi 0 n + n n	0.5
@@ -523,8 +530,9 @@ Param: flagSearchDisc 0 n + n n	0
 Param: flagFirstMover 0 n + n n	0
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
-Param: flagNegProdWage 0 n + n n	1
-Param: flagHeterWage 0 n + n n	0
+Param: flagIndexMinWage 0 n + n n	1
+Param: flagNegProdWage 0 n + n n	0
+Param: flagHeterWage 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
 Param: flagLearnByUsing 0 n + n n	0
 Param: epsilon 0 n + n n	0.1
@@ -543,7 +551,6 @@ Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
 Param: Ts 0 n + n n	4
-Param: wMinPolicy 0 n + n n	0.1
 Param: woErrSD 0 n + n n	0.1
 Param: nQemp 0 n + n n	5
 Param: nQunemp 0 n + n n	5
@@ -567,6 +574,7 @@ Var: Qu2e 0 s + n n
 Var: Ue 1 s + n n	0
 Var: d_Ue 1 n + n n	0
 Var: sAvg2 0 s + n n
+Var: wMinPolicy 1 s + n n	0.5
 Var: woAvg2 1 s + n n	0
 Var: woMax2 0 s + n n
 Var: woMin2 0 s + n n
@@ -586,7 +594,10 @@ Var: quits1 0 s + n n
 Var: quits2 0 s + n p
 Var: searchProb 0 s + n n
 Param: Llarg2 0 s + n n	0
+Param: topVint2 0 s + n n	0
 Param: wAvgLarg2 0 s + n n	0
+Param: wAvgReal 0 s + n n	0
+Param: wAvgRealEmp 0 s + n n	0
 Param: wGini 0 s + n n	0
 Param: wLogSD 0 s + n n	0
 Param: wMax 0 s + n n	0
@@ -617,6 +628,7 @@ Param: ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2 0 n + n n
 Var: _A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _d_A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A2eOrig 0 n + n n
 Var: _A2scr 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Lc2 0 n + n n
@@ -668,7 +680,7 @@ Var: _Tu 0 n + n n
 Var: _Te 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
 SIM_NUM 1
-SEED 2
+SEED 3
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
  MODELREPORT modelreport.html
@@ -1035,7 +1047,7 @@ END_DESCRIPTION
 Parameter_wu
 Salario disoccupazione (% of current wage)
 _INIT_
- All 1 instances equal to 0.4.
+All 1 instances equal to 0.8.
 END_DESCRIPTION
 
 Parameter_w0
@@ -1303,15 +1315,21 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_psi2
-Salario produttività
+Wage to general productivity elasticity
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_psi3
 Salario disoccupazione
 _INIT_
  All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_psi4
+Wage to firm productivity elasticity (only applicable when heterogeneous wages are enabled)
+_INIT_
+All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_chi
@@ -1893,13 +1911,20 @@ _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_flagIndexMinWage
+Minimum Wage indexation flag
+0 - no minimum wage adjustment
+X - periodic (every X time steps) wage adjustment (X != 0)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_flagNegProdWage
 Limit negative productivity indexation of wages
 0 - Negative productivity shocks on wages are allowed
 1 - Negative productivity shocks on wages are capped at 0
-
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagHeterWage
@@ -1910,7 +1935,7 @@ Level of wage heteregeneity:
 
 'flagHeterWage' appears in the equation for: hires2e, _wo2, _w, _wr.
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagWagePremium
@@ -2026,13 +2051,6 @@ Parameter_Ts
 Number of past periods to define wages (memory) (>0)
 _INIT_
  All 1 instances equal to 4.
-END_DESCRIPTION
-
-Parameter_wMinPolicy
-Minimum wage imposed to hiring firms by government policy (>=0)
-Usually having at least a small value (like 0.1) is recommended for avoiding wages getting to zero and producing problems in the simulation (divisions by 0).
-_INIT_
-All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_woErrSD
@@ -2189,6 +2207,13 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_wMinPolicy
+Minimum wage imposed to hiring firms by government policy (>=0)
+Usually having at least a small value (like 0.1) is recommended for avoiding wages getting to zero and producing problems in the simulation (divisions by 0).
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
 Variable_woAvg2
 Average wage offered by firms in sector 2
 _INIT_
@@ -2325,11 +2350,29 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_topVint2
+Highest productivity vintage in period
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_wAvgLarg2
 average wage paid by largest firm in sector 2
 (this is a statistics result, not a model parameter)
 
 'wAvgLarg2' appears in the equation for: wAvg2.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wAvgReal
+Real average wage (cpi adjusted) including unemployed
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wAvgRealEmp
+Real average wage (cpi adjusted) of employed workers
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2555,6 +2598,12 @@ Variable__d_A2e
 Firm productivity rate of change
 _INIT_
  All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__A2eOrig
+Original effective productivity of a firm in sector 2 (K+S)
+_INIT_
+
 END_DESCRIPTION
 
 Variable__A2scr
