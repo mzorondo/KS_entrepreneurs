@@ -954,10 +954,17 @@ k = V( "laborScale" );							// labor scaling
 v[0] = 0;										// wage accumulator
 v[1] = V( "L1e" );								// workers in sector 1
 
-for ( it = firms1workers.begin( ); it != firms1workers.end( ); ++it )
-	v[0] += VS( it->ptr, "_w" );
+if ( v[1] == 0 )
+	v[0] =  V( "wAvg2" );						// use sector 2 wage as proxy
+else
+{
+	for ( it = firms1workers.begin( ); it != firms1workers.end( ); ++it )
+		v[0] += VS( it->ptr, "_w" );
+	
+	v[0] *= k / v[1];							// compute average
+}
 
-RESULT( ( v[1] > 0 ) ? v[0] * k / v[1] : 0 )	// compute average
+RESULT( v[0] )
 
 
 EQUATION( "wAvg2" )
@@ -970,6 +977,9 @@ Also updates:
 
 v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
 v[3] = V( "L2e" );								// workers in sector 2
+
+if ( v[3] == 0 )								// no worker
+	END_EQUATION( V( "wMinPolicy" ) );			// use minimum as proxy
 
 CYCLE( cur, "Firm2" )							// scan all firms
 {
@@ -1336,9 +1346,6 @@ else
 		v[0] = it->attr;						// i-th worker wage
 	}
 
-// under minimum wage?
-v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
-
 // check if non-entrant firm is able to pay wage
 if ( ! l )
 {
@@ -1347,6 +1354,9 @@ if ( ! l )
 	if ( v[10] > 0 && v[0] > v[10] )			// over max?
 		v[0] = v[10];
 }
+
+// under minimum wage?
+v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
@@ -1663,7 +1673,7 @@ if ( ! V( "_employed" ) )						// unemployed?
 else
 	v[0] = CURRENT * ( 1 + V( "epsilon" ) );	// no: base on last wage
 
-v[0] = max( v[0], V( "wMinPolicy" ) );				// adjust to minimum if needed
+v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
 
 RESULT( v[0] )
 

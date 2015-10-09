@@ -132,7 +132,10 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		if (w1(i)>0)
 			Ld1rd(i) = RD(1, i) / w1(i);								// Domanda lavoratori R&D
 		else 
-			plog("\n ERRORE: w=0!!!");
+		{
+			plog("\n ERRORE: w1=0!!!");
+			Ld1rd(i) = 1;
+		}
 		if (flagRD == 0)											// R&D nominale (utilizza fatturato)
 		{
 			RDin(i) = RD(1, i)*xi;
