@@ -4,24 +4,10 @@ void INVEST(void)									// Investimenti
 	EId = 0;
 	flag = 0;
 	agetop = 0;
-
-	for (j = 1; j <= N2; j++)
-	{
-		if (dt(j) != Deb2(1, j))
-			plog("\n ERRORE: Debito cambiato INV1!!!");
-	}
-
 	npayback = 0;
 
 	for (j = 1; j <= N2; j++)
 	{
-		if (dt(j) != Deb2(1, j))
-		{
-			if (!fast)
-				plog("\n BUG INV!!!");
-			Deb2(1, j) = dt(j);
-		}
-
 		EXPECT();
 		if (Kexp(j) == 1 && flagENTRY >= 2){			// Se impresa entra periodo t-2
 			De(1, j) = u*K(j);							// De = u*K

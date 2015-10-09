@@ -226,7 +226,6 @@ RowVector Cmach{(int)N2};		// Costo macchine
 RowVector Ne{(int)N2};			// Scorte attese
 RowVector mol{(int)N2};			// Margine operativo lordo
 RowVector CF{(int)N2};			// Cash Flow
-RowVector dt{(int)N2};			// Cash Flow
 RowVector div2{(int)N2};
 RowVector flagA2{(int)N2};		// Vettore flag per file produttività
 RowVector Kexp{(int)N2};		// Vettore flag per aspettative con entry a K variabile settore 2

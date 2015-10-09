@@ -354,7 +354,7 @@ void MACRO(void)						// Calcolo variabili macro
 	//		 dw=0.5;
 	
 	// if LSD labor market is generating heterogeneous wages, stop here
-	if ( VS( root, "flagFeedLaborMkt" ) == 0 || VS( root,  "flagHeterWage" ) == 0)
+	if ( VS( root, "flagFeedLaborMkt" ) == 0 || VS( root,  "flagHeterWage" ) == 0 )
 	{
 		if (flagSticky == 0)
 			w(1) = w(2)*(1 + dw);

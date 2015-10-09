@@ -70,12 +70,6 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 		}
 	}
 
-	for (j = 1; j <= N2; j++)
-	{
-		if (dt(j) != Deb2(1, j))
-			plog("\n ERRORE: Debito cambiato BROCH!!!");
-	}
-
 	nclientmax = 0;
 	for (i = 1; i <= N1; i++) // calcolo numero di clienti massimi che ha impresa beni capitali
 	{

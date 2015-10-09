@@ -201,7 +201,6 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 	for (j = 1; j <= N2; j++)
 	{
-		dt(j) = Deb2(1, j);
 		machtemp = n_mach(j);
 		contmach = 0;
 		for (i = 1; i <= N1; i++)
@@ -223,10 +222,5 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			//K(j)=n_mach(j)*dim_mach;
 
 		}
-	}
-	for (j = 1; j <= N2; j++)
-	{
-		if (dt(j) != Deb2(1, j))
-			plog("\n ERRORE: Debito cambiato MACH!!!");
 	}
 }
