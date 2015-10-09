@@ -24,7 +24,6 @@ Label Root
 			Var: _A2
 			Var: _A2e
 			Var: _d_A2e
-			Var: _A2eOrig
 			Var: _A2scr
 			Var: _L2e
 			Var: _Lc2
@@ -362,7 +361,7 @@ Param: flagENTRY 0 n + n n	3
 Param: flagdie 0 n + n n	1
 Param: flagdieW 0 n + n n	1
 Param: flagdieP 0 n + n n	1
-Param: flagTAX 0 n + n n	1
+Param: flagTAX 0 n + n n	2
 Param: flagPC 0 n + n n	0
 Param: flagC 0 n + n n	2
 Param: flagCN 0 n + n n	1
@@ -628,7 +627,6 @@ Param: ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2 0 n + n n
 Var: _A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _d_A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _A2eOrig 0 n + n n
 Var: _A2scr 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Lc2 0 n + n n
@@ -772,7 +770,7 @@ flag per applicazione tasse
 =1 tasse su profitti e salari
 =2 tasse solo su profitti
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagPC
@@ -1888,7 +1886,7 @@ First-mover in hiring:
 0 - firms move first
 1 - workers move first
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagFireRule
@@ -2598,12 +2596,6 @@ Variable__d_A2e
 Firm productivity rate of change
 _INIT_
  All 200 instances equal to 0.
-END_DESCRIPTION
-
-Variable__A2eOrig
-Original effective productivity of a firm in sector 2 (K+S)
-_INIT_
-
 END_DESCRIPTION
 
 Variable__A2scr

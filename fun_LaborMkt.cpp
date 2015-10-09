@@ -118,7 +118,7 @@ MODELBEGIN
 
 #include "investment_lsd_bridge.h"				// update LSD variables with K+S
 
-fast = false;									// enable full logging (=false)
+fast = true;									// enable full logging (=false)
 
 //DEBUG											// enable debug mode (SLOW!!!)
 
@@ -1671,7 +1671,7 @@ if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 if ( ! V( "_employed" ) )						// unemployed?
 	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
 else
-	v[0] = CURRENT * ( 1 + V( "epsilon" ) );	// no: base on last wage
+	v[0] = V( "_w" ) * ( 1 + V( "epsilon" ) );	// no: base on last wage
 
 v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
 

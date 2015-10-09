@@ -280,11 +280,12 @@ void MACRO(void)						// Calcolo variabili macro
 	if (U(1)<0)
 	{
 		umin = U(1);
-		if (U(1) < -0.00001)
+		if ( U(1) < -0.001 && !fast )
 		{
 			char out[128];
 			sprintf(out, "\n U < 0!!!     %lf", U(1));
 			plog(out);
+			U(1) = 0;
 		}
 	}
 	if (t>100)

@@ -205,7 +205,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		dNtot += dN(j);
 		dNmtot += dNm(j);
 
-		CF(j) = Pi2(j) + c2e(j)*Q2(1, j) - div2(j);		// consider paid tax
+		CF(j) += Pi2(j) + c2e(j)*Q2(1, j) - div2(j);		// consider paid tax
 
 		if (Deb2(1, j) < 0)
 			plog("\n ERRORE: debito negativo!");
