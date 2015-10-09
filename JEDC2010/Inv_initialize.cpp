@@ -18,7 +18,6 @@ void INITIALIZE(void)
 	cpi(2) = (1 + mi2)*w0 / A0;				// Inizializzo cpi
 	ppi(2) = (1 + mi1)*w0 / A0;
 	A = A0;								// Inizializzo produttivita macchinari
-	C = w0 / A0;							// Inizializzo costi macchine: C=w/A
 	c2 = w0 / A0;
 	c1 = w0 / (A0*a);
 	p2 = (1 + mi2)*w0 / A0;

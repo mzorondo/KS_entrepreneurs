@@ -173,7 +173,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 						plog("\n Primo Scrapping!!!");
 					contSI++;
 					g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-					C_pb[tt - 1][i - 1][j - 1] = C(tt, i);			// costo produzione macchine sostituire
+					C_pb[tt - 1][i - 1][j - 1] = w2(j) / A(tt, i);	// costo produzione macchine sostituire
 					SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati					
 				}
 			}
@@ -181,7 +181,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			{ // Macchine scrappate anche se superano eta massima
 				//npayback++;
 				g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-				C_pb[tt - 1][i - 1][j - 1] = C(tt, i);			// costo produzione macchine sostituire
+				C_pb[tt - 1][i - 1][j - 1] = w2(j) / A(tt, i);	// costo produzione macchine sostituire
 				SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati
 			}
 		}
@@ -242,14 +242,14 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 			if (g_c[tmax - 1][imax - 1][jmax - 1] >= nmp_temp)	// Produzione resid. <= dim. macchina
 			{
 				A2e(j) += A(tmax, imax)*nmp_temp / nmachprod;
-				c2e(j) += C(tmax, imax)*nmp_temp / nmachprod;
+				c2e(j) += ( w2(j) / A(tmax, imax) )*nmp_temp / nmachprod;
 				g_c[tmax - 1][imax - 1][jmax - 1] -= nmp_temp;
 				nmp_temp = 0;									// usciamo da while
 			}
 			else											// Produzione resid. > dim. macchina
 			{
 				A2e(j) += A(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
-				c2e(j) += C(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
+				c2e(j) += ( w2(j) / A(tmax, imax) )*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
 				nmp_temp -= g_c[tmax - 1][imax - 1][jmax - 1];
 				g_c[tmax - 1][imax - 1][jmax - 1] = 0;				// Eliminiamo macchina + produttiva
 			}												// in modo che non sia scelta
@@ -258,9 +258,9 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 			plog("\n ERRORE: nmachprod = 0!!!");
 	}
 	
-	// if LSD labor market, use the productivity potential considering the labor skills
+	// if LSD labor market, use the productivity potential considering the labor market
 	if ( VS( root, "flagFeedLaborMkt" ) == 1 && t > 2 )		// potential only valid for t>2
-		A2e = A2p;
+		A2e(j) = A2p(j);
 }
 
 //-------------------------------------------------------------------------------------------

@@ -5,10 +5,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	{										// modello in modo che al tempo 2 la produttivita cresca
 		plog("\n flagTC=2 in Mach");
 		for (i = 1; i <= N1; i++)
-		{
 			A(1, i) = A0*(1 + uu);
-			C(1, i) = w1(i) / (A0*(1 + uu));
-		}
 	}
 
 	N2eff = N2r;													// Numero imprese effettivo
@@ -37,12 +34,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		S1(1, i) = 0;
 		for (tt = t0; tt <= t; tt++)
 		{
-			if (A(tt, i) > 0)
-				C(tt, i) = w1(i) / A(tt, i);
-			else
+			if (A(tt, i) == 0)
 			{
 				A(tt, i) = A(tt - 1, i);
-				C(tt, i) = C(tt - 1, i);
 				plog("\n ERRORE: A(tt,i) = 0!!!");
 			}
 		}
@@ -109,8 +103,8 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				for (tt = t0; tt <= t; tt++)
 				{
 					if (n_mach(j)>0)
-					{
-						c2(1, j) += C(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
+					{	// calculate costs using the real firm average wages
+						c2(1, j) += ( w2(j) / A(tt, i) )*g[tt - 1][i - 1][j - 1] / n_mach(j);
 						A2(j) += A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 					}
 					else {

@@ -242,7 +242,6 @@ double *Td;						// vettore distanza tecnologica
 double *Tdw;
 
 Matrix A{(int)T,(int)N1};		// Matrice che contiene produttivita macchine esistenti
-Matrix C{(int)T,(int)N1};		// Matrice che contiene costi macchine esistenti 
 Matrix Match{(int)N2,(int)N1};	// Matrice matching tra fornitori/client
 Matrix mat2d{(int)T,(int)N1};
 
