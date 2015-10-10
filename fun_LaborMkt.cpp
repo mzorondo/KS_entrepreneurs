@@ -130,6 +130,9 @@ Extend the firm (sector 2) and worker objects in this object to allow for
 the more sophisticated labor market (it is run only once).
 */
 
+if ( V( "flagFeedLaborMkt" ) == 0 )
+	plog( "\nWarning: labor market feedback into K+S turned off!" );
+
 // count objects for workers
 i = 0;
 CYCLE( cur, "Worker" )
@@ -335,17 +338,12 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 		// get the candidate worker object element and a pointer to it
 		setElem candidate = EXECS_EXT( cur, extFirm2, candidates, front );
 		cur1 = candidate.ptr;					// pointer to current worker
-		v[2] = VS( cur1, "_justHired" );
-		v[3] = VS( cur1, "_employed" );
-		v[4] = VS( cur1, "_wr" );
 
 		// candidate not yet hired in this period and offered wage ok?
-		// if already employed, requires a strictly better wage to change jobs
-		if ( ! v[2] && ( ( ! v[3] && v[4] <= v[1] ) || 
-						 ( v[3] && v[4] < v[1] ) ) )
+		if ( ! VS( cur1, "_justHired" ) && VS( cur1, "_wr" ) <= v[1] )
 		{
 			// already employed? First quit current job
-			if ( v[3] )
+			if ( VS( cur1, "_employed" ) )
 				quit_worker( cur1 );
 
 			// set wage
@@ -435,9 +433,9 @@ v[4] = V( "LD2dtot" );							// production labor in sector 2
 
 WRITE( "quits1", 0 );							// reset worker quits counter
 
-// split possible labor shortage proportionally (to avoid crashes)
+// split possible labor shortage proportionally up to 50:50% (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// scaling factor
+	v[3] = min( v[3] * ( v[1] - v[2] ) / ( v[3] + v[4] ), ( v[1] - v[2] ) / 2 );
 
 // hires in sector 1, scaled and rounded up
 j = ceil( ( v[2] + v[3] - VL( "L1e", 1 ) ) / k );

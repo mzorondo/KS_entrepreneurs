@@ -8,7 +8,7 @@ void PRODMACH(void)						// Produzione imprese macchinari
 
 	for (i = 1; i <= N1; i++)
 	{
-		if (W1(1, i) <= 0)
+		if (W1(1, i) < 0)
 		{
 			char out[256];
 			sprintf(out, "\n ERRORE: W1 < 0 prima Prodmach %lf", W1(1, i));

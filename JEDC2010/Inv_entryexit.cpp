@@ -40,8 +40,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	}
 	if (nwm1 > 0)
 		W1m /= nwm1;
-	else 
-		plog("\n ERRORE: nwm1=0!");
+	else
+		plog("\n ERRORE: nessun sopravvissuto nell'industria 1!");
 
 	for (j = 1; j <= N2; j++)
 	{
@@ -64,7 +64,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		Km /= nwm2;
 	}
 	else 
-		plog("\n ERRORE: nwm2=0!!!");
+		plog("\n ERRORE: nessun sopravvissuto nell'industria 2!");
 
 	if (flagENTRY >= 2)								// Se entry settore 2 non e random copy
 	{												// chi entra al tempo t, dovra avere
@@ -88,348 +88,339 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	Ke = 0;
 
-	if (nwm1 > 0)
+	for (i = 1; i <= N1; i++)
 	{
-		for (i = 1; i <= N1; i++)
+		if (nclient(i) < 1 || W1(1, i) <= 0)		// Condizione di uscita
 		{
-			if (nclient(i) < 1 || W1(1, i) <= 0)		// Condizione di uscita
+			flag = 0;
+			next1++;
+			for (j = 1; j <= N2; j++)				// Se impresa muore, cancello i suoi clienti
+			{									// e la elimino dai fornitori delle imprese
+				Match(j, i) = 0;					// che producono beni di consumo
+			}
+			while ( nwm1 != 0 && flag == 0 )	// Entrata: copia di un'impresa esistente (if any)
 			{
-				flag = 0;
-				next1++;
-				for (j = 1; j <= N2; j++)				// Se impresa muore, cancello i suoi clienti
-				{									// e la elimino dai fornitori delle imprese
-					Match(j, i) = 0;					// che producono beni di consumo
-				}
-				while (flag == 0)					// Entrata: copia di un'impresa esistente
+				rni = int(RND * 10000) % N1 + 1;
+				if (nclient(rni) >= 1 && W1(1, rni) > 0)// && W1(1,rni) <= W1m) 
 				{
-					rni = int(RND * 10000) % N1 + 1;
-					if (nclient(rni) >= 1 && W1(1, rni) > 0)// && W1(1,rni) <= W1m) 
-					{
-						ee1(i) = rni;
-						flag = 1;
-					}
+					ee1(i) = rni;
+					flag = 1;
 				}
 			}
 		}
+	}
 
-		for (j = 1; j <= N2; j++)						// Se fornitore impresa beni di consumo muore, l'impresa
-		{											// rimane senza fornitore e le macchine ordinate non
-			indforn = int(fornit(j));				// vengono consegnate
-			if (ind_ee1(indforn) == 1)
+	for (j = 1; j <= N2; j++)						// Se fornitore impresa beni di consumo muore, l'impresa
+	{											// rimane senza fornitore e le macchine ordinate non
+		indforn = int(fornit(j));				// vengono consegnate
+		if (ind_ee1(indforn) == 1)
+		{
+			for (i = 1; i <= N1; i++)
 			{
-				for (i = 1; i <= N1; i++)
+				for (tt = t0; tt <= t; tt++)
 				{
-					for (tt = t0; tt <= t; tt++)
-					{
-						gtemp[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-					}
+					gtemp[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 				}
-				if (flagENTRY >= 2 && Kexp(j) == 1)	// Se impresa era appena entrata, rimane senza K...
-				{								// ... muore
-					Kexp(j) = 0;
-					//Ke(j)=EI(1,j);
-					f2(1, j) = 0;
-					f2(2, j) = 0;
-					f2(3, j) = 0;
+			}
+			if (flagENTRY >= 2 && Kexp(j) == 1)	// Se impresa era appena entrata, rimane senza K...
+			{								// ... muore
+				Kexp(j) = 0;
+				//Ke(j)=EI(1,j);
+				f2(1, j) = 0;
+				f2(2, j) = 0;
+				f2(3, j) = 0;
+				if ( !fast )
 					plog("\n Impresa appena entrata non ha K x morte fornitore!!!");
-				}
-				EI(1, j) = 0;
-				EI(2, j) = 0;
-				SI(1, j) = 0;
-				SI(2, j) = 0;
-				I(1, j) = 0;
-				I(2, j) = 0;
-				fornit(j) = 0;						// Fornitore assegnato turno successivo					
 			}
+			EI(1, j) = 0;
+			EI(2, j) = 0;
+			SI(1, j) = 0;
+			SI(2, j) = 0;
+			I(1, j) = 0;
+			I(2, j) = 0;
+			fornit(j) = 0;						// Fornitore assegnato turno successivo					
 		}
+	}
 
-		for (i = 1; i <= N1; i++)
+	for (i = 1; i <= N1; i++)
+	{
+		if (ee1(i) > 0)
 		{
-			if (ee1(i) > 0)
+			iii = int(ee1(i));
+			size1(1, i) = 0;
+			size1(2, i) = 0;
+			f1(1, i) = 0;
+			f1(2, i) = 0;
+			if ( nwm1 != 0 && ( flagENTRY == 0 || flagENTRY == 2 ) )	// Random Copy (if possible)
 			{
-				iii = int(ee1(i));
-				size1(1, i) = 0;
-				size1(2, i) = 0;
-				f1(1, i) = 0;
-				f1(2, i) = 0;
-				if (flagENTRY == 0 || flagENTRY == 2)			// Random Copy
+				W1(1, i) = W1(1, iii);
+				W1(2, i) = W1(2, iii);
+				A1(i) = A1(iii);
+				c1(i) = c1(iii);
+				p1(1, i) = p1(1, iii);
+				p1(2, i) = p1(2, iii);
+				A1p(i) = A1p(iii);
+				A(t, i) = A1(iii);
+			}
+			else if ( nwm1 == 0 || flagENTRY == 1 || flagENTRY == 3)	// Entra impresa medio piccola
+			{
+				if ( nwm1 == 0 )						// full sector crash?
+					W1m = W10*ppi(1);					// restart from initial wealth plus inflation
+				rnd = RND;
+				rnd = w1inf + rnd*(w1sup - w1inf);			// Estraggo da U(w1inf,w1sup)
+				W1(1, i) = rnd*W1m;						// Impresa entra con frazione W media
+				W1(2, i) = rnd*W1m;
+				if (flagFRONT == 1)						// Frontiera Esogena
 				{
-					W1(1, i) = W1(1, iii);
-					W1(2, i) = W1(2, iii);
-					A1(i) = A1(iii);
-					c1(i) = c1(iii);
-					p1(1, i) = p1(1, iii);
-					p1(2, i) = p1(2, iii);
-					A1p(i) = A1p(iii);
-					A(t, i) = A1(iii);
-				}
-				else if (flagENTRY == 1 || flagENTRY == 3)		// Entra impresa medio piccola
-				{
-					rnd = RND;
-					rnd = w1inf + rnd*(w1sup - w1inf);			// Estraggo da U(w1inf,w1sup)
-					W1(1, i) = rnd*W1m;						// Impresa entra con frazione W media
-					W1(2, i) = rnd*W1m;
-					if (flagFRONT == 1)						// Frontiera Esogena
+					if (flagFRONTEX == 0 || flagFRONTEX == 2) // Prod. agganciata frontiera
 					{
-						if (flagFRONTEX == 0 || flagFRONTEX == 2) // Prod. agganciata frontiera
-						{
-							rnd = betadev(b_a2, b_b2);		// Estraggo da Beta(b_a,b_b)
-							A1(i) = rnd*A1front(2);				// Impresa entra con frazione
-							rnd = betadev(b_a2, b_b2);		// produttività frontiera
-							A1p(i) = rnd*A1pfront(2);
-						}
-						if (flagFRONTEX == 1 || flagFRONTEX == 3) // Prod. agganciata a incumbent
-						{										// come frontiera endogena
-							rnd = betadev(b_a2, b_b2);		// Estraggo da Beta(b_a,b_b)
-							A1(i) = rnd*A1top(2)*(1 + uu7);			// Impresa entra con frazione
-							rnd = betadev(b_a2, b_b2);		// produttività data da
-							A1p(i) = rnd*A1ptop(2)*(1 + uu7);       // impresa miglore * (1+uu7)
-						}
-
+						rnd = betadev(b_a2, b_b2);		// Estraggo da Beta(b_a,b_b)
+						A1(i) = rnd*A1front(2);				// Impresa entra con frazione
+						rnd = betadev(b_a2, b_b2);		// produttività frontiera
+						A1p(i) = rnd*A1pfront(2);
 					}
-					else if (flagFRONT == 2)				// Frontiera Endogena
-					{
+					if (flagFRONTEX == 1 || flagFRONTEX == 3) // Prod. agganciata a incumbent
+					{										// come frontiera endogena
 						rnd = betadev(b_a2, b_b2);		// Estraggo da Beta(b_a,b_b)
 						A1(i) = rnd*A1top(2)*(1 + uu7);			// Impresa entra con frazione
 						rnd = betadev(b_a2, b_b2);		// produttività data da
 						A1p(i) = rnd*A1ptop(2)*(1 + uu7);       // impresa miglore * (1+uu7)
 					}
 
-					//else plog("\n ERRORE: Frontiera!!!");
-					A(t, i) = A1(i);
-					if (A1p(i) > 0)
-						c1(i) = w(2) / (A1p(i)*a);
-					else 
-						plog("\n ERRORE: A1p=0!!!");
-					p1(1, i) = (1 + mi1)*c1(i);
-					p1(2, i) = p1(1, i);
-					if (A1(i) > A1max && A1p(i) > A1pmax)
-					{
-						contA1entry++;
-						//plog("\n Produttivita entry > incumbent!");
-					}
 				}
-				else
+				else if (flagFRONT == 2)				// Frontiera Endogena
 				{
-					plog("\n ERRORE: flagENTRY!!!");
+					rnd = betadev(b_a2, b_b2);		// Estraggo da Beta(b_a,b_b)
+					A1(i) = rnd*A1top(2)*(1 + uu7);			// Impresa entra con frazione
+					rnd = betadev(b_a2, b_b2);		// produttività data da
+					A1p(i) = rnd*A1ptop(2)*(1 + uu7);       // impresa miglore * (1+uu7)
 				}
-				S1(1, i) = p1(1, i)*step;//S1(1,iii);			// Se progr. tecn e endogeno, S1 determina quanto R&D
-				S1(2, i) = S1(1, i);							// fa impresa appena entrata
-				stepbis = step;								// Step=N2/N1;
-				while (stepbis > 0)							// Creazione lista clienti
-				{											// # clienti = N2/N1
-					rni = int(RND * 10000) % N2 + 1;
-					if (Match(rni, i) == 0)
-					{
-						Match(rni, i) = 1;
-						stepbis--;
-					}
+
+				else plog("\n ERRORE: Frontiera!!!");
+				A(t, i) = A1(i);
+				if (A1p(i) > 0)
+					c1(i) = w(2) / (A1p(i)*a);
+				else 
+					plog("\n ERRORE: A1p=0!!!");
+				p1(1, i) = (1 + mi1)*c1(i);
+				p1(2, i) = p1(1, i);
+				if (A1(i) > A1max && A1p(i) > A1pmax)
+				{
+					contA1entry++;
+					if ( !fast )
+						plog("\n Produttivita entry > incumbent!");
+				}
+			}
+			else
+			{
+				plog("\n ERRORE: flagENTRY!!!");
+			}
+			S1(1, i) = p1(1, i)*step;					// Se progr. tecn e endogeno, S1 determina quanto R&D
+			S1(2, i) = S1(1, i);							// fa impresa appena entrata
+			stepbis = step;								// Step=N2/N1;
+			while (stepbis > 0)							// Creazione lista clienti
+			{											// # clienti = N2/N1
+				rni = int(RND * 10000) % N2 + 1;
+				if (Match(rni, i) == 0)
+				{
+					Match(rni, i) = 1;
+					stepbis--;
 				}
 			}
 		}
-	}
-	else
-	{
-		plog("\n ERRORE: nessun sopravvissuto nell'industria 1!");
 	}
 
 	if (next1 > nextmax1)
 		nextmax1 = next1;
 
-	//flag=2;
-	if (nwm2 > 0)
+	for (j = 1; j <= N2; j++)
 	{
-		for (j = 1; j <= N2; j++)
+		if (f2(1, j) < exit2 || W2(1, j) <= 0)			// Condizione di uscita
 		{
-			if (f2(1, j) < exit2 || W2(1, j) <= 0)			// Condizione di uscita
+			if (Kexp(j) == 1) {
+				plog("\n ERRORE: uscita con Kexp=1!!!");
+			}
+
+			flag = 0;
+			next2++;
+			indforn = int(fornit(j));
+
+			if (indforn >= 1)
 			{
-				if (Kexp(j) == 1) {
-					plog("\n ERRORE: uscita con Kexp=1!!!");
-				}
-
-				flag = 0;
-				next2++;
-				indforn = int(fornit(j));
-
-				if (indforn >= 1)
+				if (flagdie == 1)
+					die(indforn) += p1(1, indforn)*I(1, j);
+				Match(j, fornit(j)) = 0;				// Impresa macchinari perde cliente
+				fornit(j) = 0;
+			}
+			while ( nwm2 != 0 && flag == 0 )	// Entrata: copia di un'impresa esistente (if any)
+			{
+				rni = int(RND * 10000) % N2 + 1;
+				if (f2(1, rni) >= exit2 && W2(1, rni) > 0)// && W2(1,rni) <= W2m) 
 				{
-					if (flagdie == 1)
-						die(indforn) += p1(1, indforn)*I(1, j);
-					Match(j, fornit(j)) = 0;				// Impresa macchinari perde cliente
-					fornit(j) = 0;
-				}
-				while (flag == 0)						// Entrata: copia di un'impresa esistente
-				{
-					rni = int(RND * 10000) % N2 + 1;
-					if (f2(1, rni) >= exit2 && W2(1, rni) > 0)// && W2(1,rni) <= W2m) 
-					{
-						ee2(j) = rni;
-						flag = 1;
-					}
+					ee2(j) = rni;
+					flag = 1;
 				}
 			}
-		}
-
-		for (j = 1; j <= N2; j++)
-		{
-			if (ee2(j) > 0)
-			{
-				jjj = int(ee2(j));						// Indice impresa da copiare
-				N(1, j) = 0;
-				N(2, j) = 0;
-				Nm(1, j) = 0;
-				Nm(2, j) = 0;
-				size2(1, j) = 0;
-				size2(2, j) = 0;
-				EI(1, j) = 0;								// Chi entra non ha investito...
-				EI(2, j) = 0;
-				SI(1, j) = 0;
-				SI(2, j) = 0;
-				I(1, j) = 0;
-				I(2, j) = 0;
-				Deb2(1, j) = 0;							// ... e non ha debiti
-				Deb2(2, j) = 0;
-				rni = int(RND * 10000) % N1 + 1;		// Fornitore casuale
-				fornit(j) = rni;
-				Match(j, rni) = 1;
-				if (flagENTRY == 0 || flagENTRY == 1)		// Entata Random Copy
-				{
-					f2(1, j) = f2(1, jjj);
-					f2(2, j) = f2(2, jjj);
-					f2(3, j) = f2(2, jjj);
-					mu2(1, j) = mu2(1, jjj);
-					mu2(2, j) = mu2(2, jjj);
-					E2(1, j) = E2(1, jjj);
-					E2(2, j) = E2(2, jjj);
-					W2(1, j) = W2(1, jjj);
-					W2(2, j) = W2(2, jjj);
-					D2(1, j) = D2(1, jjj);
-					D2(2, j) = D2(2, jjj);
-					D2(3, j) = D2(3, jjj);
-					D2(4, j) = D2(4, jjj);
-					D2(5, j) = D2(5, jjj);
-					De(1, j) = De(1, jjj);
-					De(2, j) = De(2, jjj);
-					De(3, j) = De(3, jjj);
-					c2(1, j) = c2(1, jjj);
-					c2(2, j) = c2(2, jjj);
-					Q2(1, j) = Q2(1, jjj);
-					Q2(2, j) = Q2(2, jjj);
-					S2(1, j) = S2(1, jjj);
-					S2(2, j) = S2(2, jjj);
-					l2(j) = l2(jjj);
-					K(j) = K(jjj);
-					p2(1, j) = p2(1, jjj);
-					p2(2, j) = p2(2, jjj);
-					S2(1, j) = S2(1, jjj);				// Serve per avere limite massimo indebitamento
-					S2(2, j) = S2(2, jjj);
-					mol(j) = mol(jjj);
-					n_mach(j) = n_mach(jjj);
-					for (i = 1; i <= N1; i++)
-					{
-						for (tt = t0; tt <= t; tt++)	// Non avendo investito lo stock di capitale
-						{							// ‚àö¬Æ costante
-							g[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][jjj - 1];
-							gtemp[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][jjj - 1];
-							g_c[tt - 1][i - 1][j - 1] = g_c[tt - 1][i - 1][jjj - 1];
-							age[tt - 1][i - 1][j - 1] = 0;	// Et‚àö‚Ä† macchine ‚àö¬Æ zero
-						}
-					}
-				}
-				else if (flagENTRY == 2 || flagENTRY == 3)				// Entra impresa medio piccola
-				{
-					rnd = RND;
-					rnd = w2inf + rnd*(w2sup - w2inf);					// Estraggo da U(w2inf,w2sup)
-					W2(1, j) = rnd*W2m;								// Impresa entra con frazione W media
-					W2(2, j) = rnd*W2m;
-					rnd = RND;
-					rnd = kinf + rnd*(ksup - kinf);						// Estraggo da U(Kinf,Ksup)
-					Ke(j) = rnd*Km;									// Impresa entra con frazione K medio
-					Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;			// Arrotondo per difetto
-					if (Ke(j) <= 0)									// Impresa deve avere almeno 1 macchina
-						Ke(j) = dim_mach;
-					rni = int(fornit(j));
-					if (A1(rni) <= 0)
-						plog("\n ERRORE: A1=0!!!");
-					//if (W2(1,j) < Ke(j)/dim_mach*p1(1,rni)+(u*Ke(j)*(1+theta)*w(1)/A1(rni)))
-					if (W2(1, j) < Ke(j) / dim_mach*p1(1, rni) + (Ke(j)*w(1) / A1(rni)))
-					{																		// W2 deve permettere di finanziare
-						//Ke(j)=W2(1,j)/(p1(1,rni)/dim_mach+(u*(1+theta)*w(1)/A1(rni)));	// K e produzione primi 2 periodi
-						Ke(j) = W2(1, j) / (p1(1, rni) / dim_mach + (w(1) / A1(rni)));
-						Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;
-						if (Ke(j) <= 0)
-						{
-							//plog("\n Ke=0 dopo arrotondamento! Forzato Ke=1!");
-							Ke(j) = dim_mach;
-							//W2(1,j)=p1(1,rni)+u*dim_mach*(1+theta)*w(1)/A1(rni);
-							W2(1, j) = p1(1, rni) + dim_mach*w(1) / A1(rni);
-							W2(2, j) = W2(1, j);
-						}
-					}
-					f2(1, j) = 0;
-					f2(2, j) = 0;
-					f2(3, j) = 0;
-					mu2(1, j) = mi2;
-					mu2(2, j) = mi2;
-					E2(1, j) = 0;
-					E2(2, j) = 0;
-					D2(1, j) = 0;
-					D2(2, j) = 0;
-					D2(3, j) = 0;
-					D2(4, j) = 0;
-					D2(5, j) = 0;
-					De(1, j) = 0;
-					De(2, j) = 0;
-					De(3, j) = 0;
-					A2(j) = 0;
-					c2(1, j) = 0;
-					c2(2, j) = 0;
-					Q2(1, j) = 0;
-					Q2(2, j) = 0;
-					S2(1, j) = 0;
-					S2(2, j) = 0;
-					l2(j) = 1;
-					K(j) = 0;
-					p2(1, j) = 0;
-					p2(2, j) = 0;
-					mol(j) = 0;
-					n_mach(j) = 0;
-					for (i = 1; i <= N1; i++)
-					{
-						for (tt = t0; tt <= t; tt++)
-						{
-							g[tt - 1][i - 1][j - 1] = 0;
-							gtemp[tt - 1][i - 1][j - 1] = 0;
-							g_c[tt - 1][i - 1][j - 1] = 0;
-							age[tt - 1][i - 1][j - 1] = 0;	// Eta macchine e zero
-						}
-					}
-
-				}
-				else
-				{
-					plog("\n ERRORE: flagENTRY!!!");
-				}
-			}
-		}
-		ftot = 0;										// Riscaliamo quote mercato
-		for (j = 1; j <= N2; j++)
-		{
-			ftot(1) += f2(1, j);
-			ftot(2) += f2(2, j);
-			ftot(3) += f2(3, j);
-		}
-		Em2(1) = 0;
-		for (j = 1; j <= N2; j++)
-		{
-			f2(1, j) /= ftot(1);
-			f2(2, j) /= ftot(2);
-			f2(3, j) /= ftot(3);
 		}
 	}
-	else
+
+	for (j = 1; j <= N2; j++)
 	{
-		plog("\n ERRORE: nessun sopravvissuto nell'industria 2!");
+		if (ee2(j) > 0)
+		{
+			jjj = int(ee2(j));						// Indice impresa da copiare
+			N(1, j) = 0;
+			N(2, j) = 0;
+			Nm(1, j) = 0;
+			Nm(2, j) = 0;
+			size2(1, j) = 0;
+			size2(2, j) = 0;
+			EI(1, j) = 0;								// Chi entra non ha investito...
+			EI(2, j) = 0;
+			SI(1, j) = 0;
+			SI(2, j) = 0;
+			I(1, j) = 0;
+			I(2, j) = 0;
+			Deb2(1, j) = 0;							// ... e non ha debiti
+			Deb2(2, j) = 0;
+			rni = int(RND * 10000) % N1 + 1;		// Fornitore casuale
+			fornit(j) = rni;
+			Match(j, rni) = 1;
+			if ( nwm2 != 0 && ( flagENTRY == 0 || flagENTRY == 1) )	// Entata Random Copy (if possible)
+			{
+				f2(1, j) = f2(1, jjj);
+				f2(2, j) = f2(2, jjj);
+				f2(3, j) = f2(2, jjj);
+				mu2(1, j) = mu2(1, jjj);
+				mu2(2, j) = mu2(2, jjj);
+				E2(1, j) = E2(1, jjj);
+				E2(2, j) = E2(2, jjj);
+				W2(1, j) = W2(1, jjj);
+				W2(2, j) = W2(2, jjj);
+				D2(1, j) = D2(1, jjj);
+				D2(2, j) = D2(2, jjj);
+				D2(3, j) = D2(3, jjj);
+				D2(4, j) = D2(4, jjj);
+				D2(5, j) = D2(5, jjj);
+				De(1, j) = De(1, jjj);
+				De(2, j) = De(2, jjj);
+				De(3, j) = De(3, jjj);
+				c2(1, j) = c2(1, jjj);
+				c2(2, j) = c2(2, jjj);
+				Q2(1, j) = Q2(1, jjj);
+				Q2(2, j) = Q2(2, jjj);
+				S2(1, j) = S2(1, jjj);
+				S2(2, j) = S2(2, jjj);
+				l2(j) = l2(jjj);
+				K(j) = K(jjj);
+				p2(1, j) = p2(1, jjj);
+				p2(2, j) = p2(2, jjj);
+				S2(1, j) = S2(1, jjj);				// Serve per avere limite massimo indebitamento
+				S2(2, j) = S2(2, jjj);
+				mol(j) = mol(jjj);
+				n_mach(j) = n_mach(jjj);
+				for (i = 1; i <= N1; i++)
+				{
+					for (tt = t0; tt <= t; tt++)	// Non avendo investito lo stock di capitale
+					{							// e costante
+						g[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][jjj - 1];
+						gtemp[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][jjj - 1];
+						g_c[tt - 1][i - 1][j - 1] = g_c[tt - 1][i - 1][jjj - 1];
+						age[tt - 1][i - 1][j - 1] = 0;	// Eta macchine e zero
+					}
+				}
+			}
+			else if ( nwm2 == 0 || flagENTRY == 2 || flagENTRY == 3)	// Entra impresa medio piccola
+			{
+				if ( nwm2 == 0 )						// full sector crash?
+					W2m = W20*ppi(1);					// restart from initial wealth plus inflation
+				rnd = RND;
+				rnd = w2inf + rnd*(w2sup - w2inf);					// Estraggo da U(w2inf,w2sup)
+				W2(1, j) = rnd*W2m;								// Impresa entra con frazione W media
+				W2(2, j) = rnd*W2m;
+				rnd = RND;
+				rnd = kinf + rnd*(ksup - kinf);						// Estraggo da U(Kinf,Ksup)
+				Ke(j) = rnd*Km;									// Impresa entra con frazione K medio
+				Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;			// Arrotondo per difetto
+				if (Ke(j) <= 0)									// Impresa deve avere almeno 1 macchina
+					Ke(j) = dim_mach;
+				rni = int(fornit(j));
+				if (A1(rni) <= 0)
+					plog("\n ERRORE: A1=0!!!");
+				//if (W2(1,j) < Ke(j)/dim_mach*p1(1,rni)+(u*Ke(j)*(1+theta)*w(1)/A1(rni)))
+				if (W2(1, j) < Ke(j) / dim_mach*p1(1, rni) + (Ke(j)*w(1) / A1(rni)))
+				{																		// W2 deve permettere di finanziare
+					//Ke(j)=W2(1,j)/(p1(1,rni)/dim_mach+(u*(1+theta)*w(1)/A1(rni)));	// K e produzione primi 2 periodi
+					Ke(j) = W2(1, j) / (p1(1, rni) / dim_mach + (w(1) / A1(rni)));
+					Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;
+					if (Ke(j) <= 0)
+					{
+						//plog("\n Ke=0 dopo arrotondamento! Forzato Ke=1!");
+						Ke(j) = dim_mach;
+						//W2(1,j)=p1(1,rni)+u*dim_mach*(1+theta)*w(1)/A1(rni);
+						W2(1, j) = p1(1, rni) + dim_mach*w(1) / A1(rni);
+						W2(2, j) = W2(1, j);
+					}
+				}
+				f2(1, j) = 0;
+				f2(2, j) = 0;
+				f2(3, j) = 0;
+				mu2(1, j) = mi2;
+				mu2(2, j) = mi2;
+				E2(1, j) = 0;
+				E2(2, j) = 0;
+				D2(1, j) = 0;
+				D2(2, j) = 0;
+				D2(3, j) = 0;
+				D2(4, j) = 0;
+				D2(5, j) = 0;
+				De(1, j) = 0;
+				De(2, j) = 0;
+				De(3, j) = 0;
+				A2(j) = 0;
+				c2(1, j) = 0;
+				c2(2, j) = 0;
+				Q2(1, j) = 0;
+				Q2(2, j) = 0;
+				S2(1, j) = 0;
+				S2(2, j) = 0;
+				l2(j) = 1;
+				K(j) = 0;
+				p2(1, j) = 0;
+				p2(2, j) = 0;
+				mol(j) = 0;
+				n_mach(j) = 0;
+				for (i = 1; i <= N1; i++)
+				{
+					for (tt = t0; tt <= t; tt++)
+					{
+						g[tt - 1][i - 1][j - 1] = 0;
+						gtemp[tt - 1][i - 1][j - 1] = 0;
+						g_c[tt - 1][i - 1][j - 1] = 0;
+						age[tt - 1][i - 1][j - 1] = 0;	// Eta macchine e zero
+					}
+				}
+
+			}
+			else
+			{
+				plog("\n ERRORE: flagENTRY!!!");
+			}
+		}
+	}
+	ftot = 0;										// Riscaliamo quote mercato
+	for (j = 1; j <= N2; j++)
+	{
+		ftot(1) += f2(1, j);
+		ftot(2) += f2(2, j);
+		ftot(3) += f2(3, j);
+	}
+	Em2(1) = 0;
+	for (j = 1; j <= N2; j++)
+	{
+		f2(1, j) = ftot(1) > 0 ? f2(1, j) / ftot(1) : 1 / N2;
+		f2(2, j) = ftot(2) > 0 ? f2(2, j) / ftot(2) : f2(1, j);
+		f2(3, j) = ftot(3) > 0 ? f2(3, j) / ftot(3) : f2(2, j);
 	}
 
 	if (next2 > nextmax2)

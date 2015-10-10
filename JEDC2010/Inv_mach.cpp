@@ -115,8 +115,8 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			if (f2(3, j)>0)
 				mu2(1, j) = mu2(2, j)*(1 + deltami2*((f2(2, j) - f2(3, j)) / f2(3, j)));
 			else mu2(1, j) = mu2(2, j);
-			if (mu2(1, j) <= 0 || mu2(1, j) >= 1) {
-				plog("\n ERRORE: mark-up fuori range!!! ");
+			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) && !fast ) {
+				plog("\n mark-up fuori range 0-1!!! ");
 			}
 			p2(1, j) = (1 + mu2(1, j))*c2(1, j);						// Nuovo prezzo
 			if (p2(1, j) < pmin)

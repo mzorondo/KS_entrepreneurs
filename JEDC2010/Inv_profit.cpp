@@ -20,7 +20,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 
 	for (i = 1; i <= N1; i++)									// Industria macchinari
 	{
-		Pi1(i) = S1(1, i) - c1(i)*Q1(i) - RD(2, i) + r*W1(2, i) - r*Deb2(2, i);
+		Pi1(i) = S1(1, i) - c1(i)*Q1(i) - RD(2, i) + r*W1(2, i) - r*Deb1(2, i);
 		if (Pi1(i) > 0)
 		{
 			div1(i) = d1*Pi1(i);
@@ -33,20 +33,20 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 			tax1 = aliq*Pi1(i);
 			W1(1, i) -= tax1;
-			if (W1(1, i) <= 0 && flagdieW == 0)					// imprese posso morire x motivi finanziari
+			if (W1(1, i) < 0 && flagdieW == 0 && !fast)			// imprese posso morire x motivi finanziari
 			{
-				plog("\n ERRORE: flagdieW!!! ");
+				plog("\n W1 < tax!!! ");
 			}
-			if (W1(1, i) <= 0 && flagdieW == 1)					// imprese non possono morire x motivi finanziari
+			if (W1(1, i) < 0 && flagdieW == 1)					// imprese non possono morire x motivi finanziari
 			{
 				W1(1, i) += tax1;
 				tax1 = 0;
 			}
 			Tax += tax1;											// tasse totali	*/
 		}
-		W1(1, i) = W1(1, i) + r*W1(2, i) - r*Deb2(2, i) - div1(i);		// NOTA: S1 e RD tolti prima!
+		W1(1, i) += r*W1(2, i) - r*Deb1(2, i) - div1(i);		// NOTA: S1 e RD tolti prima!
 
-		if (W1(1, i) > 1 && W1(1, i) > W1(2, i) && Deb1(1, i) > 0)
+		if (W1(1, i) >= 1 && W1(1, i) > W1(2, i) && Deb1(1, i) > 0)
 		{
 			if (Deb1(1, i) < W1(1, i) - W1(2, i))
 			{
@@ -62,29 +62,30 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 
 		if (flagdieW == 0)  // Se = 0, impresa puo morire per motivi finanziari
 		{
-			if (W1(1, i) <= 0 && !fast)
-				plog("\n Morte x motivi finanziari!!!");
-			if (W1(1, i) <= 0 && debres1(i) + W1(1, i) > 0)
+			if (W1(1, i) <= 0 && debres1(i) + W1(1, i) >= 0)
 			{
-				Deb1(1, i) -= W1(1, i);
+				Deb1(1, i) -= W1(1, i) + 1;
 				debres1(i) = 0;
 				W1(1, i) = 1;
 			}
-			if (W1(1, i) <= 0 && debres1(i) + W1(1, i) <= 0)
+			if (W1(1, i) <= 0 && debres1(i) + W1(1, i) < 0)
 			{
 				Deb1(1, i) -= W1(1, i);
 				debres1(i) = 0;
 				W1(1, i) = 0;
 			}
+			if (W1(1, i) <= 0 && !fast)
+				plog("\n Morte x motivi finanziari!!!");
 		}
-
-		if (W1(1, i) <= 0)
-		{
-			char out[128];
-			sprintf(out, "\n ERRORE: W1 < 0 Dopo tasse %lf", W1(1, i));
-			plog(out);
-			W1(1, i) += 0.01;
-		}
+		else		// firm should not die because of financial reason
+			if (W1(1, i) < 0)	// so adjust W1 if needed
+			{
+				char out[128];
+				sprintf(out, "\n ERRORE: W1 < 0 Dopo tasse %lf", W1(1, i));
+				if ( !fast )
+					plog(out);
+				W1(1, i) = 0.01;
+			}
 
 		Pitot1 += Pi1(i);								// Profitti industria 1
 		Wtot1 += W1(1, i);								// Ricchezza industria 1
@@ -218,7 +219,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			{
 				if (Debmax2(j) - Deb2(1, j) >= -CF(j) - W2(1, j))	// Mi indebito
 				{
-					Deb2(1, j) -= CF(j) + W2(1, j);
+					Deb2(1, j) -= CF(j) + W2(1, j) + 1;
 					W2(1, j) = 1;
 				}
 				else										// Muoio
