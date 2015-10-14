@@ -201,6 +201,7 @@ Label Root
 		Var: EItot
 		Var: G
 		Var: GDP
+		Var: diff_GDP
 		Var: GDP1
 		Var: H1
 		Var: H2
@@ -459,7 +460,7 @@ Param: xi 0 n + n n	0.5
 Var: initCountry 0 n + n n
 Var: timeStep 0 n + n n
 Var: Am 0 n + n n
-Var: d_Am 0 n + n n
+Var: d_Am 0 s + n n
 Var: Am1 0 n + n n
 Var: Am2 0 s + n n
 Var: A_sd 0 n + n n
@@ -475,6 +476,7 @@ Var: DF2 0 n + n n
 Var: EItot 0 n + n n
 Var: G 0 s + n n
 Var: GDP 0 s + n n
+Var: diff_GDP 0 s + n n
 Var: GDP1 0 n + n n
 Var: H1 0 n + n n
 Var: H2 0 n + n n
@@ -1495,6 +1497,12 @@ Variable_GDP
 Gross Domestic Product (expenditure approach).
 
 'GDP' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_diff_GDP
+Gross Domestic Product growth (expenditure  approach)
 _INIT_
 
 END_DESCRIPTION
@@ -2708,7 +2716,6 @@ Variable__sAvg2
 Average workers skills of a firm in sector 2
 
 '_sAvg2' appears in the equation for: feedLaborMkt.
-
 _INIT_
 
 END_DESCRIPTION

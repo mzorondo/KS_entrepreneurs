@@ -308,6 +308,16 @@ if ( floor( v[0] ) != floor( v[1] + v[2] + v[3] ) && v[4] != 1 )
 	plog("\nERROR in national accounting!");
 RESULT( v[0] )
 
+EQUATION( "diff_GDP" )
+/*
+Gross Domestic Product growth (expenditure  approach).
+*/
+if ( t > 1 )
+	v[0] = log( V_OBJ_COUNTRY( GDP, 1 ) ) - log( V_OBJ_COUNTRY( GDP, 2 ) );
+else
+	v[0] = 0.0;
+RESULT( v[0] )
+
 EQUATION( "GDP1" )
 /*
 Gross Domestic Product (production approach).
