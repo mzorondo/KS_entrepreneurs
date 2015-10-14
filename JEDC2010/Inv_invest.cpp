@@ -72,11 +72,17 @@ void INVEST(void)									// Investimenti
 		else
 		{
 			// if LSD labor market, use the productivity potential considering the labor skills
-			if ( VS( root, "flagFeedLaborMkt" ) == 1 && t > 2 )	// potential only valid for t>2
+			// but data is only valid for t>2 and for incumbents (non entrants in period)
+			if ( VS( root, "flagFeedLaborMkt" ) == 1 && ind_ee2(j) == 0 && t > 2 )
+			{
 				A2e(j) = A2p(j);
+				c2e(j) = c2(1, j) / s2(j);			// adjust cost to labor skills
+			}
 			else
+			{
 				A2e(j) = A2(j);
-			c2e(j) = c2(1, j);
+				c2e(j) = c2(1, j);
+			}
 		}
 
 		PRODORD();						// calcolo investimenti totali domandati con credito
@@ -259,8 +265,12 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 	}
 	
 	// if LSD labor market, use the productivity potential considering the labor market
-	if ( VS( root, "flagFeedLaborMkt" ) == 1 && t > 2 )		// potential only valid for t>2
-		A2e(j) = A2p(j);
+	// but data is only valid for t>2 and for incumbents (non entrants in period)
+	if ( VS( root, "flagFeedLaborMkt" ) == 1 && ind_ee2(j) == 0 && t > 2 )
+	{
+		A2e(j) = A2p(j);								// effective productivity considering labor
+		c2e(j) /= s2(j);								// adjust costs to labor skills
+	}
 }
 
 //-------------------------------------------------------------------------------------------

@@ -196,6 +196,7 @@ RowVector SId{(int)N2};			// Investimento sostituzione desiderato
 RowVector A2{(int)N2};			// Produttivita media
 RowVector A2e{(int)N2};			// Produttivita effettiva
 RowVector A2p{(int)N2};			// Potential productivity considering labor skills
+RowVector s2{(int)N2};			// Average labor skills
 RowVector c2e{(int)N2};			// Costo di produzione effettivo
 RowVector Ld2d{(int)N2};		// Domanda di lavoro desired (before shortage adjustment)
 RowVector fires2{(int)N2};		// number of fired workers in period

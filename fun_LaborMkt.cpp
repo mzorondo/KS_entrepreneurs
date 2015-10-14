@@ -268,10 +268,11 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	CYCLE( cur, "Firm2" )						// sector 2 firms
 	{
 		j = VS( cur, "ID2" );					// firm ID
-		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j ); 
-		WRITE_OBJ_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 
-		WRITE_OBJ_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j ); 
-		WRITE_OBJ_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 
+		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j );	// avg. firm prod.
+		WRITE_OBJ_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
+		WRITE_OBJ_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 	// firm eff. prod.
+		WRITE_OBJ_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j ); 	// firm eff. labor
+		WRITE_OBJ_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 	// firm avg. wage
 	}
 }
 
@@ -1077,10 +1078,10 @@ delete [] rank;
 v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 
 v[0] = V( "cpi" );								// consumer price index
-v[0] = v[0] == 0 ? 1 : v[0];					// handle initial period
+v[0] = t == 1 ? 1 : v[0];						// handle initial period
 
 // write results into parameters
-WRITE( "wAvgReal", v[6] / v[0] );			// real wage
+WRITE( "wAvgReal", v[6] / v[0] );				// real wage
 WRITE( "wsAvg", v[16] );						// average satisficing wage
 WRITE( "wrAvg", v[26] );						// average requested wage
 WRITE( "wLogSD", v[7] );						// log wage SD
@@ -1131,7 +1132,7 @@ v[6] = v[1] / i;								// average of wages
 v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
 
 v[0] = V( "cpi" );								// consumer price index
-v[0] = v[0] == 0 ? 1 : v[0];					// handle initial period
+v[0] = t == 1 ? 1 : v[0];						// handle initial period
 
 // write results into parameters
 WRITE( "wAvgRealEmp", v[6] / v[0] );			// real wage
@@ -1531,6 +1532,33 @@ Capacity (capital+labor) utilization for a firm in sector 2
 v[1] = V( "_Qp2e" );							// effective production
 
 RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// util = real / potential
+
+
+EQUATION( "_sAvg2" )
+/*
+Weighted average workers skills of a firm in sector 2
+*/
+
+if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+	END_EQUATION( 1.0 );						// skills = 1
+	
+v[0] = v[1] = 0;								// accumulators
+
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+{
+	v[1] += v[2] = VS( it->ptr, "_Q" );			// worker current production
+	v[0] += VS( it->ptr, "_s" ) * v[2] ;		// add worker potential
+}
+
+if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
+{
+	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
+	v[0] = vintProd[ T0( v[3] ) - 1 ][ FIRM1( v[3] ) - 1 ].sp;
+}												// assume public skills
+else
+	v[0] /= v[1];								// weighthed average
+
+RESULT( v[0] )
 
 
 EQUATION( "_hires2e" )
