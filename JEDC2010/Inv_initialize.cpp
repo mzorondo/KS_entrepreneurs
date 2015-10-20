@@ -22,6 +22,7 @@ void INITIALIZE(void)
 	c1 = w0 / (A0*a);
 	p2 = (1 + mi2)*w0 / A0;
 	p1 = (1 + mi1)*w0 / (A0*a);
+	s2 = 1;								// initial average firm skills
 	Scons = 0;							// accumulated consumers savings (unfulfilled consumption)
 
 	Em2 = 1;								// delle 2 industrie

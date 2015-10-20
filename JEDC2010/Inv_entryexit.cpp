@@ -19,7 +19,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (i = 1; i <= N1; i++)
 	{
-		if (nclient(i) >= 1 && W1(1, i) > 0)
+		if (nclient(i) >= exit1 && W1(1, i) > 0)
 		{
 			W1m += W1(1, i);
 			nwm1++;						// Numero imprese sopravvissute industria 1
@@ -90,7 +90,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (i = 1; i <= N1; i++)
 	{
-		if (nclient(i) < 1 || W1(1, i) <= 0)		// Condizione di uscita
+		if ( ind_ee1(i) == 1 )		// Condizione di uscita
 		{
 			flag = 0;
 			next1++;

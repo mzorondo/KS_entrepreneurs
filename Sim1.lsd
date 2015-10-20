@@ -149,6 +149,7 @@ Label Root
 		Param: agemax
 		Param: aliq
 		Param: dim_mach
+		Param: exit1
 		Param: exit2
 		Param: mdw
 		Param: patbre
@@ -236,6 +237,7 @@ Label Root
 		Var: d_U
 		Var: Wtot1
 		Var: Wtot2
+		Var: agetop
 		Var: cpi
 		Var: d_cpi
 		Var: diff_cpi
@@ -310,7 +312,6 @@ Label Root
 		Var: wAvg1
 		Var: wAvg2
 		Var: applAvg
-		Var: entries2e
 		Var: fires1e
 		Var: fires2e
 		Var: firms2wgtd
@@ -361,7 +362,7 @@ Param: flagFRONTEX 0 n + n n	0
 Param: flagPAT 0 n + n n	0
 Param: flagENTRY 0 n + n n	3
 Param: flagdie 0 n + n n	1
-Param: flagdieW 0 n + n n	0
+Param: flagdieW 0 n + n n	1
 Param: flagdieP 0 n + n n	1
 Param: flagTAX 0 n + n n	2
 Param: flagPC 0 n + n n	0
@@ -424,6 +425,7 @@ Param: w_min 0 n + n n	1
 Param: agemax 0 n + n n	19
 Param: aliq 0 n + n n	0.1
 Param: dim_mach 0 n + n n	40
+Param: exit1 0 n + n n	1
 Param: exit2 0 n + n n	1e-05
 Param: mdw 0 n + n n	1
 Param: patbre 0 n + n n	0.01
@@ -499,7 +501,7 @@ Var: N2hEI 0 n + n n
 Var: N2lI 0 n + n n
 Var: N2lEI 0 n + n n
 Var: Pitot1 0 n + n n
-Var: Pitot2 0 s + n n
+Var: Pitot2 0 n + n n
 Var: Qtot1 0 n + n n
 Var: Qtot2 0 s + n n
 Var: Scons 0 s + n n
@@ -509,8 +511,9 @@ Var: SItot 0 n + n n
 Var: Tax 0 n + n n
 Var: U 0 s + n n
 Var: d_U 0 n + n n
-Var: Wtot1 0 n + n n
-Var: Wtot2 0 n + n n
+Var: Wtot1 0 s + n n
+Var: Wtot2 0 s + n n
+Var: agetop 0 s + n n
 Var: cpi 0 s + n n
 Var: d_cpi 0 n + n n
 Var: diff_cpi 0 n + n n
@@ -518,8 +521,8 @@ Var: hires1tot 0 s + n n
 Var: hires2tot 0 s + n n
 Var: fires1tot 0 s + n n
 Var: fires2tot 0 s + n n
-Var: next1 0 n + n n
-Var: next2 0 n + n n
+Var: next1 0 s + n n
+Var: next2 0 s + n n
 Var: ppi 0 s + n n
 Var: rw 0 s + n n
 Var: w 0 s + n n
@@ -585,7 +588,6 @@ Var: wAvgEmp 1 s + n n	0
 Var: wAvg1 0 s + n n
 Var: wAvg2 1 s + n n	0
 Var: applAvg 0 s + n n
-Var: entries2e 0 s + n n
 Var: fires1e 0 s + n n
 Var: fires2e 0 s + n p
 Var: firms2wgtd 0 n + n n
@@ -758,7 +760,7 @@ flag morte imprese macchinari per motivi finanziari (W1<0)
 flagdieW = 0 imprese macchinari muoiono
 flagdieW = 1 imprese macchinari non muoiono
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagdieP
@@ -1152,6 +1154,12 @@ Parameter_dim_mach
 Dimensione macchinario
 _INIT_
  All 1 instances equal to 40.
+END_DESCRIPTION
+
+Parameter_exit1
+Market share per uscita industria macchine
+_INIT_
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_exit2
@@ -1755,6 +1763,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_agetop
+Maximum age of a machine in use in sector 2
+_INIT_
+
+END_DESCRIPTION
+
 Variable_cpi
 Consumption Price Index.
 
@@ -2279,12 +2293,6 @@ END_DESCRIPTION
 
 Variable_applAvg
 Average worker requested wage
-_INIT_
-
-END_DESCRIPTION
-
-Variable_entries2e
-Number of entrant firms in sector 2
 _INIT_
 
 END_DESCRIPTION

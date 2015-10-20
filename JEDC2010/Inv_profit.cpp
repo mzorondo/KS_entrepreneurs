@@ -44,7 +44,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 			Tax += tax1;											// tasse totali	*/
 		}
-		W1(1, i) += r*W1(2, i) - r*Deb1(2, i) - div1(i);		// NOTA: S1 e RD tolti prima!
+//		W1(1, i) += r*W1(2, i) - r*Deb1(2, i) - div1(i);		// NOTA: S1 e RD tolti prima!
+		W1(1, i) += Pi1(i) - div1(i);							// consider revenue and op costs
 
 		if (W1(1, i) >= 1 && W1(1, i) > W1(2, i) && Deb1(1, i) > 0)
 		{
@@ -78,13 +79,14 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 				plog("\n Morte x motivi finanziari!!!");
 		}
 		else		// firm should not die because of financial reason
-			if (W1(1, i) < 0)	// so adjust W1 if needed
+			if (W1(1, i) <= 0)	// so adjust W1 and Deb1 if needed
 			{
 				char out[128];
-				sprintf(out, "\n ERRORE: W1 < 0 Dopo tasse %lf", W1(1, i));
+				sprintf(out, "\n W1 < 0 Dopo tasse %lf", W1(1, i));
 				if ( !fast )
 					plog(out);
-				W1(1, i) = 0.01;
+				W1(1, i) = 0.1;
+				Deb1(1, i) = 0;
 			}
 
 		Pitot1 += Pi1(i);								// Profitti industria 1
@@ -183,7 +185,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		if (Ke(j) > 0 && size2(1, j)>0)
 			plog("\n ERRORE: Ke>0 e Size>0!!!");
 
-		mol(j) = S2(1, j) - c2e(j)*Q2(1, j);
+//		mol(j) = S2(1, j) - c2e(j)*Q2(1, j);
+		mol(j) = S2(1, j) - ( c2(1, j) / s2(j) ) * Q2(1, j);	// use latest costs
 		Pi2(j) = mol(j) - r*Deb2(2, j) + r*W2(2, j);
 		if (Pi2(j) > 0)
 		{
@@ -206,7 +209,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		dNtot += dN(j);
 		dNmtot += dNm(j);
 
-		CF(j) += Pi2(j) + c2e(j)*Q2(1, j) - div2(j);		// consider paid tax
+//		CF(j) += Pi2(j) + c2e(j)*Q2(1, j) - div2(j);		// consider paid tax
+		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j);			// consider paid tax and planned wages
 
 		if (Deb2(1, j) < 0)
 			plog("\n ERRORE: debito negativo!");

@@ -95,7 +95,6 @@ struct vintageElem								// element of table of vintages
 
 /*======================= ADDITIONAL GLOBAL VARIABLES ========================*/
 
-int i, j, k, l;									// integer general indexes
 vintageElem **vintProd = NULL;					// global table of vintage
 												// productivities and skills
 set firms1workers;								// pool of sector 1 workers
@@ -118,9 +117,9 @@ MODELBEGIN
 
 #include "investment_lsd_bridge.h"				// update LSD variables with K+S
 
-fast = true;									// enable full logging (=false)
+fast = false;									// enable full logging (=false)
 
-//DEBUG											// enable debug mode (SLOW!!!)
+//DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
 /*============== LABOR MARKET ADDITIONAL INITIALIZATION TASKS ================*/
 
@@ -202,10 +201,10 @@ for ( i = 0; i < max_step; ++i )
 }
 
 // allocate memory for the table of market share cumulative weights
-l = V( "N2" );
-firms2wgtd = new double [ l ];
+h = V( "N2" );
+firms2wgtd = new double [ h ];
 // and for the firms map table
-firms2ptr = new object *[ l ];
+firms2ptr = new object *[ h ];
 
 // update the firm ID to pointer map table
 V( "updFirms2ptr" );
@@ -333,7 +332,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the most skilled or cheaper candidates until queue is exhausted
-	l = 0;										// firm hiring counter
+	h = 0;										// firm hiring counter
 	while ( j > 0 && EXECS_EXT( cur, extFirm2, candidates, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
@@ -358,13 +357,13 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 			// add worker to the firm's worker list
 			EXECS_EXT( cur, extFirm2, workers, push_back, candidate );
 			++i;								// scaled count hire (total)
-			++l;								// scaled count hire (firm)
+			++h;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
 		}
 		// remove worker from candidate queue
 		EXECS_EXT( cur, extFirm2, candidates, pop_front );
 	}
-	WRITES( cur, "_hires2e", l * k );			// update hires count for firm
+	WRITES( cur, "_hires2e", h * k );			// update hires count for firm
 	EXECS_EXT( cur, extFirm2, candidates, clear );// clear job application queue
 }
 firms2wo.clear();								// clear offers set
@@ -420,7 +419,6 @@ Start the labor market hiring all workers needed in sector 1.
 void shuffle_list( set *list );
 void quit_worker( object *worker );
 
-V( "entries2e" );								// make sure entry is done
 V( "fires1e" );									// make sure firing is done
 V( "fires2e" );									// in both sectors
 V( "applAvg" );									// and applications are done
@@ -494,12 +492,12 @@ Number of workers is scaled according to the defined scale.
 */
 
 k = V( "N1" );									// copy as integer
-l = VL( "oldVint2", 1 );						// oldest vintage in last period
+h = VL( "oldVint2", 1 );						// oldest vintage in last period
 v[0] = VINTAGE( 1, 1 );							// initial top vintage
 v[1] = VS_OBJ_COUNTRY( PARENT, A, 1, 1 );		
 
 
-for ( i = l; i < t ; ++i )						// prepare for average calc.
+for ( i = h; i < t ; ++i )						// prepare for average calc.
 	for ( j = 0; j < k; ++j )
 	{
 		vintProd[ i ][ j ].sAvgLag = vintProd[ i ][ j ].sAvg;
@@ -535,7 +533,7 @@ CYCLE( cur, "Worker" )							// scan all workers
 }
 
 bool foundFirst = false;						// prepare to find oldest vint.
-for ( i = l; i < t; ++i )						// update public skills
+for ( i = h; i < t; ++i )						// update public skills
 {
 	bool noUser = true;							// check if someone is using
 	for ( j = 0; j < k; ++j )
@@ -697,21 +695,21 @@ i = 0;											// count the worker objects
 CYCLE( cur, "Worker" )
 	++i;
 
-l = i * k;										// adjust for scale
+h = i * k;										// adjust for scale
 	
 v[0] = V( "eta" );								// population growth rate
 
 // growing workforce and demand is higher than labor supply?
 if ( V( "flagEXTRA" ) == 1 && 
-	 ( V( "LD1rdtot" ) + V( "LD1dtot" ) + V( "LD2dtot" ) ) > l )
+	 ( V( "LD1rdtot" ) + V( "LD1dtot" ) + V( "LD2dtot" ) ) > h )
 	v[0] += 0.02;								// lump grow in labor suppy
 	
-j = l * ( 1 + v[0] );							// grow population
+j = h * ( 1 + v[0] );							// grow population
 
 v[1] = V( "wMinPolicy" ) * V( "wu" );			// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
-for ( ; l < j ; l += k ) 						// add missing workers
+for ( ; h < j ; h += k ) 						// add missing workers
 {	
 	cur = ADDOBJ( "Worker" );	
 	WRITES( cur, "ID", ++i );					// new ID
@@ -729,7 +727,7 @@ for ( ; l < j ; l += k ) 						// add missing workers
 	ADDS_EXT( cur, extWorker );					// allocate extended data
 }
 
-RESULT( l )
+RESULT( h )
 
 
 EQUATION( "Ue" )
@@ -805,18 +803,6 @@ v[0] = min( v[0], v[1] * v[2] );				// apply limits
 v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
-
-
-EQUATION( "entries2e" )
-/*
-Number of entrant firms in sector 2
-*/
-
-i = 0;											// count the entries
-CYCLE( cur, "Firm2" )
-	i += VS( cur, "_ind_ee2" );
-
-RESULT( i )										// sum ( entries )
 
 
 EQUATION( "fires2e" )
@@ -1201,7 +1187,7 @@ else
 	v[0] = v[4] / v[3];							// no: use past productivity
 
 // fire all but not more
-v[0] = max( v[0], V( "_ind_ee2" ) ? 0 : - VL( "_L2e", 1 ) );
+v[0] = floor( max( v[0], V( "_ind_ee2" ) ? 0 : - VL( "_L2e", 1 ) ) );
 
 RESULT( v[0] )
 
@@ -1280,14 +1266,14 @@ EQUATION( "_wo2" )
 Wage offer to workers in queue of firm in sector 2
 */
 
-l = V( "_ind_ee2" );							// entrant in period flag
+h = V( "_ind_ee2" );							// entrant in period flag
 
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	v[0] = V( "w" );							// use K+S set wage
 else
 	if ( V( "flagFirstMover" ) == 0 )			// firms move first?
 	{											// yes: set premium wage
-		if ( l )								// if entrant
+		if ( h )								// if entrant
 			v[0] = VL( "woAvg2", 1 );			// use market average as base
 		else
 			v[0] = CURRENT;
@@ -1346,7 +1332,7 @@ else
 	}
 
 // check if non-entrant firm is able to pay wage
-if ( ! l )
+if ( ! h )
 {
 	v[10] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + V( "muMin" ) );	
 												// max wage for minimum markup
@@ -1371,18 +1357,18 @@ EQUATION( "_wAvg2" )
 Average wage paid by firm in sector 2
 */
 
-k = V( "laborScale" );							// labor scaling
-v[0] = 0;										// wage accumulator
-v[1] = V( "_L2e" );								// workers in firm
-v[2] = VL( "wAvg2", 1 );						// sector past average
+j = EXEC_EXT( extFirm2, workers, size );		// workers in firm
 
-if ( v[1] == 0 )								// if no worker in firm
-	v[0] = v[2];								// use sector average
+v[0] = 0;										// wage accumulator
+
+if ( j == 0 ) 									// if no worker in firm
+	v[0] = VL( "wAvg2", 1 );					// use sector average
 else
 {
 	CYCLE_EXT( it, extFirm2, workers )			// run through all employees
 		v[0] += VS( it->ptr, "_w" );			// adding wages
-	v[0] *= k / v[1];
+
+	v[0] /= j;
 }
 
 RESULT( v[0] )
@@ -1588,12 +1574,12 @@ This is the time of vintage launch
 */
 
 k = V( "ID2" );										// firm ID
-l = V( "N1" );										// number of suppliers
+h = V( "N1" );										// number of suppliers
 
 for ( i = V( "oldVint2" ); i <= t; ++i )			// run across periods
 {
 	int totMach = 0;								// machine counter in period
-	for ( j = 1; j < l; ++j )						// run across suppliers
+	for ( j = 1; j < h; ++j )						// run across suppliers
 		totMach += VS_3DA_COUNTRY( PARENT, g, i - 1, j - 1, k - 1 );
 	// stop when old machines in operation are found
 	if ( totMach > 0 )
@@ -1612,9 +1598,9 @@ EQUATION( "_w" )
 Effective wage received
 */
 
-l = V( "_employed" );							// employment situation
+h = V( "_employed" );							// employment situation
 
-if ( ! l )										// unemployed?
+if ( ! h )										// unemployed?
 	if ( V( "flagC" ) == 2 )					// unemployment wage available?
 		v[0] = V( "wMinPolicy" ) * V( "wu" );	// calculate benefit
 	else
@@ -1635,7 +1621,7 @@ else
 	v[6] = V( "d_Am");							// general productivity variat.
 	v[7] = VL( "d_Ue", 1 );						// unemployment variation
 	
-	if ( l == 1 )								// worker in sector 1?
+	if ( h == 1 )								// worker in sector 1?
 		v[8] = v[6];							// average productivity variation
 	else										// sector 2 workers
 	{
@@ -1669,7 +1655,7 @@ else
 	v[0] = CURRENT * v[9];
 
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( l == 2 && V( "flagFireRule" ) == 1 && 
+	if ( h == 2 && V( "flagFireRule" ) == 1 && 
 		 cur != NULL && ! VS( cur, "_ind_ee2" ) )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
@@ -1730,19 +1716,19 @@ v[1] = k ? V( "nQemp" ) : V( "nQunemp");		// max num. of queues to apply
 switch ( ( int ) V( "flagSearchMode") )
 {
 	case 0:										// always search
-		l = V( "_searchProb" ) * v[1];			// effective queues to apply
+		h = V( "_searchProb" ) * v[1];			// effective queues to apply
 		break;
 	case 1:										// search only if unemployed
 		if ( ! k )
-			l = V( "_searchProb" ) * v[1];
+			h = V( "_searchProb" ) * v[1];
 		else
-			l = 0;
+			h = 0;
 		break;
 	case 2:										// search if wage below average
 		if ( VL( "_w", 1 ) < VL( "woAvg2", 1 ) )
-			l = V( "_searchProb" ) * v[1];
+			h = V( "_searchProb" ) * v[1];
 		else
-			l = 0;
+			h = 0;
 		break;
 }
 
@@ -1752,7 +1738,7 @@ EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
 
 // apply to each queue, until all are done, skipping repeated firms
 i = 0; 											// number of iterations limiter
-while ( EXEC_EXT( extWorker, targetFirms, size ) < l )
+while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 {
 	double acMS = RND;							// take a random number in [0,1]
 	
@@ -1789,7 +1775,7 @@ CYCLE_EXT( it, extWorker, targetFirms )
 	// add application to the job queue of corresponding firm in sector 2
 	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
 
-if ( l > 0 && k != 1 )			// apply to setor 1 if not there
+if ( h > 0 && k != 1 )			// apply to setor 1 if not there
 	firms1candidates.push_back( applic );		// sector 1 queue pool
 
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
@@ -2022,7 +2008,7 @@ void close_sim( void )
 	delete [] firms2wgtd;
 
 	if ( vintProd != NULL )						// do only if allocation done
-		for(i = 0; i < max_step; ++i)			// free vintage's table
+		for( int i = 0; i < max_step; ++i )		// free vintage's table
 			delete [] vintProd[ i ];
 	delete [] vintProd;
 
@@ -2051,8 +2037,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		EXECS_EXT( firm, extFirm2, workers, sort, ascend );
 	}
 
-	i = j = 0;									// fired/quit workers counter
-	k = VS( root, "laborScale" );				// labor scaling
+	int i = 0, j = 0;							// fired/quit workers counter
+	int k = VS( root, "laborScale" );			// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( root, "s" );				// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
@@ -2152,7 +2138,7 @@ void shuffle_array( object **array, int size, set *list )
 	random_shuffle( temp, temp + size );
 	// and copy it back to a list
 	list->clear();								// clear existing list
-	for ( i = 0; i < size; ++i )				// and copy random list
+	for ( int i = 0; i < size; ++i )			// and copy random list
 	{
 		setElem item = { .ID = 0, .ptr = temp[ i ], .attr = 0 };
 		list->push_back( item );
@@ -2167,7 +2153,7 @@ void quit_worker( object *worker )
 	set::iterator it;
 	object *cur;
 	
-	k = VS( root, "laborScale" );				// labor scaling
+	int k = VS( root, "laborScale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{

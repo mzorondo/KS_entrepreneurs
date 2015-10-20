@@ -1,4 +1,4 @@
-// Define Constant parameters
+﻿// Define Constant parameters
 long N1;				// Numero imprese industria machine tools
 long N2;				// Numero imprese industria manufatturiera
 long T;					// Numero cicli temporali
@@ -62,6 +62,7 @@ double psi3;			// Salario disoccupazione
 double ustar;			// Disoccupazione naturale
 
 double exit2;			// Market share per uscita industria manifatturiera
+double exit1;			// Market share per uscita industria macchine
 
 double w_min;			// Salario sussistenza
 double pmin;			// Limite inferiore prezzi imprese 0.01

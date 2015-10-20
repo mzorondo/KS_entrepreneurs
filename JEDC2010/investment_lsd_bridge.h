@@ -112,6 +112,7 @@ WRITE_COUNTRY( psi2, V( "psi2" ) );
 WRITE_COUNTRY( psi3, V( "psi3" ) );
 WRITE_COUNTRY( ustar, V( "ustar" ) );
 WRITE_COUNTRY( exit2, V( "exit2" ) );
+WRITE_COUNTRY( exit1, V( "exit1" ) );
 WRITE_COUNTRY( w_min, V( "w_min" ) );
 WRITE_COUNTRY( pmin, V( "pmin" ) );
 WRITE_COUNTRY( mdw, V( "mdw" ) );
@@ -467,6 +468,12 @@ EQUATION( "d_Am" )
 Average productivity rate of change (bounded)
 */
 RESULT( V_COUNTRY( d_Am ) )
+
+EQUATION( "agetop" )
+/*
+Maximum age of a machine in use in sector 2
+*/
+RESULT( V_COUNTRY( agetop ) )
 
 EQUATION( "G" )
 /*
@@ -876,5 +883,14 @@ RESULT( VS_OBJ_COUNTRY( PARENT, Qd, V( "ID2" ) ) )
 EQUATION( "_fornit" )
 /*
 Machine supplier for a firm in sector 2 during the period
+If no supplier is defined yet, select a random one and update K+S
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, fornit, V( "ID2" ) ) )
+j = V( "ID2" );
+i = VS_OBJ_COUNTRY( PARENT, fornit, j );
+if ( i < 1 || i > VS_COUNTRY( PARENT, N1 ) )
+{	
+	i = int( RND * 10000 ) % int( VS_COUNTRY( PARENT, N1 ) ) + 1 ;
+	WRITES_OBJ_COUNTRY( PARENT, fornit, i, j );
+	WRITES_OBJ_COUNTRY( PARENT, Match, 1, j, i );
+}
+RESULT( i )
