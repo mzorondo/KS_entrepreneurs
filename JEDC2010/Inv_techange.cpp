@@ -124,7 +124,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		if (S1(1, i) == 0)								// Se nel periodo precedente clienti non hanno investito,
 		{											// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
-			if (nclient(i) < exit1)						// entrate al tempo t (perche c'e time-to-build)
+			if (nclient(1, i) < exit1)					// entrate al tempo t (perche c'e time-to-build)
 			{
 				plog("\n ERRORE: nclient < min!!!");
 			}

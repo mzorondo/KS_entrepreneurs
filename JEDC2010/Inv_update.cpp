@@ -20,7 +20,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 	A1pfront(2) = A1pfront(1);
 	A1top(2) = A1top(1);
 	A1ptop(2) = A1ptop(1);
-
+	
 	for (i = 1; i <= N1; i++)
 	{
 		W1(2, i) = W1(1, i);

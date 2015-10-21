@@ -117,7 +117,7 @@ MODELBEGIN
 
 #include "investment_lsd_bridge.h"				// update LSD variables with K+S
 
-fast = false;									// enable full logging (=false)
+fast = true;									// disable full logging (=true)
 
 //DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 

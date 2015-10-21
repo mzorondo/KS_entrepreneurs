@@ -2,7 +2,6 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 {
 	ftot = 0;
 	flag = 0;
-	nclient = 0;
 
 	for (j = 1; j <= N2; j++)							// Se impresa che produce beni di consumo non ha 
 	{												// il fornitore, perche e morto nel turno precedente
@@ -16,17 +15,18 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 
 	for (i = 1; i <= N1; i++)		// Per ogni impresa che produce macchinari, determinano quali
 	{							// potenziali clienti riceveranno la brochure
+		nclient(1, i) = 0;
 		for (j = 1; j <= N2; j++)
-			nclient(i) += Match(j, i);								// Numero clienti
-		if (nclient(i) <= 0)
+			nclient(1, i) += Match(j, i);							// Numero clienti
+		if (nclient(1, i) <= 0)
 			flag = 1;
-		//newbroch=int(nclient(i) + ROUND(nclient(i)*Gamma));		// Numero potenziali clienti
-		newbroch = int(ROUND(nclient(i)*Gamma));
+		//newbroch=int(nclient(1, i) + ROUND(nclient(1, i)*Gamma));		// Numero potenziali clienti
+		newbroch = int(ROUND(nclient(1, i)*Gamma));
 		if (newbroch == 0)
 			newbroch++;
-		//if (nclient(i) + newbroch >= N2)						// Limite max brochure
-		//	newbroch=N2-nclient(i);
-		if (f1(2, i)>f1max)										// Se f1max < 1 c'è antitrust
+		//if (nclient(1, i) + newbroch >= N2)						// Limite max brochure
+		//	newbroch=N2-nclient(1, i);
+		if (f1(2, i)>f1max)										// Se f1max < 1 c'e antitrust
 			newbroch = 0;
 		while (newbroch > 0)
 		{
@@ -60,21 +60,19 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 		}
 	}
 
-	nclient = 0;
 	for (i = 1; i <= N1; i++)
 	{
+		nclient(1, i) = 0;
 		for (j = 1; j <= N2; j++)
-		{
 			if (Match(j, i) == 1)
-				nclient(i)++;
-		}
+				nclient(1, i)++;
 	}
 
 	nclientmax = 0;
 	for (i = 1; i <= N1; i++) // calcolo numero di clienti massimi che ha impresa beni capitali
 	{
-		if (nclient(i) > nclientmax)
-			nclientmax = nclient(i);
+		if (nclient(1, i) > nclientmax)
+			nclientmax = nclient(1, i);
 	}
 	if (nclientmax / N2r >= 0.99)
 	{

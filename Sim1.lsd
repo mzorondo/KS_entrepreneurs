@@ -138,6 +138,7 @@ Label Root
 		Param: gpar
 		Param: kinf
 		Param: ksup
+		Param: nexit1
 		Param: uinf
 		Param: usup
 		Param: ustar
@@ -360,9 +361,9 @@ Object: Country C	1
 Param: flagFRONT 0 n + n n	2
 Param: flagFRONTEX 0 n + n n	0
 Param: flagPAT 0 n + n n	0
-Param: flagENTRY 0 n + n n	3
+Param: flagENTRY 0 n + n n	0
 Param: flagdie 0 n + n n	1
-Param: flagdieW 0 n + n n	1
+Param: flagdieW 0 n + n n	0
 Param: flagdieP 0 n + n n	1
 Param: flagTAX 0 n + n n	2
 Param: flagPC 0 n + n n	0
@@ -414,6 +415,7 @@ Param: gdrift 0 n + n n	42000
 Param: gpar 0 n + n n	1.01
 Param: kinf 0 n + n n	0.1
 Param: ksup 0 n + n n	0.9
+Param: nexit1 0 n + n n	4
 Param: uinf 0 n + n n	-0.15
 Param: usup 0 n + n n	0.15
 Param: ustar 0 n + n n	0.01
@@ -463,14 +465,14 @@ Var: initCountry 0 n + n n
 Var: timeStep 0 n + n n
 Var: Am 0 n + n n
 Var: d_Am 0 s + n n
-Var: Am1 0 n + n n
+Var: Am1 0 s + n n
 Var: Am2 0 s + n n
 Var: A_sd 0 n + n n
 Var: Creal 0 s + n n
 Var: Deb 0 n + n n
 Var: DebonGDP 0 n + n n
-Var: Debtot1 0 n + n n
-Var: Debtot2 0 n + n n
+Var: Debtot1 0 s + n n
+Var: Debtot2 0 s + n n
 Var: Def 0 n + n n
 Var: DefonGDP 0 n + n n
 Var: DF1 0 n + n n
@@ -480,19 +482,19 @@ Var: G 0 s + n n
 Var: GDP 0 s + n n
 Var: diff_GDP 0 s + n n
 Var: GDP1 0 n + n n
-Var: H1 0 n + n n
-Var: H2 0 n + n n
+Var: H1 0 s + n n
+Var: H2 0 s + n n
 Var: Ir 0 s + n n
 Var: LD 0 s + n n
-Var: LD1tot 0 s + n n
-Var: LD2tot 0 s + n n
+Var: LD1tot 0 n + n n
+Var: LD2tot 0 n + n n
 Var: LD1dtot 0 s + n n
-Var: LD2dtot 0 s + n n
+Var: LD2dtot 0 n + n n
 Var: LD1rdtot 0 s + n n
 Var: LS 0 n + n n
-Var: Lentry2 0 s + n n
-Var: Lexit2 0 s + n n
-Var: Lvacan2 0 s + n n
+Var: Lentry2 0 n + n n
+Var: Lexit2 0 n + n n
+Var: Lvacan2 0 n + n n
 Var: Mutot 0 n + n n
 Var: Ntot 0 n + n n
 Var: dNtot 0 n + n n
@@ -500,16 +502,16 @@ Var: N2hI 0 n + n n
 Var: N2hEI 0 n + n n
 Var: N2lI 0 n + n n
 Var: N2lEI 0 n + n n
-Var: Pitot1 0 n + n n
-Var: Pitot2 0 n + n n
+Var: Pitot1 0 s + n n
+Var: Pitot2 0 s + n n
 Var: Qtot1 0 n + n n
-Var: Qtot2 0 s + n n
+Var: Qtot2 0 n + n n
 Var: Scons 0 s + n n
 Var: Stot1 0 n + n n
 Var: Stot2 0 n + n n
 Var: SItot 0 n + n n
-Var: Tax 0 n + n n
-Var: U 0 s + n n
+Var: Tax 0 s + n n
+Var: U 0 n + n n
 Var: d_U 0 n + n n
 Var: Wtot1 0 s + n n
 Var: Wtot2 0 s + n n
@@ -517,10 +519,10 @@ Var: agetop 0 s + n n
 Var: cpi 0 s + n n
 Var: d_cpi 0 n + n n
 Var: diff_cpi 0 n + n n
-Var: hires1tot 0 s + n n
-Var: hires2tot 0 s + n n
-Var: fires1tot 0 s + n n
-Var: fires2tot 0 s + n n
+Var: hires1tot 0 n + n n
+Var: hires2tot 0 n + n n
+Var: fires1tot 0 n + n n
+Var: fires2tot 0 n + n n
 Var: next1 0 s + n n
 Var: next2 0 s + n n
 Var: ppi 0 s + n n
@@ -532,7 +534,7 @@ Param: flagFeedLaborMkt 0 n + n n	1
 Param: flagSearchMode 0 n + n n	0
 Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
-Param: flagFirstMover 0 n + n n	0
+Param: flagFirstMover 0 n + n n	1
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
@@ -744,7 +746,7 @@ Flag per modalità entry
 =2 random copy SOLO settore 1
 =3 mai random copy
 _INIT_
- All 1 instances equal to 3.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagdie
@@ -760,7 +762,7 @@ flag morte imprese macchinari per motivi finanziari (W1<0)
 flagdieW = 0 imprese macchinari muoiono
 flagdieW = 1 imprese macchinari non muoiono
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagdieP
@@ -1088,6 +1090,12 @@ Parameter_ksup
 Capitale max. imprese entranti settore 2
 _INIT_
  All 1 instances equal to 0.9.
+END_DESCRIPTION
+
+Parameter_nexit1
+Number of periods (1-4) for evaluating market share
+_INIT_
+All 1 instances equal to 4.
 END_DESCRIPTION
 
 Parameter_uinf
@@ -1910,7 +1918,7 @@ First-mover in hiring:
 0 - firms move first
 1 - workers move first
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagFireRule
@@ -2132,7 +2140,7 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Le
-Effective work force (labor) size (employed + unemployed)
+Labor supply, effective work force (labor) size (employed + unemployed)
 _INIT_
 
 END_DESCRIPTION

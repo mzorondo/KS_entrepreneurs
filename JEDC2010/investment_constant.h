@@ -63,6 +63,7 @@ double ustar;			// Disoccupazione naturale
 
 double exit2;			// Market share per uscita industria manifatturiera
 double exit1;			// Market share per uscita industria macchine
+double nexit1;			// Number of periods (1-4) for evaluating market share
 
 double w_min;			// Salario sussistenza
 double pmin;			// Limite inferiore prezzi imprese 0.01

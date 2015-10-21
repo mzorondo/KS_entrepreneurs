@@ -19,14 +19,18 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (i = 1; i <= N1; i++)
 	{
-		if (nclient(i) >= exit1 && W1(1, i) > 0)
+		int orders = 0;					// count total orders in the last nexit1 periods
+		for ( int k = 1; k <= nexit1; ++k )
+			orders += nclient( k, i );
+		
+		if ( orders >= exit1 && W1(1, i) > 0 )
 		{
 			W1m += W1(1, i);
 			nwm1++;						// Numero imprese sopravvissute industria 1
 		}
 		else
 		{
-			if (nclient(i) >= 1 && W1(1, i) <= 0 && !fast )
+			if ( orders >= 1 && W1(1, i) <= 0 && !fast )
 			{
 				char out[128];
 				sprintf(out, "\n Uscita per W1! %lf", W1(1, i));
@@ -34,7 +38,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			}
 
 			ind_ee1(i) = 1;				// Se impresa muore ee1 = 1
-			nclient(i) = 0;
+			nclient.Column(i) = 0;
 			W1(1, i) = 0;
 		}
 	}
@@ -101,7 +105,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			while ( nwm1 != 0 && flag == 0 )	// Entrata: copia di un'impresa esistente (if any)
 			{
 				rni = int(RND * 10000) % N1 + 1;
-				if (nclient(rni) >= 1 && W1(1, rni) > 0)// && W1(1,rni) <= W1m) 
+				if (nclient(1, rni) >= 1 && W1(1, rni) > 0)// && W1(1,rni) <= W1m) 
 				{
 					ee1(i) = rni;
 					flag = 1;
@@ -426,17 +430,20 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	if (next2 > nextmax2)
 		nextmax2 = next2;
 
-	nclient = 0;
 	for (i = 1; i <= N1; i++)
 	{
+		// save orders history before shuffling customers lists again
+		nclient(4, i) = nclient(3, i);
+		nclient(3, i) = nclient(2, i);
+		nclient(2, i) = nclient(1, i);
+	
+		nclient(1, i) = 0;
 		for (j = 1; j <= N2; j++)
-		{
-			nclient(i) += Match(j, i);
-		}
+			nclient(1, i) += Match(j, i);
 	}
 	for (i = 1; i <= N1; i++)
 	{
-		if (nclient(i) == 0)
+		if (nclient(1, i) == 0)
 		{
 			stepbis = step;
 			while (stepbis > 0)						// Creazione lista clienti
@@ -453,10 +460,9 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (i = 1; i <= N1; i++)
 	{
+		nclient(1, i) = 0;
 		for (j = 1; j <= N2; j++)
-		{
-			nclient(i) += Match(j, i);
-		}
+			nclient(1, i) += Match(j, i);
 	}
 
 	for (j = 1; j <= N2; j++)

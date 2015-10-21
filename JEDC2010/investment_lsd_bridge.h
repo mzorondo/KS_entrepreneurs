@@ -113,6 +113,7 @@ WRITE_COUNTRY( psi3, V( "psi3" ) );
 WRITE_COUNTRY( ustar, V( "ustar" ) );
 WRITE_COUNTRY( exit2, V( "exit2" ) );
 WRITE_COUNTRY( exit1, V( "exit1" ) );
+WRITE_COUNTRY( nexit1, V( "nexit1" ) );
 WRITE_COUNTRY( w_min, V( "w_min" ) );
 WRITE_COUNTRY( pmin, V( "pmin" ) );
 WRITE_COUNTRY( mdw, V( "mdw" ) );
@@ -735,7 +736,7 @@ EQUATION( "_A1scr" )
 Normalized productivity of a firm in sector 1.
 */
 v[0] = V( "ID1" );				// firm number
-v[1] = VS_OBJ_COUNTRY( PARENT, nclient, v[0] );
+v[1] = VS_OBJ_COUNTRY( PARENT, nclient, 1, v[0] );
 v[2] = VS_OBJ_COUNTRY( PARENT, W1, 1, v[0] );
 v[3] = VS_OBJ_COUNTRY( PARENT, A1p, v[0] );
 v[4] = VS_COUNTRY( PARENT, A_mi );

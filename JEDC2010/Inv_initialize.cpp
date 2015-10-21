@@ -14,6 +14,7 @@ void INITIALIZE(void)
 	A1 = A0;								// Inizializzo produttivita imprese macchinari
 	A1p = A0;
 	A2 = A0;
+	nclient = 0;						// initialize orders history
 
 	cpi(2) = (1 + mi2)*w0 / A0;				// Inizializzo cpi
 	ppi(2) = (1 + mi1)*w0 / A0;

@@ -130,6 +130,7 @@ Matrix RD{2,(int)N1};			// Spesa R&D
 Matrix size1{2,(int)N1};		// Size imprese
 Matrix f1{2,(int)N1};			// Quota di mercato imprese 
 Matrix Ld1{2,(int)N1};			// Domanda di lavoro effective (after shortage adjustment)
+Matrix nclient{4,(int)N1};		// Numero clienti (last four periods)
 
 RowVector Q1{(int)N1};			// Produzione (after labor shortage & financial constraint)
 RowVector Qd1{(int)N1};			// Produzione desiderata (after financial constraint)
@@ -149,7 +150,6 @@ RowVector hires1{(int)N1};		// number of hired workers in period
 RowVector w1{(int)N1};			// average wage paid in previous period
 RowVector ee1{(int)N1};			// Vettore per entrata imprese
 RowVector ind_ee1{(int)N1};		// Vettore indici per entrata imprese
-RowVector nclient{(int)N1};		// Numero clienti
 RowVector Debmax1{(int)N1};		// Debito massimo
 RowVector debres1{(int)N1};		// Linea di credito residua
 RowVector div1{(int)N1};		// Dividendi
