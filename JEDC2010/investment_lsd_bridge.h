@@ -11,10 +11,6 @@ CYCLES( root, cur, "Country" )					// scan all country objects
 use_nan = true;									// allow "Not a Number" values
 fast = true;									// disable verbose logging
 
-#if _LSD_MAJOR_ >= 7							// check for LSD 7.0 or higher
-invalidHooks = true;							// enable non-standard hook pointers
-#endif
-
 PARAMETER;										// execute only once
 
 RESULT( 1 )
