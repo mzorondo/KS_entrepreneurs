@@ -328,7 +328,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
 
 	// firm current net demand for workers plus slack (s) scaled and rounded up
-	j = ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "s" ) ) / k );
+	j = ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k );
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the most skilled or cheaper candidates until queue is exhausted
@@ -591,7 +591,7 @@ Probability of searching for job in period (global)
 if ( V( "flagSearchDisc" ) == 1 )				// global discouragement mode?
 {
 	v[1] = V( "kappa" );
-	v[2] = VL( "U", 1 );						// unemployment rate
+	v[2] = VL( "Ue", 1 );						// unemployment rate
 	v[0] = v[1] * exp( - v[1] * v[2] );			// compute global prob.
 }
 else
@@ -1317,7 +1317,7 @@ else
 	{
 		V( "applAvg" );							// ensure applications are done
 		k = V( "laborScale" );					// labor scaling
-		j = ceil( V( "_d_Ld2e" ) * ( 1 + V( "s" ) ) / k );
+		j = ceil( V( "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k );
 												// number of workers (scaled)
 		// sort firm's candidate list in increasing wages order
 		EXEC_EXT( extFirm2, candidates, sort, ascend );
@@ -2040,7 +2040,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	int i = 0, j = 0;							// fired/quit workers counter
 	int k = VS( root, "laborScale" );			// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
-	xsCap *= 1 - VS( root, "s" );				// create slack (extra workers)
+	xsCap *= 1 - VS( root, "zeta" );			// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
 	int Tr = VS( root, "Tr" );					// retiring age
 	double unBenef = VS( root, "wMinPolicy" ) * VS( root, "wu" );

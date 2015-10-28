@@ -276,7 +276,6 @@ Label Root
 		Param: upsilon
 		Param: zeta
 		Param: m
-		Param: s
 		Param: Tc
 		Param: Tp
 		Param: Tr
@@ -351,8 +350,8 @@ Label Root
 }
 
 
-DATA
 
+DATA
 Object: Root C	1
 Var: init 0 n + n n
 Var: runCountry 0 n + n n
@@ -553,7 +552,6 @@ Param: sigmaA2 0 n + n n	0.5
 Param: upsilon 0 n + n n	0
 Param: zeta 0 n + n n	0
 Param: m 0 n + n n	10
-Param: s 0 n + n n	0
 Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
@@ -569,7 +567,7 @@ Var: Aavg2e 1 s + n n	0
 Var: d_Aavg2e 1 n + n n	0
 Var: Le 0 s + n n
 Var: L1e 1 s + n p	0
-Var: L2e 0 s + n p
+Var: L2e 0 s + d p
 Var: Ld2e 0 s + n n
 Var: Lentry2e 0 s + n n
 Var: Lexit2e 0 s + n n
@@ -689,7 +687,7 @@ SIM_NUM 1
 SEED 3
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
- MODELREPORT modelreport.html
+MODELREPORT modelreport.html
 
 DESCRIPTION
 
@@ -1910,7 +1908,7 @@ Job search discouragement:
 1 - global search probability (aggregate unemployment)
 2 - individual search probability (individual unemployment)
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagFirstMover
@@ -2041,7 +2039,7 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_zeta
-Factor to hire extra workers (>=1)
+Slack (extra capacity) when hiring labor (zeta>=0) as proportion of required labor
 _INIT_
  All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2050,12 +2048,6 @@ Parameter_m
 Worker payback parameter
 _INIT_
  All 1 instances equal to 10.
-END_DESCRIPTION
-
-Parameter_s
-Slack (extra capacity) when hiring labor (s>=0) as proportion of required labor
-_INIT_
- All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_Tc
