@@ -29,10 +29,10 @@ Job search discouragement (parameter flagSearchDisc)
 1 - global search probability (aggregate unemployment)
 2 - individual search probability (individual unemployment)
 
-First-mover in hiring (parameter flagFirstMover)
----------------------
-0 - firms move first
-1 - workers move first
+Firms use requested wage info (parameter flagUseReqWageInfo)
+-----------------------------
+0 - firms don't use requested wage information to set wage offers
+1 - firms use requested wage information to set wage offers
 
 Firing rule operation (parameter flagFireRule)
 ---------------------

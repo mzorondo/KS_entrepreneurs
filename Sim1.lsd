@@ -257,7 +257,7 @@ Label Root
 		Param: flagSearchMode
 		Param: flagSearchSect1
 		Param: flagSearchDisc
-		Param: flagFirstMover
+		Param: flagUseReqWageInfo
 		Param: flagFireRule
 		Param: flagIndexWage
 		Param: flagIndexMinWage
@@ -350,8 +350,8 @@ Label Root
 }
 
 
-
 DATA
+
 Object: Root C	1
 Var: init 0 n + n n
 Var: runCountry 0 n + n n
@@ -533,7 +533,7 @@ Param: flagFeedLaborMkt 0 n + n n	1
 Param: flagSearchMode 0 n + n n	0
 Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
-Param: flagFirstMover 0 n + n n	1
+Param: flagUseReqWageInfo 0 n + n n	1
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
@@ -687,7 +687,7 @@ SIM_NUM 1
 SEED 3
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
-MODELREPORT modelreport.html
+ MODELREPORT modelreport.html
 
 DESCRIPTION
 
@@ -1911,7 +1911,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Parameter_flagFirstMover
+Parameter_flagUseReqWageInfo
 First-mover in hiring:
 0 - firms move first
 1 - workers move first

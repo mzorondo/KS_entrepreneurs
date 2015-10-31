@@ -206,9 +206,9 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 }
 
 j = V( "ID" );
-if ( V( "flagFirstMover" ) == 0 )				// firms move first?
-	v[2] = VL( "_s", 1 );						// inform current skills
-else											// no: workers move first
+if ( V( "flagUseReqWageInfo" ) == 0 )			// firms consider wage requests?
+	v[2] = VL( "_s", 1 );						// no: inform current skills
+else											// yes: workers present req. w.
 	v[2] = V( "_wr" );							// inform current wage requested
 
 // set application as a list item
@@ -632,8 +632,8 @@ h = V( "_ind_ee2" );							// entrant in period flag
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	v[0] = V( "w" );							// use K+S set wage
 else
-	if ( V( "flagFirstMover" ) == 0 )			// firms move first?
-	{											// yes: set premium wage
+	if ( V( "flagUseReqWageInfo" ) == 0 )		// firms consider wage request?
+	{											// no: set premium wage
 		if ( h )								// if entrant
 			v[0] = VL( "woAvg2", 1 );			// use market average as base
 		else
@@ -674,7 +674,7 @@ else
 				break;
 		}
 	}
-	else										// no: pick the cheapest workers
+	else										// yes: pick the cheapest workers
 	{
 		V( "applAvg" );							// ensure applications are done
 		k = V( "laborScale" );					// labor scaling
@@ -1111,9 +1111,9 @@ void quit_worker( object *worker );
 V( "hires1e" );									// make sure sector 1 is done
 
 k = V( "laborScale" );							// labor scaling
-int hStrat = V( "flagFirstMover" );				// hiring strategy
+int hStrat = V( "flagUseReqWageInfo" );			// hiring strategy
 
-if ( hStrat == 1 || V( "flagHeterWage" ) == 0 )	// workers move first / centr. w
+if ( hStrat == 1 || V( "flagHeterWage" ) == 0 )	// workers presented req. wages
 	// shuffle the firms list to force random pickup every time step
 	shuffle_array( firms2ptr, V( "N2" ), &firms2wo );
 
@@ -1122,7 +1122,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 {
 	cur = it->ptr;								// pointer to current firm
 	
-	if ( hStrat == 0 )							// firms move first?
+	if ( hStrat == 0 )							// workers submitted skills?
 		// sort firm's candidate list in decreasing skills order
 		EXECS_EXT( cur, extFirm2, candidates, sort, descend );
 	else
