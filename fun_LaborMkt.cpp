@@ -115,7 +115,7 @@ double *firms2wgtd = NULL;						// m. share cumulative weights
 
 MODELBEGIN
 
-fast = true;									// disable full logging (=true)
+fast = false;									// disable full logging (=true)
 
 //DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
@@ -649,6 +649,7 @@ else
 				v[2] = V( "psi2" );				// general prod. adjust. param.
 				v[3] = V( "psi3" );				// unemploym. adjust. parameter
 				v[4] = V( "psi4" );				// firm prod. adjust. parameter
+				v[10] = V( "psi5" );			// firm vacancy booster param.
 				v[5] = V( "d_cpi" );			// inflation variation
 				v[6] = V( "d_Am");				// general productivity variat.
 				v[7] = VL( "d_Ue", 1 );			// unemployment variation
@@ -656,11 +657,15 @@ else
 				v[8] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
+				v[11] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
+				v[11] = max( v[11], 0 );		// 
+				
 				// make sure total productivity effect is bounded to 1
 				if ( ( v[2] + v[4] ) > 1 )
 					v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
 
-				v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
+				v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + 
+						v[4] * v[8] + v[10] * v[11];
 				break;
 
 			case 2:
@@ -775,6 +780,20 @@ if ( v[2] > v[1] && v[2] != 0 )					// adjust for excess workers?
 	v[0] = v[1] / v[2];
 else
 	v[0] = 1.0;
+
+RESULT( v[0] )
+
+
+EQUATION( "_Lvacan2e" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) for firm
+in sector 2 (effective)
+*/
+
+v[1] = V( "_L2e" );
+
+v[0] = ( v[1] > 0 ) ? V( "_Ld2e" ) / v[1] - 1 : 0;
+v[0] = max( 0, v[0] );							// no negative vacancy
 
 RESULT( v[0] )
 
