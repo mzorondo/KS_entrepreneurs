@@ -225,6 +225,14 @@ if ( h > 0 && k != 1 )			// apply to setor 1 if not there
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
 
 
+EQUATION( "_wR" )
+/*
+Reservation wage
+*/
+
+RESULT( V( "wMinPolicy" ) * V( "wu" ) )			// unemployed wage (benefit)
+
+
 EQUATION( "_ws" )
 /*
 Satisfacing wage
