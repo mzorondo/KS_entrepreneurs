@@ -152,10 +152,15 @@ EQUATION( "_appl" )
 /*
 Number of job applications for firms in the period.
 Insert candidate in the corresponding sector 1 and 2 firms' queues.
+If 0 < nQemp/nWunemp < 1, use the value to draw the probability to apply
+at least fot one firm.
 */
 
 k = V( "_employed" );							// employment status to define
 v[1] = k ? V( "nQemp" ) : V( "nQunemp");		// max num. of queues to apply
+
+if ( v[1] > 0 && v[1] < 1 )						// handle "fractional" number
+	v[1] = ( RND < v[1] ) ? 1 : 0;				// by drawing its probability
 
 switch ( ( int ) V( "flagSearchMode") )
 {
