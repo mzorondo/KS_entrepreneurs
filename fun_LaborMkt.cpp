@@ -159,27 +159,29 @@ at least fot one firm.
 k = V( "_employed" );							// employment status to define
 v[1] = k ? V( "nQemp" ) : V( "nQunemp");		// max num. of queues to apply
 
-if ( v[1] > 0 && v[1] < 1 )						// handle "fractional" number
-	v[1] = ( RND < v[1] ) ? 1 : 0;				// by drawing its probability
-
 switch ( ( int ) V( "flagSearchMode") )
 {
 	case 0:										// always search
-		h = V( "_searchProb" ) * v[1];			// effective queues to apply
+		v[2] = V( "_searchProb" ) * v[1];		// effective queues to apply
 		break;
 	case 1:										// search only if unemployed
 		if ( ! k )
-			h = V( "_searchProb" ) * v[1];
+			v[2] = V( "_searchProb" ) * v[1];
 		else
-			h = 0;
+			v[2] = 0;
 		break;
 	case 2:										// search if wage below average
 		if ( VL( "_w", 1 ) < VL( "woAvg2", 1 ) )
-			h = V( "_searchProb" ) * v[1];
+			v[2] = V( "_searchProb" ) * v[1];
 		else
-			h = 0;
+			v[2] = 0;
 		break;
 }
+
+if ( v[2] > 0 && v[2] < 1 )						// handle "fractional" number
+	h = ( RND < v[2] ) ? 1 : 0;					// by drawing its probability
+else
+	h = floor( v[2] );
 
 V( "firms2wgtd" );								// make sure weights are updat. 
 
