@@ -313,6 +313,7 @@ Label Root
 		Var: wAvgEmp
 		Var: wAvg1
 		Var: wAvg2
+		Var: wUnemp
 		Var: applAvg
 		Var: fires1e
 		Var: fires2e
@@ -409,7 +410,7 @@ Param: uu4 0 n + n n	0.0275
 Param: uu5 0 n + n n	-0.15
 Param: uu6 0 n + n n	0.15
 Param: uu7 0 n + n n	0.3
-Param: wu 0 n + n n	0.8
+Param: wu 0 n + n n	0.4
 Param: w0 0 n + n n	1
 Param: f1max 0 n + n n	1
 Param: gdrift 0 n + n n	42000
@@ -497,7 +498,7 @@ Var: LS 0 n + n n
 Var: Lentry2 0 n + n n
 Var: Lexit2 0 n + n n
 Var: Lvacan2 0 n + n n
-Var: Mutot 0 n + n n
+Var: Mutot 0 s + n n
 Var: Ntot 0 n + n n
 Var: dNtot 0 n + n n
 Var: N2hI 0 n + n n
@@ -590,6 +591,7 @@ Var: wAvg 0 s + n n
 Var: wAvgEmp 1 s + n n	0
 Var: wAvg1 0 s + n n
 Var: wAvg2 1 s + n n	0
+Var: wUnemp 0 s + n n
 Var: applAvg 0 s + n n
 Var: fires1e 0 s + n n
 Var: fires2e 0 s + n p
@@ -1055,7 +1057,7 @@ END_DESCRIPTION
 Parameter_wu
 Salario disoccupazione (% of current wage)
 _INIT_
-All 1 instances equal to 0.8.
+All 1 instances equal to 0.4.
 END_DESCRIPTION
 
 Parameter_w0
@@ -2299,6 +2301,14 @@ Average wage received by workers in sector 2
 'wAvg2' appears in the equation for: (never used).
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wUnemp
+Unemployment benefit ("wage") paid by government
+
+'wUnemp' appears in the equation for: _wR, _w, Le, initLaborMkt.
+_INIT_
+
 END_DESCRIPTION
 
 Variable_applAvg

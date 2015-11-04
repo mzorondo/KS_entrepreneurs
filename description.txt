@@ -62,7 +62,7 @@ Limit negative productivity indexation (parameter flagNegProdWage)
 Level of wage heteregeneity (parameter flagHeterWage)
 ---------------------------
 0 - firm and worker level homogeneous (K+S default)
-1 - firm-level heterogeneity only (require flagFirstMover=0)
+1 - firm-level heterogeneity only (require flagUseReqWageInfo=0)
 2 - firm and worker-level heterogeneity
 
 Wage premium mode (parameter flagWagePremium)
@@ -80,6 +80,6 @@ Other (new) relevant parameters
 -------------------------------
 nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
-wMin = minimum wage imposed on firms when hiring
+wMinPolicy = minimum wage imposed on firms when hiring
 
 

@@ -224,7 +224,7 @@ CYCLE_EXT( it, extWorker, targetFirms )
 	// add application to the job queue of corresponding firm in sector 2
 	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
 
-if ( h > 0 && k != 1 )			// apply to setor 1 if not there
+if ( h > 0 && k != 1 )							// apply to setor 1 if not there
 	firms1candidates.push_back( applic );		// sector 1 queue pool
 
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
@@ -235,7 +235,7 @@ EQUATION( "_wR" )
 Reservation wage
 */
 
-RESULT( V( "wMinPolicy" ) * V( "wu" ) )			// unemployed wage (benefit)
+RESULT( V( "wUnemp" ) )							// unemployed wage (benefit)
 
 
 EQUATION( "_ws" )
@@ -280,7 +280,7 @@ h = V( "_employed" );							// employment situation
 
 if ( ! h )										// unemployed?
 	if ( V( "flagC" ) == 2 )					// unemployment wage available?
-		v[0] = V( "wMinPolicy" ) * V( "wu" );	// calculate benefit
+		v[0] = V( "wUnemp" );					// use benefit
 	else
 		v[0] = 0;
 else
@@ -799,14 +799,20 @@ RESULT( v[0] )
 
 EQUATION( "_Lvacan2e" )
 /*
-Vacancy rate of labor (unfilled positions over labor employed) for firm
+Net vacancy rate of labor (unfilled positions over labor employed) for firm
 in sector 2 (effective)
 */
 
-v[1] = V( "_L2e" );
+v[1] = V( "_d_Ld2e" );							// new available positions
+if ( V( "_ind_ee2" ) )							// is it an entrant?
+	v[2] = V( "_L2e" );							// yes: all are filled
+else
+	v[2] = V( "_L2e" ) - VL( "_L2e", 1 );		// no: effective filled pos.
 
-v[0] = ( v[1] > 0 ) ? V( "_Ld2e" ) / v[1] - 1 : 0;
-v[0] = max( 0, v[0] );							// no negative vacancy
+if ( v[1] > 0 )									// if there were new open pos.
+	v[0] = max( 0, min( 1, 1 - v[2] / v[1] ) );	// compute net vacancy (0<x<1)
+else
+	v[0] = 0;									// or no vacancy
 
 RESULT( v[0] )
 
@@ -1304,6 +1310,14 @@ if ( V( "flagIndexMinWage" ) != 0 )				// if minimum wage is indexed
 RESULT( v[0] )
 
 
+EQUATION( "wUnemp" )
+/*
+Unemployment benefit ("wage") paid by government
+*/
+
+RESULT( VL( "wAvgEmp", 1 ) * V( "wu" ) )		// a fraction of last t avg wage
+
+
 /*---------------------------- Support equations -----------------------------*/
 
 EQUATION( "Le" )
@@ -1330,7 +1344,7 @@ if ( V( "flagEXTRA" ) == 1 &&
 	
 j = h * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wMinPolicy" ) * V( "wu" );			// unemployed wage (benefit)
+v[1] = V( "wUnemp" );							// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
 for ( ; h < j ; h += k ) 						// add missing workers
@@ -1974,7 +1988,7 @@ else
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
 v[1] = V( "w0" );								// initial wage
-v[2] = V( "wMinPolicy" ) * V( "wu" );			// unemployed wage (benefit)
+v[2] = V( "wUnemp" );							// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 CYCLE( cur, "Worker" )
 {
@@ -2082,8 +2096,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	xsCap *= 1 - VS( root, "zeta" );			// create slack (extra workers)
 	int Tp = VS( root, "Tp" );					// time for protected workers
 	int Tr = VS( root, "Tr" );					// retiring age
-	double unBenef = VS( root, "wMinPolicy" ) * VS( root, "wu" );
-												// unemployment benefit in t
+	double unBenef = VS( root, "wUnemp" );		// unemployment benefit in t
+	
 	// check firing worker by worker
 	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
 		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
