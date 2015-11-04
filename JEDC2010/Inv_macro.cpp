@@ -18,6 +18,7 @@ void MACRO(void)						// Calcolo variabili macro
 	Netot = 0;
 	Nt2tot = 0;
 	Nt1tot = 0;
+	ageavg = 0;
 	A_mi = 0;
 	A1_mi = 0;
 	A_sd = 0;
@@ -51,6 +52,7 @@ void MACRO(void)						// Calcolo variabili macro
 		Debtot2 += Deb2(1, j);
 		EItot += EI(1, j);
 		SItot += SI(1, j);
+		ageavg += age_mach(j) / N2;								// average machine age
 		Am2 += A2e(j)*f2(1, j);
 		if (LD2>0)
 		{

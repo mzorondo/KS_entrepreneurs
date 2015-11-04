@@ -151,11 +151,16 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 {
 	SId(j) = 0;
 	indforn = int(fornit(j));
+	age_mach(j) = 0;							// average machine age
+	double num_mach = 0;						// total firms machines
 
 	for (i = 1; i <= N1; i++)
 	{
 		for (tt = t0; tt <= t; tt++)
 		{
+			num_mach += g[tt - 1][i - 1][j - 1];	// compute totals for calculating average
+			age_mach(j) += age[tt - 1][i - 1][j - 1] * g[tt - 1][i - 1][j - 1];
+
 			if (age[tt - 1][i - 1][j - 1] > agetop)
 				agetop = age[tt - 1][i - 1][j - 1];
 			C_pb[tt - 1][i - 1][j - 1] = 0;
@@ -188,6 +193,8 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			}
 		}
 	}
+	
+	age_mach(j) /= num_mach;				// weighted average machine age
 }
 
 //-------------------------------------------------------------------------------------------

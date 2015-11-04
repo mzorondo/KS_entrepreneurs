@@ -45,6 +45,7 @@ Label Root
 			Var: _sAvg2
 			Var: _wo2
 			Var: _wAvg2
+			Var: _mu2
 			Var: _ind_ee2
 			Var: _fires2e
 			Var: _hires2e
@@ -240,6 +241,7 @@ Label Root
 		Var: d_U
 		Var: Wtot1
 		Var: Wtot2
+		Var: ageavg
 		Var: agetop
 		Var: cpi
 		Var: d_cpi
@@ -507,7 +509,7 @@ Var: N2lI 0 n + n n
 Var: N2lEI 0 n + n n
 Var: Pitot1 0 s + n n
 Var: Pitot2 0 s + n n
-Var: Qtot1 0 n + n n
+Var: Qtot1 0 s + n n
 Var: Qtot2 0 n + n n
 Var: Scons 0 s + n n
 Var: Stot1 0 n + n n
@@ -518,6 +520,7 @@ Var: U 0 n + n n
 Var: d_U 0 n + n n
 Var: Wtot1 0 s + n n
 Var: Wtot2 0 s + n n
+Var: ageavg 0 s + n n
 Var: agetop 0 s + n n
 Var: cpi 0 s + n n
 Var: d_cpi 0 n + n n
@@ -658,6 +661,7 @@ Var: _p2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _sAvg2 0 n + n n
 Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wAvg2 0 n + n n
+Var: _mu2 0 n + n n
 Var: _ind_ee2 0 n + n n
 Var: _fires2e 0 n + n n
 Var: _hires2e 0 n + n n
@@ -1633,7 +1637,6 @@ Variable_Mutot
 Average Markup of sector 2.
 
 'Mutot' appears in the equation for: (Never Used).
-
 _INIT_
 
 END_DESCRIPTION
@@ -1782,8 +1785,16 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_ageavg
+Average age of machines in use in sector 2
+
+_INIT_
+
+END_DESCRIPTION
+
 Variable_agetop
 Maximum age of a machine in use in sector 2
+
 _INIT_
 
 END_DESCRIPTION
@@ -2768,6 +2779,13 @@ Variable__wAvg2
 Average wage paid by firm in sector 2
 
 '_wAvg2' appears in the equation for: feedLaborMkt, wAvg2.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__mu2
+Mark-up of a firm in sector 2
+
 _INIT_
 
 END_DESCRIPTION

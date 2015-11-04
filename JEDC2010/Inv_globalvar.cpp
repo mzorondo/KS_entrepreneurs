@@ -204,6 +204,7 @@ RowVector hires2{(int)N2};		// number of hired workers in period
 RowVector w2{(int)N2};			// average wage paid in previous period
 RowVector l2{(int)N2};			// Domanda non soddisfatta
 RowVector n_mach{(int)N2};		// Numero macchine impresa j
+RowVector age_mach{(int)N2};	// Weighted average age of macchine impresa j
 RowVector Qd{(int)N2};			// Produzione desiderata (before financial constraint)
 RowVector Qd2{(int)N2};			// Produzione desiderata (after financial constraint)
 RowVector K{(int)N2};			// Capitale
@@ -350,6 +351,7 @@ double Nt1tot;
 double Nt2tot;
 double D20;
 double agetop;
+double ageavg;
 double dNmtot;
 double Cmon;
 double GDPm;

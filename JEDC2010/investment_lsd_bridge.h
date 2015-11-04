@@ -472,6 +472,12 @@ Maximum age of a machine in use in sector 2
 */
 RESULT( V_COUNTRY( agetop ) )
 
+EQUATION( "ageavg" )
+/*
+Average age of machines in use in sector 2
+*/
+RESULT( V_COUNTRY( ageavg ) )
+
 EQUATION( "G" )
 /*
 Government expenditure (exogenous demand).
@@ -840,6 +846,12 @@ EQUATION( "_ind_ee2" )
 Indicates entry in market this period (=1) or not (=0) in sector 2
 */
 RESULT( VS_OBJ_COUNTRY( PARENT, ind_ee2, V( "ID2" ) ) )
+
+EQUATION( "_mu2" )
+/*
+Mark-up of a firm in sector 2
+*/
+RESULT( VS_OBJ_COUNTRY( PARENT, mu2, 1, V( "ID2" ) ) )
 
 EQUATION( "_f2" )
 /*
