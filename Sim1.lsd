@@ -135,6 +135,7 @@ Label Root
 		Param: uu7
 		Param: wu
 		Param: w0
+		Param: w_min
 		Param: f1max
 		Param: gdrift
 		Param: gpar
@@ -148,7 +149,6 @@ Label Root
 		Param: w1inf
 		Param: w2sup
 		Param: w2inf
-		Param: w_min
 		Param: agemax
 		Param: aliq
 		Param: dim_mach
@@ -265,6 +265,7 @@ Label Root
 		Param: flagFireRule
 		Param: flagIndexWage
 		Param: flagIndexMinWage
+		Param: flagUnempBenBase
 		Param: flagNegProdWage
 		Param: flagHeterWage
 		Param: flagWagePremium
@@ -355,8 +356,8 @@ Label Root
 }
 
 
-DATA
 
+DATA
 Object: Root C	1
 Var: init 0 n + n n
 Var: runCountry 0 n + n n
@@ -414,6 +415,7 @@ Param: uu6 0 n + n n	0.15
 Param: uu7 0 n + n n	0.3
 Param: wu 0 n + n n	0.4
 Param: w0 0 n + n n	1
+Param: w_min 0 n + n n	0.5
 Param: f1max 0 n + n n	1
 Param: gdrift 0 n + n n	42000
 Param: gpar 0 n + n n	1.01
@@ -427,7 +429,6 @@ Param: w1sup 0 n + n n	0.9
 Param: w1inf 0 n + n n	0.1
 Param: w2sup 0 n + n n	0.9
 Param: w2inf 0 n + n n	0.1
-Param: w_min 0 n + n n	1
 Param: agemax 0 n + n n	19
 Param: aliq 0 n + n n	0.1
 Param: dim_mach 0 n + n n	40
@@ -544,6 +545,7 @@ Param: flagUseReqWageInfo 0 n + n n	0
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
+Param: flagUnempBenBase 0 n + n n	1
 Param: flagNegProdWage 0 n + n n	0
 Param: flagHeterWage 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
@@ -586,7 +588,7 @@ Var: Qu2e 0 s + n n
 Var: Ue 1 s + n n	0
 Var: d_Ue 1 n + n n	0
 Var: sAvg2 0 s + n n
-Var: wMinPolicy 1 s + n n	0.5
+Var: wMinPolicy 0 s + n n
 Var: woAvg2 1 s + n n	0
 Var: woMax2 0 s + n n
 Var: woMin2 0 s + n n
@@ -697,7 +699,7 @@ SIM_NUM 1
 SEED 3
 MAX_STEP 600
 EQUATION fun_LaborMkt.cpp
- MODELREPORT modelreport.html
+MODELREPORT modelreport.html
 
 DESCRIPTION
 
@@ -1070,6 +1072,12 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_w_min
+Salario sussistenza
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
 Parameter_f1max
 Tetto antitrust settore 1. Se f1max >=1 --> no antitrust
 _INIT_
@@ -1146,12 +1154,6 @@ Parameter_w2inf
 Perc. min ricchezza netta imprese entranti settore 2
 _INIT_
  All 1 instances equal to 0.1.
-END_DESCRIPTION
-
-Parameter_w_min
-Salario sussistenza
-_INIT_
- All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_agemax
@@ -1787,14 +1789,12 @@ END_DESCRIPTION
 
 Variable_ageavg
 Average age of machines in use in sector 2
-
 _INIT_
 
 END_DESCRIPTION
 
 Variable_agetop
 Maximum age of a machine in use in sector 2
-
 _INIT_
 
 END_DESCRIPTION
@@ -1967,6 +1967,14 @@ Parameter_flagIndexMinWage
 Minimum Wage indexation flag
 0 - no minimum wage adjustment
 X - periodic (every X time steps) wage adjustment (X != 0)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagUnempBenBase
+Unemployment benefit base:
+0 - Use minimum wage (x2) as base (require flagIndexMinWage=1)
+1 - Use average wage as base
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -2785,7 +2793,6 @@ END_DESCRIPTION
 
 Variable__mu2
 Mark-up of a firm in sector 2
-
 _INIT_
 
 END_DESCRIPTION

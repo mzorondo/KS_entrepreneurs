@@ -1295,9 +1295,9 @@ EQUATION( "wMinPolicy" )
 Minimum wage set by government policy
 */
 
-v[0] = VL( "wMinPolicy", 1 );					// previous period min wage
+v[0] = ( t == 1 ) ? V( "w_min" ) : CURRENT;		// previous period min wage
 
-if ( V( "flagIndexMinWage" ) != 0 )				// if minimum wage is indexed
+if ( V( "flagIndexMinWage" ) != 0 && t > 1 )	// if minimum wage is indexed
 {												// and it is time
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
@@ -1317,7 +1317,10 @@ EQUATION( "wUnemp" )
 Unemployment benefit ("wage") paid by government
 */
 
-RESULT( VL( "wAvgEmp", 1 ) * V( "wu" ) )		// a fraction of last t avg wage
+// select the proper base for calculation
+v[1] = ( V( "flagUnempBenBase" ) == 0 ) ? V( "wMinPolicy") * 2 : VL( "wAvgEmp", 1 );
+
+RESULT( v[1] * V( "wu" ) )						// a fraction of the base
 
 
 /*---------------------------- Support equations -----------------------------*/
@@ -1990,7 +1993,7 @@ else
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
 v[1] = V( "w0" );								// initial wage
-v[2] = V( "wUnemp" );							// unemployed wage (benefit)
+v[2] = V( "w_min" ) * V( "wu" );				// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 CYCLE( cur, "Worker" )
 {
