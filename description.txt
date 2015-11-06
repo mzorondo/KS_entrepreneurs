@@ -54,11 +54,6 @@ Minimum Wage indexation (parameter flagIndexMinWage)
 0 - no minimum wage adjustment
 1 - periodic minimum wage adjustment
 
-Unemployment benefit base (parameter flagUnempBenBase)
------------------------
-0 - Use minimum wage (x2) as base (require flagIndexMinWage=1)
-1 - Use average wage as base
-
 Limit negative productivity indexation (parameter flagNegProdWage)
 --------------------------------------
 0 - Negative productivity shocks on wages are allowed
@@ -85,8 +80,6 @@ Other (new) relevant parameters
 -------------------------------
 nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
-w0 = initial wages of employed workers
-w_min = initial minimum wage imposed on firms when hiring
-wu = fraction of the base (2x min. wage or 1x avg. wage) to calculate unemployment benefit
+wMinPolicy = minimum wage imposed on firms when hiring
 
 
