@@ -80,6 +80,7 @@ Other (new) relevant parameters
 -------------------------------
 nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
-wMinPolicy = minimum wage imposed on firms when hiring
-
+w0 = initial wage of employed workers
+w_min = initial minimum wage imposed on firms when hiring
+wu = multiple of the average wage to calculate unemployment benefit (<1)
 

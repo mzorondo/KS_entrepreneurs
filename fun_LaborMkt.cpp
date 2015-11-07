@@ -664,7 +664,7 @@ else
 				v[2] = V( "psi2" );				// general prod. adjust. param.
 				v[3] = V( "psi3" );				// unemploym. adjust. parameter
 				v[4] = V( "psi4" );				// firm prod. adjust. parameter
-				v[10] = V( "psi5" );			// firm vacancy booster param.
+				v[11] = V( "psi5" );			// firm vacancy booster param.
 				v[5] = V( "d_cpi" );			// inflation variation
 				v[6] = V( "d_Am");				// general productivity variat.
 				v[7] = VL( "d_Ue", 1 );			// unemployment variation
@@ -672,15 +672,14 @@ else
 				v[8] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
-				v[11] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
-				v[11] = max( v[11], 0 );		// 
+				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
 				
 				// make sure total productivity effect is bounded to 1
 				if ( ( v[2] + v[4] ) > 1 )
 					v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
 
 				v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + 
-						v[4] * v[8] + v[10] * v[11];
+						v[4] * v[8] + v[11] * v[12];
 				break;
 
 			case 2:
@@ -1295,9 +1294,9 @@ EQUATION( "wMinPolicy" )
 Minimum wage set by government policy
 */
 
-v[0] = VL( "wMinPolicy", 1 );					// previous period min wage
+v[0] = ( t == 1 ) ? V( "w_min" ) : CURRENT;		// previous period min wage
 
-if ( V( "flagIndexMinWage" ) != 0 )				// if minimum wage is indexed
+if ( V( "flagIndexMinWage" ) != 0 && t > 1 )	// if minimum wage is indexed
 {												// and it is time
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
@@ -1314,7 +1313,8 @@ RESULT( v[0] )
 
 EQUATION( "wUnemp" )
 /*
-Unemployment benefit ("wage") paid by government
+Unemployment benefit ("wage") paid by government.
+Any change in the formula has to be matched in PROFIT (G and Cons calculation).
 */
 
 RESULT( VL( "wAvgEmp", 1 ) * V( "wu" ) )		// a fraction of last t avg wage
@@ -1990,7 +1990,7 @@ else
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
 v[1] = V( "w0" );								// initial wage
-v[2] = V( "wUnemp" );							// unemployed wage (benefit)
+v[2] = v[1] * V( "wu" );						// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 CYCLE( cur, "Worker" )
 {
