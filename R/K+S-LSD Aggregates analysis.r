@@ -12,7 +12,6 @@
 
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
-baseName <- "JEDC2010_configuration_3_MC_runs"
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)

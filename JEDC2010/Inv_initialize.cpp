@@ -94,7 +94,9 @@ void INITIALIZE(void)
 	//else
 	Deb = 0;
 	Ld1 = 0;
+	Ld1d = 0;
 	Ld2 = 0;
+	Ld2d = 0;
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;
