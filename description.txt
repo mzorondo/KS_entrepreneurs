@@ -48,6 +48,7 @@ Wage indexation (parameter flagIndexWage)
 ---------------
 0 - no wage adustment during employment
 1 - periodic wage adjustment (according to flagHeterWages)
+2 - current wage offer replication to existing workers (sector 2 only)
 
 Minimum Wage indexation (parameter flagIndexMinWage)
 -----------------------

@@ -5,6 +5,33 @@ void INITIALIZE(void)
 	if (alfa > alfasup)
 		plog("\n ERRORE: alfa > alfasup!");
 
+	GDP = GDP1 = 0;						// initialize LSD bridge variables
+	Creal = Ir = 0;						// update whenever bidge changes
+	Tax = Def = DefonGDP = DebonGDP = 0;
+	LD = LD1tot = LD1rdtot = LD2tot = LD1dtot = LD2dtot = 0;
+	fires1tot = fires2tot = hires1tot = hires2tot = 0;
+	Lentry2 = Lexit2 = Lvacan2 = 0;
+	rw = 0;
+	Am1 = Am2 = 0;
+	d_cpi = d_Am = d_U = dw = A_sd = A_mi = 0;
+	EItot = SItot = 0;
+	Pitot1 = Pitot2 = Wtot1 = Wtot2 = 0;
+	Debtot1 = Debtot2 = 0;
+	Ntot = dNtot = 0;
+	Qtot1 = Qtot2 = Stot1 = Stot2 = 0;
+	agetop = ageavg = 0;
+	H1 = H2 = DF1 = DF2 = 0;
+	N2lI = N2hI = N2lEI = N2hEI = 0;
+	Mutot = mi2;
+	U(1) = 0;
+	ind_ee1 = 0;
+	ind_ee2 = 0;
+	Pi1 = 0;
+	Pi2 = 0;
+	Qd = 0;
+	Qd1 = 0;
+	Qd2 = 0;
+	
 	Ir2 = 1;
 	w = w0;								// Inizializzo salario
 	w1 = w0;

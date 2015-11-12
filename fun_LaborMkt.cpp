@@ -293,6 +293,12 @@ else
 	if ( V( "flagHeterWage" ) == 0 )			// homogeneous wages
 		END_EQUATION( V( "w" ) );				// use K+S generated value
 
+	if ( V ( "flagIndexWage" ) == 2 && h == 2 )	// homogeneous wages?
+	{
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		END_EQUATION( VS( cur, "_wo2" ) );		// use current offered wage
+	}
+	
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
@@ -642,6 +648,9 @@ EQUATION( "_wo2" )
 Wage offer to workers in queue of firm in sector 2
 */
 
+if ( V( "_d_Ld2e" ) <= 0 )						// nobody to hire?
+	END_EQUATION( CURRENT );					// keep current offer
+	
 h = V( "_ind_ee2" );							// entrant in period flag
 
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
@@ -669,7 +678,7 @@ else
 				v[6] = V( "d_Am");				// general productivity variat.
 				v[7] = VL( "d_Ue", 1 );			// unemployment variation
 				// productivity variation (firm), consider entrants
-				v[8] = V( "_ind_ee2" ) ? 0 : VL( "_d_A2e", 1 );
+				v[8] = h ? 0 : VL( "_d_A2e", 1 );
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
 				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
@@ -718,6 +727,9 @@ if ( ! h )
 												// max wage for minimum markup
 	if ( v[10] > 0 && v[0] > v[10] )			// over max?
 		v[0] = v[10];
+	else
+		if ( v[10] <= 0 )						// max can't be calculated?
+			v[0] = min( v[0], CURRENT );		// limit to current
 }
 
 // under minimum wage?

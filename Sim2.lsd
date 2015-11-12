@@ -1958,6 +1958,7 @@ Parameter_flagIndexWage
 Wages of workers are periodically adjusted after hiring:
 0 - no wage adustment during employment
 1 - periodic wage adjustment (according to flagHeterWages)
+2 - current wage offer replication to existing workers (sector 2 only)
 _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION

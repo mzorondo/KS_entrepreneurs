@@ -542,7 +542,7 @@ Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
 Param: flagUseReqWageInfo 0 n + n n	0
 Param: flagFireRule 0 n + n n	2
-Param: flagIndexWage 0 n + n n	1
+Param: flagIndexWage 0 n + n n	2
 Param: flagIndexMinWage 0 n + n n	1
 Param: flagNegProdWage 0 n + n n	0
 Param: flagHeterWage 0 n + n n	1
@@ -1959,8 +1959,9 @@ Parameter_flagIndexWage
 Wages of workers are periodically adjusted after hiring:
 0 - no wage adustment during employment
 1 - periodic wage adjustment (according to flagHeterWages)
+2 - current wage offer replication to existing workers (sector 2 only)
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagIndexMinWage
