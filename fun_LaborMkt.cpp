@@ -115,7 +115,7 @@ double *firms2wgtd = NULL;						// m. share cumulative weights
 
 MODELBEGIN
 
-fast = false;									// disable full logging (=true)
+fast = true;									// disable full logging (=true)
 
 //DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
@@ -269,6 +269,9 @@ else
 
 v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
 
+if ( CURRENT > 0 && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
+	plog( "\n Warning: more than 1000x wage request increase!" );
+
 RESULT( v[0] )
 
 
@@ -339,7 +342,7 @@ else
 	// adjust wage by composite index
 	v[9] = 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
 	v[0] = CURRENT * v[9];
-
+	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
 	if ( h == 2 && V( "flagFireRule" ) == 1 && 
 		 cur != NULL && ! VS( cur, "_ind_ee2" ) )
@@ -354,6 +357,9 @@ else
 	// under minimum wage?
 	v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 }
+
+if ( abs( v[0] / CURRENT - 1 ) > 1000 )				// explosive rise?
+	plog( "\n Warning: more than 1000x wage increase!" );
 
 RESULT( v[0] )
 
@@ -738,6 +744,9 @@ v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
 firms2wo.push_back( offer );
+
+if ( ! h && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
+	plog( "\n Warning: more than 1000x wage offer increase!" );
 
 RESULT( v[0] )
 
@@ -1450,6 +1459,19 @@ v[0] = max( v[0], - v[1] * v[2] );
 RESULT( v[0] )
 
 
+EQUATION( "Us" )
+/*
+Short term unemployment rate (workers unemployed for less than 1 period)
+*/
+
+i = 0;											// count the fresh unempl.
+CYCLE( cur, "Worker" )
+	if ( ! VS( cur, "_employed" ) && VS( cur, "_Tu" ) <= 1 )
+		++i;
+
+RESULT( i * V( "laborScale" ) / V( "Le" ) )
+
+
 EQUATION( "Luavg2e" )
 /*
 Average labor utilization in firms in sector 2
@@ -1549,6 +1571,22 @@ CYCLE( cur, "Worker" )
 	i += VS( cur, "_appl" );
 
 RESULT( i * V( "laborScale" ) / j )				// sum ( wr ) * scale / Le
+
+
+EQUATION( "TeAvg" )
+/*
+Average number of periods in the current job
+*/
+
+i = j = 0;										// count the time at job
+CYCLE( cur, "Worker" )
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		i += VS( cur, "_Te" );
+		++j;
+	}
+
+RESULT( j == 0 ? 0 : ( double ) i / j )			// sum ( Te ) / Lempl
 
 
 EQUATION( "woAvg2" )

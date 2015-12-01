@@ -6,3 +6,5 @@ run_gdb.bat
 *.csv
 *.res
 *.gz
+makefileNW
+src/
