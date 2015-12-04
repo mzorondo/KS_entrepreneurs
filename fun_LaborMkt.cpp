@@ -269,7 +269,7 @@ else
 
 v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
 
-if ( CURRENT > 0 && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
+if ( ! fast && CURRENT > 0 && abs( v[0] / CURRENT - 1 ) > 1000 )// explosive?
 	plog( "\n Warning: more than 1000x wage request increase!" );
 
 RESULT( v[0] )
@@ -358,7 +358,7 @@ else
 	v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 }
 
-if ( abs( v[0] / CURRENT - 1 ) > 1000 )				// explosive rise?
+if ( ! fast && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
 	plog( "\n Warning: more than 1000x wage increase!" );
 
 RESULT( v[0] )
@@ -745,7 +745,7 @@ v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
 firms2wo.push_back( offer );
 
-if ( ! h && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
+if ( ! fast && ! h && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
 	plog( "\n Warning: more than 1000x wage offer increase!" );
 
 RESULT( v[0] )
@@ -1780,7 +1780,7 @@ WRITE( "wrMin", v[25] );						// min requested wage
 WRITE( "wGini", v[10] );						// Gini index
 
 if ( j != i )
-	plog ( "Error: wrong number of Worker objects!" );
+	plog ( "\n Error: wrong number of Worker objects!" );
 
 RESULT( v[6] )
 
@@ -2017,8 +2017,8 @@ Extend the firm (sector 2) and worker objects in this object to allow for
 the more sophisticated labor market (it is run only once).
 */
 
-if ( V( "flagFeedLaborMkt" ) == 0 )
-	plog( "\nWarning: labor market feedback into K+S turned off!" );
+if ( ! fast && V( "flagFeedLaborMkt" ) == 0 )
+	plog( "\n Warning: labor market feedback into K+S turned off!" );
 
 // count objects for workers
 i = 0;
@@ -2032,7 +2032,8 @@ if ( V( "LS0" ) == 0 )							// setting from existing objects
 else
 	if ( V( "LS0" ) != i )						// is scaling needed?
 	{
-		plog( "\nWarning: Labor being scaled!");
+		if ( ! fast )
+			plog( "\n Warning: Labor being scaled!");
 		WRITE( "laborScale", V( "LS0" ) / i );	// set scaling
 	}
 

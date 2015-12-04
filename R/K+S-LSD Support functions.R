@@ -21,6 +21,7 @@ require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
 require( matrixStats, warn.conflicts = FALSE, quietly = TRUE )
 require( tseries, warn.conflicts = FALSE, quietly = TRUE )
 require( gplots, warn.conflicts = FALSE, quietly = TRUE )
+require( plotrix, warn.conflicts = FALSE, quietly = TRUE )
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){

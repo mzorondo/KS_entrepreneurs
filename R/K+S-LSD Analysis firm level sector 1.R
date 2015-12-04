@@ -81,7 +81,7 @@ for(k in 1 : nExp){
 
   # Get file names
   if( nExp > 1 ){
-    myFiles <- list.files(path = folder, pattern = paste0( baseName, "_", k, "_[0-9]+.res"),
+    myFiles <- list.files(path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res"),
                           full.names = TRUE )
   }else{
     myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
@@ -202,13 +202,13 @@ for(k in 1 : nExp){
   mdata[[ k ]] <- as.data.frame( cbind( firm, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "_", k, "_firm1_avg.csv" ),
+  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_avg.csv" ),
              row.names = FALSE )
-  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "_", k, "_firm1_sd.csv" ),
+  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata, paste0( folder, "/", baseName, "_", k, "_firm1_max.csv" ),
+  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm1_max.csv" ),
              row.names = FALSE )
-  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "_", k, "_firm1_min.csv" ),
+  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_min.csv" ),
              row.names = FALSE )
 
   # Clean temp variables
@@ -369,7 +369,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "_", k, "_firm1_pool.csv" ) )
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm1_pool.csv" ) )
 
     # ------ Size and productivity  distributions ( log binned density x variable in level )  ------
 
@@ -549,7 +549,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "_", k, "_firm1_sens.csv" ) )
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm1_sens.csv" ) )
 
   }
 

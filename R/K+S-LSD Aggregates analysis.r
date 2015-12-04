@@ -83,7 +83,7 @@ for( k in 1 : nExp ){
 
   # Get file names
   if( nExp > 1 )
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "_", k, "_[0-9]+.res" ),
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res" ),
                           full.names = TRUE )
   else
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
@@ -120,13 +120,13 @@ for( k in 1 : nExp ){
   mdata[[ k ]] <- as.data.frame( cbind( t, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "_", k, "_aggr_avg.csv" ),
+  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_avg.csv" ),
              row.names = FALSE )
-  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "_", k, "_aggr_sd.csv" ),
+  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "_", k, "_aggr_max.csv" ),
+  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_max.csv" ),
              row.names = FALSE )
-  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "_", k, "_aggr_min.csv" ),
+  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_min.csv" ),
              row.names = FALSE )
 
   # Clean temp variables
@@ -524,8 +524,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write tables to the disk as CSV files for Excel
-    write.csv(key.stats, paste0(folder, "/", baseName, "_", k, "_key_stats.csv"))
-    write.csv(corr.struct, paste0(folder, "/", baseName, "_", k, "_corr_struct.csv"))
+    write.csv(key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv"))
+    write.csv(corr.struct, paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
   }
 
 
@@ -628,15 +628,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       title <- labels[k]
       subTitle <- as.expression(bquote(paste("(", .(CI *100), "% confidence band in gray, min/max values in light gray)")))
-      plot(expVal[1:nExp], stats[k,1, ], type = "l", main = title, sub = subTitle, xlab = "Mark-Up Rate",
-           ylab = "", ylim = c(min(stats[k,3, ]), max(stats[k,4, ])))
-      polygon(c(expVal[1:nExp], rev(expVal[1:nExp])), c(stats[k,3, ], rev(stats[k,4, ])), col="gray90", border=NA)
-      polygon(c(expVal[1:nExp], rev(expVal[1:nExp])), c(stats[k,1, ] + qnorm(1 - (1 - CI) / 2) * stats[k,2, ] / sqrt(nTsteps),
-                                                        rev(stats[k,1, ] - qnorm(1 - (1 - CI) / 2) * stats[k,2, ] / sqrt(nTsteps))),
-              col="gray70", border=NA)
-      lines(expVal[1:nExp], stats[k,1, ], type = "l")
-      legend(x = "bottom", inset = 0.03, cex = 0.8,
-             legend = "benchmark", lty = 1, lwd = 2.5, col = "black")
+      plot( stats[k,1, ], xaxt = "n", type = "l", main = title, sub = subTitle, xlab = "Regime",
+           ylab = "", ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
+      axis( 1, at = 1 : nExp, labels = expVal[ 1 : nExp ] )
+      polygon( c( 1 : nExp, rev( 1 : nExp ) ), c( stats[ k, 3, ], rev( stats[ k, 4, ] ) ),
+               col = "gray90", border = NA )
+      polygon( c( 1 : nExp, rev( 1 : nExp ) ),
+               c( stats[ k, 1, ] + qnorm( 1 - ( 1 - CI ) / 2 ) * stats[ k, 2, ] / sqrt( nTsteps ),
+                  rev( stats[ k, 1, ] - qnorm( 1 - ( 1 - CI ) / 2) * stats[ k, 2, ] / sqrt( nTsteps ) ) ),
+               col = "gray70", border = NA)
+      lines( stats[ k, 1, ], type = "l" )
     }
 
   }
