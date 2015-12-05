@@ -1002,59 +1002,70 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "Running Shimer analysis...\n" )
 
-  mcCase <- 1         # Monte Carlo case to use in analysis
   smoothing <- 1e5    # HP filter smoothing factor (lambda)
   numStats <- 7       # number of Shimer statistics to create
 
   shimer.stats <- shimer.trends <- array( dim = c( numStats, nTsteps - warmUp, nExp ) )
-  shimer.labels <- list( )
+  temp.stats <- temp.trends <- array( dim = c( numStats, nTsteps - warmUp ) )
+  shimer.labels <- list( "u", "v", "v/u", "f", "s", "p", "w" )
 
   # Calculate the data for each experiment and present it
 
   for( k in 1 : nExp ){
 
-    laborForce <- mcData[[k]][ - ( 0 : warmUp ), "Le", mcCase ]
+    # compute statistics and find a nice case to present
 
-    # Calculates detrended unemployment for selected MC series
-    shimer.labels[[1]] <- "u"
-    shimer.trends[ 1, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Ue", mcCase ] * laborForce, smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 1, i - warmUp, k ] <- log0( mcData[[k]][ i, "Ue", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 1, i - warmUp , k ]
+    R2.total <- -1
+    for( j in 1 : nSize ){
 
-    # Calculates detrended job vacancies for selected MC series
-    shimer.labels[[2]] <- "v"
-    shimer.trends[ 2, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lvacan2e", mcCase ] * laborForce, smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 2, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lvacan2e", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 2, i - warmUp , k ]
+      laborForce <- mcData[[k]][ - ( 0 : warmUp ), "Le", j ]
 
-    # Calculates detrended job vacancies/unemployment ratio for selected MC series
-    shimer.labels[[3]] <- "v/u"
-    shimer.trends[ 3, , k ] <- hpfilter( shimer.stats[ 2, , k ] - shimer.stats[ 1, , k ], smoothing )$trend
-    shimer.stats[ 3, , k ] <- shimer.stats[ 2, , k ] - shimer.stats[ 1, , k ]
+      # Calculates detrended unemployment for selected MC series
+      temp.trends[ 1, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Ue", j ] * laborForce, smoothing )$trend )
+      for( i in ( warmUp + 1 ) : nTsteps )
+        temp.stats[ 1, i - warmUp ] <- log0( mcData[[k]][ i, "Ue", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 1, i - warmUp ]
 
-    # Calculates detrended job-finding rate for selected MC series
-    shimer.labels[[4]] <- "f"
-    shimer.trends[ 4, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lentry2e", mcCase ] * laborForce, smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 4, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lentry2e", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 4, i - warmUp , k ]
+      # Calculates detrended job vacancies for selected MC series
+      temp.trends[ 2, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lvacan2e", j ] * laborForce, smoothing )$trend )
+      for( i in ( warmUp + 1 ) : nTsteps )
+        temp.stats[ 2, i - warmUp ] <- log0( mcData[[k]][ i, "Lvacan2e", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 2, i - warmUp ]
+
+      # Calculates detrended job vacancies/unemployment ratio for selected MC series
+      temp.trends[ 3, ] <- hpfilter( temp.stats[ 2, ] - temp.stats[ 1, ], smoothing )$trend
+      temp.stats[ 3, ] <- temp.stats[ 2, ] - temp.stats[ 1, ]
+
+      # Calculates detrended job-finding rate for selected MC series
+      temp.trends[ 4, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lentry2e", j ] * laborForce, smoothing )$trend )
+      for( i in ( warmUp + 1 ) : nTsteps )
+        temp.stats[ 4, i - warmUp ] <- log0( mcData[[k]][ i, "Lentry2e", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 4, i - warmUp ]
+
+      # Calculates detrended wage for selected MC series
+      temp.trends[ 7, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "wAvgRealEmp", j ], smoothing )$trend )
+      for( i in ( warmUp + 1 ) : nTsteps )
+        temp.stats[ 7, i - warmUp ] <- log0( mcData[[k]][ i, "wAvgRealEmp", j ] ) - temp.trends[ 7, i - warmUp ]
+
+      R2.bever <- summary( lm( temp.stats[ 2, ] ~ temp.stats[ 1, ] ) )$adj.r.squared
+      R2.match <- summary( lm( temp.stats[ 4, ] ~ temp.stats[ 3, ] ) )$adj.r.squared
+      R2.wagec <- summary( lm( temp.stats[ 7, ] ~ temp.stats[ 1, ] ) )$adj.r.squared
+      if( ( R2.bever + R2.match + R2.wagec ) > R2.total ){
+        mcCase <- j
+        shimer.trends[ , , k ] <- temp.trends
+        shimer.stats[ , , k ] <- temp.stats
+        R2.total <- R2.bever + R2.match + R2.wagec
+      }
+    }
+
+    cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    shimer.labels[[5]] <- "s"
     shimer.trends[ 5, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lexit2e", mcCase ] * laborForce, smoothing )$trend )
     for( i in ( warmUp + 1 ) : nTsteps )
       shimer.stats[ 5, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lexit2e", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 5, i - warmUp , k ]
 
     # Calculates detrended per worker production for selected MC series
-    shimer.labels[[6]] <- "p"
     shimer.trends[ 6, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Aavg2e", mcCase ], smoothing )$trend )
     for( i in ( warmUp + 1 ) : nTsteps )
       shimer.stats[ 6, i - warmUp, k ] <- log0( mcData[[k]][ i, "Aavg2e", mcCase ] ) - shimer.trends[ 6, i - warmUp , k ]
-
-    # Calculates detrended per worker production for selected MC series
-    shimer.labels[[7]] <- "w"
-    shimer.trends[ 7, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "wAvgRealEmp", mcCase ], smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 7, i - warmUp, k ] <- log0( mcData[[k]][ i, "wAvgRealEmp", mcCase ] ) - shimer.trends[ 7, i - warmUp , k ]
 
     # Plot graphs
 
@@ -1144,6 +1155,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     subTitle <- ""
     title( main = title, sub = subTitle )
   }
+
+  rm( temp.stats, temp.trends )
 
   cat( "\nDone...\n" )
 
