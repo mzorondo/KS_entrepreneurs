@@ -20,7 +20,7 @@ Job search mode (parameter flagSearchMode)
 
 Sector 1 search mode (parameter flagSearchSect1)
 --------------------
-0 - most skilled (flagFirstMover=0) / expensive (flagFirstMover=0)
+0 - most skilled / expensive
 1 - random
 
 Job search discouragement (parameter flagSearchDisc)

@@ -281,15 +281,17 @@ void MACRO(void)						// Calcolo variabili macro
 	U(1) = (LS - LD) / LS;										// Disoccupazione 
 	if (U(1)<0)
 	{
-		umin = U(1);
 		if ( U(1) < -0.001 && !fast )
 		{
 			char out[128];
 			sprintf(out, "\n U < 0!!!     %lf", U(1));
 			plog(out);
-			U(1) = 0;
 		}
+		U(1) = 0;
 	}
+	
+	Ushort = max( U( 1 ) - U( 2 ), 0 );							// proxy for short term unemployment
+	
 	if (t>100)
 		Umean += U(1);
 	if (t == 1 && !fast)
@@ -387,7 +389,7 @@ void MACRO(void)						// Calcolo variabili macro
 	diff_cpi(1) = log(cpi(1)) - log(cpi(2));
 
 	if (cpi(1) > 0)
-		rw = w(2) / cpi(1);										// Salario reale
+		rw = w(1) / cpi(1);										// Salario reale
 	else
 	{
 		char out[128];

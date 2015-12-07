@@ -1956,9 +1956,13 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	WRITE_COUNTRY( LD, v[1] + v[2] );			// total labor demand
 	WRITE_COUNTRY( LD2, v[1] + v[2] - V( "LD1rdtot" ) );	// demand except R&D
 	WRITE_COUNTRY( LD2tot, v[2] );				// labor demand in sector 2
+	WRITE_COUNTRY( LD2dtot, V( "Ld2e" ) );		// desired labor demand sector 2
 	WRITE_COUNTRY( Lentry2, V( "Lentry2e" ) );	// labor entry rate in sector 2
 	WRITE_COUNTRY( Lexit2, V( "Lexit2e" ) );	// labor exit rate in sector 2
 	WRITE_COUNTRY( Lvacan2, V( "Lvacan2e" ) );	// labor vacan rate in sector 2
+	WRITE_COUNTRY( tenure, V( "TeAvg" ) );		// average tenure in job
+	WRITE_COUNTRY( Ushort, V( "Us" ) );			// Short term (1 per.) unempl.
+	WRITE_COUNTRY( wSD, V( "wLogSDEmp" ) );		// Std. Dev. of log wages empl.
 	WRITE_OBJ_COUNTRY( w, V( "wAvgEmp" ), 1 );	// average wage for employed
 
 	v[2] = V( "wAvg1");							// average wage in sector 1
@@ -1973,7 +1977,7 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	CYCLE( cur, "Firm2" )						// sector 2 firms
 	{
 		j = VS( cur, "ID2" );					// firm ID
-		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j );	// avg. firm prod.
+		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j );		// avg. firm prod.
 		WRITE_OBJ_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
 		WRITE_OBJ_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 	// firm eff. prod.
 		WRITE_OBJ_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j ); 	// firm eff. labor

@@ -435,7 +435,6 @@ double N2hI;
 double N2lEI;
 double N2hEI;
 double contmach;
-double umin;
 double A1fmax;
 double A1pfmax;
 double A1fmin;
@@ -447,6 +446,9 @@ double A1pfstd;
 double Am1bis;
 double A1avg;
 double A1pavg;
+double tenure;					// average worker tenure
+double Ushort;					// short term unemployment rate
+double wSD;						// log wages standard deviation
 
 float parber;					// Parametro Bernulli
 

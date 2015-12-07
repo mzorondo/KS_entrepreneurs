@@ -124,6 +124,8 @@ void INITIALIZE(void)
 	Ld1d = 0;
 	Ld2 = 0;
 	Ld2d = 0;
+	tenure = 1;								// average worker tenure
+	wSD = 0;								// log wages standard deviation
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;

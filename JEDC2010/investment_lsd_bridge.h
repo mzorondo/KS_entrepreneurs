@@ -170,7 +170,6 @@ WRITE_COUNTRY( contppi1, 0 );
 WRITE_COUNTRY( contCC, 0 );
 WRITE_COUNTRY( contIMMnaz, 0 );
 WRITE_COUNTRY( contIMMfor, 0 );
-WRITE_COUNTRY( umin, 0 );
 
 // initialize derived variables and seed random number generator
 EXEC_COUNTRY( INITIALIZE );
@@ -689,6 +688,12 @@ Unemployment rate change rate (bounded)
 */
 RESULT( V_COUNTRY( d_U ) )
 
+EQUATION( "Ushort" )
+/*
+Short term (1 period) unemployment rate.
+*/
+RESULT( V_COUNTRY( Ushort ) )
+
 EQUATION( "w" )
 /*
 Average nominal wage.
@@ -712,6 +717,18 @@ EQUATION( "rw" )
 Average real wage.
 */
 RESULT( V_COUNTRY( rw ) )
+
+EQUATION( "wSD" )
+/*
+Log wages standard deviation.
+*/
+RESULT( V_COUNTRY( wSD ) )
+
+EQUATION( "tenure" )
+/*
+Average worker tenure in current job.
+*/
+RESULT( V_COUNTRY( tenure ) )
 
 
 /*============ BRIDGES TO EXISTING VARIABLES IN K+S (FIRM LEVEL) =============*/

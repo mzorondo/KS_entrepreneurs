@@ -342,3 +342,98 @@ comp_MC_stats <- function ( x ){
 
   return( list( avg = avg.x, sd = sd.x, se =  se.x ) )
 }
+
+#
+# ====== function [] = plot_lists( exps, min, max, CIlo, CIhi, expNam, expCol, xlab, ylab, tit, subtit, leg ) ======
+# Output:
+#  Time series plot of multiple experiments
+#
+# Input:
+#   exps: list of lists of experiments containing 1 or more series each to plot
+#	  min, max, CIlo, CIhi: lists of lists of experiments min, max and confidence limits (1:1 with exps)
+#	  expNam: vector of experiment names
+#	  expCol: vector of experiment colors
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#	  leg: legends
+#
+
+plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
+                        expNam = c( "", "", "", "", "" ),
+                        expCol = c( 1 : 5 ), xlab = "", ylab = "", tit = "",
+                        subtit = "", leg = c( "" ) ){
+
+  # All experiments in the same plot
+  nExp <- length( exps )
+
+  # find y limits
+  yMax <- -Inf
+  yMin <- Inf
+  for( k in 1 : nExp )
+    for( j in 1 : length( exps[[k]] ) ){
+      yMax = max( yMax, exps[[k]][[j]] )
+      yMin = min( yMin, exps[[k]][[j]] )
+    }
+
+  title <- paste( tit, "( all experiments )" )
+  plot( exps[[1]][[1]], type = "l", main = title, sub = subtit, xlab = xlab,
+        ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
+
+  if( nExp > 1 )
+    for( k in 2 : nExp )
+      lines( exps[[k]][[1]], col = expCol[k] )
+
+  for( k in 1 : nExp )
+    for( j in 2 : length( exps[[k]] ) )
+      lines( exps[[k]][[j]], col = expCol[k], lty = j )
+
+  legend( x = "topleft", legend = expNam, inset = 0.03, cex = 0.8,
+          lty = 1, lwd = 2.5, col = expCol, adj = 0.1 )
+  legend( x = "bottomleft", legend = leg, inset = 0.03,
+          cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5, adj = 0.1 )
+
+  # Each experiment averages with confidence and max/min intervals
+
+  for( k in 1 : nExp ){
+
+    # find y limits
+    yMax <- -Inf
+    yMin <- Inf
+    for( j in 1 : length( exps[[k]] ) ){
+      yMax = 1.01 * max( yMax, exps[[k]][[j]] )
+      yMin = 0.99 * min( yMin, exps[[k]][[j]] )
+    }
+
+    title <- paste( tit, "(", expNam[k], ")" )
+    subTitle <- as.expression( bquote( paste( "( ", .(CI *100),
+                                              "% confidence band in gray, min/max values in light gray )" ) ) )
+    plot( exps[[k]][[1]], type = "l", main = title, sub = subTitle,
+          xlab = xlab, ylab = ylab, ylim = c( yMin, yMax ) )
+
+    # Plot max/min area first for all series in experiment
+    if( length( min ) == nExp && length( max ) == nExp )
+      for( j in 1 : length( exps[[k]] ) ){
+        tMax <- length( exps[[k]][[j]] )
+        polygon( c( 1 : tMax, tMax : 1 ),
+                 c( pmin( max[[k]][[j]] , yMax ),
+                    rev( pmax( min[[k]][[j]], yMin ) ) ),
+                 col = "gray90", border = NA )
+      }
+
+    # Then plot confidence interval area for all series
+    if( length( CIlo ) == nExp && length( CIhi ) == nExp )
+      for( j in 1 : length( exps[[k]] ) ){
+        tMax <- length( exps[[k]][[j]] )
+        polygon( c( 1 : tMax, tMax : 1 ),
+                 c( CIhi[[k]][[j]], rev( CIlo[[k]][[j]] ) ),
+                 col = "gray70", border = NA )
+      }
+
+    # And finally plot the series lines, on top of all
+    for( j in 1 : length( exps[[k]] ) )
+		lines( exps[[k]][[j]], lty = j )
+
+    legend(x = "topleft", inset = 0.03, cex = 0.8, legend = leg,
+           lty = c( 1 : 5 ), lwd = 2.5, col = "black")
+  }
+}
