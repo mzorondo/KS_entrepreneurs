@@ -171,6 +171,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
+# !diagnostics suppress = abs_max
 
 
 # ==== Support stuff ====
@@ -215,7 +216,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   pdf(paste0(folder, "/", baseName, "_plots.pdf"), width = plotW, height = plotH )
   par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
 
-  cat( "Processing cases and generating reports...\n")
+  cat( "\nProcessing cases and generating reports...\n")
 
   #
   # ======= GDP, consumption and investment Graphs =======
@@ -683,7 +684,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ======= Sensitivity analysis of experiments on regimes =======
   #
 
-  cat( "Running sensitivity analysis...\n")
+  cat( "\nRunning sensitivity analysis...\n")
 
   numStats <- 10 # number of statistics to run sensitivity analysis
 
@@ -839,18 +840,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   write.csv( cases.stats, paste0(folder, "/", baseName, "", k, "_cases_stats.csv"))
 
   #
-  # ======= Shimer 2005 analysis of experiments =======
+  # ======= Labor market analysis =======
   #
 
-  cat( "Running Shimer analysis...\n" )
+  cat( "\nRunning Labor market analysis...\n" )
 
   smoothing <- 1e5    # HP filter smoothing factor (lambda)
-  numStats <- 7       # number of Shimer statistics to create
-  graphLim <- 10      # absolute maximum limits for graphs
+  numStats <- 10      # number of Shimer statistics to create
+  graphLim <- 0.10    # quantile limits for graphs
 
   shimer.stats <- shimer.trends <- array( dim = c( numStats, nTsteps - warmUp, nExp ) )
   temp.stats <- temp.trends <- array( dim = c( numStats, nTsteps - warmUp ) )
-  shimer.labels <- list( "u", "v", "v/u", "f", "s", "p", "w" )
+  shimer.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
 
   # Calculate the data for each experiment and present it
 
@@ -882,20 +883,42 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       for( i in ( warmUp + 1 ) : nTsteps )
         temp.stats[ 4, i - warmUp ] <- log0( mcData[[k]][ i, "Lentry2", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 4, i - warmUp ]
 
-      # Calculates detrended wage for selected MC series
+      # Calculates detrended real wage for selected MC series
       temp.trends[ 7, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "rw", j ], smoothing )$trend )
       for( i in ( warmUp + 1 ) : nTsteps )
         temp.stats[ 7, i - warmUp ] <- log0( mcData[[k]][ i, "rw", j ] ) - temp.trends[ 7, i - warmUp ]
 
-      R2.bever <- summary( lm( temp.stats[ 2, ] ~ temp.stats[ 1, ] ) )$adj.r.squared
-      R2.match <- summary( lm( temp.stats[ 4, ] ~ temp.stats[ 3, ] ) )$adj.r.squared
-      R2.wagec <- summary( lm( temp.stats[ 7, ] ~ temp.stats[ 1, ] ) )$adj.r.squared
-      if( ! is.nan( R2.bever ) && ! is.nan( R2.match ) && ! is.nan( R2.wagec ) )
-        if( ( R2.bever + R2.match + R2.wagec ) > R2.total ){
+      # Calculates detrended nominal wage change for selected MC series
+      temp.trends[ 8, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "w", j ], smoothing )$trend )
+      temp.stats[ 8, 1 ] <- 0
+      for( i in ( warmUp + 2 ) : nTsteps )
+        temp.stats[ 8, i - warmUp ] <- ( log0( mcData[[k]][ i, "w", j ] ) - temp.trends[ 8, i - warmUp ] ) -
+                                       ( log0( mcData[[k]][ i - 1, "w", j ] ) - temp.trends[ 8, i - warmUp - 1 ] )
+
+      # Calculates detrended unemployment change for selected MC series
+      temp.stats[ 9, 1 ] <- 0
+      for( i in ( warmUp + 2 ) : nTsteps )
+        temp.stats[ 9, i - warmUp ] <- temp.stats[ 1, i - warmUp ] - temp.stats[ 1, i - warmUp - 1 ]
+
+      # Calculates detrended GDP growth for selected MC series
+      temp.trends[ 10, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "GDP", j ], smoothing )$trend )
+      temp.stats[ 10, 1 ] <- 0
+      for( i in ( warmUp + 2 ) : nTsteps )
+        temp.stats[ 10, i - warmUp ] <- ( log0( mcData[[k]][ i, "GDP", j ] ) - temp.trends[ 10, i - warmUp ] ) -
+                                        ( log0( mcData[[k]][ i - 1, "GDP", j ] ) - temp.trends[ 10, i - warmUp - 1 ] )
+
+      R2.bever <- summary( lm( temp.stats[ 2, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
+      R2.match <- summary( lm( temp.stats[ 4, ] ~ temp.stats[ 3, ] ) ) $ adj.r.squared
+      R2.wagec <- summary( lm( temp.stats[ 7, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
+      R2.phill <- summary( lm( temp.stats[ 8, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
+      R2.okun <- summary( lm( temp.stats[ 10, ] ~ temp.stats[ 9, ] ) ) $ adj.r.squared
+      if( ! is.nan( R2.bever ) && ! is.nan( R2.match ) && ! is.nan( R2.wagec ) &&
+          ! is.nan( R2.phill ) && ! is.nan( R2.okun ) )
+        if( ( R2.bever + R2.match + R2.wagec + R2.phill + R2.okun ) > R2.total ){
           mcCase <- j
           shimer.trends[ , , k ] <- temp.trends
           shimer.stats[ , , k ] <- temp.stats
-          R2.total <- R2.bever + R2.match + R2.wagec
+          R2.total <- R2.bever + R2.match + R2.wagec + R2.phill + R2.okun
         }
     }
 
@@ -913,27 +936,31 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Plot graphs
 
-    mX = min( max( abs( shimer.stats[ 1, , k ] ) ), graphLim )
-    mY = min( max( abs( shimer.stats[ 2, , k ] ) ), graphLim )
+    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
+    mY = abs_max( shimer.stats[ 2, , k ], quant = graphLim )
     plot( shimer.stats[ 1, , k ], shimer.stats[ 2, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
           main = paste( "Beveridge Curve (", legends[k], ")" ),
           sub = paste( "( MC case selected:", mcCase, ")" ),
           xlab = "Unemployment rate", ylab = "Vacancy rate" )
     abline( lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
     legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            sprintf( "Adj. R-squared = %.2f",
-                     summary( lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ) )$adj.r.squared ) )
+            legend = c( sprintf( "Adj. R-squared = %.2f",
+                                 summary( lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
+                        sprintf( "Coeff. b = %.4f",
+                                 lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
 
-    mX = min( max( abs( shimer.stats[ 3, , k ] ) ), graphLim )
-    mY = min( max( abs( shimer.stats[ 4, , k ] ) ), graphLim )
+    mX = abs_max( shimer.stats[ 3, , k ], quant = graphLim )
+    mY = abs_max( shimer.stats[ 4, , k ], quant = graphLim )
     plot( shimer.stats[ 3, , k ], shimer.stats[ 4, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
           main = paste( "Matching Function (", legends[k], ")" ),
           sub = paste( "( MC case selected:", mcCase, ")" ),
           xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
     abline( lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ), col = "gray70" )
     legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            sprintf( "Adj. R-squared = %.2f",
-                     summary( lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ) )$adj.r.squared ) )
+            legend = c( sprintf( "Adj. R-squared = %.2f",
+                                 summary( lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ) ) $ adj.r.squared ),
+                        sprintf( "Coeff. b = %.4f",
+                                 lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ) $ coefficients[2] ) ) )
 
     plot( exp( shimer.trends[ 5, , k ] + shimer.stats[ 5, , k ] ) / laborForce, type = "l",
           main = paste( "Periodic Separation Probability(", legends[k], ")" ),
@@ -947,8 +974,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           xlab = "", ylab = "Logs" )
     lines( shimer.trends[ 6, , k ], type = "l", lwd = 2 )
 
-    mL = min( max( abs( shimer.stats[ 3, , k ] ) ), graphLim )
-    mR = min( max( abs( shimer.stats[ 6, , k ] ) ), graphLim )
+    mL = abs_max( shimer.stats[ 3, , k ], quant = 0 )
+    mR = abs_max( shimer.stats[ 6, , k ], quant = 0 )
     twoord.plot( 1 : ( nTsteps - warmUp ), shimer.stats[ 3, , k ],
                  1 : ( nTsteps - warmUp ), shimer.stats[ 6, , k ], type = "l",
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
@@ -960,16 +987,44 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
            legend = c("Vacancy-unemployment", "Productivity"),
            lwd = 2.5, col = c( "black", "blue" ) )
 
-    mX = min( max( abs( shimer.stats[ 1, , k ] ) ), graphLim )
-    mY = min( max( abs( shimer.stats[ 7, , k ] ) ), graphLim )
+    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
+    mY = abs_max( shimer.stats[ 7, , k ], quant = graphLim )
     plot( shimer.stats[ 1, , k ], shimer.stats[ 7, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
           main = paste( "Wage Curve (", legends[k], ")" ),
           sub = paste( "( MC case selected:", mcCase, ")" ),
           xlab = "Unemployment rate", ylab = "Real wage (logs)" )
     abline( lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
     legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            sprintf( "Adj. R-squared = %.2f",
-                     summary( lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ) )$adj.r.squared ) )
+            legend = c( sprintf( "Adj. R-squared = %.2f",
+                                 summary( lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
+                        sprintf( "Coeff. b = %.4f",
+                                 lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
+
+    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
+    mY = abs_max( shimer.stats[ 8, , k ], quant = graphLim )
+    plot( shimer.stats[ 1, , k ], shimer.stats[ 8, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
+          main = paste( "Phillips Curve (", legends[k], ")" ),
+          sub = paste( "( MC case selected:", mcCase, ")" ),
+          xlab = "Unemployment rate", ylab = "Nominal wage change" )
+    abline( lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
+    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
+            legend = c( sprintf( "Adj. R-squared = %.2f",
+                                 summary( lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
+                        sprintf( "Coeff. b = %.4f",
+                                 lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
+
+    mX = abs_max( shimer.stats[ 9, , k ], quant = graphLim )
+    mY = abs_max( shimer.stats[ 10, , k ], quant = graphLim )
+    plot( shimer.stats[ 9, , k ], shimer.stats[ 10, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
+          main = paste( "Okun Curve (", legends[k], ")" ),
+          sub = paste( "( MC case selected:", mcCase, ")" ),
+          xlab = "Unemployment change", ylab = "GDP growth" )
+    abline( lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ), col = "gray70" )
+    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
+            legend = c( sprintf( "Adj. R-squared = %.2f",
+                                 summary( lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ) ) $ adj.r.squared ),
+                        sprintf( "Coeff. b = %.4f",
+                                 lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ) $ coefficients[2] ) ) )
 
     shimer.results <- matrix( c(
       sd( shimer.stats[ 1, , k ] ), sd( shimer.stats[ 2, , k ] ), sd( shimer.stats[ 3, , k ] ),

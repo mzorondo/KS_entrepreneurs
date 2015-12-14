@@ -437,3 +437,41 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
            lty = c( 1 : 5 ), lwd = 2.5, col = "black")
   }
 }
+
+#
+# ====== function [] = remove_outliers( x, quant, na.rm ) ======
+# Output:
+#  Series containing non-outlier values
+#
+# Input:
+#   x: series to remove outliers
+#	  quant: limit quantile (0-1)
+#	  na.rm: remove missing
+#
+
+remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  H <- 1.5 * IQR( x, na.rm = na.rm )
+  y <- x
+  y[x < ( qnt[1] - H ) ] <- NA
+  y[x > ( qnt[2] + H ) ] <- NA
+  if( na.rm )
+    y <- y[ ! is.na( y ) ]
+  return( y )
+}
+
+#
+# ====== function [] = abs_max( x, quant, na.rm ) ======
+# Output:
+#  Series to find absolute maximum (excluding outliers)
+#
+# Input:
+#   x: series to analyze
+#	  quant: limit quantile (0-1)
+#	  na.rm: remove missing
+#
+
+abs_max <- function( x, quant = 0.25 ) {
+  y <- remove_outliers( x, quant = quant, na.rm = TRUE )
+  return( max( max( y ), - min( y ) ) )
+}

@@ -375,6 +375,18 @@ Accumulated consumers savings (unfulfilled consumption).
 */
 RESULT( V_COUNTRY( Scons ) )
 
+EQUATION( "D1tot" )
+/*
+Total Demand for sector 1.
+*/
+RESULT( V_COUNTRY( D1tot ) )
+
+EQUATION( "D2tot" )
+/*
+Total Demand for sector 2.
+*/
+RESULT( V_COUNTRY( D2tot ) )
+
 EQUATION( "Debtot1" )
 /*
 Total Debt of sector 1.

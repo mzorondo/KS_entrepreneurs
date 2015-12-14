@@ -24,7 +24,7 @@ using namespace std;							// libraries name space default
 	
 	The additional attributes are "hooked" to the standard LSD objects and
 	can be easily accessed with the provided C macros. 
- 
+
  ******************************************************************************/
 
 /*============================ ADDITIONAL OBJECTS ============================*/
