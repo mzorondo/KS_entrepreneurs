@@ -115,22 +115,23 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 	if (flagCN == 1)
 		Cons += Cpast*(1 + r);		// recover all constrained consumption this period
 	else
-	// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
-	// so recover up to a limit of current consumption is implemented for flagCN=2
-	{
-		Cpast += Scons;				// past savings not spent yet
-		Cpast *= 1 + r;				// accrue interest on savings
-		if ( Cpast < ( Cons * Crec ) )
+		if ( flagCN == 2 )
+		// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
+		// so recover up to a limit of current consumption is implemented for flagCN=2
 		{
-			Cons += Cpast;			// if under limit, use all savings
-			Scons = 0;
+			Cpast += Scons;				// past savings not spent yet
+			Cpast *= 1 + r;				// accrue interest on savings
+			if ( Cpast < ( Cons * Crec ) )
+			{
+				Cons += Cpast;			// if under limit, use all savings
+				Scons = 0;
+			}
+			else
+			{
+				Cons *= 1 + Crec;		// if not, spend the limit and save the rest
+				Scons = Cpast - Cons * Crec;
+			}
 		}
-		else
-		{
-			Cons *= 1 + Crec;		// if not, spend the limit and save the rest
-			Scons = Cpast - Cons * Crec;
-		}
-	}
 
 	if (flagTAX == 1)			// Tasse su consumi
 	{

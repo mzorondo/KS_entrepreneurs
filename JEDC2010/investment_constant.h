@@ -125,3 +125,5 @@ double delta5;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 
 double delta6;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005
 
 double Crec;			// Unfulfilled past consumption recover limit (as fraction of current consumption)
+
+double short1max;		// max labor shortage that can be imposed on sector 1 (increase shortage in sector 2)

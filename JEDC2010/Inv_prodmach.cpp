@@ -189,19 +189,29 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 		if (!fast)
 			plog("\n Piena occupazione!!!");
 		contFE++;
+		
+		double short1, short2, shortTot;
+		shortTot = LSe / ( LD1dtot + LD2dtot );				// total labor constraint
+		if ( shortTot < ( 1 - short1max ) )					// handle steep labor shortages
+		{
+			short1 = 1 - short1max;							// cap shortage in sector 1
+			short2 = ( LSe - LD1dtot * short1 ) / LD2dtot;	// and compensate in sector 2
+		}
+		else
+			short1 = short2 = shortTot;
 
 		for (j = 1; j <= N2; j++)
 		{
-			Q2(1, j) = Q2(1, j)*LSe / (LD1dtot + LD2dtot);						// Riduco produzione imprese
-			Ld2(1, j) = Ld2(1, j)*LSe / (LD1dtot + LD2dtot);							// Ricalcolo domanda lavoro	
+			Q2(1, j) = Q2(1, j) * short2;						// Riduco produzione imprese
+			Ld2(1, j) = Ld2(1, j) * short2;							// Ricalcolo domanda lavoro	
 		}
 
 		for (i = 1; i <= N1; i++)
 		{
 			if (Qd1(i) > 0)
 			{
-				Q1(i) = floor(Q1(i)*LSe / (LD1dtot + LD2dtot));
-				Ld1(1, i) = Ld1(1, i)*LSe / (LD1dtot + LD2dtot);					// Domanda lavoro
+				Q1(i) = floor( Q1(i) * short1 );
+				Ld1(1, i) = Ld1(1, i) * short1 ;					// Domanda lavoro
 				for (j = 1; j <= N2; j++)
 				{
 					if (Match(j, i) == 1)
@@ -245,7 +255,10 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 	LD = LD1tot + LD2tot + LD1rdtot;
 	LD2 = LD1tot + LD2tot;
 	
-	// compute sector 2 labor market indicators
+	// compute labor market indicators
+	Lentry1 = ( LD1tot > 0 ) ? hires1tot / LD1tot : 0;
+	Lexit1 = ( LD1tot > 0 ) ? fires1tot / LD1tot : 0;
+	Lvacan1 = ( LD1tot > 0 ) ? LD1dtot / LD1tot - 1 : 0;
 	Lentry2 = ( LD2tot > 0 ) ? hires2tot / LD2tot : 0;
 	Lexit2 = ( LD2tot > 0 ) ? fires2tot / LD2tot : 0;
 	Lvacan2 = ( LD2tot > 0 ) ? LD2dtot / LD2tot - 1 : 0;

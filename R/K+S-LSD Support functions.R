@@ -374,6 +374,8 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
       yMax = max( yMax, exps[[k]][[j]] )
       yMin = min( yMin, exps[[k]][[j]] )
     }
+  yMax = yMax + 0.2 * ( yMax - yMin )
+  yMin = yMin - 0.1 * ( yMax - yMin )
 
   title <- paste( tit, "( all experiments )" )
   plot( exps[[1]][[1]], type = "l", main = title, sub = subtit, xlab = xlab,
@@ -389,7 +391,7 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
 
   legend( x = "topleft", legend = expNam, inset = 0.03, cex = 0.8,
           lty = 1, lwd = 2.5, col = expCol, adj = 0.1 )
-  legend( x = "bottomleft", legend = leg, inset = 0.03,
+  legend( x = "topright", legend = leg, inset = 0.03,
           cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5, adj = 0.1 )
 
   # Each experiment averages with confidence and max/min intervals
@@ -400,9 +402,11 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
     yMax <- -Inf
     yMin <- Inf
     for( j in 1 : length( exps[[k]] ) ){
-      yMax = 1.01 * max( yMax, exps[[k]][[j]] )
-      yMin = 0.99 * min( yMin, exps[[k]][[j]] )
+      yMax = max( yMax, exps[[k]][[j]] )
+      yMin = min( yMin, exps[[k]][[j]] )
     }
+    yMax = yMax + 0.2 * ( yMax - yMin )
+    yMin = yMin - 0.1 * ( yMax - yMin )
 
     title <- paste( tit, "(", expNam[k], ")" )
     subTitle <- as.expression( bquote( paste( "( ", .(CI *100),
@@ -433,7 +437,7 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
     for( j in 1 : length( exps[[k]] ) )
 		lines( exps[[k]][[j]], lty = j )
 
-    legend(x = "topleft", inset = 0.03, cex = 0.8, legend = leg,
+    legend(x = "topright", inset = 0.03, cex = 0.8, legend = leg,
            lty = c( 1 : 5 ), lwd = 2.5, col = "black")
   }
 }
@@ -449,7 +453,7 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
 #	  na.rm: remove missing
 #
 
-remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+remove_outliers <- function( x, quant = 0.25, na.rm = FALSE, ... ) {
   qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
   H <- 1.5 * IQR( x, na.rm = na.rm )
   y <- x
@@ -474,4 +478,38 @@ remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 abs_max <- function( x, quant = 0.25 ) {
   y <- remove_outliers( x, quant = quant, na.rm = TRUE )
   return( max( max( y ), - min( y ) ) )
+}
+
+#
+# ====== function [] = plot_xy( x, y, quant, rm.outl, xlab, ylab, tit, subtit ) ======
+# Output:
+#  X-Y plot of 2 series, trend line and outliers control
+#
+# Input:
+#   x, y: series to plot
+#	  quant: limit quantile (0-1) to show in plot
+#   rm.outl: remove outliers from plot (T/F)
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#
+
+plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
+                     ylab = "", tit = "", subtit = "" ){
+
+  mX <- abs_max( x, quant = quant )
+  mY <- abs_max( y, quant = quant )
+  if( rm.outl ){
+    x <- remove_outliers( x, quant = quant )
+    y <- remove_outliers( y, quant = quant )
+  }
+
+  plot( x, y, xlim = c( -mX, mX ), ylim = c( -mY, mY ),
+        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
+  regLine <- lm( y ~ x )
+  abline( regLine, col = "gray70" )
+  legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
+          legend = c( sprintf( "Adj. R-squared = %.2f",
+                               summary( regLine ) $ adj.r.squared ),
+                      sprintf( "Coeff. b = %.4f",
+                               regLine $ coefficients[2] ) ) )
 }

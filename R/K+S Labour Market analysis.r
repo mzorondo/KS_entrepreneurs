@@ -33,7 +33,7 @@ aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
 
 # ==== Log start mark ====
 
-cat( "\nK+S 2010 LSD Statistical Analysis - AGGREGATE LEVEL\n===================================================\n" )
+cat( "\nK+S Labor Market Statistical Analysis - AGGREGATE LEVEL\n=======================================================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
 
@@ -171,7 +171,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
-# !diagnostics suppress = abs_max
+# !diagnostics suppress = twoord.plot, abs_max, plot_xy
 
 
 # ==== Support stuff ====
@@ -257,37 +257,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "GDP", "Inv.", "Cons." ) )
 
   #
-  # ======= Effective and desired labour demand =======
-  #
-
-  exps <- min <- max <- lo <- hi <- list( )
-  # select data to plot
-  for( k in 1 : nExp ){
-    # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$LD2dtot[Adata[[k]]$t > warmUp] ),
-                       log0( Adata[[k]]$LD2tot[Adata[[k]]$t > warmUp] ) )
-    # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$LD2dtot[mdata[[k]]$t > warmUp] ),
-                      log0( mdata[[k]]$LD2tot[mdata[[k]]$t > warmUp] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$LD2dtot[Mdata[[k]]$t > warmUp] ),
-                      log0( Mdata[[k]]$LD2tot[Mdata[[k]]$t > warmUp] ) )
-    # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$LD2dtot[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$LD2dtot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$LD2tot[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$LD2tot[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$LD2dtot[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$LD2dtot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$LD2tot[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$LD2tot[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
-  }
-
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
-              expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "Labour Demand: desired vs. effective", subtit = "( Sector 2 only )",
-              leg = c( "Desired", "Effective" ) )
-
-  #
   # ======= Unemployment and vacancy rates =======
   #
 
@@ -319,37 +288,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Unemployment", "Vacancy" ) )
 
   #
-  # ======= Hiring and firing rates =======
-  #
-
-  exps <- min <- max <- lo <- hi <- list( )
-  # select data to plot
-  for( k in 1 : nExp ){
-    # MC averages
-    exps[[k]] <- list( Adata[[k]]$Lentry2[Adata[[k]]$t > warmUp],
-                       Adata[[k]]$Lexit2[Adata[[k]]$t > warmUp] )
-    # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$Lentry2[mdata[[k]]$t > warmUp],
-                      mdata[[k]]$Lexit2[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( Mdata[[k]]$Lentry2[Mdata[[k]]$t > warmUp],
-                      Mdata[[k]]$Lexit2[Mdata[[k]]$t > warmUp] )
-    # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$Lentry2[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lentry2[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$Lexit2[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lexit2[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$Lentry2[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lentry2[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$Lexit2[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lexit2[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
-  }
-
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
-              expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Hiring and Firing Rates", subtit = "( Sector 2 only )",
-              leg = c( "Hiring", "Firing" ) )
-
-  #
   # ======= Wages and dispersion =======
   #
 
@@ -358,27 +296,58 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ){
     # MC averages
     exps[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] ),
-                       log0( Adata[[k]]$wSD[Adata[[k]]$t > warmUp] ) )
+                       Adata[[k]]$wSD[Adata[[k]]$t > warmUp] )
     # minimum and maximum MC runs
     min[[k]] <- list( log0( mdata[[k]]$rw[mdata[[k]]$t > warmUp] ),
-                      log0( mdata[[k]]$wSD[mdata[[k]]$t > warmUp] ) )
+                      mdata[[k]]$wSD[mdata[[k]]$t > warmUp] )
     max[[k]] <- list( log0( Mdata[[k]]$rw[Mdata[[k]]$t > warmUp] ),
-                      log0( Mdata[[k]]$wSD[Mdata[[k]]$t > warmUp] ) )
+                      Mdata[[k]]$wSD[Mdata[[k]]$t > warmUp] )
     # MC confidence interval
     lo[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$wSD[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
+                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
+                     Adata[[k]]$wSD[Adata[[k]]$t > warmUp] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
     hi[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] +
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$wSD[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
+                     Adata[[k]]$wSD[Adata[[k]]$t > warmUp] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Logs",
               tit = "Real Wages Average and Dispersion", subtit = "",
               leg = c( "Avg. wage", "Std. dev." ) )
+
+  #
+  # ======= Markup and Gini index =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp],
+                       Adata[[k]]$wGini[Adata[[k]]$t > warmUp] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Mutot[mdata[[k]]$t > warmUp],
+                      mdata[[k]]$wGini[mdata[[k]]$t > warmUp] )
+    max[[k]] <- list( Mdata[[k]]$Mutot[Mdata[[k]]$t > warmUp],
+                      Mdata[[k]]$wGini[Mdata[[k]]$t > warmUp] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
+                     Adata[[k]]$wGini[Adata[[k]]$t > warmUp] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
+                     Adata[[k]]$wGini[Adata[[k]]$t > warmUp] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends,
+              expCol = colors, xlab = "Time", ylab = "Rate",
+              tit = "Mark-up Average and Gini Index", subtit = "( Mark-up in sector 2 only )",
+              leg = c( "Avg. mark-up rate", "Gini index" ) )
 
   #
   # === Bandpass filter and lag structure analysis ===
@@ -589,7 +558,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                           mean(rw.sd) / mean(gdp.sd) ),
 
                         ncol = 6, byrow = T)
-    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Prod. (all)", "Prod. (S. 2)", "Wage")
+    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Prod. (all)", "Prod. (S. 2)", "Wage (real)")
     rownames( key.stats ) <- c( "avg. growth rate", " (s.e.)",
                                 "ADF test (logs)", " (s.e.)", " (p-val.)", " (s.e.)",
                                 "ADF test (bpf)", " (s.e.)", " (p-val.)", " (s.e.)",
@@ -847,7 +816,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   smoothing <- 1e5    # HP filter smoothing factor (lambda)
   numStats <- 10      # number of Shimer statistics to create
-  graphLim <- 0.10    # quantile limits for graphs
+  limOutl <- 0.15     # quantile limits for graphs
+  remOutl <- TRUE     # remove outliers from computation?
 
   shimer.stats <- shimer.trends <- array( dim = c( numStats, nTsteps - warmUp, nExp ) )
   temp.stats <- temp.trends <- array( dim = c( numStats, nTsteps - warmUp ) )
@@ -936,31 +906,35 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Plot graphs
 
-    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
-    mY = abs_max( shimer.stats[ 2, , k ], quant = graphLim )
-    plot( shimer.stats[ 1, , k ], shimer.stats[ 2, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-          main = paste( "Beveridge Curve (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "Unemployment rate", ylab = "Vacancy rate" )
-    abline( lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
-    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            legend = c( sprintf( "Adj. R-squared = %.2f",
-                                 summary( lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
-                        sprintf( "Coeff. b = %.4f",
-                                 lm( shimer.stats[ 2, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
+    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 2, , k ],
+             quant = limOutl, rm.outl = remOutl,
+             tit = paste( "Beveridge Curve (", legends[k], ")" ),
+             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             xlab = "Unemployment rate", ylab = "Vacancy rate" )
 
-    mX = abs_max( shimer.stats[ 3, , k ], quant = graphLim )
-    mY = abs_max( shimer.stats[ 4, , k ], quant = graphLim )
-    plot( shimer.stats[ 3, , k ], shimer.stats[ 4, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-          main = paste( "Matching Function (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
-    abline( lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ), col = "gray70" )
-    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            legend = c( sprintf( "Adj. R-squared = %.2f",
-                                 summary( lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ) ) $ adj.r.squared ),
-                        sprintf( "Coeff. b = %.4f",
-                                 lm( shimer.stats[ 4, , k ] ~ shimer.stats[ 3, , k ] ) $ coefficients[2] ) ) )
+    plot_xy( shimer.stats[ 3, , k ], shimer.stats[ 4, , k ],
+             quant = limOutl, rm.outl = remOutl,
+             tit = paste( "Matching Function (", legends[k], ")" ),
+             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
+
+    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 7, , k ],
+             quant = limOutl, rm.outl = remOutl,
+             tit = paste( "Wage Curve (", legends[k], ")" ),
+             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             xlab = "Unemployment rate", ylab = "Real wage (logs)" )
+
+    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 8, , k ],
+             quant = limOutl, rm.outl = remOutl,
+             tit = paste( "Phillips Curve (", legends[k], ")" ),
+             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             xlab = "Unemployment rate", ylab = "Nominal wage change (logs)" )
+
+    plot_xy( shimer.stats[ 9, , k ], shimer.stats[ 10, , k ],
+             quant = limOutl, rm.outl = remOutl,
+             tit = paste( "Okun Curve (", legends[k], ")" ),
+             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             xlab = "Unemployment change", ylab = "GDP growth" )
 
     plot( exp( shimer.trends[ 5, , k ] + shimer.stats[ 5, , k ] ) / laborForce, type = "l",
           main = paste( "Periodic Separation Probability(", legends[k], ")" ),
@@ -974,8 +948,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           xlab = "", ylab = "Logs" )
     lines( shimer.trends[ 6, , k ], type = "l", lwd = 2 )
 
-    mL = abs_max( shimer.stats[ 3, , k ], quant = 0 )
-    mR = abs_max( shimer.stats[ 6, , k ], quant = 0 )
+    mL <- abs_max( shimer.stats[ 3, , k ], quant = 0 )
+    mR <- abs_max( shimer.stats[ 6, , k ], quant = 0 )
     twoord.plot( 1 : ( nTsteps - warmUp ), shimer.stats[ 3, , k ],
                  1 : ( nTsteps - warmUp ), shimer.stats[ 6, , k ], type = "l",
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
@@ -986,45 +960,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     legend( x = "topleft", inset = 0.03, cex = 0.8,
            legend = c("Vacancy-unemployment", "Productivity"),
            lwd = 2.5, col = c( "black", "blue" ) )
-
-    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
-    mY = abs_max( shimer.stats[ 7, , k ], quant = graphLim )
-    plot( shimer.stats[ 1, , k ], shimer.stats[ 7, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-          main = paste( "Wage Curve (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "Unemployment rate", ylab = "Real wage (logs)" )
-    abline( lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
-    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            legend = c( sprintf( "Adj. R-squared = %.2f",
-                                 summary( lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
-                        sprintf( "Coeff. b = %.4f",
-                                 lm( shimer.stats[ 7, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
-
-    mX = abs_max( shimer.stats[ 1, , k ], quant = graphLim )
-    mY = abs_max( shimer.stats[ 8, , k ], quant = graphLim )
-    plot( shimer.stats[ 1, , k ], shimer.stats[ 8, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-          main = paste( "Phillips Curve (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "Unemployment rate", ylab = "Nominal wage change" )
-    abline( lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ), col = "gray70" )
-    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            legend = c( sprintf( "Adj. R-squared = %.2f",
-                                 summary( lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ) ) $ adj.r.squared ),
-                        sprintf( "Coeff. b = %.4f",
-                                 lm( shimer.stats[ 8, , k ] ~ shimer.stats[ 1, , k ] ) $ coefficients[2] ) ) )
-
-    mX = abs_max( shimer.stats[ 9, , k ], quant = graphLim )
-    mY = abs_max( shimer.stats[ 10, , k ], quant = graphLim )
-    plot( shimer.stats[ 9, , k ], shimer.stats[ 10, , k ], xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-          main = paste( "Okun Curve (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "Unemployment change", ylab = "GDP growth" )
-    abline( lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ), col = "gray70" )
-    legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
-            legend = c( sprintf( "Adj. R-squared = %.2f",
-                                 summary( lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ) ) $ adj.r.squared ),
-                        sprintf( "Coeff. b = %.4f",
-                                 lm( shimer.stats[ 10, , k ] ~ shimer.stats[ 9, , k ] ) $ coefficients[2] ) ) )
 
     shimer.results <- matrix( c(
       sd( shimer.stats[ 1, , k ] ), sd( shimer.stats[ 2, , k ] ), sd( shimer.stats[ 3, , k ] ),

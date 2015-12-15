@@ -148,6 +148,7 @@ WRITE_COUNTRY( delta1, V( "delta1" ) );
 WRITE_COUNTRY( delta5, V( "delta5" ) );
 WRITE_COUNTRY( delta6, V( "delta6" ) );
 WRITE_COUNTRY( Crec, V( "Crec" ) );
+WRITE_COUNTRY( short1max, V( "short1max" ) );
 
 // reset K+S internal counters
 WRITE_COUNTRY( num, 100 );
@@ -357,6 +358,18 @@ Total Production of sector 2 (real).
 */
 RESULT( V_COUNTRY( Qtot2 ) )
 
+EQUATION( "Cons" )
+/*
+Nominal aggregated Consumption.
+*/
+RESULT( V_COUNTRY( Cons ) )
+
+EQUATION( "Cpast" )
+/*
+Residual Consumption from previous period.
+*/
+RESULT( V_COUNTRY( Cpast ) )
+
 EQUATION( "Creal" )
 /*
 Real aggregated Consumption.
@@ -434,6 +447,12 @@ EQUATION( "Stot2" )
 Total sales of sector 2.
 */
 RESULT( V_COUNTRY( Stot2 ) )
+
+EQUATION( "Divtot" )
+/*
+Total dividends paid by firms.
+*/
+RESULT( V_OBJ_COUNTRY( Divtot, 1 ) )
 
 EQUATION( "ppi" )
 /*
@@ -670,17 +689,35 @@ Number of hires in sector 2.
 */
 RESULT( V_COUNTRY( hires2tot ) )
 
+EQUATION( "Lentry1" )
+/*
+Entry rate of labor (hires over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lentry1 ) )
+
 EQUATION( "Lentry2" )
 /*
 Entry rate of labor (hires over labor employed) in sector 2.
 */
 RESULT( V_COUNTRY( Lentry2 ) )
 
+EQUATION( "Lexit1" )
+/*
+Exit rate of labor (fires over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lexit1 ) )
+
 EQUATION( "Lexit2" )
 /*
 Exit rate of labor (fires over labor employed) in sector 2.
 */
 RESULT( V_COUNTRY( Lexit2 ) )
+
+EQUATION( "Lvacan1" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in sector 1.
+*/
+RESULT( V_COUNTRY( Lvacan1 ) )
 
 EQUATION( "Lvacan2" )
 /*

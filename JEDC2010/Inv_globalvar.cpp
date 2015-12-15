@@ -299,8 +299,11 @@ double hires1tot;				// total hires in sector 1 (effective)
 double hires2tot;				// total hires in sector 2 (effective)
 double fires1tot;				// total fires in sector 1 (effective)
 double fires2tot;				// total fires in sector 2 (effective)
+double Lentry1;					// labor entry rate in sector 1
 double Lentry2;					// labor entry rate in sector 2
+double Lexit1;					// labor exit rate in sector 1
 double Lexit2;					// labor exit rate in sector 2
+double Lvacan1;					// labor vacancy rate in sector 1
 double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
 double l2m;						// Medie

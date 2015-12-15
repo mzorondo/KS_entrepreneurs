@@ -269,8 +269,19 @@ else
 
 v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
 
-if ( ! fast && CURRENT > 0 && abs( v[0] / CURRENT - 1 ) > 1000 )// explosive?
-	plog( "\n Warning: more than 1000x wage request increase!" );
+// check for abnormal change
+v[1] = V( "wcapx" );							// wage cap multiplier
+if ( CURRENT > 0 && v[1] > 0 )
+{
+	v[2] = v[0] / CURRENT;						// calculate multiple
+	v[3] = v[2] < 1 ? 1 / v[2] : v[2];
+	if ( v[3] > v[1] )							// explosive change?
+	{
+		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage request! (capped)" );
+	}
+}
 
 RESULT( v[0] )
 
@@ -337,7 +348,7 @@ else
 
 	// make sure total productivity effect is bounded to 1
 	if ( ( v[2] + v[4] ) > 1 )
-		v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
+		v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
 
 	// adjust wage by composite index
 	v[9] = 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
@@ -355,11 +366,22 @@ else
 	}
 	
 	// under minimum wage?
-	v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
+	v[0] = max( v[0], V( "wMinPolicy" ) );		// adjust if necessary
 }
 
-if ( ! fast && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
-	plog( "\n Warning: more than 1000x wage increase!" );
+// check for abnormal change
+v[11] = V( "wcapx" );							// wage cap multiplier
+if ( v[11] > 0 )
+{
+	v[12] = v[0] / CURRENT;						// calculate multiple
+	v[13] = v[12] < 1 ? 1 / v[12] : v[12];
+	if ( v[13] > v[11] )						// explosive change?
+	{
+		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage adjustment! (capped)" );
+	}
+}
 
 RESULT( v[0] )
 
@@ -741,12 +763,23 @@ if ( ! h )
 // under minimum wage?
 v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
 
+// check for abnormal change
+v[13] = V( "wcapx" );							// wage cap multiplier
+if ( ! h && v[13] > 0 )
+{
+	v[14] = v[0] / CURRENT;						// calculate multiple
+	v[15] = v[14] < 1 ? 1 / v[14] : v[14];
+	if ( v[15] > v[13] )						// explosive change?
+	{
+		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage offer! (capped)" );
+	}
+}
+
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
 firms2wo.push_back( offer );
-
-if ( ! fast && ! h && abs( v[0] / CURRENT - 1 ) > 1000 )	// explosive rise?
-	plog( "\n Warning: more than 1000x wage offer increase!" );
 
 RESULT( v[0] )
 
@@ -1089,18 +1122,19 @@ v[1] = V( "Le" );								// available labor force
 v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
 v[3] = V( "LD1dtot" );							// production labor in sector 1
 v[4] = V( "LD2dtot" );							// production labor in sector 2
+v[5] = VL( "L1e", 1 );							// existing workers in sector 1
 
 WRITE( "quits1", 0 );							// reset worker quits counter
 
-// split possible labor shortage proportionally up to 50:50% (to avoid crashes)
+// split possible labor shortage proportionally up to a limit (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] = min( v[3] * ( v[1] - v[2] ) / ( v[3] + v[4] ), ( v[1] - v[2] ) / 2 );
+	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
 
 // hires in sector 1, scaled and rounded up
-j = ceil( ( v[2] + v[3] - VL( "L1e", 1 ) ) / k );
+j = ceil( ( v[2] + v[3] - v[5] ) / k );
 
 // get current top wage offered (and also sort the offers list)
-v[5] = V( "woMax2" );
+v[6] = V( "woMax2" );
 
 if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled/expens.?
 	// sort sector 1 candidate list in decreasing skills/wages order
@@ -1117,15 +1151,15 @@ while ( j > 0 && firms1candidates.size() > 0 )
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
-	if ( VS( cur, "_wr" ) <= v[5] )
+	if ( VS( cur, "_wr" ) <= v[6] )
 	{
 		// already employed? First quit current job
 		if ( VS( cur, "_employed" ) )
 			quit_worker( cur );
 
 		// set wage
-		candidate.attr = v[5];					// save initial wage in list
-		WRITES( cur, "_w", v[5] );				// update worker object
+		candidate.attr = v[6];					// save initial wage in list
+		WRITES( cur, "_w", v[6] );				// update worker object
 		// flag hiring and set employer and vintage to be used by worker
 		WRITES( cur, "_justHired", 1 );
 		WRITES( cur, "_employed", 1 );			// job in sector 1

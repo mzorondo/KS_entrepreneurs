@@ -295,8 +295,10 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				f2(1, j) = f2(1, jjj);
 				f2(2, j) = f2(2, jjj);
 				f2(3, j) = f2(2, jjj);
-				mu2(1, j) = mu2(1, jjj);
-				mu2(2, j) = mu2(2, jjj);
+//				mu2(1, j) = mu2(1, jjj);
+//				mu2(2, j) = mu2(2, jjj);
+				mu2(1, j) = mi2;					// force entrant to initial markup
+				mu2(2, j) = mi2;					// (help controlling average markup)
 				E2(1, j) = E2(1, jjj);
 				E2(2, j) = E2(2, jjj);
 				W2(1, j) = W2(1, jjj);

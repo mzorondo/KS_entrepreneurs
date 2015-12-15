@@ -84,4 +84,6 @@ Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retir
 w0 = initial wage of employed workers
 w_min = initial minimum wage imposed on firms when hiring
 wu = multiple of the average wage to calculate unemployment benefit (<1)
+wcapx = wage change multiple cap (>1), set to 0 for no cap
+maxShort1 = maximum shortage allowed in sector 1 (0-1)
 
