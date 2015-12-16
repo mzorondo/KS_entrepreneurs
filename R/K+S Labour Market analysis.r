@@ -11,12 +11,12 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim1"                    # data files base name (same as .lsd file)
-nExp <- 1                             # number of experiments (partially build)
+baseName <- "Sim"                    # data files base name (same as .lsd file)
+nExp <- 2                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expVal <- c( "Fordism", "Manpower", "JEDC2010/25K" )  # case parameter values
+expVal <- c( "Fordism", "Manpower Agency", "JEDC2010/25K" )  # case parameter values
 
 # Aggregated variables to use
 aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
@@ -253,8 +253,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "GDP, Investment and Consumption", subtit = "",
-              leg = c( "GDP", "Inv.", "Cons." ) )
+              tit = "GDP, Investment and Consumption",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "GDP", "Investment", "Consumption" ) )
 
   #
   # ======= Unemployment and vacancy rates =======
@@ -284,7 +285,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Unemployment and Vacancy Rates", subtit = "( Sector 2 only )",
+              tit = "Unemployment and Vacancy Rates",
+              subtit = paste( "Sector 2 only / MC runs =", nSize ),
               leg = c( "Unemployment", "Vacancy" ) )
 
   #
@@ -315,8 +317,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "Real Wages Average and Dispersion", subtit = "",
-              leg = c( "Avg. wage", "Std. dev." ) )
+              tit = "Real Wages Average and Dispersion",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "Wage average", "Wage std. dev." ) )
 
   #
   # ======= Markup and Gini index =======
@@ -346,7 +349,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Mark-up Average and Gini Index", subtit = "( Mark-up in sector 2 only )",
+              tit = "Mark-up Average and Gini Index",
+              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ),
               leg = c( "Avg. mark-up rate", "Gini index" ) )
 
   #
@@ -357,14 +361,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # filtered vacancy, unemployment and productivity
     title <- as.expression( paste( "Shimer Puzzle (", legends[k], ")" ) )
-    subTitle <- "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12, Sector 2 only )"
+    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / Sector 2 only / MC runs =",
+                       nSize, ")" )
 
     Am2.bpf <- bkfilter(log0(Adata[[k]]$Am2), pl = lowP, pu = highP, nfix = bpfK)
     Lvacan2.bpf <- bkfilter(Adata[[k]]$Lvacan2, pl = lowP, pu = highP, nfix = bpfK)
     U.bpf <- bkfilter(Adata[[k]]$U, pl = lowP, pu = highP, nfix = bpfK)
 
     plot(Lvacan2.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Lvacan2.bpf$cycle[c(warmUp + 1 : Tmax)])],
-         type = "l", col = "green", main = title, sub = subTitle, xlab = "Time", ylab = "")
+         type = "l", col = "green", main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output")
     lines(Am2.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Am2.bpf$cycle[c(warmUp + 1 : Tmax)])],
           type = "l", col = "blue")
     lines(U.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(U.bpf$cycle[c(warmUp + 1 : Tmax)])],
@@ -658,14 +663,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   numStats <- 10 # number of statistics to run sensitivity analysis
 
   stats <- array(dim = c(numStats, 4, nExp))
-  labels <- list()
+  labels <- units <- list()
   temp <- matrix(nrow = nTsteps - warmUp, ncol = nSize)
 
   # Collect the data for each experiment
 
   for(k in 1 : nExp){
 
-    labels[[1]] <- "GDP growth rate"
+    labels[[1]] <- "GDP Growth"
+    units[[1]] <- "Average GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
@@ -677,7 +683,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[1, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
 
-    labels[[2]] <- "Std. dev. of GDP growth rate"
+    labels[[2]] <- "Volatility of GDP Growth Rate"
+    units[[2]] <- "Standard deviation of GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
@@ -690,7 +697,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[2, ,k] <- c(mean(colSds(temp)), sd(colSds(temp)),
                       min(colSds(temp)), max(colSds(temp)))
 
-    labels[[3]] <- "Likelihood of crises in GDP"
+    labels[[3]] <- "Likelihood of Crises"
+    units[[3]] <- "Likelihood (probability) of crises in GDP"
     # Mark crises periods (= 1) when GDP growth is less than -3%
     for(j in 1 : nSize){
       for(i in ( warmUp + 1 ) : nTsteps){
@@ -711,24 +719,27 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[3, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
 
-    labels[[4]] <- "Prod. growth rate (Sector 2)"
+    labels[[4]] <- "Productivity Growth (Sector 2)"
+    units[[4]] <- "Average productivity growth rate"
     # Calculates periodic productivity growth rates for each MC series
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
         if(i == 1) temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"Am2",j]) -
-                                                                         log0(mcData[[k]][i - 1,"Am2",j]))
+                                                                       log0(mcData[[k]][i - 1,"Am2",j]))
     # Remove +/-infinite values and replace by +/-10
     temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
     # Save full statistics
     stats[4, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
 
-    labels[[5]] <- "Unemployment rate"
+    labels[[5]] <- "Unemployment"
+    units[[5]] <- "Average unemployment rate"
     # Save full statistics directly
     stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])),
                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])))
 
-    labels[[6]] <- "Freq. of full employment"
+    labels[[6]] <- "Frequency of Full Employment"
+    units[[6]] <- "Freqency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
@@ -737,24 +748,28 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[6, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
 
-    labels[[7]] <- "Employment time"
+    labels[[7]] <- "Tenure"
+    units[[7]] <- "Average employment time in same firm (periods)"
     # Save full statistics directly
     stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])),
                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])))
 
-    labels[[8]] <- "Vacancy rate"
+    labels[[8]] <- "Vacancy (Sector 2)"
+    units[[8]] <- "Net vacancy rate"
     # Save full statistics directly
     stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])),
                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])))
 
-    labels[[9]] <- "Std. dev. of log wage"
+    labels[[9]] <- "Wages Spread"
+    units[[9]] <- "Standard deviation wage (logs)"
     # Save full statistics directly
     temp <- mcData[[k]][ - ( 0 : warmUp ),"wSD", ]
     temp[ ! is.finite( temp ) ] <- NA
     stats[9, ,k] <- c( mean(colMeans(temp, na.rm = T)), sd(colMeans(temp, na.rm = T)),
                        min(colMeans(temp, na.rm = T)), max(colMeans(temp, na.rm = T)) )
 
-    labels[[10]] <- "Inflation rate"
+    labels[[10]] <- "Inflation"
+    units[[10]] <- "Consumer prices inflation rate"
     # Save full statistics directly
     stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
                        min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])))
@@ -774,9 +789,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for(k in 1 : numStats){
 
       title <- labels[k]
-      subTitle <- as.expression(bquote(paste("(", .(CI *100), "% confidence band in gray, min/max values in light gray)")))
-      plot( stats[k,1, ], xaxt = "n", type = "l", main = title, sub = subTitle, xlab = "Regime",
-            ylab = "", ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
+      subTitle <- as.expression(bquote(paste( "( ", .(CI *100), "% confidence band in gray, min/max values in light gray / MC runs = ",
+                                              .(nSize), " )" ) ) )
+      plot( stats[ k, 1, ], xaxt = "n", type = "b", pch = 19, main = title, sub = subTitle,
+            xlab = "Regime", ylab = units[[k]], ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
       axis( 1, at = 1 : nExp, labels = expVal[ 1 : nExp ] )
       polygon( c( 1 : nExp, rev( 1 : nExp ) ), c( stats[ k, 3, ], rev( stats[ k, 4, ] ) ),
                col = "gray90", border = NA )
@@ -784,7 +800,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                c( stats[ k, 1, ] + qnorm( 1 - ( 1 - CI ) / 2 ) * stats[ k, 2, ] / sqrt( nTsteps ),
                   rev( stats[ k, 1, ] - qnorm( 1 - ( 1 - CI ) / 2) * stats[ k, 2, ] / sqrt( nTsteps ) ) ),
                col = "gray70", border = NA)
-      lines( stats[ k, 1, ], type = "l" )
+      lines( stats[ k, 1, ], type = "b", pch = 19 )
     }
 
     # Create 2D stats table
@@ -801,8 +817,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( cases.stats ) <- labels
 
   textplot( format( round( cases.stats, digits = 4), nsmall = 4 ), cmar = 1, cex = 1.0 )
-  title <- as.expression( paste( "Sensitivity Analysis ( all experiments )" ) )
-  subTitle <- "( numbers in brackets indicate the experiment number )"
+  title <- as.expression( paste( "Sensitivity Analysis ( all regimes )" ) )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
@@ -817,7 +833,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   smoothing <- 1e5    # HP filter smoothing factor (lambda)
   numStats <- 10      # number of Shimer statistics to create
   limOutl <- 0.15     # quantile limits for graphs
-  remOutl <- TRUE     # remove outliers from computation?
+  remOutl <- TRUE     # remove outliers from graphs computations?
 
   shimer.stats <- shimer.trends <- array( dim = c( numStats, nTsteps - warmUp, nExp ) )
   temp.stats <- temp.trends <- array( dim = c( numStats, nTsteps - warmUp ) )
@@ -906,46 +922,54 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Plot graphs
 
+    if( remOutl ) {
+      subTitle <- paste0( "Outliers removed, included percentiles = ",
+                         limOutl * 100, "-", ( 1 - limOutl ) * 100,
+                         " / MC case = ", mcCase )
+    } else {
+      subTitle <- paste( "MC case =", mcCase )
+    }
+
     plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 2, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Beveridge Curve (", legends[k], ")" ),
-             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Vacancy rate" )
 
     plot_xy( shimer.stats[ 3, , k ], shimer.stats[ 4, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Matching Function (", legends[k], ")" ),
-             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             subtit = subTitle,
              xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
 
     plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 7, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Wage Curve (", legends[k], ")" ),
-             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Real wage (logs)" )
 
     plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 8, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Phillips Curve (", legends[k], ")" ),
-             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Nominal wage change (logs)" )
 
     plot_xy( shimer.stats[ 9, , k ], shimer.stats[ 10, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Okun Curve (", legends[k], ")" ),
-             subtit = paste( "( MC case selected:", mcCase, ")" ),
+             subtit = subTitle,
              xlab = "Unemployment change", ylab = "GDP growth" )
 
     plot( exp( shimer.trends[ 5, , k ] + shimer.stats[ 5, , k ] ) / laborForce, type = "l",
-          main = paste( "Periodic Separation Probability(", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, ")" ),
-          xlab = "", ylab = "" )
+          main = paste( "Periodic Separation (", legends[k], ")" ),
+          sub = paste( "( MC case =", mcCase, ")" ),
+          xlab = "Time", ylab = "Separation probability" )
     lines( exp( shimer.trends[ 5, , k ] ) / laborForce, type = "l", lwd = 2 )
 
     plot( shimer.trends[ 6, , k ] + shimer.stats[ 6, , k ], type = "l",
-          main = paste( "Average Labor Productivity (", legends[k], ")" ),
-          sub = paste( "( MC case selected:", mcCase, "/ Sector 2 only )" ),
-          xlab = "", ylab = "Logs" )
+          main = paste( "Labor Productivity (", legends[k], ")" ),
+          sub = paste( "( MC case =", mcCase, "/ Sector 2 only )" ),
+          xlab = "Time", ylab = "Average labor productivity (logs)" )
     lines( shimer.trends[ 6, , k ], type = "l", lwd = 2 )
 
     mL <- abs_max( shimer.stats[ 3, , k ], quant = 0 )
@@ -953,9 +977,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     twoord.plot( 1 : ( nTsteps - warmUp ), shimer.stats[ 3, , k ],
                  1 : ( nTsteps - warmUp ), shimer.stats[ 6, , k ], type = "l",
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
-                 sub = paste( "( MC case selected:", mcCase, "/ Sector 2 productivity )" ),
-                 xlab = "", ylab = "Vacancy-unemployment rate",
-                 rylab = "Average labor productivity", rcol = "blue",
+                 sub = paste( "( MC case =", mcCase, "/ Sector 2 productivity )" ),
+                 xlab = "Time", ylab = "Vacancy-unemployment rate",
+                 rylab = "Average labor productivity (logs)", rcol = "blue",
                  lylim = c( -mL, mL ), rylim = c( -mR, mR ) )
     legend( x = "topleft", inset = 0.03, cex = 0.8,
            legend = c("Vacancy-unemployment", "Productivity"),
@@ -994,7 +1018,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     plot.results[ grep( "NA", plot.results ) ] <- ""
     textplot( plot.results, cmar = 1, cex = 1.0 )
     title <- as.expression( paste( "Summary Statistics (", legends[k], ")" ) )
-    subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case selected:", mcCase, ")" )
+    subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
+                       mcCase, ")" )
     title( main = title, sub = subTitle )
   }
 

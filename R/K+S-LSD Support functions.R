@@ -377,8 +377,8 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
   yMax = yMax + 0.2 * ( yMax - yMin )
   yMin = yMin - 0.1 * ( yMax - yMin )
 
-  title <- paste( tit, "( all experiments )" )
-  plot( exps[[1]][[1]], type = "l", main = title, sub = subtit, xlab = xlab,
+  title <- paste( tit, "( all regimes )" )
+  plot( exps[[1]][[1]], type = "l", main = title, sub = paste( "(", subtit, ")" ), xlab = xlab,
         ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
 
   if( nExp > 1 )
@@ -390,9 +390,9 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
       lines( exps[[k]][[j]], col = expCol[k], lty = j )
 
   legend( x = "topleft", legend = expNam, inset = 0.03, cex = 0.8,
-          lty = 1, lwd = 2.5, col = expCol, adj = 0.1 )
+          lty = 1, lwd = 2.5, col = expCol )
   legend( x = "topright", legend = leg, inset = 0.03,
-          cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5, adj = 0.1 )
+          cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5 )
 
   # Each experiment averages with confidence and max/min intervals
 
@@ -409,8 +409,9 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
     yMin = yMin - 0.1 * ( yMax - yMin )
 
     title <- paste( tit, "(", expNam[k], ")" )
-    subTitle <- as.expression( bquote( paste( "( ", .(CI *100),
-                                              "% confidence band in gray, min/max values in light gray )" ) ) )
+    subTitle <- as.expression( bquote( paste( "( ", .(CI * 100),
+                                              "% confidence band in gray, min/max values in light gray / ",
+                                              .(subtit), " )" ) ) )
     plot( exps[[k]][[1]], type = "l", main = title, sub = subTitle,
           xlab = xlab, ylab = ylab, ylim = c( yMin, yMax ) )
 
@@ -504,7 +505,8 @@ plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
   }
 
   plot( x, y, xlim = c( -mX, mX ), ylim = c( -mY, mY ),
-        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
+        main = tit, sub = paste( "(", subtit, ")" ),
+        xlab = xlab, ylab = ylab )
   regLine <- lm( y ~ x )
   abline( regLine, col = "gray70" )
   legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
