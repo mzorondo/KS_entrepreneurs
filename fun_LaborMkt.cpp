@@ -335,8 +335,7 @@ else
 				if ( VS( cur, "_ind_ee2" ) )	// handle entrants
 					v[8] = 0;
 				else
-					v[8] = VLS( cur, "_d_A2e", 1 );	// product. variation (firm)
-
+					v[8] = VLS( cur, "_d_A2", 1 );	// product. variation (firm)
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
 				break;	
@@ -588,7 +587,6 @@ j = V( "_fornit" );								// current machine supplier
 v[1] = VS_OBJ_COUNTRY( PARENT, A, t, j );		// vintage max. productivity
 v[2] = vintProd[ t - 1 ][ j - 1 ].sp * v[1];	// expected prod. of new workers
 v[3] = V( "_ind_ee2" ) ? v[2] : VL( "_A2e", 1 );// prod. of existing workers
-
 v[4] = V( "_d_Qd2e" );							// incremental production
 
 if ( v[4] > 0 || v[3] == 0 )					// growing or invalid prod?
@@ -705,8 +703,8 @@ else
 				v[5] = V( "d_cpi" );			// inflation variation
 				v[6] = V( "d_Am");				// general productivity variat.
 				v[7] = VL( "d_Ue", 1 );			// unemployment variation
-				// productivity variation (firm), consider entrants
-				v[8] = h ? 0 : VL( "_d_A2e", 1 );
+				// notional productivity variation (firm), consider entrants
+				v[8] = h ? 0 : VL( "_d_A2", 1 );
 				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
 				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
@@ -974,22 +972,23 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_d_A2e" )
+EQUATION( "_d_A2" )
 /*
-Firm productivity rate of change (%)
+Firm notional productivity rate of change (%)
+Used for wages adjustment only
 */
 
-v[1] = VL( "_A2e", 1 );
-v[2] = V( "mdw" );								// multiple to define limits
+if ( V( "_ind_ee2" ) )							// entrants have change = 0
+	END_EQUATION( 0 );
 
-// handle entrants and initial periods
-if ( V( "_ind_ee2" ) || v[1] <= 0.0 )
-	v[0] = 0;
-else
-	v[0] = V( "_A2e" ) / v[1] - 1;
+v[1] = V( "_A2" );								// current potential productiv.
+v[2] = VL( "_A2", 1 );							// past productivity
+v[3] = V( "mdw" );								// multiple to define limits
 
-v[0] = min( v[0], v[1] * v[2] );				// apply limit
-v[0] = max( v[0], - v[1] * v[2] );
+v[0] = v[2] > 0 ? v[1] / v[2] - 1 : 0;			// handle initial periods
+
+v[0] = min( v[0], v[1] * v[3] );				// apply limit
+v[0] = max( v[0], - v[1] * v[3] );
 
 RESULT( v[0] )
 

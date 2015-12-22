@@ -739,7 +739,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])))
 
     labels[[6]] <- "Frequency of Full Employment"
-    units[[6]] <- "Freqency (probability) of full employment"
+    units[[6]] <- "Frequency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
