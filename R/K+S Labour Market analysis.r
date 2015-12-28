@@ -11,8 +11,8 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                    # data files base name (same as .lsd file)
-nExp <- 2                             # number of experiments (partially build)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
+nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
@@ -157,6 +157,8 @@ plotRows <- 1    # number of plots per row in a page
 plotCols <- 1  	 # number of plots per column in a page
 plotW <- 12      # plot window width
 plotH <- 8       # plot window height
+raster <- FALSE  # raster or vector plots
+res <- 600       # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
 colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
@@ -212,9 +214,17 @@ gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- Am2.adf <- rw.adf<-
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
-  # Open PDF plot file for output
-  pdf(paste0(folder, "/", baseName, "_plots.pdf"), width = plotW, height = plotH )
-  par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_labor_plots_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0(folder, "/", baseName, "_labor_plots.pdf"), width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
 
   cat( "\nProcessing cases and generating reports...\n")
 

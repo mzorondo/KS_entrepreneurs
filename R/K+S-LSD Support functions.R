@@ -78,8 +78,8 @@ plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
   n <- length( xx )             # number of observations
 
   if( n == 0 ){
-    warning( "no data to plot" )
-    return
+    warning( paste( "No data to plot:", tit ) )
+    return( )
   }
 
   rank <- n - c( 1 : n )        # rank support for distribution
@@ -114,14 +114,14 @@ plot_norm <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
 
   if( outLim > 0 )
     xx <- xx[abs( xx ) < outLim]  # remove outliers
+  if( length( xx ) == 0 ){
+    warning( paste( "No remaining data to plot:", tit ) )
+    return( )
+  }
+
   outPerc <- ( iniLen - length( xx ) ) / iniLen
   if( outPerc > 0.01 )
     warning("Too many outliers (more than 1%)")
-
-  if( length( xx ) == 0 ){
-    warning( "No remaining data to plot" )
-    return
-  }
 
   bins <- hist( xx, breaks = nBins, plot = F )
   mxx <- mean( xx )           # parameters of observed data
@@ -154,14 +154,14 @@ plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
 
   if( outLim > 0 )
     xx <- xx[abs( xx ) < outLim]  # remove outliers
+  if( length( xx ) == 0 ){
+    warning( paste( "No remaining data to plot:", tit ) )
+    return( )
+  }
+
   outPerc <- ( iniLen - length( xx ) ) / iniLen
   if( outPerc > 0.01 )
     warning("Too many outliers (more than 1%)")
-
-  if( length( xx ) == 0 ){
-    warning( "No remaining data to plot" )
-    return
-  }
 
   bins <- hist( xx, breaks = nBins, plot = F )
   mxx <- median( xx )           # parameters of observed data

@@ -16,8 +16,7 @@ nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expName <- ""                         # experiment name
-expVal <- c( "", "", "", "", "" )     # case parameter values
+expVal <- c( "Fordism", "Manpower Agency", "JEDC2010/25K" )  # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A2", "_A2scr", "_size2", "_growth2", "_S2", "_growthS2" )
@@ -117,15 +116,15 @@ for(k in 1 : nExp){
   # Add new variables (not in LSD files) names
   nFirmVarOrig <- length( firmVar )     # original number of variables
   nFirmVarNew <- length( addFirmVar )   # number of new variables to add
-  firmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
-  nVar <- length( firmVar )             # number of variables (firm-level)
+  newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
+  nVar <- length( newFirmVar )          # number of variables (firm-level)
 
   # Increase array size to allow for new variables
   dataSet <- abind( dataSet, array( as.numeric(NA),
                                     dim = c( nTsteps, nFirmVarNew,
                                              nFirms, nSize ) ),
                     along = 2, use.first.dimnames = TRUE )
-  dimnames( dataSet )[[ 2 ]] <- firmVar
+  dimnames( dataSet )[[ 2 ]] <- newFirmVar
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
@@ -178,7 +177,7 @@ for(k in 1 : nExp){
   # Create "flatter" 3D arrray, appending firms from different MC runs in sequence
   pool <- array( as.numeric( NA ), dim = c( nTsteps, nVar, nFirms * nSize ),
                  dimnames = list( c( ( iniDrop + 1 ) : ( iniDrop + nTsteps ) ),
-                                  firmVar, c( 1 : ( nFirms * nSize ) ) ) )
+                                  newFirmVar, c( 1 : ( nFirms * nSize ) ) ) )
   l <- rep( 1, nVar )                   # absolute variable instance (firm) counter
 
   for( m in 1 : nSize )                 # MC sample
@@ -228,12 +227,14 @@ for(k in 1 : nExp){
 CI     <- 0.95   # desired confidence interval
 nBins  <- 16     # number of bins to use in histograms
 outLim <- 1      # outlier limit for growth rates (absolute)
-warmUp <- 500    # number of "warm-up" runs
+warmUp <- 300    # number of "warm-up" runs
 
 plotRows <- 1    # number of plots per row in a page
 plotCols <- 1  	 # number of plots per column in a page
 plotW <- 12      # plot window width
 plotH <- 8       # plot window height
+raster <- FALSE  # raster or vector plots
+res <- 600       # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
 colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
@@ -258,7 +259,7 @@ for(k in 1 : nExp){
   if( is.na( expVal[k]) || expVal[k] == "" )
     legends[k] <- paste( "Case", k )
   else
-    legends[k] <- paste( expName, expVal[k] )
+    legends[k] <- expVal[k]
 }
 
 
@@ -270,10 +271,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ====== Do pooled analysis ======
   #
 
-  # Open PDF plot file for output
-  pdf(paste0( folder, "/", baseName, "_firm2_pool.pdf" ),
-      width = plotW, height = plotH )
-  par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_firm2_pool_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0( folder, "/", baseName, "_firm2_pool.pdf" ),
+        width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
   options( scipen = 5 )                               # max 5 digits
 
   cat( "Processing cases and generating pooled reports...\n")
@@ -420,17 +429,25 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                   sector, outLim, nBins )
   }
 
-  # Close PDF plot file
+  # Close plot file
   dev.off()
 
   #
   # ===== Do sensitivity analysis =====
   #
 
-  # Open PDF plot file for output
-  pdf(paste0( folder, "/", baseName, "_firm2_sens.pdf" ),
-      width = plotW, height = plotH )
-  par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_firm2_sens_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0( folder, "/", baseName, "_firm2_sens.pdf" ),
+        width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
   options( scipen = 5 )                               # max 5 digits
 
   cat( "\nProcessing cases and generating sensitivity reports...\n")

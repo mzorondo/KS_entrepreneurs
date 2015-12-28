@@ -3,6 +3,7 @@ makefile
 makemessage.txt
 run_gdb.bat
 *.pdf
+*.png
 *.csv
 *.res
 *.gz

@@ -16,8 +16,7 @@ nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expName <- ""                         # experiment name
-expVal <- c( "", "", "", "", "" )     # case parameter values
+expVal <- c( "Fordism", "Manpower Agency", "JEDC2010/25K" )    # case parameter values
 
 # Aggregated variables to use
 aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2", "Creal",
@@ -154,6 +153,8 @@ plotRows <- 1    # number of plots per row in a page
 plotCols <- 1  	 # number of plots per column in a page
 plotW <- 12      # plot window width
 plotH <- 8       # plot window height
+raster <- FALSE  # raster or vector plots
+res <- 600       # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
 colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
@@ -167,7 +168,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
 
 
 # ==== Support stuff ====
@@ -178,7 +179,7 @@ for(k in 1 : nExp){
   if( is.na( expVal[k]) || expVal[k] == "" )
     legends[k] <- paste( "Case", k )
   else
-    legends[k] <- paste( expName, expVal[k] )
+    legends[k] <- expVal[k]
 }
 
 # Number of periods to show in graphics
@@ -203,9 +204,17 @@ gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- gdp.bpf.adf <- cReal.bpf.adf <-
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
-  # Open PDF plot file for output
-  pdf(paste0(folder, "/", baseName, "_plots.pdf"), width = plotW, height = plotH )
-  par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_aggr_plots_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0(folder, "/", baseName, "_aggr_plots.pdf"), width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
 
   cat( "Processing cases and generating reports...\n")
 
@@ -213,71 +222,40 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ======= GDP, consumption and investment Graphs =======
   #
 
-  # All experiments averages in the same plot
-
-  plot( log0( Adata[[1]]$GDP[Adata[[1]]$t > warmUp] ), type = "l",
-        main = "GDP, Consumption and Investment ( all experiments )", xlab = "Time", ylab = "Logs",
-        col = colors[1], ylim = c( log0( min( Adata[[1]]$Ir[ Adata[[1]]$t > warmUp ] ) ),
-                                   log0( max( Adata[[1]]$GDP[ Adata[[1]]$t > warmUp ] ) ) ) )
-  if(nExp > 1)
-    for(k in 2 : nExp){
-      lines(log0(Adata[[k]]$GDP[Adata[[k]]$t > warmUp]), col = colors[k])
-    }
-  for(k in 1 : nExp){
-    lines(log0(Adata[[k]]$Creal[Adata[[k]]$t > warmUp]), col = colors[k], lty = 3)
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] ),
+                       log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] ),
+                       log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$GDP[mdata[[k]]$t > warmUp] ),
+                      log0( mdata[[k]]$Ir[mdata[[k]]$t > warmUp] ),
+                      log0( mdata[[k]]$Creal[mdata[[k]]$t > warmUp] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[Mdata[[k]]$t > warmUp] ),
+                      log0( Mdata[[k]]$Ir[Mdata[[k]]$t > warmUp] ),
+                      log0( Mdata[[k]]$Creal[Mdata[[k]]$t > warmUp] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
   }
-  for(k in 1 : nExp){
-    lines(log0(Adata[[k]]$Ir[Adata[[k]]$t > warmUp]), col = colors[k], lty = 2)
-  }
-  legend(x = "topleft", legend = legends, inset = 0.03, cex = 0.8,
-         lty = 1, lwd = 2.5, col = colors[1:nExp], adj = 0.1)
-  legend(x = "bottomright", legend = c("GDP", "Cons.", "Inv."), inset = 0.03,
-         cex = 0.8, lty = c(1, 3, 2), lwd = 2.5, adj = 0.1)
 
-  # Each experiment averages with confidence and max/min intervals
-
-  for(k in 1 : nExp){
-    #Experiment k
-    title <- as.expression( paste( "GDP, Consumption and Investment (", legends[k], ")" ) )
-    subTitle <- as.expression( bquote( paste( "( ", .(CI *100),
-                                              "% confidence band in gray, min/max values in light gray )" ) ) )
-    minY <- 0.99 * log0(min(Adata[[k]]$Ir[Adata[[k]]$t > warmUp & !is.nan(Adata[[k]]$GDP)]))
-    maxY <- 1.01 * log0(max(Adata[[k]]$GDP[Adata[[k]]$t > warmUp & !is.nan(Adata[[k]]$GDP)]))
-    plot(log0(Adata[[k]]$GDP[Adata[[k]]$t > warmUp]), type = "l", main = title, sub = subTitle,
-         xlab = "Time", ylab = "Logs", ylim = c(minY, maxY))
-    # Plot max/min area first for 3 series
-    polygon(c(1:Tmax, Tmax:1), c(pmin(log0(Mdata[[k]]$GDP[Mdata[[k]]$t > warmUp]), maxY),
-                                 rev(pmax(log0(mdata[[k]]$GDP[mdata[[k]]$t > warmUp]), minY))),
-            col="gray90", border=NA)
-    polygon(c(1:Tmax, Tmax:1), c(pmin(log0(Mdata[[k]]$Creal[Mdata[[k]]$t > warmUp]), maxY),
-                                 rev(pmax(log0(mdata[[k]]$Creal[mdata[[k]]$t > warmUp]), minY))),
-            col="gray90", border=NA)
-    polygon(c(1:Tmax, Tmax:1), c(pmin(log0(Mdata[[k]]$Ir[Mdata[[k]]$t > warmUp]), maxY),
-                                 rev(pmax(log0(mdata[[k]]$Ir[mdata[[k]]$t > warmUp]), minY))),
-            col="gray90", border=NA)
-    # Then plot confidence interval area for the 3 series
-    polygon(c(1:Tmax, Tmax:1), c(log0(Adata[[k]]$GDP[Adata[[k]]$t > warmUp] +
-                                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt(nSize)),
-                                 rev(log0(Adata[[k]]$GDP[Adata[[k]]$t > warmUp] -
-                                            qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt(nSize)))),
-            col="gray70", border=NA)
-    polygon(c(1:Tmax, Tmax:1), c(log0(Adata[[k]]$Creal[Adata[[k]]$t > warmUp] +
-                                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp] / sqrt(nSize)),
-                                 rev(log0(Adata[[k]]$Creal[Adata[[k]]$t > warmUp] -
-                                            qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp] / sqrt(nSize)))),
-            col="gray70", border=NA)
-    polygon(c(1:Tmax, Tmax:1), c(log0(Adata[[k]]$Ir[Adata[[k]]$t > warmUp] +
-                                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt(nSize)),
-                                 rev(log0(Adata[[k]]$Ir[Adata[[k]]$t > warmUp] -
-                                            qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt(nSize)))),
-            col="gray70", border=NA)
-    # And finally plot the series lines, on top of all
-    lines(log0(Adata[[k]]$GDP[Adata[[k]]$t > warmUp]), type = "l")
-    lines(log0(Adata[[k]]$Creal[Adata[[k]]$t > warmUp]), type = "l", lty = 3)
-    lines(log0(Adata[[k]]$Ir[Adata[[k]]$t > warmUp]), type = "l", lty = 2)
-    legend(x = "topleft", inset = 0.03, cex = 0.8, legend = c("GDP", "Cons.", "Inv."),
-           lty = c(1, 3, 2), lwd = 2.5, col = "black")
-  }
+  plot_lists( exps, min, max, lo, hi, expNam = legends,
+              expCol = colors, xlab = "Time", ylab = "Logs",
+              tit = "GDP, Investment and Consumption",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "GDP", "Investment", "Consumption" ) )
 
   #
   # === GDP, consumption, investment and productivity analysis, bandpass filter and lag structure ===
@@ -287,7 +265,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # filtered GDP, consumption and investment cycles graphic
     title <- as.expression( paste( "GDP cycles (", legends[k], ")" ) )
-    subTitle <- "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 )"
+    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / Sector 2 only / MC runs =",
+                       nSize, ")" )
 
     gdp.bpf <- bkfilter(log0(Adata[[k]]$GDP), pl = lowP, pu = highP, nfix = bpfK)
     cReal.bpf <- bkfilter(log0(Adata[[k]]$Creal), pl = lowP, pu = highP, nfix = bpfK)
@@ -540,14 +519,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     numStats <- 6 # number of statistics to run sensitivity analysis
 
     stats <- array(dim = c(numStats, 4, nExp))
-    labels <- list()
+    labels <- units <- list()
     temp <- matrix(nrow = nTsteps, ncol = nSize)
 
     # Collect the data for each experiment
 
     for(k in 1 : nExp){
 
-      labels[[1]] <- "Frequency of full employment"
+      labels[[1]] <- "Frequency of Full Employment"
+      units[[1]] <- "Frequency (probability) of full employment"
       # Format full employment MC series (1 = full employment, 0 = otherwise)
       for(j in 1 : nSize)
         for(i in 1 : nTsteps)
@@ -556,7 +536,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       stats[1, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                         min(colMeans(temp)), max(colMeans(temp)))
 
-      labels[[2]] <- "Standard deviation of GDP growth rate"
+      labels[[2]] <- "Volatility of GDP Growth Rate"
+      units[[2]] <- "Standard deviation of GDP growth rate"
       # Calculates periodic GDP growth rates for each MC series
       for(j in 1 : nSize)
         for(i in 1 : nTsteps)
@@ -568,7 +549,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       stats[2, ,k] <- c(mean(colSds(temp)), sd(colSds(temp)),
                         min(colSds(temp)), max(colSds(temp)))
 
-      labels[[3]] <- "Likelihood of crises in GDP"
+      labels[[3]] <- "Likelihood of Crises"
+      units[[3]] <- "Likelihood (probability) of crises in GDP"
       # Mark crises periods (= 1) when GDP growth is less than -3%
       for(j in 1 : nSize){
         for(i in 1 : nTsteps){
@@ -589,12 +571,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       stats[3, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                         min(colMeans(temp)), max(colMeans(temp)))
 
-      labels[[4]] <- "Unemployment rate"
+      labels[[4]] <- "Unemployment"
+      units[[4]] <- "Average unemployment rate"
       # Save full statistics directly
       stats[4, ,k] <- c(mean(colMeans(mcData[[k]][ ,"U", ])), sd(colMeans(mcData[[k]][ ,"U", ])),
                         min(colMeans(mcData[[k]][ ,"U", ])), max(colMeans(mcData[[k]][ ,"U", ])))
 
-      labels[[5]] <- "Average GDP growth rates"
+      labels[[5]] <- "GDP Growth"
+      units[[5]] <- "Average GDP growth rate"
       # Calculates periodic GDP growth rates for each MC series
       for(j in 1 : nSize)
         for(i in 1 : nTsteps)
@@ -606,7 +590,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       stats[5, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                         min(colMeans(temp)), max(colMeans(temp)))
 
-      labels[[6]] <- "Average productivity growth rates"
+      labels[[6]] <- "Productivity Growth"
+      units[[6]] <- "Average productivity growth rate"
       # Calculates periodic productivity growth rates for each MC series
       for(j in 1 : nSize)
         for(i in 1 : nTsteps)
@@ -627,9 +612,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for(k in 1 : numStats){
 
       title <- labels[k]
-      subTitle <- as.expression(bquote(paste("(", .(CI *100), "% confidence band in gray, min/max values in light gray)")))
-      plot( stats[k,1, ], xaxt = "n", type = "l", main = title, sub = subTitle, xlab = "Regime",
-           ylab = "", ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
+      subTitle <- as.expression(bquote(paste( "( ", .(CI *100), "% confidence band in gray, min/max values in light gray / MC runs = ",
+                                              .(nSize), " )" ) ) )
+      plot( stats[ k, 1, ], xaxt = "n", type = "b", pch = 19, main = title, sub = subTitle,
+            xlab = "Regime", ylab = units[[k]], ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
       axis( 1, at = 1 : nExp, labels = expVal[ 1 : nExp ] )
       polygon( c( 1 : nExp, rev( 1 : nExp ) ), c( stats[ k, 3, ], rev( stats[ k, 4, ] ) ),
                col = "gray90", border = NA )
@@ -637,7 +623,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                c( stats[ k, 1, ] + qnorm( 1 - ( 1 - CI ) / 2 ) * stats[ k, 2, ] / sqrt( nTsteps ),
                   rev( stats[ k, 1, ] - qnorm( 1 - ( 1 - CI ) / 2) * stats[ k, 2, ] / sqrt( nTsteps ) ) ),
                col = "gray70", border = NA)
-      lines( stats[ k, 1, ], type = "l" )
+      lines( stats[ k, 1, ], type = "b", pch = 19 )
     }
 
   }
