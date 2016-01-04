@@ -66,6 +66,8 @@ WRITE_COUNTRY( flagEXTRA, V( "flagEXTRA" ) );
 WRITE_COUNTRY( flagSticky, V( "flagSticky" ) );
 WRITE_COUNTRY( flagTCGEN, V( "flagTCGEN" ) );
 WRITE_COUNTRY( flagTC, V( "flagTC" ) );
+WRITE_COUNTRY( flagSCRAP, V( "flagSCRAP" ) );
+WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( nu, V( "nu" ) );

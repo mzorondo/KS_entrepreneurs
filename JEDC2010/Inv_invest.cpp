@@ -29,6 +29,9 @@ void INVEST(void)									// Investimenti
 			Kd(j) = Qd(j);							// capitale desiderato
 		else
 			Kd(j) = Qd(j) / u;
+		
+		SCRAP_OLD( );					// if desired capital is less than current capital
+										// then scrap old machines (without replacing them)
 
 		Ktrig(j) = K(j)*(1 + alfa);						// calcolo soglia per investimento
 		Ktrig(j) = ROUND(Ktrig(j) / dim_mach)*dim_mach;	// arrotondamento K trigger
@@ -146,6 +149,64 @@ void EXPECT(void)						// Aspettative domanda imprese industria 2
 
 //------------------------------------------------------------------------------------------
 
+void SCRAP_OLD( void )							// scrap unused old machines
+{
+	long maxScrap, toScrap, effScrap = 0;		// max and effective number of machines to scrap / scrapped
+	
+	if ( flagSCRAP == 0 )						// mode of old machine scrapping
+		return;									// 0: no scrapping w/o substitution
+		
+	if ( flagSCRAP == 1 )
+	{											// 1: scrap old machines if unused
+		if ( Kd( j ) >= K( j ) )
+			return;								// increase in capital required: abort
+		
+		// max number of machines that can be scrapped
+		maxScrap = toScrap = floor( ( K( j ) - Kd( j ) ) / dim_mach );
+	}
+	else
+		maxScrap = toScrap = n_mach( j ) - 1;	// 2: scrap all old machines (except last one)
+
+	for ( i = 1; i <= N1 && toScrap > 0 ; ++i )	// scan all vintages
+	{
+		for ( tt = t0; tt <= t - agemax && toScrap > 0; ++tt )
+		{
+			if ( g[tt - 1][i - 1][j - 1] > 0 )		
+				if ( g[tt - 1][i - 1][j - 1] >= toScrap )
+				{
+					effScrap += toScrap;
+					g[tt - 1][i - 1][j - 1] -= toScrap;
+					g_c[tt - 1][i - 1][j - 1] -= toScrap; 
+					gtemp[tt - 1][i - 1][j - 1] -= toScrap; 
+					toScrap = 0;
+				}
+				else
+				{
+					effScrap += g[tt - 1][i - 1][j - 1];
+					toScrap -= g[tt - 1][i - 1][j - 1];
+					g[tt - 1][i - 1][j - 1] = 0;
+					g_c[tt - 1][i - 1][j - 1] = 0;
+					gtemp[tt - 1][i - 1][j - 1] = 0;
+				}
+		}
+	}
+
+	if ( effScrap > 0 )
+	{
+		if ( effScrap / n_mach( j ) > 0.3 && ! fast )
+		{
+			char out[ 256 ];
+			sprintf( out, "\n Old machines scrapped (>30%%) w/o substitution: %d%%", ( int ) ( 100 * effScrap / n_mach( j ) ) );
+			plog( out );
+		}
+		// adjust current capital according to the effective scrapping done
+		n_mach( j ) -= effScrap;
+		K( j ) = n_mach( j ) * dim_mach;
+	}
+}
+
+//------------------------------------------------------------------------------------------
+
 void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 
 {
@@ -194,7 +255,8 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 		}
 	}
 	
-	age_mach(j) /= num_mach;				// weighted average machine age
+	if ( num_mach > 0 )
+		age_mach(j) /= num_mach;				// weighted average machine age
 }
 
 //-------------------------------------------------------------------------------------------

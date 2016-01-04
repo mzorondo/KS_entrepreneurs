@@ -101,6 +101,8 @@ Label Root
 		Param: flagSticky
 		Param: flagTCGEN
 		Param: flagTC
+		Param: flagSCRAP
+		Param: flagMuStick
 		Param: A0
 		Param: Crec
 		Param: K0
@@ -395,6 +397,8 @@ Param: flagEXTRA 0 n + n n	0
 Param: flagSticky 0 n + n n	0
 Param: flagTCGEN 0 n + n n	2
 Param: flagTC 0 n + n n	1
+Param: flagSCRAP 0 n + n n	1
+Param: flagMuStick 0 n + n n	1
 Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
 Param: K0 0 n + n n	800
@@ -478,7 +482,7 @@ Param: psi1 0 n + n n	0
 Param: psi2 0 n + n n	1
 Param: psi3 0 n + n n	0
 Param: psi4 0 n + n n	0.5
-Param: psi5 0 n + n n	1
+Param: psi5 0 n + n n	0
 Param: chi 0 n + n n	-1
 Param: theta 0 n + n n	0.1
 Param: xi 0 n + n n	0.5
@@ -568,7 +572,7 @@ Param: flagSearchMode 0 n + n n	1
 Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
 Param: flagUseReqWageInfo 0 n + n n	0
-Param: flagFireRule 0 n + n n	2
+Param: flagFireRule 0 n + n n	0
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
 Param: flagNegProdWage 0 n + n n	0
@@ -589,7 +593,7 @@ Param: m 0 n + n n	10
 Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
-Param: Ts 0 n + n n	4
+Param: Ts 0 n + n n	0
 Param: wcapx 0 n + n n	10
 Param: woErrSD 0 n + n n	0.1
 Param: nQemp 0 n + n n	0
@@ -894,6 +898,23 @@ Flag per progresso tecnico ESOGENO:
 =2 progr. tecnico deterministico
 _INIT_
  All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSCRAP
+Flag for controlling old machines scrapping
+=0 no scrapping without substitution (new investment)
+=1 scrap old machines (>agemax) if not required for production
+=2 always scrap old machines (>agemax)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagMuStick
+Flag for mark-up return-to-the-average stickness
+=0 no mark-up return-to-the-average mechanism
+>0 intensity of the mark-up return-to-the-average stickness
+_INIT_
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_A0
@@ -1397,7 +1418,7 @@ END_DESCRIPTION
 Parameter_psi5
 Wage to firm past vacancy rate elasticity (only applicable when firms dont use wage requested information)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_chi
@@ -2054,7 +2075,7 @@ Parameter_flagFireRule
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagIndexWage
@@ -2069,7 +2090,7 @@ END_DESCRIPTION
 Parameter_flagIndexMinWage
 Minimum Wage indexation flag
 0 - no minimum wage adjustment
-X - periodic (every X time steps) wage adjustment (X != 0)
+1 - periodic minimum wage adjustment (value in ]0,1] to weight indexation)
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -2199,7 +2220,7 @@ END_DESCRIPTION
 Parameter_Ts
 Number of past periods to define wages (memory) (>0)
 _INIT_
- All 1 instances equal to 4.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_wcapx

@@ -68,4 +68,12 @@ int flagTC;						// Flag per progresso tecnico ESOGENO:
 								// =1 progr. tecnico stocastico
 								// =2 progr. tecnico deterministico
 
+int flagSCRAP;					// Flag for controlling old machines scrapping
+								// =0 no scrapping without substitution (new investment)
+								// =1 scrap old machines (>agemax) if not required for production
+								// =2 always scrap old machines (>agemax)
 
+double flagMuStick;				// Flag for mark-up return-to-the-average stickness
+								// =0 no mark-up return-to-the-average mechanism
+								// >0 intensity of the mark-up return-to-the-average stickness
+								

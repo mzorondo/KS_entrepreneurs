@@ -16,7 +16,7 @@ nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expVal <- c( "Fordism", "Manpower Agency", "JEDC2010/25K" )  # case parameter values
+expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )  # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A1p", "_A1scr", "_size1", "_growth1", "_S1", "_growthS1" )

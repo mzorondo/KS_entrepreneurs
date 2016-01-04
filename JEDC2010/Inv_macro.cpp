@@ -53,12 +53,12 @@ void MACRO(void)						// Calcolo variabili macro
 		EItot += EI(1, j);
 		SItot += SI(1, j);
 		Am2 += A2e(j)*f2(1, j);
+		if ( isnormal( age_mach( j ) ) )
+			ageavg += age_mach( j ) / N2;							// average machine age
 		if (LD2>0)
-		{
 			Am(1) += Ld2(1, j) / LD2*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
-			ageavg += age_mach(j) / N2;								// average machine age
-		}													// Dividere per LD2 per non conteggiare lavoratori R&D
-		//else plog("\n ERRORE LD2==0!!!");
+		else 
+			plog("\n ERRORE LD2==0!!!");
 		DF2 += fabs(f2(1, j) - f2(2, j));							// Calcolo indice variabilita quote mercato
 		if (flagENTRY< 2)
 		{

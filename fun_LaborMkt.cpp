@@ -18,7 +18,7 @@ using namespace std;							// libraries name space default
 
 	LABOR MARKET ADDITIONAL OBJECTS, ATTRIBUTES, MACROS AND VARIABLES
 	-----------------------------------------------------------------
-	
+
 	These objects extend the standard K+S model objects for firms (sector 2)
 	and workers, adding the required additional non-float point attributes.
 	
@@ -156,8 +156,12 @@ If 0 < nQemp/nWunemp < 1, use the value to draw the probability to apply
 at least fot one firm.
 */
 
+EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
+
 k = V( "_employed" );							// employment status to define
 v[1] = k ? V( "nQemp" ) : V( "nQunemp");		// max num. of queues to apply
+if ( v[1] == 0 )								// no applications to do?
+	END_EQUATION( 0 );							// just quit
 
 switch ( ( int ) V( "flagSearchMode") )
 {
@@ -183,12 +187,9 @@ if ( v[2] > 0 && v[2] < 1 )						// handle "fractional" number
 else
 	h = floor( v[2] );
 
-V( "firms2wgtd" );								// make sure weights are updat. 
-
-EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
-
 // apply to each queue, until all are done, skipping repeated firms
 i = 0; 											// number of iterations limiter
+V( "firms2wgtd" );								// make sure weights are updat. 
 while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 {
 	double acMS = RND;							// take a random number in [0,1]
@@ -246,6 +247,9 @@ Satisfacing wage
 */
 
 v[1] = V( "Ts" );								// wage memory
+
+if ( v[1] == 0 )								// no memory?
+	END_EQUATION( V( "_wR" ) )
 
 v[0] = 0;
 for ( i = 1; i <= v[1]; ++i )
@@ -1349,8 +1353,9 @@ Minimum wage set by government policy
 */
 
 v[0] = ( t == 1 ) ? V( "w_min" ) : CURRENT;		// previous period min wage
+v[4] = V( "flagIndexMinWage" );					// flag and weight for indexat.
 
-if ( V( "flagIndexMinWage" ) != 0 && t > 1 )	// if minimum wage is indexed
+if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 {												// and it is time
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
@@ -1359,7 +1364,7 @@ if ( V( "flagIndexMinWage" ) != 0 && t > 1 )	// if minimum wage is indexed
 	v[6] = V( "d_Am");							// general productivity variat.
 	v[7] = VL( "d_Ue", 1 );						// unemployment variation
 
-	v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7];
+	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
 }
 
 RESULT( v[0] )

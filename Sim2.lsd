@@ -101,6 +101,8 @@ Label Root
 		Param: flagSticky
 		Param: flagTCGEN
 		Param: flagTC
+		Param: flagSCRAP
+		Param: flagMuStick
 		Param: A0
 		Param: Crec
 		Param: K0
@@ -395,6 +397,8 @@ Param: flagEXTRA 0 n + n n	0
 Param: flagSticky 0 n + n n	0
 Param: flagTCGEN 0 n + n n	2
 Param: flagTC 0 n + n n	1
+Param: flagSCRAP 0 n + n n	1
+Param: flagMuStick 0 n + n n	1
 Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
 Param: K0 0 n + n n	800
@@ -427,7 +431,7 @@ Param: uu4 0 n + n n	0.0275
 Param: uu5 0 n + n n	-0.15
 Param: uu6 0 n + n n	0.15
 Param: uu7 0 n + n n	0.3
-Param: wu 0 n + n n	0.4
+Param: wu 0 n + n n	0.2
 Param: w0 0 n + n n	1
 Param: w_min 0 n + n n	0.5
 Param: f1max 0 n + n n	1
@@ -444,7 +448,7 @@ Param: w1inf 0 n + n n	0.1
 Param: w2sup 0 n + n n	0.9
 Param: w2inf 0 n + n n	0.1
 Param: agemax 0 n + n n	19
-Param: aliq 0 n + n n	0.1
+Param: aliq 0 n + n n	0.05
 Param: dim_mach 0 n + n n	40
 Param: exit1 0 n + n n	1
 Param: exit2 0 n + n n	1e-05
@@ -570,7 +574,7 @@ Param: flagSearchDisc 0 n + n n	0
 Param: flagUseReqWageInfo 0 n + n n	1
 Param: flagFireRule 0 n + n n	2
 Param: flagIndexWage 0 n + n n	1
-Param: flagIndexMinWage 0 n + n n	1
+Param: flagIndexMinWage 0 n + n n	0.99
 Param: flagNegProdWage 0 n + n n	0
 Param: flagHeterWage 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
@@ -896,6 +900,23 @@ _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_flagSCRAP
+Flag for controlling old machines scrapping
+=0 no scrapping without substitution (new investment)
+=1 scrap old machines (>agemax) if not required for production
+=2 always scrap old machines (>agemax)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagMuStick
+Flag for mark-up return-to-the-average stickness
+=0 no mark-up return-to-the-average mechanism
+>0 intensity of the mark-up return-to-the-average stickness
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_A0
 Inizializzazione produttività
 _INIT_
@@ -1091,7 +1112,7 @@ END_DESCRIPTION
 Parameter_wu
 Salario disoccupazione (% of current wage)
 _INIT_
-All 1 instances equal to 0.4.
+All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_w0
@@ -1193,7 +1214,7 @@ END_DESCRIPTION
 Parameter_aliq
 Aliquota imposta
 _INIT_
- All 1 instances equal to 0.1.
+All 1 instances equal to 0.05.
 END_DESCRIPTION
 
 Parameter_dim_mach
@@ -2069,9 +2090,9 @@ END_DESCRIPTION
 Parameter_flagIndexMinWage
 Minimum Wage indexation flag
 0 - no minimum wage adjustment
-X - periodic (every X time steps) wage adjustment (X != 0)
+1 - periodic minimum wage adjustment (value in ]0,1] to weight indexation)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.99.
 END_DESCRIPTION
 
 Parameter_flagNegProdWage

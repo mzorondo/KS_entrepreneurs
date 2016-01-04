@@ -112,9 +112,20 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 					}
 				}
 			}
-			if (f2(3, j)>0)
-				mu2(1, j) = mu2(2, j)*(1 + deltami2*((f2(2, j) - f2(3, j)) / f2(3, j)));
-			else mu2(1, j) = mu2(2, j);
+
+			// define the return-to-the-average stickness factor for mark-up
+			double stickness;
+			if( flagMuStick == 0 || Mutot <= 0 )			// don't apply in first timestep
+				stickness = 1;
+			else
+				stickness = pow( mi2 / Mutot, copysign( flagMuStick, f2( 2, j ) - f2( 3, j ) ) );
+
+			// update mark-up including return-to-the-average trend
+			if ( f2( 3, j ) > 0 )
+				mu2( 1, j ) = mu2( 2, j ) * ( 1 + deltami2 * ( ( f2( 2, j ) - f2( 3, j ) ) / f2( 3, j ) ) * stickness );
+			else 
+				mu2( 1, j ) = mu2( 2, j );
+			
 			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) && !fast ) {
 				char out[128];
 				sprintf(out, "\n mark-up fuori range 0-1:   %lf", mu2(1, j));
@@ -214,8 +225,8 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			sprintf(out, "\n ERRORE: K != g[]!!!   UNO   %lf", machtemp);
 			plog(out);
 
-			//n_mach(j)=contmach;
-			//K(j)=n_mach(j)*dim_mach;
+			n_mach(j)=contmach;
+			K(j)=n_mach(j)*dim_mach;
 
 		}
 	}
