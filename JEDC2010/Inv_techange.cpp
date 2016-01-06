@@ -450,3 +450,71 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	//		A1pfstd=sqrt(A1pfstd);
 	//	}
 }
+
+//--------------------------------------------------------------------------------------
+
+void LEARNINGBYUSING(void)								// calculate learning-by-using skills of firm in sector 2
+														// using the model defined in Chiaromonte & Dosi 1993
+{
+	double Qj;											// production of a machine vintage in t for firm j
+	double nA2tot;										// total number of machines of vintage installed
+
+	if( flagLBU != 1 )									// only execute if required, to save time
+		return;
+
+	// First update the private skills of firms in sector 2
+	for( i = 1; i <= N1; ++i )							// for all possible sector 1 firms
+		for( tt = t0; tt <= t; ++tt )					// and all of their active vintages
+		{
+			sm2A2l( tt, i ) = sm2A2c( tt, i );			// save previous value
+			sm2A2c( tt, i ) = 0;						// reset current vintage average private skills
+			nA2tot = 0;									// count the total number of machines in the vintage
+
+			for( j = 1; j <= N2 ; ++j )					// look for all sector 2 firms
+				if( g[tt - 1][i - 1][j - 1] != 0 )		// that have at least 1 machine of such vintage
+				{
+					nA2tot += g[tt - 1][i - 1][j - 1];	// accumulate number of machines of that vintage
+					Qj = Q2(1, j) * g[tt - 1][i - 1][j - 1] / n_mach(j);
+														// calculate the produced quantity (approx.) in period
+					CQ2A2[tt - 1][i - 1][j - 1] += Qj;	// and accumulate the total per vintage and firm
+
+					if( CQ2A2[tt - 1][i - 1][j - 1] == 0 ) // if no production is accumulated yet
+						s2A2[tt - 1][i - 1][j - 1] = s2A2[tt - 1][i - 1][j - 1] + alpha1A2 * alpha2A2 * 
+													 ( s2A2[tt - 1][i - 1][j - 1] * 
+														( 1 - s2A2[tt - 1][i - 1][j - 1] ) );
+					else
+						s2A2[tt - 1][i - 1][j - 1] = s2A2[tt - 1][i - 1][j - 1] + alpha1A2 *
+													 ( Qj / CQ2A2[tt - 1][i - 1][j - 1] + alpha2A2 ) *
+													 ( s2A2[tt - 1][i - 1][j - 1] * 
+													   ( 1 - s2A2[tt - 1][i - 1][j - 1] ) );
+														// updates the using skills (eq. 8.12)
+
+					if( s2A2[tt - 1][i - 1][j - 1] < sp2A2( tt, i ) )
+														// if private skills are lower than public skills
+						s2A2[tt - 1][i - 1][j - 1] = sp2A2( tt, i );
+														// then adopt public skills
+
+					sm2A2c( tt, i ) = sm2A2c( tt, i ) + s2A2[tt - 1][i - 1][j - 1] * g[tt - 1][i - 1][j - 1];
+														// updates average private skill, weighted
+														// by the share in the user base of machine A2
+				}
+
+			if( nA2tot != 0 )
+				sm2A2c( tt, i ) /= nA2tot;				// normalize between 0 and 1
+			else
+				sm2A2c( tt, i ) = 0;					// no machine installed, no private skill
+		}
+
+	// Then updates the public skills for each machine vintage
+	for( i = 1; i <= N1; ++i )							// form all possible sector 1 firms
+		for( tt = t0; tt <= t; ++tt )					// and all of their active vintages
+		{
+			double sp2A2Last = sp2A2( tt, i );
+			sp2A2( tt, i ) = sp2A2Last + beta1A2 * ( sm2A2l( tt, i ) - sp2A2Last );
+														// calculate the new public skills (eq. 8.13)
+
+			if( sp2A2( tt, i ) < sp2A2Last )			// if public skills would be reduced
+				sp2A2( tt, i ) = sp2A2Last;				// then preserve existing skills
+		}
+}
+

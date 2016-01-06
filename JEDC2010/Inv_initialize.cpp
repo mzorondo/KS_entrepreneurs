@@ -154,7 +154,12 @@ void INITIALIZE(void)
 				gtemp[tt - 1][i - 1][j - 1] = 0;
 				g_c[tt - 1][i - 1][j - 1] = 0;
 				age[tt - 1][i - 1][j - 1] = 0;
+				CQ2A2[tt - 1][i - 1][j - 1] = 0;		// initialize learning-by-using counters
+				s2A2[tt - 1][i - 1][j - 1] = sigmaA2; 	// and initial skills
 			}
+			sm2A2c( tt, i ) = sigmaA2;					// initial average skills
+			sm2A2l( tt, i ) = sigmaA2;
+			sp2A2( tt, i ) = sigmaA2;					// initial public skills
 		}
 	}
 

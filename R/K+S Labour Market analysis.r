@@ -580,7 +580,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " s.d. (bpf)", " (s.e.)",
                                 " relative s.d. (GDP)" )
 
-    textplot( format( round( key.stats, digits = 4), nsmall = 4 ), cmar = 2, cex = 1.0 )
+    textplot( format( round( key.stats, digits = 4), nsmall = 4 ), cmar = 2 )
     title <- as.expression( paste( "Key statistics and unit roots tests for cycles (", legends[k], ")" ) )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .(lowP),
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
@@ -650,7 +650,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Hiring rate", " (s.e.)", " (p-val.)",
                                   "Firing rate", " (s.e.)", " (p-val.)")
 
-    textplot( format( round( corr.struct, digits = 4), nsmall = 4 ), cmar = 1, cex = 1.0 )
+    textplot( format( round( corr.struct, digits = 4), nsmall = 4 ), cmar = 1 )
     title <- as.expression( paste( "Correlation structure for GDP (", legends[k], ")" ) )
     subTitle <- paste( eval( bquote( paste0( "( non-rate/ratio series are Baxter-King bandpass-filtered, low = ",
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
@@ -826,7 +826,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   colnames( cases.stats ) <- cases.labels
   rownames( cases.stats ) <- labels
 
-  textplot( format( round( cases.stats, digits = 4), nsmall = 4 ), cmar = 1, cex = 1.0 )
+  textplot( format( round( cases.stats, digits = 4), nsmall = 4 ), cmar = 1 )
   title <- as.expression( paste( "Sensitivity Analysis ( all regimes )" ) )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
@@ -1026,7 +1026,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                             unlist( shimer.labels )[ 1 : 6 ] ) )
     plot.results <- format( round( shimer.results, digits = 3), nsmall = 3 )
     plot.results[ grep( "NA", plot.results ) ] <- ""
-    textplot( plot.results, cmar = 1, cex = 1.0 )
+    textplot( plot.results, cmar = 1 )
     title <- as.expression( paste( "Summary Statistics (", legends[k], ")" ) )
     subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
                        mcCase, ")" )

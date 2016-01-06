@@ -1,7 +1,9 @@
 void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
 
 {
-	if (flagTCGEN == 1 && flagTC == 2 && t == 2)	// con progr. tecn. det. bisogna modficare
+	double skill = 1;							// skill level (default is 1)
+
+ 	if (flagTCGEN == 1 && flagTC == 2 && t == 2)	// con progr. tecn. det. bisogna modficare
 	{										// modello in modo che al tempo 2 la produttivita cresca
 		plog("\n flagTC=2 in Mach");
 		for (i = 1; i <= N1; i++)
@@ -74,9 +76,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				g[tt - 1][i - 1][j - 1] = gtemp[tt - 1][i - 1][j - 1];
 				g_c[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 
-				if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / A(tt, i) > p2(2, j) && flagPC == 1)
+				if ( flagLBU == 1 )						// only use skill if applicable
+					skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
+
+				if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / ( skill * A(tt, i) ) > p2(2, j) && flagPC == 1)
 				{
-					plog("\n ERRORE: c(j) < p2(2,j)!!!");
+					plog("\n ERRORE: c(j) > p2(2,j)!!!");
 					K(j) -= g[tt - 1][i - 1][j - 1] * dim_mach;
 					g[tt - 1][i - 1][j - 1] = 0;
 					g_c[tt - 1][i - 1][j - 1] = 0;
@@ -103,9 +108,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				for (tt = t0; tt <= t; tt++)
 				{
 					if (n_mach(j)>0)
-					{	// calculate costs using the real firm average wages
-						c2(1, j) += ( w2(j) / A(tt, i) )*g[tt - 1][i - 1][j - 1] / n_mach(j);
-						A2(j) += A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
+					{
+						if( flagLBU == 1 )						// only use skill if applicable
+							skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
+
+						// calculate costs using the real firm average wages
+						c2(1, j) += ( 1 / skill ) * ( w2(j) / A(tt, i) )*g[tt - 1][i - 1][j - 1] / n_mach(j);
+						A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 					}
 					else {
 						plog("\n ERRORE nmach = 0!!! ");

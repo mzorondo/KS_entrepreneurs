@@ -103,6 +103,7 @@ Label Root
 		Param: flagTC
 		Param: flagSCRAP
 		Param: flagMuStick
+		Param: flagLBU
 		Param: A0
 		Param: Crec
 		Param: K0
@@ -164,11 +165,14 @@ Label Root
 		Param: sticky
 		Param: alfa
 		Param: alfasup
+		Param: alpha1A2
+		Param: alpha2A2
 		Param: beta
 		Param: beta1
 		Param: beta2
 		Param: beta3
 		Param: beta4
+		Param: beta1A2
 		Param: delta1
 		Param: delta5
 		Param: delta6
@@ -188,6 +192,7 @@ Label Root
 		Param: psi4
 		Param: psi5
 		Param: chi
+		Param: sigmaA2
 		Param: theta
 		Param: xi
 		Var: initCountry
@@ -218,6 +223,8 @@ Label Root
 		Var: GDP1
 		Var: H1
 		Var: H2
+		Var: Immtot2
+		Var: Inntot2
 		Var: Ir
 		Var: LD
 		Var: LD1tot
@@ -290,7 +297,6 @@ Label Root
 		Param: muMin
 		Param: rho
 		Param: sigma
-		Param: sigmaA2
 		Param: upsilon
 		Param: zeta
 		Param: m
@@ -399,6 +405,7 @@ Param: flagTCGEN 0 n + n n	2
 Param: flagTC 0 n + n n	1
 Param: flagSCRAP 0 n + n n	1
 Param: flagMuStick 0 n + n n	1
+Param: flagLBU 0 n + n n	0
 Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
 Param: K0 0 n + n n	800
@@ -460,11 +467,14 @@ Param: short1max 0 n + n n	0.2
 Param: sticky 0 n + n n	0.9
 Param: alfa 0 n + n n	0
 Param: alfasup 0 n + n n	0.5
+Param: alpha1A2 0 n + n n	1
+Param: alpha2A2 0 n + n n	0
 Param: beta 0 n + n n	0.5
 Param: beta1 0 n + n n	0.4
 Param: beta2 0 n + n n	0.4
 Param: beta3 0 n + n n	0
 Param: beta4 0 n + n n	0
+Param: beta1A2 0 n + n n	0.5
 Param: delta1 0 n + n n	1
 Param: delta5 0 n + n n	0.3
 Param: delta6 0 n + n n	0.3
@@ -484,6 +494,7 @@ Param: psi3 0 n + n n	0
 Param: psi4 0 n + n n	0.5
 Param: psi5 0 n + n n	0
 Param: chi 0 n + n n	-1
+Param: sigmaA2 0 n + n n	0.5
 Param: theta 0 n + n n	0.1
 Param: xi 0 n + n n	0.5
 Var: initCountry 0 n + n n
@@ -514,6 +525,8 @@ Var: diff_GDP 0 s + n n
 Var: GDP1 0 n + n n
 Var: H1 0 s + n n
 Var: H2 0 s + n n
+Var: Immtot2 0 s + n n
+Var: Inntot2 0 s + n n
 Var: Ir 0 s + n n
 Var: LD 0 s + n n
 Var: LD1tot 0 s + n n
@@ -572,7 +585,7 @@ Param: flagSearchMode 0 n + n n	1
 Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
 Param: flagUseReqWageInfo 0 n + n n	0
-Param: flagFireRule 0 n + n n	0
+Param: flagFireRule 0 n + n n	3
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
 Param: flagNegProdWage 0 n + n n	0
@@ -586,7 +599,6 @@ Param: lambda 0 n + n n	1
 Param: muMin 0 n + n n	0
 Param: rho 0 n + n n	1
 Param: sigma 0 n + n n	0.5
-Param: sigmaA2 0 n + n n	0.5
 Param: upsilon 0 n + n n	0
 Param: zeta 0 n + n n	0
 Param: m 0 n + n n	10
@@ -915,6 +927,14 @@ Flag for mark-up return-to-the-average stickness
 >0 intensity of the mark-up return-to-the-average stickness
 _INIT_
 All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagLBU
+Learning-by-use is in action for firms in sector 2
+=0 no learning
+=1 learning-by-using at firm level
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_A0
@@ -1283,6 +1303,18 @@ _INIT_
  All 1 instances equal to 0.5.
 END_DESCRIPTION
 
+Parameter_alpha1A2
+Level of opportunities of learning-by-using for firms
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_alpha2A2
+Parameter defining the minimum learning-by-owning level for firms [0,1]
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_beta
 Parametro aspettative accelerative GD
 _INIT_
@@ -1311,6 +1343,12 @@ Parameter_beta4
 Parametro t-4 aspettative miopi
 _INIT_
  All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_beta1A2
+Parameter controlling the appropriability of learning-by-using skills for firms [0,1]
+_INIT_
+All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_delta1
@@ -1425,6 +1463,12 @@ Parameter_chi
 Replicator dynamics industria consumption good
 _INIT_
  All 1 instances equal to -1.
+END_DESCRIPTION
+
+Parameter_sigmaA2
+Initial skills for using a new technology vintage in sector 2
+_INIT_
+ All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_theta
@@ -1644,6 +1688,18 @@ Variable_H2
 Herfindahl-Hirschman Index for sector 2.
 
 'H2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Immtot2
+Percentage of firms that succesfully imitate in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Inntot2
+Percentage of firms that succesfully innovate in sector 1
 _INIT_
 
 END_DESCRIPTION
@@ -2075,7 +2131,7 @@ Parameter_flagFireRule
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_flagIndexWage
@@ -2170,12 +2226,6 @@ END_DESCRIPTION
 
 Parameter_sigma
 Degree of learning-by-doing (>0,<1)
-_INIT_
- All 1 instances equal to 0.5.
-END_DESCRIPTION
-
-Parameter_sigmaA2
-Initial skills for using a new technology vintage in sector 2
 _INIT_
  All 1 instances equal to 0.5.
 END_DESCRIPTION

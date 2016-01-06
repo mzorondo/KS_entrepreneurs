@@ -27,7 +27,7 @@ struct KScountry
 #include "investment_constant.h"
 
 // Constructor
-KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
+KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 		 T( lsdT ), N2( lsdN2 ), N1( lsdN1 ), N1f( lsdN1f )
 {
 	void error_hard(void);		// LSD crash management
@@ -38,12 +38,14 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 	C_pb = new double**[T];		// matrice 3D per costi macchine pay_back
 	g_c = new double**[T];		// matrice 3D frequenze macchine per calcolo costo produzione
 	gtemp = new double**[T];	// matrice 3D frequenze macchine temporanea
+	s2A2 = new double**[T];		// 3D matrix learning-by-using skill of firm j operating each machine vintage
+	CQ2A2 = new double**[T];	// 3D matrix cumulative production of firm j on each machine vintage
 	age = new int**[T];			// matrice 3D età macchine
-	Td = new double[N1 + 1];		// vettore distanza tecnologica
+	Td = new double[N1 + 1];	// vettore distanza tecnologica
 	Tdw = new double[N1 + N1f + 1];
 	
-	if(g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || 
-	   gtemp == NULL || age == NULL || Td == NULL || Tdw == NULL)
+	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
+		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || Td == NULL || Tdw == NULL )
 	{
 		plog( "\n Error: out of memory." );
 		error_hard( );
@@ -56,10 +58,12 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 		C_pb[i] = new double*[N1];	
 		g_c[i] = new double*[N1];	
 		gtemp[i] = new double*[N1];	
+		s2A2[i] = new double*[N1];	
+		CQ2A2[i] = new double*[N1];	
 		age[i] = new int*[N1];		
 		
-		if(g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || 
-		   g_c[i] == NULL || gtemp[i] == NULL || age[i] == NULL)
+		if( g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || g_c[i] == NULL || 
+			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL )
 		{
 			plog( "\n Error: out of memory." );
 			error_hard( );
@@ -72,10 +76,12 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 			C_pb[i][j] = new double[N2];	
 			g_c[i][j] = new double[N2];	
 			gtemp[i][j] = new double[N2];	
+			s2A2[i][j] = new double[N2];	
+			CQ2A2[i][j] = new double[N2];	
 			age[i][j] = new int[N2];		
 
-			if(g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || 
-			   g_c[i][j] == NULL || gtemp[i][j] == NULL || age[i][j] == NULL)
+			if( g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || g_c[i][j] == NULL || 
+				gtemp[i][j] == NULL || s2A2[i][j] == NULL || CQ2A2[i][j] == NULL || age[i][j] == NULL )
 			{
 				plog( "\n Error: out of memory." );
 				error_hard( );
@@ -97,6 +103,8 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 			delete [] C_pb[i][j]; 
 			delete [] g_c[i][j]; 
 			delete [] gtemp[i][j]; 
+			delete [] s2A2[i][j]; 
+			delete [] CQ2A2[i][j]; 
 			delete [] age[i][j];
 		}
 					  
@@ -105,6 +113,8 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 		delete [] C_pb[i]; 
 		delete [] g_c[i]; 
 		delete [] gtemp[i]; 
+		delete [] s2A2[i]; 
+		delete [] CQ2A2[i]; 
 		delete [] age[i];
 	}
 	
@@ -113,6 +123,8 @@ KScountry( long lsdT, long lsdN2 = 200, long lsdN1 = 50, long lsdN1f = 50 ):
 	delete [] C_pb; 
 	delete [] g_c; 
 	delete [] gtemp; 
+	delete [] s2A2; 
+	delete [] CQ2A2; 
 	delete [] age; 
 	delete [] Td; 
 	delete [] Tdw;
@@ -239,6 +251,8 @@ double ***g_pb;					// matrice 3D per frequenze macchine pay_back
 double ***C_pb;					// matrice 3D per costi macchine pay_back
 double ***g_c;					// matrice 3D frequenze macchine per calcolo costo produzione
 double ***gtemp;				// matrice 3D frequenze macchine temporanea
+double ***s2A2;					// 3D matrix learning-by-using skill of firm j operating each machine vintage
+double ***CQ2A2;				// 3D matrix cumulative production of firm j on each machine vintage
 int ***age;						// matrice 3D età macchine
 double *Td;						// vettore distanza tecnologica
 double *Tdw;
@@ -246,6 +260,9 @@ double *Tdw;
 Matrix A{(int)T,(int)N1};		// Matrice che contiene produttivita macchine esistenti
 Matrix Match{(int)N2,(int)N1};	// Matrice matching tra fornitori/client
 Matrix mat2d{(int)T,(int)N1};
+Matrix sp2A2{(int)T,(int)N1};	// Matrix of public skill level operating each machine vintage
+Matrix sm2A2c{(int)T,(int)N1};	// Matrix of weighted average skill of firms operating each machine vintage (current)
+Matrix sm2A2l{(int)T,(int)N1};	// Matrix of weighted average skill of firms operating each machine vintage (last)
 
 ColumnVector Am{2};				// Produttività media
 ColumnVector cpi{2};			// Indice prezzi al consumo

@@ -507,8 +507,11 @@ plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
   plot( x, y, xlim = c( -mX, mX ), ylim = c( -mY, mY ),
         main = tit, sub = paste( "(", subtit, ")" ),
         xlab = xlab, ylab = ylab )
+
   regLine <- lm( y ~ x )
-  abline( regLine, col = "gray70" )
+  if( ! ( TRUE %in% is.na( regLine$coefficients ) ) )
+    abline( regLine, col = "gray70" )
+
   legend( x = "topright", inset = 0.03, cex = 0.8, adj = 0.1,
           legend = c( sprintf( "Adj. R-squared = %.2f",
                                summary( regLine ) $ adj.r.squared ),

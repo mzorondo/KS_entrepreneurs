@@ -215,12 +215,12 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 
 j = V( "ID" );
 if ( V( "flagUseReqWageInfo" ) == 0 )			// firms consider wage requests?
-	v[2] = VL( "_s", 1 );						// no: inform current skills
+	v[3] = VL( "_s", 1 );						// no: inform current skills
 else											// yes: workers present req. w.
-	v[2] = V( "_wr" );							// inform current wage requested
+	v[3] = V( "_wr" );							// inform current wage requested
 
 // set application as a list item
-const setElem applic = { .ID = j, .ptr = p, .attr = v[2] };
+const setElem applic = { .ID = j, .ptr = p, .attr = v[3] };
 
 // insert worker application in the selected firms' queues
 CYCLE_EXT( it, extWorker, targetFirms )
@@ -527,19 +527,38 @@ Result is scaled according to the defined scale.
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
     END_EQUATION( 0 );							// no production
 
-v[1] = V( "_s" ); 								// worker skills
 v[2] = V( "_vintage" );							// worker current vintage
+v[3] = V( "flagLBU" );							// firm level learning-by-use
 
+// select the right skills for the case
 if ( v[2] > 0 )									// valid vintage?
-	v[0] = v[1] * VS_OBJ_COUNTRY( PARENT, A, T0( v[2] ), FIRM1( v[2] ) );
-												// worker effective productivity
+{
+	i = T0( v[2] ) - 1;							// vintage worker has experience
+	j = FIRM1( v[2] ) - 1;
+
+	if ( v[3] )									// if firm level learning is on
+	{	
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		k = VS( cur, "ID2" ) - 1;				// employer ID
+		v[1] = VS_3DA_COUNTRY( PARENT, s2A2, i, j, k );	// employer skills
+	}
+	else
+		v[1] = V( "_s" ); 						// worker skills
+}
 else
 {												// no vintage assigned, use
-	v[3] = V( "topVint2" );						// top productivity vintage
-	i = T0( v[3] ) - 1;
-	j = FIRM1( v[3] ) - 1;						// under public skills
-	v[0] = vintProd[ i ][ j ].sp * VS_OBJ_COUNTRY( PARENT, A, i + 1, j + 1 );
+	v[4] = V( "topVint2" );						// top productivity vintage
+	i = T0( v[4] ) - 1;
+	j = FIRM1( v[4] ) - 1;
+
+	if ( v[3] )									// if firm level learning is on
+		v[1] = VS_OBJ_COUNTRY( PARENT, sp2A2, i + 1, j + 1 );// public skills
+	else
+		v[1] = vintProd[ i ][ j ].sp; 			// public skills (worker level)
 }
+
+// worker effective productivity
+v[0] = v[1] * VS_OBJ_COUNTRY( PARENT, A, i + 1, j + 1 );
 
 RESULT( v[0] * V( "laborScale" ) )				// Qp = Aeff * scale
 
@@ -589,7 +608,12 @@ V( "sAvg2" );									// make sure vintage table updt.
 
 j = V( "_fornit" );								// current machine supplier
 v[1] = VS_OBJ_COUNTRY( PARENT, A, t, j );		// vintage max. productivity
-v[2] = vintProd[ t - 1 ][ j - 1 ].sp * v[1];	// expected prod. of new workers
+
+if ( V( "flagLBU" ) )							// firm level learning-by-use?
+	v[2] = VS_OBJ_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
+else
+	v[2] = vintProd[ t - 1 ][ j - 1 ].sp * v[1];	// expected prod. of new workers
+
 v[3] = V( "_ind_ee2" ) ? v[2] : VL( "_A2e", 1 );// prod. of existing workers
 v[4] = V( "_d_Qd2e" );							// incremental production
 
@@ -679,7 +703,10 @@ Wage offer to workers in queue of firm in sector 2
 */
 
 if ( V( "_d_Ld2e" ) <= 0 )						// nobody to hire?
+{
+	EXEC_EXT( extFirm2, candidates, clear );	// clear existing applic. queue
 	END_EQUATION( CURRENT );					// keep current offer
+}
 	
 h = V( "_ind_ee2" );							// entrant in period flag
 
@@ -1134,7 +1161,7 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
 
 // hires in sector 1, scaled and rounded up
-j = ceil( ( v[2] + v[3] - v[5] ) / k );
+j = max( 0, ceil( ( v[2] + v[3] - v[5] ) / k ) );
 
 // get current top wage offered (and also sort the offers list)
 v[6] = V( "woMax2" );
@@ -1227,7 +1254,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
 
 	// firm current net demand for workers plus slack (s) scaled and rounded up
-	j = ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k );
+	j = max( 0, ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k ) );
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the most skilled or cheaper candidates until queue is exhausted

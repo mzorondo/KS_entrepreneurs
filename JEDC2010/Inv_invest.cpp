@@ -214,11 +214,19 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 	indforn = int(fornit(j));
 	age_mach(j) = 0;							// average machine age
 	double num_mach = 0;						// total firms machines
+	double firmSkill = 1, pubSkill = 1;			// skill level (default is 1)
+
 
 	for (i = 1; i <= N1; i++)
 	{
 		for (tt = t0; tt <= t; tt++)
 		{
+			if( flagLBU == 1 )							// only use skill if applicable
+			{
+				firmSkill = s2A2[tt - 1][i - 1][j - 1];	// current firm skill for that vintage
+				pubSkill = sigmaA2;						// current public skills for new vintage
+			}
+
 			num_mach += g[tt - 1][i - 1][j - 1];	// compute totals for calculating average
 			age_mach(j) += age[tt - 1][i - 1][j - 1] * g[tt - 1][i - 1][j - 1];
 
@@ -230,7 +238,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			{													// altrimenti memorizzo numero 
 				//payback=p1/(w2(j)/A(tt,i)-w2(j)/A1(indforn));	// macchine da sostituire. 
 				if (w2(j) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
-					payback = p1(1, indforn) / (w2(j) / A(tt, i) - w2(j) / A1(indforn));
+					payback = p1(1, indforn) / (w2(j) / ( firmSkill * A(tt, i) ) - w2(j) / ( pubSkill * A1(indforn) ) );
 				else 
 					plog("\n ERRORE: payback divisione per zero!!!");
 
@@ -241,7 +249,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 						plog("\n Primo Scrapping!!!");
 					contSI++;
 					g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-					C_pb[tt - 1][i - 1][j - 1] = w2(j) / A(tt, i);	// costo produzione macchine sostituire
+					C_pb[tt - 1][i - 1][j - 1] = ( 1 / firmSkill ) * w2(j) / A(tt, i);	// costo produzione macchine sostituire
 					SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati					
 				}
 			}
@@ -249,7 +257,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			{ // Macchine scrappate anche se superano eta massima
 				//npayback++;
 				g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-				C_pb[tt - 1][i - 1][j - 1] = w2(j) / A(tt, i);	// costo produzione macchine sostituire
+				C_pb[tt - 1][i - 1][j - 1] = ( 1 / firmSkill ) * w2(j) / A(tt, i);	// costo produzione macchine sostituire
 				SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati
 			}
 		}
@@ -267,6 +275,8 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 	c2e(j) = 0;
 	nmachprod = ceil(Qd(j) / dim_mach);			// Numero di macchine necessarie per produzione
 	nmp_temp = nmachprod;
+	double skill = 1;							// skill level (default is 1)
+
 
 	machtemp = K(j) / dim_mach;
 	contmach = 0;
@@ -298,9 +308,12 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 		{
 			for (tt = t0; tt <= t; tt++)
 			{
-				if (g_c[tt - 1][i - 1][j - 1] > 0 && A(tt, i) > Amax)
+				if( flagLBU == 1 )						// only use skill if applicable
+					skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
+
+				if (g_c[tt - 1][i - 1][j - 1] > 0 && ( skill * A(tt, i) ) > Amax)
 				{
-					Amax = A(tt, i);
+					Amax = skill * A(tt, i);
 					imax = i;
 					jmax = j;
 					tmax = tt;
@@ -310,17 +323,20 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 
 		if (nmachprod>0)
 		{
+			if( flagLBU == 1 )								// only use skill if applicable
+				skill = s2A2[tmax - 1][imax - 1][jmax - 1];	// current skill for best vintage
+
 			if (g_c[tmax - 1][imax - 1][jmax - 1] >= nmp_temp)	// Produzione resid. <= dim. macchina
 			{
-				A2e(j) += A(tmax, imax)*nmp_temp / nmachprod;
-				c2e(j) += ( w2(j) / A(tmax, imax) )*nmp_temp / nmachprod;
+				A2e(j) += skill * A(tmax, imax)*nmp_temp / nmachprod;
+				c2e(j) += ( 1 / skill ) * ( w2(j) / A(tmax, imax) )*nmp_temp / nmachprod;
 				g_c[tmax - 1][imax - 1][jmax - 1] -= nmp_temp;
 				nmp_temp = 0;									// usciamo da while
 			}
 			else											// Produzione resid. > dim. macchina
 			{
-				A2e(j) += A(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
-				c2e(j) += ( w2(j) / A(tmax, imax) )*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
+				A2e(j) += skill * A(tmax, imax)*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
+				c2e(j) += ( 1 / skill ) * ( w2(j) / A(tmax, imax) )*g_c[tmax - 1][imax - 1][jmax - 1] / nmachprod;
 				nmp_temp -= g_c[tmax - 1][imax - 1][jmax - 1];
 				g_c[tmax - 1][imax - 1][jmax - 1] = 0;				// Eliminiamo macchina + produttiva
 			}												// in modo che non sia scelta

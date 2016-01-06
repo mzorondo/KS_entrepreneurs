@@ -74,8 +74,8 @@ Wage premium mode (parameter flagWagePremium)
 
 Learning cumulativeness (parameter flagLearnByUsing)
 -----------------------
-0 - no learning-by-using
-1 - learning-by-using at the worker level
+0 - no worker level learning-by-using
+1 - learning-by-using at the worker level (can't be used with flagLBU=1)
 
 Other (new) relevant parameters
 -------------------------------

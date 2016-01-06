@@ -68,6 +68,7 @@ WRITE_COUNTRY( flagTCGEN, V( "flagTCGEN" ) );
 WRITE_COUNTRY( flagTC, V( "flagTC" ) );
 WRITE_COUNTRY( flagSCRAP, V( "flagSCRAP" ) );
 WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
+WRITE_COUNTRY( flagLBU, V( "flagLBU" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( nu, V( "nu" ) );
@@ -151,6 +152,10 @@ WRITE_COUNTRY( delta5, V( "delta5" ) );
 WRITE_COUNTRY( delta6, V( "delta6" ) );
 WRITE_COUNTRY( Crec, V( "Crec" ) );
 WRITE_COUNTRY( short1max, V( "short1max" ) );
+WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
+WRITE_COUNTRY( alpha1A2, V( "alpha1A2" ) );
+WRITE_COUNTRY( alpha2A2, V( "alpha2A2" ) );
+WRITE_COUNTRY( beta1A2, V( "beta1A2" ) );
 
 // reset K+S internal counters
 WRITE_COUNTRY( num, 100 );
@@ -264,6 +269,9 @@ switch ( ( int ) V( "flagTCGEN") )
 		EXEC_COUNTRY( TECHANGEND );  // Technical change endogenous
 		break;
 }
+
+// adjust productivity according to learning-by-using (sector 2 only)
+EXEC_COUNTRY( LEARNINGBYUSING );		
 
 /* ---------------------------- do support tasks ---------------------------- */
 
@@ -497,6 +505,18 @@ EQUATION( "d_Am" )
 Average productivity rate of change (bounded)
 */
 RESULT( V_COUNTRY( d_Am ) )
+
+EQUATION( "Inntot2" )
+/*
+Percentage of firms that succesfully innovate in sector 1
+*/
+RESULT( V_COUNTRY( Inntot2 ) )
+
+EQUATION( "Immtot2" )
+/*
+Percentage of firms that succesfully imitate in sector 1
+*/
+RESULT( V_COUNTRY( Immtot2 ) )
 
 EQUATION( "agetop" )
 /*
