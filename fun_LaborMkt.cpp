@@ -888,12 +888,11 @@ Open job positions for a firm in sector 2
 It doesn't consider quits (to be replaced) in current period
 */
 
-k = V( "laborScale" );							// labor scaling
 v[1] = V( "_d_Ld2e" );							// labor demand change
 v[2] = V( "zeta" );								// extra workers factor
 
 // firm current net demand for workers plus slack (s) scaled and rounded up
-RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) / k ) ) )
+RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) ) ) )
 
 
 EQUATION( "_Lvacan2e" )
@@ -1162,7 +1161,7 @@ V( "woAvg2" );									// ensure firms have set offers
 k = V( "laborScale" );							// labor scaling
 
 WRITE( "quits1", 0 );							// reset worker quits counter
-j = V( "JO1" );									// open jobs in sector 1
+j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 
 // get current top wage offered (and also sort the offers list)
 v[1] = V( "woMax2" );
@@ -1254,7 +1253,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 		// sort firm's candidate list in increasing wages order
 		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
 
-	j = VS( cur, "_JO2" );						// firm's jobs open
+	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the most skilled or cheaper candidates until queue is exhausted
@@ -1542,7 +1541,6 @@ EQUATION( "JO1" )
 Open job positions in sector 1
 */
 
-k = V( "laborScale" );							// labor scaling
 v[1] = V( "Le" );								// available labor force
 v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
 v[3] = V( "LD1dtot" );							// production labor in sector 1
@@ -1556,7 +1554,7 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
 
 // hires in sector 1, scaled and rounded up
-RESULT( max( 0, ceil( ( v[2] + v[3] - v[5] ) / k ) ) )
+RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
 
 
 EQUATION( "JO2" )
