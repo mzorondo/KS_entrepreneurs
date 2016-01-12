@@ -25,6 +25,7 @@ Label Root
 			Var: _d_A2
 			Var: _A2e
 			Var: _A2scr
+			Var: _JO2
 			Var: _L2e
 			Var: _Lc2
 			Var: _Ld2e
@@ -314,12 +315,19 @@ Label Root
 		Var: feedLaborMkt
 		Var: Aavg2e
 		Var: d_Aavg2e
+		Var: JO1
+		Var: JO2
 		Var: Le
 		Var: L1e
 		Var: L2e
 		Var: Ld2e
+		Var: Lentry
+		Var: Lentry1e
 		Var: Lentry2e
+		Var: Lexit
+		Var: Lexit1e
 		Var: Lexit2e
+		Var: Lvacan1e
 		Var: Lvacan2e
 		Var: Luavg2e
 		Var: Q2e
@@ -329,6 +337,7 @@ Label Root
 		Var: Ue
 		Var: Us
 		Var: d_Ue
+		Var: V
 		Var: sAvg2
 		Var: wMinPolicy
 		Var: woAvg2
@@ -616,12 +625,19 @@ Var: initLaborMkt 0 n + n n
 Var: feedLaborMkt 0 n + n n
 Var: Aavg2e 1 s + n n	0
 Var: d_Aavg2e 1 n + n n	0
+Var: JO1 0 n + n n
+Var: JO2 0 n + n n
 Var: Le 0 s + n n
 Var: L1e 1 s + n p	0
 Var: L2e 0 s + d p
 Var: Ld2e 0 s + n n
+Var: Lentry 0 s + n n
+Var: Lentry1e 0 n + n n
 Var: Lentry2e 0 s + n n
+Var: Lexit 0 s + n n
+Var: Lexit1e 0 n + n n
 Var: Lexit2e 0 s + n n
+Var: Lvacan1e 0 n + n n
 Var: Lvacan2e 0 s + n n
 Var: Luavg2e 0 s + n n
 Var: Q2e 0 s + n n
@@ -631,6 +647,7 @@ Var: TeAvg 0 s + n n
 Var: Ue 1 s + n n	0
 Var: Us 0 s + n n
 Var: d_Ue 1 n + n n	0
+Var: V 0 s + n n
 Var: sAvg2 0 s + n n
 Var: wMinPolicy 0 s + n n
 Var: woAvg2 1 s + n n	0
@@ -687,6 +704,7 @@ Var: _A2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _d_A2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2scr 0 s + n n
+Var: _JO2 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Lc2 0 n + n n
 Var: _Ld2e 0 n + n n
@@ -2335,6 +2353,18 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_JO1
+Open job positions in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_JO2
+Open job positions in sector 2
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Le
 Labor supply, effective work force (labor) size (employed + unemployed)
 _INIT_
@@ -2362,6 +2392,18 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Lentry
+Entry rate of labor (hires over total labor)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lentry1e
+Entry rate of labor (hires over labor employed) in sector 1 (effective)
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Lentry2e
 Entry rate of labor (hires over labor employed) in sector 2 (effective)
 
@@ -2370,10 +2412,29 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Lexit
+Exit rate of labor (fires+quits over labor employed)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lexit1e
+Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Lexit2e
 Exit rate of labor (fires over labor employed) in sector 2 (effective)
 
 'Lexit2e' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lvacan1e
+Vacancy rate of labor (unfilled positions over labor employed) in sector 1
+ (effective)
 _INIT_
 
 END_DESCRIPTION
@@ -2441,6 +2502,12 @@ Effective variation in the unemployment, SUBJECT TO LIMITS
 'd_Ue' appears in the equation for: _wo2, _w.
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_V
+Effective vacancy rate (unfilled positions over total labor supply)
+_INIT_
+
 END_DESCRIPTION
 
 Variable_sAvg2
@@ -2848,6 +2915,13 @@ Variable__A2scr
 Normalized productivity of a firm in sector 2.
 
 'A2scr' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__JO2
+Open job positions for a firm in sector 2
+It doesn't consider quits (to be replaced) in current period
 _INIT_
 
 END_DESCRIPTION

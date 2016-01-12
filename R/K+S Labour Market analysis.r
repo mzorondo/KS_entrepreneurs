@@ -22,7 +22,7 @@ expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )  # case parameter values
 aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
                "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
                "Wtot1", "Wtot2", "LD", "LS", "LD1tot", "LD2tot",
-               "LD1dtot", "LD2dtot", "Lvacan2", "Lentry2", "Lexit2", "tenure",
+               "LD1dtot", "LD2dtot", "V", "Lentry", "Lexit", "tenure",
                "U", "Ushort", "w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy", "woAvg2",
                "wrAvg", "wsAvg", "wGini", "wSD", "diff_w", "ppi", "cpi",
                "diff_cpi", "Am", "A_sd", "Am1", "Am2", "next1", "next2", "rw",
@@ -197,20 +197,20 @@ critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
 # ==== Main code ====
 
 # Create vectors and lists to hold the Monte Carlo results
-gdp.growth <- cReal.growth <- iR.growth <- Am.growth <- Am2.growth <-
-  rw.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <- Am2.sd <-
+gdp.growth <- cReal.growth <- iR.growth <- Am.growth <-
+  rw.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <-
   rw.sd <- vector(mode = "numeric", length = nSize)
-gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <- Am2.gdp.pval <-
+gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <-
   rw.gdp.pval <- totDeb.gdp.pval <- liqSale.gdp.pval <- bankrup.gdp.pval <-
   EItot.gdp.pval <- dNtot.gdp.pval <- Mutot.gdp.pval <- U.gdp.pval <-
-  Lvacan2.gdp.pval <- Lentry2.gdp.pval <- Lexit2.gdp.pval <-
+  V.gdp.pval <- Lentry.gdp.pval <- Lexit.gdp.pval <-
   vector(mode = "numeric", length = nExp)
-gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- Am2.adf <- rw.adf<-
-  gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <- Am2.bpf.adf <-
-  rw.bpf.adf<- gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <- Am2.gdp <-
+gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- rw.adf<-
+  gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <-
+  rw.bpf.adf<- gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <-
   rw.gdp <- totDeb.gdp <- liqSale.gdp <- bankrup.gdp <- EItot.gdp <-
-  dNtot.gdp <- Mutot.gdp <- U.gdp <- Lvacan2.gdp <- Lentry2.gdp <-
-  Lexit2.gdp <- list()
+  dNtot.gdp <- Mutot.gdp <- U.gdp <- V.gdp <- Lentry.gdp <-
+  Lexit.gdp <- list()
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
@@ -276,27 +276,27 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ){
     # MC averages
     exps[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp],
-                       Adata[[k]]$Lvacan2[Adata[[k]]$t > warmUp] )
+                       Adata[[k]]$V[Adata[[k]]$t > warmUp] )
     # minimum and maximum MC runs
     min[[k]] <- list( mdata[[k]]$U[mdata[[k]]$t > warmUp],
-                      mdata[[k]]$Lvacan2[mdata[[k]]$t > warmUp] )
+                      mdata[[k]]$V[mdata[[k]]$t > warmUp] )
     max[[k]] <- list( Mdata[[k]]$U[Mdata[[k]]$t > warmUp],
-                      Mdata[[k]]$Lvacan2[Mdata[[k]]$t > warmUp] )
+                      Mdata[[k]]$V[Mdata[[k]]$t > warmUp] )
     # MC confidence interval
     lo[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp] -
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$Lvacan2[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lvacan2[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+                     Adata[[k]]$V[Adata[[k]]$t > warmUp] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
     hi[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp] +
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$Lvacan2[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Lvacan2[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+                     Adata[[k]]$V[Adata[[k]]$t > warmUp] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
               expCol = colors, xlab = "Time", ylab = "Rate",
               tit = "Unemployment and Vacancy Rates",
-              subtit = paste( "Sector 2 only / MC runs =", nSize ),
+              subtit = paste( "MC runs =", nSize ),
               leg = c( "Unemployment", "Vacancy" ) )
 
   #
@@ -371,21 +371,23 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # filtered vacancy, unemployment and productivity
     title <- as.expression( paste( "Shimer Puzzle (", legends[k], ")" ) )
-    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / Sector 2 only / MC runs =",
+    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
                        nSize, ")" )
 
-    Am2.bpf <- bkfilter(log0(Adata[[k]]$Am2), pl = lowP, pu = highP, nfix = bpfK)
-    Lvacan2.bpf <- bkfilter(Adata[[k]]$Lvacan2, pl = lowP, pu = highP, nfix = bpfK)
+    Am.bpf <- bkfilter(log0(Adata[[k]]$Am), pl = lowP, pu = highP, nfix = bpfK)
     U.bpf <- bkfilter(Adata[[k]]$U, pl = lowP, pu = highP, nfix = bpfK)
+    V.bpf <- bkfilter(Adata[[k]]$V, pl = lowP, pu = highP, nfix = bpfK)
+    AmPlot <- Am.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Am.bpf$cycle[c(warmUp + 1 : Tmax)])]
+    UPlot <- U.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(U.bpf$cycle[c(warmUp + 1 : Tmax)])]
+    VPlot <- V.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(V.bpf$cycle[c(warmUp + 1 : Tmax)])]
+    maxYplot <- max( abs( AmPlot ), abs( UPlot ), abs( VPlot ), na.rm = TRUE )
 
-    plot(Lvacan2.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Lvacan2.bpf$cycle[c(warmUp + 1 : Tmax)])],
-         type = "l", col = "green", main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output")
-    lines(Am2.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Am2.bpf$cycle[c(warmUp + 1 : Tmax)])],
-          type = "l", col = "blue")
-    lines(U.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(U.bpf$cycle[c(warmUp + 1 : Tmax)])],
-          type = "l", col = "red")
-    legend(x = "topleft", inset = 0.03, cex = 0.8, legend = c("Vacancy", "Productivity", "Unemployment"),
-           lty = 1, lwd = 2.5, col = c("green", "blue", "red"))
+    plot( AmPlot, ylim = c( - maxYplot, maxYplot ), type = "l", col = "green",
+          main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output" )
+    lines( UPlot, type = "l", col = "blue" )
+    lines( VPlot, type = "l", col = "red" )
+    legend( x = "topleft", legend = c( "Productivity", "Unemployment", "Vacancy" ),
+           lty = 1, lwd = 2.5, col = c("green", "blue", "red" ), inset = 0.03, cex = 0.8 )
 
     for(j in 1 : nSize){  # Execute for every Monte Carlo run
 
@@ -394,7 +396,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       cReal.growth[j] <- (log0(mcData[[k]][nTsteps,"Creal",j]) - log0(mcData[[k]][1,"Creal",j])) / nTsteps
       iR.growth[j] <- (log0(mcData[[k]][nTsteps,"Ir",j]) - log0(mcData[[k]][1,"Ir",j])) / nTsteps
       Am.growth[j] <- (log0(mcData[[k]][nTsteps,"Am",j]) - log0(mcData[[k]][1,"Am",j])) / nTsteps
-      Am2.growth[j] <- (log0(mcData[[k]][nTsteps,"Am2",j]) - log0(mcData[[k]][1,"Am2",j])) / nTsteps
       rw.growth[j] <- (log0(mcData[[k]][nTsteps,"rw",j]) - log0(mcData[[k]][1,"rw",j])) / nTsteps
 
       # Apply Baxter-King filter to the series
@@ -402,7 +403,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       cReal.bpf <- bkfilter(log0(mcData[[k]][ ,"Creal",j]), pl = lowP, pu = highP, nfix = bpfK)
       iR.bpf <- bkfilter(log0(mcData[[k]][ ,"Ir",j]), pl = lowP, pu = highP, nfix = bpfK)
       Am.bpf <- bkfilter(log0(mcData[[k]][ ,"Am",j]), pl = lowP, pu = highP, nfix = bpfK)
-      Am2.bpf <- bkfilter(log0(mcData[[k]][ ,"Am2",j]), pl = lowP, pu = highP, nfix = bpfK)
       rw.bpf <- bkfilter(log0(mcData[[k]][ ,"rw",j]), pl = lowP, pu = highP, nfix = bpfK)
       totDeb.bpf <- bkfilter(log0(mcData[[k]][ ,"Debtot1",j] + mcData[[k]][ ,"Debtot2",j]),
                              pl = lowP, pu = highP, nfix = bpfK)
@@ -414,9 +414,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       dNtot.bpf <- bkfilter(mcData[[k]][ ,"dNtot",j], pl = lowP, pu = highP, nfix = bpfK)
       Mutot.bpf <- bkfilter(mcData[[k]][ ,"Mutot",j], pl = lowP, pu = highP, nfix = bpfK)
       U.bpf <- bkfilter(mcData[[k]][ ,"U",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lvacan2.bpf <- bkfilter(mcData[[k]][ ,"Lvacan2",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lentry2.bpf<- bkfilter(mcData[[k]][ ,"Lexit2",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lexit2.bpf<- bkfilter(mcData[[k]][ ,"Lexit2",j], pl = lowP, pu = highP, nfix = bpfK)
+      V.bpf <- bkfilter(mcData[[k]][ ,"V",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lentry.bpf<- bkfilter(mcData[[k]][ ,"Lentry",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lexit.bpf<- bkfilter(mcData[[k]][ ,"Lexit",j], pl = lowP, pu = highP, nfix = bpfK)
 
       # Augmented Dickey-Fuller tests for unit roots
       gdp.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"GDP",j]))
@@ -427,8 +427,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       iR.bpf.adf[[j]] <- adf.test(iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
       Am.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"Am",j]))
       Am.bpf.adf[[j]] <- adf.test(Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      Am2.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"Am2",j]))
-      Am2.bpf.adf[[j]] <- adf.test(Am2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
       rw.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"rw",j]))
       rw.bpf.adf[[j]] <- adf.test(rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
 
@@ -437,7 +435,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       cReal.sd[j] <- sd(cReal.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
       iR.sd[j] <- sd(iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
       Am.sd[j] <- sd(Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      Am2.sd[j] <- sd(Am2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
       rw.sd[j] <- sd(rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
 
       # Build the correlation structures
@@ -449,8 +446,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                          iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
       Am.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
                          Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Am2.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                             Am2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
       rw.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
                               rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
 
@@ -468,12 +463,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             Mutot.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
       U.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
                          U.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Lvacan2.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                               Lvacan2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Lentry2.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                               Lentry2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Lexit2.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                              Lexit2.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
+      V.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
+                               V.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
+      Lentry.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
+                               Lentry.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
+      Lexit.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
+                              Lexit.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
     }
 
     # Applies t test to the mean lag results to test their significance (H0: lag < critCorr)
@@ -483,7 +478,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       cReal.gdp.pval[i] <- t.test0(abs(unname(sapply(cReal.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       iR.gdp.pval[i] <- t.test0(abs(unname(sapply(iR.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       Am.gdp.pval[i] <- t.test0(abs(unname(sapply(Am.gdp, `[[`, "acf"))[i,]), critCorr, CI)
-      Am2.gdp.pval[i] <- t.test0(abs(unname(sapply(Am2.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       rw.gdp.pval[i]<- t.test0(abs(unname(sapply(rw.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       totDeb.gdp.pval[i] <- t.test0(abs(unname(sapply(totDeb.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       liqSale.gdp.pval[i] <- t.test0(abs(unname(sapply(liqSale.gdp, `[[`, "acf"))[i,]), critCorr, CI)
@@ -492,88 +486,78 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       dNtot.gdp.pval[i] <- t.test0(abs(unname(sapply(dNtot.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       Mutot.gdp.pval[i] <- t.test0(abs(unname(sapply(Mutot.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       U.gdp.pval[i] <- t.test0(abs(unname(sapply(U.gdp, `[[`, "acf"))[i,]), critCorr, CI)
-      Lvacan2.gdp.pval[i] <- t.test0(abs(unname(sapply(Lvacan2.gdp, `[[`, "acf"))[i,]), critCorr, CI)
-      Lentry2.gdp.pval[i] <- t.test0(abs(unname(sapply(Lentry2.gdp, `[[`, "acf"))[i,]), critCorr, CI)
-      Lexit2.gdp.pval[i] <- t.test0(abs(unname(sapply(Lexit2.gdp, `[[`, "acf"))[i,]), critCorr, CI)
+      V.gdp.pval[i] <- t.test0(abs(unname(sapply(V.gdp, `[[`, "acf"))[i,]), critCorr, CI)
+      Lentry.gdp.pval[i] <- t.test0(abs(unname(sapply(Lentry.gdp, `[[`, "acf"))[i,]), critCorr, CI)
+      Lexit.gdp.pval[i] <- t.test0(abs(unname(sapply(Lexit.gdp, `[[`, "acf"))[i,]), critCorr, CI)
     }
 
     # Build summary statistics table (averages and standard errors)
     key.stats <- matrix(c(mean(gdp.growth), mean(cReal.growth), mean(iR.growth),
-                          mean(Am.growth), mean(Am2.growth), mean(rw.growth),
+                          mean(Am.growth), mean(rw.growth),
 
                           sd(gdp.growth) / sqrt(nSize), sd(cReal.growth) / sqrt(nSize),
                           sd(iR.growth) / sqrt(nSize), sd(Am.growth) / sqrt(nSize),
-                          sd(Am2.growth)/ sqrt(nSize), sd(rw.growth)/ sqrt(nSize),
+                          sd(rw.growth)/ sqrt(nSize),
 
                           mean(unname(sapply(gdp.adf, `[[`, "statistic"))),
                           mean(unname(sapply(cReal.adf, `[[`, "statistic"))),
                           mean(unname(sapply(iR.adf, `[[`, "statistic"))),
                           mean(unname(sapply(Am.adf, `[[`, "statistic"))),
-                          mean(unname(sapply(Am2.adf, `[[`, "statistic"))),
                           mean(unname(sapply(rw.adf, `[[`, "statistic"))),
 
                           sd(unname(sapply(gdp.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(iR.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(Am.adf, `[[`, "statistic"))) / sqrt(nSize),
-                          sd(unname(sapply(Am2.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(rw.adf, `[[`, "statistic"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.adf, `[[`, "p.value"))),
                           mean(unname(sapply(cReal.adf, `[[`, "p.value"))),
                           mean(unname(sapply(iR.adf, `[[`, "p.value"))),
                           mean(unname(sapply(Am.adf, `[[`, "p.value"))),
-                          mean(unname(sapply(Am2.adf, `[[`, "p.value"))),
                           mean(unname(sapply(rw.adf, `[[`, "p.value"))),
 
                           sd(unname(sapply(gdp.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(iR.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(Am.adf, `[[`, "p.value"))) / sqrt(nSize),
-                          sd(unname(sapply(Am2.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(rw.adf, `[[`, "p.value"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(cReal.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(iR.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(Am.bpf.adf, `[[`, "statistic"))),
-                          mean(unname(sapply(Am2.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(rw.bpf.adf, `[[`, "statistic"))),
 
                           sd(unname(sapply(gdp.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(iR.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(Am.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
-                          sd(unname(sapply(Am2.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(rw.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(cReal.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(iR.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(Am.bpf.adf, `[[`, "p.value"))),
-                          mean(unname(sapply(Am2.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(rw.bpf.adf, `[[`, "p.value"))),
 
                           sd(unname(sapply(gdp.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(iR.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(Am.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
-                          sd(unname(sapply(Am2.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(rw.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
 
-                          mean(gdp.sd), mean(cReal.sd), mean(iR.sd), mean(Am.sd),
-                          mean(Am2.sd), mean(rw.sd),
+                          mean(gdp.sd), mean(cReal.sd), mean(iR.sd), mean(Am.sd), mean(rw.sd),
 
                           sd(gdp.sd) / sqrt(nSize), sd(cReal.sd) / sqrt(nSize),
                           sd(iR.sd) / sqrt(nSize), sd(Am.sd) / sqrt(nSize),
-                          sd(Am2.sd) / sqrt(nSize), sd(rw.sd) / sqrt(nSize),
+                          sd(rw.sd) / sqrt(nSize),
 
                           1, mean(cReal.sd) / mean(gdp.sd), mean(iR.sd) / mean(gdp.sd),
-                          mean(Am.sd) / mean(gdp.sd), mean(Am2.sd) / mean(gdp.sd),
-                          mean(rw.sd) / mean(gdp.sd) ),
+                          mean(Am.sd) / mean(gdp.sd), mean(rw.sd) / mean(gdp.sd) ),
 
-                        ncol = 6, byrow = T)
-    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Prod. (all)", "Prod. (S. 2)", "Wage (real)")
+                        ncol = 5, byrow = T)
+    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Product.", "Real wage")
     rownames( key.stats ) <- c( "avg. growth rate", " (s.e.)",
                                 "ADF test (logs)", " (s.e.)", " (p-val.)", " (s.e.)",
                                 "ADF test (bpf)", " (s.e.)", " (p-val.)", " (s.e.)",
@@ -606,9 +590,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             colSds(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             U.gdp.pval,
 
-                            colMeans(t(unname(sapply(Am2.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(Am2.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            Am2.gdp.pval,
+                            colMeans(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            Am.gdp.pval,
 
 
                             colMeans(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T),
@@ -624,17 +608,17 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             colSds(t(unname(sapply(totDeb.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             totDeb.gdp.pval,
 
-                            colMeans(t(unname(sapply(Lvacan2.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(Lvacan2.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            Lvacan2.gdp.pval,
+                            colMeans(t(unname(sapply(V.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(V.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            V.gdp.pval,
 
-                            colMeans(t(unname(sapply(Lentry2.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(Lentry2.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            Lentry2.gdp.pval,
+                            colMeans(t(unname(sapply(Lentry.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(Lentry.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            Lentry.gdp.pval,
 
-                            colMeans(t(unname(sapply(Lexit2.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(Lexit2.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            Lexit2.gdp.pval),
+                            colMeans(t(unname(sapply(Lexit.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(Lexit.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            Lexit.gdp.pval),
 
                             ncol = 2 * lags + 1, byrow = T)
     colnames( corr.struct ) <- gdp.gdp[[1]]$lag
@@ -642,7 +626,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Consumption", " (s.e.)", " (p-val.)",
                                   "Investment", " (s.e.)", " (p-val.)",
                                   "Unempl. rate", " (s.e.)", " (p-val.)",
-                                  "Prod. (Sector 2)", " (s.e.)", " (p-val.)",
+                                  "Productivity", " (s.e.)", " (p-val.)",
                                   "Wage", " (s.e.)", " (p-val.)",
                                   "Mark-up", " (s.e.)", " (p-val.)",
                                   "Total firm debt", " (s.e.)", " (p-val.)",
@@ -729,13 +713,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[3, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
 
-    labels[[4]] <- "Productivity Growth (Sector 2)"
+    labels[[4]] <- "Productivity Growth"
     units[[4]] <- "Average productivity growth rate"
     # Calculates periodic productivity growth rates for each MC series
     for(j in 1 : nSize)
       for(i in ( warmUp + 1 ) : nTsteps)
-        if(i == 1) temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"Am2",j]) -
-                                                                       log0(mcData[[k]][i - 1,"Am2",j]))
+        if(i == 1) temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"Am",j]) -
+                                                                       log0(mcData[[k]][i - 1,"Am",j]))
     # Remove +/-infinite values and replace by +/-10
     temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
     # Save full statistics
@@ -764,11 +748,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])),
                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])))
 
-    labels[[8]] <- "Vacancy (Sector 2)"
+    labels[[8]] <- "Vacancy"
     units[[8]] <- "Net vacancy rate"
     # Save full statistics directly
-    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])),
-                      min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Lvacan2", ])))
+    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])),
+                      min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])))
 
     labels[[9]] <- "Wages Spread"
     units[[9]] <- "Standard deviation wage (logs)"
@@ -866,18 +850,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         temp.stats[ 1, i - warmUp ] <- log0( mcData[[k]][ i, "U", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 1, i - warmUp ]
 
       # Calculates detrended job vacancies for selected MC series
-      temp.trends[ 2, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lvacan2", j ] * laborForce, smoothing )$trend )
+      temp.trends[ 2, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "V", j ] * laborForce, smoothing )$trend )
       for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 2, i - warmUp ] <- log0( mcData[[k]][ i, "Lvacan2", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 2, i - warmUp ]
+        temp.stats[ 2, i - warmUp ] <- log0( mcData[[k]][ i, "V", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 2, i - warmUp ]
 
       # Calculates detrended job vacancies/unemployment ratio for selected MC series
       temp.trends[ 3, ] <- hpfilter( temp.stats[ 2, ] - temp.stats[ 1, ], smoothing )$trend
       temp.stats[ 3, ] <- temp.stats[ 2, ] - temp.stats[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      temp.trends[ 4, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lentry2", j ] * laborForce, smoothing )$trend )
+      temp.trends[ 4, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] * laborForce, smoothing )$trend )
       for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 4, i - warmUp ] <- log0( mcData[[k]][ i, "Lentry2", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 4, i - warmUp ]
+        temp.stats[ 4, i - warmUp ] <- log0( mcData[[k]][ i, "Lentry", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 4, i - warmUp ]
 
       # Calculates detrended real wage for selected MC series
       temp.trends[ 7, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "rw", j ], smoothing )$trend )
@@ -921,14 +905,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    shimer.trends[ 5, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lexit2", mcCase ] * laborForce, smoothing )$trend )
+    shimer.trends[ 5, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] * laborForce, smoothing )$trend )
     for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 5, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lexit2", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 5, i - warmUp , k ]
+      shimer.stats[ 5, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lexit", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 5, i - warmUp , k ]
 
     # Calculates detrended per worker production for selected MC series
-    shimer.trends[ 6, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Am2", mcCase ], smoothing )$trend )
+    shimer.trends[ 6, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Am", mcCase ], smoothing )$trend )
     for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 6, i - warmUp, k ] <- log0( mcData[[k]][ i, "Am2", mcCase ] ) - shimer.trends[ 6, i - warmUp , k ]
+      shimer.stats[ 6, i - warmUp, k ] <- log0( mcData[[k]][ i, "Am", mcCase ] ) - shimer.trends[ 6, i - warmUp , k ]
 
     # Plot graphs
 
@@ -978,7 +962,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     plot( shimer.trends[ 6, , k ] + shimer.stats[ 6, , k ], type = "l",
           main = paste( "Labor Productivity (", legends[k], ")" ),
-          sub = paste( "( MC case =", mcCase, "/ Sector 2 only )" ),
+          sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Average labor productivity (logs)" )
     lines( shimer.trends[ 6, , k ], type = "l", lwd = 2 )
 
@@ -987,7 +971,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     twoord.plot( 1 : ( nTsteps - warmUp ), shimer.stats[ 3, , k ],
                  1 : ( nTsteps - warmUp ), shimer.stats[ 6, , k ], type = "l",
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
-                 sub = paste( "( MC case =", mcCase, "/ Sector 2 productivity )" ),
+                 sub = paste( "( MC case =", mcCase, ")" ),
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
                  rylab = "Average labor productivity (logs)", rcol = "blue",
                  lylim = c( -mL, mL ), rylim = c( -mR, mR ) )

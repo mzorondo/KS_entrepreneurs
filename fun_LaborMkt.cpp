@@ -694,6 +694,7 @@ else
 			break;
 	}
 }
+
 RESULT( v[0] )
 
 
@@ -881,22 +882,33 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_JO2" )
+/*
+Open job positions for a firm in sector 2
+It doesn't consider quits (to be replaced) in current period
+*/
+
+k = V( "laborScale" );							// labor scaling
+v[1] = V( "_d_Ld2e" );							// labor demand change
+v[2] = V( "zeta" );								// extra workers factor
+
+// firm current net demand for workers plus slack (s) scaled and rounded up
+RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) / k ) ) )
+
+
 EQUATION( "_Lvacan2e" )
 /*
 Net vacancy rate of labor (unfilled positions over labor employed) for firm
 in sector 2 (effective)
 */
 
-v[1] = V( "_d_Ld2e" );							// new available positions
-if ( V( "_ind_ee2" ) )							// is it an entrant?
-	v[2] = V( "_L2e" );							// yes: all are filled
-else
-	v[2] = V( "_L2e" ) - VL( "_L2e", 1 );		// no: effective filled pos.
+v[1] = V( "_L2e" );								// current number of workers
+v[2] = V( "_JO2" );								// current open positions
 
-if ( v[1] > 0 )									// if there were new open pos.
-	v[0] = max( 0, min( 1, 1 - v[2] / v[1] ) );	// compute net vacancy (0<x<1)
+if( v[1] == 0 )									// firm has no worker?
+	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
 else
-	v[0] = 0;									// or no vacancy
+	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
 
@@ -1148,23 +1160,12 @@ V( "applAvg" );									// and applications are done
 V( "woAvg2" );									// ensure firms have set offers
 
 k = V( "laborScale" );							// labor scaling
-v[1] = V( "Le" );								// available labor force
-v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
-v[3] = V( "LD1dtot" );							// production labor in sector 1
-v[4] = V( "LD2dtot" );							// production labor in sector 2
-v[5] = VL( "L1e", 1 );							// existing workers in sector 1
 
 WRITE( "quits1", 0 );							// reset worker quits counter
-
-// split possible labor shortage proportionally up to a limit (to avoid crashes)
-if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
-
-// hires in sector 1, scaled and rounded up
-j = max( 0, ceil( ( v[2] + v[3] - v[5] ) / k ) );
+j = V( "JO1" );									// open jobs in sector 1
 
 // get current top wage offered (and also sort the offers list)
-v[6] = V( "woMax2" );
+v[1] = V( "woMax2" );
 
 if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled/expens.?
 	// sort sector 1 candidate list in decreasing skills/wages order
@@ -1181,15 +1182,15 @@ while ( j > 0 && firms1candidates.size() > 0 )
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
-	if ( VS( cur, "_wr" ) <= v[6] )
+	if ( VS( cur, "_wr" ) <= v[1] )
 	{
 		// already employed? First quit current job
 		if ( VS( cur, "_employed" ) )
 			quit_worker( cur );
 
 		// set wage
-		candidate.attr = v[6];					// save initial wage in list
-		WRITES( cur, "_w", v[6] );				// update worker object
+		candidate.attr = v[1];					// save initial wage in list
+		WRITES( cur, "_w", v[1] );				// update worker object
 		// flag hiring and set employer and vintage to be used by worker
 		WRITES( cur, "_justHired", 1 );
 		WRITES( cur, "_employed", 1 );			// job in sector 1
@@ -1253,8 +1254,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 		// sort firm's candidate list in increasing wages order
 		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
 
-	// firm current net demand for workers plus slack (s) scaled and rounded up
-	j = max( 0, ceil( VS( cur, "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k ) );
+	j = VS( cur, "_JO2" );						// firm's jobs open
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the most skilled or cheaper candidates until queue is exhausted
@@ -1537,6 +1537,48 @@ CYCLE( cur, "Worker" )
 RESULT( i * V( "laborScale" ) / V( "Le" ) )
 
 
+EQUATION( "JO1" )
+/*
+Open job positions in sector 1
+*/
+
+k = V( "laborScale" );							// labor scaling
+v[1] = V( "Le" );								// available labor force
+v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
+v[3] = V( "LD1dtot" );							// production labor in sector 1
+v[4] = V( "LD2dtot" );							// production labor in sector 2
+v[5] = VL( "L1e", 1 );							// existing workers in sector 1
+
+WRITE( "quits1", 0 );							// reset worker quits counter
+
+// split possible labor shortage proportionally up to a limit (to avoid crashes)
+if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
+	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
+
+// hires in sector 1, scaled and rounded up
+RESULT( max( 0, ceil( ( v[2] + v[3] - v[5] ) / k ) ) )
+
+
+EQUATION( "JO2" )
+/*
+Open job positions in sector 2
+*/
+
+v[0] = 0;										// vacancies accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_JO2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "V" )
+/*
+Effective vacancy rate (unfilled positions over total labor supply)
+*/
+
+RESULT( ( V( "JO1" ) + V( "JO2" ) ) / V( "Le" ) )
+
+
 EQUATION( "Luavg2e" )
 /*
 Average labor utilization in firms in sector 2
@@ -1590,6 +1632,24 @@ CYCLE( cur, "Firm2" )
 RESULT( i )										// sum ( quits )
 
 
+EQUATION( "Lentry" )
+/*
+Entry rate of labor (hires over total labor)
+*/
+
+RESULT( ( V( "hires1e" ) + V( "hires2e" ) ) / V( "Le" ) )
+
+
+EQUATION( "Lentry1e" )
+/*
+Entry rate of labor (hires over labor employed) in sector 1 (effective)
+*/
+
+v[1] = V( "L1e" );
+
+RESULT( ( v[1] > 0 ) ? V( "hires1e" ) / v[1] : 0 )
+
+
 EQUATION( "Lentry2e" )
 /*
 Entry rate of labor (hires over labor employed) in sector 2 (effective)
@@ -1598,6 +1658,26 @@ Entry rate of labor (hires over labor employed) in sector 2 (effective)
 v[1] = V( "L2e" );
 
 RESULT( ( v[1] > 0 ) ? V( "hires2e" ) / v[1] : 0 )
+
+
+EQUATION( "Lexit" )
+/*
+Exit rate of labor (fires+quits over labor employed)
+*/
+
+v[1] = V( "fires1e" ) + V( "quits1" ) + V( "fires2e" ) + V( "quits2" );
+
+RESULT( v[1] / V( "Le" ) )
+
+
+EQUATION( "Lexit1e" )
+/*
+Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
+*/
+
+v[1] = V( "L1e" );
+
+RESULT( ( v[1] > 0 ) ? ( V( "fires1e" ) + V( "quits1" ) ) / v[1] : 0 )
 
 
 EQUATION( "Lexit2e" )
@@ -1610,16 +1690,36 @@ v[1] = V( "L2e" );
 RESULT( ( v[1] > 0 ) ? ( V( "fires2e" ) + V( "quits2" ) ) / v[1] : 0 )
 
 
+EQUATION( "Lvacan1e" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in sector 1
+ (effective)
+*/
+
+v[1] = V( "L1e" );								// current number of workers
+v[2] = V( "JO1" );								// current open positions
+
+if( v[1] == 0 )									// firm has no worker?
+	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
+else
+	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
+
+RESULT( v[0] )
+
+
 EQUATION( "Lvacan2e" )
 /*
 Vacancy rate of labor (unfilled positions over labor employed) in sector 2
  (effective)
 */
 
-v[1] = V( "L2e" );
+v[1] = V( "L2e" );								// current number of workers
+v[2] = V( "JO2" );								// current open positions
 
-v[0] = ( v[1] > 0 ) ? V( "Ld2e" ) / v[1] - 1 : 0;
-v[0] = max( 0, v[0] );							// no negative vacancy
+if( v[1] == 0 )									// firm has no worker?
+	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
+else
+	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
 
@@ -2022,8 +2122,11 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	WRITE_COUNTRY( LD2, v[1] + v[2] - V( "LD1rdtot" ) );	// demand except R&D
 	WRITE_COUNTRY( LD2tot, v[2] );				// labor demand in sector 2
 	WRITE_COUNTRY( LD2dtot, V( "Ld2e" ) );		// desired labor demand sector 2
+	WRITE_COUNTRY( Lentry1, V( "Lentry1e" ) );	// labor entry rate in sector 1
 	WRITE_COUNTRY( Lentry2, V( "Lentry2e" ) );	// labor entry rate in sector 2
+	WRITE_COUNTRY( Lexit1, V( "Lexit1e" ) );	// labor exit rate in sector 1
 	WRITE_COUNTRY( Lexit2, V( "Lexit2e" ) );	// labor exit rate in sector 2
+	WRITE_COUNTRY( Lvacan1, V( "Lvacan1e" ) );	// labor vacan rate in sector 1
 	WRITE_COUNTRY( Lvacan2, V( "Lvacan2e" ) );	// labor vacan rate in sector 2
 	WRITE_COUNTRY( tenure, V( "TeAvg" ) );		// average tenure in job
 	WRITE_COUNTRY( Ushort, V( "Us" ) );			// Short term (1 per.) unempl.
