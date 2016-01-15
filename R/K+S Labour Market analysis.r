@@ -173,7 +173,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
-# !diagnostics suppress = twoord.plot, abs_max, plot_xy
+# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl
 
 
 # ==== Support stuff ====
@@ -825,13 +825,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cat( "\nRunning Labor market analysis...\n" )
 
   smoothing <- 1e5    # HP filter smoothing factor (lambda)
-  numStats <- 10      # number of Shimer statistics to create
+  numSeries <- 10     # number of Shimer statistics to create
+  numParam <- 5       # number of MC parameters to be estimated
   limOutl <- 0.15     # quantile limits for graphs
   remOutl <- TRUE     # remove outliers from graphs computations?
 
-  shimer.stats <- shimer.trends <- array( dim = c( numStats, nTsteps - warmUp, nExp ) )
-  temp.stats <- temp.trends <- array( dim = c( numStats, nTsteps - warmUp ) )
-  shimer.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
+  shimer.series <- array( dim = c( numSeries, nTsteps - warmUp, nExp ) )
+  temp.series <- array( dim = c( numSeries, nTsteps - warmUp ) )
+  series.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
+  shimer.param <- array( dim = c( numParam, 2, nSize, nExp ) )
+  param.labels <- list( "Beveridge curve", "Matching function", "Wage curve",
+                        "Phillips curve", "Okun curve" )
+  shimer.param.mc <- array( dim = c( numParam, 4, nExp ) )
+  param.mc.labels <- list( "b avg", "b se", "R2 avg", "R2 se" )
 
   # Calculate the data for each experiment and present it
 
@@ -844,60 +850,87 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       laborForce <- mcData[[k]][ - ( 0 : warmUp ), "LS", j ]
 
+      # Find the gaps (in level) between unemployment, vacancy, entry and exit
+      # This is used to force the average unemployment to be the same as
+      # the average vacancy and so on, so the standard deviations of logs can be
+      # compared (I guess this was the same trick Shimer used to have SDs compared)
+      # For the following analysis, this have a scale effect only
+      uvGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", j ] -
+                     mcData[[k]][ - ( 0 : warmUp ), "U", j ] )
+      fvGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", j ] -
+                       mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] )
+
       # Calculates detrended unemployment for selected MC series
-      temp.trends[ 1, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "U", j ] * laborForce, smoothing )$trend )
-      for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 1, i - warmUp ] <- log0( mcData[[k]][ i, "U", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 1, i - warmUp ]
+      series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "U", j ] + uvGap ) * laborForce )
+      temp.series[ 1, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies for selected MC series
-      temp.trends[ 2, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "V", j ] * laborForce, smoothing )$trend )
-      for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 2, i - warmUp ] <- log0( mcData[[k]][ i, "V", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 2, i - warmUp ]
+      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "V", j ] * laborForce )
+      temp.series[ 2, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies/unemployment ratio for selected MC series
-      temp.trends[ 3, ] <- hpfilter( temp.stats[ 2, ] - temp.stats[ 1, ], smoothing )$trend
-      temp.stats[ 3, ] <- temp.stats[ 2, ] - temp.stats[ 1, ]
+      temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      temp.trends[ 4, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] * laborForce, smoothing )$trend )
-      for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 4, i - warmUp ] <- log0( mcData[[k]][ i, "Lentry", j ] * laborForce[ i - warmUp ] ) - temp.trends[ 4, i - warmUp ]
+      series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] + fvGap ) * laborForce )
+      temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
-      # Calculates detrended real wage for selected MC series
-      temp.trends[ 7, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "rw", j ], smoothing )$trend )
-      for( i in ( warmUp + 1 ) : nTsteps )
-        temp.stats[ 7, i - warmUp ] <- log0( mcData[[k]][ i, "rw", j ] ) - temp.trends[ 7, i - warmUp ]
+      # Calculates detrended real log wage for selected MC series
+      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "rw", j ] )
+      temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
-      # Calculates detrended nominal wage change for selected MC series
-      temp.trends[ 8, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "w", j ], smoothing )$trend )
-      temp.stats[ 8, 1 ] <- 0
-      for( i in ( warmUp + 2 ) : nTsteps )
-        temp.stats[ 8, i - warmUp ] <- ( log0( mcData[[k]][ i, "w", j ] ) - temp.trends[ 8, i - warmUp ] ) -
-                                       ( log0( mcData[[k]][ i - 1, "w", j ] ) - temp.trends[ 8, i - warmUp - 1 ] )
+      # Calculates detrended nominal log wage change for selected MC series
+      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "w", j ] )
+      trend <- hpfilter( series, smoothing ) $ trend
+      temp.series[ 8, 1 ] <- 0
+      for( i in 2 : ( nTsteps - warmUp ) )
+        temp.series[ 8, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
       # Calculates detrended unemployment change for selected MC series
-      temp.stats[ 9, 1 ] <- 0
-      for( i in ( warmUp + 2 ) : nTsteps )
-        temp.stats[ 9, i - warmUp ] <- temp.stats[ 1, i - warmUp ] - temp.stats[ 1, i - warmUp - 1 ]
+      temp.series[ 9, 1 ] <- 0
+      for( i in 2 : ( nTsteps - warmUp ) )
+        temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
-      # Calculates detrended GDP growth for selected MC series
-      temp.trends[ 10, ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "GDP", j ], smoothing )$trend )
-      temp.stats[ 10, 1 ] <- 0
-      for( i in ( warmUp + 2 ) : nTsteps )
-        temp.stats[ 10, i - warmUp ] <- ( log0( mcData[[k]][ i, "GDP", j ] ) - temp.trends[ 10, i - warmUp ] ) -
-                                        ( log0( mcData[[k]][ i - 1, "GDP", j ] ) - temp.trends[ 10, i - warmUp - 1 ] )
+      # Calculates detrended GDP log growth for selected MC series
+      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "GDP", j ] )
+      trend <- hpfilter( series, smoothing ) $ trend
+      temp.series[ 10, 1 ] <- 0
+      for( i in 2 : ( nTsteps - warmUp ) )
+        temp.series[ 10, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
-      R2.bever <- summary( lm( temp.stats[ 2, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
-      R2.match <- summary( lm( temp.stats[ 4, ] ~ temp.stats[ 3, ] ) ) $ adj.r.squared
-      R2.wagec <- summary( lm( temp.stats[ 7, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
-      R2.phill <- summary( lm( temp.stats[ 8, ] ~ temp.stats[ 1, ] ) ) $ adj.r.squared
-      R2.okun <- summary( lm( temp.stats[ 10, ] ~ temp.stats[ 9, ] ) ) $ adj.r.squared
+      # Save curves parameters
+
+      # Beveridge curve
+      linReg <- lm( temp.series[ 2, ] ~ temp.series[ 1, ] )
+      R2.bever <- summary( linReg ) $ adj.r.squared
+      shimer.param[ 1, , j, k ] <- c( linReg $ coefficients[2], R2.bever )
+
+      # Matching function
+      linReg <- lm( temp.series[ 4, ] ~ temp.series[ 3, ] )
+      R2.match <-  summary( linReg ) $ adj.r.squared
+      shimer.param[ 2, , j, k ] <- c( linReg $ coefficients[2], R2.match )
+
+      # Wage curve
+      linReg <- lm( temp.series[ 7, ] ~ temp.series[ 1, ] )
+      R2.wagec <-  summary( linReg ) $ adj.r.squared
+      shimer.param[ 3, , j, k ] <- c( linReg $ coefficients[2], R2.wagec )
+
+      # Phillips curve
+      linReg <- lm( temp.series[ 8, ] ~ temp.series[ 1, ] )
+      R2.phill <-  summary( linReg ) $ adj.r.squared
+      shimer.param[ 4, , j, k ] <- c( linReg $ coefficients[2], R2.phill )
+
+      # Okun curve
+      linReg <- lm( temp.series[ 10, ] ~ temp.series[ 9, ] )
+      R2.okun <-  summary( linReg ) $ adj.r.squared
+      shimer.param[ 5, , j, k ] <- c( linReg $ coefficients[2], R2.okun )
+
+      # Search for the best case to present
       if( ! is.nan( R2.bever ) && ! is.nan( R2.match ) && ! is.nan( R2.wagec ) &&
           ! is.nan( R2.phill ) && ! is.nan( R2.okun ) )
         if( ( R2.bever + R2.match + R2.wagec + R2.phill + R2.okun ) > R2.total ){
           mcCase <- j
-          shimer.trends[ , , k ] <- temp.trends
-          shimer.stats[ , , k ] <- temp.stats
+          shimer.series[ , , k ] <- temp.series
           R2.total <- R2.bever + R2.match + R2.wagec + R2.phill + R2.okun
         }
     }
@@ -905,109 +938,111 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    shimer.trends[ 5, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] * laborForce, smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 5, i - warmUp, k ] <- log0( mcData[[k]][ i, "Lexit", mcCase ] * laborForce[ i - warmUp ] ) - shimer.trends[ 5, i - warmUp , k ]
+    svGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", mcCase ] -
+                   mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] )
+    series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] + svGap ) * laborForce )
+    shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
+    shimer.series[ 5, , k ] <- series - shimer.trend.5
 
-    # Calculates detrended per worker production for selected MC series
-    shimer.trends[ 6, , k ] <- log0( hpfilter( mcData[[k]][ - ( 0 : warmUp ), "Am", mcCase ], smoothing )$trend )
-    for( i in ( warmUp + 1 ) : nTsteps )
-      shimer.stats[ 6, i - warmUp, k ] <- log0( mcData[[k]][ i, "Am", mcCase ] ) - shimer.trends[ 6, i - warmUp , k ]
+    # Calculates detrended per worker log production for selected MC series
+    series <- log0( mcData[[k]][ - ( 0 : warmUp ), "Am", mcCase ] )
+    shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
+    shimer.series[ 6, , k ] <- series - shimer.trend.6
 
     # Plot graphs
 
     if( remOutl ) {
       subTitle <- paste0( "Outliers removed, included percentiles = ",
-                         limOutl * 100, "-", ( 1 - limOutl ) * 100,
-                         " / MC case = ", mcCase )
+                          limOutl * 100, "-", ( 1 - limOutl ) * 100,
+                          " / MC case = ", mcCase )
     } else {
       subTitle <- paste( "MC case =", mcCase )
     }
 
-    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 2, , k ],
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Beveridge Curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Vacancy rate" )
 
-    plot_xy( shimer.stats[ 3, , k ], shimer.stats[ 4, , k ],
+    plot_xy( shimer.series[ 3, , k ], shimer.series[ 4, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Matching Function (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
 
-    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 7, , k ],
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 7, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Wage Curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Real wage (logs)" )
 
-    plot_xy( shimer.stats[ 1, , k ], shimer.stats[ 8, , k ],
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 8, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Phillips Curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Nominal wage change (logs)" )
 
-    plot_xy( shimer.stats[ 9, , k ], shimer.stats[ 10, , k ],
+    plot_xy( shimer.series[ 9, , k ], shimer.series[ 10, , k ],
              quant = limOutl, rm.outl = remOutl,
              tit = paste( "Okun Curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment change", ylab = "GDP growth" )
 
-    plot( exp( shimer.trends[ 5, , k ] + shimer.stats[ 5, , k ] ) / laborForce, type = "l",
+    plot( shimer.series[ 5, , k ] + shimer.trend.5, type = "l",
           main = paste( "Periodic Separation (", legends[k], ")" ),
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Separation probability" )
-    lines( exp( shimer.trends[ 5, , k ] ) / laborForce, type = "l", lwd = 2 )
+    lines( shimer.trend.5, type = "l", lwd = 2 )
 
-    plot( shimer.trends[ 6, , k ] + shimer.stats[ 6, , k ], type = "l",
+    plot( shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
           main = paste( "Labor Productivity (", legends[k], ")" ),
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Average labor productivity (logs)" )
-    lines( shimer.trends[ 6, , k ], type = "l", lwd = 2 )
+    lines( shimer.trend.6, type = "l", lwd = 2 )
 
-    mL <- abs_max( shimer.stats[ 3, , k ], quant = 0 )
-    mR <- abs_max( shimer.stats[ 6, , k ], quant = 0 )
-    twoord.plot( 1 : ( nTsteps - warmUp ), shimer.stats[ 3, , k ],
-                 1 : ( nTsteps - warmUp ), shimer.stats[ 6, , k ], type = "l",
+    mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
+    mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
+    twoord.plot( 1 : ( nTsteps - warmUp ), shimer.series[ 3, , k ],
+                 1 : ( nTsteps - warmUp ), shimer.series[ 6, , k ],
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
                  sub = paste( "( MC case =", mcCase, ")" ),
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
                  rylab = "Average labor productivity (logs)", rcol = "blue",
-                 lylim = c( -mL, mL ), rylim = c( -mR, mR ) )
+                 lylim = c( -mL, mL ), rylim = c( -mR, mR ), type = "l" )
     legend( x = "topleft", inset = 0.03, cex = 0.8,
            legend = c("Vacancy-unemployment", "Productivity"),
            lwd = 2.5, col = c( "black", "blue" ) )
 
     shimer.results <- matrix( c(
-      sd( shimer.stats[ 1, , k ] ), sd( shimer.stats[ 2, , k ] ), sd( shimer.stats[ 3, , k ] ),
-      sd( shimer.stats[ 4, , k ] ), sd( shimer.stats[ 5, , k ] ), sd( shimer.stats[ 6, , k ] ),
+      sd( shimer.series[ 1, , k ] ), sd( shimer.series[ 2, , k ] ), sd( shimer.series[ 3, , k ] ),
+      sd( shimer.series[ 4, , k ] ), sd( shimer.series[ 5, , k ] ), sd( shimer.series[ 6, , k ] ),
 
-      acf( shimer.stats[ 1, , k ], plot = F )$acf[2], acf( shimer.stats[ 2, , k ], plot = F )$acf[2], acf( shimer.stats[ 3, , k ], plot = F )$acf[2],
-      acf( shimer.stats[ 4, , k ], plot = F )$acf[2], acf( shimer.stats[ 5, , k ], plot = F )$acf[2], acf( shimer.stats[ 6, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 1, , k ], plot = F )$acf[2], acf( shimer.series[ 2, , k ], plot = F )$acf[2], acf( shimer.series[ 3, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 4, , k ], plot = F )$acf[2], acf( shimer.series[ 5, , k ], plot = F )$acf[2], acf( shimer.series[ 6, , k ], plot = F )$acf[2],
 
-      1, cor(  shimer.stats[ 1, , k ], shimer.stats[ 2, , k ] ), cor(  shimer.stats[ 1, , k ], shimer.stats[ 3, , k ] ),
-      cor(  shimer.stats[ 1, , k ], shimer.stats[ 4, , k ] ), cor(  shimer.stats[ 1, , k ], shimer.stats[ 5, , k ] ),
-      cor(  shimer.stats[ 1, , k ], shimer.stats[ 6, , k ] ),
+      1, cor(  shimer.series[ 1, , k ], shimer.series[ 2, , k ] ), cor(  shimer.series[ 1, , k ], shimer.series[ 3, , k ] ),
+      cor(  shimer.series[ 1, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 1, , k ], shimer.series[ 5, , k ] ),
+      cor(  shimer.series[ 1, , k ], shimer.series[ 6, , k ] ),
 
-      NA, 1, cor(  shimer.stats[ 2, , k ], shimer.stats[ 3, , k ] ), cor(  shimer.stats[ 2, , k ], shimer.stats[ 4, , k ] ),
-      cor(  shimer.stats[ 2, , k ], shimer.stats[ 5, , k ] ), cor(  shimer.stats[ 2, , k ], shimer.stats[ 6, , k ] ),
+      NA, 1, cor(  shimer.series[ 2, , k ], shimer.series[ 3, , k ] ), cor(  shimer.series[ 2, , k ], shimer.series[ 4, , k ] ),
+      cor(  shimer.series[ 2, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 2, , k ], shimer.series[ 6, , k ] ),
 
-      NA, NA, 1, cor(  shimer.stats[ 3, , k ], shimer.stats[ 4, , k ] ), cor(  shimer.stats[ 3, , k ], shimer.stats[ 5, , k ] ),
-      cor(  shimer.stats[ 3, , k ], shimer.stats[ 6, , k ] ),
+      NA, NA, 1, cor(  shimer.series[ 3, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 3, , k ], shimer.series[ 5, , k ] ),
+      cor(  shimer.series[ 3, , k ], shimer.series[ 6, , k ] ),
 
-      NA, NA, NA, 1, cor(  shimer.stats[ 4, , k ], shimer.stats[ 5, , k ] ), cor(  shimer.stats[ 4, , k ], shimer.stats[ 6, , k ] ),
+      NA, NA, NA, 1, cor(  shimer.series[ 4, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 4, , k ], shimer.series[ 6, , k ] ),
 
-      NA, NA, NA, NA, 1, cor(  shimer.stats[ 5, , k ], shimer.stats[ 6, , k ] ),
+      NA, NA, NA, NA, 1, cor(  shimer.series[ 5, , k ], shimer.series[ 6, , k ] ),
 
       NA, NA, NA, NA, NA, 1
     ), ncol = 6, byrow = T )
 
     # Print cases table
 
-    colnames( shimer.results ) <- unlist( shimer.labels )[ 1 : 6 ]
+    colnames( shimer.results ) <- unlist( series.labels )[ 1 : 6 ]
     rownames( shimer.results ) <- cbind( c( "Standard deviation", "Quarterly autocorrelation",
-                                            unlist( shimer.labels )[ 1 : 6 ] ) )
+                                            unlist( series.labels )[ 1 : 6 ] ) )
     plot.results <- format( round( shimer.results, digits = 3), nsmall = 3 )
     plot.results[ grep( "NA", plot.results ) ] <- ""
     textplot( plot.results, cmar = 1 )
@@ -1015,9 +1050,46 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
                        mcCase, ")" )
     title( main = title, sub = subTitle )
+
+    # Find MC results for curves parameters
+    for( i in 1 : numParam ){
+      shimer.param.mc[ i, 1, k ] <- mean( shimer.param[ i, 1, , k ] )
+      shimer.param.mc[ i, 2, k ] <- sd( shimer.param[ i, 1, , k ] ) / sqrt( nSize )
+      shimer.param.mc[ i, 3, k ] <- mean( shimer.param[ i, 2, , k ] )
+      shimer.param.mc[ i, 4, k ] <- sd( shimer.param[ i, 2, , k ] ) / sqrt( nSize )
+    }
   }
 
-  rm( temp.stats, temp.trends )
+  rm( temp.series, temp.trends )
+
+  # Build per case curves statistics table
+
+  curves.param <- shimer.param.mc[ , , 1 ]
+  curves.labels <- c( paste0( param.mc.labels[[1]], "[1]" ), paste0( param.mc.labels[[2]], "[1]" ),
+                      paste0( param.mc.labels[[3]], "[1]" ), paste0( param.mc.labels[[4]], "[1]" ) )
+
+  if( nExp > 1 ){
+    # Create 2D table
+    for(k in 2 : nExp){
+      curves.param <- cbind( curves.param, shimer.param.mc[ , , k ] )
+      curves.labels <- cbind( curves.labels, c( paste0( param.mc.labels[[1]], "[", k, "]" ),
+                                                paste0( param.mc.labels[[2]], "[", k, "]" ),
+                                                paste0( param.mc.labels[[3]], "[", k, "]" ),
+                                                paste0( param.mc.labels[[4]], "[", k, "]" ) ) )
+    }
+  }
+
+  # Print curves table
+  colnames( curves.param ) <- curves.labels
+  rownames( curves.param ) <- param.labels
+
+  textplot( format( round( curves.param, digits = 4), nsmall = 4 ), cmar = 1 )
+  title <- as.expression( paste( "Curves Fitting ( all regimes )" ) )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  title( main = title, sub = subTitle )
+
+  # Write table to the disk as CSV files for Excel
+  write.csv( curves.param, paste0(folder, "/", baseName, "", k, "_curve_fit.csv"))
 
   cat( "\nDone...\n" )
 

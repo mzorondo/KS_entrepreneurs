@@ -497,12 +497,13 @@ abs_max <- function( x, quant = 0.25 ) {
 plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
                      ylab = "", tit = "", subtit = "" ){
 
-  mX <- abs_max( x, quant = quant )
-  mY <- abs_max( y, quant = quant )
   if( rm.outl ){
     x <- remove_outliers( x, quant = quant )
     y <- remove_outliers( y, quant = quant )
   }
+
+  mX <- abs_max( x, quant = quant )
+  mY <- abs_max( y, quant = quant )
 
   plot( x, y, xlim = c( -mX, mX ), ylim = c( -mY, mY ),
         main = tit, sub = paste( "(", subtit, ")" ),
@@ -517,4 +518,25 @@ plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
                                summary( regLine ) $ adj.r.squared ),
                       sprintf( "Coeff. b = %.4f",
                                regLine $ coefficients[2] ) ) )
+}
+
+#
+# ====== function [] = lm_outl( y, x, quant, rm.outl ) ======
+# Output:
+#  linear regression result, not considering outliers
+#
+# Input:
+#   x, y: series to regress
+#	  quant: limit quantile (0-1) to consider
+#   rm.outl: remove outliers regression
+#
+
+lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
+
+  if( rm.outl ){
+    x <- remove_outliers( x, quant = quant )
+    y <- remove_outliers( y, quant = quant )
+  }
+
+  return( lm( y ~ x ) )
 }
