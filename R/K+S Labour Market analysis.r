@@ -771,10 +771,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   rm(temp)
 
-  # Build case statistics table
+  # Build case statistics table and performance comparison table
 
   cases.stats <- stats[ , , 1 ]
   cases.labels <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
+  perf.comp <- stats[ , 1, 1 ]
+  perf.labels <- c( "Baseline[1]" )
 
   if( nExp > 1 ){
 
@@ -797,13 +799,25 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       lines( stats[ k, 1, ], type = "b", pch = 19 )
     }
 
-    # Create 2D stats table
+    # Create 2D stats table and performance comparison table
 
     for(k in 2 : nExp){
+
+      # Stats table
       cases.stats <- cbind( cases.stats, stats[ , , k ] )
       cases.labels <- cbind( cases.labels, c( paste0( "Avg[", k, "]" ), paste0( "SD[", k, "]" ),
                                               paste0( "Min[", k, "]" ), paste0( "Max[", k, "]" ) ) )
+
+      # Performance comparison table
+      perf.comp <- cbind( perf.comp, stats[ , 1, k ] / stats[ , 1, 1 ] )
+      t <- ( stats[ , 1, k ] - stats[ , 1, 1 ] ) / sqrt( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize )
+      df <- floor( ( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize ) ^ 2 /
+           ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 + ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
+      pval <- 2 * pt( - abs ( t ), df )
+      perf.comp <- cbind( perf.comp, pval )
+      perf.labels <- cbind( perf.labels, t( c( paste0( "Ratio[", k, "]" ), paste0( "p-val[", k, "]" ) ) ) )
     }
+
   }
 
   # Print cases table
@@ -817,6 +831,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( cases.stats, paste0(folder, "/", baseName, "", k, "_cases_stats.csv"))
+
+  # Print performance comparison table
+  colnames( perf.comp ) <- perf.labels
+  rownames( perf.comp ) <- labels
+
+  textplot( format( round( perf.comp, digits = 3), nsmall = 3 ), cmar = 1 )
+  title <- as.expression( paste( "Performance Comparison ( all regimes )" ) )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =", nSize, ")" )
+  title( main = title, sub = subTitle )
+
+  # Write table to the disk as CSV files for Excel
+  write.csv( perf.comp, paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
 
   #
   # ======= Labor market analysis =======
@@ -1089,7 +1115,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( curves.param, paste0(folder, "/", baseName, "", k, "_curve_fit.csv"))
+  write.csv( curves.param, paste0( folder, "/", baseName, "", k, "_curve_fit.csv" ) )
 
   cat( "\nDone...\n" )
 
