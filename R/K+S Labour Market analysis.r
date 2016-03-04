@@ -11,12 +11,12 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim1"                    # data files base name (same as .lsd file)
-nExp <- 1                             # number of experiments (partially build)
+baseName <- "Sim"                    # data files base name (same as .lsd file)
+nExp <- 2                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )  # case parameter values
+expVal <- c( "Fordism", "Competitive", "Case 3" )  # case parameter values
 
 # Aggregated variables to use
 aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",

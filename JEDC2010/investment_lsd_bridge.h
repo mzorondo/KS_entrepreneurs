@@ -279,7 +279,7 @@ EXEC_COUNTRY( LEARNINGBYUSING );
 if ( t == 1 ) 
 {
 	WRITE_COUNTRY( Y0, V_COUNTRY( Y ) );
-	WRITE_COUNTRY( Am0, V_OBJ_COUNTRY( Am, 1 ) );
+	WRITE_COUNTRY( Am0, V_O_COUNTRY( Am, 1 ) );
 	WRITE_COUNTRY( LD0, V_COUNTRY( LD ) );
 	WRITE_COUNTRY( Pi20, V_COUNTRY( Pitot2 ) );
 	WRITE_COUNTRY( Pi10, V_COUNTRY( Pitot1 ) );
@@ -306,7 +306,7 @@ EQUATION( "GDP" )
 /*
 Gross Domestic Product (expenditure approach).
 */
-v[0] = V_OBJ_COUNTRY( GDP, 1 );
+v[0] = V_O_COUNTRY( GDP, 1 );
 v[1] = V( "Creal" );
 v[2] = V( "Ir" );
 v[3] = V( "dNtot" );
@@ -321,7 +321,7 @@ EQUATION( "diff_GDP" )
 Gross Domestic Product growth (expenditure  approach).
 */
 if ( t > 1 )
-	v[0] = log( V_OBJ_COUNTRY( GDP, 1 ) ) - log( V_OBJ_COUNTRY( GDP, 2 ) );
+	v[0] = log( V_O_COUNTRY( GDP, 1 ) ) - log( V_O_COUNTRY( GDP, 2 ) );
 else
 	v[0] = 0.0;
 RESULT( v[0] )
@@ -462,25 +462,25 @@ EQUATION( "Divtot" )
 /*
 Total dividends paid by firms.
 */
-RESULT( V_OBJ_COUNTRY( Divtot, 1 ) )
+RESULT( V_O_COUNTRY( Divtot, 1 ) )
 
 EQUATION( "ppi" )
 /*
 Production Price Index.
 */
-RESULT( V_OBJ_COUNTRY( ppi, 1 ) )
+RESULT( V_O_COUNTRY( ppi, 1 ) )
 
 EQUATION( "cpi" )
 /*
 Consumption Price Index.
 */
-RESULT( V_OBJ_COUNTRY( cpi, 1 ) )
+RESULT( V_O_COUNTRY( cpi, 1 ) )
 
 EQUATION( "diff_cpi" )
 /*
 CPI first difference (in log).
 */
-RESULT( V_OBJ_COUNTRY( diff_cpi, 1 ) )
+RESULT( V_O_COUNTRY( diff_cpi, 1 ) )
 
 EQUATION( "d_cpi" )
 /*
@@ -492,7 +492,7 @@ EQUATION( "Am" )
 /*
 Average productivity.
 */
-RESULT( V_OBJ_COUNTRY( Am, 1 ) )
+RESULT( V_O_COUNTRY( Am, 1 ) )
 
 EQUATION( "A_sd" )
 /*
@@ -534,7 +534,7 @@ EQUATION( "G" )
 /*
 Government expenditure (exogenous demand).
 */
-RESULT( V_OBJ_COUNTRY( G, 1 ) )
+RESULT( V_O_COUNTRY( G, 1 ) )
 
 EQUATION( "Tax" )
 /*
@@ -751,7 +751,7 @@ EQUATION( "U" )
 /*
 Unemployment rate.
 */
-RESULT( V_OBJ_COUNTRY( U, 1 ) )
+RESULT( V_O_COUNTRY( U, 1 ) )
 
 EQUATION( "d_U" )
 /*
@@ -769,7 +769,7 @@ EQUATION( "w" )
 /*
 Average nominal wage.
 */
-RESULT( V_OBJ_COUNTRY( w, 2 ) )
+RESULT( V_O_COUNTRY( w, 2 ) )
 
 EQUATION( "dw" )
 /*
@@ -781,7 +781,7 @@ EQUATION( "diff_w" )
 /*
 Average nominal wage first difference (in log).
 */
-RESULT( V_OBJ_COUNTRY( diff_w, 2 ) )
+RESULT( V_O_COUNTRY( diff_w, 2 ) )
 
 EQUATION( "rw" )
 /*
@@ -808,15 +808,15 @@ EQUATION( "_A1p" )
 /*
 Productivity of a firm in sector 1.
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, A1p, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, A1p, V( "ID1" ) ) )
 
 EQUATION( "_A2" )
 /*
 Productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-if ( VS_OBJ_COUNTRY( PARENT, Ke, v[0] ) == 0 )
-	v[1] = VS_OBJ_COUNTRY( PARENT, A2, v[0] );
+if ( VS_O_COUNTRY( PARENT, Ke, v[0] ) == 0 )
+	v[1] = VS_O_COUNTRY( PARENT, A2, v[0] );
 else
 	v[1] = NAN;
 RESULT( v[1] )
@@ -826,9 +826,9 @@ EQUATION( "_A1scr" )
 Normalized productivity of a firm in sector 1.
 */
 v[0] = V( "ID1" );				// firm number
-v[1] = VS_OBJ_COUNTRY( PARENT, nclient, 1, v[0] );
-v[2] = VS_OBJ_COUNTRY( PARENT, W1, 1, v[0] );
-v[3] = VS_OBJ_COUNTRY( PARENT, A1p, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, nclient, 1, v[0] );
+v[2] = VS_O_COUNTRY( PARENT, W1, 1, v[0] );
+v[3] = VS_O_COUNTRY( PARENT, A1p, v[0] );
 v[4] = VS_COUNTRY( PARENT, A_mi );
 if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! NAMESPACE isinf( v[4] ) )
 	v[5] = log( v[3] ) - v[4];
@@ -841,11 +841,11 @@ EQUATION( "_A2scr" )
 Normalized productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_OBJ_COUNTRY( PARENT, f2, 1, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, f2, 1, v[0] );
 v[2] = VS_COUNTRY( PARENT, exit2 );
-v[3] = VS_OBJ_COUNTRY( PARENT, W2, 1, v[0] );
-v[4] = VS_OBJ_COUNTRY( PARENT, Ke, v[0] );
-v[5] = VS_OBJ_COUNTRY( PARENT, A2, v[0] );
+v[3] = VS_O_COUNTRY( PARENT, W2, 1, v[0] );
+v[4] = VS_O_COUNTRY( PARENT, Ke, v[0] );
+v[5] = VS_O_COUNTRY( PARENT, A2, v[0] );
 v[6] = VS_COUNTRY( PARENT, A_mi );
 if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! NAMESPACE isinf( v[6] ) )
 	v[7] = log( v[5] ) - v[6];
@@ -857,33 +857,33 @@ EQUATION( "_size1" )
 /*
 Size of a firm (output) in sector 1.
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, size1, 1, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, size1, 1, V( "ID1" ) ) )
 
 EQUATION( "_size2" )
 /*
 Size of a firm (output) in sector 2.
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, size2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, size2, 1, V( "ID2" ) ) )
 
 EQUATION( "_S1" )
 /*
 Sales of a firm in sector 1.
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, S1, 1, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, S1, 1, V( "ID1" ) ) )
 
 EQUATION( "_S2" )
 /*
 Sales of a firm in sector 2.
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, S2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, S2, 1, V( "ID2" ) ) )
 
 EQUATION( "_growth1" )
 /*
 Size growth (output) of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_OBJ_COUNTRY( PARENT, size1, 2, v[0] );
-v[2] = VS_OBJ_COUNTRY( PARENT, size1, 1, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, size1, 2, v[0] );
+v[2] = VS_O_COUNTRY( PARENT, size1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -895,8 +895,8 @@ EQUATION( "_growth2" )
 Size growth (output) of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_OBJ_COUNTRY( PARENT, size2, 2, v[0] );
-v[2] = VS_OBJ_COUNTRY( PARENT, size2, 1, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, size2, 2, v[0] );
+v[2] = VS_O_COUNTRY( PARENT, size2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -908,8 +908,8 @@ EQUATION( "_growthS1" )
 Growth of sales of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_OBJ_COUNTRY( PARENT, S1, 2, v[0] );
-v[2] = VS_OBJ_COUNTRY( PARENT, S1, 1, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, S1, 2, v[0] );
+v[2] = VS_O_COUNTRY( PARENT, S1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -921,8 +921,8 @@ EQUATION( "_growthS2" )
 Growth of sales of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_OBJ_COUNTRY( PARENT, S2, 2, v[0] );
-v[2] = VS_OBJ_COUNTRY( PARENT, S2, 1, v[0] );
+v[1] = VS_O_COUNTRY( PARENT, S2, 2, v[0] );
+v[2] = VS_O_COUNTRY( PARENT, S2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -933,49 +933,49 @@ EQUATION( "_ind_ee2" )
 /*
 Indicates entry in market this period (=1) or not (=0) in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, ind_ee2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, ind_ee2, V( "ID2" ) ) )
 
 EQUATION( "_mu2" )
 /*
 Mark-up of a firm in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, mu2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, mu2, 1, V( "ID2" ) ) )
 
 EQUATION( "_f2" )
 /*
 Market share of a firm in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, f2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, f2, 1, V( "ID2" ) ) )
 
 EQUATION( "_p2" )
 /*
 Price of goods from a firm in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, p2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, p2, 1, V( "ID2" ) ) )
 
 EQUATION( "_Pi2" )
 /*
 Profits of a firm in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, Pi2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, Pi2, V( "ID2" ) ) )
 
 EQUATION( "_Q2" )
 /*
 Effective production volume for a firm in sector 2 (after labor & financial constraints)
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, Q2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, Q2, 1, V( "ID2" ) ) )
 
 EQUATION( "_Qd2" )
 /*
 Desired production volume for a firm in sector 2 (after financial constraint)
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, Qd2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, Qd2, V( "ID2" ) ) )
 
 EQUATION( "_Qf2" )
 /*
 Production volume restriction before financial constraint for a firm in sector 2
 */
-RESULT( VS_OBJ_COUNTRY( PARENT, Qd, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( PARENT, Qd, V( "ID2" ) ) )
 
 EQUATION( "_fornit" )
 /*
@@ -983,11 +983,11 @@ Machine supplier for a firm in sector 2 during the period
 If no supplier is defined yet, select a random one and update K+S
 */
 j = V( "ID2" );
-i = VS_OBJ_COUNTRY( PARENT, fornit, j );
+i = VS_O_COUNTRY( PARENT, fornit, j );
 if ( i < 1 || i > VS_COUNTRY( PARENT, N1 ) )
 {	
 	i = int( RND * 10000 ) % int( VS_COUNTRY( PARENT, N1 ) ) + 1 ;
-	WRITES_OBJ_COUNTRY( PARENT, fornit, i, j );
-	WRITES_OBJ_COUNTRY( PARENT, Match, 1, j, i );
+	WRITES_O_COUNTRY( PARENT, fornit, i, j );
+	WRITES_O_COUNTRY( PARENT, Match, 1, j, i );
 }
 RESULT( i )

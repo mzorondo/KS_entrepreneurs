@@ -1,19 +1,3 @@
-// workaround for gcc bug when using LSD 6.4 in linux
-#ifndef _LSD_MAJOR_								// check for LSD lower than 7.0
-#define NAMESPACE std::
-#endif
-
-// C++ additional standard libraries
-#include <algorithm>							// sort library
-#include <list>									// list container library
-#include <vector>								// vector container library
-
-// LSD and K+S macros and objects definition
-#include "fun_head.h"							// LSD definitions
-#include "investment_include.h"					// define all K+S variables
-
-using namespace std;							// libraries name space default
-
 /******************************************************************************
 
 	LABOR MARKET ADDITIONAL OBJECTS, ATTRIBUTES, MACROS AND VARIABLES
@@ -27,17 +11,24 @@ using namespace std;							// libraries name space default
 
  ******************************************************************************/
 
-/*============================ ADDITIONAL OBJECTS ============================*/
+/*======================== ADDITIONAL CODE TO INCLUDE ========================*/
 
-struct setElem									// element of set of objects
-{
-	int ID;										// object ID number
-	object *ptr;								// pointer to the real object
-	double attr;								// ordering attribute
-};
+// LSD and K+S macros and objects definition
+#include "fun_head.h"							// LSD definitions
+#include "investment_country.h"					// K+S definitions
 
-// define list type
-typedef list< setElem > set;					// doubly-linked list of element
+// C++ additional standard libraries
+#include <algorithm>							// sort library
+#include <vector>								// vector container library
+
+// workaround for gcc bug when using LSD 6.4 in linux
+#ifndef _LSD_MAJOR_								// check for LSD lower than 7.0
+#define NAMESPACE std::
+#endif
+
+using namespace std;							// libraries name space default
+
+/*============================ ADDITIONAL CLASSES ============================*/
 
 // set comparison predicates for searching and ordering set elements
 bool sameID( setElem el1, setElem el2 ) { return el1.ID == el2.ID; };
@@ -55,33 +46,6 @@ set::iterator find_elem( set *blist, int tID )
 // define global list iterators
 set::iterator it, it1, it2;						// iterators to list sets
 
-/*========================== ADDITIONAL ATTRIBUTES ===========================*/
-
-struct extWorker								// extensions to Worker object
-{
-	object *employer2;							// pointer to sector 2 employer
-	set targetFirms;							// set of target firms
-};
-
-struct extFirm1									// extensions to Firm1 object
-{
-	set workers;								// set of effective workers
-};
-
-struct extFirm2									// extensions to Firm2 object
-{
-	set candidates;								// set of candidate workers
-	set workers;								// set of effective workers
-};
-
-struct vintageElem								// element of table of vintages
-{
-	double sp, spLag;							// public skills for vintage
-	double sAvg, sAvgLag;						// average skills for vintage
-	long workers;								// current workers using
-};
-
-
 /*============================ ADDITIONAL MACROS =============================*/
 
 // macros to pack/unpack vintage (machine technological generation) data
@@ -91,17 +55,6 @@ struct vintageElem								// element of table of vintages
 	( ( int ) trunc( X ) )
 #define FIRM1( Y ) \
 	( ( int ) round( 10000 * ( ( Y ) - trunc( Y ) ) ) )
-
-
-/*======================= ADDITIONAL GLOBAL VARIABLES ========================*/
-
-vintageElem **vintProd = NULL;					// global table of vintage
-												// productivities and skills
-set firms1workers;								// pool of sector 1 workers
-set firms1candidates;							// queue sector 1 job candidates
-set firms2wo;									// list of wage offers
-object **firms2ptr = NULL;						// pointers to firms in sec. 2
-double *firms2wgtd = NULL;						// m. share cumulative weights
 
 
 /******************************************************************************
@@ -188,6 +141,7 @@ else
 	h = floor( v[2] );
 
 // apply to each queue, until all are done, skipping repeated firms
+double *weight = VS_P_COUNTRY( PARENT, firms2wgtd );	// firms weights vector
 i = 0; 											// number of iterations limiter
 V( "firms2wgtd" );								// make sure weights are updat. 
 while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
@@ -196,14 +150,14 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 	
 	// see which firm is in that position for accumulated market share
 	// in practice, it draws firms with probability proportional to m.s.
-	double *f = upper_bound( firms2wgtd, firms2wgtd + ( int ) V( "N2" ), acMS );
+	double *f = upper_bound( weight, weight + ( int ) V( "N2" ), acMS );
 
 	// calculate position (index) in the array (same as firm ID - 1)
-	int firm = f - firms2wgtd + 1;
+	int firm = f - weight + 1;
 
 	// add firm to targets list
 	const setElem target = 
-		{ .ID = firm, .ptr = firms2ptr[ firm - 1 ], .attr = 0 };
+		{ .ID = firm, .ptr = VS_1P_COUNTRY( PARENT, firms2ptr, firm - 1 ), .attr = 0 };
 	EXEC_EXT( extWorker, targetFirms, push_back, target );
 
 	// but remove previous instance if firm is repeated
@@ -228,7 +182,8 @@ CYCLE_EXT( it, extWorker, targetFirms )
 	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
 
 if ( h > 0 && k != 1 )							// apply to setor 1 if not there
-	firms1candidates.push_back( applic );		// sector 1 queue pool
+	VS_OS_COUNTRY( PARENT, firms1candidates, push_back, applic );	
+												// sector 1 queue pool
 
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
 
@@ -427,7 +382,8 @@ if ( v[1] == 0.0 )								// discard unempl./sect.1 in t-1
 v[2] = VL( "_CQ", 1 );
 
 if ( v[2] == 0.0 )								// no production yet
-	v[0] = vintProd[ T0( v[1] ) - 1 ][ FIRM1( v[1] ) - 1 ].sp;
+	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sp );
 												// start with public skills
 else
 	v[0] = CURRENT + V( "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
@@ -454,8 +410,9 @@ else
 {
 	i = T0( v[1] );								// get current vintage coords.
 	j = FIRM1( v[1] );
-	v[2] = VS_OBJ_COUNTRY( PARENT, A, i, j );	// vintage max. productivity
-	v[3] = vintProd[ i - 1 ][ j - 1 ].sAvg;		// average vintage skills
+	v[2] = VS_O_COUNTRY( PARENT, A, i, j );		// vintage max. productivity
+	v[3] = VS_2S_COUNTRY( PARENT, vintProd, i - 1, j - 1, sAvg );
+												// average vintage skills
 }
 
 // wage gap ( w - wo ), zero for entrants
@@ -540,7 +497,7 @@ if ( v[2] > 0 )									// valid vintage?
 	{	
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
 		k = VS( cur, "ID2" ) - 1;				// employer ID
-		v[1] = VS_3DA_COUNTRY( PARENT, s2A2, i, j, k );	// employer skills
+		v[1] = VS_3A_COUNTRY( PARENT, s2A2, i, j, k );	// employer skills
 	}
 	else
 		v[1] = V( "_s" ); 						// worker skills
@@ -552,13 +509,14 @@ else
 	j = FIRM1( v[4] ) - 1;
 
 	if ( v[3] )									// if firm level learning is on
-		v[1] = VS_OBJ_COUNTRY( PARENT, sp2A2, i + 1, j + 1 );// public skills
+		v[1] = VS_O_COUNTRY( PARENT, sp2A2, i + 1, j + 1 );// public skills
 	else
-		v[1] = vintProd[ i ][ j ].sp; 			// public skills (worker level)
+		v[1] = VS_2S_COUNTRY( PARENT, vintProd, i, j, sp );
+												// public skills (worker level)
 }
 
 // worker effective productivity
-v[0] = v[1] * VS_OBJ_COUNTRY( PARENT, A, i + 1, j + 1 );
+v[0] = v[1] * VS_O_COUNTRY( PARENT, A, i + 1, j + 1 );
 
 RESULT( v[0] * V( "laborScale" ) )				// Qp = Aeff * scale
 
@@ -607,12 +565,13 @@ detailed firing and hiring processes that consider individual skills of workers.
 V( "sAvg2" );									// make sure vintage table updt.
 
 j = V( "_fornit" );								// current machine supplier
-v[1] = VS_OBJ_COUNTRY( PARENT, A, t, j );		// vintage max. productivity
+v[1] = VS_O_COUNTRY( PARENT, A, t, j );			// vintage max. productivity
 
 if ( V( "flagLBU" ) )							// firm level learning-by-use?
-	v[2] = VS_OBJ_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
+	v[2] = VS_O_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
 else
-	v[2] = vintProd[ t - 1 ][ j - 1 ].sp * v[1];	// expected prod. of new workers
+	v[2] = VS_2S_COUNTRY( PARENT, vintProd, t - 1, j - 1, sp ) * v[1];	
+												// expected prod. of new workers
 
 v[3] = V( "_ind_ee2" ) ? v[2] : VL( "_A2e", 1 );// prod. of existing workers
 v[4] = V( "_d_Qd2e" );							// incremental production
@@ -809,7 +768,7 @@ if ( ! h && v[13] > 0 )
 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
-firms2wo.push_back( offer );
+VS_OS_COUNTRY( PARENT, firms2wo, push_back, offer );
 
 RESULT( v[0] )
 
@@ -1054,7 +1013,8 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {
 	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
-	v[0] = vintProd[ T0( v[3] ) - 1 ][ FIRM1( v[3] ) - 1 ].sp;
+	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sp );
 }												// assume public skills
 else
 	v[0] /= v[1];								// weighthed average
@@ -1075,7 +1035,7 @@ for ( i = V( "oldVint2" ); i <= t; ++i )			// run across periods
 {
 	int totMach = 0;								// machine counter in period
 	for ( j = 1; j < h; ++j )						// run across suppliers
-		totMach += VS_3DA_COUNTRY( PARENT, g, i - 1, j - 1, k - 1 );
+		totMach += VS_3A_COUNTRY( PARENT, g, i - 1, j - 1, k - 1 );
 	// stop when old machines in operation are found
 	if ( totMach > 0 )
 		break;
@@ -1117,6 +1077,7 @@ v[1] = V( "Le" );								// available labor force
 v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
 v[3] = V( "LD1dtot" );							// production labor in sector 1
 v[4] = V( "LD2dtot" );							// production labor in sector 2
+set *workers = & V_P_COUNTRY( firms1workers );	// pointer to workers pool (s.1)
 
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
@@ -1126,7 +1087,7 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 j = floor( ( VL( "L1e", 1 ) - v[2] - v[3] ) / k );
 
 // check firing worker by worker in sector 1 pool, older workers fired first
-for ( i = 0, it = firms1workers.begin(); i < j && it != firms1workers.end(); )
+for ( i = 0, it = workers->begin(); i < j && it != workers->end(); )
 {
 	object *worker = it->ptr;
 	it1 = it++;									// save current, points next
@@ -1136,7 +1097,7 @@ for ( i = 0, it = firms1workers.begin(); i < j && it != firms1workers.end(); )
 		continue;								// go to next worker
 
 	WRITES( worker, "_employed", 0 );			// register fire
-	firms1workers.erase( it1 );					// remove from workers pool
+	workers->erase( it1 );						// remove from workers pool
 	++i;										// scaled equivalent fires
 }
 
@@ -1162,22 +1123,24 @@ k = V( "laborScale" );							// labor scaling
 
 WRITE( "quits1", 0 );							// reset worker quits counter
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
+set *candidates = & V_P_COUNTRY( firms1candidates );
+												// pointer to candidates pool
 
 // get current top wage offered (and also sort the offers list)
 v[1] = V( "woMax2" );
 
 if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled/expens.?
 	// sort sector 1 candidate list in decreasing skills/wages order
-	firms1candidates.sort( descend );
+	candidates->sort( descend );
 else
-	shuffle_list( &firms1candidates );			// shuffle sector candidate list
+	shuffle_list( candidates );					// shuffle sector candidate list
 
 // hire the most skilled or expensive candidates until queue is exhausted
 i = 0;											// counter to hired workers
-while ( j > 0 && firms1candidates.size() > 0 )
+while ( j > 0 && candidates->size() > 0 )
 {
 	// get the candidate worker object element and a pointer to it
-	setElem candidate = firms1candidates.front();
+	setElem candidate = candidates->front();
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
@@ -1196,14 +1159,14 @@ while ( j > 0 && firms1candidates.size() > 0 )
 		WRITES_EXT( cur, extWorker, employer2, NULL );	// not applicable for
 		WRITES( cur, "_vintage", 0.0 );			// sector 1
 		// add worker to the sector 1 worker pool
-		firms1workers.push_back( candidate );
+		V_OS_COUNTRY( firms1workers, push_back, candidate );
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
 	// remove worker from candidate queue
-	firms1candidates.pop_front();
+	candidates->pop_front();
 }
-firms1candidates.clear();						// clear job application queue
+candidates->clear();							// clear job application queue
 
 RESULT( i * k )
 
@@ -1236,13 +1199,14 @@ V( "hires1e" );									// make sure sector 1 is done
 
 k = V( "laborScale" );							// labor scaling
 int hStrat = V( "flagUseReqWageInfo" );			// hiring strategy
+set *offers = & V_P_COUNTRY( firms2wo );		// wage offers list
 
 if ( hStrat == 1 || V( "flagHeterWage" ) == 0 )	// workers presented req. wages
 	// shuffle the firms list to force random pickup every time step
-	shuffle_array( firms2ptr, V( "N2" ), &firms2wo );
+	shuffle_array( V_P_COUNTRY( firms2ptr ), V( "N2" ), offers );
 
 // firms hire employees according to the strategy order
-for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
+for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 {
 	cur = it->ptr;								// pointer to current firm
 	
@@ -1291,7 +1255,7 @@ for ( i = 0, it = firms2wo.begin(); it != firms2wo.end(); ++it )
 	WRITES( cur, "_hires2e", h * k );			// update hires count for firm
 	EXECS_EXT( cur, extFirm2, candidates, clear );// clear job application queue
 }
-firms2wo.clear();								// clear offers set
+offers->clear();								// clear offers set
 
 RESULT( i * k )
 
@@ -1306,21 +1270,21 @@ Number of workers is scaled according to the defined scale.
 k = V( "N1" );									// copy as integer
 h = VL( "oldVint2", 1 );						// oldest vintage in last period
 v[0] = VINTAGE( 1, 1 );							// initial top vintage
-v[1] = VS_OBJ_COUNTRY( PARENT, A, 1, 1 );		
-
+v[1] = V_O_COUNTRY( A, 1, 1 );		
+vintageElem **vint = V_P_COUNTRY( vintProd );	// pointer to global vintage tb.
 
 for ( i = h; i < t ; ++i )						// prepare for average calc.
 	for ( j = 0; j < k; ++j )
 	{
-		vintProd[ i ][ j ].sAvgLag = vintProd[ i ][ j ].sAvg;
-		vintProd[ i ][ j ].sAvg = 0.0;
-		vintProd[ i ][ j ].workers = 0;
+		vint[ i ][ j ].sAvgLag = vint[ i ][ j ].sAvg;
+		vint[ i ][ j ].sAvg = 0.0;
+		vint[ i ][ j ].workers = 0;
 
 		// look fot top vintage
-		if ( V_OBJ_COUNTRY( A, i + 1, j + 1 ) > v[1] )
+		if ( V_O_COUNTRY( A, i + 1, j + 1 ) > v[1] )
 		{
 			v[0] = VINTAGE( i + 1, j + 1 );		// save new top
-			v[1] = V_OBJ_COUNTRY( A, i + 1, j + 1 );
+			v[1] = V_O_COUNTRY( A, i + 1, j + 1 );
 		}
 	}
 
@@ -1337,8 +1301,8 @@ CYCLE( cur, "Worker" )							// scan all workers
 		i = T0( v[3] ) - 1;						// get last vintage coords.
 		j = FIRM1( v[3] ) - 1;
 		v[4] = VLS( cur, "_s", 1 ) * v[2];		// last skills (weighted)
-		vintProd[ i ][ j ].sAvg += v[4];		// accumulate values
-		vintProd[ i ][ j ].workers += v[2];
+		vint[ i ][ j ].sAvg += v[4];			// accumulate values
+		vint[ i ][ j ].workers += v[2];
 		v[0] += v[4];
 		v[1] += v[2];
 	}
@@ -1350,16 +1314,16 @@ for ( i = h; i < t; ++i )						// update public skills
 	bool noUser = true;							// check if someone is using
 	for ( j = 0; j < k; ++j )
 	{
-		vintProd[ i ][ j ].spLag = vintProd[ i ][ j ].sp;
-		vintProd[ i ][ j ].sp = vintProd[ i ][ j ].spLag + 
-								V( "sigma" ) * ( vintProd[ i ][ j ].sAvgLag -
-												 vintProd[ i ][ j ].spLag );
-		if ( vintProd[ i ][ j ].workers != 0 )
-			vintProd[ i ][ j ].sAvg /= vintProd[ i ][ j ].workers;
+		vint[ i ][ j ].spLag = vint[ i ][ j ].sp;
+		vint[ i ][ j ].sp = vint[ i ][ j ].spLag + 
+								V( "sigma" ) * ( vint[ i ][ j ].sAvgLag -
+												 vint[ i ][ j ].spLag );
+		if ( vint[ i ][ j ].workers != 0 )
+			vint[ i ][ j ].sAvg /= vint[ i ][ j ].workers;
 		else
-			vintProd[ i ][ j ].sAvg = vintProd[ i ][ j ].sp;
+			vint[ i ][ j ].sAvg = vint[ i ][ j ].sp;
 
-		if ( vintProd[ i ][ j ].workers != 0 )
+		if ( vint[ i ][ j ].workers != 0 )
 			noUser = false;
 	}
 
@@ -1770,13 +1734,15 @@ Highest wage offered by a firm in sector 2.
 Also sorts the firms offer list in decreasing order.
 */
 
-firms2wo.sort( descend );						// sort according to value
+set *offers = & V_P_COUNTRY( firms2wo );		// wage offers list
 
-it = firms2wo.end();							// end of list (no firm)
+offers->sort( descend );						// sort according to value
+
+it = offers->end();								// end of list (no firm)
 --it;											// pointer to last firm
 WRITE( "woMin2", it->attr );					// update min here (timing)
 
-it = firms2wo.begin();							// pointer to first firm
+it = offers->begin();							// pointer to first firm
 
 RESULT( it->attr )								// best offer value
 
@@ -1804,7 +1770,8 @@ if ( v[1] == 0 )
 	v[0] =  V( "wAvg2" );						// use sector 2 wage as proxy
 else
 {
-	for ( it = firms1workers.begin( ); it != firms1workers.end( ); ++it )
+	for ( it = V_OS_COUNTRY( firms1workers, begin ); 
+		  it != V_OS_COUNTRY( firms1workers, end ); ++it )
 		v[0] += VS( it->ptr, "_w" );
 	
 	v[0] *= k / v[1];							// compute average
@@ -2002,7 +1969,7 @@ v[2] = 1 / V( "N2" );							// share in t=1 (same for all)
 CYCLE( cur, "Firm2" )
 {
 	v[1] += ( t == 1 ) ? v[2] : VLS( cur, "_f2", 1 );
-	firms2wgtd[ i++ ] = v[1];
+	WRITE_1A_COUNTRY( firms2wgtd, i++, v[1] );
 }
 
 RESULT( 1 )
@@ -2129,7 +2096,7 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	WRITE_COUNTRY( tenure, V( "TeAvg" ) );		// average tenure in job
 	WRITE_COUNTRY( Ushort, V( "Us" ) );			// Short term (1 per.) unempl.
 	WRITE_COUNTRY( wSD, V( "wLogSDEmp" ) );		// Std. Dev. of log wages empl.
-	WRITE_OBJ_COUNTRY( w, V( "wAvgEmp" ), 1 );	// average wage for employed
+	WRITE_O_COUNTRY( w, V( "wAvgEmp" ), 1 );	// average wage for employed
 
 	v[2] = V( "wAvg1");							// average wage in sector 1
 
@@ -2137,17 +2104,17 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	CYCLE( cur, "Firm1" )						// sector 1 firms
 	{
 		i = VS( cur, "ID1" );					// firm ID
-		WRITE_OBJ_COUNTRY( w1, v[2], i );
+		WRITE_O_COUNTRY( w1, v[2], i );
 	}
 
 	CYCLE( cur, "Firm2" )						// sector 2 firms
 	{
 		j = VS( cur, "ID2" );					// firm ID
-		WRITE_OBJ_COUNTRY( A2p, VS( cur, "_A2e" ), j );		// avg. firm prod.
-		WRITE_OBJ_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
-		WRITE_OBJ_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 	// firm eff. prod.
-		WRITE_OBJ_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j ); 	// firm eff. labor
-		WRITE_OBJ_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 	// firm avg. wage
+		WRITE_O_COUNTRY( A2p, VS( cur, "_A2e" ), j );	// avg. firm prod.
+		WRITE_O_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
+		WRITE_O_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); // firm eff. prod.
+		WRITE_O_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j );// firm eff. labor
+		WRITE_O_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 	// firm avg. wage
 	}
 }
 
@@ -2174,7 +2141,7 @@ repeated searches. It has to be called only if firm objects in sector
 
 i = 0;											// index to map (FirmID - 1)
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
-	firms2ptr[ i++ ] = cur;						// save pointer to firm
+	WRITE_1A_COUNTRY( firms2ptr, i++, cur );	// save pointer to firm
 
 RESULT( 1 )
 
@@ -2231,10 +2198,6 @@ WRITEL( "wAvgEmp", v[1], -1 );					// set initial wages
 WRITEL( "wAvg2", v[1], -1 );
 WRITEL( "woAvg2", v[1], -1 );
 
-// clear sector 1 worker pool and candidates queue
-firms1workers.clear();
-firms1candidates.clear();
-
 // allocate memory for additional firm attributes (queues)
 // and synchronize initial values
 CYCLE( cur, "Firm2" )
@@ -2244,27 +2207,24 @@ CYCLE( cur, "Firm2" )
 	ADDS_EXT( cur, extFirm2 );					// allocate extended data
 }
 
-// allocate and initialize the table of vintages productivities and skills
-vintProd = new vintageElem *[ max_step ];
-k = V( "N1" );
+// initialize the table of vintages productivities and skills
 if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
 	v[4] = 1;									// start with maximum skills
 else
 	v[4] = V( "sigmaA2" );
 
+k = V( "N1" );
 for ( i = 0; i < max_step; ++i )
-{
-	vintProd[ i ] = new vintageElem [ k ];
 	for ( j = 0; j < k; ++j )
-		vintProd[ i ][ j ].sp = vintProd[ i ][ j ].sAvg = v[4];
-}
+	{
+		WRITE_2S_COUNTRY( vintProd, i, j, sp, v[4] );
+		WRITE_2S_COUNTRY( vintProd, i, j, sAvg, v[4] );
+	}
 
-// allocate memory for the table of market share cumulative weights
-h = V( "N2" );
-firms2wgtd = new double [ h ];
-// and for the firms map table
-firms2ptr = new object *[ h ];
-
+// clear sector 1 worker pool and candidates queue
+V_OS_COUNTRY( firms1workers, clear );
+V_OS_COUNTRY( firms1candidates, clear );
+	
 // update the firm ID to pointer map table
 V( "updFirms2ptr" );
 
@@ -2280,24 +2240,18 @@ MODELEND
 
 void close_sim( void )
 {
-	delete [] firms2ptr;						// free allocated tables
-	delete [] firms2wgtd;
-
-	if ( vintProd != NULL )						// do only if allocation done
-		for( int i = 0; i < max_step; ++i )		// free vintage's table
-			delete [] vintProd[ i ];
-	delete [] vintProd;
-
-	object *cur;
-
-	CYCLES( root, cur, "Firm2" )				// free Firm2 extensions
-		DELETES_EXT( cur, extFirm2 );
-
-	CYCLES( root, cur, "Worker" )				// free Worker extensions
-		DELETES_EXT( cur, extWorker );
-
+	object *cur, *cur1;
+	
 	CYCLES( root, cur, "Country" )				// scan all country objects
+	{
+		CYCLES( cur, cur1, "Firm2" )			// free Firm2 extensions
+			DELETES_EXT( cur1, extFirm2 );
+
+		CYCLES( cur, cur1, "Worker" )			// free Worker extensions
+			DELETES_EXT( cur1, extWorker );
+
 		DELETE_COUNTRY( cur );					// reclaim allocated memory
+	}
 }
 
 
@@ -2428,18 +2382,20 @@ void quit_worker( object *worker )
 {
 	set::iterator it;
 	object *cur;
+	set *workers = & VS_P_COUNTRY( worker->up, firms1workers );	
+												// pointer to worker pool
 	
 	int k = VS( root, "laborScale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
-		it = find_elem( &firms1workers, ( int ) VS( worker, "ID" ) );
+		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
-		if ( it != firms1workers.end() )
+		if ( it != workers->end( ) )
 		{
 			INCRS( worker->up, "quits1", k );
-			firms1workers.erase( it );
+			workers->erase( it );
 		}
 	}
 	else										// no: assume sector 2

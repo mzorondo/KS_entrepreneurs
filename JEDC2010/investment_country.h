@@ -1,3 +1,21 @@
+// Include c/c++ Libraries
+#include <float.h>
+#include <sstream>
+
+// Include Newmat Libraries
+#include <newmat.h>
+#include <newmatio.h>
+
+// Include K+S special math routines
+#include "gasdev.h"		// Generator of a N(0,1) from Numerical Recipes
+#include "bnldev.h"		// Generator of a Bin(n,p) from Numerical Recipes
+#include "betadev.h"	// Generator of a Beta(alfa,beta)
+#include "gammln.h"		// Logarithm of the Gamma function
+
+// Include definitions for K+S classes and macros
+#include "investment_class.h"
+
+
 /******************************************************************************
 	KScountry object class
 	----------------------
@@ -41,11 +59,16 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 	s2A2 = new double**[T];		// 3D matrix learning-by-using skill of firm j operating each machine vintage
 	CQ2A2 = new double**[T];	// 3D matrix cumulative production of firm j on each machine vintage
 	age = new int**[T];			// matrice 3D età macchine
+	vintProd = new vintageElem *[ T ];// vintages productivity simple table
+
 	Td = new double[N1 + 1];	// vettore distanza tecnologica
 	Tdw = new double[N1 + N1f + 1];
+	firms2wgtd = new double [ N2 ];// table of market share cumulative weights
+	firms2ptr = new object *[ N2 ];// firms map table
 	
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
-		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || Td == NULL || Tdw == NULL )
+		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || vintProd == NULL || Td == NULL || 
+		 Tdw == NULL || firms2wgtd == NULL || firms2ptr == NULL )
 	{
 		plog( "\n Error: out of memory." );
 		error_hard( );
@@ -61,9 +84,11 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 		s2A2[i] = new double*[N1];	
 		CQ2A2[i] = new double*[N1];	
 		age[i] = new int*[N1];		
+		vintProd[ i ] = new vintageElem [ N1 ];
 		
 		if( g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || g_c[i] == NULL || 
-			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL )
+			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL ||
+			vintProd[ i ] == NULL )
 		{
 			plog( "\n Error: out of memory." );
 			error_hard( );
@@ -116,6 +141,7 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 		delete [] s2A2[i]; 
 		delete [] CQ2A2[i]; 
 		delete [] age[i];
+		delete [] vintProd[ i ];
 	}
 	
 	delete [] g; 
@@ -126,11 +152,23 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 	delete [] s2A2; 
 	delete [] CQ2A2; 
 	delete [] age; 
+	delete [] vintProd;
 	delete [] Td; 
 	delete [] Tdw;
+	delete [] firms2wgtd;
+	delete [] firms2ptr;
 }
 
-// Define global variables
+// Define country level variables
+
+// Labor market country-wide data structures
+vintageElem **vintProd;			// global table of vintage
+								// productivities and skills
+object **firms2ptr;				// pointers to firms in sec. 2
+double *firms2wgtd;				// m. share cumulative weights
+set firms2wo;					// list of wage offers
+set firms1workers;				// pool of sector 1 workers
+set firms1candidates;			// queue sector 1 job candidates
 
 // Imprese settore machine tools
 
