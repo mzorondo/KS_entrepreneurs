@@ -383,6 +383,7 @@ Label Root
 		Param: flagSearchModeChg
 		Param: flagUseReqWageInfoChg
 		Param: flagFireRuleChg
+		Param: flagIndexWageChg
 		Param: flagIndexMinWageChg
 		Param: wuChg
 		Param: aliqChg
@@ -703,6 +704,7 @@ Param: TregChg 0 n + n n	200
 Param: flagSearchModeChg 0 n + n n	0
 Param: flagUseReqWageInfoChg 0 n + n n	1
 Param: flagFireRuleChg 0 n + n n	2
+Param: flagIndexWageChg 0 n + n n	1
 Param: flagIndexMinWageChg 0 n + n n	0.99
 Param: wuChg 0 n + n n	0.2
 Param: aliqChg 0 n + n n	0.05
@@ -2843,6 +2845,7 @@ END_DESCRIPTION
 
 Variable_regimeChange
 Indicate and control the change to the labor market regime during the simulation. It is 0 before a regime change and 1 afterwards.
+_INIT_
 
 END_DESCRIPTION
 
@@ -2871,10 +2874,19 @@ _INIT_
 All 3 instances equal to 2.
 END_DESCRIPTION
 
+Parameter_flagIndexWageChg
+Regime change value for flagIndexWage
+
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_flagIndexMinWageChg
 Regime change value for flagIndexMinWage
+
 _INIT_
 All 3 instances equal to 0.99.
+
 END_DESCRIPTION
 
 Parameter_wuChg

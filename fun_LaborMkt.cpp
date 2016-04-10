@@ -1042,6 +1042,7 @@ Changed parameters:
 	flagSearchMode -> flagSearchModeChg
 	flagUseReqWageInfo -> flagUseReqWageInfoChg
 	flagFireRule -> flagFireRuleChg
+	flagIndexWage -> flagIndexWageChg
 	flagIndexMinWage -> flagIndexMinWageChg
 	wu -> wuChg
 	aliq -> aliqChg
@@ -1054,12 +1055,13 @@ if ( t == ( int ) V( "TregChg" ) )						// in time, replace parameters
 	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 	WRITE( "flagUseReqWageInfo", V( "flagUseReqWageInfoChg" ) );
 	WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
+	WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
 	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
 	WRITE( "wu", V( "wuChg" ) );
 	WRITE( "aliq", V( "aliqChg" ) );
 	WRITE( "nQemp", V( "nQempChg" ) );
 	WRITE( "Ts", V( "TsChg" ) );
-	plog( " \nRegime changed" );
+	plog( "\n Regime changed" );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
