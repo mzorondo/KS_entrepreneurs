@@ -25,7 +25,7 @@ require( plotrix, warn.conflicts = FALSE, quietly = TRUE )
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){
-  subbotoolsFolder <- "subbotools-1.2-win64\\"
+  subbotoolsFolder <- "subbotools-1.2.1-win64\\"
 } else{
   subbotoolsFolder <- ""
 }
@@ -192,8 +192,8 @@ fit_subbotin <- function( x ){
   if( length( x ) > subboMaxSample )
     x <- sample( x, subboMaxSample )
   if( length( x ) < subboMinSample ){
-    return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
     warning( "Too few observations to fit Subbotin: returning NA")
+    return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
   }
 
   if( useSubbotools ){

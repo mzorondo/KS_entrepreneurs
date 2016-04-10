@@ -1,16 +1,3 @@
-/******************************************************************************
-
-	LABOR MARKET ADDITIONAL OBJECTS, ATTRIBUTES, MACROS AND VARIABLES
-	-----------------------------------------------------------------
-
-	These objects extend the standard K+S model objects for firms (sector 2)
-	and workers, adding the required additional non-float point attributes.
-	
-	The additional attributes are "hooked" to the standard LSD objects and
-	can be easily accessed with the provided C macros. 
-
- ******************************************************************************/
-
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
 
 // LSD and K+S macros and objects definition
@@ -56,6 +43,11 @@ set::iterator it, it1, it2;						// iterators to list sets
 #define FIRM1( Y ) \
 	( ( int ) round( 10000 * ( ( Y ) - trunc( Y ) ) ) )
 
+MODELBEGIN
+
+fast = true;									// disable full logging (=true)
+
+//DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
 /******************************************************************************
 
@@ -65,12 +57,6 @@ set::iterator it, it1, it2;						// iterators to list sets
 	Equations that are specific to the labor market model are coded below.
  
  ******************************************************************************/
-
-MODELBEGIN
-
-fast = true;									// disable full logging (=true)
-
-//DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
 /*========================= WORKER OBJECT EQUATIONS ==========================*/
 
@@ -1047,6 +1033,41 @@ RESULT( i )
 /*======================== COUNTRY OBJECT EQUATIONS ==========================*/
 
 /*------------------------------ Key equations -------------------------------*/
+
+EQUATION( "regimeChange" )
+/*
+Produces a labor market regime change at the time step defined in TregChg
+If TregChg is zero, there is no regime change
+Changed parameters:
+	flagSearchMode -> flagSearchModeChg
+	flagUseReqWageInfo -> flagUseReqWageInfoChg
+	flagFireRule -> flagFireRuleChg
+	flagIndexMinWage -> flagIndexMinWageChg
+	wu -> wuChg
+	aliq -> aliqChg
+	nQemp -> nQempChg
+	Ts -> TsChg
+*/
+
+if ( t == ( int ) V( "TregChg" ) )						// in time, replace parameters
+{
+	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
+	WRITE( "flagUseReqWageInfo", V( "flagUseReqWageInfoChg" ) );
+	WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
+	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
+	WRITE( "wu", V( "wuChg" ) );
+	WRITE( "aliq", V( "aliqChg" ) );
+	WRITE( "nQemp", V( "nQempChg" ) );
+	WRITE( "Ts", V( "TsChg" ) );
+	plog( " \nRegime changed" );
+	PARAMETER;									// no more evaluate this eq.
+	v[0] = 1;
+}
+else
+	v[0] = 0;									// no change
+
+RESULT( v[0] )
+	
 
 EQUATION( "searchProb" )
 /*
