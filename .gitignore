@@ -6,6 +6,9 @@ run_gdb.bat
 *.png
 *.csv
 *.res
+*.tot
 *.gz
 makefileNW
 src/
+R/data/
+.Rproj.user

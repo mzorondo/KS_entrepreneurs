@@ -99,6 +99,10 @@ for( k in 1 : nExp ){
 
   cat( "Number of MC cases: ", nSize, "\n" )
   cat( "Number of periods: ", nTsteps, "\n" )
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep != -1 )
+    nTsteps <- min( nKeep, nTsteps )
+  cat( "Number of used periods: ", nTsteps, "\n" )
   cat( "Number of variables: ", nVar, "\n\n" )
 
   cat( "Reading data from files...\n\n" )

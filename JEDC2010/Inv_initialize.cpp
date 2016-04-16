@@ -57,6 +57,12 @@ void INITIALIZE(void)
 	l2 = 1;								// Uguali ad 1 per via del logaritmo
 	W1 = W10;
 	W2 = W20;
+	if ( ( long ) K0 % ( int ) dim_mach != 0 )
+	{
+		if ( ! fast )
+			plog( "\n Warning: K0 has to be a multiple of dim_mach, adjusting" );
+		K0 = ( floor( K0 / dim_mach ) + 1 ) * dim_mach;
+	}
 	K = K0;								// Inizializzo capitale impresa
 	LS = LS0;
 	U(2) = 1;
@@ -130,8 +136,6 @@ void INITIALIZE(void)
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;
 
-	if (N2%N1 != 0)
-		plog("\n ERRORE DI INIZIALIZZAZIONE!!!!!");
 	Match = 0;
 
 	for (i = 1; i <= N1; i++)
@@ -217,10 +221,6 @@ void INITIALIZE(void)
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;
-
-	if (N2%N1 != 0)
-		plog("\n ERRORE DI INIZIALIZZAZIONE!!!!!");
-
 	Match = 0;
 
 	for (i = 1; i <= N1; i++)

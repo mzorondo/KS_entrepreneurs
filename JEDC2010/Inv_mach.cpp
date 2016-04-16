@@ -103,11 +103,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			n_mach(j) = K(j) / dim_mach;						// calcolo nuovo prezzo vendita e
 			c2(1, j) = 0;										// costo totale macchine acquistate
 			A2(j) = 0;
-			for (i = 1; i <= N1; i++)
-			{
-				for (tt = t0; tt <= t; tt++)
-				{
-					if (n_mach(j)>0)
+			if (n_mach(j)>0)
+				for (i = 1; i <= N1; i++)
+					for (tt = t0; tt <= t; tt++)
 					{
 						if( flagLBU == 1 )						// only use skill if applicable
 							skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
@@ -116,10 +114,16 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 						c2(1, j) += ( 1 / skill ) * ( w2(j) / A(tt, i) )*g[tt - 1][i - 1][j - 1] / n_mach(j);
 						A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 					}
-					else {
-						plog("\n ERRORE nmach = 0!!! ");
-					}
-				}
+			else
+				if ( ! fast )
+					plog("\n Firm has no machine!!! ");
+			
+			if ( c2(1, j) <= 0 || isnan( c2(1, j) ) || A2(j) <= 0 || isnan( A2(j) ) )
+			{
+				if ( n_mach(j) > 0 && ! fast )
+					plog( "\n Warning: invalid unit cost c2 or productivity A2!!!" );
+				c2(1, j) = c2tot;							// use average cost
+				A2(j) = Am2;								// and average productivity
 			}
 
 			// define the return-to-the-average stickness factor for mark-up
@@ -155,7 +159,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	}
 
 	for (j = 1; j <= N2; j++)
-	{
+	{											// Se impresa che produce beni di consumo non ha
+		if (fornit(j) < 1 || fornit(j) > N1)	// il fornitore, perche e morto nel turno precedente
+		{										// ne ottiene uno in maniera random
+			fornit(j) = int(RND * 10000) % N1 + 1;
+			Match(j, fornit(j)) = 1;
+		}
+
 		indforn = int(fornit(j));									// Indice fornitore
 		if (I(2, j) > 0)
 		{

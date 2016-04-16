@@ -112,7 +112,6 @@ Label Root
 		Param: N1
 		Param: N1f
 		Param: N2
-		Param: T
 		Param: W10
 		Param: W20
 		Param: a
@@ -292,7 +291,6 @@ Label Root
 		Param: flagWagePremium
 		Param: flagLearnByUsing
 		Param: epsilon
-		Param: iota
 		Param: kappa
 		Param: lambda
 		Param: muMin
@@ -422,7 +420,6 @@ Param: LS0 0 n + n n	250000
 Param: N1 0 n + n n	50
 Param: N1f 0 n + n n	50
 Param: N2 0 n + n n	200
-Param: T 0 n + n n	600
 Param: W10 0 n + n n	10000
 Param: W20 0 n + n n	10000
 Param: a 0 n + n n	0.1
@@ -601,8 +598,7 @@ Param: flagNegProdWage 0 n + n n	0
 Param: flagHeterWage 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
 Param: flagLearnByUsing 0 n + n n	0
-Param: epsilon 0 n + n n	0.1
-Param: iota 0 n + n n	1
+Param: epsilon 0 n + n n	0.02
 Param: kappa 0 n + n n	1
 Param: lambda 0 n + n n	1
 Param: muMin 0 n + n n	0
@@ -995,12 +991,6 @@ Parameter_N2
 Numero imprese industria manufatturiera
 _INIT_
  All 1 instances equal to 200.
-END_DESCRIPTION
-
-Parameter_T
-Numero cicli temporali
-_INIT_
- All 1 instances equal to 600.
 END_DESCRIPTION
 
 Parameter_W10
@@ -2136,8 +2126,10 @@ Parameter_flagUseReqWageInfo
 First-mover in hiring:
 0 - firms move first
 1 - workers move first
+
 _INIT_
 All 1 instances equal to 0.
+
 END_DESCRIPTION
 
 Parameter_flagFireRule
@@ -2209,13 +2201,7 @@ END_DESCRIPTION
 Parameter_epsilon
 Minimum wage increment to change jobs ("menu cost") (fraction >0)
 _INIT_
-All 1 instances equal to 0.1.
-END_DESCRIPTION
-
-Parameter_iota
-Share of job searching workers (>0)
-_INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 0.02.
 END_DESCRIPTION
 
 Parameter_kappa

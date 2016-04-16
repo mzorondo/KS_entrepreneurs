@@ -127,19 +127,22 @@ else
 	h = floor( v[2] );
 
 // apply to each queue, until all are done, skipping repeated firms
+V( "firms2wgtd" );								// make sure weights are updat. 
 double *weight = VS_P_COUNTRY( PARENT, firms2wgtd );	// firms weights vector
 i = 0; 											// number of iterations limiter
-V( "firms2wgtd" );								// make sure weights are updat. 
+k = V( "N2" );									// number of firms
 while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 {
 	double acMS = RND;							// take a random number in [0,1]
 	
 	// see which firm is in that position for accumulated market share
 	// in practice, it draws firms with probability proportional to m.s.
-	double *f = upper_bound( weight, weight + ( int ) V( "N2" ), acMS );
+	double *f = upper_bound( weight, weight + k, acMS );
 
 	// calculate position (index) in the array (same as firm ID - 1)
 	int firm = f - weight + 1;
+	if ( firm > k )								// work-around for errors
+		firm = k;
 
 	// add firm to targets list
 	const setElem target = 
@@ -1050,7 +1053,7 @@ Changed parameters:
 	Ts -> TsChg
 */
 
-if ( t == ( int ) V( "TregChg" ) )						// in time, replace parameters
+if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
 	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 	WRITE( "flagUseReqWageInfo", V( "flagUseReqWageInfoChg" ) );
@@ -1995,7 +1998,10 @@ CYCLE( cur, "Firm2" )
 	WRITE_1A_COUNTRY( firms2wgtd, i++, v[1] );
 }
 
-RESULT( 1 )
+if ( v[1] < 0.999 || v[1] > 1.001 )
+	plog( "\n Error: sum of market shares is inconsistent!!!" );
+
+RESULT( v[1] )
 
 
 EQUATION( "Q2e" )
@@ -2134,9 +2140,9 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	{
 		j = VS( cur, "ID2" );					// firm ID
 		WRITE_O_COUNTRY( A2p, VS( cur, "_A2e" ), j );	// avg. firm prod.
-		WRITE_O_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
 		WRITE_O_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); // firm eff. prod.
 		WRITE_O_COUNTRY( Ld2, VS( cur, "_L2e" ), 1, j );// firm eff. labor
+		WRITE_O_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
 		WRITE_O_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 	// firm avg. wage
 	}
 }
@@ -2187,13 +2193,20 @@ CYCLE( cur, "Worker" )
 
 WRITE( "laborScale", 1.0 );						// assume no scaling needed
 
-if ( V( "LS0" ) == 0 )							// setting from existing objects
+v[0] =  floor( V( "LS0" ) );
+if ( v[0] == 0 )								// setting from existing objects
 	WRITE( "LS0", i );
 else
-	if ( V( "LS0" ) != i )						// is scaling needed?
+	if ( v[0] != i )							// is scaling needed?
 	{
 		if ( ! fast )
 			plog( "\n Warning: Labor being scaled!");
+		if( ( int ) v[0] % i != 0 ) 			// scale has to be integer
+		{
+			if ( ! fast )
+				plog( " (LS0 adjusted downwards)" );
+			WRITE( "LS0", v[0] - ( int ) v[0] % i );
+		}
 		WRITE( "laborScale", V( "LS0" ) / i );	// set scaling
 	}
 
@@ -2225,7 +2238,9 @@ WRITEL( "woAvg2", v[1], -1 );
 // and synchronize initial values
 CYCLE( cur, "Firm2" )
 {
-	WRITELS( cur, "_wo2", v[1], -1 );			// set last offered wage
+	WRITES( cur, "_sAvg2", v[1] );				// set average skills,
+	WRITES( cur, "_wAvg2", v[1] );				// average wage
+	WRITELS( cur, "_wo2", v[1], -1 );			// and last offered wage
 	WRITELS( cur, "_p2", ( 1 + V( "mi2" ) ) * v[1] / V( "A0" ), -1 );// price
 	ADDS_EXT( cur, extFirm2 );					// allocate extended data
 }

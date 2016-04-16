@@ -11,7 +11,7 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                    # data files base name (same as .lsd file)
+baseName <- "Sim"                     # data files base name (same as .lsd file)
 nExp <- 2                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
@@ -103,6 +103,10 @@ for( k in 1 : nExp ){
 
   cat( "Number of MC cases: ", nSize, "\n" )
   cat( "Number of periods: ", nTsteps, "\n" )
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep != -1 )
+    nTsteps <- min( nKeep, nTsteps )
+  cat( "Number of used periods: ", nTsteps, "\n" )
   cat( "Number of variables: ", nVar, "\n\n" )
 
   cat( "Reading data from files...\n\n" )

@@ -99,12 +99,16 @@ for(k in 1 : nExp){
 
   cat( "Number of MC cases: ", nSize, "\n" )
   cat( "Number of periods: ", nTsteps, "\n" )
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep != -1 )
+    nTsteps <- min( nKeep, nTsteps )
+  cat( "Number of used periods: ", nTsteps, "\n" )
   cat( "Number of variables: ", origNvar, "\n\n" )
 
   cat( "Reading data from files...\n\n" )
 
   # Read data from text files and format it as 4D array with labels
-  dataSet <- read.4d.lsd( myFiles, col.names = firmVar )
+  dataSet <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop, nrows= nKeep )
   nFirms <- dim( dataSet )[ 3 ]         # total number of firms (instances)
 
   cat( "Number of firms: ", nFirms, "\n\n" )

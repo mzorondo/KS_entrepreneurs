@@ -24,25 +24,76 @@ object containing this variable (that is run only once).
 
 // count objects for firms in sectors 1 and 2
 v[0] = v[1] = 0;
-CYCLE(cur, "Firm1")
+CYCLE( cur, "Firm1" )
 	v[0]++;
-CYCLE(cur, "Firm2")
+CYCLE( cur, "Firm2" )
 	v[1]++;
 
-if ( V( "N1" ) != v[0] && V( "N1" ) != 0 )
-	plog( "\nWarning: N1 being updated!");
-if ( V( "N2" ) != v[1] && V( "N2" ) != 0 )
-	plog( "\nWarning: N2 being updated!");
+// make objects numbers and parameters consistent
+v[2] = floor( V( "N1" ) );
+v[3] = floor( V( "N2" ) );
 
-WRITE( "N1", v[0] );
-WRITE( "N2", v[1] );
+if ( ( int ) v[3] % ( int ) v[2] != 0 )			// N2 has to be a multiple of N1
+{
+	if ( ! fast )
+		plog( "\n Warning: N2 has to be a multiple of N1, adjusting N2!");
+	v[3] -= ( int ) v[3] % ( int ) v[2];		// adjust downward
+	WRITE( "N2", v[3] );
+}
 
-// give sequential number to firm objects
+if( v[2] == 0 )
+	WRITE( "N1", v[0] );
+else
+	if ( v[2] != v[0] )
+	{
+		if ( ! fast )
+			plog( "\n Warning: Firm1 object number being updated!");
+		i = 0;
+		if( v[2] > v[0] )
+			ADDNOBJ( "Firm1", v[2] - v[0] );
+		else
+			CYCLE_SAFE( cur, "Firm1" )
+				if ( ++i > v[2] )
+					DELETE( cur );
+	}
+	
+if( v[3] == 0 )
+	WRITE( "N2", v[1] );
+else
+	if ( v[3] != v[1] )
+	{
+		if ( ! fast )
+			plog( "\n Warning: Firm2 object number being updated!");
+		i = 0;
+		if( v[3] > v[1] )
+			ADDNOBJ( "Firm2", v[3] - v[1] );
+		else
+			CYCLE_SAFE( cur, "Firm2" )
+				if ( ++i > v[3] )
+					DELETE( cur );
+		
+	}
+
+// give sequential number to firm objects and force update at t=1
 v[0] = v[1] = 1;
+v[2] = V( "A0" );
+
 CYCLE( cur, "Firm1" )
+{
 	WRITES( cur, "ID1", v[0]++ );
+	WRITES( cur, "_A1p", v[2] );
+	WRITES( cur, "_A1scr", v[2] );
+}
 CYCLE( cur, "Firm2" )
+{
 	WRITES( cur, "ID2", v[1]++ );
+	WRITES( cur, "_A2scr", v[2] );
+	WRITELS( cur, "_A2", 0, -1 );
+	WRITELS( cur, "_d_A2", 0, -1 );
+	WRITELS( cur, "_Pi2", 0, -1 );
+	WRITELS( cur, "_f2", 0, -1 );
+	WRITELS( cur, "_p2", 0, -1 );
+}
 
 // create the new K+S country inside current object
 ADD_COUNTRY( V( "N2" ), V( "N1" ), V( "N1f" ) );
@@ -71,6 +122,7 @@ WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
 WRITE_COUNTRY( flagLBU, V( "flagLBU" ) );
 
 // set K+S country parameters
+WRITE_COUNTRY( T, max_step );
 WRITE_COUNTRY( nu, V( "nu" ) );
 WRITE_COUNTRY( xi, V( "xi" ) );
 WRITE_COUNTRY( o1, V( "o1" ) );

@@ -542,3 +542,18 @@ int nextmax2;
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
 };
+
+//-------------------------------------------------------------------------------------------
+
+// read helpers for Newmat objects in GDB
+double __attribute__ (( noinline )) mat( Matrix const &m, int i, int j )	
+{
+	asm( "" );					// prevent inlining
+	return m( i, j );
+}
+
+double __attribute__ (( noinline )) vec( RowVector const &m, int i )	
+{
+	asm( "" );					// prevent inlining
+	return m( i );
+}

@@ -3,16 +3,6 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 	ftot = 0;
 	flag = 0;
 
-	for (j = 1; j <= N2; j++)							// Se impresa che produce beni di consumo non ha 
-	{												// il fornitore, perche e morto nel turno precedente
-		// ne ottiene uno in maniera random
-		if (fornit(j) < 1 || fornit(j) > N1)
-		{
-			fornit(j) = int(RND * 10000) % N1 + 1;
-			Match(j, fornit(j)) = 1;
-		}
-	}
-
 	for (i = 1; i <= N1; i++)		// Per ogni impresa che produce macchinari, determinano quali
 	{							// potenziali clienti riceveranno la brochure
 		nclient(1, i) = 0;

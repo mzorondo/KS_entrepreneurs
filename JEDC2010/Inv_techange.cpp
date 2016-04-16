@@ -408,9 +408,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			A1ptop(1) = A1p(i);
 	}
 	if ((A1top(1) == 1 || A1ptop(1) == 1) && t>1)
-	{
-		plog("\n ERRORE: A1top o A1ptop == 1 !!!");
-	}
+		if( ! fast )
+			plog( "\n Warning: A1top or A1ptop == 1 in t > 1!!!" );
 
 	for (i = 1; i <= N1; i++)									// Calcolo max produttività imprese esistenti
 	{

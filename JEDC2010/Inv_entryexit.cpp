@@ -49,7 +49,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (j = 1; j <= N2; j++)
 	{
-		if (f2(1, j) >= exit2 && W2(1, j) > 0)
+		if (f2(1, j) >= exit2 && W2(1, j) > 0 && Q2(1, j) >= 1 )
 		{
 			Km += K(j);
 			W2m += W2(1, j);

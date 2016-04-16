@@ -77,6 +77,20 @@ Learning cumulativeness (parameter flagLearnByUsing)
 0 - no worker level learning-by-using
 1 - learning-by-using at the worker level (can't be used with flagLBU=1)
 
+Regime change control and parameters (TregChg)
+------------------------------------
+0 = no regime change during simulation
+t = regime change in t by changing parameters:
+	flagFireRule -> flagFireRuleChg
+	flagIndexWage -> flagIndexWageChg
+	flagIndexMinWage -> flagIndexMinWageChg
+	flagSearchMode -> flagSearchModeChg
+	flagUseReqWageInfo -> flagUseReqWageInfoChg
+	aliq -> aliqChg
+	nQemp -> nQempChg
+	Ts -> TsChg
+	wu -> wuChg
+
 Other (new) relevant parameters
 -------------------------------
 nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
@@ -85,6 +99,9 @@ Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memo
 w0 = initial wage of employed workers
 w_min = initial minimum wage imposed on firms when hiring
 wu = multiple of the average wage to calculate unemployment benefit (<1)
+aliq = tax rate to pay for unemployment benefit
+epsilon = wage increment request
+psi2/psi4 = global and firm-level wage indexation to productivity
 wcapx = wage change multiple cap (>1), set to 0 for no cap
 maxShort1 = maximum shortage allowed in sector 1 (0-1)
 
