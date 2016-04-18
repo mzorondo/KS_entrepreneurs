@@ -280,7 +280,7 @@ void CANCMACH(void)
 // base al loro costo di produzione.
 
 {
-	scrapmax = SI(1, j) / dim_mach;			// numero max di macchine che si possono scrappare
+	scrapmax = floor( SI(1, j) / dim_mach );			// numero max di macchine che si possono scrappare
 
 	for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
 	{									// cioe quella che dovra essere sostituita per prima
@@ -305,7 +305,7 @@ void CANCMACH(void)
 		}
 	}
 	// Posizione macchine nella matrice conta
-	while (scrapmax > 0)					// sono scrappate prima macchine con indice basso
+	while ( ( int ) scrapmax > 0 )					// sono scrappate prima macchine con indice basso
 	{
 		cmax = 0;
 		for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,

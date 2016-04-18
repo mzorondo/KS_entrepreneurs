@@ -118,7 +118,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				if ( ! fast )
 					plog("\n Firm has no machine!!! ");
 			
-			if ( c2(1, j) <= 0 || isnan( c2(1, j) ) || A2(j) <= 0 || isnan( A2(j) ) )
+			if ( c2(1, j) <= 0 || A2(j) <= 0 )
 			{
 				if ( n_mach(j) > 0 && ! fast )
 					plog( "\n Warning: invalid unit cost c2 or productivity A2!!!" );

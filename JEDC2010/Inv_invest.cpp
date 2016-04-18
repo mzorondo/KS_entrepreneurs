@@ -353,7 +353,7 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 
 	c2e(j) /= s2(j);								// adjust costs to labor skills
 
-	if ( c2e(j) <= 0 || isnan( c2e(j) ) || A2e(j) <= 0 || isnan( A2e(j) ) )
+	if ( c2e(j) <= 0 || A2e(j) <= 0 )
 	{
 		if ( n_mach(j) > 0 && ! fast )
 			plog( "\n Warning: invalid effective unit cost c2e or effective productivity A2!!!" );
