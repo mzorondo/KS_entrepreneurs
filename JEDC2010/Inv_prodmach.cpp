@@ -180,11 +180,10 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 		char out[256];
 		sprintf(out, "\n ERRORE: LD1rdtot > LS!!!   %lf", LD1rdtot);
 		plog(out);
+		LD1rdtot = 0;
 	}
 
-	if (LD2dtot + LD1dtot <= LSe)
-		LSe = LSe - LD1dtot - LD2dtot;							// Disoccupazione
-	else
+	if ( LD2dtot + LD1dtot > LSe )
 	{
 		if (!fast)
 			plog("\n Piena occupazione!!!");

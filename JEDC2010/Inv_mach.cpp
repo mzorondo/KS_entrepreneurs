@@ -100,7 +100,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	{
 		if (Ke(j) == 0)										// Se impresa e incumbent,
 		{													// calcolo nuova produttivita, costi
-			n_mach(j) = K(j) / dim_mach;						// calcolo nuovo prezzo vendita e
+			n_mach(j) = round( K(j) / dim_mach );			// calcolo nuovo prezzo vendita e
 			c2(1, j) = 0;										// costo totale macchine acquistate
 			A2(j) = 0;
 			if (n_mach(j)>0)
@@ -238,13 +238,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			}
 		}
 
-		if (machtemp != 0)
+		if ( ( int ) machtemp != 0)
 		{
 			char out[128];
-			sprintf(out, "\n ERRORE: K != g[]!!!   UNO   %lf", machtemp);
-			plog(out);
-
-			n_mach(j)=contmach;
+			sprintf(out, "\n Warning: K != g[]!!!   UNO   %lf", machtemp);
+			if ( ! fast )
+				plog(out);
+			n_mach(j) = round( contmach );
 			K(j)=n_mach(j)*dim_mach;
 
 		}

@@ -58,7 +58,12 @@ void MACRO(void)						// Calcolo variabili macro
 		if (LD2>0)
 			Am(1) += Ld2(1, j) / LD2*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
 		else 
-			plog("\n ERRORE LD2==0!!!");
+		{
+			if ( ! fast )
+				plog("\n Warning: no worker in production (LD2==0)!!!");
+			Am(1) += 0.5 * A2e(j) * f2(1, j);						// "proxy" measure when labor market collapse
+		}
+			
 		DF2 += fabs(f2(1, j) - f2(2, j));							// Calcolo indice variabilita quote mercato
 		if (flagENTRY< 2)
 		{
@@ -144,16 +149,16 @@ void MACRO(void)						// Calcolo variabili macro
 		}
 		else
 		{
-			//plog("\n ERRORE: Qtot1==0!");
 			ppi(1) += p1(1, i);
 			Am1 += A1p(i);
 			Am1bis += A1(i);
 		}
 		if (LD2>0)
 		{
-			Am(1) += Ld1(1, i) / LD2*A1p(i);					// Dividere per LD per conteggiare anche lavoratori R&D
+			Am(1) += Ld1(1, i) / LD2*A1p(i);			// Dividere per LD per conteggiare anche lavoratori R&D
 		}												// Dividere per LD2 per non conteggiare lavoratori R&D
-		//else plog("\n ERRORE: LD2=0!!!");
+		else 
+			Am(1) += 0.5 * A1p(i) * f1( 1, i );			// "proxy" measure when labor market collapse
 	}
 
 	if (flagFRONT == 1 && flagFRONTEX == 3)

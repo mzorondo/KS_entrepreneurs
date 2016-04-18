@@ -200,7 +200,7 @@ void SCRAP_OLD( void )							// scrap unused old machines
 			plog( out );
 		}
 		// adjust current capital according to the effective scrapping done
-		n_mach( j ) -= effScrap;
+		n_mach( j ) -= round( effScrap );
 		K( j ) = n_mach( j ) * dim_mach;
 	}
 }
@@ -288,13 +288,14 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 			contmach += g_c[tt - 1][i - 1][j - 1];
 		}
 	}
-	if (machtemp != 0 || K(j) == 0)
+	if ( ( int ) machtemp != 0 || ( int ) K(j) == 0)
 	{
 		char out[128];
-		sprintf(out, "\n ERRORE: K != g[]!!!   %lf", machtemp);
-		plog(out);
-		//n_mach(j)=contmach;
-		//K(j)=n_mach(j)*dim_mach;
+		sprintf(out, "\n Warning: K != g[]!!!   DUE   %lf", machtemp);
+		if ( ! fast )
+			plog(out);
+		n_mach(j) = round( contmach );
+		K(j)=n_mach(j)*dim_mach;
 	}
 
 	while (nmp_temp > 0)				// Cicla finche non troviamo il mix di macchine
@@ -351,6 +352,14 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 		A2e(j) = A2p(j);								// effective productivity considering labor
 
 	c2e(j) /= s2(j);								// adjust costs to labor skills
+
+	if ( c2e(j) <= 0 || isnan( c2e(j) ) || A2e(j) <= 0 || isnan( A2e(j) ) )
+	{
+		if ( n_mach(j) > 0 && ! fast )
+			plog( "\n Warning: invalid effective unit cost c2e or effective productivity A2!!!" );
+		c2e(j) = c2(1, j);							// use nominal cost
+		A2e(j) = A2(j);								// and nominal productivity
+	}
 }
 
 //-------------------------------------------------------------------------------------------

@@ -169,7 +169,7 @@ void INITIALIZE(void)
 
 	for (j = 1; j <= N2; j++)					// Inizializzo matrice 3d frequenze macchine
 	{
-		n_mach(j) = K(j) / dim_mach;
+		n_mach(j) = round( K(j) / dim_mach );
 		age0 = agemax + 1;
 		Amax = agemax + 1;
 		if (n_mach(j) <= 0)

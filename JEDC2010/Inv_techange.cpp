@@ -122,7 +122,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	{
 		RD(1, i) = nu*S1(1, i);							// Allocazione risorse R&D				
 		if (S1(1, i) == 0)								// Se nel periodo precedente clienti non hanno investito,
-		{											// impresa investe in RD come nel periodo precedente
+		{												// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
 			if (nclient(1, i) < exit1)					// entrate al tempo t (perche c'e time-to-build)
 			{
@@ -130,12 +130,31 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 		}
 		if (w1(i)>0)
-			Ld1rd(i) = RD(1, i) / w1(i);								// Domanda lavoratori R&D
+			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
 		else 
 		{
-			plog("\n ERRORE: w1=0!!!");
+			if ( ! fast )
+				plog("\n Warning: w1=0!!!");
 			Ld1rd(i) = 1;
 		}
+	}
+	
+	LD1rdtot = Ld1rd.Sum();								// Domanda lavoro aggregata R&D
+	double shortage = 1;								// no shortage scaling
+	#define RD_LIMIT 0.2
+	if ( LD1rdtot > RD_LIMIT * LS )						// hard limit in R&D (20% of total labor supply)
+	{
+		if ( ! fast )
+			plog( "\n Warning R&D labor shortage!" );
+		shortage = RD_LIMIT * LS / LD1rdtot;			// shortage factor
+	}
+
+	for (i = 1; i <= N1; i++)
+	{
+		int laborShort = ( 1 - shortage ) * Ld1rd( i ); // adjust to labor shortage
+		Ld1rd( i ) -= laborShort;						// adjust firm R&D labor
+		RD( 1, i ) -= laborShort * w1( i ); 			// adjust R&D expense
+		
 		if (flagRD == 0)											// R&D nominale (utilizza fatturato)
 		{
 			RDin(i) = RD(1, i)*xi;
@@ -391,7 +410,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	}
 
 	LD1rdtot = Ld1rd.Sum();									// Domanda lavoro aggregata R&D
-	parbertot /= N1r;											// Parametro medio Bernulli (tienen conto anche imprese con RD=0)
+	parbertot /= N1r;										// Parametro medio Bernulli (tienen conto anche imprese con RD=0)
 	parbertot1 /= N1r;
 	Inntot1 /= N1r;											// Percentuale imprese innovano
 	Inntot2 /= N1r;											// Percentuale imprese innovano e scelgono nuova macchina

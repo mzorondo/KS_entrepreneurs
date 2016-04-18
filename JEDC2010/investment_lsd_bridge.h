@@ -364,16 +364,19 @@ v[2] = V( "Ir" );
 v[3] = V( "dNtot" );
 v[4] = V_COUNTRY( flagEXTRA );
 
-if ( floor( v[0] ) != floor( v[1] + v[2] + v[3] ) && v[4] != 1 )
-	plog("\nERROR in national accounting!");
+if ( round( v[0] ) != round( v[1] + v[2] + v[3] ) && v[4] != 1 )
+	plog("\n Error: national accounting not consistent!");
 RESULT( v[0] )
 
 EQUATION( "diff_GDP" )
 /*
 Gross Domestic Product growth (expenditure  approach).
 */
-if ( t > 1 )
-	v[0] = log( V_O_COUNTRY( GDP, 1 ) ) - log( V_O_COUNTRY( GDP, 2 ) );
+v[0] = V_O_COUNTRY( GDP, 1 );
+v[1] = V_O_COUNTRY( GDP, 2 );
+
+if ( v[0] > 0 && v[1] > 0 )
+	v[0] = log( v[0] ) - log( v[1] );
 else
 	v[0] = 0.0;
 RESULT( v[0] )

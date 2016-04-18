@@ -738,8 +738,8 @@ if ( ! h )
 			v[0] = min( v[0], CURRENT );		// limit to current
 }
 
-// under minimum wage?
-v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
+// under unemployment benefit or minimum wage? Adjust if necessary
+v[0] = max( v[0], max( V( "wUnemp" ), V( "wMinPolicy" ) ) );
 
 // check for abnormal change
 v[13] = V( "wcapx" );							// wage cap multiplier
@@ -950,6 +950,9 @@ EQUATION( "_A2e" )
 /*
 Labor potential productivity for firm in sector 2
 */
+
+if ( t == 1 )									// handle initial condition
+	END_EQUATION( V( "A0" ) );
 
 v[1] = V( "_L2e" );								// effective number of workers
 v[2] = V( "_Qp2e" );							// potential capacity
@@ -1968,8 +1971,16 @@ CYCLE( cur, "Worker" )							// consider all workers
 		++i;
 	}
 
-v[6] = v[1] / i;								// average of wages
-v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+if ( i > 0 )
+{
+	v[6] = v[1] / i;								// average of wages
+	v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+}
+else
+{
+	v[6] = CURRENT;
+	v[7] = 0;
+}
 
 v[0] = V( "cpi" );								// consumer price index
 v[0] = t == 1 ? 1 : v[0];						// handle initial period
@@ -2238,8 +2249,13 @@ WRITEL( "woAvg2", v[1], -1 );
 // and synchronize initial values
 CYCLE( cur, "Firm2" )
 {
-	WRITES( cur, "_sAvg2", v[1] );				// set average skills,
-	WRITES( cur, "_wAvg2", v[1] );				// average wage
+	WRITELS( cur, "_A2e", 0, -1 );				// set eff. firm prod.,
+	WRITELS( cur, "_L2e", 0, -1 );				// firm eff. labor,
+	WRITELS( cur, "_Lvacan2e", 0, -1 );			// firm eff. vacancy,
+	WRITELS( cur, "_Q2e", 0, -1 );				// firm eff. prod.,
+	WRITELS( cur, "_Qp2e", 0, -1 );				// firm eff. prod.,
+	WRITES( cur, "_sAvg2", v[1] );				// average skills,
+	WRITES( cur, "_wAvg2", v[1] );				// average wage,
 	WRITELS( cur, "_wo2", v[1], -1 );			// and last offered wage
 	WRITELS( cur, "_p2", ( 1 + V( "mi2" ) ) * v[1] / V( "A0" ), -1 );// price
 	ADDS_EXT( cur, extFirm2 );					// allocate extended data
