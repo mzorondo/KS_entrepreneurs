@@ -147,10 +147,10 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		if (p2(1, j) <= 0 && Ke(j) == 0)
 			plog("\n ERRORE: p2 = 0!");
 	}
-	if (cpi(1) < 0.01)										// cpi >=1 per non fare
+	if ( cpi(1) < 0.01 && ! fast )							// cpi >=1 per non fare
 	{
 		char out[128];
-		sprintf(out, "\n ERRORE: CPI < 0.01!!!  %lf", cpi(1)); // esploredere variabili reali
+		sprintf(out, "\n Warning: CPI < 0.01!!!  %lf", cpi(1)); // esploredere variabili reali
 		plog(out);
 	}
 

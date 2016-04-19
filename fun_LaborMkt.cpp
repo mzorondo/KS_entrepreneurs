@@ -875,7 +875,6 @@ else
 {
 	CYCLE_EXT( it, extFirm2, workers )			// run through all employees
 		v[0] += VS( it->ptr, "_w" );			// adding wages
-
 	v[0] /= j;
 }
 
@@ -1371,8 +1370,9 @@ EQUATION( "wMinPolicy" )
 Minimum wage set by government policy
 */
 
-v[0] = ( t == 1 ) ? V( "w_min" ) : CURRENT;		// previous period min wage
 v[4] = V( "flagIndexMinWage" );					// flag and weight for indexat.
+v[8] = V( "w_min" );							// absolute minimum
+v[0] = ( t == 1 ) ? v[8] : CURRENT;				// previous period min wage
 
 if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 {												// and it is time
@@ -1386,7 +1386,7 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
 }
 
-RESULT( v[0] )
+RESULT( v[0] < v[8] ? v[8] : v[0] )
 
 
 EQUATION( "wUnemp" )
@@ -1820,7 +1820,7 @@ Also updates:
 v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
 v[3] = V( "L2e" );								// workers in sector 2
 
-if ( v[3] == 0 )								// no worker
+if ( v[3] <= 0 )								// no worker
 	END_EQUATION( V( "wMinPolicy" ) );			// use minimum as proxy
 
 CYCLE( cur, "Firm2" )							// scan all firms
@@ -1836,10 +1836,11 @@ CYCLE( cur, "Firm2" )							// scan all firms
 	}
 }
 
+v[0] /= v[3];
 WRITE( "Llarg2", v[1] );						// save largest worker number
 WRITE( "wAvgLarg2", v[2] );						// save largest average wage
 
-RESULT( ( v[3] > 0 ) ? v[0] / v[3] : 0 )		// compute average
+RESULT( v[0] )									// compute average
 
 
 EQUATION( "wAvg" )

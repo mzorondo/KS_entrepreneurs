@@ -307,7 +307,7 @@ void CANCMACH(void)
 	// Posizione macchine nella matrice conta
 	while ( ( int ) scrapmax > 0 )					// sono scrappate prima macchine con indice basso
 	{
-		cmax = 0;
+		cmax = -1;
 		for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
 		{									// cioe quella che dovra essere sostituita per prima
 			for (tt = t0; tt <= t; tt++)
@@ -320,6 +320,9 @@ void CANCMACH(void)
 				}
 			}
 		}
+
+		if ( cmax == -1 )					// no machine found - avoid dead-lock
+			break;
 
 		if (g_pb[ind_tt - 1][ind_i - 1][j - 1] >= scrapmax)	// Frequenze assoluta macchina con costo 
 		{												// max >= numero macchine che si possono sostituire
@@ -334,4 +337,7 @@ void CANCMACH(void)
 			g_pb[ind_tt - 1][ind_i - 1][j - 1] = 0;
 		}
 	}
+	
+	if ( cmax == -1 )
+		plog( "\n Error: excess substitution investment (SI)!!!" );
 }

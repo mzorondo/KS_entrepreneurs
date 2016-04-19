@@ -240,7 +240,10 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 				if (w2(j) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
 					payback = p1(1, indforn) / (w2(j) / ( firmSkill * A(tt, i) ) - w2(j) / ( pubSkill * A1(indforn) ) );
 				else 
+				{
 					plog("\n ERRORE: payback divisione per zero!!!");
+					payback = b + 1;			// disable scrapping
+				}
 
 				if (payback <= b)
 				{
