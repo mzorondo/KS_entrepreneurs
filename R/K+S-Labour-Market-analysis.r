@@ -25,7 +25,7 @@ aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
                "LD1dtot", "LD2dtot", "V", "Lentry", "Lexit", "tenure",
                "U", "Ushort", "w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy", "woAvg2",
                "wrAvg", "wsAvg", "wGini", "wSD", "diff_w", "ppi", "cpi",
-               "diff_cpi", "Am", "A_sd", "Am1", "Am2", "next1", "next2", "rw",
+               "diff_cpi", "Am", "A_sd", "Am1", "Am2", "next1", "next2",
                "Mutot", "G", "Tax", "Def", "Deb", "DefonGDP","DebonGDP",
                "H1", "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1", "DF2",
                "Stot1", "Stot2" )
@@ -55,7 +55,7 @@ if( length ( args ) > 2 ){  # third parameter has to be the number of experiment
 if( length ( args ) > 3 ){  # fourth parameter has to be the initial time period ( 0 is all )
   iniDrop <- as.integer( args [4] )
 }
-if( length ( args ) > 4 ){  # fifth parameter has to be the end time period ( 0 is all )
+if( length ( args ) > 4 ){  # fifth parameter has to be the end periods to remove ( -1 is all )
   nKeep <- as.integer( args [5] )
 }
 
@@ -172,7 +172,7 @@ colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-LSD Support functions.R" )
+  source( "K+S-LSD-Support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds

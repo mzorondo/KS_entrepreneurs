@@ -19,14 +19,14 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )  # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A1p", "_A1scr", "_size1", "_growth1", "_S1", "_growthS1" )
-addFirmVar <- c( "normO1", "normA1", "normO1grow", "normA1grow", "normS1", "normS1grow" )
-sector <- "( Capital-goods sector )"
+firmVar <- c( "_A2", "_A2scr", "_size2", "_growth2", "_S2", "_growthS2" )
+addFirmVar <- c( "normO2", "normA2", "normO2grow", "normA2grow", "normS2", "normS2grow" )
+sector <- "( Consumption-goods sector )"
 
 
 # ==== Log start mark ====
 
-cat( "\nK+S 2010 LSD Statistical Analysis - FIRM LEVEL - SECTOR 1\n=========================================================\n" )
+cat( "\nK+S 2010 LSD Statistical Analysis - FIRM LEVEL - SECTOR 2\n=========================================================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
 
@@ -112,6 +112,7 @@ for(k in 1 : nExp){
   nFirms <- dim( dataSet )[ 3 ]         # total number of firms (instances)
 
   cat( "Number of firms: ", nFirms, "\n\n" )
+
   cat( "Organizing and saving formatted data...\n\n" )
 
   # ------ Add new variables to data set ------
@@ -135,43 +136,43 @@ for(k in 1 : nExp){
       for( i in 1 : nTsteps ){          # and all time steps
 
         # Take care of entrants' first value to NA to avoid atifacts in statistics
-        if( dataSet[ i, "size1", j, m ] == 0 )
+        if( dataSet[ i, "size2", j, m ] == 0 )
           dataSet[ i, , j, m ] <- rep( NA, nVar )
 
         # Normalization of key variables using the period average size
-        mean <- mean( dataSet[ i, "size1", , m ], rm.na = TRUE )
+        mean <- mean( dataSet[ i, "size2", , m ], rm.na = TRUE )
         if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normO1", j, m ] <- dataSet[ i,"size1", j, m ] / mean
+          dataSet[ i, "normO2", j, m ] <- dataSet[ i,"size2", j, m ] / mean
         else
-          dataSet[ i, "normO1", j, m ] <- NA
-        mean <- mean( dataSet[ i, "A1p", , m ], rm.na = TRUE )
+          dataSet[ i, "normO2", j, m ] <- NA
+        mean <- mean( dataSet[ i, "A2", , m ], rm.na = TRUE )
         if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normA1", j, m ] <- dataSet[ i, "A1p", j, m ] / mean
+          dataSet[ i, "normA2", j, m ] <- dataSet[ i, "A2", j, m ] / mean
         else
-          dataSet[ i, "normA1", j, m ] <- NA
-        mean <- mean( dataSet[ i, "S1", , m ], rm.na = TRUE )
+          dataSet[ i, "normA2", j, m ] <- NA
+        mean <- mean( dataSet[ i, "S2", , m ], rm.na = TRUE )
         if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normS1", j, m ] <- dataSet[ i, "S1", j, m ] / mean
+          dataSet[ i, "normS2", j, m ] <- dataSet[ i, "S2", j, m ] / mean
         else
-          dataSet[ i, "normS1", j, m ] <- NA
+          dataSet[ i, "normS2", j, m ] <- NA
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
         if( i > 1 )
-          if( ! is.na( dataSet[ i - 1, "size1", j, m ] ) ){
+          if( ! is.na( dataSet[ i - 1, "size2", j, m ] ) ){
 
             # Size, normalized sales and productivity growth
-            dataSet[ i, "normO1grow", j, m ] <- log( dataSet[ i, "normO1", j, m ] ) -
-                                                log( dataSet[ i - 1, "normO1", j, m ] )
-            dataSet[ i, "normA1grow", j, m ] <- log( dataSet[ i, "normA1", j, m ] ) -
-                                                log( dataSet[ i - 1, "normA1", j, m ] )
-            dataSet[ i, "normS1grow", j, m ] <- log( dataSet[ i, "normS1", j, m ] ) -
-                                                log( dataSet[ i - 1, "normS1", j, m ] )
-            if( is.infinite( dataSet[ i, "normO1grow", j, m ] ) )
-              dataSet[ i, "normO1grow", j, m ] <- NA
-            if( is.infinite( dataSet[ i, "normA1grow", j, m ] ) )
-              dataSet[ i, "normA1grow", j, m ] <- NA
-            if( is.infinite( dataSet[ i, "normS1grow", j, m ] ) )
-              dataSet[ i, "normS1grow", j, m ] <- NA
+            dataSet[ i, "normO2grow", j, m ] <- log( dataSet[ i, "normO2", j, m ] ) -
+                                                log( dataSet[ i - 1, "normO2", j, m ] )
+            dataSet[ i, "normA2grow", j, m ] <- log( dataSet[ i, "normA2", j, m ] ) -
+                                                log( dataSet[ i - 1, "normA2", j, m ] )
+            dataSet[ i, "normS2grow", j, m ] <- log( dataSet[ i, "normS2", j, m ] ) -
+                                                log( dataSet[ i - 1, "normS2", j, m ] )
+            if( is.infinite( dataSet[ i, "normO2grow", j, m ] ) )
+              dataSet[ i, "normO2grow", j, m ] <- NA
+            if( is.infinite( dataSet[ i, "normA2grow", j, m ] ) )
+              dataSet[ i, "normA2grow", j, m ] <- NA
+            if( is.infinite( dataSet[ i, "normS2grow", j, m ] ) )
+              dataSet[ i, "normS2grow", j, m ] <- NA
           }
       }
 
@@ -205,13 +206,13 @@ for(k in 1 : nExp){
   mdata[[ k ]] <- as.data.frame( cbind( firm, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_avg.csv" ),
+  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_avg.csv" ),
              row.names = FALSE )
-  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_sd.csv" ),
+  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm1_max.csv" ),
+  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm2_max.csv" ),
              row.names = FALSE )
-  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_min.csv" ),
+  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_min.csv" ),
              row.names = FALSE )
 
   # Clean temp variables
@@ -247,7 +248,7 @@ colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-LSD Support functions.R" )
+  source( "K+S-LSD-Support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
@@ -277,13 +278,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_firm1_pool_%d.png" ),
+    png( paste0( folder, "/", baseName, "_firm2_pool_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_firm1_pool.pdf" ),
-         width = plotW, height = plotH )
+    pdf(paste0( folder, "/", baseName, "_firm2_pool.pdf" ),
+        width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
   options( scipen = 5 )                               # max 5 digits
@@ -294,15 +295,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Create data & statistics vectors ------
 
-    szData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"size1", ] ) )
-    Sdata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"A1p", ] ) )
-    Adata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"S1", ] ) )
-    gData <- as.vector( poolData[[k]][ warmUp : nTsteps,"growth1", ] )
-    gSdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"growthS1", ] )
-    ngData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normO1grow", ] )
-    ngAdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normA1grow", ] )
-    ngSdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normS1grow", ] )
-    exData <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps,"growth1", ] ) ) )
+    szData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"size2", ] ) )
+    Sdata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"A2", ] ) )
+    Adata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"S2", ] ) )
+    gData <- as.vector( poolData[[k]][ warmUp : nTsteps,"growth2", ] )
+    gSdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"growthS2", ] )
+    ngData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normO2grow", ] )
+    ngAdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normA2grow", ] )
+    ngSdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normS2grow", ] )
+    exData <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps,"growth2", ] ) ) )
 
     szData <- szData[ ! is.na( szData ) ]
     Sdata <- Sdata[ ! is.na( Sdata ) ]
@@ -382,7 +383,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm1_pool.csv" ) )
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm2_pool.csv" ) )
 
     # ------ Size and productivity  distributions ( log binned density x variable in level )  ------
 
@@ -403,10 +404,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     plot_lognorm( exp( Sdata ), "log(Size)", "log(Rank)",
                   paste( "Pooled size (sales) distribution (", legends[ k ], ")"), sector)
 
-    plot_lognorm( poolData[[ k ]][ warmUp : nTsteps,"normO1", ], "log(Normalized size)", "log(Rank)",
+    plot_lognorm( poolData[[ k ]][ warmUp : nTsteps,"normO2", ], "log(Normalized size)", "log(Rank)",
                   paste( "Pooled normalized size (output) distribution (", legends[ k ], ")"), sector)
 
-    plot_lognorm( poolData[[ k ]][ warmUp : nTsteps,"normS1", ], "log(Normalized size)", "log(Rank)",
+    plot_lognorm( poolData[[ k ]][ warmUp : nTsteps,"normS2", ], "log(Normalized size)", "log(Rank)",
                   paste( "Pooled normalized size (sales) distribution (", legends[ k ], ")"), sector)
 
     # ------ Growth rate distributions ( log binned density x growth rate )  ------
@@ -442,12 +443,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_firm1_sens_%d.png" ),
+    png( paste0( folder, "/", baseName, "_firm2_sens_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf(paste0( folder, "/", baseName, "_firm1_sens.pdf" ),
+    pdf(paste0( folder, "/", baseName, "_firm2_sens.pdf" ),
         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
@@ -467,15 +468,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      szMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "size1", , l ] ) )
-      SMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "A1p", , l ] ) )
-      AMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "S1", , l ] ) )
-      gMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps,"growth1", , l ] )
-      gSMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "growthS1", , l ] )
-      ngMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normO1grow", , l ] )
-      ngAMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normA1grow", , l ] )
-      ngSMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normS1grow", , l ] )
-      exMC[[l]] <- comp_stats( as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth1", , l ] ) ) )
+      szMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] ) )
+      SMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] ) )
+      AMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "S2", , l ] ) )
+      gMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps,"growth2", , l ] )
+      gSMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "growthS2", , l ] )
+      ngMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normO2grow", , l ] )
+      ngAMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normA2grow", , l ] )
+      ngSMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normS2grow", , l ] )
+      exMC[[l]] <- comp_stats( as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) ) )
     }
 
     # ------ Compute MC statistics vectors ------
@@ -570,7 +571,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm1_sens.csv" ) )
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm2_sens.csv" ) )
 
   }
 

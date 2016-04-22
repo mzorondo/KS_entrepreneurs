@@ -168,7 +168,7 @@ colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-LSD Support functions.R" )
+  source( "K+S-LSD-Support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot

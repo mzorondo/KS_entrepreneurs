@@ -12,3 +12,4 @@ makefileNW
 src/
 R/data/
 .Rproj.user
+R/run-EE.sh

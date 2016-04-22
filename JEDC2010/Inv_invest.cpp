@@ -76,7 +76,7 @@ void INVEST(void)									// Investimenti
 		{
 			// if LSD labor market, use the productivity potential considering the labor skills
 			// but data is only valid for t>2 and for incumbents (non entrants in period)
-			if ( VS( root, "flagFeedLaborMkt" ) == 1 && ind_ee2(j) == 0 && t > 2 )
+			if ( flagFeedLaborMkt == 1 && ind_ee2(j) == 0 && t > 2 )
 				A2e(j) = A2p(j);
 			else
 				A2e(j) = A2(j);
@@ -351,7 +351,7 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 	
 	// if LSD labor market, use the productivity potential considering the labor market
 	// but data is only valid for t>2 and for incumbents (non entrants in period)
-	if ( VS( root, "flagFeedLaborMkt" ) == 1 && ind_ee2(j) == 0 && t > 2 )
+	if ( flagFeedLaborMkt == 1 && ind_ee2(j) == 0 && t > 2 )
 		A2e(j) = A2p(j);								// effective productivity considering labor
 
 	c2e(j) /= s2(j);								// adjust costs to labor skills
@@ -402,12 +402,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 			Deb2(1, j) += debres2(j);
 			debres2(j) = 0;
 			if (Q2(1, j) < 1)		// Se impresa non riesce a produrre, muore
-			{
-				f2(1, j) = 0;
-				f2(2, j) = 0;
-				f2(3, j) = 0;
 				W2(1, j) = 0;
-			}
 			flag = 2;
 			if (I(2, j) > 0)  // conto quante imprese che hanno pagate macchine non riescono a produrre
 				contQI++;
@@ -464,7 +459,8 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 					f2(1, j) = 0;
 					f2(2, j) = 0;
 					f2(3, j) = 0;
-					plog("\n ERRORE: imprese entrate non riescono ad investire!!!");
+					if ( ! fast )
+						plog("\n Imprese entrate non riescono ad investire!");
 				}
 			}
 			prestmax = 0;

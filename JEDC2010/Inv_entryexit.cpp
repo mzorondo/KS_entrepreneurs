@@ -36,7 +36,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	if (nwm1 == 0)							// prevent killing all firms (keep larger)
 	{
 		double bestOrders = -1;
-		int bestFirm = 0;
+		int bestFirm = 1;
 		for ( i = 1; i <= N1; ++i )			// find the best dead firm
 			if ( ind_ee1( i ) == 1 && orders( i ) > bestOrders )
 			{
@@ -69,8 +69,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	if (nwm2 == 0)							// prevent killing all firms (keep larger)
 	{
-		double bestMS = 0;
-		int bestFirm = 0;
+		double bestMS = -1;
+		int bestFirm = 1;
 		for ( j = 1; j <= N2; ++j )			// find the best dead firm
 			if ( ind_ee2(j) == 1 && f2(1, j) > bestMS )
 			{
@@ -80,6 +80,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		ind_ee2( bestFirm ) = 0;			// "revive" best firm found
 		W2(1, bestFirm) = W20*ppi(1);		// provide new capital and "forgive" debt
 		Deb2(1, bestFirm) = 0;
+		f2(1, bestFirm ) = 1;				// firm takes all market
 		Km += K( bestFirm );
 		W2m += W2(1, bestFirm);
 		nwm2++;								// Numero imprese sopravvissute industria 1
@@ -177,7 +178,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				if ( flag == 0 )
 				{
 					double bestW = - INFINITY;
-					int bestFirm = 0;
+					int bestFirm = 1;
 					for ( ii = 1; ii <= N1; ++ii )				// find the best firm alive
 						if ( ind_ee1(ii) == 0 && W1(1, ii) > bestW )
 						{
@@ -312,7 +313,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				if ( flag == 0 )
 				{
 					double bestW = - INFINITY;
-					int bestFirm = 0;
+					int bestFirm = 1;
 					for ( jj = 1; jj <= N2; ++jj )			// find the best dead firm
 						if ( ind_ee2(jj) == 1 && W2(1, jj) > bestW )
 						{

@@ -120,6 +120,8 @@ WRITE_COUNTRY( flagTC, V( "flagTC" ) );
 WRITE_COUNTRY( flagSCRAP, V( "flagSCRAP" ) );
 WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
 WRITE_COUNTRY( flagLBU, V( "flagLBU" ) );
+WRITE_COUNTRY( flagFeedLaborMkt, V( "flagFeedLaborMkt" ) );
+WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( T, max_step );

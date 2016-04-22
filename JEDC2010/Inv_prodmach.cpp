@@ -262,7 +262,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 	Lexit2 = ( LD2tot > 0 ) ? fires2tot / LD2tot : 0;
 	Lvacan2 = ( LD2tot > 0 ) ? LD2dtot / LD2tot - 1 : 0;
 	
-	if (LD >= LS*(1 + 0.02))//|| LD < LS-0.1)
+	if ( flagFeedLaborMkt == 0 && LD >= LS * ( 1 + 0.02 ) )
 	{
 		char out[256];
 		sprintf(out, "\n ERRORE: LD > LS dopo rescaling!!!\t\tLD: %lf\t\t LS: %lf", LD, LS);
@@ -305,7 +305,7 @@ void CANCMACH(void)
 		}
 	}
 	// Posizione macchine nella matrice conta
-	while ( ( int ) scrapmax > 0 )					// sono scrappate prima macchine con indice basso
+	while ( floor ( scrapmax ) > 0 )			// sono scrappate prima macchine con indice basso
 	{
 		cmax = -1;
 		for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
@@ -339,5 +339,10 @@ void CANCMACH(void)
 	}
 	
 	if ( cmax == -1 )
-		plog( "\n Error: excess substitution investment (SI)!!!" );
+	{
+		char out[256];
+		sprintf( out, "\n Warning: excess substitution investment (SI)! (undone scrapping=%lf)", scrapmax );
+		if ( ! fast )
+			plog( out );
+	}
 }

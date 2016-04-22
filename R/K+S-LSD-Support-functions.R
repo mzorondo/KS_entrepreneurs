@@ -10,6 +10,7 @@ useSubbotools <- TRUE          # use Subbotools (T) or normalp package (F)
 subboMaxSample <- 5000         # maximum sample size in Subbotin fits (speed control)
 subboMinSample <- 20           # minimum sample size in Subbotin fits (significance control)
 subboBlimit <- 5               # maximum limit for b to be considered valid (0=no limit)
+def.digits <- 4                # default number of digits after comma for printing
 
 
 # ==== Required libraries (order is relevant!) ====
@@ -59,6 +60,12 @@ t.test0 <- function( x, mu = 0, conf.level = 0.95 ){
 se <- function( x ){
   return( sd( x, na.rm = TRUE ) / sqrt( length( x[ ! is.na( x ) ] ) ) )
 }
+
+# Rounding and formatting numbers for tables
+
+fmt <- function( x, digits = def.digits )
+  format( round( x, digits = digits ), nsmall = digits )
+
 
 
 #
@@ -539,4 +546,46 @@ lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
   }
 
   return( lm( y ~ x ) )
+}
+
+#
+# ====== function [] = remove_outliers( doe, resp, limit ) ======
+# Output:
+#  DoE/response tables with outliers removed
+#
+# Input:
+#   doe, resp: DoE (X) and response (y) data frames
+#	  limit: limit to consider outliers (number of standard deviations)
+#
+
+remove_outliers <- function( doe, resp, limit ) {
+
+  origLen <- nrow( doe )
+  if( origLen != nrow( resp ) )
+    stop( "Design of Experiments and response files do not match!" )
+
+  # check for abnormal DoE sample averages
+  m <- mean( resp$Mean )
+  d <- sd( resp$Mean ) * limit         # maximum deviation
+  outl <- which( resp$Mean > m + d | resp$Mean < m - d, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  # check for too much noise in DoE samples
+  m <- sqrt( mean( resp$Variance ) )
+  outl <- which( resp$Variance > m * limit, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  removed <- origLen - nrow( doe )
+  if( removed > 0 )
+    cat( " DoE sample outliers removed:", removed, "\n" )
+  if( removed > 0.1 * origLen )
+    warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
+
+  return( list( doe, resp, removed ) )
 }

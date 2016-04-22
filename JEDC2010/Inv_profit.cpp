@@ -44,7 +44,6 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 			Tax += tax1;											// tasse totali	*/
 		}
-//		W1(1, i) += r*W1(2, i) - r*Deb1(2, i) - div1(i);		// NOTA: S1 e RD tolti prima!
 		W1(1, i) += Pi1(i) - div1(i);							// consider revenue and op costs
 
 		if (W1(1, i) >= 1 && W1(1, i) > W1(2, i) && Deb1(1, i) > 0)

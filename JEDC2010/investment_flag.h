@@ -80,3 +80,11 @@ double flagMuStick;				// Flag for mark-up return-to-the-average stickness
 int flagLBU;					// learning-by-use is in action for firms in sector 2 
 								// =0 no learning
 								// =1 learning-by-using at firm level
+
+int flagFeedLaborMkt;			// Control the usage of the heterogeneous labor market
+								// =0 heterogeneous labor market does not affect the model
+								// =1 heterogeneous labor market data drives the model
+
+int flagHeterWage;				// Flag for worker-level wage heterogeneity
+								// =0 homogeneous (same) wage to all workers
+								// =1 heterogeneous wages among workers/firms

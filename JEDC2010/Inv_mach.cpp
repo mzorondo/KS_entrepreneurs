@@ -205,12 +205,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 					else
 						S1(1, indforn) += Cmach(j);
 				}
-				//contQI++;
-				W2(1, j) = 0;
-				f2(1, j) = 0;									// Impresa manifatturiera muore
-				f2(2, j) = 0;
-				f2(3, j) = 0;
+				W2(1, j) = 0;								// Impresa manifatturiera muore
 				debres2(j) = 0;
+				Deb2(1, j) = Debmax2(j);
 			}
 		}
 		if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
