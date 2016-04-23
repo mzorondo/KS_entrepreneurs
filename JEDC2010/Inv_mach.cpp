@@ -5,7 +5,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
  	if (flagTCGEN == 1 && flagTC == 2 && t == 2)	// con progr. tecn. det. bisogna modficare
 	{										// modello in modo che al tempo 2 la produttivita cresca
-		plog("\n flagTC=2 in Mach");
+		plog("\n Error: flagTC=2 in Mach");
 		for (i = 1; i <= N1; i++)
 			A(1, i) = A0*(1 + uu);
 	}

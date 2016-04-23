@@ -26,10 +26,10 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 # Flags for removing outliers from DoE & validation samples (use with care!)
 remOutl <- FALSE                      # remove outliers from DoE & validation samples?
 limOutl <- 10                         # limit deviation (number of standard deviations)
-p <- 4                                # number of levels of the design
-jump <- 2                             # number of levels jumps when calculating EE
 conf <- 0.95                          # confidence level to use
 smoothing <- 1e5                      # HP filter smoothing factor (lambda)
+p <- 4                                # number of levels of the design
+jump <- 2                             # number of levels jumps when calculating EE
 
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
@@ -104,18 +104,15 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 # ====== External support functions & definitions ======
 
 library( gplots, verbose = FALSE, quietly = TRUE )
-library( sensitivity, verbose = FALSE, quietly = TRUE )
 
-if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
+if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
   source( "K+S-LSD-Support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
-# !diagnostics suppress = size.doe.lsd, write.response.lsd, read.sens.lsd
-# !diagnostics suppress = read.config.lsd, files.doe.lsd
-# !diagnostics suppress = fit.poly, rmse.poly, mae.poly, rma.poly
+# !diagnostics suppress = read.doe.lsd, elementary.effects.lsd
 
 
 # ==== Aggregated variables to use ====
@@ -134,7 +131,7 @@ aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1
                                 "DF2" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh" )
 
-# ---- Make sure selected variable is available ----
+# ---- Make sure selected analysis variable is available ----
 
 if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
   stop( "Invalid variable selected" )
@@ -144,7 +141,7 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
 
 eval.vars <- function( data, vars ) {
   tsteps <- nrow( data )
-  nvars <- ncol( data )
+  # nvars <- ncol( data )
   temp <- vector( "numeric" )
 
   # ---- Compute values for new/existing variables ----
@@ -209,68 +206,20 @@ eval.vars <- function( data, vars ) {
 
 # ==== Process LSD result files ====
 
-# Get available DoE and response file names
-doeFiles <- files.doe.lsd( folder, baseName )
-if( length( doeFiles ) > 2 )
-  warning( "More than 2 experiments (.csv) files, using first only" )
-
-doeFile <- paste0( folder, "/", doeFiles[ 1 ], ".csv" )
-respFile <- paste0( folder, "/", doeFiles[ 1 ], "_", varName, ".csv" )
-
-# If response files don't exist, try to create them
-if( ! file.exists( respFile ) ) {
-  write.response.lsd( folder, baseName, outVar = varName,
-                      iniDrop = iniDrop, nKeep = nKeep, rm.temp = FALSE,
-                      iniExp = size.doe.lsd( doeFiles[ 1 ] )[ 1 ],
-                      nExp = size.doe.lsd( doeFiles[ 1 ] )[ 2 ],
-                      addVars = newVars, eval.vars = eval.vars,
-                      saveVars = aggrVars )
-} else
-  cat( "Using existing response file...\n\n" )
-
-# Read design of experiments definition & response
-doe <- read.csv( doeFile )
-resp <- read.csv( respFile )
-
-# Read LSD default parameter configuration from base .lsd file
-config <- read.config.lsd( folder, baseName )
-
-# Read LSD parameter limits file and join with default configuration
-limits <- read.sens.lsd( folder, baseName )
-limits$Def <- NA                          # add new column to param table
-for( i in 1 : nrow( limits ) ) {
-  j <- which( config$Par == limits$Par[ i ], arr.ind = TRUE )
-  if( length( j ) == 1 )                  # param/var is in limits df?
-    limits$Def[ i ] <- config$Val[ j ]
-}
+data <- read.doe.lsd( folder, baseName, varName, iniDrop = iniDrop,
+                      nKeep = nKeep, saveVars = aggrVars, addVars = newVars,
+                      eval.vars = eval.vars, rm.temp = FALSE,
+                      rm.outl = remOutl, lim.outl = limOutl )
 
 
-# ==== Preprocess data ====
+# ====== Do Elementary Effects analysis ======
 
-# Create min/max/def lists for parameters in the same order as the DoE
-facLim <- list( )
-facLimLo <- facLimUp <- facDef <- vector( "numeric" )
-for( i in 1 : length( colnames( doe ) ) ) {
-  j <- which( limits$Par == colnames( doe )[ i ], arr.ind = TRUE )
-  if( j == 0 )
-    stop( "Parameter not found in LSD sensitivity file!" )
-  facLim[[ i ]] <- list( min = limits$Min[ j ], max = limits$Max[ j ] )
-  facLimLo[ i ] <- limits$Min[ j ]
-  facLimUp[ i ] <- limits$Max[ j ]
-  facDef[ i ] <- limits$Def[ j ]
-}
-names( facLim ) <- names( facLimLo ) <- names( facLimUp ) <- names( facDef ) <-
-  colnames( doe )
+cat( "\nEstimating Elementary Effects...\n\n")
 
-# Remove outliers, if appropriate
-if( remOutl ) {
-  clean <- remove_outliers( doe, resp, limit = limOutl )
-  doe <- clean[[ 1 ]]
-  resp <- clean[[ 2 ]]
-}
+SA <- elementary.effects.lsd( data, p = p, jump = jump )
 
 
-# ====== Analysis & report generation start ======
+# ====== Report generation start ======
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
@@ -288,56 +237,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
   options( scipen = 5 )                               # max 5 digits
 
+  cat( "\nGenerating reports...\n\n")
 
-  #
-  # ====== Do Elementary Effects analysis ======
-  #
+  # ------ Present sensitivity analysis for the EE model ------
 
-  cat( "\nEstimating Elementary Effects and generating reports...\n\n")
-
-  #
-  # X = doe is in data.frame format, and contains the DoE (n rows, k columns)
-  # y = resp$Mean is in data.frame format, and contains the values of the response
-  # y at the n points of the DoE, averaged over the nSize replications (column is
-  # named totDist, n rows)
-  # sigma = resp$Variance is a column of n rows, with contains the variance of the
-  # response y over the nSize replications of each n experiments.
-  #
-
-  # ------ Sensitivity analysis for the EE model ------
-
-  if( nrow( doe ) < ( ncol( doe ) + 1 ) || nrow( doe ) %% ( ncol( doe ) + 1 ) != 0 )
-    stop( "Invalid DoE size for Elementary Effects analysis" )
-
-  # Create object of class "morris" to use standard sensitivity package
-  SA <- list( model = NULL, factors = colnames( doe ),
-              r = nrow( doe ) / ( ncol( doe ) + 1 ),
-              design = list( type = "oat", levels = p, grid.jump = jump ),
-              binf = facLimLo, bsup = facLimUp, scale = TRUE,
-              call = match.call( ) )
-  class( SA ) <- "morris"
-
-  # Scale all factors to the range [0,1]
-  Binf <- matrix( SA$binf, nrow = nrow( doe ), ncol = length( SA$binf ), byrow = TRUE )
-  Bsup <- matrix( SA$bsup, nrow = nrow( doe ), ncol = length( SA$bsup ), byrow = TRUE )
-  SA$X <- ( doe - Binf ) / ( Bsup - Binf )
-  SA$y <- resp$Mean
-  rm( Binf, Bsup )
-
-  # Call elementary effects analysis from sensitivity package
-  SA$ee <- sensitivity:::ee.oat( SA$X, SA$y )
-
-  # add the standard error to the statistics
-  ee <- as.data.frame( print( SA ) )
-  ee$se <- ee$sigma / sqrt( SA$r )
-  ee$p.value <- pt( ee$mu.star / ee$se, df = SA$r - 1, lower.tail = FALSE )
-
-  textplot( fmt( ee, 3 ), cex = 1.0 )
+  textplot( fmt( SA$table, 3 ), cex = 1.0 )
   title( main = paste0( "Elementary effects distributions statistics ( ", varName, " )" ),
          sub = paste0( "All variables rescaled to [ 0, 1 ] / H0: mu.star = 0\nLevels (p) = ", p,
                        ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
                        ", trajectories (r) = ", SA$r,
-                       ", samples = ", nrow( doe ) ) )
+                       ", samples = ", SA$samples ) )
 
   plot( SA )
   title( main = paste0( "Elementary effects composition ( ", varName, " )" ),
@@ -356,7 +265,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   # Save results to file
-  write.csv( ee, paste0( folder, "/", baseName, "_EE_", varName, ".csv" ) )
+  write.csv( SA$table, paste0( folder, "/", baseName, "_EE_", varName, ".csv" ) )
 
 
   cat( "\nDone...\n" )
@@ -367,18 +276,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   #
   #******************************************************************
 
-}, interrupt = function(ex) {
-  cat("An interrupt was detected.\n")
+}, interrupt = function( ex ) {
+  cat( "An interrupt was detected.\n" )
   print(ex)
-  textplot("Report incomplete due to interrupt.")
-}, error = function(ex) {
-  cat("An error was detected.\n")
-  print(ex)
-  textplot("Report incomplete due to processing error.")
+  textplot( "Report incomplete due to interrupt.")
+}, error = function( ex ) {
+  cat( "An error was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to processing error." )
 }, finally = {
   cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
   totalTime <- proc.time( ) - startTime
   print( totalTime )
   # Close PDF plot file
-  dev.off()
-})
+  dev.off( )
+} )

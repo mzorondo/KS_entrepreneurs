@@ -1,6 +1,6 @@
 #*******************************************************************************
 #
-# --------------------- LSD interface functions for DoE -----------------------
+# ------------------- LSD tools for sensitivity analysis ---------------------
 #
 #	Required files:
 #		folder/basename_XX_YY.csv   		: DoE specification from LSD (1 file)
@@ -10,6 +10,9 @@
 #
 # Output files:
 #   folder/basename_xx_YY_WWW.csv   : DoE response data file for chosen variable
+#
+# ATTENTION: directory names should have no "." character and file names should
+#            have just ONE "." character separating the above extensions
 #
 #*******************************************************************************
 
@@ -35,6 +38,85 @@ sobol.rnd.exp <- function( n, factors, lwr.bound = 0, upr.bound = 1 ) {
   sobolInit <<- FALSE
 
   return( x )
+}
+
+
+# ==== Create 3D grid for plotting ====
+
+# Create a grid using data limits for top effect variables and defaults for others
+grid.3D <- function( data, SA, gridSz = 25 ) {
+
+
+  grid <- list( )
+  grid[[ 1 ]] <- seq( data$facLimLo[ SA$topEffect[ 1 ] ],
+                      data$facLimUp[ SA$topEffect[ 1 ] ], length = gridSz )
+  grid[[ 2 ]] <- seq( data$facLimLo[ SA$topEffect[ 2 ] ],
+                      data$facLimUp[ SA$topEffect[ 2 ] ], length = gridSz )
+  grid[[ 3 ]] <- seq( data$facLimLo[ SA$topEffect[ 3 ] ],
+                      data$facLimUp[ SA$topEffect[ 3 ] ], length = gridSz )
+  grid[[ 4 ]] <- as.numeric( c( data$facLimLo[ SA$topEffect[ 3 ] ],
+                                data$facDef[ SA$topEffect[ 3 ] ],
+                                data$facLimUp[ SA$topEffect[ 3 ] ] ) )
+
+  return( grid )
+}
+
+
+# ==== Create factors values lists for plotting ====
+
+# populates lists with the values for all factors to be ploted
+
+factor.lists <- function( data, SA, grid ) {
+  top <- list( )
+  default <- center <- top[[ 1 ]] <- top[[ 2 ]] <- top[[ 3 ]] <- list( )
+  for( i in 1 : length( colnames( data$doe ) ) ) {
+    default[[ i ]] <- center[[ i ]] <- top[[ 1 ]][[ i ]] <- top[[ 2 ]][[ i ]] <-
+      top [[ 3 ]][[ i ]] <- as.numeric( data$facDef[ i ] )
+
+    if( i == SA$topEffect[ 1 ] )
+      center[[ i ]] <- top[[ 1 ]][[ i ]] <- grid[[ 1 ]]
+    if( i == SA$topEffect[ 2 ] )
+      center[[ i ]] <- top[[ 2 ]][[ i ]] <- grid[[ 2 ]]
+    if( i == SA$topEffect[ 3 ] )
+      top[[ 3 ]][[ i ]] <- grid[[ 3 ]]
+  }
+
+  return( list( top = top, default = default, center = center ) )
+}
+
+
+# ==== Calculate predicted responses ====
+
+# calculate the predicted responses for factors lists for plotting
+
+predicted.responses <- function( data, model, SA, grid, factors ) {
+
+  pred <- predFac <- list( )
+
+  # get predicted values for default configuration
+  predDef <- predict( model$selected,
+                      as.data.frame( structure( factors$default,
+                                                .Names = colnames( data$doe ) ) ),
+                      type = "UK" )
+
+  # get predicted values for individual factors
+  for( i in 1 : 3 )
+    predFac[[ i ]] <- predict( model$selected,
+                               as.data.frame( structure( factors$top[[ i ]],
+                                                         .Names = colnames( data$doe ) ) ),
+                               type = "UK" )
+
+  # get predicted values for all 3D configurations
+  for( i in 1 : length( grid[[ 4 ]] ) ) {
+    # calculate the 3D response surface for each point in the grid
+    factors$center[[ SA$topEffect[ 3 ] ]] <- grid[[ 4 ]][ i ]
+    pred[[ i ]] <- predict( model$selected,
+                            expand.grid( structure( factors$center,
+                                                    .Names = colnames( data$doe ) ) ),
+                            type = "UK" )
+  }
+
+  return( list( calib = pred, factor = predFac, default = predDef ) )
 }
 
 
@@ -191,12 +273,20 @@ fit.kriging <- function( response, doe, resp.noise = NULL, trend.func = ~1,
 
 # ==== Read LSD parameter limits file and check consistency and number order ====
 
-read.sens.lsd <- function( folder, baseName ) {
+read.sens.lsd <- function( folder = NULL, baseName = NULL, fileName = NULL ) {
 
-  if( ! file.exists( paste0( folder, "/", baseName, "_sens.txt" ) ) )
+  if( is.null( fileName ) ) {
+    file <- paste0( folder, "/", baseName, "_sens.txt" )
+  } else
+    if( is.null( folder ) ) {
+      file <- fileName
+    } else
+      file <- paste0( folder, "/", fileName )
+
+  if( ! file.exists( file ) )
     stop( "Sensitivity file does not exist!" )
-  limits <- read.table( paste0( folder, "/", baseName, "_sens.txt" ),
-                        stringsAsFactors = FALSE )
+
+  limits <- read.table( file, stringsAsFactors = FALSE )
   limits <- limits[ -2 : -3 ]
   if( length( limits[ 1, ] ) > 3 ) {
     warning( "Too many (>2) sensitivity values for a single parameter, using the first two only!" )
@@ -217,12 +307,20 @@ read.sens.lsd <- function( folder, baseName ) {
 
 # ==== Read LSD default parameter configuration from base .lsd file ====
 
-read.config.lsd <- function( folder, baseName ) {
+read.config.lsd <- function( folder = NULL, baseName = NULL, fileName = NULL ) {
 
-  if( ! file.exists( paste0( folder, "/", baseName, ".lsd" ) ) )
-    stop( "Sensitivity file does not exist!" )
+  if( is.null( fileName ) ) {
+    file <- paste0( folder, "/", baseName, ".lsd" )
+  } else
+    if( is.null( folder ) ) {
+      file <- fileName
+    } else
+      file <- paste0( folder, "/", fileName )
 
-  lsd <- readLines( paste0( folder, "/", baseName, ".lsd" ) )
+  if( ! file.exists( file ) )
+    stop( "LSD configuration file does not exist!" )
+
+  lsd <- readLines( file )
   config <- data.frame( stringsAsFactors = FALSE )
   i <- 1
   while( lsd[ i ] != "DATA" )
@@ -290,8 +388,7 @@ size.doe.lsd <- function( doeFile ) {
 write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar = "",
                                 merge = TRUE, iniDrop = 0, nKeep = -1, na.rm = FALSE,
                                 conf = 0.95, saveVars = c(  ), addVars = c(  ),
-                                varIdx = 1, eval.vars = NULL, eval.run = NULL,
-                                rm.temp = TRUE ) {
+                                eval.vars = NULL, eval.run = NULL, rm.temp = TRUE ) {
 
   # test if data files exit
   for( k in 1 : nExp ) {
@@ -503,7 +600,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
                       iniExp + nExp - 1, "_", outVar, ".csv" )
   write.csv( tresp, respFile, row.names = FALSE )
 
-  cat( "\nDoE response file saved:", respFile, "\n" )
+  cat( "DoE response file saved:", respFile, "\n" )
   cat( " Doe points =", k, "\n" )
   cat( " Total observations =", tobs, "\n" )
   cat( " Discarded observations =", tdiscards, "\n\n" )
@@ -511,6 +608,404 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
   rm( poolData, resp, tresp )
   if( rm.temp )
     unlink( tempFile )
+}
+
+
+# ====== Remove outliers ======
+# Output:
+#  DoE/response tables with outliers removed
+#
+# Input:
+#   doe, resp: DoE (X) and response (y) data frames
+#	  limit: limit to consider outliers (number of standard deviations)
+#
+
+remove_outliers <- function( doe, resp, limit ) {
+
+  origLen <- nrow( doe )
+  if( origLen != nrow( resp ) )
+    stop( "Design of Experiments and response files do not match!" )
+
+  # check for abnormal DoE sample averages
+  m <- mean( resp$Mean )
+  d <- sd( resp$Mean ) * limit         # maximum deviation
+  outl <- which( resp$Mean > m + d | resp$Mean < m - d, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  # check for too much noise in DoE samples
+  m <- sqrt( mean( resp$Variance ) )
+  outl <- which( resp$Variance > m * limit, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  removed <- origLen - nrow( doe )
+  if( removed > 0 )
+    cat( " DoE sample outliers removed:", removed, "\n" )
+  if( removed > 0.1 * origLen )
+    warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
+
+  return( list( doe, resp, removed ) )
+}
+
+
+# ==== Read and pre-process DoE and response files ====
+
+read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
+                          respFile = NULL, validFile = NULL, valRespFile = NULL,
+                          confFile = NULL, limFile = NULL,
+                          iniDrop = 0, nKeep = -1, saveVars = c(  ),
+                          addVars = c(  ), eval.vars = NULL, eval.run = NULL,
+                          merge = TRUE, rm.temp = TRUE, rm.outl = FALSE,
+                          lim.outl = 10 ) {
+
+  # ---- Process LSD result files ----
+
+  # Get available DoE and response file names
+  files <- files.doe.lsd( folder, baseName )
+  if( is.null( doeFiles ) ) {
+    if( length( files ) > does )
+      warning( "Too many experiments (.csv) files, using first one(s) only!" )
+    if( length( files ) < 1 )
+      stop( "No valid DoE file!" )
+    doeFile <- paste0( folder, "/", files[ 1 ], ".csv" )
+  }
+
+
+  if( is.null( respFile ) ) {
+    if( length( files ) < 1 )
+      stop( "No valid response file!" )
+    respFile <- paste0( folder, "/", files[ 1 ], "_", outVar, ".csv" )
+  }
+
+  if( does > 1 ) {
+    if( is.null( validFile ) ) {
+      if( length( files ) < 2 )
+        stop( "No valid DoE validation file!" )
+      validFile <- paste0( folder, "/", files[ 2 ], ".csv" )
+    }
+    if( is.null( valRespFile ) ) {
+      if( length( files ) < 2 )
+        stop( "No valid DoE validation response file!" )
+      valRespFile <- paste0( folder, "/", files[ 2 ], "_", outVar, ".csv" )
+    }
+  }
+
+  # If response files don't exist, try to create them
+  if( ! file.exists( respFile ) ) {
+    write.response.lsd( folder, baseName, outVar = outVar,
+                        iniDrop = iniDrop, nKeep = nKeep, rm.temp = rm.temp,
+                        iniExp = size.doe.lsd( doeFile )[ 1 ],
+                        nExp = size.doe.lsd( doeFile )[ 2 ],
+                        addVars = addVars, eval.vars = eval.vars,
+                        saveVars = saveVars )
+  } else
+    cat( "Using existing response file...\n\n" )
+
+  if( does > 1 && ! file.exists( valRespFile ) ) {
+    write.response.lsd( folder, baseName, outVar = outVar,
+                        iniDrop = iniDrop, nKeep = nKeep, rm.temp = rm.temp,
+                        iniExp = size.doe.lsd( validFile )[ 1 ],
+                        nExp = size.doe.lsd( validFile )[ 2 ],
+                        addVars = addVars, eval.vars = eval.vars,
+                        saveVars = saveVars )
+  } else
+    cat( "Using existing validation response file...\n\n" )
+
+  # Read design of experiments definition & response
+  doe <- read.csv( doeFile )
+  resp <- read.csv( respFile )
+
+  # Read external validation experiments definition & response
+  if( does > 1 ) {
+    valid <- read.csv( validFile )
+    valResp <- read.csv( valRespFile )
+  } else
+    valid <- valResp <- NULL
+
+  # Read LSD default parameter configuration from base .lsd file
+  if( is.null( confFile ) ) {
+    config <- read.config.lsd( folder = folder, baseName = baseName )
+  } else
+    config <- read.config.lsd( fileName = confFile )
+
+  # Read LSD parameter limits file and join with default configuration
+  if( is.null( limFile ) ) {
+    limits <- read.sens.lsd( folder = folder, baseName = baseName )
+  } else
+    limits <- read.sens.lsd( fileName = limFile )
+
+  limits$Def <- NA                          # add new column to param table
+  for( i in 1 : nrow( limits ) ) {
+    j <- which( config$Par == limits$Par[ i ], arr.ind = TRUE )
+    if( length( j ) == 1 )                  # param/var is in limits df?
+      limits$Def[ i ] <- config$Val[ j ]
+  }
+
+  # ---- Preprocess data ----
+
+  # Create min/max/def lists for parameters in the same order as the DoE
+  facLim <- list( )
+  facLimLo <- facLimUp <- facDef <- vector( "numeric" )
+  for( i in 1 : length( colnames( doe ) ) ) {
+    j <- which( limits$Par == colnames( doe )[ i ], arr.ind = TRUE )
+    if( j == 0 )
+      stop( "Parameter not found in LSD sensitivity file!" )
+    facLim[[ i ]] <- list( min = limits$Min[ j ], max = limits$Max[ j ] )
+    facLimLo[ i ] <- limits$Min[ j ]
+    facLimUp[ i ] <- limits$Max[ j ]
+    facDef[ i ] <- limits$Def[ j ]
+  }
+  names( facLim ) <- names( facLimLo ) <- names( facLimUp ) <- names( facDef ) <-
+    colnames( doe )
+
+  # Remove outliers, if appropriate
+  if( rm.outl ) {
+    clean <- remove_outliers( doe, resp, limit = lim.outl )
+    doe <- clean[[ 1 ]]
+    resp <- clean[[ 2 ]]
+
+    if( does > 1 ) {
+      clean <- remove_outliers( valid, valResp, limit = lim.outl )
+      valid <- clean[[ 1 ]]
+      valResp <- clean[[ 2 ]]
+    }
+  }
+
+  doe <- list( doe = doe, resp = resp, valid = valid, valResp = valResp,
+               facLim = facLim, facLimLo = facLimLo, facLimUp = facLimUp,
+               facDef = facDef )
+  class( doe ) <- "lsd.doe"
+  return( doe )
+}
+
+
+# ==== Kriging model selection ====
+
+kriging.model.lsd <- function( data, ext.wgth = 0.5, trendModel = 0,
+                               covModel = 0 ) {
+
+  # The following code was adapted and expanded from Salle & Yildizoglu 2014
+  #
+  # x = doe is in data.frame format, and contains the DoE (n rows, k columns)
+  # z = valid is in data.frame format, and contains the values of the factors at the
+  # additional points (n rows, k columns)
+  # y = resp$Mean is in data.frame format, and contains the values of the response
+  # d at the n points of the DoE, averaged over the nSize replications (column is
+  # named totDist, n rows)
+  # sigma = resp$Variance is a column of n rows, with contains the variance of the
+  # response d over the nSize replications of each n experiments.
+  # w = valResp$Mean is in data.frame format, and contains the values of the
+  # response at the additional points (averaged over the nSize replications ).
+  #
+
+  # ------ Best model estimation & selection ------
+
+  # Check if external validation is available or use cross validation only
+  if( is.null( data$valid ) ) onlyCross <- TRUE else onlyCross <- FALSE
+
+  # Estimating some kriging model alternatives and corresponding Q2 for:
+  trendNames <- c( "constant", "1st order poly." )
+  trendTypes <- c( ~ 1, ~ . )
+  covNames <- c( "Matern 5/2", "Matern 3/2", "Gaussian", "exponent.", "power exp." )
+  covTypes <- c( "matern5_2", "matern3_2", "gauss", "exp", "powexp" )
+
+  # Trials to scale variance to prevent optimizer crashes
+  maxTrials <- 5
+
+  Q2 <- rmse <- mae <- rma <- rank <- matrix( nrow = length( trendTypes ),
+                                              ncol = length( covTypes ),
+                                              dimnames = list( trendNames, covNames ) )
+  models <- matrix( list( ), nrow = length( trendTypes ), ncol = length( covTypes ),
+                    dimnames = list( trendNames, covNames ) )
+
+  for( i in 1 : length( trendTypes ) )
+    for( j in 1 : length( covTypes ) ) {
+      km <- fit.kriging( data$resp$Mean, data$doe, resp.noise = data$resp$Variance,
+                         trials = maxTrials, trend.func = trendTypes[[ i ]],
+                         cov.func = covTypes[ j ] )
+      models[[ i, j ]] <- km$model
+      Q2[ i, j ] <- km$Q2
+
+      if( ! onlyCross ) {
+        rmse[ i, j ] <- rmse.kriging( km$model, data$valResp$Mean, data$valid )
+        mae[ i, j ] <- mae.kriging( km$model, data$valResp$Mean, data$valid )
+        rma[ i, j ] <- rma.kriging( km$model, data$valResp$Mean, data$valid )
+      }
+    }
+
+  # select model with maximum Q2
+  bestCross <- as.vector( which( Q2 == max( Q2 ), arr.ind = TRUE )[ 1, ] )
+
+  cat( "\nCross validation of alternative models:\n" )
+  cat( " Best trend model:", trendNames[ bestCross[ 1 ] ], "\n" )
+  cat( " Best covariation model:", covNames[ bestCross[ 2 ] ], "\n\n" )
+
+  if( ! onlyCross ) {
+    # select model with minimum measures
+    bestRmse <- as.vector( which( rmse == min( rmse ), arr.ind = TRUE )[ 1, ] )
+    bestMae <- as.vector( which( mae == min( mae ), arr.ind = TRUE )[ 1, ] )
+    bestRma <- as.vector( which( rma == min( rma ), arr.ind = TRUE )[ 1, ] )
+
+    cat( "External validation of alternative models:\n" )
+    cat( " Best trend model (RMSE):", trendNames[ bestRmse[ 1 ] ], "\n" )
+    cat( " Best covariation model (RMSE):", covNames[ bestRmse[ 2 ] ], "\n" )
+    cat( " Best trend model (MAE):", trendNames[ bestMae[ 1 ] ], "\n" )
+    cat( " Best covariation model (MAE):", covNames[ bestMae[ 2 ] ], "\n" )
+    cat( " Best trend model (RMA):", trendNames[ bestRma[ 1 ] ], "\n" )
+    cat( " Best covariation model (RMA):", covNames[ bestRma[ 2 ] ], "\n\n" )
+  }
+
+  # select model with best rank (lower is beter)
+  for( i in 1 : length( trendTypes ) )
+    for( j in 1 : length( covTypes ) ) {
+      rank[ i, j ] <- ( 1 - ext.wgth ) * ( 1 - Q2[ i, j ] )
+      if( ! onlyCross )
+        rank[ i, j ] <- rank[ i, j ] + ext.wgth * rmse[ i, j ] / ( 3 * max( rmse ) ) +
+          ext.wgth * mae[ i, j ] / ( 3 * max( mae ) ) +
+          ext.wgth * rma[ i, j ] / ( 3 * max( rma ) )
+    }
+
+  # Check if use fixed or best models
+  bestOvrall <- as.vector( which( rank == min( rank ), arr.ind = TRUE )[ 1, ] )
+  if( trendModel == 0 )
+    trendModel = bestOvrall[ 1 ]
+  if( covModel == 0 )
+    covModel = bestOvrall[ 2 ]
+
+  m <- models[[ trendModel, covModel ]]
+  Q2stat <- Q2[ trendModel, covModel ]
+
+  if( onlyCross ) {
+    table <- data.frame( Q2, row.names = NULL )
+    rownames( table ) <- c( apply( cbind( rep( "CV-Q2", length( trendTypes ) ), trendNames,
+                                          rep( "trend", length( trendTypes ) ) ),
+                                   1, paste, collapse = " " ) )
+    rmseStat <- maeStat <- rmaStat <- valExtN <- NA
+  } else {
+    table <- data.frame( rbind( Q2, rmse, mae, rma, deparse.level = 0 ), row.names = NULL )
+    rownames( table ) <- c( apply( cbind( rep( "CV-Q2", length( trendTypes ) ), trendNames,
+                                          rep( "trend", length( trendTypes ) ) ),
+                                   1, paste, collapse = " " ),
+                            apply( cbind( rep( "EV-RMSE", length( trendTypes ) ), trendNames,
+                                          rep( "trend", length( trendTypes ) ) ),
+                                   1, paste, collapse = " " ),
+                            apply( cbind( rep( "EV-MAE", length( trendTypes ) ), trendNames,
+                                          rep( "trend", length( trendTypes ) ) ),
+                                   1, paste, collapse = " " ),
+                            apply( cbind( rep( "EV-RMA", length( trendTypes ) ), trendNames,
+                                          rep( "trend", length( trendTypes ) ) ),
+                                   1, paste, collapse = " " ) )
+    rmseStat <- rmse[ trendModel, covModel ]
+    maeStat <- mae[ trendModel, covModel ]
+    rmaStat <- rma[ trendModel, covModel ]
+    valExtN <- length( data$valResp$Mean )
+  }
+  colnames( table ) <- covNames
+
+  m.val <- c( trendNames[ trendModel ], m@trend.coef[1], m@trend.coef[2],
+              covNames[ covModel ], m@covariance@range.val, Q2stat,
+              rmseStat, maeStat, rmaStat, m@n, format( valExtN, nsmall = 0 ) )
+
+  m.text <- c( "Trend specification", "trend(intercept)", "trend(inclination)", "Correlation function",
+               apply( cbind( rep( paste0( m@covariance@range.names, "(" ), m@covariance@d ),
+                             m@covariance@var.names, rep( ")", m@covariance@d ) ),
+                      1, paste0, collapse = "" ),
+               "Cross validation Q2", "External valid. RMSE", "External valid. MAE",
+               "External valid. RMA", "DoE samples used", "External valid. samples" )
+
+  return( list( selected = m, Q2 = Q2stat, comparison = table, rmse = rmseStat,
+                mae = maeStat, rma = rmaStat, extN = valExtN,
+                estimation = cbind( m.text, m.val ), trend = trendModel, trendNames = trendNames,
+                cov = covModel, covNames = covNames ) )
+}
+
+
+# ==== Perform Kriging sensitivity analysis ====
+
+kriging.sensitivity.lsd <- function( data, model, krig.sa = FALSE, sa.samp = 1000,
+                                     factor1 = 0, factor2 = 0, factor3 = 0 ) {
+
+  # ---- Sensitivity analysis for the kriging model ----
+
+  if( krig.sa ) {                     # use Kriging specific SA method
+    # generate MC points for Sobol decomposition using low-discrepancy sequences
+    X1 <- sobol.rnd.exp( sa.samp, colnames( data$doe ), lwr.bound = data$facLimLo,
+                         upr.bound = data$facLimUp )
+    X2 <- sobol.rnd.exp( sa.samp, colnames( data$doe ), lwr.bound = data$facLimLo,
+                         upr.bound = data$facLimUp )
+
+    metamodel <- sobolGP( model = model$selected, type = "UK", X1 = X1, X2 = X2,
+                          MCmethod = "soboljensen", nboot = 100 )
+    totEffect <- function( x ) x$T$mean
+  } else {
+    kriging.mean <- function( point, model ) predict.km( model, point,
+                                                         type = "UK", se.compute = FALSE )$mean
+    metamodel <- fast99( model = kriging.mean, m = model$selected, n = sa.samp,
+                         factors = colnames( data$doe ), q.arg = data$facLim )
+    totEffect <- function( x ) 1 - x$Dt / x$V
+  }
+
+  max.index <- function( x, pos = 1 ) as.integer( sapply( sort( x, index.return = TRUE ), `[`, length( x ) - pos + 1 )[ 2 ] )
+
+  topEffect <- c( max.index( totEffect( metamodel ), 1 ), max.index( totEffect( metamodel ), 2 ),
+                  max.index( totEffect( metamodel ), 3 ) )
+
+  cat( "Top parameters influencing response surface:\n" )
+  cat( " First:", colnames( data$doe )[ topEffect[ 1 ] ], "\n" )
+  cat( " Second:", colnames( data$doe )[ topEffect[ 2 ] ], "\n" )
+  cat( " Third:", colnames( data$doe )[ topEffect[ 3 ] ], "\n\n" )
+
+  # check if use fixed ot top factors
+  if( factor1 != 0 )
+    topEffect[ 1 ] <- factor1
+  if( factor2 != 0 )
+    topEffect[ 2 ] <- factor2
+  if( factor3 != 0 )
+    topEffect[ 3 ] <- factor3
+
+  return( list( metamodel = metamodel, topEffect = topEffect ) )
+}
+
+
+# ==== Perform Elementary Effects sensitivity analysis ====
+
+elementary.effects.lsd <- function( data, p = 4, jump = 2 ) {
+
+  # ---- Sensitivity analysis for the EE model ----
+
+  if( nrow( data$doe ) < ( ncol( data$doe ) + 1 ) ||
+      nrow( data$doe ) %% ( ncol( data$doe ) + 1 ) != 0 )
+    stop( "Invalid DoE size for Elementary Effects analysis" )
+
+  # Create object of class "morris" to use standard sensitivity package
+  SA <- list( model = NULL, factors = colnames( data$doe ), samples = nrow( data$doe ),
+              r = nrow( data$doe ) / ( ncol( data$doe ) + 1 ),
+              design = list( type = "oat", levels = p, grid.jump = jump ),
+              binf = data$facLimLo, bsup = data$facLimUp, scale = TRUE,
+              call = match.call( ) )
+  class( SA ) <- "morris"
+
+  # Scale all factors to the range [0,1]
+  Binf <- matrix( SA$binf, nrow = nrow( data$doe ), ncol = length( SA$binf ), byrow = TRUE )
+  Bsup <- matrix( SA$bsup, nrow = nrow( data$doe ), ncol = length( SA$bsup ), byrow = TRUE )
+  SA$X <- ( data$doe - Binf ) / ( Bsup - Binf )
+  SA$y <- data$resp$Mean
+  rm( Binf, Bsup )
+
+  # Call elementary effects analysis from sensitivity package
+  SA$ee <- sensitivity:::ee.oat( SA$X, SA$y )
+
+  # add the standard error to the statistics
+  SA$table <- as.data.frame( print( SA ) )
+  SA$table$se <- SA$table$sigma / sqrt( SA$r )
+  SA$table$p.value <- pt( SA$table$mu.star / SA$table$se, df = SA$r - 1, lower.tail = FALSE )
+
+  return( SA )
 }
 
 

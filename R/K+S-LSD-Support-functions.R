@@ -36,14 +36,14 @@ if( tolower( .Platform$OS.type ) == "windows" ){
 
 # Redefine log with NA instead of -Inf
 logNA <- function(x){
-  y <- log(x)
+  try( y <- log(x), silent = TRUE )
   y[!is.finite(y)] <- NA
   return(y)
 }
 
 # Redefine log with zero floor
 log0 <- function(x){
-  y <- log(x)
+  try( y <- log(x), silent = TRUE )
   y[y < 0] <- 0
   y[!is.finite(y)] <- 0
   return(y)
@@ -546,46 +546,4 @@ lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
   }
 
   return( lm( y ~ x ) )
-}
-
-#
-# ====== function [] = remove_outliers( doe, resp, limit ) ======
-# Output:
-#  DoE/response tables with outliers removed
-#
-# Input:
-#   doe, resp: DoE (X) and response (y) data frames
-#	  limit: limit to consider outliers (number of standard deviations)
-#
-
-remove_outliers <- function( doe, resp, limit ) {
-
-  origLen <- nrow( doe )
-  if( origLen != nrow( resp ) )
-    stop( "Design of Experiments and response files do not match!" )
-
-  # check for abnormal DoE sample averages
-  m <- mean( resp$Mean )
-  d <- sd( resp$Mean ) * limit         # maximum deviation
-  outl <- which( resp$Mean > m + d | resp$Mean < m - d, arr.ind = TRUE )
-  if( length( outl ) > 0 ) {
-    doe <- doe[ - outl, ]
-    resp <- resp[ - outl, ]
-  }
-
-  # check for too much noise in DoE samples
-  m <- sqrt( mean( resp$Variance ) )
-  outl <- which( resp$Variance > m * limit, arr.ind = TRUE )
-  if( length( outl ) > 0 ) {
-    doe <- doe[ - outl, ]
-    resp <- resp[ - outl, ]
-  }
-
-  removed <- origLen - nrow( doe )
-  if( removed > 0 )
-    cat( " DoE sample outliers removed:", removed, "\n" )
-  if( removed > 0.1 * origLen )
-    warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
-
-  return( list( doe, resp, removed ) )
 }

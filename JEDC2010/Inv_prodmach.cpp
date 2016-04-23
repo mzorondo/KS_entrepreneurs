@@ -221,7 +221,8 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 							I(1, j) = dim_mach;
 							Q1(i)++;
 							Ld1(1, i) += 1 / (A1p(i)*a);					// aggiungo lavoratori per produrre macchina
-							//plog("\n Nuova impresa senza K per arrotondamento! Forzato K=1!");
+							if ( ! fast )
+								plog("\n Nuova impresa senza K per arrotondamento! Forzato K=1!");
 						}
 						if (I(1, j)<EI(1, j))			// Dato razionamento, ripartizione investimenti
 						{

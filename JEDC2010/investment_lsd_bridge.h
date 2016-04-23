@@ -22,6 +22,12 @@ Create the K+S country object and attach (hook) it to the LSD
 object containing this variable (that is run only once).
 */
 
+// round some parameters to integer values
+WRITE( "agemax", round( V( "agemax" ) ) );
+WRITE( "dim_mach", round( V( "dim_mach" ) ) );
+WRITE( "K0", round( V( "K0" ) ) );
+WRITE( "LS0", round( V( "LS0" ) ) );
+
 // count objects for firms in sectors 1 and 2
 v[0] = v[1] = 0;
 CYCLE( cur, "Firm1" )
@@ -30,8 +36,10 @@ CYCLE( cur, "Firm2" )
 	v[1]++;
 
 // make objects numbers and parameters consistent
-v[2] = floor( V( "N1" ) );
-v[3] = floor( V( "N2" ) );
+v[2] = round( V( "N1" ) );
+v[3] = round( V( "N2" ) );
+WRITE( "N1", v[2] );							// make sure N1/N2 are integers
+WRITE( "N2", v[3] );
 
 if ( ( int ) v[3] % ( int ) v[2] != 0 )			// N2 has to be a multiple of N1
 {

@@ -388,7 +388,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 					Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;
 					if (Ke(j) <= 0)
 					{
-						//plog("\n Ke=0 dopo arrotondamento! Forzato Ke=1!");
+						if ( ! fast )
+							plog("\n Ke=0 dopo arrotondamento! Forzato Ke=1!");
 						Ke(j) = dim_mach;
 						//W2(1,j)=p1(1,rni)+u*dim_mach*(1+theta)*w(1)/A1(rni);
 						W2(1, j) = p1(1, rni) + dim_mach*w(1) / A1(rni);

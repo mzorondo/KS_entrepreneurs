@@ -257,8 +257,6 @@ void MACRO(void)						// Calcolo variabili macro
 		contCC++;
 	}
 
-	//{char out[128]; sprintf(out, "\n Cpast: %lf", Cpast); plog(out);}
-
 	if (flagCN == 1)
 		Creal -= Cpast;
 	Y = Creal + Ir;

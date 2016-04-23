@@ -133,8 +133,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
 		else 
 		{
-			if ( ! fast )
-				plog("\n Warning: w1=0!!!");
+			plog("\n Error: w1=0!!!");
 			Ld1rd(i) = 1;
 		}
 	}

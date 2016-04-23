@@ -2198,6 +2198,12 @@ the more sophisticated labor market (it is run only once).
 if ( ! fast && V( "flagFeedLaborMkt" ) == 0 )
 	plog( "\n Warning: labor market feedback into K+S turned off!" );
 
+// round some labor market parameters to integer values
+WRITE( "nQemp", round( V( "nQemp" ) ) );
+WRITE( "nQunemp", round( V( "nQunemp" ) ) );
+WRITE( "Tr", round( V( "Tr" ) ) );
+WRITE( "Ts", round( V( "Ts" ) ) );
+
 // count objects for workers
 i = 0;
 CYCLE( cur, "Worker" )
@@ -2205,7 +2211,7 @@ CYCLE( cur, "Worker" )
 
 WRITE( "laborScale", 1.0 );						// assume no scaling needed
 
-v[0] =  floor( V( "LS0" ) );
+v[0] = V( "LS0" );
 if ( v[0] == 0 )								// setting from existing objects
 	WRITE( "LS0", i );
 else
