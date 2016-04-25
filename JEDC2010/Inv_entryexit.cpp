@@ -67,20 +67,22 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 	}
 
-	if (nwm2 == 0)							// prevent killing all firms (keep larger)
+	if (nwm2 == 0)							// prevent killing all firms (keep largest)
 	{
-		double bestMS = -1;
+		double bestK = -1;
 		int bestFirm = 1;
-		for ( j = 1; j <= N2; ++j )			// find the best dead firm
-			if ( ind_ee2(j) == 1 && f2(1, j) > bestMS )
+		for ( j = 1; j <= N2; ++j )			// find the largest dead firm
+			if ( ind_ee2(j) == 1 && K(j) > bestK )
 			{
 				bestFirm = j;
-				bestMS = f2(1, j);
+				bestK = K(j);
 			}
-		ind_ee2( bestFirm ) = 0;			// "revive" best firm found
+		ind_ee2( bestFirm ) = 0;			// "revive" largest firm found
 		W2(1, bestFirm) = W20*ppi(1);		// provide new capital and "forgive" debt
 		Deb2(1, bestFirm) = 0;
 		f2(1, bestFirm ) = 1;				// firm takes all market
+		if ( K( bestFirm ) < 1 )
+			plog( "\nError: last firm has no machine!" );
 		Km += K( bestFirm );
 		W2m += W2(1, bestFirm);
 		nwm2++;								// Numero imprese sopravvissute industria 1

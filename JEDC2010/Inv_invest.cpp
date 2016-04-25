@@ -16,6 +16,7 @@ void INVEST(void)									// Investimenti
 				char out[128];
 				sprintf(out, "\n ERRORE: Kexp=1 & De=0!!! %lf %lf %d", De(1, j), K(j), j);
 				plog(out);
+				De(1, j) = u * I(1, j);					// use ordered capital as proxy
 			}
 		}
 		Ne(j) = De(1, j)*theta;						// scorte attese

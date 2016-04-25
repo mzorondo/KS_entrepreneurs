@@ -27,6 +27,7 @@ WRITE( "agemax", round( V( "agemax" ) ) );
 WRITE( "dim_mach", round( V( "dim_mach" ) ) );
 WRITE( "K0", round( V( "K0" ) ) );
 WRITE( "LS0", round( V( "LS0" ) ) );
+WRITE( "N1f", round( V( "N1f" ) ) );
 
 // count objects for firms in sectors 1 and 2
 v[0] = v[1] = 0;
