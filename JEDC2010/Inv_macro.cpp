@@ -200,10 +200,10 @@ void MACRO(void)						// Calcolo variabili macro
 		A1pfstd = sqrt(A1pfstd);
 	}
 
-	if (ppi(1) < 0.01)
+	if ( ! fast && ppi(1) < 0.01 )
 	{
 		char out[128];
-		sprintf(out, "\n Errore: ppi < 0.01!!! %lf", ppi(1));
+		sprintf(out, "\n Warning: ppi < 0.01!!! %lf", ppi(1));
 		plog(out);
 	}
 

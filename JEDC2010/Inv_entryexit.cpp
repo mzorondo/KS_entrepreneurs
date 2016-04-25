@@ -350,8 +350,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				S2(2, j) = S2(2, jjj);
 				l2(j) = l2(jjj);
 				K(j) = K(jjj);
-				p2(1, j) = p2(1, jjj);
-				p2(2, j) = p2(2, jjj);
+				p2(1, j) = ( p2(1, jjj) < pmin ) ? pmin : p2(1, jjj);
+				p2(2, j) = ( p2(2, jjj) < pmin ) ? pmin : p2(2, jjj);
 				S2(1, j) = S2(1, jjj);				// Serve per avere limite massimo indebitamento
 				S2(2, j) = S2(2, jjj);
 				mol(j) = mol(jjj);
@@ -422,8 +422,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				S2(2, j) = 0;
 				l2(j) = 1;
 				K(j) = 0;
-				p2(1, j) = 0;
-				p2(2, j) = 0;
+				p2(1, j) = pmin;
+				p2(2, j) = pmin;
 				mol(j) = 0;
 				n_mach(j) = 0;
 				for (i = 1; i <= N1; i++)

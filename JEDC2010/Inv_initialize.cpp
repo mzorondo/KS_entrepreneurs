@@ -135,6 +135,7 @@ void INITIALIZE(void)
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;
+	cmax = 0;
 
 	Match = 0;
 
@@ -217,6 +218,7 @@ void INITIALIZE(void)
 	Nm = (theta*D20 / N2r)*p2(1, 1);
 	S1 = (((I(2, 1) / dim_mach)*N2r) / N1r)*p1(1, 1);
 	S2 = D20 / N2r*p2(1, 1);
+	mol = 0;
 	dNtot2 = 0;
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
