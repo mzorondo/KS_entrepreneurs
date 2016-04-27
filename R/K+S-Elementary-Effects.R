@@ -48,6 +48,7 @@ phi3d <- 30                           # vertical view angle
 # ==== Random number generator
 
 set.seed( 1, kind = "default" )       # set the random number generator
+options( warn = -1 )
 
 
 # ==== Log start mark ====
@@ -285,6 +286,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   print( ex )
   textplot( "Report incomplete due to processing error." )
 }, finally = {
+  options( warn = 0 )
   cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
   totalTime <- proc.time( ) - startTime
   print( totalTime )

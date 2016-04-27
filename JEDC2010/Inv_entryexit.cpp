@@ -67,22 +67,32 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 	}
 
-	if (nwm2 == 0)							// prevent killing all firms (keep largest)
+	if ( nwm2 == 0 )						// prevent killing all firms (keep largest)
 	{
 		double bestK = -1;
 		int bestFirm = 1;
 		for ( j = 1; j <= N2; ++j )			// find the largest dead firm
-			if ( ind_ee2(j) == 1 && K(j) > bestK )
+			if ( ind_ee2( j ) == 1 && K( j ) > bestK )
 			{
 				bestFirm = j;
-				bestK = K(j);
+				bestK = K( j );
 			}
 		ind_ee2( bestFirm ) = 0;			// "revive" largest firm found
-		W2(1, bestFirm) = W20*ppi(1);		// provide new capital and "forgive" debt
-		Deb2(1, bestFirm) = 0;
-		f2(1, bestFirm ) = 1;				// firm takes all market
-		if ( K( bestFirm ) < 1 )
-			plog( "\nError: last firm has no machine!" );
+		W2( 1, bestFirm ) = W20 * ppi( 1 );	// provide new capital and "forgive" debt
+		Deb2( 1, bestFirm ) = 0;
+		f2( 1, bestFirm ) = 1;				// firm takes all market
+		if ( K( bestFirm ) < 1 )			// if no machine, provide new machines
+		{
+			K( bestFirm ) = K0 * ppi(1);
+			n_mach( bestFirm ) = round( K( bestFirm ) * ppi( 1 ) / dim_mach );
+			i = fornit( bestFirm ) = int( RND * 10000 ) % N1 + 1;
+			g[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );	
+			gtemp[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );
+			g_c[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );
+			age[t - 1][i - 1][bestFirm - 1] = 1;
+			if( ! fast )
+				plog( "\n Warning: last firm had no machine!" );
+		}
 		Km += K( bestFirm );
 		W2m += W2(1, bestFirm);
 		nwm2++;								// Numero imprese sopravvissute industria 1

@@ -41,6 +41,48 @@ sobol.rnd.exp <- function( n, factors, lwr.bound = 0, upr.bound = 1 ) {
 }
 
 
+# ====== Remove outliers ======
+# Output:
+#  DoE/response tables with outliers removed
+#
+# Input:
+#   doe, resp: DoE (X) and response (y) data frames
+#	  limit: limit to consider outliers (number of standard deviations)
+#
+
+remove_outliers <- function( doe, resp, limit ) {
+
+  origLen <- nrow( doe )
+  if( origLen != nrow( resp ) )
+    stop( "Design of Experiments and response files do not match!" )
+
+  # check for abnormal DoE sample averages
+  m <- mean( resp$Mean )
+  d <- sd( resp$Mean ) * limit         # maximum deviation
+  outl <- which( resp$Mean > m + d | resp$Mean < m - d, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  # check for too much noise in DoE samples
+  m <- sqrt( mean( resp$Variance ) )
+  outl <- which( resp$Variance > m * limit, arr.ind = TRUE )
+  if( length( outl ) > 0 ) {
+    doe <- doe[ - outl, ]
+    resp <- resp[ - outl, ]
+  }
+
+  removed <- origLen - nrow( doe )
+  if( removed > 0 )
+    cat( " DoE sample outliers removed:", removed, "\n" )
+  if( removed > 0.1 * origLen )
+    warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
+
+  return( list( doe, resp, removed ) )
+}
+
+
 # ==== Create 3D grid for plotting ====
 
 # Create a grid using data limits for top effect variables and defaults for others
@@ -91,32 +133,69 @@ factor.lists <- function( data, SA, grid ) {
 
 predicted.responses <- function( data, model, SA, grid, factors ) {
 
-  pred <- predFac <- list( )
+  pred <- function( model, X ) {
+    if( class( model ) == "kriging-model" ) {
+      predict( model$selected, X, type = "UK" )
+    } else
+      predict( model$selected, X, type = "response", interval = "confidence"  )
+  }
+
+  calib <- predFac <- list( )
 
   # get predicted values for default configuration
-  predDef <- predict( model$selected,
-                      as.data.frame( structure( factors$default,
-                                                .Names = colnames( data$doe ) ) ),
-                      type = "UK" )
+  predDef <- pred( model,
+                   as.data.frame( structure( factors$default,
+                                             .Names = colnames( data$doe ) ) ) )
 
   # get predicted values for individual factors
   for( i in 1 : 3 )
-    predFac[[ i ]] <- predict( model$selected,
-                               as.data.frame( structure( factors$top[[ i ]],
-                                                         .Names = colnames( data$doe ) ) ),
-                               type = "UK" )
+    predFac[[ i ]] <- pred( model,
+                            as.data.frame( structure( factors$top[[ i ]],
+                                                      .Names = colnames( data$doe ) ) ) )
 
   # get predicted values for all 3D configurations
   for( i in 1 : length( grid[[ 4 ]] ) ) {
     # calculate the 3D response surface for each point in the grid
     factors$center[[ SA$topEffect[ 3 ] ]] <- grid[[ 4 ]][ i ]
-    pred[[ i ]] <- predict( model$selected,
-                            expand.grid( structure( factors$center,
-                                                    .Names = colnames( data$doe ) ) ),
-                            type = "UK" )
+    calib[[ i ]] <- pred( model,
+                         expand.grid( structure( factors$center,
+                                                 .Names = colnames( data$doe ) ) ) )
   }
 
-  return( list( calib = pred, factor = predFac, default = predDef ) )
+  return( list( calib = calib, factor = predFac, default = predDef ) )
+}
+
+
+# ==== Compute meta-model response surface ====
+
+response.surface.lsd <- function( data, model, SA, gridSz = 25, defPos = 2 ) {
+
+  # create drawing grid  with default ("center") values plus top factor full ranges
+  grid <- grid.3D( data, SA, gridSz = gridSz )
+
+  # get the values for the factors for 3 different 3D plots
+  # each plot uses a different value (min, default, max) for the third most important factor
+  factors <- factor.lists( data, SA, grid )
+
+  # get the predicted responses for each plot
+  response <- predicted.responses( data, model, SA, grid, factors )
+  response[[ "grid" ]] <- grid
+  response[[ "factors" ]] <- factors
+
+  # calculate average 95% confidence interval maximum deviation over calibration point surface
+  if( class ( model ) == "kriging-model" ) {
+    response[[ "avgCIdev" ]] <- mean( mean( response$calib[[ defPos ]]$mean -
+                                              response$calib[[ defPos ]]$lower95 ),
+                                      mean( response$calib[[ defPos ]]$upper95 -
+                                              response$calib[[ defPos ]]$mean ) )
+  } else
+    response[[ "avgCIdev" ]] <- mean( mean( response$calib[[ defPos ]][ , "fit" ] -
+                                              response$calib[[ defPos ]][ , "lwr" ] ),
+                                      mean( response$calib[[ defPos ]][ , "upr" ] -
+                                              response$calib[[ defPos ]][ , "fit" ]) )
+  class( response ) <- "response"
+
+  return( response )
 }
 
 
@@ -231,9 +310,13 @@ fit.poly <- function( response, doe, resp.noise = NULL,
   fit.std <- lm( formula = formulas[[ order, interaction + 1 ]],
                  data = as.data.frame( scale( doe ) ), weights = 1 / resp.noise )
 
-  return( list( model = fit, R2 = summary( fit )$adj.r.squared,
-                f = summary( fit )$fstatistic,
-                std.coeff = data.frame( summary( fit.std )$coefficients ) ) )
+  fit <- list( model = fit, R2 = summary( fit )$adj.r.squared,
+               f = summary( fit )$fstatistic,
+               coeff = data.frame( summary( fit )$coefficients ),
+               std.coeff = data.frame( summary( fit.std )$coefficients ) )
+  class( fit ) <- "polynomial-fit"
+
+  return( fit )
 }
 
 
@@ -267,7 +350,10 @@ fit.kriging <- function( response, doe, resp.noise = NULL, trend.func = ~1,
   if( trial == trials )
     stop( "Selected model: Can't fit a model using function 'km', try removing outliers" )
 
-  return( list( model = fit, Q2 = Q2 ) )
+  fit <- list( model = fit, Q2 = Q2 )
+  class( fit ) <- "kriging-fit"
+
+  return( fit )
 }
 
 
@@ -546,8 +632,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
           compress = TRUE, file = tempFile )
   }
 
-
-  # ====== Process data in each experiment (nSize points) ======
+  # ---- Process data in each experiment (nSize points) ----
 
   cat( "Processing cases and saving data...\n\n")
 
@@ -608,48 +693,6 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
   rm( poolData, resp, tresp )
   if( rm.temp )
     unlink( tempFile )
-}
-
-
-# ====== Remove outliers ======
-# Output:
-#  DoE/response tables with outliers removed
-#
-# Input:
-#   doe, resp: DoE (X) and response (y) data frames
-#	  limit: limit to consider outliers (number of standard deviations)
-#
-
-remove_outliers <- function( doe, resp, limit ) {
-
-  origLen <- nrow( doe )
-  if( origLen != nrow( resp ) )
-    stop( "Design of Experiments and response files do not match!" )
-
-  # check for abnormal DoE sample averages
-  m <- mean( resp$Mean )
-  d <- sd( resp$Mean ) * limit         # maximum deviation
-  outl <- which( resp$Mean > m + d | resp$Mean < m - d, arr.ind = TRUE )
-  if( length( outl ) > 0 ) {
-    doe <- doe[ - outl, ]
-    resp <- resp[ - outl, ]
-  }
-
-  # check for too much noise in DoE samples
-  m <- sqrt( mean( resp$Variance ) )
-  outl <- which( resp$Variance > m * limit, arr.ind = TRUE )
-  if( length( outl ) > 0 ) {
-    doe <- doe[ - outl, ]
-    resp <- resp[ - outl, ]
-  }
-
-  removed <- origLen - nrow( doe )
-  if( removed > 0 )
-    cat( " DoE sample outliers removed:", removed, "\n" )
-  if( removed > 0.1 * origLen )
-    warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
-
-  return( list( doe, resp, removed ) )
 }
 
 
@@ -779,7 +822,8 @@ read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
   doe <- list( doe = doe, resp = resp, valid = valid, valResp = valResp,
                facLim = facLim, facLimLo = facLimLo, facLimUp = facLimUp,
                facDef = facDef )
-  class( doe ) <- "lsd.doe"
+  class( doe ) <- "lsd-doe"
+
   return( doe )
 }
 
@@ -787,7 +831,7 @@ read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
 # ==== Kriging model selection ====
 
 kriging.model.lsd <- function( data, ext.wgth = 0.5, trendModel = 0,
-                               covModel = 0 ) {
+                               covModel = 0, digits = 4 ) {
 
   # The following code was adapted and expanded from Salle & Yildizoglu 2014
   #
@@ -865,7 +909,8 @@ kriging.model.lsd <- function( data, ext.wgth = 0.5, trendModel = 0,
     for( j in 1 : length( covTypes ) ) {
       rank[ i, j ] <- ( 1 - ext.wgth ) * ( 1 - Q2[ i, j ] )
       if( ! onlyCross )
-        rank[ i, j ] <- rank[ i, j ] + ext.wgth * rmse[ i, j ] / ( 3 * max( rmse ) ) +
+        rank[ i, j ] <- rank[ i, j ] +
+          ext.wgth * rmse[ i, j ] / ( 3 * max( rmse ) ) +
           ext.wgth * mae[ i, j ] / ( 3 * max( mae ) ) +
           ext.wgth * rma[ i, j ] / ( 3 * max( rma ) )
     }
@@ -880,24 +925,26 @@ kriging.model.lsd <- function( data, ext.wgth = 0.5, trendModel = 0,
   m <- models[[ trendModel, covModel ]]
   Q2stat <- Q2[ trendModel, covModel ]
 
+  # ---- Create tables ----
+
   if( onlyCross ) {
     table <- data.frame( Q2, row.names = NULL )
-    rownames( table ) <- c( apply( cbind( rep( "CV-Q2", length( trendTypes ) ), trendNames,
+    rownames( table ) <- c( apply( cbind( rep( "Q2", length( trendTypes ) ), trendNames,
                                           rep( "trend", length( trendTypes ) ) ),
                                    1, paste, collapse = " " ) )
     rmseStat <- maeStat <- rmaStat <- valExtN <- NA
   } else {
     table <- data.frame( rbind( Q2, rmse, mae, rma, deparse.level = 0 ), row.names = NULL )
-    rownames( table ) <- c( apply( cbind( rep( "CV-Q2", length( trendTypes ) ), trendNames,
+    rownames( table ) <- c( apply( cbind( rep( "Q2", length( trendTypes ) ), trendNames,
                                           rep( "trend", length( trendTypes ) ) ),
                                    1, paste, collapse = " " ),
-                            apply( cbind( rep( "EV-RMSE", length( trendTypes ) ), trendNames,
+                            apply( cbind( rep( "RMSE", length( trendTypes ) ), trendNames,
                                           rep( "trend", length( trendTypes ) ) ),
                                    1, paste, collapse = " " ),
-                            apply( cbind( rep( "EV-MAE", length( trendTypes ) ), trendNames,
+                            apply( cbind( rep( "MAE", length( trendTypes ) ), trendNames,
                                           rep( "trend", length( trendTypes ) ) ),
                                    1, paste, collapse = " " ),
-                            apply( cbind( rep( "EV-RMA", length( trendTypes ) ), trendNames,
+                            apply( cbind( rep( "RMA", length( trendTypes ) ), trendNames,
                                           rep( "trend", length( trendTypes ) ) ),
                                    1, paste, collapse = " " ) )
     rmseStat <- rmse[ trendModel, covModel ]
@@ -907,21 +954,93 @@ kriging.model.lsd <- function( data, ext.wgth = 0.5, trendModel = 0,
   }
   colnames( table ) <- covNames
 
-  m.val <- c( trendNames[ trendModel ], m@trend.coef[1], m@trend.coef[2],
-              covNames[ covModel ], m@covariance@range.val, Q2stat,
-              rmseStat, maeStat, rmaStat, m@n, format( valExtN, nsmall = 0 ) )
+  fmt <- function( x )
+    format( round( x, digits = digits ), nsmall = digits )
 
-  m.text <- c( "Trend specification", "trend(intercept)", "trend(inclination)", "Correlation function",
-               apply( cbind( rep( paste0( m@covariance@range.names, "(" ), m@covariance@d ),
-                             m@covariance@var.names, rep( ")", m@covariance@d ) ),
-                      1, paste0, collapse = "" ),
-               "Cross validation Q2", "External valid. RMSE", "External valid. MAE",
-               "External valid. RMA", "DoE samples used", "External valid. samples" )
+  coef.label <- c( "trend(intercept)", "trend(inclination)",
+                   apply( cbind( rep( paste0( m@covariance@range.names, "(" ), m@covariance@d ),
+                                 m@covariance@var.names, rep( ")", m@covariance@d ) ),
+                          1, paste0, collapse = "" ) )
 
-  return( list( selected = m, Q2 = Q2stat, comparison = table, rmse = rmseStat,
-                mae = maeStat, rma = rmaStat, extN = valExtN,
-                estimation = cbind( m.text, m.val ), trend = trendModel, trendNames = trendNames,
-                cov = covModel, covNames = covNames ) )
+  fit.label <- c( "Trend specification", "Correlation function", "Cross-sample Q2",
+                  "External RMSE", "External MAE", "External RMA",
+                  "DoE samples", "External samples" )
+
+  coefficients <- c( m@trend.coef[ 1 : 2 ], m@covariance@range.val )
+  names( coefficients ) <- coef.label
+  coef <- fmt( coefficients )
+
+  fit <- c( trendNames[ trendModel ], covNames[ covModel ],
+            fmt( c( Q2stat, rmseStat, maeStat, rmaStat ) ),
+            format( c( m@n, valExtN ), nsmall = 0 ) )
+
+  nCoef <- length( coef )
+  nFit <- length( fit )
+  nMove <- 0
+  maxRows <- 20
+  if( nCoef > maxRows ) {                     # too many for a single column?
+    # rows to move to 2nd column
+    nMove <- min( nCoef - maxRows, maxRows - ( nFit + 1 ) )
+    nCoef <- nCoef - nMove
+    nFit <- nFit+ nMove + 1
+
+    # move rows
+    fit.label <- append( coef.label[ ( maxRows + 1 ) : ( maxRows + nMove ) ],
+                         append( c( "" ), fit.label ) )
+    fit <- append( coef[ ( maxRows + 1 ) : ( maxRows + nMove ) ],
+                   append( c( "" ), fit ) )
+    coef.label <- coef.label[ - ( ( maxRows + 1 ) : ( maxRows + nMove ) ) ]
+    coef <- coef[ - ( ( maxRows + 1 ) : ( maxRows + nMove ) ) ]
+  }
+  if( nCoef > nFit ) {
+    fit <- append( fit, rep( "", nCoef - nFit ) )
+    fit.label <- append( fit.label, rep( "", nCoef - nFit ) )
+  }
+  if( nCoef < nFit ) {
+    coef <- append( coef, rep( "", nFit - nCoef ) )
+    coef.label <- append( coef.label, rep( "", nFit - nCoef ) )
+  }
+
+  estimation <- cbind( coef, fit.label, fit )
+  colnames( estimation ) <- c( "Coefficient", "Other information", "" )
+
+  # ---- Standardized model estimation ----
+
+  # Scale all factors to the range [0,1]
+  Binf <- matrix( data$facLimLo, nrow = nrow( data$doe ),
+                  ncol = length( data$facLimLo ), byrow = TRUE )
+  Bsup <- matrix( data$facLimUp, nrow = nrow( data$doe ),
+                  ncol = length( data$facLimUp ), byrow = TRUE )
+  X.std <- ( data$doe - Binf ) / ( Bsup - Binf )
+
+  m.std <- fit.kriging( data$resp$Mean, X.std, resp.noise = data$resp$Variance,
+                        trials = maxTrials, trend.func = trendTypes[[ trendModel ]],
+                        cov.func = covTypes[ covModel ] )$model
+
+  coefficients.std <- c( m.std@trend.coef[ 1 : 2 ], m.std@covariance@range.val )
+  names( coefficients.std ) <- names( coefficients )
+  coef.std <- fmt( coefficients.std )
+
+  nCoef.std <- length( coef.std )
+  if( nMove > 0 ) {
+    fit[ 1 : nMove ] <- coef.std[ ( maxRows + 1 ) : ( maxRows + nMove ) ]
+    coef.std <- coef.std[ - ( ( maxRows + 1 ) : ( maxRows + nMove ) ) ]
+
+  } else
+    if( nCoef.std < nFit )
+      coef.std <- append( coef.std, rep( "", nFit - nCoef ) )
+
+  estimation.std <- cbind( coef.std, fit.label, fit )
+  colnames( estimation.std ) <- c( "Coefficient", "Other information", "" )
+
+  model <- list( selected = m, Q2 = Q2stat, comparison = table, rmse = rmseStat,
+                 mae = maeStat, rma = rmaStat, extN = valExtN, estimation = estimation,
+                 estimation.std = estimation.std, coefficients = coefficients,
+                 coefficients.std = coefficients.std, trend = trendModel,
+                 trendNames = trendNames, cov = covModel, covNames = covNames )
+  class( model ) <- "kriging-model"
+
+  return( model )
 }
 
 
@@ -941,16 +1060,23 @@ kriging.sensitivity.lsd <- function( data, model, krig.sa = FALSE, sa.samp = 100
 
     metamodel <- sobolGP( model = model$selected, type = "UK", X1 = X1, X2 = X2,
                           MCmethod = "soboljensen", nboot = 100 )
+    mainEffect <- function( x ) x$S$mean
     totEffect <- function( x ) x$T$mean
   } else {
     kriging.mean <- function( point, model ) predict.km( model, point,
                                                          type = "UK", se.compute = FALSE )$mean
     metamodel <- fast99( model = kriging.mean, m = model$selected, n = sa.samp,
                          factors = colnames( data$doe ), q.arg = data$facLim )
+    mainEffect <- function( x ) x$D1 / x$V
     totEffect <- function( x ) 1 - x$Dt / x$V
   }
 
-  max.index <- function( x, pos = 1 ) as.integer( sapply( sort( x, index.return = TRUE ), `[`, length( x ) - pos + 1 )[ 2 ] )
+  sa <- cbind( mainEffect( metamodel ), totEffect( metamodel ) - mainEffect( metamodel ) )
+  rownames( sa ) <- colnames( data$doe )
+  colnames( sa ) <- c( "Direct effects", "Interactions" )
+
+  max.index <- function( x, pos = 1 )
+    as.integer( sapply( sort( x, index.return = TRUE ), `[`, length( x ) - pos + 1 )[ 2 ] )
 
   topEffect <- c( max.index( totEffect( metamodel ), 1 ), max.index( totEffect( metamodel ), 2 ),
                   max.index( totEffect( metamodel ), 3 ) )
@@ -968,7 +1094,244 @@ kriging.sensitivity.lsd <- function( data, model, krig.sa = FALSE, sa.samp = 100
   if( factor3 != 0 )
     topEffect[ 3 ] <- factor3
 
-  return( list( metamodel = metamodel, topEffect = topEffect ) )
+  SA <- list( metamodel = metamodel, sa = sa, topEffect = topEffect )
+  class( SA ) <- "kriging-sa"
+
+  return( SA )
+}
+
+
+# ==== Polynomial model selection ====
+
+polynomial.model.lsd <- function( data, ext.wgth = 0.5, ols.sig = 0.2,
+                                  orderModel = 0, interactModel = 0,
+                                  digits = 4 ) {
+
+  # Check if external validation is available or use cross validation only
+  if( is.null( data$valid ) ) onlyCross <- TRUE else onlyCross <- FALSE
+
+  # Estimating some polynomial model alternatives and corresponding R2 for:
+  polyNames <- c( "order=1", "order=2" )
+  interactNames <- c( "interact=N", "interact=Y" )
+  modelNames <- matrix( c( "ord=1 int=N", "ord=1 int=Y",
+                           "ord=2 int=N", "ord=2 int=Y" ),
+                        ncol = 2, byrow = TRUE, dimnames = list( ) )
+
+  R2 <- rmse <- mae <- rma <- rank <- matrix( nrow = nrow( modelNames ),
+                                              ncol = ncol( modelNames ) )
+  models <- f <- coeff <- std.coeff <- matrix( list( ), nrow = nrow( modelNames ),
+                                               ncol = ncol( modelNames ) )
+
+  for( i in 1 : nrow( modelNames ) )
+    for( j in 1 : ncol( modelNames ) ) {
+      # Estimate polynomial model y = f(x)
+      lm <- fit.poly( data$resp$Mean, data$doe, resp.noise = data$resp$Variance,
+                      order = i, interaction = j - 1 )
+      models[[ i, j ]] <- lm$model
+      R2[ i, j ] <- lm$R2
+      f[[ i, j ]] <- lm$f
+      coeff[[ i, j ]] <- lm$coeff
+      std.coeff[[ i, j ]] <- lm$std.coeff
+
+      if( ! onlyCross ) {
+        rmse[ i, j ] <- rmse.poly( lm$model, data$valResp$Mean, data$valid )
+        mae[ i, j ] <- mae.poly( lm$model, data$valResp$Mean, data$valid )
+        rma[ i, j ] <- rma.poly( lm$model, data$valResp$Mean, data$valid )
+      } else {
+        rmse[ i, j ] <- rmse.poly( lm$model, data$resp$Mean, data$doe )
+        mae[ i, j ] <- mae.poly( lm$model, data$resp$Mean, data$doe )
+        rma[ i, j ] <- rma.poly( lm$model, data$resp$Mean, data$doe )
+      }
+    }
+
+  # select model with maximum R2
+  bestCross <- as.vector( which( R2 == max( R2 ), arr.ind = TRUE )[ 1, ] )
+
+  cat( "Cross validation of alternative models:\n" )
+  cat( " Best model (R2):", modelNames[ bestCross[ 1 ], bestCross[ 2 ] ], "\n\n" )
+
+  if( ! onlyCross ) {
+    # select model with minimum measures
+    bestRmse <- as.vector( which( rmse == min( rmse ), arr.ind = TRUE )[ 1, ] )
+    bestMae <- as.vector( which( mae == min( mae ), arr.ind = TRUE )[ 1, ] )
+    bestRma <- as.vector( which( rma == min( rma ), arr.ind = TRUE )[ 1, ] )
+    cat( "External validation of alternative models:\n" )
+
+  } else {
+    bestRmse <- as.vector( which( rmse == min( rmse ), arr.ind = TRUE )[ 1, ] )
+    bestMae <- as.vector( which( mae == min( mae ), arr.ind = TRUE )[ 1, ] )
+    bestRma <- as.vector( which( rma == min( rma ), arr.ind = TRUE )[ 1, ] )
+  }
+  cat( " Best model (RMSE):", modelNames[ bestRmse[ 1 ], bestRmse[ 2 ] ], "\n" )
+  cat( " Best model (MAE):", modelNames[ bestMae[ 1 ], bestMae[ 2 ] ], "\n" )
+  cat( " Best model (RMA):", modelNames[ bestRma[ 1 ], bestRma[ 2 ] ], "\n\n" )
+
+  # select model with best rank (lower is beter)
+  for( i in 1 : nrow( modelNames ) )
+    for( j in 1 : ncol( modelNames ) ) {
+      rank[ i, j ] <- ( 1 - ext.wgth ) * ( 1 - R2[ i, j ] )
+      if( ! onlyCross )
+        rank[ i, j ] <- rank[ i, j ] +
+          ext.wgth * rmse[ i, j ] / ( 3 * max( rmse ) ) +
+          ext.wgth * mae[ i, j ] / ( 3 * max( mae ) ) +
+          ext.wgth * rma[ i, j ] / ( 3 * max( rma ) )
+    }
+
+  # Check if use fixed or best models
+  bestOvrall <- as.vector( which( rank == min( rank ), arr.ind = TRUE )[ 1, ] )
+  if( orderModel == 0 )
+    orderModel = bestOvrall[ 1 ]
+  if( interactModel == 0 )
+    interactModel = bestOvrall[ 2 ]
+
+  m <- models[[ orderModel, interactModel ]]
+  R2stat <- R2[ orderModel, interactModel ]
+  fStat <- f[[ orderModel, interactModel ]]
+  fPval <- pf( fStat[ 1 ], fStat[ 2 ], fStat[ 3 ], lower.tail = FALSE )
+  coeff <- coeff[[ orderModel, interactModel ]]
+  stdCoeff <- std.coeff[[ orderModel, interactModel ]]
+  rmseStat <- rmse[ orderModel, interactModel ]
+  maeStat <- mae[ orderModel, interactModel ]
+  rmaStat <- rma[ orderModel, interactModel ]
+
+  if( ! onlyCross ) {
+    valExtN <- nrow( data$valResp )
+    valType <- "External"
+  } else {
+    valExtN <- NA
+    valType <- "Cross"
+  }
+
+  # ---- Create tables ----
+
+  table <- data.frame( rbind( R2, rmse, mae, rma, deparse.level = 0 ) )
+  colnames( table ) <- interactNames
+  rownames( table ) <- c( apply( cbind( rep( "Q2", nrow( modelNames ) ), polyNames ),
+                                 1, paste, collapse = " " ),
+                          apply( cbind( rep( "RMSE", nrow( modelNames ) ), polyNames ),
+                                 1, paste, collapse = " " ),
+                          apply( cbind( rep( "MAE", nrow( modelNames ) ), polyNames ),
+                                 1, paste, collapse = " " ),
+                          apply( cbind( rep( "RMA", nrow( modelNames ) ), polyNames ),
+                                 1, paste, collapse = " " ) )
+
+  # Prepare the coefficients table
+  fmt <- function( x )
+    format( round( x, digits = digits ), nsmall = digits )
+
+  maxRows <- 25                                   # maximum rows per column
+  fixRows <- 8                                    # fixed rows (non-coefficient ones)
+
+  estimation <- list( )
+  coef <- list( coeff, stdCoeff )
+  for( i in 1 : length( coef ) ) {                # tables for the 2 types
+
+    colnames( coef[[ i ]] ) <- c( "SRC", "Std.Error", "t value", "p-value" )
+
+    # auxiliary column for sorting
+    coef[[ i ]]$intcpt <- rownames( coef[[ i ]] ) == "(Intercept)"
+    # coef[[ i ]] <- coef[[ i ]][ order( - coef[[ i ]][ , 5 ],
+    #                      coef[[ i ]][ , 1 ] ), ]                # sort by relevance
+    coef[[ i ]] <- coef[[ i ]][ - c( 2, 3, 5 ) ]                  # remove std. errors and t values
+    coef[[ i ]] <- coef[[ i ]][ coef[[ i ]][ , 2 ] <= ols.sig, ]  # discard non significant terms
+    coef[[ i ]] <- fmt( coef[[ i ]] )                             # round up and convert to text
+    if( nrow( coef[[ i ]] ) > 2 * maxRows - fixRows )             # too many variables?
+      coef[[ i ]] <- coef[[ i ]][ 1 : ( 2 * maxRows - fixRows ), ]# remove extra ones
+
+    if( nrow( coef[[ i ]] ) <= maxRows - fixRows ) {
+      m.val1 <- c( coef[[ i ]][ , 1 ], modelNames[ orderModel, interactModel ],
+                   fmt( fStat[ 1 ] ), fmt( R2stat ), fmt( rmseStat ), fmt( maeStat ),
+                   fmt( rmaStat ), nrow( data$resp ), format( valExtN, digits = 0 ) )
+      m.val2 <- c( coef[[ i ]][ , 2 ], "", fmt( fPval ), rep( "", length( m.val1 ) -
+                                                         nrow( coef[[ i ]] ) - 2 ) )
+      m.text <- c( rownames( coef[[ i ]] ), "Model specification", "f-statistic",
+                   "Cross valid. adj. R2", paste( valType, "valid. RMSE" ),
+                   paste( valType, "valid. MAE" ), paste( valType, "valid. RMA" ),
+                   "DoE samples used", "External valid. samples" )
+      estimation[[ i ]] <- cbind( m.val1, m.val2 )
+      dimnames( estimation[[ i ]] ) <- list( m.text, c( colnames( coef[[ i ]] ) ) )
+
+    } else {
+
+      m.val1 <- c( coef[[ i ]][ 1 : maxRows, 1 ] )
+      m.val2 <- c( coef[[ i ]][ 1 : maxRows, 2 ] )
+      m.val3 <- c( coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 1 ],
+                   rep( "", maxRows - ( nrow( coef[[ i ]] ) - maxRows ) - fixRows ),
+                   modelNames[ orderModel, interactModel ], fmt( fStat[ 1 ] ),
+                   fmt( R2stat ), fmt( rmseStat ), fmt( maeStat ), fmt( rmaStat ),
+                   nrow( data$resp ), format( valExtN, digits = 0 ) )
+      m.val4 <- c( coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 2 ], "", fmt( fPval ),
+                   rep( "", maxRows - ( nrow( coef[[ i ]] ) - maxRows + 2 ) ) )
+      m.text1 <- c( rownames( coef[[ i ]] )[ 1 : maxRows ] )
+      m.text2 <- c( rownames( coef[[ i ]] )[ ( maxRows + 1 ) : nrow( coef[[ i ]] ) ],
+                    rep( "", maxRows - ( nrow( coef[[ i ]] ) - ( maxRows - fixRows ) ) ),
+                    "Model specification", "f-statistic", "Cross valid. adj. R2",
+                    paste( valType, "valid. RMSE" ), paste( valType, "valid. MAE" ),
+                    paste( valType, "valid. RMA" ), "DoE samples used",
+                    "External valid. samples" )
+      estimation[[ i ]] <- cbind( m.val1, m.val2, rep( "", maxRows ),
+                                  m.text2, m.val3, m.val4 )
+      dimnames( estimation[[ i ]] ) <- list( m.text1,
+                                             c( colnames( coef[[ i ]] ),
+                                                rep( "", 2 ),
+                                                colnames( coef[[ i ]] ) ) )
+    }
+  }
+
+  model <- list( selected = m, R2 = R2stat, comparison = table, rmse = rmseStat,
+                 mae = maeStat, rma = rmaStat, extN = valExtN,
+                 estimation = estimation[[ 1 ]], estimation.std = estimation[[ 2 ]],
+                 coefficients = coeff, coefficients.std = stdCoeff, order = orderModel,
+                 polyNames = polyNames, interact = interactModel,
+                 interactNames = interactNames )
+  class( model ) <- "polynomial-model"
+
+  return( model )
+}
+
+
+# ==== Perform polynomial sensitivity analysis ====
+
+polynomial.sensitivity.lsd <- function( data, model, sa.samp = 1000,
+                                        factor1 = 0, factor2 = 0,
+										factor3 = 0 ) {
+
+  # ------ Sensitivity analysis for best model ------
+
+  metamodel <- fast99( model = model$selected, n = sa.samp,
+                       factors = colnames( data$doe ), q.arg = data$facLim )
+
+  mainEffect <- function( x ) x$D1 / x$V
+  totEffect <- function( x ) 1 - x$Dt / x$V
+
+  sa <- cbind( mainEffect( metamodel ), totEffect( metamodel ) - mainEffect( metamodel ) )
+  rownames( sa ) <- colnames( data$doe )
+  colnames( sa ) <- c( "Direct effects", "Interactions" )
+
+  max.index <- function( x, pos = 1 ) as.integer( sapply( sort( x, index.return = TRUE ),
+                                                          `[`, length( x ) - pos + 1 )[ 2 ] )
+
+  topEffect <- c( max.index( totEffect( metamodel ), 1 ),
+                  max.index( totEffect( metamodel ), 2 ),
+                  max.index( totEffect( metamodel ), 3 ) )
+
+  cat( "Top parameters influencing response surface:\n" )
+  cat( " First:", colnames( data$doe )[ topEffect[ 1 ] ], "\n" )
+  cat( " Second:", colnames( data$doe )[ topEffect[ 2 ] ], "\n" )
+  cat( " Third:", colnames( data$doe )[ topEffect[ 3 ] ], "\n\n" )
+
+  # check if use fixed ot top factors
+  if( factor1 != 0 )
+    topEffect[ 1 ] <- factor1
+  if( factor2 != 0 )
+    topEffect[ 2 ] <- factor2
+  if( factor3 != 0 )
+    topEffect[ 3 ] <- factor3
+
+  SA <- list( metamodel = metamodel, sa = sa, topEffect = topEffect )
+  class( SA ) <- "polynomial-sa"
+
+  return( SA )
 }
 
 
@@ -1004,6 +1367,8 @@ elementary.effects.lsd <- function( data, p = 4, jump = 2 ) {
   SA$table <- as.data.frame( print( SA ) )
   SA$table$se <- SA$table$sigma / sqrt( SA$r )
   SA$table$p.value <- pt( SA$table$mu.star / SA$table$se, df = SA$r - 1, lower.tail = FALSE )
+
+  class( SA ) <- "ee-sa"
 
   return( SA )
 }

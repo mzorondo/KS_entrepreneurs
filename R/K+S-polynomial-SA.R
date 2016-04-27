@@ -1,0 +1,532 @@
+#*******************************************************************************
+#
+# ------------------- Polynomial Regression OLS DoE analysis ------------------
+#
+#	Several files are required to run:
+#		folder/basename_XX_YY.csv		    : DoE specification from LSD
+#		folder/basename_YY+1_ZZ.csv		  : external validation from LSD (optional)
+#		folder/basename_XX_YY_WWW.csv	  : DoE response from from R
+#		folder/basename_YY+1_ZZ_WWW.csv	: ext. validation response from R (optional)
+#		folder/basename.lsd				      : LSD configuration with default values
+#		folder/basename_sens.txt		    : factor sensitivity test ranges from LSD
+#
+#*******************************************************************************
+
+if( exists( "folder" ) )				        # check for previous run (interactive mode)
+  rm( list = ls( all.names = TRUE ) )   # clear the R environment
+
+
+# ====== User parameters ======
+
+# Database files
+folder   <- "data/NOLH-29/Competitive-test2" #"data"                    # data files folder
+baseName <- "Competitive" #"Sim1"                   # data files base name (same as .lsd file)
+varName <- "tenure" #""						              # analysis variable name
+iniDrop <- 100 #0                          # initial time steps to drop from analysis (0=none)
+nKeep <- -1                           # number of time steps to keep (-1=all)
+onlyCross <- FALSE                    # use only cross validation to select model
+
+# Force selection of specific model (0=auto)
+orderModel <- 0                       # polynomial model order (0=auto)
+interactModel <- 0                    # polynomial model order interactive terms (0=auto/1=no/2=yes)
+
+# Other model specific settings
+olsSignif <- 0.20                     # minimum significance considered in OLS regression
+
+# Flags for removing outliers from DoE & validation samples (use with care!)
+remOutl <- FALSE                      # remove outliers from DoE & validation samples?
+limOutl <- 10                         # limit deviation (number of standard deviations)
+
+# General flags
+extWgth <- 0.5                        # weight of external error measures on model selection (0-1)
+maximVar <- TRUE                      # maximizing (=T) or minimizing (=F) optimization
+conf <- 0.95                          # confidence level to use
+smoothing <- 1e5                      # HP filter smoothing factor (lambda)
+saSamples <- 1000                     # number of samples in sensitivity analysis
+
+# Force usage of specific factors in response surface graphs (0=auto)
+factor1 <- 0                          # first factor (# according to DoE factor order)
+factor2 <- 0                          # second factor
+factor3 <- 0                          # third factor
+
+# Report output configuration
+raster <- FALSE  					            # raster or vector plots
+res <- 600       					            # resolution of raster mode (in dpi)
+plotRows <- 2   					            # number of plots per row in a page
+plotCols <- 3  	 					            # number of plots per column in a page
+plotW <- 12      					            # plot window width
+plotH <- 8       					            # plot window height
+
+# 3D surfaces visualization control
+grid3d <- 25                          # density for 3D wireframe plots
+surf3d <- FALSE                       # ask the user to adjust a 3D perspective of response surface
+theta3d <- 310                        # horizontal view angle
+phi3d <- 30                           # vertical view angle
+
+
+# ==== Random number generator & debug
+
+set.seed( 1, kind = "default" )       # set the random number generator
+options( warn = -1 )
+
+
+# ==== Log start mark ====
+
+cat( "\nOLS DoE analysis\n================\n" )
+cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
+startTime <- proc.time( )       # register current time
+
+
+# ==== Read command line parameters (if any) ====
+
+args <- commandArgs( trailingOnly = TRUE )
+cat( "Command line arguments: ", args, "\n" )
+
+if( length ( args ) > 0 ){  # first parameter has to be the folder
+  folder <- args [1]
+}
+if( length ( args ) > 1 ){  # second parameter has to be the base name
+  baseName <- args [2]
+}
+if( length ( args ) > 2 ){  # third parameter has to be the variable to analyze name
+  varName <- args [3]
+}
+if( length ( args ) > 3 ){  # fourth parameter has to be outlier removal flag
+  remOutl <- as.logical( args [4] )
+}
+if( length ( args ) > 4 ){  # fifth parameter has to be use cross validation only
+  onlyCross <- as.logical( args [5] )
+}
+if( length ( args ) > 5 ){  # sixth parameter has to be the optimization target (T=max)
+  maximVar <- as.logical( args [6] )
+}
+if( length ( args ) > 6 ){  # seventh parameter has to be the raster output flag (TRUE)
+  raster <- as.logical( args [7] )
+}
+if( length ( args ) > 7 ){  # eigth parameter has to be the initial time period ( 0 is all )
+  iniDrop <- as.integer( args [8] )
+}
+if( length ( args ) > 8 ){  # ninth parameter has to be the end periods to remove ( -1 is all )
+  nKeep <- as.integer( args [9] )
+}
+
+cat( " Folder =", folder, "\n" )
+cat( " Base name =", baseName, "\n" )
+cat( " Variable name =", varName, "\n" )
+cat( " Remove outliers =", remOutl, "\n" )
+cat( " Cross validation only =", onlyCross, "\n" )
+cat( " Maximizing optimization =", maximVar, "\n" )
+cat( " Raster =", raster, "\n" )
+cat( " Initial time steps to drop =", iniDrop, "\n" )
+cat( " Time steps to keep =", nKeep, "\n\n" )
+
+
+# ====== External support functions & definitions ======
+
+library( gplots, verbose = FALSE, quietly = TRUE )
+
+if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
+  source( "K+S-LSD-Support-functions.R" )
+if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
+  source( "LSDsensitivity.R" )
+
+# remove warnings for support functions
+# !diagnostics suppress = textplot, fmt, log0, logNA
+# !diagnostics suppress = read.doe.lsd, polynomial.model.lsd, polynomial.sensitivity.lsd
+# !diagnostics suppress = response.surface.lsd
+
+# ==== Aggregated variables to use ====
+
+logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
+              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
+              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
+              "woAvg2", "wrAvg", "wsAvg", "wSD", "diff_w", "Am", "Am1",
+              "Am2", "G", "Tax", "Def", "Deb", "Stot1", "Stot2" )
+aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
+                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
+                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
+                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
+                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
+                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
+                                "DF2" ) )
+newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh" )
+
+# ---- Make sure selected analysis variable is available ----
+
+if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
+  stop( "Invalid variable selected" )
+
+
+# ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
+
+eval.vars <- function( data, vars ) {
+  tsteps <- nrow( data )
+  # nvars <- ncol( data )
+  temp <- vector( "numeric" )
+
+  # ---- Compute values for new/existing variables ----
+
+  for( var in vars ) {
+
+    if( var %in% logVars ) {   # Consider the log values of fast growing variables
+
+      data[ , var ] <- log0( data[ , var ] )
+
+    } else if( var == "vu" ) {   # add the v/u (log detrended) variable to data set
+
+      # require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
+      # if( ! exists( "smoothing" ) )
+      #   smoothing <- 1e5    # HP filter smoothing factor (lambda)
+
+      laborForce <- data[ , "LS" ]
+      uvGap <- 0
+
+      # Find the gaps (in level) between unemployment and vacancy
+      # This is used to force the average unemployment to be the same as
+      # the average vacancy and so on, so the standard deviations of logs can be
+      # compared (I guess this was the same trick Shimer used to have SDs compared)
+      # For the analysis, this have a scale effect only
+      # uvGap <- data[ , "V" ] - data[ , "U" ]
+
+      # Calculates (detrended?) log unemployment and vacancies
+      u <- logNA( ( data[ , "U" ] + uvGap ) * laborForce + 1 )
+      # u <- u - hpfilter( u, smoothing ) $ trend
+      v <- logNA( data[ , "V" ] * laborForce + 1 )
+      # v <- v - hpfilter( v, smoothing ) $ trend
+
+      # Save the log ratio
+      data[ , var ] <- v - u
+
+    } else if( var == "freq_FE" ) {   # add the frequency of crises variable to data set
+
+      # Format full employment series (1 = full employment, 0 = otherwise)
+      for( i in 1 : tsteps ) {
+        if( data[ i, "U" ] == 0 ) temp[ i ] <- 1 else temp[ i ] <- 0
+      }
+      data[ , var ] <- mean( temp )
+
+    } else if( var == "cris_llh" ) {   # add the crises likelihood variable to data set
+
+      # Mark crises periods (= 1) when GDP growth is less than -3%
+      temp[ 1 ] <- 0;
+      for( i in 2 : tsteps ) {
+        if( data[ i, "diff_GDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
+      }
+      data[ , var ] <- mean( temp )
+
+    } else if( var == "GDP_sd" ) {   # add the GDP std. dev. variable to data set
+
+      data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
+
+    }
+  }
+  return( data )
+}
+
+
+# ==== Process LSD result files ====
+
+if( onlyCross ) doeNum <- 1 else doeNum <- 2
+
+data <- read.doe.lsd( folder, baseName, varName, does = doeNum,
+                      iniDrop = iniDrop, nKeep = nKeep, saveVars = aggrVars,
+                      addVars = newVars, eval.vars = eval.vars,
+                      rm.temp = FALSE, rm.outl = remOutl, lim.outl = limOutl )
+
+
+# ====== Select the best Kriging model ======
+
+cat( "\nEstimating polynomial models...\n\n")
+
+model <- polynomial.model.lsd( data, ext.wgth = extWgth, ols.sig = olsSignif,
+                               orderModel = orderModel,
+                               interactModel = interactModel, digits = 3 )
+write.csv( model$comparison, paste0( folder, "/", baseName,
+                                     "_poly_models_", varName, ".csv" ) )
+write.csv( model$estimation.std, paste0( folder, "/", baseName,
+                                         "_poly_estimation_", varName, ".csv" ) )
+
+
+# ====== Sensitivity analysis for best model ======
+
+cat( "Calculating sensitivity analysis...\n\n" )
+
+SA <- polynomial.sensitivity.lsd( data, model, sa.samp = saSamples,
+                                  factor1 = factor1, factor2 = factor2,
+                                  factor3 = factor3 )
+write.csv( SA$sa, paste0( folder, "/", baseName, "_poly_SA_", varName, ".csv" ) )
+
+
+# ====== Generate response surface 3D data for plotting ======
+
+defPos <- 2             # default settings position in plot set (1, 2 or 3)
+
+response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = defPos )
+
+
+# ====== Report generation start ======
+
+tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
+
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_poly_", varName, "_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf( paste0( folder, "/", baseName, "_poly_", varName, ".pdf" ),
+         width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
+  options( scipen = 5 )                               # max 5 digits
+
+
+  cat( "\nGenerating reports...\n\n")
+
+  # ------ Model comparison table ------
+
+  if( ! raster && ( plotRows != 1 || plotCols != 1 ) ) {  # shrink table when more than a plot per page
+    textplot( fmt( model$comparison ), rmar = 1, cmar = 1.5, cex = 1.0 )
+  } else
+    textplot( fmt( model$comparison ), rmar = 1 )
+
+  title( main = "Comparison of alternative polynomial models",
+         sub = "Q2: cross validation ( higher is better )\nRMSE/MAE/RMA: external validation RMSE/MAE/RMA ( lower is better )" )
+
+  # ------ Model estimation table ------
+
+  textplot( model$estimation.std, cmar = 2, rmar = 1 )
+  title( main = "Polynomial meta-model estimation (standardized)",
+         sub = paste0( "All variables rescaled to [ 0, 1 ] / Average 95% CI = +/- ",
+                       round( response$avgCIdev, digits = 2 ), "\nPredicted output at defaults: ",
+                       varName, " = ", round( response$default[ , "fit" ], digits = 2 ),
+                       " / 95% CI = [", round( response$default[ , "lwr" ], digits = 2 ), ",",
+                       round( response$default[ , "upr" ], digits = 2 ), "]" ) )
+
+  # ------ Sobol sensitivity analysis chart ------
+
+  barplot( t( SA$sa ), col = c( "white", "gray" ), las = 2, ylim = c( 0, 1 ),
+           legend.text = c( "main effects", "interactions" ) )
+
+  title( main = "Sobol decomposition sensitivity analysis", ylab = "Sobol Index" )
+
+  # ------ 2D response surface ------
+
+  # plot 2D charts for top factors (around defaut parameter configuration)
+  for( i in 1 : 3 ) {
+    plot( response$grid[[ i ]], response$factor[[ i ]][ , "fit" ],
+          ylim = c( min( response$calib[[ defPos ]][ , "lwr" ] ),
+                    max( response$calib[[ defPos ]][ , "upr" ] ) ),
+          type = "l", xlab = colnames( data$doe )[ SA$topEffect[ i ] ], ylab = varName,
+          main = paste0( "Meta-model response for parameter '",
+                         colnames( data$doe )[ SA$topEffect[ i ] ], "'" ),
+          sub = "Dotted lines at 95% confidence interval" )
+    lines( response$grid[[ i ]], response$factor[[ i ]][ , "lwr" ], col = "black", lty = 2 )
+    lines( response$grid[[ i ]], response$factor[[ i ]][ , "upr" ], col = "black", lty = 2 )
+    points( as.numeric( data$facDef[ SA$topEffect[ i ] ] ), response$default[ , "fit" ],
+            col = "red", pch = 19, cex = 1.5 )
+  }
+
+  # ------ 3D response surface (wireframe) ------
+
+  if( SA$topEffect[ 1 ] > SA$topEffect[ 2 ] ) {      # check if we have to swap x and y axis
+    swapXY <- TRUE
+  } else
+    swapXY <- FALSE
+
+  for( i in 1 : length( response$grid[[ 4 ]] ) ) {
+    # plot 3D grid charts
+    zMat <- matrix( response$calib[[ i ]][ , "fit" ], grid3d, grid3d, byrow = swapXY )
+
+    #handle flat surfaces
+    zlim <- range( zMat, na.rm = TRUE )
+    if( zlim[ 1 ] == zlim[ 2 ] )
+      if( zlim[ 1 ] != 0 ) {
+        zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
+      } else
+        zlim <- c( -1, 1 )
+
+    vt <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
+                 xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
+                 ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
+                 theta = theta3d, phi = phi3d, ticktype = "detailed" )
+
+    if( length( response$grid[[ 4 ]] ) == 1 ||
+        ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
+      points( trans3d( as.numeric( data$facDef[ SA$topEffect[ 1 ] ] ),
+                       as.numeric( data$facDef[ SA$topEffect[ 2 ] ] ),
+                       response$default[ , "fit" ], vt ), col = "red", pch = 19, cex = 1.0 )
+      subTitle <- paste0( "95% confidence interval: ", varName, " = [",
+                          round( response$default[ , "lwr" ], 2 ),
+                          ",", round( response$default[ , "upr" ], 2 ),
+                          "] at defaults (point)" )
+
+      # ------ 3D response surface (shaded) ------
+
+      if( surf3d ) {                                    # 3D GL model
+        library( rgl, verbose = FALSE, quietly = TRUE )
+        persp3d( response$grid[[ 1 ]], response$grid[[ 2 ]],
+                 matrix( response$calib[[ i ]][ , "fit" ], grid3d, grid3d ), col = "lightgray",
+                 xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
+                 ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName )
+        readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
+        if( raster )
+          rgl.snapshot( paste0( folder, "/", baseName, "_poly_", varName, "_%d.png" ) )
+        else
+          rgl.snapshot( paste0( folder, "/", baseName, "_poly_3d_", varName, ".png" ) )
+        rgl.close( )
+      }
+    }
+    else
+      subTitle <- paste0( "All other parameters are at default settings" )
+
+    title( main = paste( paste( "Meta-model response surface (",
+                                colnames( data$doe )[ SA$topEffect[ 3 ] ],
+                                "=", response$grid[[ 4 ]][ i ], ")" ) ),
+           sub = subTitle )
+  }
+
+  # ------ 3D response surface (isolevels) ------
+
+  for( i in 1 : length( response$grid[[ 4 ]] ) ) {
+    zMat <- matrix( response$calib[[ i ]][ , "fit" ], grid3d, grid3d, byrow = swapXY )
+    contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
+    if( length( response$grid[[ 4 ]] ) == 1 ||
+        ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
+      points( data$facDef[ SA$topEffect[ 1 ] ], data$facDef[ SA$topEffect[ 2 ] ],
+              col = "red", pch = 19, cex = 1.5 )
+      subTitle <- paste0( "95% confidence interval: ", varName, " = [",
+                          round( response$default[ , "lwr" ], 2 ),
+                          ",", round( response$default[ , "upr" ], 2 ),
+                          "] at defaults (point)" )
+    } else
+      subTitle <- paste0( "All other parameters are at default settings" )
+
+    title( main = paste( "Meta-model response surface (",
+                         colnames( data$doe )[ SA$topEffect[ 3 ] ], "=",
+                         response$grid[[ 4 ]][ i ], ")" ),
+           sub = subTitle, xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
+           ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
+  }
+
+  # ------ Optimize the polynomial meta-model parameters ------
+
+  f.poly <- function( x ) {
+    x <- as.data.frame( t( x ) )
+    names( x ) <- colnames( data$doe )
+    return ( as.numeric( predict.lm( model$selected, newdata = x,
+                                     type = "response", se.fit = FALSE ) ) )
+  }
+  xStar <- genoud( fn = f.poly, nvars = length( data$facDef ), max = maximVar,
+                   starting.values = data$facDef, Domains = cbind( data$facLimLo,
+                                                                   data$facLimUp ),
+                   boundary.enforcement = 2, pop.size = 320, max.generations = 20,
+                   wait.generations = 10, solution.tolerance = 1e-21,
+                   gradient.check = FALSE, P1 = 39, P2 = 40, P3 = 40, P4 = 40,
+                   P5 = 40, P6 = 40, P7 = 40, P8 = 40, print.level = 1 )
+  opt <- as.data.frame( t( xStar$par ) )
+  dimnames( opt ) <- list( "Value", colnames( data$doe ) )
+  predOpt <- predict( model$selected, opt, type = "response", interval = "confidence" )
+
+  print <- format( round( t( opt ), digits = 3 ), nsmall = 3 )
+  nRows <- length( print )
+  maxRows <- 18
+  if( nRows > maxRows ) {                  # too many rows for a single column?
+    nMove <- floor( nRows / 2 )
+    col2.label <- names( print[ ( nRows - nMove + 1 ) : nRows, 1 ] )
+    col2.value <- print[ ( nRows - nMove + 1 ) : nRows ]
+    print <- print[ - ( ( nRows - nMove + 1 ) : nRows ), ]
+    if( nMove < length( print ) ) {
+      col2.label <- append( col2.label, "" )
+      col2.value <- append( col2.value, "" )
+    }
+    print <- cbind( print, col2.label, col2.value )
+  }
+
+  textplot( print, show.colnames = FALSE, cex = 1 )
+  if( maximVar ) label <- "maximizing" else label <- "minimizing"
+  title( main = paste( "Settings for", label, "polynomial meta-model" ),
+         sub = paste( "Predicted output at optimal setting:",
+                      varName, "=", round( predOpt[ , "fit" ], digits = 2 ) ) )
+
+  cat( "\nParameter optimization:\n" )
+  cat( " Best result:", varName, "=", predOpt[ , "fit" ], "\n" )
+  for( i in 1 : length( opt[ 1, ] ) )
+    cat( " Parameter:", colnames( data$doe )[ i ], "=", opt[ 1, i ], "\n" )
+
+  # ------ 3D response surface using optimal parameter values ------
+
+  center2 <- list( )
+  for( i in 1 : length( colnames( data$doe ) ) ) {
+    if( i == SA$topEffect[ 1 ] )
+      center2[[ i ]] <- response$grid[[ 1 ]]
+    else
+      if( i == SA$topEffect[ 2 ] )
+        center2[[ i ]] <- response$grid[[ 2 ]]
+      else
+        center2[[ i ]] <- as.numeric( opt[ i ] )
+  }
+
+  pred2 <- predict( model$selected,
+                    expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
+                    type = "response", interval = "confidence",
+                    se.compute = FALSE )[ , "fit" ]
+
+  zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
+  #handle flat surfaces
+  zlim <- range( zMat, na.rm = TRUE )
+  if( zlim[ 1 ] == zlim[ 2 ] )
+    if( zlim[ 1 ] != 0 ) {
+      zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
+    } else
+      zlim <- c( -1, 1 )
+
+  vt2 <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
+                xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
+                ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
+                theta = theta3d, phi = phi3d, ticktype = "detailed"  )
+  points( trans3d( xStar$par[ SA$topEffect[ 1 ] ], xStar$par[ SA$topEffect[ 2 ] ],
+                   predOpt[ , "fit" ], vt2 ), col = "red", pch = 19, cex = 1.0 )
+  title( main = paste( "Response surface for optimal settings" ),
+         sub = paste0( "95% confidence interval: ", varName, " = [",
+                       round( predOpt[ , "lwr" ], 2 ), ",",
+                       round( predOpt[ , "upr" ], 2 ), "] at optimum (point)" ) )
+
+  contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
+  points( xStar$par[ SA$topEffect[ 1 ] ], xStar$par[ SA$topEffect[ 2 ] ],
+          col = "red", pch = 19, cex = 1.5 )
+  title( main = "Response surface for optimal settings",
+         sub = paste0( "95% confidence interval: ", varName, " = [",
+                       round( predOpt[ , "lwr" ], 2 ), ",",
+                       round( predOpt[ , "upr" ], 2 ), "] at optimum (point)" ),
+         xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
+         ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
+
+
+  cat( "\nDone...\n" )
+
+  #******************************************************************
+  #
+  # ------------- Exception handling code (tryCatch) -------------
+  #
+  #******************************************************************
+
+}, interrupt = function( ex ) {
+  cat( "An interrupt was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to interrupt." )
+}, error = function( ex ) {
+  cat("An error was detected.\n")
+  print( ex )
+  textplot("Report incomplete due to processing error.")
+}, finally = {
+  options( warn = 0 )
+  cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
+  totalTime <- proc.time( ) - startTime
+  print( totalTime )
+  # Close PDF plot file
+  dev.off( )
+} )
+

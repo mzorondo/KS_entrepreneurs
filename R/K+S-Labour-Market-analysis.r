@@ -36,6 +36,7 @@ aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
 cat( "\nK+S Labor Market Statistical Analysis - AGGREGATE LEVEL\n=======================================================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
+options( warn = -1 )
 
 
 # ==== Read command line parameters (if any) ====
@@ -330,7 +331,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
-              expCol = colors, xlab = "Time", ylab = "Logs",
+              expCol = colors, xlab = "Time", ylab = "Wages in logs",
               tit = "Real Wages Average and Dispersion",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "Wage average", "Wage std. dev." ) )
@@ -1138,6 +1139,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   print(ex)
   textplot("Report incomplete due to processing error.")
 }, finally = {
+  options( warn = 0 )
   cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
   totalTime <- proc.time( ) - startTime
   print( totalTime )
