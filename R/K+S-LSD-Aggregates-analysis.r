@@ -19,12 +19,21 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )    # case parameter values
 
 # Aggregated variables to use
-aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2", "Creal",
-               "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2", "Wtot1", "Wtot2",
-               "LD", "U", "w", "diff_w", "ppi", "cpi", "diff_cpi", "Am", "A_sd",
-               "Am1", "Am2", "next1", "next2", "rw", "Mutot", "G", "Tax", "Def",
-               "Deb", "DefonGDP", "DebonGDP", "H1", "H2", "N2lI", "N2hI", "N2lEI",
-               "N2hEI", "DF1", "DF2", "Stot1", "Stot2" )
+logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
+              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
+              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
+              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
+              "Def", "Deb", "Stot1", "Stot2" )
+aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
+                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
+                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
+                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
+                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
+                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
+                                "DF2" ) )
+
+# Variables to test for stationarity and ergodicity
+statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "U", "Mutot", "H1", "H2" )
 
 
 # ==== Log start mark ====
@@ -81,10 +90,10 @@ for( k in 1 : nExp ){
   # Experiment k
 
   # Get file names
-  if( nExp > 1 )
+  if( nExp > 1 ) {
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res" ),
                           full.names = TRUE )
-  else
+  } else
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
                           full.names = TRUE )
 
@@ -148,6 +157,7 @@ bCase  <- 1      # experiment to be used as base case
 CI     <- 0.95   # desired confidence interval
 N2     <- 200    # number of firms in sector 2
 warmUp <- 100    # number of "warm-up" runs
+warmUpE<- 100    # warm-up runs to evaluate stationarity/ergodicity
 lowP   <- 6      # bandpass filter minimum period
 highP  <- 32     # bandpass filter maximum period
 bpfK   <- 12     # bandpass filter order
@@ -169,10 +179,13 @@ colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-LSD-Support-functions.R" )
+if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
+  source( "LSDsensitivity.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
+# !diagnostics suppress = ergodicity.tests
 
 
 # ==== Support stuff ====
@@ -253,6 +266,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
                      log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] +
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
+
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends,
@@ -268,7 +282,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for(k in 1 : nExp){ # Experiment k
 
     # filtered GDP, consumption and investment cycles graphic
-    title <- as.expression( paste( "GDP cycles (", legends[k], ")" ) )
+    title <- paste( "GDP cycles (", legends[ k ], ")" )
     subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / Sector 2 only / MC runs =",
                        nSize, ")" )
 
@@ -430,7 +444,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " relative s.d. (GDP)" )
 
     textplot( format( round( key.stats, digits = 4), nsmall = 4 ), cmar = 3, cex = 1.0 )
-    title <- as.expression( paste( "Key statistics and unit roots tests for cycles (", legends[k], ")" ) )
+    title <- paste( "Key statistics and unit roots tests for cycles (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .(lowP),
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                             " / MC runs = ", .(nSize), " )" ) ) ),
@@ -498,7 +512,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Bankruptcy rate", " (s.e.)", " (p-val.)" )
 
     textplot( format( round( corr.struct, digits = 4), nsmall = 4 ), cmar = 1, cex = 1.0 )
-    title <- as.expression( paste( "Correlation structure for GDP (", legends[k], ")" ) )
+    title <- paste( "Correlation structure for GDP (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( non-rate/ratio series are Baxter-King bandpass-filtered, low = ",
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                              " / MC runs = ", .(nSize), " )" ) ) ),
@@ -506,10 +520,21 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                               .( (1 - CI) * 100),"% level )" ) ) ), sep ="\n" )
     title( main = title, sub = subTitle )
 
-    # Write tables to the disk as CSV files for Excel
-    write.csv(key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv"))
-    write.csv(corr.struct, paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
+    # ==== check aggregated variables for stationarity and ergodicity ====
+
+    statErgo <- ergodicity.tests( mcData[[ k ]], vars = statErgo.vars, start.period = warmUpE )
+
+    # plot table
+    textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
+    title( main = paste( "Stationarity and ergodicity tests p-values (", legends[ k ], ")" ),
+           sub = "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic" )
+
+    # ==== Write tables to the disk as CSV files for Excel ====
+    write.csv( key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv" ) )
+    write.csv( corr.struct, paste0(folder, "/", baseName, "", k, "_corr_struct.csv" ) )
+    write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
   }
+
 
 
   #

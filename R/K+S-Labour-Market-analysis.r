@@ -19,16 +19,22 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 expVal <- c( "Fordism", "Competitive", "Case 3" )  # case parameter values
 
 # Aggregated variables to use
-aggrVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
-               "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-               "Wtot1", "Wtot2", "LD", "LS", "LD1tot", "LD2tot",
-               "LD1dtot", "LD2dtot", "V", "Lentry", "Lexit", "tenure",
-               "U", "Ushort", "w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy", "woAvg2",
-               "wrAvg", "wsAvg", "wGini", "wSD", "diff_w", "ppi", "cpi",
-               "diff_cpi", "Am", "A_sd", "Am1", "Am2", "next1", "next2",
-               "Mutot", "G", "Tax", "Def", "Deb", "DefonGDP","DebonGDP",
-               "H1", "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1", "DF2",
-               "Stot1", "Stot2" )
+logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
+              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
+              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
+              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
+              "Def", "Deb", "Stot1", "Stot2" )
+aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
+                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
+                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
+                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
+                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
+                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
+                                "DF2" ) )
+
+# Variables to test for stationarity and ergodicity
+statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
+                    "wGini", "Mutot", "H1", "H2" )
 
 
 # ==== Log start mark ====
@@ -153,11 +159,13 @@ bCase  <- 1      # experiment to be used as base case
 CI     <- 0.95   # desired confidence interval
 N2     <- 200    # number of firms in sector 2
 warmUp <- 100    # number of "warm-up" runs
+warmUpE<- 100    # warm-up runs to evaluate stationarity/ergodicity
 lowP   <- 6      # bandpass filter minimum period
 highP  <- 32     # bandpass filter maximum period
 bpfK   <- 12     # bandpass filter order
 lags   <- 4      # lags to analyze
 
+transMk <- 100 #-1    # regime transition mark after warm-up (-1:none)
 plotRows <- 1    # number of plots per row in a page
 plotCols <- 1  	 # number of plots per column in a page
 plotW <- 12      # plot window width
@@ -174,11 +182,13 @@ colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-LSD-Support-functions.R" )
+if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
+  source( "LSDsensitivity.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
-# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl
+# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl, ergodicity.tests
 
 
 # ==== Support stuff ====
@@ -227,11 +237,36 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   } else {
     # Open PDF plot file for output
-    pdf(paste0(folder, "/", baseName, "_labor_plots.pdf"), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", baseName, "_labor_plots.pdf" ), width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
   cat( "\nProcessing cases and generating reports...\n")
+
+  #
+  # ======= GDP Graphs =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$GDP[mdata[[k]]$t > warmUp] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[Mdata[[k]]$t > warmUp] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Logs",
+              tit = "GDP", subtit = paste( "MC runs =", nSize ),
+              leg = c( "GDP" ) )
 
   #
   # ======= GDP, consumption and investment Graphs =======
@@ -266,7 +301,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Logs",
               tit = "GDP, Investment and Consumption",
               subtit = paste( "MC runs =", nSize ),
@@ -298,7 +333,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Rate",
               tit = "Unemployment and Vacancy Rates",
               subtit = paste( "MC runs =", nSize ),
@@ -330,43 +365,61 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Wages in logs",
               tit = "Real Wages Average and Dispersion",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "Wage average", "Wage std. dev." ) )
 
   #
-  # ======= Markup and Gini index =======
+  # ======= Markup =======
   #
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp],
-                       Adata[[k]]$wGini[Adata[[k]]$t > warmUp] )
+    exps[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$Mutot[mdata[[k]]$t > warmUp],
-                      mdata[[k]]$wGini[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( Mdata[[k]]$Mutot[Mdata[[k]]$t > warmUp],
-                      Mdata[[k]]$wGini[Mdata[[k]]$t > warmUp] )
+    min[[k]] <- list( mdata[[k]]$Mutot[mdata[[k]]$t > warmUp] )
+    max[[k]] <- list( Mdata[[k]]$Mutot[Mdata[[k]]$t > warmUp] )
     # MC confidence interval
     lo[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$wGini[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) )
     hi[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$wGini[Adata[[k]]$t > warmUp] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Rate",
+              tit = "Mark-up Average",
+              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ),
+              leg = c( "Avg. mark-up rate" ) )
+
+  #
+  # ======= Gini index =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$wGini[mdata[[k]]$t > warmUp] )
+    max[[k]] <- list( Mdata[[k]]$wGini[Mdata[[k]]$t > warmUp] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] +
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends,
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Mark-up Average and Gini Index",
-              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ),
-              leg = c( "Avg. mark-up rate", "Gini index" ) )
+              tit = "Gini Index",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "Gini index" ) )
 
   #
   # === Bandpass filter and lag structure analysis ===
@@ -375,7 +428,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for(k in 1 : nExp){ # Experiment k
 
     # filtered vacancy, unemployment and productivity
-    title <- as.expression( paste( "Shimer Puzzle (", legends[k], ")" ) )
+    title <- paste( "Shimer Puzzle (", legends[ k ], ")" )
     subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
                        nSize, ")" )
 
@@ -391,6 +444,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output" )
     lines( UPlot, type = "l", col = "blue" )
     lines( VPlot, type = "l", col = "red" )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
+
     legend( x = "topleft", legend = c( "Productivity", "Unemployment", "Vacancy" ),
            lty = 1, lwd = 2.5, col = c("green", "blue", "red" ), inset = 0.03, cex = 0.8 )
 
@@ -570,7 +626,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " relative s.d. (GDP)" )
 
     textplot( format( round( key.stats, digits = 4), nsmall = 4 ), cmar = 2 )
-    title <- as.expression( paste( "Key statistics and unit roots tests for cycles (", legends[k], ")" ) )
+    title <- paste( "Key statistics and unit roots tests for cycles (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .(lowP),
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                             " / MC runs = ", .(nSize), " )" ) ) ),
@@ -640,7 +696,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Firing rate", " (s.e.)", " (p-val.)")
 
     textplot( format( round( corr.struct, digits = 4), nsmall = 4 ), cmar = 1 )
-    title <- as.expression( paste( "Correlation structure for GDP (", legends[k], ")" ) )
+    title <- paste( "Correlation structure for GDP (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( non-rate/ratio series are Baxter-King bandpass-filtered, low = ",
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                              " / MC runs = ", .(nSize), " )" ) ) ),
@@ -654,12 +710,31 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ======= Sensitivity analysis of experiments on regimes =======
+  # ==== Aggregated variables stationarity and ergodicity tests ====
   #
 
-  cat( "\nRunning sensitivity analysis...\n")
+  # select data to plot
+  for( k in 1 : nExp ){
 
-  numStats <- 10 # number of statistics to run sensitivity analysis
+    statErgo <- ergodicity.tests( mcData[[ k ]], vars = statErgo.vars, start.period = warmUpE )
+
+    # plot table
+    textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
+    title( main = paste( "Stationarity and ergodicity tests p-values (", legends[ k ], ")" ),
+           sub = paste( "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic\n( analyzed period =",
+                        warmUpE, "-", nTsteps, ")" ) )
+
+    # write to disk
+    write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
+  }
+
+  #
+  # ======= Comparison of experiments on regimes =======
+  #
+
+  cat( "\nRunning regimes comparison...\n")
+
+  numStats <- 12 # number of statistics to run comparison
 
   stats <- array(dim = c(numStats, 4, nExp))
   labels <- units <- list()
@@ -770,8 +845,26 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[10]] <- "Inflation"
     units[[10]] <- "Consumer prices inflation rate"
     # Save full statistics directly
-    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
-                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])))
+    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
+                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
+                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
+                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])))
+
+    labels[[11]] <- "Mark-up Average"
+    units[[11]] <- "Average mark-up in sector 2"
+    # Save full statistics directly
+    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
+                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
+                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
+                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])))
+
+    labels[[12]] <- "Gini Index"
+    units[[12]] <- "Worker income Gini index"
+    # Save full statistics directly
+    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
+                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
+                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
+                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])))
   }
 
   rm(temp)
@@ -830,7 +923,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( cases.stats ) <- labels
 
   textplot( format( round( cases.stats, digits = 4), nsmall = 4 ), cmar = 1 )
-  title <- as.expression( paste( "Sensitivity Analysis ( all regimes )" ) )
+  title <- paste( "Sensitivity Analysis ( all regimes )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 
@@ -842,7 +935,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( perf.comp ) <- labels
 
   textplot( format( round( perf.comp, digits = 3), nsmall = 3 ), cmar = 1 )
-  title <- as.expression( paste( "Performance Comparison ( all regimes )" ) )
+  title <- paste( "Performance Comparison ( all regimes )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 
@@ -1025,12 +1118,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Separation probability" )
     lines( shimer.trend.5, type = "l", lwd = 2 )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ),
+             y = c( min( shimer.series[ 5, , k ] + shimer.trend.5 ),
+                    max( shimer.series[ 5, , k ] + shimer.trend.5 ) ),
+             lty = 3, col = "black" )
 
     plot( shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
           main = paste( "Labor Productivity (", legends[k], ")" ),
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Average labor productivity (logs)" )
     lines( shimer.trend.6, type = "l", lwd = 2 )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ),
+             y = c( min( shimer.series[ 6, , k ] + shimer.trend.6 ),
+                    max( shimer.series[ 6, , k ] + shimer.trend.6 ) ),
+             lty = 3, col = "black" )
 
     mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
     mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
@@ -1041,6 +1144,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
                  rylab = "Average labor productivity (logs)", rcol = "blue",
                  lylim = c( -mL, mL ), rylim = c( -mR, mR ), type = "l" )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ), y = c( -mL, mL ), lty = 3, col = "black" )
     legend( x = "topleft", inset = 0.03, cex = 0.8,
            legend = c("Vacancy-unemployment", "Productivity"),
            lwd = 2.5, col = c( "black", "blue" ) )
@@ -1077,7 +1182,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     plot.results <- format( round( shimer.results, digits = 3), nsmall = 3 )
     plot.results[ grep( "NA", plot.results ) ] <- ""
     textplot( plot.results, cmar = 1 )
-    title <- as.expression( paste( "Summary Statistics (", legends[k], ")" ) )
+    title <- paste( "Summary Statistics (", legends[ k ], ")" )
     subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
                        mcCase, ")" )
     title( main = title, sub = subTitle )
@@ -1115,7 +1220,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( curves.param ) <- param.labels
 
   textplot( format( round( curves.param, digits = 4), nsmall = 4 ), cmar = 1 )
-  title <- as.expression( paste( "Curves Fitting ( all regimes )" ) )
+  title <- paste( "Curves Fitting ( all regimes )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 

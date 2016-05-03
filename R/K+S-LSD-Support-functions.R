@@ -358,6 +358,7 @@ comp_MC_stats <- function ( x ){
 # Input:
 #   exps: list of lists of experiments containing 1 or more series each to plot
 #	  min, max, CIlo, CIhi: lists of lists of experiments min, max and confidence limits (1:1 with exps)
+#   vMark: plot vertical dotted lin in timestep (only if >0)
 #	  expNam: vector of experiment names
 #	  expCol: vector of experiment colors
 #   xlab, ylab: label of x and y axes
@@ -366,12 +367,13 @@ comp_MC_stats <- function ( x ){
 #
 
 plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
-                        expNam = c( "", "", "", "", "" ),
+                        vMark = -1, expNam = c( "", "", "", "", "" ),
                         expCol = c( 1 : 5 ), xlab = "", ylab = "", tit = "",
                         subtit = "", leg = c( "" ) ){
 
   # All experiments in the same plot
   nExp <- length( exps )
+  nPlots <- length( exps[[ 1 ]] )
 
   # find y limits
   yMax <- -Inf
@@ -385,21 +387,30 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
   yMin = yMin - 0.1 * ( yMax - yMin )
 
   title <- paste( tit, "( all regimes )" )
-  plot( exps[[1]][[1]], type = "l", main = title, sub = paste( "(", subtit, ")" ), xlab = xlab,
+  if( vMark > 0 )
+    sub <- paste( "( vertical dotted line: regime change /", subtit, ")" )
+  else
+    sub <- paste( "(", subtit, ")" )
+  plot( exps[[1]][[1]], type = "l", main = title, sub = sub, xlab = xlab,
         ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
 
   if( nExp > 1 )
     for( k in 2 : nExp )
       lines( exps[[k]][[1]], col = expCol[k] )
 
-  for( k in 1 : nExp )
-    for( j in 2 : length( exps[[k]] ) )
-      lines( exps[[k]][[j]], col = expCol[k], lty = j )
+  if( nPlots > 1 )
+    for( k in 1 : nExp )
+      for( j in 2 : length( exps[[k]] ) )
+        lines( exps[[k]][[j]], col = expCol[k], lty = j )
+
+  if( vMark > 0 )
+    lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )
 
   legend( x = "topleft", legend = expNam, inset = 0.03, cex = 0.8,
           lty = 1, lwd = 2.5, col = expCol )
-  legend( x = "topright", legend = leg, inset = 0.03,
-          cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5 )
+  if( nPlots > 1 )
+    legend( x = "topright", legend = leg, inset = 0.03,
+            cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5 )
 
   # Each experiment averages with confidence and max/min intervals
 
@@ -445,8 +456,12 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
     for( j in 1 : length( exps[[k]] ) )
 		lines( exps[[k]][[j]], lty = j )
 
-    legend(x = "topright", inset = 0.03, cex = 0.8, legend = leg,
-           lty = c( 1 : 5 ), lwd = 2.5, col = "black")
+    if( vMark > 0 )
+      lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )
+
+    if( nPlots > 1 )
+      legend( x = "topright", inset = 0.03, cex = 0.8, legend = leg,
+             lty = c( 1 : 5 ), lwd = 2.5, col = "black" )
   }
 }
 

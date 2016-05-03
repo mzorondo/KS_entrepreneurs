@@ -81,14 +81,15 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		W2( 1, bestFirm ) = W20 * ppi( 1 );	// provide new capital and "forgive" debt
 		Deb2( 1, bestFirm ) = 0;
 		f2( 1, bestFirm ) = 1;				// firm takes all market
-		if ( K( bestFirm ) < 1 )			// if no machine, provide new machines
+		if ( K( bestFirm ) < K0 * ppi( 1 ) )// if too few machines, provide new machines
 		{
-			K( bestFirm ) = K0 * ppi(1);
-			n_mach( bestFirm ) = round( K( bestFirm ) * ppi( 1 ) / dim_mach );
+			long newMach = ( long ) floor( K0 * ppi( 1 ) / dim_mach );
+			n_mach( bestFirm ) += newMach;
+			K( bestFirm ) = n_mach( bestFirm ) * dim_mach;
 			i = fornit( bestFirm ) = int( RND * 10000 ) % N1 + 1;
-			g[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );	
-			gtemp[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );
-			g_c[t - 1][i - 1][bestFirm - 1] = n_mach( bestFirm );
+			g[t - 1][i - 1][bestFirm - 1] = newMach;	
+			gtemp[t - 1][i - 1][bestFirm - 1] = newMach;
+			g_c[t - 1][i - 1][bestFirm - 1] = newMach;
 			age[t - 1][i - 1][bestFirm - 1] = 1;
 			if( ! fast )
 				plog( "\n Warning: last firm had no machine!" );

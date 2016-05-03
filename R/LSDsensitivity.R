@@ -17,6 +17,7 @@
 #*******************************************************************************
 
 require( LSDinterface, warn.conflicts = FALSE, quietly = TRUE )
+require( kSamples, warn.conflicts = FALSE, quietly = TRUE )
 require( abind, warn.conflicts = FALSE, quietly = TRUE )
 require( sensitivity, warn.conflicts = FALSE, quietly = TRUE )
 require( randtoolbox, warn.conflicts = FALSE, quietly = TRUE )
@@ -50,7 +51,7 @@ sobol.rnd.exp <- function( n, factors, lwr.bound = 0, upr.bound = 1 ) {
 #	  limit: limit to consider outliers (number of standard deviations)
 #
 
-remove_outliers <- function( doe, resp, limit ) {
+remove.outliers <- function( doe, resp, limit ) {
 
   origLen <- nrow( doe )
   if( origLen != nrow( resp ) )
@@ -80,6 +81,160 @@ remove_outliers <- function( doe, resp, limit ) {
     warning( "Too many DoE outliers (>10%), check 'limit' parameter" )
 
   return( list( doe, resp, removed ) )
+}
+
+
+# ===== Wald-Wolfowitz test for ergodicity (Grazzini 2012) ======
+# Adapted from Jakob Grazzini (2012), Analysis of the Emergent Properties:
+# Stationarity and Ergodicity, Journal of Artificial Societies and Social
+# Simulation 15 (2) 7
+#
+# Output:
+#   The Wald-Wolfowitz test z standardized statistic and the p-value
+#
+# Input:
+#   time.series: a list composed by many time series that have to be long
+#     as the sub time series computed over the first long time series
+#   window.size: length of the sub time series window
+
+ww.test <- function( time.series, window.size ) {
+
+  # time.series is formed by k + 1 processes. take the first series divide it in k
+  # samples and compute the moments, then compare such a sample with the moments
+  # obtained from the k processes
+
+  if( window.size < 50 )
+    warning( "The window size is small (< 50))" )
+
+  for( i in 1 : length( time.series ) ) {
+    time.series[[ i ]] <- time.series[[ i ]][ ! is.na( time.series[[ i ]] ) ]
+    if( length( time.series[[ i ]] ) < window.size )
+      stop( "Series have to be at least as long as the windows size" )
+  }
+
+  obs <- length( time.series[[ 1 ]] )
+  k <- floor( obs / window.size )
+  if( k > length( time.series ) - 1 )
+    stop( "Insufficient series for the selected window size" )
+  if( k < length( time.series ) - 1 )
+    warning( "Not all series being used (window may be too large)" )
+
+  # series have to be long to have many well estimated moments
+  # divide the first series in k samples and compute the sample means
+
+  r <- vector( )
+  rr <- list( )
+  j <- 0
+  for( i in 1 : obs ) {
+    r <- append( r, time.series[[ 1 ]][ i ] )
+    if( i %% window.size == 0 ) {
+      j <- j + 1
+      rr[[ j ]] <- r
+      r <- vector( )
+    }
+  }
+
+  sample_means <- process_means <- vector( )
+  for( i in 1 : j )
+    sample_means <- append( sample_means, mean( rr[[ i ]] ) )
+  for( i in 1 : k )
+    process_means <- append( process_means, mean( time.series[[ i + 1 ]] ) )
+
+  # we have two samples
+  all_moments <- data.frame( row.names = c( "mean", "symbol" ) )
+  for( i in sample_means )
+    all_moments <- rbind( all_moments, c( i, 0 ) )
+  for( i in process_means )
+    all_moments <- rbind( all_moments, c( i, 1 ) )
+
+  sortedMoments <- all_moments[ order( all_moments[ , 1 ] ), ]
+
+  V <- sortedMoments[ , 2 ]
+
+  # runs test over V
+  state <- -1
+  ones <- zeros <- runs <- 0
+  for( i in V ) {
+    if( i == 1 )
+      ones <- ones + 1
+
+    if( i == 1 && state != 1 ) {
+      state <- 1
+      runs <- runs + 1
+    }
+
+    if( i == 0 )
+      zeros <- zeros + 1
+
+    if( i == 0 && state != 0 ) {
+      state <- 0
+      runs <- runs + 1
+    }
+  }
+
+  # if runs are to few then we reject
+  mu <- ( ( 2 * ones * zeros ) / ( ones + zeros ) ) + 1
+  s2 <- ( ( mu - 1 ) * ( mu - 2 ) ) / ( zeros + ones - 1 )
+  sigma = sqrt( s2 )
+  z <- ( runs - mu ) / sigma
+  p_value <- pnorm( z )
+
+  # one tail test!! only of runs are few!! see wald wolfowitz
+  # the previous test took as p value the density of the normal with abs(z) -1
+  # this meant that p value was law if z was negative or positive and high in absolute value
+  # with one tail (smallest) value we just have to compute the density to z, if it is small
+  # then we reject!!
+
+  return( list( statistic = z, p.value = p_value ) )
+}
+
+
+# ==== Calculate stationarity and ergodicity estatistics table
+
+ergodicity.tests <- function( data, vars, start.period = 0,
+                              digits = 2, ad.method = "asymptotic" ) {
+
+  stats <- c( "avg ADF", "max ADF", "avg PP", "max PP",
+              "avg KPSS", "min KPSS", "AD", "WW" )
+  statErgo <- data.frame( matrix( nrow = length( vars ), ncol = length( stats ),
+                                  dimnames = list( vars, stats ) ) )
+  nTsteps <- length( data[ , 1, 1 ] )
+  nSize <- length( data[ 1, 1, ] )
+  if( start.period >= nTsteps )
+    stop( "Invalid start period" )
+
+  # do stationarity tests individually for each variable
+  for( j in vars ) {
+    # extract each series as a matrix where time in is the rows
+    # and MC instances in the columns
+    series <- data[ start.period : nTsteps, j, ]
+    series.list <- list( )
+    sumADF <- sumPP <- sumKPSS <- maxADF <- maxPP <- 0
+    minKPSS <- 1
+    # test all instances for stationarity
+    for( n in 1 : nSize ) {
+      series.list[[ n ]] <- series[ , n ]
+      adf <- adf.test( series[ , n ] )$p.value
+      pp <- PP.test( series[ , n ] )$p.value
+      kpss <- kpss.test( series[ , n ] )$p.value
+      sumADF <- sumADF + adf
+      sumPP <- sumPP + pp
+      sumKPSS <- sumKPSS + kpss
+      if( adf > maxADF ) maxADF <- adf
+      if( pp > maxPP ) maxPP <- pp
+      if( kpss < minKPSS ) minKPSS <- kpss
+    }
+    # do Anderson-Darling for same distribution function
+    ad <- kSamples::ad.test( series.list, method = ad.method )$ad[ 1, 3 ]
+    # do Wald-Wolfowitz for ergodicity (Grazzini 2012)
+    ww <- ww.test( series.list,
+                   floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
+                          / nSize + 1 ) )$p.value
+    statErgo[ j, ] <- c( sumADF / nSize, maxADF, sumPP / nSize, maxPP,
+                         sumKPSS / nSize, minKPSS, ad, ww )
+  }
+
+  return( format( round( statErgo, digits = digits ), nsmall = digits ) )
 }
 
 
@@ -808,12 +963,12 @@ read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
 
   # Remove outliers, if appropriate
   if( rm.outl ) {
-    clean <- remove_outliers( doe, resp, limit = lim.outl )
+    clean <- remove.outliers( doe, resp, limit = lim.outl )
     doe <- clean[[ 1 ]]
     resp <- clean[[ 2 ]]
 
     if( does > 1 ) {
-      clean <- remove_outliers( valid, valResp, limit = lim.outl )
+      clean <- remove.outliers( valid, valResp, limit = lim.outl )
       valid <- clean[[ 1 ]]
       valResp <- clean[[ 2 ]]
     }
@@ -1238,7 +1393,7 @@ polynomial.model.lsd <- function( data, ext.wgth = 0.5, ols.sig = 0.2,
     if( nrow( coef[[ i ]] ) > 2 * maxRows - fixRows )             # too many variables?
       coef[[ i ]] <- coef[[ i ]][ 1 : ( 2 * maxRows - fixRows ), ]# remove extra ones
 
-    if( nrow( coef[[ i ]] ) <= maxRows - fixRows ) {
+    if( nrow( coef[[ i ]] ) <= ( maxRows - fixRows ) ) {
       m.val1 <- c( coef[[ i ]][ , 1 ], modelNames[ orderModel, interactModel ],
                    fmt( fStat[ 1 ] ), fmt( R2stat ), fmt( rmseStat ), fmt( maeStat ),
                    fmt( rmaStat ), nrow( data$resp ), format( valExtN, digits = 0 ) )
@@ -1253,23 +1408,32 @@ polynomial.model.lsd <- function( data, ext.wgth = 0.5, ols.sig = 0.2,
 
     } else {
 
-      m.val1 <- c( coef[[ i ]][ 1 : maxRows, 1 ] )
-      m.val2 <- c( coef[[ i ]][ 1 : maxRows, 2 ] )
-      m.val3 <- c( coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 1 ],
-                   rep( "", maxRows - ( nrow( coef[[ i ]] ) - maxRows ) - fixRows ),
+      rowsCol1 <- min( nrow( coef[[ i ]] ), maxRows )
+      m.val1 <- c( coef[[ i ]][ 1 : rowsCol1, 1 ] )
+      m.val2 <- c( coef[[ i ]][ 1 : rowsCol1, 2 ] )
+      m.text1 <- c( rownames( coef[[ i ]] )[ 1 : rowsCol1 ] )
+
+      m.val3 <- m.val4 <- m.text2 <- vector( "character" )
+      rowOvFlw <- 0
+      if( nrow( coef[[ i ]] ) > maxRows ) {
+        m.val3 <- coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 1 ]
+        m.val4 <- coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 2 ]
+        m.text2 <- rownames( coef[[ i ]] )[ ( maxRows + 1 ) : nrow( coef[[ i ]] ) ]
+        rowOvFlw <- nrow( coef[[ i ]] ) - maxRows
+      }
+
+      m.val3 <- c( m.val3, rep( "", rowsCol1 - rowOvFlw - fixRows ),
                    modelNames[ orderModel, interactModel ], fmt( fStat[ 1 ] ),
                    fmt( R2stat ), fmt( rmseStat ), fmt( maeStat ), fmt( rmaStat ),
                    nrow( data$resp ), format( valExtN, digits = 0 ) )
-      m.val4 <- c( coef[[ i ]][ ( maxRows + 1 ) : nrow( coef[[ i ]] ), 2 ], "", fmt( fPval ),
-                   rep( "", maxRows - ( nrow( coef[[ i ]] ) - maxRows + 2 ) ) )
-      m.text1 <- c( rownames( coef[[ i ]] )[ 1 : maxRows ] )
-      m.text2 <- c( rownames( coef[[ i ]] )[ ( maxRows + 1 ) : nrow( coef[[ i ]] ) ],
-                    rep( "", maxRows - ( nrow( coef[[ i ]] ) - ( maxRows - fixRows ) ) ),
+      m.val4 <- c( m.val4, rep( "", rowsCol1 - rowOvFlw - fixRows + 1 ),
+                   fmt( fPval ), rep( "", fixRows - 2 ) )
+      m.text2 <- c( m.text2, rep( "", rowsCol1 - rowOvFlw - fixRows ),
                     "Model specification", "f-statistic", "Cross valid. adj. R2",
                     paste( valType, "valid. RMSE" ), paste( valType, "valid. MAE" ),
                     paste( valType, "valid. RMA" ), "DoE samples used",
                     "External valid. samples" )
-      estimation[[ i ]] <- cbind( m.val1, m.val2, rep( "", maxRows ),
+      estimation[[ i ]] <- cbind( m.val1, m.val2, rep( "", min( nrow( coef[[ i ]] ), maxRows ) ),
                                   m.text2, m.val3, m.val4 )
       dimnames( estimation[[ i ]] ) <- list( m.text1,
                                              c( colnames( coef[[ i ]] ),
@@ -1367,8 +1531,6 @@ elementary.effects.lsd <- function( data, p = 4, jump = 2 ) {
   SA$table <- as.data.frame( print( SA ) )
   SA$table$se <- SA$table$sigma / sqrt( SA$r )
   SA$table$p.value <- pt( SA$table$mu.star / SA$table$se, df = SA$r - 1, lower.tail = FALSE )
-
-  class( SA ) <- "ee-sa"
 
   return( SA )
 }

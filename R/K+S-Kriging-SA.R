@@ -19,10 +19,10 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 # ====== User parameters ======
 
 # Database files
-folder   <- "data/NOLH-29/Competitive-test2" #"data"                    # data files folder
-baseName <- "Competitive" #"Sim1"                   # data files base name (same as .lsd file)
-varName <- "tenure" #""						              # analysis variable name
-iniDrop <- 100 #0                          # initial time steps to drop from analysis (0=none)
+folder   <- "data"                    # data files folder
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
+varName <- ""						              # analysis variable name
+iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 onlyCross <- FALSE                    # use only cross validation to select model
 
@@ -140,8 +140,8 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
               "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
               "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
-              "woAvg2", "wrAvg", "wsAvg", "wSD", "diff_w", "Am", "Am1",
-              "Am2", "G", "Tax", "Def", "Deb", "Stot1", "Stot2" )
+              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
+              "Def", "Deb", "Stot1", "Stot2" )
 aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
                                 "LD2dtot", "V", "Lentry", "Lexit", "tenure",
                                 "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",

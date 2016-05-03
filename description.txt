@@ -94,6 +94,7 @@ t = regime change in t by changing parameters:
 Other (new) relevant parameters
 -------------------------------
 nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
+Tc = contract period
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
 w0 = initial wage of employed workers
