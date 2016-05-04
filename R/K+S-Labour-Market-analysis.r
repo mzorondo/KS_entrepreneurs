@@ -158,8 +158,8 @@ for( k in 1 : nExp ){
 bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
 N2        <- 200    # number of firms in sector 2
-warmUp    <- 0      # number of "warm-up" runs
-warmUpErg <- 300    # warm-up runs to evaluate stationarity/ergodicity
+warmUpPlot<- 0      # number of "warm-up" runs for plots
+warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
@@ -203,11 +203,11 @@ for(k in 1 : nExp){
 }
 
 # Number of periods to show in graphics
-Tmax <- nTsteps - warmUp
-Tmask <- TmaskErg <- 1 : nTsteps
-if( warmUp > 0 ) Tmask <- - ( 1 : warmUp )
-if( warmUpErg > 0 ) TmaskErg <- warmUpErg : nTsteps
-
+TmaxPlot <- nTsteps - warmUpPlot
+TmaxStat <- nTsteps - warmUpStat
+TmaskPlot <- ( warmUpPlot + 1 ) : nTsteps
+TmaskStat <- ( warmUpStat + 1 ) : nTsteps
+TmaskBpf <- ( bpfK + 1 ) : ( TmaxStat - bpfK )
 
 # Calculates the critical correlation limit for significance (under heroic assumptions!)
 critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
@@ -256,15 +256,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ){
 
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] ) )
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[ Tmask ] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[ Tmask ] ) )
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ) )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ) )
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -279,29 +279,29 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] ),
-                       log0( Adata[[k]]$Ir[ Tmask ] ),
-                       log0( Adata[[k]]$Creal[ Tmask ] ) )
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ),
+                       log0( Adata[[k]]$Ir[ TmaskPlot ] ),
+                       log0( Adata[[k]]$Creal[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[ Tmask ] ),
-                      log0( mdata[[k]]$Ir[ Tmask ] ),
-                      log0( mdata[[k]]$Creal[ Tmask ] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[ Tmask ] ),
-                      log0( Mdata[[k]]$Ir[ Tmask ] ),
-                      log0( Mdata[[k]]$Creal[ Tmask ] ) )
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ),
+                      log0( mdata[[k]]$Ir[ TmaskPlot ] ),
+                      log0( mdata[[k]]$Creal[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$Ir[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$Creal[ TmaskPlot ] ) )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Ir[ Tmask ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ Tmask ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Creal[ Tmask ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ Tmask ]  / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Ir[ Tmask ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ Tmask ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Creal[ Tmask ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ Tmask ]  / sqrt( nSize ) ) )
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -318,22 +318,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$U[ Tmask ],
-                       Adata[[k]]$V[ Tmask ] )
+    exps[[k]] <- list( Adata[[k]]$U[ TmaskPlot ],
+                       Adata[[k]]$V[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$U[ Tmask ],
-                      mdata[[k]]$V[ Tmask ] )
-    max[[k]] <- list( Mdata[[k]]$U[ Tmask ],
-                      Mdata[[k]]$V[ Tmask ] )
+    min[[k]] <- list( mdata[[k]]$U[ TmaskPlot ],
+                      mdata[[k]]$V[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$U[ TmaskPlot ],
+                      Mdata[[k]]$V[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$U[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ Tmask ] / sqrt( nSize ),
-                     Adata[[k]]$V[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ Tmask ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$U[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ Tmask ] / sqrt( nSize ),
-                     Adata[[k]]$V[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ Tmask ]  / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$U[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$V[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$U[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$V[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -350,22 +350,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] ),
-                       Adata[[k]]$wSD[ Tmask ] )
+    exps[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] ),
+                       Adata[[k]]$wSD[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$rw[ Tmask ] ),
-                      mdata[[k]]$wSD[ Tmask ] )
-    max[[k]] <- list( log0( Mdata[[k]]$rw[ Tmask ] ),
-                      Mdata[[k]]$wSD[ Tmask ] )
+    min[[k]] <- list( log0( mdata[[k]]$rw[ TmaskPlot ] ),
+                      mdata[[k]]$wSD[ TmaskPlot ] )
+    max[[k]] <- list( log0( Mdata[[k]]$rw[ TmaskPlot ] ),
+                      Mdata[[k]]$wSD[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] -
-                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ Tmask ] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ Tmask ]  / sqrt( nSize ) )
-    hi[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ Tmask ] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ Tmask ]  / sqrt( nSize ) )
+    lo[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] -
+                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ),
+                     Adata[[k]]$wSD[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ),
+                     Adata[[k]]$wSD[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -382,15 +382,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$H2[ Tmask ] )
+    exps[[k]] <- list( Adata[[k]]$H2[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$H2[ Tmask ] )
-    max[[k]] <- list( Mdata[[k]]$H2[ Tmask ] )
+    min[[k]] <- list( mdata[[k]]$H2[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$H2[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$H2[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ Tmask ] / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$H2[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ Tmask ] / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$H2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$H2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -407,15 +407,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] )
+    exps[[k]] <- list( Adata[[k]]$Mutot[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$Mutot[ Tmask ] )
-    max[[k]] <- list( Mdata[[k]]$Mutot[ Tmask ] )
+    min[[k]] <- list( mdata[[k]]$Mutot[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Mutot[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ Tmask ] / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ Tmask ] / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$Mutot[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Mutot[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -431,15 +431,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$wGini[ Tmask ] )
+    exps[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$wGini[ Tmask ] )
-    max[[k]] <- list( Mdata[[k]]$wGini[ Tmask ] )
+    min[[k]] <- list( mdata[[k]]$wGini[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$wGini[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$wGini[ Tmask ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ Tmask ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$wGini[ Tmask ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ Tmask ]  / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -461,9 +461,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     Am.bpf <- bkfilter(log0(Adata[[k]]$Am), pl = lowP, pu = highP, nfix = bpfK)
     U.bpf <- bkfilter(Adata[[k]]$U, pl = lowP, pu = highP, nfix = bpfK)
     V.bpf <- bkfilter(Adata[[k]]$V, pl = lowP, pu = highP, nfix = bpfK)
-    AmPlot <- Am.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(Am.bpf$cycle[c(warmUp + 1 : Tmax)])]
-    UPlot <- U.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(U.bpf$cycle[c(warmUp + 1 : Tmax)])]
-    VPlot <- V.bpf$cycle[c(warmUp + 1 : Tmax)][!is.nan(V.bpf$cycle[c(warmUp + 1 : Tmax)])]
+    AmPlot <- Am.bpf$cycle[ TmaskPlot ][!is.nan(Am.bpf$cycle[ TmaskPlot ])]
+    UPlot <- U.bpf$cycle[ TmaskPlot ][!is.nan(U.bpf$cycle[ TmaskPlot ])]
+    VPlot <- V.bpf$cycle[ TmaskPlot ][!is.nan(V.bpf$cycle[ TmaskPlot ])]
     maxYplot <- max( abs( AmPlot ), abs( UPlot ), abs( VPlot ), na.rm = TRUE )
 
     plot( AmPlot, ylim = c( - maxYplot, maxYplot ), type = "l", col = "green",
@@ -479,83 +479,103 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for(j in 1 : nSize){  # Execute for every Monte Carlo run
 
       # Monte carlo average growth rates
-      gdp.growth[j] <- (log0(mcData[[k]][nTsteps,"GDP",j]) - log0(mcData[[k]][1,"GDP",j])) / nTsteps
-      cReal.growth[j] <- (log0(mcData[[k]][nTsteps,"Creal",j]) - log0(mcData[[k]][1,"Creal",j])) / nTsteps
-      iR.growth[j] <- (log0(mcData[[k]][nTsteps,"Ir",j]) - log0(mcData[[k]][1,"Ir",j])) / nTsteps
-      Am.growth[j] <- (log0(mcData[[k]][nTsteps,"Am",j]) - log0(mcData[[k]][1,"Am",j])) / nTsteps
-      rw.growth[j] <- (log0(mcData[[k]][nTsteps,"rw",j]) - log0(mcData[[k]][1,"rw",j])) / nTsteps
+      gdp.growth[j] <- (log0(mcData[[k]][nTsteps,"GDP",j]) -
+                          log0(mcData[[k]][warmUpStat + 1,"GDP",j])) / ( nTsteps - warmUpStat )
+      cReal.growth[j] <- (log0(mcData[[k]][nTsteps,"Creal",j]) -
+                            log0(mcData[[k]][warmUpStat + 1,"Creal",j])) / ( nTsteps - warmUpStat )
+      iR.growth[j] <- (log0(mcData[[k]][nTsteps,"Ir",j]) -
+                         log0(mcData[[k]][warmUpStat + 1,"Ir",j])) / ( nTsteps - warmUpStat )
+      Am.growth[j] <- (log0(mcData[[k]][nTsteps,"Am",j]) -
+                         log0(mcData[[k]][warmUpStat + 1,"Am",j])) / ( nTsteps - warmUpStat )
+      rw.growth[j] <- (log0(mcData[[k]][nTsteps,"rw",j]) -
+                         log0(mcData[[k]][warmUpStat + 1,"rw",j])) / ( nTsteps - warmUpStat )
 
       # Apply Baxter-King filter to the series
-      gdp.bpf <- bkfilter(log0(mcData[[k]][ ,"GDP",j]), pl = lowP, pu = highP, nfix = bpfK)
-      cReal.bpf <- bkfilter(log0(mcData[[k]][ ,"Creal",j]), pl = lowP, pu = highP, nfix = bpfK)
-      iR.bpf <- bkfilter(log0(mcData[[k]][ ,"Ir",j]), pl = lowP, pu = highP, nfix = bpfK)
-      Am.bpf <- bkfilter(log0(mcData[[k]][ ,"Am",j]), pl = lowP, pu = highP, nfix = bpfK)
-      rw.bpf <- bkfilter(log0(mcData[[k]][ ,"rw",j]), pl = lowP, pu = highP, nfix = bpfK)
-      totDeb.bpf <- bkfilter(log0(mcData[[k]][ ,"Debtot1",j] + mcData[[k]][ ,"Debtot2",j]),
+      gdp.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"GDP",j]), pl = lowP, pu = highP, nfix = bpfK)
+      cReal.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Creal",j]), pl = lowP, pu = highP, nfix = bpfK)
+      iR.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Ir",j]), pl = lowP, pu = highP, nfix = bpfK)
+      Am.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Am",j]), pl = lowP, pu = highP, nfix = bpfK)
+      rw.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"rw",j]), pl = lowP, pu = highP, nfix = bpfK)
+      totDeb.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Debtot1",j] + mcData[[k]][ TmaskStat,"Debtot2",j]),
                              pl = lowP, pu = highP, nfix = bpfK)
-      liqSale.bpf <- bkfilter((mcData[[k]][ ,"Wtot1",j] + mcData[[k]][ ,"Wtot2",j]) /
-                                (mcData[[k]][ ,"Stot1",j] + mcData[[k]][ ,"Stot2",j]),
+      liqSale.bpf <- bkfilter((mcData[[k]][ TmaskStat,"Wtot1",j] + mcData[[k]][ TmaskStat,"Wtot2",j]) /
+                                (mcData[[k]][ TmaskStat,"Stot1",j] + mcData[[k]][ TmaskStat,"Stot2",j]),
                               pl = lowP, pu = highP, nfix = bpfK)
-      bankrup.bpf <- bkfilter(mcData[[k]][ ,"next2",j] / N2, pl = lowP, pu = highP, nfix = bpfK)
-      EItot.bpf <- bkfilter(log0(mcData[[k]][ ,"EItot",j]), pl = lowP, pu = highP, nfix = bpfK)
-      dNtot.bpf <- bkfilter(mcData[[k]][ ,"dNtot",j], pl = lowP, pu = highP, nfix = bpfK)
-      Mutot.bpf <- bkfilter(mcData[[k]][ ,"Mutot",j], pl = lowP, pu = highP, nfix = bpfK)
-      U.bpf <- bkfilter(mcData[[k]][ ,"U",j], pl = lowP, pu = highP, nfix = bpfK)
-      V.bpf <- bkfilter(mcData[[k]][ ,"V",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lentry.bpf<- bkfilter(mcData[[k]][ ,"Lentry",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lexit.bpf<- bkfilter(mcData[[k]][ ,"Lexit",j], pl = lowP, pu = highP, nfix = bpfK)
+      bankrup.bpf <- bkfilter(mcData[[k]][ TmaskStat,"next2",j] / N2, pl = lowP, pu = highP, nfix = bpfK)
+      EItot.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"EItot",j]), pl = lowP, pu = highP, nfix = bpfK)
+      dNtot.bpf <- bkfilter(mcData[[k]][ TmaskStat,"dNtot",j], pl = lowP, pu = highP, nfix = bpfK)
+      Mutot.bpf <- bkfilter(mcData[[k]][ TmaskStat,"Mutot",j], pl = lowP, pu = highP, nfix = bpfK)
+      U.bpf <- bkfilter(mcData[[k]][ TmaskStat,"U",j], pl = lowP, pu = highP, nfix = bpfK)
+      V.bpf <- bkfilter(mcData[[k]][ TmaskStat,"V",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lentry.bpf<- bkfilter(mcData[[k]][ TmaskStat,"Lentry",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lexit.bpf<- bkfilter(mcData[[k]][ TmaskStat,"Lexit",j], pl = lowP, pu = highP, nfix = bpfK)
 
       # Augmented Dickey-Fuller tests for unit roots
-      gdp.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"GDP",j]))
-      gdp.bpf.adf[[j]] <- adf.test(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      cReal.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"Creal",j]))
-      cReal.bpf.adf[[j]] <- adf.test(cReal.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      iR.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"Ir",j]))
-      iR.bpf.adf[[j]] <- adf.test(iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      Am.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"Am",j]))
-      Am.bpf.adf[[j]] <- adf.test(Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      rw.adf[[j]] <- adf.test(log0(mcData[[k]][ ,"rw",j]))
-      rw.bpf.adf[[j]] <- adf.test(rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
+      gdp.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"GDP",j]))
+      gdp.bpf.adf[[j]] <- adf.test(gdp.bpf$cycle[ TmaskBpf, 1 ])
+      cReal.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"Creal",j]))
+      cReal.bpf.adf[[j]] <- adf.test(cReal.bpf$cycle[ TmaskBpf, 1 ])
+      iR.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"Ir",j]))
+      iR.bpf.adf[[j]] <- adf.test(iR.bpf$cycle[ TmaskBpf, 1 ])
+      Am.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"Am",j]))
+      Am.bpf.adf[[j]] <- adf.test(Am.bpf$cycle[ TmaskBpf, 1 ])
+      rw.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"rw",j]))
+      rw.bpf.adf[[j]] <- adf.test(rw.bpf$cycle[ TmaskBpf, 1 ])
 
       # Standard deviations of filtered series
-      gdp.sd[j] <- sd(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      cReal.sd[j] <- sd(cReal.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      iR.sd[j] <- sd(iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      Am.sd[j] <- sd(Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
-      rw.sd[j] <- sd(rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1])
+      gdp.sd[j] <- sd(gdp.bpf$cycle[ TmaskBpf, 1 ])
+      cReal.sd[j] <- sd(cReal.bpf$cycle[ TmaskBpf, 1 ])
+      iR.sd[j] <- sd(iR.bpf$cycle[ TmaskBpf, 1 ])
+      Am.sd[j] <- sd(Am.bpf$cycle[ TmaskBpf, 1 ])
+      rw.sd[j] <- sd(rw.bpf$cycle[ TmaskBpf, 1 ])
 
       # Build the correlation structures
-      gdp.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                          gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      cReal.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                            cReal.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      iR.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                         iR.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Am.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                         Am.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      rw.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                              rw.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
+      gdp.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                          gdp.bpf$cycle[ TmaskBpf, 1 ],
+                          lag.max = lags, plot = F)
+      cReal.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                            cReal.bpf$cycle[ TmaskBpf, 1 ],
+                            lag.max = lags, plot = F)
+      iR.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                         iR.bpf$cycle[ TmaskBpf, 1 ],
+                         lag.max = lags, plot = F)
+      Am.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                         Am.bpf$cycle[ TmaskBpf, 1 ],
+                         lag.max = lags, plot = F)
+      rw.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              rw.bpf$cycle[ TmaskBpf, 1 ],
+                         lag.max = lags, plot = F)
 
-      totDeb.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                             totDeb.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      liqSale.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                              liqSale.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      bankrup.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                              bankrup.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      EItot.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                            EItot.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      dNtot.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                            dNtot.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Mutot.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                            Mutot.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      U.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                         U.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      V.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                               V.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Lentry.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                               Lentry.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
-      Lexit.gdp[[j]] <- ccf(gdp.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1],
-                              Lexit.bpf$cycle[(bpfK + 1) : (nTsteps - bpfK), 1], lag.max = lags, plot = F)
+      totDeb.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             totDeb.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = F)
+      liqSale.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              liqSale.bpf$cycle[ TmaskBpf, 1 ],
+                              lag.max = lags, plot = F)
+      bankrup.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              bankrup.bpf$cycle[ TmaskBpf, 1 ],
+                              lag.max = lags, plot = F)
+      EItot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                            EItot.bpf$cycle[ TmaskBpf, 1 ],
+                            lag.max = lags, plot = F)
+      dNtot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                            dNtot.bpf$cycle[ TmaskBpf, 1 ],
+                            lag.max = lags, plot = F)
+      Mutot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                            Mutot.bpf$cycle[ TmaskBpf, 1 ],
+                            lag.max = lags, plot = F)
+      U.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                         U.bpf$cycle[ TmaskBpf, 1 ],
+                        lag.max = lags, plot = F)
+      V.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                               V.bpf$cycle[ TmaskBpf, 1 ],
+                        lag.max = lags, plot = F)
+      Lentry.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                               Lentry.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = F)
+      Lexit.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              Lexit.bpf$cycle[ TmaskBpf, 1 ],
+                            lag.max = lags, plot = F)
     }
 
     # Applies t test to the mean lag results to test their significance (H0: lag < critCorr)
@@ -657,7 +677,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                             " / MC runs = ", .(nSize), " )" ) ) ),
                        eval( bquote( paste0( "( ADF test H0: there are unit roots / non-stationary at ",
-                                             .( (1 - CI) * 100),"% level )" ) ) ), sep ="\n" )
+                                             .( (1 - CI) * 100),"% level", " / period = ",
+                                             warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
     title( main = title, sub = subTitle )
 
     # Build correlation structure table (lags and standard errors)
@@ -727,7 +748,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
                                              " / MC runs = ", .(nSize), " )" ) ) ),
                        eval( bquote ( paste0( "( test H0: lag coefficient is not significant at ",
-                                              .( (1 - CI) * 100),"% level )" ) ) ), sep ="\n" )
+                                              .( (1 - CI) * 100),"% level", " / period = ",
+                                              warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
     title( main = title, sub = subTitle )
 
     # Write tables to the disk as CSV files for Excel
@@ -742,14 +764,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
 
-    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskErg, , ],
+    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskStat, , ],
                                   vars = statErgo.vars )
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
     title( main = paste( "Stationarity and ergodicity tests p-values (", legends[ k ], ")" ),
-           sub = paste( "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic\n( analyzed period =",
-                        warmUpErg, "-", nTsteps, ")" ) )
+           sub = paste( "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic\n( period =",
+                        warmUpStat, "-", nTsteps, ")" ) )
 
     # write to disk
     write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
@@ -769,15 +791,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Collect the data for each experiment
 
   for(k in 1 : nExp){
-    temp <- matrix(nrow = Tmax, ncol = nSize)
+    temp <- matrix(nrow = TmaxStat, ncol = nSize)
 
     labels[[1]] <- "GDP Growth"
     units[[1]] <- "Average GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
-      for(i in ( warmUp + 1 ) : nTsteps)
-        if(i == 1) temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"GDP",j]) -
-                                                                         log0(mcData[[k]][i - 1,"GDP",j]))
+      for(i in TmaskStat)
+        if(i == 1) {
+          temp[i - warmUpStat,j] <- 0
+        }else
+          temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"GDP",j]) -
+                                       log0(mcData[[k]][i - 1,"GDP",j]))
     # Remove +/-infinite values and replace by +/-10
     temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
     # Save full statistics
@@ -788,10 +813,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     units[[2]] <- "Standard deviation of GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
-      for(i in ( warmUp + 1 ) : nTsteps)
-        if(i == 1)
-          temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"GDP",j]) -
-                                                                log0(mcData[[k]][i - 1,"GDP",j]))
+      for(i in TmaskStat)
+        if(i == 1) {
+          temp[i - warmUpStat,j] <- 0
+        } else
+          temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"GDP",j]) -
+                                       log0(mcData[[k]][i - 1,"GDP",j]))
     # Remove +/-infinite values and replace by +/-10
     temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
     # Save full statistics
@@ -802,16 +829,17 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     units[[3]] <- "Likelihood (probability) of crises in GDP"
     # Mark crises periods (= 1) when GDP growth is less than -3%
     for(j in 1 : nSize){
-      for(i in ( warmUp + 1 ) : nTsteps){
+      for(i in TmaskStat){
         if(i == 1){
-          temp[i - warmUp,j] <- 0
+          temp[i - warmUpStat,j] <- 0
         }
         else{
-          if(log0(mcData[[k]][i,"GDP",j]) - log0(mcData[[k]][i - 1,"GDP",j]) < -0.03){
-            temp[i - warmUp,j] <- 1
+          if(log0(mcData[[k]][i,"GDP",j]) -
+             log0(mcData[[k]][i - 1,"GDP",j]) < -0.03){
+            temp[i - warmUpStat,j] <- 1
           }
           else{
-            temp[i - warmUp,j] <- 0
+            temp[i - warmUpStat,j] <- 0
           }
         }
       }
@@ -824,9 +852,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     units[[4]] <- "Average productivity growth rate"
     # Calculates periodic productivity growth rates for each MC series
     for(j in 1 : nSize)
-      for(i in ( warmUp + 1 ) : nTsteps)
-        if(i == 1) temp[i - warmUp,j] <- 0 else temp[i - warmUp,j] <- (log0(mcData[[k]][i,"Am",j]) -
-                                                                       log0(mcData[[k]][i - 1,"Am",j]))
+      for(i in TmaskStat)
+        if(i == 1) {
+          temp[i - warmUpStat,j] <- 0
+        } else
+          temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"Am",j]) -
+                                       log0(mcData[[k]][i - 1,"Am",j]))
     # Remove +/-infinite values and replace by +/-10
     temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
     # Save full statistics
@@ -836,17 +867,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[5]] <- "Unemployment"
     units[[5]] <- "Average unemployment rate"
     # Save full statistics directly
-    stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "U", ])),
-                      sd(colMeans(mcData[[k]][ Tmask, "U", ])),
-                      min(colMeans(mcData[[k]][ Tmask, "U", ])),
-                      max(colMeans(mcData[[k]][ Tmask, "U", ])))
+    stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "U", ])),
+                      sd(colMeans(mcData[[k]][ TmaskStat, "U", ])),
+                      min(colMeans(mcData[[k]][ TmaskStat, "U", ])),
+                      max(colMeans(mcData[[k]][ TmaskStat, "U", ])))
 
     labels[[6]] <- "Frequency of Full Employment"
     units[[6]] <- "Frequency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
-      for(i in ( warmUp + 1 ) : nTsteps)
-        if(mcData[[k]][i,"U",j] == 0) temp[i - warmUp,j] <- 1 else temp[i - warmUp,j] <- 0
+      for(i in TmaskStat)
+        if(mcData[[k]][i,"U",j] == 0) {
+          temp[i - warmUpStat,j] <- 1
+        } else
+          temp[i - warmUpStat,j] <- 0
     # Save full employment statistics
     stats[6, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
                       min(colMeans(temp)), max(colMeans(temp)))
@@ -854,23 +888,23 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[7]] <- "Tenure"
     units[[7]] <- "Average employment time in same firm (periods)"
     # Save full statistics directly
-    stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "tenure", ])),
-                      sd(colMeans(mcData[[k]][ Tmask, "tenure", ])),
-                      min(colMeans(mcData[[k]][ Tmask, "tenure", ])),
-                      max(colMeans(mcData[[k]][ Tmask, "tenure", ])))
+    stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
+                      sd(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
+                      min(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
+                      max(colMeans(mcData[[k]][ TmaskStat, "tenure", ])))
 
     labels[[8]] <- "Vacancy"
     units[[8]] <- "Net vacancy rate"
     # Save full statistics directly
-    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "V", ])),
-                      sd(colMeans(mcData[[k]][ Tmask, "V", ])),
-                      min(colMeans(mcData[[k]][ Tmask, "V", ])),
-                      max(colMeans(mcData[[k]][ Tmask, "V", ])))
+    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "V", ])),
+                      sd(colMeans(mcData[[k]][ TmaskStat, "V", ])),
+                      min(colMeans(mcData[[k]][ TmaskStat, "V", ])),
+                      max(colMeans(mcData[[k]][ TmaskStat, "V", ])))
 
     labels[[9]] <- "Wages Spread"
     units[[9]] <- "Standard deviation wage (logs)"
     # Save full statistics directly
-    temp <- mcData[[k]][ Tmask, "wSD", ]
+    temp <- mcData[[k]][ TmaskStat, "wSD", ]
     temp[ ! is.finite( temp ) ] <- NA
     stats[9, ,k] <- c( mean(colMeans(temp, na.rm = T)), sd(colMeans(temp, na.rm = T)),
                        min(colMeans(temp, na.rm = T)), max(colMeans(temp, na.rm = T)) )
@@ -878,34 +912,34 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[10]] <- "Inflation"
     units[[10]] <- "Consumer prices index growth rate"
     # Save full statistics directly
-    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
-                       sd(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
-                       min(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
-                       max(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])))
+    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
+                       sd(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
+                       min(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
+                       max(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])))
 
     labels[[11]] <- "Market Concentration"
     units[[11]] <- "Stadardized inverse Herfindahl-Hirschman index in sector 2"
     # Save full statistics directly
-    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "H2", ])),
-                       sd(colMeans(mcData[[k]][ Tmask, "H2", ])),
-                       min(colMeans(mcData[[k]][ Tmask, "H2", ])),
-                       max(colMeans(mcData[[k]][ Tmask, "H2", ])))
+    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
+                       sd(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
+                       min(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
+                       max(colMeans(mcData[[k]][ TmaskStat, "H2", ])))
 
     labels[[12]] <- "Mark-ups"
     units[[12]] <- "Weighted average mark-up in sector 2"
     # Save full statistics directly
-    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
-                       sd(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
-                       min(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
-                       max(colMeans(mcData[[k]][ Tmask, "Mutot", ])))
+    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
+                       sd(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
+                       min(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
+                       max(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])))
 
     labels[[13]] <- "Income Concentration"
     units[[13]] <- "Workers' income Gini index"
     # Save full statistics directly
-    stats[13, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "wGini", ])),
-                       sd(colMeans(mcData[[k]][ Tmask, "wGini", ])),
-                       min(colMeans(mcData[[k]][ Tmask, "wGini", ])),
-                       max(colMeans(mcData[[k]][ Tmask, "wGini", ])))
+    stats[13, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
+                       sd(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
+                       min(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
+                       max(colMeans(mcData[[k]][ TmaskStat, "wGini", ])))
   }
 
   rm(temp)
@@ -944,17 +978,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # Stats table
       cases.stats <- cbind( cases.stats, stats[ , , k ] )
-      cases.labels <- cbind( cases.labels, c( paste0( "Avg[", k, "]" ), paste0( "SD[", k, "]" ),
-                                              paste0( "Min[", k, "]" ), paste0( "Max[", k, "]" ) ) )
+      cases.labels <- cbind( cases.labels, c( paste0( "Avg[", k, "]" ),
+                                              paste0( "SD[", k, "]" ),
+                                              paste0( "Min[", k, "]" ),
+                                              paste0( "Max[", k, "]" ) ) )
 
       # Performance comparison table
       perf.comp <- cbind( perf.comp, stats[ , 1, k ] / stats[ , 1, 1 ] )
-      t <- ( stats[ , 1, k ] - stats[ , 1, 1 ] ) / sqrt( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize )
+      t <- ( stats[ , 1, k ] - stats[ , 1, 1 ] ) /
+        sqrt( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize )
       df <- floor( ( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize ) ^ 2 /
-           ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 + ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
+           ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 +
+                                         ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
       pval <- 2 * pt( - abs ( t ), df )
       perf.comp <- cbind( perf.comp, pval )
-      perf.labels <- cbind( perf.labels, t( c( paste0( "Ratio[", k, "]" ), paste0( "p-val[", k, "]" ) ) ) )
+      perf.labels <- cbind( perf.labels, t( c( paste0( "Ratio[", k, "]" ),
+                                               paste0( "p-val[", k, "]" ) ) ) )
     }
 
   }
@@ -995,8 +1034,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   limOutl <- 0.15     # quantile limits for graphs
   remOutl <- TRUE     # remove outliers from graphs computations?
 
-  shimer.series <- array( dim = c( numSeries, Tmax, nExp ) )
-  temp.series <- array( dim = c( numSeries, Tmax ) )
+  shimer.series <- array( dim = c( numSeries, TmaxStat, nExp ) )
+  temp.series <- array( dim = c( numSeries, TmaxStat ) )
   series.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
   shimer.param <- array( dim = c( numParam, 2, nSize, nExp ) )
   param.labels <- list( "Beveridge curve", "Matching function", "Wage curve",
@@ -1013,54 +1052,54 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     R2.total <- -1
     for( j in 1 : nSize ){
 
-      laborForce <- mcData[[k]][ Tmask, "LS", j ]
+      laborForce <- mcData[[k]][ TmaskStat, "LS", j ]
 
       # Find the gaps (in level) between unemployment, vacancy, entry and exit
       # This is used to force the average unemployment to be the same as
       # the average vacancy and so on, so the standard deviations of logs can be
       # compared (I guess this was the same trick Shimer used to have SDs compared)
       # For the following analysis, this have a scale effect only
-      uvGap <- mean( mcData[[k]][ Tmask, "V", j ] -
-                     mcData[[k]][ Tmask, "U", j ] )
-      fvGap <- mean( mcData[[k]][ Tmask, "V", j ] -
-                       mcData[[k]][ Tmask, "Lentry", j ] )
+      uvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
+                     mcData[[k]][ TmaskStat, "U", j ] )
+      fvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
+                       mcData[[k]][ TmaskStat, "Lentry", j ] )
 
       # Calculates detrended unemployment for selected MC series
-      series <- log0( ( mcData[[k]][ Tmask, "U", j ] + uvGap ) * laborForce )
+      series <- log0( ( mcData[[k]][ TmaskStat, "U", j ] + uvGap ) * laborForce )
       temp.series[ 1, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies for selected MC series
-      series <- log0( mcData[[k]][ Tmask, "V", j ] * laborForce )
+      series <- log0( mcData[[k]][ TmaskStat, "V", j ] * laborForce )
       temp.series[ 2, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies/unemployment ratio for selected MC series
       temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      series <- log0( ( mcData[[k]][ Tmask, "Lentry", j ] + fvGap ) * laborForce )
+      series <- log0( ( mcData[[k]][ TmaskStat, "Lentry", j ] + fvGap ) * laborForce )
       temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended real log wage for selected MC series
-      series <- log0( mcData[[k]][ Tmask, "rw", j ] )
+      series <- log0( mcData[[k]][ TmaskStat, "rw", j ] )
       temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended nominal log wage change for selected MC series
-      series <- log0( mcData[[k]][ Tmask, "w", j ] )
+      series <- log0( mcData[[k]][ TmaskStat, "w", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 8, 1 ] <- 0
-      for( i in 2 : Tmax )
+      for( i in 2 : TmaxStat )
         temp.series[ 8, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
       # Calculates detrended unemployment change for selected MC series
       temp.series[ 9, 1 ] <- 0
-      for( i in 2 : Tmax )
+      for( i in 2 : TmaxStat )
         temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
       # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mcData[[k]][ Tmask, "GDP", j ] )
+      series <- log0( mcData[[k]][ TmaskStat, "GDP", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 10, 1 ] <- 0
-      for( i in 2 : Tmax )
+      for( i in 2 : TmaxStat )
         temp.series[ 10, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
       # Save curves parameters
@@ -1103,14 +1142,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    svGap <- mean( mcData[[k]][ Tmask, "V", mcCase ] -
-                   mcData[[k]][ Tmask, "Lexit", mcCase ] )
-    series <- log0( ( mcData[[k]][ Tmask, "Lexit", mcCase ] + svGap ) * laborForce )
+    svGap <- mean( mcData[[k]][ TmaskStat, "V", mcCase ] -
+                   mcData[[k]][ TmaskStat, "Lexit", mcCase ] )
+    series <- log0( ( mcData[[k]][ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
     shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 
     # Calculates detrended per worker log production for selected MC series
-    series <- log0( mcData[[k]][ Tmask, "Am", mcCase ] )
+    series <- log0( mcData[[k]][ TmaskStat, "Am", mcCase ] )
     shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 6, , k ] <- series - shimer.trend.6
 
@@ -1154,22 +1193,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
              subtit = subTitle,
              xlab = "Unemployment change", ylab = "GDP growth" )
 
-    plot( shimer.series[ 5, , k ] + shimer.trend.5, type = "l",
+    plot( TmaskStat, shimer.series[ 5, , k ] + shimer.trend.5, type = "l",
           main = paste( "Periodic Separation (", legends[k], ")" ),
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Separation probability" )
-    lines( shimer.trend.5, type = "l", lwd = 2 )
+    lines( TmaskStat, shimer.trend.5, type = "l", lwd = 2 )
     if( transMk > 0 )
       lines( x = c( transMk, transMk ),
              y = c( min( shimer.series[ 5, , k ] + shimer.trend.5 ),
                     max( shimer.series[ 5, , k ] + shimer.trend.5 ) ),
              lty = 3, col = "black" )
 
-    plot( shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
+    plot( TmaskStat, shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
           main = paste( "Labor Productivity (", legends[k], ")" ),
           sub = paste( "( MC case =", mcCase, ")" ),
           xlab = "Time", ylab = "Average labor productivity (logs)" )
-    lines( shimer.trend.6, type = "l", lwd = 2 )
+    lines( TmaskStat, shimer.trend.6, type = "l", lwd = 2 )
     if( transMk > 0 )
       lines( x = c( transMk, transMk ),
              y = c( min( shimer.series[ 6, , k ] + shimer.trend.6 ),
@@ -1178,8 +1217,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
     mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
-    twoord.plot( 1 : Tmax, shimer.series[ 3, , k ],
-                 1 : Tmax, shimer.series[ 6, , k ],
+    twoord.plot( TmaskStat, shimer.series[ 3, , k ],
+                 TmaskStat, shimer.series[ 6, , k ],
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
                  sub = paste( "( MC case =", mcCase, ")" ),
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
@@ -1195,20 +1234,28 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       sd( shimer.series[ 1, , k ] ), sd( shimer.series[ 2, , k ] ), sd( shimer.series[ 3, , k ] ),
       sd( shimer.series[ 4, , k ] ), sd( shimer.series[ 5, , k ] ), sd( shimer.series[ 6, , k ] ),
 
-      acf( shimer.series[ 1, , k ], plot = F )$acf[2], acf( shimer.series[ 2, , k ], plot = F )$acf[2], acf( shimer.series[ 3, , k ], plot = F )$acf[2],
-      acf( shimer.series[ 4, , k ], plot = F )$acf[2], acf( shimer.series[ 5, , k ], plot = F )$acf[2], acf( shimer.series[ 6, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 1, , k ], plot = F )$acf[2], acf( shimer.series[ 2, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 3, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 4, , k ], plot = F )$acf[2], acf( shimer.series[ 5, , k ], plot = F )$acf[2],
+      acf( shimer.series[ 6, , k ], plot = F )$acf[2],
 
-      1, cor(  shimer.series[ 1, , k ], shimer.series[ 2, , k ] ), cor(  shimer.series[ 1, , k ], shimer.series[ 3, , k ] ),
-      cor(  shimer.series[ 1, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 1, , k ], shimer.series[ 5, , k ] ),
+      1, cor(  shimer.series[ 1, , k ], shimer.series[ 2, , k ] ), cor(  shimer.series[ 1, , k ],
+                                                                         shimer.series[ 3, , k ] ),
+      cor(  shimer.series[ 1, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 1, , k ],
+                                                                      shimer.series[ 5, , k ] ),
       cor(  shimer.series[ 1, , k ], shimer.series[ 6, , k ] ),
 
-      NA, 1, cor(  shimer.series[ 2, , k ], shimer.series[ 3, , k ] ), cor(  shimer.series[ 2, , k ], shimer.series[ 4, , k ] ),
-      cor(  shimer.series[ 2, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 2, , k ], shimer.series[ 6, , k ] ),
+      NA, 1, cor(  shimer.series[ 2, , k ], shimer.series[ 3, , k ] ), cor(  shimer.series[ 2, , k ],
+                                                                             shimer.series[ 4, , k ] ),
+      cor(  shimer.series[ 2, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 2, , k ],
+                                                                      shimer.series[ 6, , k ] ),
 
-      NA, NA, 1, cor(  shimer.series[ 3, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 3, , k ], shimer.series[ 5, , k ] ),
+      NA, NA, 1, cor(  shimer.series[ 3, , k ], shimer.series[ 4, , k ] ),
+      cor(  shimer.series[ 3, , k ], shimer.series[ 5, , k ] ),
       cor(  shimer.series[ 3, , k ], shimer.series[ 6, , k ] ),
 
-      NA, NA, NA, 1, cor(  shimer.series[ 4, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 4, , k ], shimer.series[ 6, , k ] ),
+      NA, NA, NA, 1, cor(  shimer.series[ 4, , k ], shimer.series[ 5, , k ] ),
+      cor(  shimer.series[ 4, , k ], shimer.series[ 6, , k ] ),
 
       NA, NA, NA, NA, 1, cor(  shimer.series[ 5, , k ], shimer.series[ 6, , k ] ),
 
