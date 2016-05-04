@@ -155,23 +155,23 @@ for( k in 1 : nExp ){
 
 # ===================== User parameters =========================
 
-bCase  <- 1      # experiment to be used as base case
-CI     <- 0.95   # desired confidence interval
-N2     <- 200    # number of firms in sector 2
-warmUp <- 100    # number of "warm-up" runs
-warmUpE<- 100    # warm-up runs to evaluate stationarity/ergodicity
-lowP   <- 6      # bandpass filter minimum period
-highP  <- 32     # bandpass filter maximum period
-bpfK   <- 12     # bandpass filter order
-lags   <- 4      # lags to analyze
+bCase     <- 1      # experiment to be used as base case
+CI        <- 0.95   # desired confidence interval
+N2        <- 200    # number of firms in sector 2
+warmUp    <- 0      # number of "warm-up" runs
+warmUpErg <- 300    # warm-up runs to evaluate stationarity/ergodicity
+lowP      <- 6      # bandpass filter minimum period
+highP     <- 32     # bandpass filter maximum period
+bpfK      <- 12     # bandpass filter order
+lags      <- 4      # lags to analyze
 
-transMk <- 100 #-1    # regime transition mark after warm-up (-1:none)
-plotRows <- 1    # number of plots per row in a page
-plotCols <- 1  	 # number of plots per column in a page
-plotW <- 12      # plot window width
-plotH <- 8       # plot window height
-raster <- FALSE  # raster or vector plots
-res <- 600       # resolution of raster mode (in dpi)
+transMk   <- 200 #-1     # regime transition mark after warm-up (-1:none)
+plotRows  <- 1      # number of plots per row in a page
+plotCols  <- 1  	  # number of plots per column in a page
+plotW     <- 12     # plot window width
+plotH     <- 8      # plot window height
+raster    <- FALSE  # raster or vector plots
+res       <- 600    # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
 colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
@@ -204,6 +204,10 @@ for(k in 1 : nExp){
 
 # Number of periods to show in graphics
 Tmax <- nTsteps - warmUp
+Tmask <- TmaskErg <- 1 : nTsteps
+if( warmUp > 0 ) Tmask <- - ( 1 : warmUp )
+if( warmUpErg > 0 ) TmaskErg <- warmUpErg : nTsteps
+
 
 # Calculates the critical correlation limit for significance (under heroic assumptions!)
 critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
@@ -252,21 +256,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ){
 
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] ) )
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[mdata[[k]]$t > warmUp] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[Mdata[[k]]$t > warmUp] ) )
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ Tmask ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ Tmask ] ) )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ) )
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "GDP", subtit = paste( "MC runs =", nSize ),
-              leg = c( "GDP" ) )
+              tit = "GDP", subtit = paste( "MC runs =", nSize ) )
 
   #
   # ======= GDP, consumption and investment Graphs =======
@@ -276,29 +279,29 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] ),
-                       log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] ),
-                       log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] ) )
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] ),
+                       log0( Adata[[k]]$Ir[ Tmask ] ),
+                       log0( Adata[[k]]$Creal[ Tmask ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[mdata[[k]]$t > warmUp] ),
-                      log0( mdata[[k]]$Ir[mdata[[k]]$t > warmUp] ),
-                      log0( mdata[[k]]$Creal[mdata[[k]]$t > warmUp] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[Mdata[[k]]$t > warmUp] ),
-                      log0( Mdata[[k]]$Ir[Mdata[[k]]$t > warmUp] ),
-                      log0( Mdata[[k]]$Creal[Mdata[[k]]$t > warmUp] ) )
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ Tmask ] ),
+                      log0( mdata[[k]]$Ir[ Tmask ] ),
+                      log0( mdata[[k]]$Creal[ Tmask ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ Tmask ] ),
+                      log0( Mdata[[k]]$Ir[ Tmask ] ),
+                      log0( Mdata[[k]]$Creal[ Tmask ] ) )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$GDP[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Ir[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Creal[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) ) )
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[ Tmask ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ Tmask ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[ Tmask ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ Tmask ]  / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[ Tmask ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ Tmask ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Ir[ Tmask ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Ir[ Tmask ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Creal[ Tmask ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ Tmask ]  / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -315,22 +318,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp],
-                       Adata[[k]]$V[Adata[[k]]$t > warmUp] )
+    exps[[k]] <- list( Adata[[k]]$U[ Tmask ],
+                       Adata[[k]]$V[ Tmask ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$U[mdata[[k]]$t > warmUp],
-                      mdata[[k]]$V[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( Mdata[[k]]$U[Mdata[[k]]$t > warmUp],
-                      Mdata[[k]]$V[Mdata[[k]]$t > warmUp] )
+    min[[k]] <- list( mdata[[k]]$U[ Tmask ],
+                      mdata[[k]]$V[ Tmask ] )
+    max[[k]] <- list( Mdata[[k]]$U[ Tmask ],
+                      Mdata[[k]]$V[ Tmask ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$V[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$U[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[Sdata[[k]]$t > warmUp] / sqrt( nSize ),
-                     Adata[[k]]$V[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$U[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ Tmask ] / sqrt( nSize ),
+                     Adata[[k]]$V[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ Tmask ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$U[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$U[ Tmask ] / sqrt( nSize ),
+                     Adata[[k]]$V[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ Tmask ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -347,22 +350,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] ),
-                       Adata[[k]]$wSD[Adata[[k]]$t > warmUp] )
+    exps[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] ),
+                       Adata[[k]]$wSD[ Tmask ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$rw[mdata[[k]]$t > warmUp] ),
-                      mdata[[k]]$wSD[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( log0( Mdata[[k]]$rw[Mdata[[k]]$t > warmUp] ),
-                      Mdata[[k]]$wSD[Mdata[[k]]$t > warmUp] )
+    min[[k]] <- list( log0( mdata[[k]]$rw[ Tmask ] ),
+                      mdata[[k]]$wSD[ Tmask ] )
+    max[[k]] <- list( log0( Mdata[[k]]$rw[ Tmask ] ),
+                      Mdata[[k]]$wSD[ Tmask ] )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] -
-                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
-    hi[[k]] <- list( log0( Adata[[k]]$rw[Adata[[k]]$t > warmUp] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[Sdata[[k]]$t > warmUp] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+    lo[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] -
+                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ Tmask ] / sqrt( nSize ) ),
+                     Adata[[k]]$wSD[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ Tmask ]  / sqrt( nSize ) )
+    hi[[k]] <- list( log0( Adata[[k]]$rw[ Tmask ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ Tmask ] / sqrt( nSize ) ),
+                     Adata[[k]]$wSD[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ Tmask ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -372,6 +375,31 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Wage average", "Wage std. dev." ) )
 
   #
+  # ======= Concentration =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$H2[ Tmask ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$H2[ Tmask ] )
+    max[[k]] <- list( Mdata[[k]]$H2[ Tmask ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$H2[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ Tmask ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$H2[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ Tmask ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time",
+              ylab = "Standardized inverse Herfindahl-Hirschman index",
+              tit = "Market Concentration",
+              subtit = paste( "HHI in sector 2 only / MC runs =", nSize ) )
+
+  #
   # ======= Markup =======
   #
 
@@ -379,22 +407,21 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] )
+    exps[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$Mutot[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( Mdata[[k]]$Mutot[Mdata[[k]]$t > warmUp] )
+    min[[k]] <- list( mdata[[k]]$Mutot[ Tmask ] )
+    max[[k]] <- list( Mdata[[k]]$Mutot[ Tmask ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$Mutot[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[Sdata[[k]]$t > warmUp] / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ Tmask ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Mutot[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ Tmask ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Rate",
+              expCol = colors, xlab = "Time", ylab = "Weighted average mark-up rate",
               tit = "Mark-up Average",
-              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ),
-              leg = c( "Avg. mark-up rate" ) )
+              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ) )
 
   #
   # ======= Gini index =======
@@ -404,22 +431,21 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] )
+    exps[[k]] <- list( Adata[[k]]$wGini[ Tmask ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$wGini[mdata[[k]]$t > warmUp] )
-    max[[k]] <- list( Mdata[[k]]$wGini[Mdata[[k]]$t > warmUp] )
+    min[[k]] <- list( mdata[[k]]$wGini[ Tmask ] )
+    max[[k]] <- list( Mdata[[k]]$wGini[ Tmask ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$wGini[Adata[[k]]$t > warmUp] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[Sdata[[k]]$t > warmUp]  / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$wGini[ Tmask ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ Tmask ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$wGini[ Tmask ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ Tmask ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Rate",
+              expCol = colors, xlab = "Time", ylab = "Workers' income Gini index",
               tit = "Gini Index",
-              subtit = paste( "MC runs =", nSize ),
-              leg = c( "Gini index" ) )
+              subtit = paste( "MC runs =", nSize ) )
 
   #
   # === Bandpass filter and lag structure analysis ===
@@ -716,13 +742,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
 
-    statErgo <- ergodicity.tests( mcData[[ k ]], vars = statErgo.vars, start.period = warmUpE )
+    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskErg, , ],
+                                  vars = statErgo.vars )
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
     title( main = paste( "Stationarity and ergodicity tests p-values (", legends[ k ], ")" ),
            sub = paste( "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic\n( analyzed period =",
-                        warmUpE, "-", nTsteps, ")" ) )
+                        warmUpErg, "-", nTsteps, ")" ) )
 
     # write to disk
     write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
@@ -734,15 +761,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning regimes comparison...\n")
 
-  numStats <- 12 # number of statistics to run comparison
+  numStats <- 13 # number of statistics to run comparison
 
   stats <- array(dim = c(numStats, 4, nExp))
   labels <- units <- list()
-  temp <- matrix(nrow = nTsteps - warmUp, ncol = nSize)
 
   # Collect the data for each experiment
 
   for(k in 1 : nExp){
+    temp <- matrix(nrow = Tmax, ncol = nSize)
 
     labels[[1]] <- "GDP Growth"
     units[[1]] <- "Average GDP growth rate"
@@ -809,8 +836,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[5]] <- "Unemployment"
     units[[5]] <- "Average unemployment rate"
     # Save full statistics directly
-    stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])),
-                      min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"U", ])))
+    stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "U", ])),
+                      sd(colMeans(mcData[[k]][ Tmask, "U", ])),
+                      min(colMeans(mcData[[k]][ Tmask, "U", ])),
+                      max(colMeans(mcData[[k]][ Tmask, "U", ])))
 
     labels[[6]] <- "Frequency of Full Employment"
     units[[6]] <- "Frequency (probability) of full employment"
@@ -825,46 +854,58 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     labels[[7]] <- "Tenure"
     units[[7]] <- "Average employment time in same firm (periods)"
     # Save full statistics directly
-    stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])),
-                      min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"tenure", ])))
+    stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "tenure", ])),
+                      sd(colMeans(mcData[[k]][ Tmask, "tenure", ])),
+                      min(colMeans(mcData[[k]][ Tmask, "tenure", ])),
+                      max(colMeans(mcData[[k]][ Tmask, "tenure", ])))
 
     labels[[8]] <- "Vacancy"
     units[[8]] <- "Net vacancy rate"
     # Save full statistics directly
-    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])), sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])),
-                      min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])), max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"V", ])))
+    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "V", ])),
+                      sd(colMeans(mcData[[k]][ Tmask, "V", ])),
+                      min(colMeans(mcData[[k]][ Tmask, "V", ])),
+                      max(colMeans(mcData[[k]][ Tmask, "V", ])))
 
     labels[[9]] <- "Wages Spread"
     units[[9]] <- "Standard deviation wage (logs)"
     # Save full statistics directly
-    temp <- mcData[[k]][ - ( 0 : warmUp ),"wSD", ]
+    temp <- mcData[[k]][ Tmask, "wSD", ]
     temp[ ! is.finite( temp ) ] <- NA
     stats[9, ,k] <- c( mean(colMeans(temp, na.rm = T)), sd(colMeans(temp, na.rm = T)),
                        min(colMeans(temp, na.rm = T)), max(colMeans(temp, na.rm = T)) )
 
     labels[[10]] <- "Inflation"
-    units[[10]] <- "Consumer prices inflation rate"
+    units[[10]] <- "Consumer prices index growth rate"
     # Save full statistics directly
-    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
-                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
-                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])),
-                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"diff_cpi", ])))
+    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
+                       sd(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
+                       min(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])),
+                       max(colMeans(mcData[[k]][ Tmask, "diff_cpi", ])))
 
-    labels[[11]] <- "Mark-up Average"
-    units[[11]] <- "Average mark-up in sector 2"
+    labels[[11]] <- "Market Concentration"
+    units[[11]] <- "Stadardized inverse Herfindahl-Hirschman index in sector 2"
     # Save full statistics directly
-    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
-                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
-                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])),
-                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"Mutot", ])))
+    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "H2", ])),
+                       sd(colMeans(mcData[[k]][ Tmask, "H2", ])),
+                       min(colMeans(mcData[[k]][ Tmask, "H2", ])),
+                       max(colMeans(mcData[[k]][ Tmask, "H2", ])))
 
-    labels[[12]] <- "Gini Index"
-    units[[12]] <- "Worker income Gini index"
+    labels[[12]] <- "Mark-ups"
+    units[[12]] <- "Weighted average mark-up in sector 2"
     # Save full statistics directly
-    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
-                       sd(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
-                       min(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])),
-                       max(colMeans(mcData[[k]][ - ( 0 : warmUp ),"wGini", ])))
+    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
+                       sd(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
+                       min(colMeans(mcData[[k]][ Tmask, "Mutot", ])),
+                       max(colMeans(mcData[[k]][ Tmask, "Mutot", ])))
+
+    labels[[13]] <- "Income Concentration"
+    units[[13]] <- "Workers' income Gini index"
+    # Save full statistics directly
+    stats[13, ,k] <- c(mean(colMeans(mcData[[k]][ Tmask, "wGini", ])),
+                       sd(colMeans(mcData[[k]][ Tmask, "wGini", ])),
+                       min(colMeans(mcData[[k]][ Tmask, "wGini", ])),
+                       max(colMeans(mcData[[k]][ Tmask, "wGini", ])))
   }
 
   rm(temp)
@@ -954,8 +995,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   limOutl <- 0.15     # quantile limits for graphs
   remOutl <- TRUE     # remove outliers from graphs computations?
 
-  shimer.series <- array( dim = c( numSeries, nTsteps - warmUp, nExp ) )
-  temp.series <- array( dim = c( numSeries, nTsteps - warmUp ) )
+  shimer.series <- array( dim = c( numSeries, Tmax, nExp ) )
+  temp.series <- array( dim = c( numSeries, Tmax ) )
   series.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
   shimer.param <- array( dim = c( numParam, 2, nSize, nExp ) )
   param.labels <- list( "Beveridge curve", "Matching function", "Wage curve",
@@ -972,54 +1013,54 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     R2.total <- -1
     for( j in 1 : nSize ){
 
-      laborForce <- mcData[[k]][ - ( 0 : warmUp ), "LS", j ]
+      laborForce <- mcData[[k]][ Tmask, "LS", j ]
 
       # Find the gaps (in level) between unemployment, vacancy, entry and exit
       # This is used to force the average unemployment to be the same as
       # the average vacancy and so on, so the standard deviations of logs can be
       # compared (I guess this was the same trick Shimer used to have SDs compared)
       # For the following analysis, this have a scale effect only
-      uvGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", j ] -
-                     mcData[[k]][ - ( 0 : warmUp ), "U", j ] )
-      fvGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", j ] -
-                       mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] )
+      uvGap <- mean( mcData[[k]][ Tmask, "V", j ] -
+                     mcData[[k]][ Tmask, "U", j ] )
+      fvGap <- mean( mcData[[k]][ Tmask, "V", j ] -
+                       mcData[[k]][ Tmask, "Lentry", j ] )
 
       # Calculates detrended unemployment for selected MC series
-      series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "U", j ] + uvGap ) * laborForce )
+      series <- log0( ( mcData[[k]][ Tmask, "U", j ] + uvGap ) * laborForce )
       temp.series[ 1, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies for selected MC series
-      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "V", j ] * laborForce )
+      series <- log0( mcData[[k]][ Tmask, "V", j ] * laborForce )
       temp.series[ 2, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies/unemployment ratio for selected MC series
       temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "Lentry", j ] + fvGap ) * laborForce )
+      series <- log0( ( mcData[[k]][ Tmask, "Lentry", j ] + fvGap ) * laborForce )
       temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended real log wage for selected MC series
-      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "rw", j ] )
+      series <- log0( mcData[[k]][ Tmask, "rw", j ] )
       temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended nominal log wage change for selected MC series
-      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "w", j ] )
+      series <- log0( mcData[[k]][ Tmask, "w", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 8, 1 ] <- 0
-      for( i in 2 : ( nTsteps - warmUp ) )
+      for( i in 2 : Tmax )
         temp.series[ 8, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
       # Calculates detrended unemployment change for selected MC series
       temp.series[ 9, 1 ] <- 0
-      for( i in 2 : ( nTsteps - warmUp ) )
+      for( i in 2 : Tmax )
         temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
       # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mcData[[k]][ - ( 0 : warmUp ), "GDP", j ] )
+      series <- log0( mcData[[k]][ Tmask, "GDP", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 10, 1 ] <- 0
-      for( i in 2 : ( nTsteps - warmUp ) )
+      for( i in 2 : Tmax )
         temp.series[ 10, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
 
       # Save curves parameters
@@ -1062,14 +1103,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    svGap <- mean( mcData[[k]][ - ( 0 : warmUp ), "V", mcCase ] -
-                   mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] )
-    series <- log0( ( mcData[[k]][ - ( 0 : warmUp ), "Lexit", mcCase ] + svGap ) * laborForce )
+    svGap <- mean( mcData[[k]][ Tmask, "V", mcCase ] -
+                   mcData[[k]][ Tmask, "Lexit", mcCase ] )
+    series <- log0( ( mcData[[k]][ Tmask, "Lexit", mcCase ] + svGap ) * laborForce )
     shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 
     # Calculates detrended per worker log production for selected MC series
-    series <- log0( mcData[[k]][ - ( 0 : warmUp ), "Am", mcCase ] )
+    series <- log0( mcData[[k]][ Tmask, "Am", mcCase ] )
     shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 6, , k ] <- series - shimer.trend.6
 
@@ -1137,8 +1178,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
     mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
-    twoord.plot( 1 : ( nTsteps - warmUp ), shimer.series[ 3, , k ],
-                 1 : ( nTsteps - warmUp ), shimer.series[ 6, , k ],
+    twoord.plot( 1 : Tmax, shimer.series[ 3, , k ],
+                 1 : Tmax, shimer.series[ 6, , k ],
                  main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
                  sub = paste( "( MC case =", mcCase, ")" ),
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
