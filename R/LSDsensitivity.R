@@ -237,7 +237,7 @@ ergodicity.tests <- function( data, vars, start.period = 0, signif = 0.05,
                    floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
                           / nSize + 1 ) )$p.value
     statErgo[ j, ] <- c( sumADF / nSize, rejADF / nSize, sumPP / nSize, rejPP / nSize,
-                         sumKPSS / nSize, rejKPSS / nSize, sumKS / ( nSize * ( nSize - 1 ) ),
+                         sumKPSS / nSize, rejKPSS / nSize, sumKS / ( nSize * ( nSize - 1 ) / 2 ),
                          rejKS / ( nSize * ( nSize - 1 ) ), ad, ww )
   }
 
