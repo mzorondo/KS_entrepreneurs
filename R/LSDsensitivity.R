@@ -191,11 +191,11 @@ ww.test <- function( time.series, window.size ) {
 
 # ==== Calculate stationarity and ergodicity estatistics table
 
-ergodicity.tests <- function( data, vars, start.period = 0,
+ergodicity.tests <- function( data, vars, start.period = 0, signif = 0.05,
                               digits = 2, ad.method = "asymptotic" ) {
 
-  stats <- c( "avg ADF", "max ADF", "avg PP", "max PP",
-              "avg KPSS", "min KPSS", "AD", "WW" )
+  stats <- c( "avg ADF", "ADF rej", "avg PP", "PP rej",
+              "avg KPSS", "KPSS rej", "avg KS", "KS rej", "AD", "WW" )
   statErgo <- data.frame( matrix( nrow = length( vars ), ncol = length( stats ),
                                   dimnames = list( vars, stats ) ) )
   nTsteps <- length( data[ , 1, 1 ] )
@@ -203,14 +203,14 @@ ergodicity.tests <- function( data, vars, start.period = 0,
   if( start.period >= nTsteps )
     stop( "Invalid start period" )
 
-  # do stationarity tests individually for each variable
+  # do stationarity and KS tests individually for each variable
   for( j in vars ) {
     # extract each series as a matrix where time in is the rows
     # and MC instances in the columns
     series <- data[ start.period : nTsteps, j, ]
     series.list <- list( )
-    sumADF <- sumPP <- sumKPSS <- maxADF <- maxPP <- 0
-    minKPSS <- 1
+    sumADF <- sumPP <- sumKPSS <- sumKS <-
+      rejADF <- rejPP <- rejKPSS <- rejKS <- 0
     # test all instances for stationarity
     for( n in 1 : nSize ) {
       series.list[[ n ]] <- series[ , n ]
@@ -220,9 +220,15 @@ ergodicity.tests <- function( data, vars, start.period = 0,
       sumADF <- sumADF + adf
       sumPP <- sumPP + pp
       sumKPSS <- sumKPSS + kpss
-      if( adf > maxADF ) maxADF <- adf
-      if( pp > maxPP ) maxPP <- pp
-      if( kpss < minKPSS ) minKPSS <- kpss
+      if( adf < signif ) rejADF <- rejADF + 1
+      if( pp < signif ) rejPP <- rejPP + 1
+      if( kpss < signif ) rejKPSS <- rejKPSS + 1
+      if( n < nSize )
+        for( m in ( n + 1 ) : nSize ) {
+          ks <- ks.test( series[ , n ], series[ , m ] )$p.value
+          sumKS <- sumKS + ks
+          if( ks < signif ) rejKS <- rejKS + 1
+        }
     }
     # do Anderson-Darling for same distribution function
     ad <- kSamples::ad.test( series.list, method = ad.method )$ad[ 1, 3 ]
@@ -230,8 +236,9 @@ ergodicity.tests <- function( data, vars, start.period = 0,
     ww <- ww.test( series.list,
                    floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
                           / nSize + 1 ) )$p.value
-    statErgo[ j, ] <- c( sumADF / nSize, maxADF, sumPP / nSize, maxPP,
-                         sumKPSS / nSize, minKPSS, ad, ww )
+    statErgo[ j, ] <- c( sumADF / nSize, rejADF / nSize, sumPP / nSize, rejPP / nSize,
+                         sumKPSS / nSize, rejKPSS / nSize, sumKS / ( nSize * ( nSize - 1 ) ),
+                         rejKS / ( nSize * ( nSize - 1 ) ), ad, ww )
   }
 
   return( format( round( statErgo, digits = digits ), nsmall = digits ) )

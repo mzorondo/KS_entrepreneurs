@@ -764,14 +764,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
 
-    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskStat, , ],
+    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
                                   vars = statErgo.vars )
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
-    title( main = paste( "Stationarity and ergodicity tests p-values (", legends[ k ], ")" ),
-           sub = paste( "ADF/PP H0: non-stationary, KPSS H0: stationary, AD/WW H0: ergodic\n( period =",
-                        warmUpStat, "-", nTsteps, ")" ) )
+    title( main = paste( "Stationarity and ergodicity tests (", legends[ k ], ")" ),
+           sub = paste( "Average p-values for testing H0 and rate of rejection of H0\nADF/PP H0: non-stationary, KPSS H0: stationary, KS/AD/WW H0: ergodic\n( significance =",
+                        1 - CI, "/ period =", warmUpStat, "-", nTsteps, ")" ) )
 
     # write to disk
     write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
