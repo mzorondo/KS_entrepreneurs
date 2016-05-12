@@ -1,5 +1,8 @@
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
 
+// workaround for gcc bug in linux
+#define STLBUG
+
 // LSD and K+S macros and objects definition
 #include "fun_head.h"							// LSD definitions
 #include "investment_country.h"					// K+S definitions
@@ -7,11 +10,6 @@
 // C++ additional standard libraries
 #include <algorithm>							// sort library
 #include <vector>								// vector container library
-
-// workaround for gcc bug when using LSD 6.4 in linux
-#ifndef _LSD_MAJOR_								// check for LSD lower than 7.0
-#define NAMESPACE std::
-#endif
 
 using namespace std;							// libraries name space default
 

@@ -158,14 +158,14 @@ for( k in 1 : nExp ){
 bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
 N2        <- 200    # number of firms in sector 2
-warmUpPlot<- 0      # number of "warm-up" runs for plots
+warmUpPlot<- 100      # number of "warm-up" runs for plots
 warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
 lags      <- 4      # lags to analyze
 
-transMk   <- 200 #-1     # regime transition mark after warm-up (-1:none)
+transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 plotRows  <- 1      # number of plots per row in a page
 plotCols  <- 1  	  # number of plots per column in a page
 plotW     <- 12     # plot window width
@@ -343,36 +343,52 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Unemployment", "Vacancy" ) )
 
   #
-  # ======= Wages and dispersion =======
+  # ======= Wages =======
   #
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] ),
-                       Adata[[k]]$wSD[ TmaskPlot ] )
+    exps[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$rw[ TmaskPlot ] ),
-                      mdata[[k]]$wSD[ TmaskPlot ] )
-    max[[k]] <- list( log0( Mdata[[k]]$rw[ TmaskPlot ] ),
-                      Mdata[[k]]$wSD[ TmaskPlot ] )
+    min[[k]] <- list( log0( mdata[[k]]$rw[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$rw[ TmaskPlot ] ) )
     # MC confidence interval
     lo[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] -
-                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
+                           qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ) )
     hi[[k]] <- list( log0( Adata[[k]]$rw[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ),
-                     Adata[[k]]$wSD[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Wages in logs",
+              tit = "Real Wages Average",
+              subtit = paste( "MC runs =", nSize ) )
+
+  #
+  # ======= Wages dispersion =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$wSD[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$wSD[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$wSD[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$wSD[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$wSD[ TmaskPlot ] +
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Wages in logs",
-              tit = "Real Wages Average and Dispersion",
-              subtit = paste( "MC runs =", nSize ),
-              leg = c( "Wage average", "Wage std. dev." ) )
+              tit = "Real Wages Dispersion",
+              subtit = paste( "MC runs =", nSize ) )
 
   #
   # ======= Concentration =======

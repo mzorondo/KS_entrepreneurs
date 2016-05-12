@@ -214,9 +214,11 @@ ergodicity.tests <- function( data, vars, start.period = 0, signif = 0.05,
     # test all instances for stationarity
     for( n in 1 : nSize ) {
       series.list[[ n ]] <- series[ , n ]
-      adf <- adf.test( series[ , n ] )$p.value
-      pp <- PP.test( series[ , n ] )$p.value
-      kpss <- kpss.test( series[ , n ] )$p.value
+      adf <- pp <- 1
+      kpss <- 0
+      try( adf <- adf.test( series[ , n ] )$p.value, silent = TRUE )
+      try( pp <- PP.test( series[ , n ] )$p.value, silent = TRUE )
+      try( kpss <- kpss.test( series[ , n ] )$p.value, silent = TRUE )
       sumADF <- sumADF + adf
       sumPP <- sumPP + pp
       sumKPSS <- sumKPSS + kpss
@@ -225,7 +227,8 @@ ergodicity.tests <- function( data, vars, start.period = 0, signif = 0.05,
       if( kpss < signif ) rejKPSS <- rejKPSS + 1
       if( n < nSize )
         for( m in ( n + 1 ) : nSize ) {
-          ks <- ks.test( series[ , n ], series[ , m ] )$p.value
+          ks <- 0
+          try( ks <- ks.test( series[ , n ], series[ , m ] )$p.value, silent = TRUE )
           sumKS <- sumKS + ks
           if( ks < signif ) rejKS <- rejKS + 1
         }
@@ -472,8 +475,11 @@ fit.poly <- function( response, doe, resp.noise = NULL,
   fit.std <- lm( formula = formulas[[ order, interaction + 1 ]],
                  data = as.data.frame( scale( doe ) ), weights = 1 / resp.noise )
 
+  # calculate variance inflation factors
+  inflat <- vif( fit )
+
   fit <- list( model = fit, R2 = summary( fit )$adj.r.squared,
-               f = summary( fit )$fstatistic,
+               vif = inflat, f = summary( fit )$fstatistic,
                coeff = data.frame( summary( fit )$coefficients ),
                std.coeff = data.frame( summary( fit.std )$coefficients ) )
   class( fit ) <- "polynomial-fit"
