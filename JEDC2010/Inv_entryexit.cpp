@@ -86,7 +86,10 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			long newMach = ( long ) floor( K0 * ppi( 1 ) / dim_mach );
 			n_mach( bestFirm ) += newMach;
 			K( bestFirm ) = n_mach( bestFirm ) * dim_mach;
-			i = fornit( bestFirm ) = int( RND * 10000 ) % N1 + 1;
+			i = fornit( bestFirm ) = max( 1, min( N1, int( RND * 10000 ) % N1 + 1 ) );
+			if( isnan( fornit( bestFirm ) ) )// try to recover from some float point bugs
+				i = fornit( bestFirm ) = 1;
+			Match( bestFirm, i ) = 1;
 			g[t - 1][i - 1][bestFirm - 1] = newMach;	
 			gtemp[t - 1][i - 1][bestFirm - 1] = newMach;
 			g_c[t - 1][i - 1][bestFirm - 1] = newMach;
@@ -309,7 +312,10 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			I(2, j) = 0;
 			Deb2(1, j) = 0;							// ... e non ha debiti
 			Deb2(2, j) = 0;
-			rni = int(RND * 10000) % N1 + 1;		// Fornitore casuale
+			double check;
+			rni = check = max( 1, min( N1, int(RND * 10000) % N1 + 1 ) );	// Fornitore casuale
+			if ( isnan( check ) )				// try to recover from some float point bugs
+				rni = 1;
 			fornit(j) = rni;
 			Match(j, rni) = 1;
 			if ( flagENTRY == 0 || flagENTRY == 1 )	// Entata Random Copy (if possible)

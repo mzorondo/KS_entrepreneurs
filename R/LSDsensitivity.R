@@ -20,7 +20,9 @@ require( LSDinterface, warn.conflicts = FALSE, quietly = TRUE )
 require( kSamples, warn.conflicts = FALSE, quietly = TRUE )
 require( abind, warn.conflicts = FALSE, quietly = TRUE )
 require( sensitivity, warn.conflicts = FALSE, quietly = TRUE )
+require( car, warn.conflicts = FALSE, quietly = TRUE )
 require( randtoolbox, warn.conflicts = FALSE, quietly = TRUE )
+require( parallel, warn.conflicts = FALSE, quietly = TRUE )
 require( rgenoud, warn.conflicts = FALSE, quietly = TRUE )
 require( DiceKriging, warn.conflicts = FALSE, quietly = TRUE )
 require( DiceOptim, warn.conflicts = FALSE, quietly = TRUE )
@@ -294,37 +296,45 @@ factor.lists <- function( data, SA, grid ) {
 
 # ==== Calculate predicted responses ====
 
+# predict model results given data
+
+predict.lsd <- function( data, model ) {
+
+  if( class( model ) == "kriging-model" ) {
+    out <- predict( model$selected, data, type = "UK" )
+    out <- list( mean = out$mean, lower = out$lower95, upper = out$upper95 )
+  } else {
+    out <- predict( model$selected, data, type = "response", interval = "confidence"  )
+    out <- list( mean = out[ , "fit" ], lower = out[ , "lwr" ], upper = out[ , "upr" ] )
+  }
+  return( out )
+}
+
+
 # calculate the predicted responses for factors lists for plotting
 
 predicted.responses <- function( data, model, SA, grid, factors ) {
 
-  pred <- function( model, X ) {
-    if( class( model ) == "kriging-model" ) {
-      predict( model$selected, X, type = "UK" )
-    } else
-      predict( model$selected, X, type = "response", interval = "confidence"  )
-  }
-
   calib <- predFac <- list( )
 
   # get predicted values for default configuration
-  predDef <- pred( model,
-                   as.data.frame( structure( factors$default,
-                                             .Names = colnames( data$doe ) ) ) )
+  predDef <- predict.lsd( as.data.frame( structure( factors$default,
+                                                    .Names = colnames( data$doe ) ) ),
+                          model )
 
   # get predicted values for individual factors
   for( i in 1 : 3 )
-    predFac[[ i ]] <- pred( model,
-                            as.data.frame( structure( factors$top[[ i ]],
-                                                      .Names = colnames( data$doe ) ) ) )
+    predFac[[ i ]] <- predict.lsd( as.data.frame( structure( factors$top[[ i ]],
+                                                             .Names = colnames( data$doe ) ) ),
+                                   model )
 
   # get predicted values for all 3D configurations
   for( i in 1 : length( grid[[ 4 ]] ) ) {
     # calculate the 3D response surface for each point in the grid
     factors$center[[ SA$topEffect[ 3 ] ]] <- grid[[ 4 ]][ i ]
-    calib[[ i ]] <- pred( model,
-                         expand.grid( structure( factors$center,
-                                                 .Names = colnames( data$doe ) ) ) )
+    calib[[ i ]] <- predict.lsd( expand.grid( structure( factors$center,
+                                                         .Names = colnames( data$doe ) ) ),
+                                 model )
   }
 
   return( list( calib = calib, factor = predFac, default = predDef ) )
@@ -348,19 +358,174 @@ response.surface.lsd <- function( data, model, SA, gridSz = 25, defPos = 2 ) {
   response[[ "factors" ]] <- factors
 
   # calculate average 95% confidence interval maximum deviation over calibration point surface
-  if( class ( model ) == "kriging-model" ) {
-    response[[ "avgCIdev" ]] <- mean( mean( response$calib[[ defPos ]]$mean -
-                                              response$calib[[ defPos ]]$lower95 ),
-                                      mean( response$calib[[ defPos ]]$upper95 -
-                                              response$calib[[ defPos ]]$mean ) )
-  } else
-    response[[ "avgCIdev" ]] <- mean( mean( response$calib[[ defPos ]][ , "fit" ] -
-                                              response$calib[[ defPos ]][ , "lwr" ] ),
-                                      mean( response$calib[[ defPos ]][ , "upr" ] -
-                                              response$calib[[ defPos ]][ , "fit" ]) )
+  response[[ "avgCIdev" ]] <- mean( mean( response$calib[[ defPos ]]$mean -
+                                            response$calib[[ defPos ]]$lower ),
+                                    mean( response$calib[[ defPos ]]$upper -
+                                            response$calib[[ defPos ]]$mean ) )
   class( response ) <- "response"
 
   return( response )
+}
+
+
+# ==== Optimize meta-model (minimize or maximize) ====
+
+optim.lsd <- function( model, lower.domain, upper.domain, starting.values = NULL,
+                       minimize = TRUE, pop.size = 500, max.generations = 30,
+                       wait.generations = 10, precision = 1e-5 ) {
+
+  # check variables allowed to variate (lower != upper)
+  varName <- varLo <- varUp <- varStart <- vector( )
+  j <- 0
+  for( i in 1 : length( lower.domain ) )
+    if( lower.domain[ i ] < upper.domain[ i ] ) {
+      j <- j + 1
+      varName[ j ] <- names( lower.domain )[ i ]
+      varLo[ j ] <- lower.domain[ i ]
+      varUp[ j ] <- upper.domain[ i ]
+      if( ! is.null( starting.values ) )
+        varStart[ j ] <- starting.values[ i ]
+    }
+  names( varLo ) <- varName
+  names( varUp ) <- varName
+  if( ! is.null( starting.values ) )
+    names( varStart ) <- varName
+  else
+    varStart <- NULL
+
+  # function to be called by the optimizer
+  f <- function( x ) {
+
+    if( ! is.null( starting.values ) )
+      X <- starting.values
+    else
+      X <- lower.domain
+
+    for( ii in 1 : length( lower.domain ) )
+      for( jj in 1 : length( x ) )
+        if( names( lower.domain )[ ii ] == varName[ jj ] )
+          X[ ii ] <- x[ jj ]
+
+        X <- as.data.frame( t( X ) )
+        return ( as.numeric( predict.lsd( X, model )$mean ) )
+  }
+
+
+
+  #cluster <- makePSOCKcluster( detectCores( ) )
+  cluster <- FALSE
+
+  xStar <- try( genoud( fn = f, nvars = j, max = ! minimize,
+                        starting.values = varStart,
+                        Domains = cbind( varLo, varUp ),
+                        boundary.enforcement = 2, pop.size = pop.size,
+                        max.generations = max.generations,
+                        wait.generations =  wait.generations,
+                        solution.tolerance = precision,
+                        gradient.check = FALSE,
+                        P1 = 39, P2 = 40, P3 = 40, P4 = 40,
+                        P5 = 40, P6 = 40, P7 = 40, P8 = 40,
+                        cluster = cluster,
+                        print.level = 1 ),
+                silent = TRUE )
+
+  #stopCluster( cluster )
+
+  if( class( xStar ) == "try-error" ) return( t( rep( NA, length( lower.domain ) ) ) )
+
+  if( ! is.null( starting.values ) )
+    opt <- starting.values
+  else
+    opt <- lower.domain
+
+  # rebuilt the full parameter vector with the optimized values
+  for( i in 1 : length( lower.domain ) )
+    for( j in 1 : length( xStar$par ) )
+      if( names( lower.domain )[ i ] == varName[ j ] )
+        opt[ i ] <- xStar$par[ j ]
+  opt <- as.data.frame( t( opt ) )
+  rownames( opt ) <- c( "Value" )
+
+  return( opt )
+}
+
+
+# ==== Compute meta-model minimum and maximum points for up to 2 factors ====
+
+max.min.lsd <- function( data, model, factor1 = 1, factor2 = 2, factor3 = 3,
+                         pop.size = 500, max.generations = 30,
+                         wait.generations = 10, precision = 1e-5  ) {
+
+  vars <- names( data$facDef )
+
+  # first calculate max & min for each factor
+  min1 <- max1 <- list( )
+  minResp <- maxResp <- labels <- vector( )
+  j <- 1
+  for( i in c( factor1, factor2, factor3 ) ) {
+    lo <- up <- data$facDef
+    lo[ i ] <- data$facLimLo[ i ]
+    up[ i ] <- data$facLimUp[ i ]
+
+    min1[[ j ]] <- optim.lsd( model, lo, up, starting.values = data$facDef,
+                       minimize = TRUE, pop.size = pop.size,
+                       max.generations = max.generations,
+                       wait.generations = wait.generations )
+    if( ! is.na( min1[[ j ]][ 1 ] ) )
+      minResp[ j ] <- predict.lsd( min1[[ j ]], model )$mean
+    else
+      minResp[ j ] <- NA
+    labels[ ( 2 * j ) - 1 ] <- paste( vars[ i ], "min" )
+
+    max1[[ j ]] <- optim.lsd( model, lo, up, starting.values = data$facDef,
+                       minimize = FALSE, pop.size = pop.size,
+                       max.generations = max.generations,
+                       wait.generations = wait.generations )
+    if( ! is.na( max1[[ j ]][ 1 ] ) )
+      maxResp[ j ] <- predict.lsd( max1[[ j ]], model )$mean
+    else
+      maxResp[ j ] <- NA
+    labels[ 2 * j ] <- paste( vars[ i ], "max" )
+
+    j <- j + 1
+  }
+
+  # then calculate max & min for the first two factors jointly
+  lo <- up <- data$facDef
+  for( i in c( factor1, factor2 ) ) {
+    lo[ i ] <- data$facLimLo[ i ]
+    up[ i ] <- data$facLimUp[ i ]
+  }
+
+  min2 <- optim.lsd( model, lo, up, starting.values = data$facDef,
+                     minimize = TRUE, pop.size = pop.size,
+                     max.generations = max.generations,
+                     wait.generations = wait.generations )
+  if( ! is.na( min2[ 1 ] ) )
+    min2Resp <- predict.lsd( min2, model )$mean
+  else
+    min2Resp <- NA
+
+  max2 <- optim.lsd( model, lo, up, starting.values = data$facDef,
+                     minimize = FALSE, pop.size = pop.size,
+                     max.generations = max.generations,
+                     wait.generations = wait.generations )
+  if( ! is.na( max2[ 1 ] ) )
+    max2Resp <- predict.lsd( max2, model )$mean
+  else
+    max2Resp <- NA
+  labels[ ( 2 * j ) - 1 ] <- paste0( vars[ factor1 ], "-", vars[ factor2 ], " min" )
+  labels[ 2 * j ] <- paste0( vars[ factor1 ], "-", vars[ factor2 ], " max" )
+
+  max.min <- as.data.frame( cbind( t( min1[[ 1 ]] ), t( max1[[ 1 ]] ),
+                                   t( min1[[ 2 ]] ), t( max1[[ 2 ]] ),
+                                   t( min1[[ 3 ]] ), t( max1[[ 3 ]] ),
+                                   t( min2 ), t( max2 ) ) )
+  max.min <- rbind( max.min, c( minResp[ 1 ], maxResp[ 1 ], minResp[ 2 ],
+                                maxResp[ 2 ], minResp[ 3 ], maxResp[ 3 ],
+                                min2Resp, max2Resp ) )
+  dimnames( max.min ) <- list( append( vars, "response" ), labels )
+  return( max.min )
 }
 
 
@@ -463,20 +628,22 @@ fit.poly <- function( response, doe, resp.noise = NULL,
     form <- paste( form, "+" )
   }
 
-  if( is.null( resp.noise ) ) {               # less noisy points have higher weight
+  if( is.null( resp.noise ) || min( abs( resp.noise ) ) == 0 ) {
     weigths <- rep( 1, nrow( doe ) )
   } else {
     weigths <- 1 / resp.noise
   }
   # fit bot using the normal and standardized vars
   fit <- lm( formula = formulas[[ order, interaction + 1 ]],
-             data = doe, weights = 1 / resp.noise )
-  y <- scale( response )
+             data = doe, weights = weigths, na.action = na.exclude )
   fit.std <- lm( formula = formulas[[ order, interaction + 1 ]],
-                 data = as.data.frame( scale( doe ) ), weights = 1 / resp.noise )
+                 data = as.data.frame( scale( doe ) ), weights = weigths,
+                 na.action = na.exclude )
 
   # calculate variance inflation factors
-  inflat <- vif( fit )
+  fit.uwgth <- lm( formula = formulas[[ order, interaction + 1 ]], data = doe,
+                   na.action = na.exclude )
+  inflat <- try( vif( fit.uwgth ), silent = TRUE )
 
   fit <- list( model = fit, R2 = summary( fit )$adj.r.squared,
                vif = inflat, f = summary( fit )$fstatistic,
@@ -1254,7 +1421,7 @@ kriging.sensitivity.lsd <- function( data, model, krig.sa = FALSE, sa.samp = 100
   cat( " Second:", colnames( data$doe )[ topEffect[ 2 ] ], "\n" )
   cat( " Third:", colnames( data$doe )[ topEffect[ 3 ] ], "\n\n" )
 
-  # check if use fixed ot top factors
+  # check if use fixed or top factors
   if( factor1 != 0 )
     topEffect[ 1 ] <- factor1
   if( factor2 != 0 )

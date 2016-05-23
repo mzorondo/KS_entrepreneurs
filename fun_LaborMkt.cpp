@@ -1,7 +1,7 @@
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
 
-// workaround for gcc bug in linux
-#define STLBUG
+// workaround for gcc bug in older versions in linux
+// #define STLBUG
 
 // LSD and K+S macros and objects definition
 #include "fun_head.h"							// LSD definitions

@@ -160,9 +160,11 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 	for (j = 1; j <= N2; j++)
 	{											// Se impresa che produce beni di consumo non ha
-		if (fornit(j) < 1 || fornit(j) > N1)	// il fornitore, perche e morto nel turno precedente
+		if ( isnan( fornit( j ) ) || fornit(j) < 1 || fornit(j) > N1)	// il fornitore, perche e morto nel turno precedente
 		{										// ne ottiene uno in maniera random
-			fornit(j) = int(RND * 10000) % N1 + 1;
+			fornit(j) = max( 1, min( N1, int(RND * 10000) % N1 + 1 ) );
+			if( isnan( fornit( j ) ) )				// try to recover from some float point bugs
+				fornit( j ) = 1;
 			Match(j, fornit(j)) = 1;
 		}
 

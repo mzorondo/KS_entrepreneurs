@@ -1,6 +1,16 @@
 double ROUND(double);							// Arrotonda
 string LONGSTR(long);							// Convert int to string
 
+/*========================== K+S SPECIFIC CLASSES ============================*/
+
+struct vintageElem								// element of table of vintages
+{
+	double sp, spLag;							// public skills for vintage
+	double sAvg, sAvgLag;						// average skills for vintage
+	long workers;								// current workers using
+};
+
+
 /*===================== LABOR MARKET SPECIFIC CLASSES ========================*/
 
 #include <list>									// c++ list container library
@@ -29,13 +39,6 @@ struct extFirm2									// extensions to Firm2 object
 {
 	set candidates;								// set of candidate workers
 	set workers;								// set of effective workers
-};
-
-struct vintageElem								// element of table of vintages
-{
-	double sp, spLag;							// public skills for vintage
-	double sAvg, sAvgLag;						// average skills for vintage
-	long workers;								// current workers using
 };
 
 /*=========================== K+S GENERAL MACROS =============================*/

@@ -39,28 +39,27 @@ limOutl <- 10                         # limit deviation (number of standard devi
 
 # General flags
 extWgth <- 0.5                        # weight of external error measures on model selection (0-1)
-maximVar <- TRUE                      # maximizing (=T) or minimizing (=F) optimization
 conf <- 0.95                          # confidence level to use
 smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 saSamples <- 1000                     # number of samples in sensitivity analysis
 
 # Force usage of specific factors in response surface graphs (0=auto)
-factor1 <- 0                          # first factor (# according to DoE factor order)
-factor2 <- 0                          # second factor
-factor3 <- 0                          # third factor
+factor1 <- 3                          # first factor (# according to DoE factor order)
+factor2 <- 1                          # second factor
+factor3 <- 11                          # third factor
 
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
-plotRows <- 2   					            # number of plots per row in a page
-plotCols <- 3  	 					            # number of plots per column in a page
+plotRows <- 1 #2   					            # number of plots per row in a page
+plotCols <- 1 #3  	 					            # number of plots per column in a page
 plotW <- 12      					            # plot window width
 plotH <- 8       					            # plot window height
 
 # 3D surfaces visualization control
 grid3d <- 25                          # density for 3D wireframe plots
 surf3d <- FALSE                       # ask the user to adjust a 3D perspective of response surface
-theta3d <- 310                        # horizontal view angle
+theta3d <- 130                         # horizontal view angle
 phi3d <- 30                           # vertical view angle
 
 
@@ -97,17 +96,14 @@ if( length ( args ) > 3 ){  # fourth parameter has to be outlier removal flag
 if( length ( args ) > 4 ){  # fifth parameter has to be use cross validation only
   onlyCross <- as.logical( args [5] )
 }
-if( length ( args ) > 5 ){  # sixth parameter has to be the optimization target (T=max)
-  maximVar <- as.logical( args [6] )
+if( length ( args ) > 5 ){  # sixth parameter has to be the raster output flag (TRUE)
+  raster <- as.logical( args [6] )
 }
-if( length ( args ) > 6 ){  # seventh parameter has to be the raster output flag (TRUE)
-  raster <- as.logical( args [7] )
+if( length ( args ) > 6 ){  # seventh parameter has to be the initial time period ( 0 is all )
+  iniDrop <- as.integer( args [7] )
 }
-if( length ( args ) > 7 ){  # eigth parameter has to be the initial time period ( 0 is all )
-  iniDrop <- as.integer( args [8] )
-}
-if( length ( args ) > 8 ){  # ninth parameter has to be the end periods to remove ( -1 is all )
-  nKeep <- as.integer( args [9] )
+if( length ( args ) > 7 ){  # eigth parameter has to be the end periods to remove ( -1 is all )
+  nKeep <- as.integer( args [8] )
 }
 
 cat( " Folder =", folder, "\n" )
@@ -115,7 +111,6 @@ cat( " Base name =", baseName, "\n" )
 cat( " Variable name =", varName, "\n" )
 cat( " Remove outliers =", remOutl, "\n" )
 cat( " Cross validation only =", onlyCross, "\n" )
-cat( " Maximizing optimization =", maximVar, "\n" )
 cat( " Raster =", raster, "\n" )
 cat( " Initial time steps to drop =", iniDrop, "\n" )
 cat( " Time steps to keep =", nKeep, "\n\n" )
@@ -133,7 +128,7 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, fmt, remove_outliers, log0, logNA
 # !diagnostics suppress = read.doe.lsd, kriging.model.lsd, kriging.sensitivity.lsd
-# !diagnostics suppress = response.surface.lsd
+# !diagnostics suppress = response.surface.lsd, max.min.lsd, optim.lsd, predict.lsd
 
 # ==== Aggregated variables to use ====
 
@@ -258,9 +253,18 @@ write.csv( SA$sa, paste0( folder, "/", baseName, "_kriging_SA_", varName, ".csv"
 
 # ====== Generate response surface 3D data for plotting ======
 
+cat( "Modeling response surface...\n\n" )
+
 defPos <- 2             # default settings position in plot set (1, 2 or 3)
 
 response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = defPos )
+
+
+# ===== Maximum and minimum responses for top factors =====
+
+maxMin <- max.min.lsd( data, model, factor1 = SA$topEffect[ 1 ],
+                       factor2 = SA$topEffect[ 2 ], factor3 = SA$topEffect[ 3 ] )
+write.csv( maxMin, paste0( folder, "/", baseName, "_kriging_max-min_", varName, ".csv" ) )
 
 
 # ====== Report generation start ======
@@ -301,8 +305,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
          sub = paste0( "All variables rescaled to [ 0, 1 ] / Average 95% CI = +/- ",
                        round( response$avgCIdev, digits = 2 ), "\nPredicted output at defaults: ",
                        varName, " = ", round( response$default$mean, digits = 2 ), " / 95% CI = [",
-                       round( response$default$lower95, digits = 2 ), ",",
-                       round( response$default$upper95, digits = 2 ), "]" ) )
+                       round( response$default$lower, digits = 2 ), ",",
+                       round( response$default$upper, digits = 2 ), "]" ) )
 
   # ------ Sobol sensitivity analysis chart ------
 
@@ -316,16 +320,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # plot 2D charts for top factors (around defaut parameter configuration)
   for( i in 1 : 3 ) {
     plot( response$grid[[ i ]], response$factor[[ i ]]$mean,
-          ylim = c( min( response$calib[[ defPos ]]$lower95 ),
-                    max( response$calib[[ defPos ]]$upper95 ) ),
+          ylim = c( min( response$calib[[ defPos ]]$lower ),
+                    max( response$calib[[ defPos ]]$upper ) ),
           type = "l", xlab = colnames( data$doe )[ SA$topEffect[ i ] ], ylab = varName,
           main = paste0( "Meta-model response for parameter '",
                          colnames( data$doe )[ SA$topEffect[ i ] ], "'" ),
           sub = "Dotted lines at 95% confidence interval" )
-    lines( response$grid[[ i ]], response$factor[[ i ]]$lower95, col = "black", lty = 2 )
-    lines( response$grid[[ i ]], response$factor[[ i ]]$upper95, col = "black", lty = 2 )
+    lines( response$grid[[ i ]], response$factor[[ i ]]$lower, col = "black", lty = 2 )
+    lines( response$grid[[ i ]], response$factor[[ i ]]$upper, col = "black", lty = 2 )
     points( as.numeric( data$facDef[ SA$topEffect[ i ] ] ), response$default$mean,
             col = "red", pch = 19, cex = 1.5 )
+    points( maxMin[ SA$topEffect[ i ], ( i * 2 ) - 1 ],
+            maxMin[ "response", ( i * 2 ) - 1 ],
+            col = "green", pch = 18, cex = 1.5 )
+    points( maxMin[ SA$topEffect[ i ], i * 2 ],
+            maxMin[ "response", i * 2 ],
+            col = "blue", pch = 18, cex = 1.5 )
   }
 
   # ------ 3D response surface (wireframe) ------
@@ -357,10 +367,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       points( trans3d( as.numeric( data$facDef[ SA$topEffect[ 1 ] ] ),
                        as.numeric( data$facDef[ SA$topEffect[ 2 ] ] ),
                        response$default$mean, vt ), col = "red", pch = 19, cex = 1.0 )
+      points( trans3d( maxMin[ SA$topEffect[ 1 ], 7 ],
+                       maxMin[ SA$topEffect[ 2 ], 7 ],
+                       maxMin[ "response", 7 ], vt ), col = "green", pch = 18, cex = 1.0 )
+      points( trans3d( maxMin[ SA$topEffect[ 1 ], 8 ],
+                       maxMin[ SA$topEffect[ 2 ], 8 ],
+                       maxMin[ "response", 8 ], vt ), col = "blue", pch = 18, cex = 1.0 )
       subTitle <- paste0( "95% confidence interval: ", varName, " = [",
-                          round( response$default$lower95, 2 ),
-                          ",", round( response$default$upper95, 2 ),
-                          "] at defaults (point)" )
+                          round( response$default$lower, 2 ),
+                          ",", round( response$default$upper, 2 ),
+                          "] at defaults (red dot)" )
 
       # ------ 3D response surface (shaded) ------
 
@@ -396,10 +412,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
       points( data$facDef[ SA$topEffect[ 1 ] ], data$facDef[ SA$topEffect[ 2 ] ],
               col = "red", pch = 19, cex = 1.5 )
+      points( maxMin[ SA$topEffect[ 1 ], 7 ],
+              maxMin[ SA$topEffect[ 2 ], 7 ],
+              col = "green", pch = 18, cex = 1.5 )
+      points( maxMin[ SA$topEffect[ 1 ], 8 ],
+              maxMin[ SA$topEffect[ 2 ], 8 ],
+              col = "blue", pch = 18, cex = 1.5 )
       subTitle <- paste0( "95% confidence interval: ", varName, " = [",
-                          round( response$default$lower95, 2 ),
-                          ",", round( response$default$upper95, 2 ),
-                          "] at defaults (point)" )
+                          round( response$default$lower, 2 ),
+                          ",", round( response$default$upper, 2 ),
+                          "] at defaults (red dot)" )
     } else
       subTitle <- paste0( "All other parameters are at default settings" )
 
@@ -412,85 +434,92 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # ------ Optimize the kriging meta-model parameters ------
 
-  xStar <- max_EI( model$selected, lower = data$facLimLo,
-                   minimization = ! maximVar, upper = data$facLimUp,
-                   control = list( max.generations = 20, wait.generations = 10 ) )
-  opt <- as.data.frame( xStar$par )
-  dimnames( opt )[[ 1 ]] <- c( "value" )
-  predOpt <- predict( model$selected, opt, type = "UK" )
+  for( k in c( TRUE, FALSE ) ) {           # minimize and maximize
 
-  print <- format( round( t( opt ), digits = 3 ), nsmall = 3 )
-  nRows <- length( print )
-  maxRows <- 18
-  if( nRows > maxRows ) {                  # too many rows for a single column?
-    nMove <- floor( nRows / 2 )
-    col2.label <- names( print[ ( nRows - nMove + 1 ) : nRows, 1 ] )
-    col2.value <- print[ ( nRows - nMove + 1 ) : nRows ]
-    print <- print[ - ( ( nRows - nMove + 1 ) : nRows ), ]
-    if( nMove < length( print ) ) {
-      col2.label <- append( col2.label, "" )
-      col2.value <- append( col2.value, "" )
+    if( k ) label <- "minimizing" else label <- "maximizing"
+
+    opt <- optim.lsd( model, data$facLimLo, data$facLimUp,
+                      starting.values = data$facDef, minimize = k )
+
+    if( is.na( opt[ 1 ] ) ) {
+      textplot( paste( opt[1], "\n\nThe", label, "has failed!" ) )
+      next
     }
-    print <- cbind( print, col2.label, col2.value )
-  }
 
-  textplot( print, show.colnames = FALSE, cex = 1 )
-  if( maximVar ) label <- "maximizing" else label <- "minimizing"
-  title( main = paste( "Settings for", label, "kriging meta-model" ),
-         sub = paste( "Predicted output at optimal setting:",
-                      varName, "=", round( predOpt$mean, digits = 2 ) ) )
+    predOpt <- predict.lsd( opt, model )
 
-  cat( "\nParameter optimization:\n" )
-  cat( " Best result:", varName, "=", predOpt$mean, "\n" )
-  for( i in 1 : length( opt[ 1, ] ) )
-    cat( " Parameter:", colnames( data$doe )[ i ], "=", opt[ 1, i ], "\n" )
+    print <- fmt( t( opt ) )
+    nRows <- length( print )
+    maxRows <- 18
+    if( nRows > maxRows ) {                  # too many rows for a single column?
+      nMove <- floor( nRows / 2 )
+      col2.label <- names( print[ ( nRows - nMove + 1 ) : nRows, 1 ] )
+      col2.value <- print[ ( nRows - nMove + 1 ) : nRows ]
+      print <- print[ - ( ( nRows - nMove + 1 ) : nRows ), ]
+      if( nMove < length( print ) ) {
+        col2.label <- append( col2.label, "" )
+        col2.value <- append( col2.value, "" )
+      }
+      print <- cbind( print, col2.label, col2.value )
+    }
 
-  # ------ 3D response surface using optimal parameter values ------
+    textplot( print, show.colnames = FALSE, cex = 1 )
+    title( main = paste( "Settings for", label, "kriging meta-model" ),
+           sub = paste( "Predicted output at optimal setting:",
+                        varName, "=", round( predOpt$mean, digits = 2 ) ) )
 
-  center2 <- list( )
-  for( i in 1 : length( colnames( data$doe ) ) ) {
-    if( i == SA$topEffect[ 1 ] )
-      center2[[ i ]] <- response$grid[[ 1 ]]
-    else
-      if( i == SA$topEffect[ 2 ] )
-        center2[[ i ]] <- response$grid[[ 2 ]]
+    cat( "\nParameter", label, ":\n" )
+    cat( " Result:", varName, "=", predOpt$mean, "\n" )
+    for( i in 1 : length( opt[ 1, ] ) )
+      cat( " Parameter:", colnames( data$doe )[ i ], "=", opt[ 1, i ], "\n" )
+
+    # ------ 3D response surface using optimal parameter values ------
+
+    center2 <- list( )
+    for( i in 1 : length( colnames( data$doe ) ) ) {
+      if( i == SA$topEffect[ 1 ] )
+        center2[[ i ]] <- response$grid[[ 1 ]]
       else
-        center2[[ i ]] <- as.numeric( opt[ i ] )
+        if( i == SA$topEffect[ 2 ] )
+          center2[[ i ]] <- response$grid[[ 2 ]]
+        else
+          center2[[ i ]] <- as.numeric( opt[ i ] )
+    }
+
+    pred2 <- predict.lsd( expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
+                          model )$mean
+
+    zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
+    #handle flat surfaces
+    zlim <- range( zMat, na.rm = TRUE )
+    if( zlim[ 1 ] == zlim[ 2 ] )
+      if( zlim[ 1 ] != 0 ) {
+        zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
+      } else
+        zlim <- c( -1, 1 )
+
+    vt2 <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
+                  xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
+                  ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
+                  theta = theta3d, phi = phi3d, ticktype = "detailed"  )
+    points( trans3d( as.numeric( opt[ SA$topEffect[ 1 ] ] ),
+                     as.numeric( opt[ SA$topEffect[ 2 ] ] ),
+                     predOpt$mean, vt2 ), col = "red", pch = 19, cex = 1.0 )
+    title( main = paste( "Response surface for", label, "settings" ),
+           sub = paste0( "95% confidence interval: ", varName, " = [",
+                         round( predOpt$lower, 2 ), ",",
+                         round( predOpt$upper, 2 ), "] at optimum (point)" ) )
+
+    contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
+    points( opt[ SA$topEffect[ 1 ] ], opt[ SA$topEffect[ 2 ] ],
+            col = "red", pch = 19, cex = 1.5 )
+    title( main = paste( "Response surface for", label, "settings" ),
+           sub = paste0( "95% confidence interval: ", varName, " = [",
+                         round( predOpt$lower, 2 ), ",",
+                         round( predOpt$upper, 2 ), "] at optimum (red dot)" ),
+           xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
+           ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
   }
-
-  pred2 <- predict( model$selected,
-                    expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
-                    type = "UK", se.compute = FALSE )$mean
-
-  zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
-  #handle flat surfaces
-  zlim <- range( zMat, na.rm = TRUE )
-  if( zlim[ 1 ] == zlim[ 2 ] )
-    if( zlim[ 1 ] != 0 ) {
-      zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
-    } else
-      zlim <- c( -1, 1 )
-
-  vt2 <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
-                xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
-                ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
-                theta = theta3d, phi = phi3d, ticktype = "detailed"  )
-  points( trans3d( xStar$par[ SA$topEffect[ 1 ] ], xStar$par[ SA$topEffect[ 2 ] ],
-                   predOpt$mean, vt2 ), col = "red", pch = 19, cex = 1.0 )
-  title( main = paste( "Response surface for optimal settings" ),
-         sub = paste0( "95% confidence interval: ", varName, " = [",
-                       round( predOpt$lower95, 2 ), ",",
-                       round( predOpt$upper95, 2 ), "] at optimum (point)" ) )
-
-  contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
-  points( xStar$par[ SA$topEffect[ 1 ] ], xStar$par[ SA$topEffect[ 2 ] ],
-          col = "red", pch = 19, cex = 1.5 )
-  title( main = "Response surface for optimal settings",
-         sub = paste0( "95% confidence interval: ", varName, " = [",
-                       round( predOpt$lower95, 2 ), ",",
-                       round( predOpt$upper95, 2 ), "] at optimum (point)" ),
-         xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
-         ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
 
 
   cat( "\nDone...\n" )

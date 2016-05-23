@@ -161,9 +161,10 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 
 // Define country level variables
 
-// Labor market country-wide data structures
 vintageElem **vintProd;			// global table of vintage
 								// productivities and skills
+								
+// Labor market country-wide data structures
 object **firms2ptr;				// pointers to firms in sec. 2
 double *firms2wgtd;				// m. share cumulative weights
 set firms2wo;					// list of wage offers

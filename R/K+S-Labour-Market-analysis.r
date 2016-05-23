@@ -12,11 +12,11 @@
 
 folder   <- "data"                    # data files folder
 baseName <- "Sim"                     # data files base name (same as .lsd file)
-nExp <- 2                             # number of experiments (partially build)
+nExp <- 4                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expVal <- c( "Fordism", "Competitive", "Case 3" )  # case parameter values
+expVal <- c( "Fordist", "Competitive 1", "Competitive 2", "Competitive 3" )  # case parameter values
 
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
@@ -158,7 +158,7 @@ for( k in 1 : nExp ){
 bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
 N2        <- 200    # number of firms in sector 2
-warmUpPlot<- 100      # number of "warm-up" runs for plots
+warmUpPlot<- 100    # number of "warm-up" runs for plots
 warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
@@ -174,8 +174,7 @@ raster    <- FALSE  # raster or vector plots
 res       <- 600    # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
-#colors <- c("green", "blue", "black", "red")
+colors <- c( "black", "blue", "green", "red", "yellow", "orange", "brown" )
 
 
 # ====== External support functions & definitions ======
