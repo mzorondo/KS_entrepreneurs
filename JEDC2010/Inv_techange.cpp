@@ -144,7 +144,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	if ( LD1rdtot > RD_LIMIT * LS )						// hard limit in R&D (20% of total labor supply)
 	{
 		if ( ! fast )
-			plog( "\n Warning R&D labor shortage!" );
+			plog( "\n Warning: R&D labor shortage!" );
 		shortage = RD_LIMIT * LS / LD1rdtot;			// shortage factor
 	}
 
@@ -158,11 +158,15 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		{
 			RDin(i) = RD(1, i)*xi;
 			RDim(i) = RD(1, i)*(1 - xi);
+			if ( t == 1 )
+				plog( "\n Warning: innovation driven by sales (success rate -> 100%)" );
 		}
 		else													// R&D reale (utilizza lavoratori)
 		{
-			RDin(i) = Ld1rd(i)*xi;
-			RDim(i) = Ld1rd(i)*(1 - xi);
+			double LSgrowth = ( LS - LS0 ) / LS0;				// labor supply historical growth
+			int adjustedLdRd = Ld1rd(i) / ( 1 + LSgrowth );		// normalized R&D labor demand
+			RDin(i) = adjustedLdRd*xi;							// use normalized R&D
+			RDim(i) = adjustedLdRd*(1 - xi);					// to avoid Inn/Imm -> 1
 		}
 
 		parber = 1 - exp(-o1*RDin(i));							// Primo stadio innovazione

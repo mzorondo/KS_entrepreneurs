@@ -5,7 +5,7 @@
 #	Several files are required to run:
 #		folder/basename_XX_YY.csv		  : DoE specification from LSD
 #		folder/basename_XX_YY_WWW.csv	  : DoE response from from R
-#		folder/basename.lsd				    : LSD configuration with default values
+#		folder/basename.lsd				  : LSD configuration with default values
 #		folder/basename_sens.txt		  : factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
@@ -19,7 +19,7 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 # Database files / time steps to use
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
-varName <- ""						              # analysis variable name
+varName <- ""						  # analysis variable name
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
@@ -107,7 +107,7 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 library( gplots, verbose = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "K+S-LSD-Support-functions.R" )
+  source( "Support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 

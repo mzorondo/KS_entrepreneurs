@@ -3,12 +3,12 @@
 # ---------------------------- Kriging DoE analysis ---------------------------
 #
 #	Several files are required to run:
-#		folder/basename_XX_YY.csv		    : DoE specification from LSD
-#		folder/basename_YY+1_ZZ.csv		  : external validation from LSD (optional)
-#		folder/basename_XX_YY_WWW.csv	  : DoE response from from R
+#		folder/basename_XX_YY.csv		: DoE specification from LSD
+#		folder/basename_YY+1_ZZ.csv		: external validation from LSD (optional)
+#		folder/basename_XX_YY_WWW.csv	: DoE response from from R
 #		folder/basename_YY+1_ZZ_WWW.csv	: ext. validation response from R (optional)
-#		folder/basename.lsd				      : LSD configuration with default values
-#		folder/basename_sens.txt		    : factor sensitivity test ranges from LSD
+#		folder/basename.lsd				: LSD configuration with default values
+#		folder/basename_sens.txt		: factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 
@@ -19,9 +19,9 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 # ====== User parameters ======
 
 # Database files
-folder   <- "data"                    # data files folder
-baseName <- "Sim1"                    # data files base name (same as .lsd file)
-varName <- ""						              # analysis variable name
+folder   <- "data/NOLH-16/Competitive2"                    # data files folder
+baseName <- "Competitive2" #"Sim1"                    # data files base name (same as .lsd file)
+varName <- "U"                         # analysis variable name
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 onlyCross <- FALSE                    # use only cross validation to select model
@@ -44,22 +44,22 @@ smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 saSamples <- 1000                     # number of samples in sensitivity analysis
 
 # Force usage of specific factors in response surface graphs (0=auto)
-factor1 <- 3                          # first factor (# according to DoE factor order)
-factor2 <- 1                          # second factor
-factor3 <- 11                          # third factor
+factor1 <- 0                          # first factor (# according to DoE factor order)
+factor2 <- 0                          # second factor
+factor3 <- 0                          # third factor
 
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
-plotRows <- 1 #2   					            # number of plots per row in a page
-plotCols <- 1 #3  	 					            # number of plots per column in a page
+plotRows <- 2   					            # number of plots per row in a page
+plotCols <- 3  	 					            # number of plots per column in a page
 plotW <- 12      					            # plot window width
 plotH <- 8       					            # plot window height
 
 # 3D surfaces visualization control
 grid3d <- 25                          # density for 3D wireframe plots
 surf3d <- FALSE                       # ask the user to adjust a 3D perspective of response surface
-theta3d <- 130                         # horizontal view angle
+theta3d <- 40                         # horizontal view angle
 phi3d <- 30                           # vertical view angle
 
 
@@ -121,13 +121,13 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 library( gplots, verbose = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "K+S-LSD-Support-functions.R" )
+  source( "Support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, fmt, remove_outliers, log0, logNA
-# !diagnostics suppress = read.doe.lsd, kriging.model.lsd, kriging.sensitivity.lsd
+# !diagnostics suppress = read.doe.lsd, kriging.model.lsd, sensitivity.lsd
 # !diagnostics suppress = response.surface.lsd, max.min.lsd, optim.lsd, predict.lsd
 
 # ==== Aggregated variables to use ====
@@ -245,9 +245,9 @@ write.csv( model$estimation.std, paste0( folder, "/", baseName,
 
 cat( "Calculating sensitivity analysis...\n\n" )
 
-SA <- kriging.sensitivity.lsd( data, model, krig.sa = krigingSA,
-                               sa.samp = saSamples, factor1 = factor1,
-                               factor2 = factor2, factor3 = factor3 )
+SA <- sensitivity.lsd( data, model, krig.sa = krigingSA,
+                       sa.samp = saSamples, factor1 = factor1,
+                       factor2 = factor2, factor3 = factor3 )
 write.csv( SA$sa, paste0( folder, "/", baseName, "_kriging_SA_", varName, ".csv" ) )
 
 

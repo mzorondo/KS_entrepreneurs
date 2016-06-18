@@ -193,8 +193,8 @@ ww.test <- function( time.series, window.size ) {
 
 # ==== Calculate stationarity and ergodicity estatistics table
 
-ergodicity.tests <- function( data, vars, start.period = 0, signif = 0.05,
-                              digits = 2, ad.method = "asymptotic" ) {
+ergodicity.lsd <- function( data, vars, start.period = 0, signif = 0.05,
+                            digits = 2, ad.method = "asymptotic" ) {
 
   stats <- c( "avg ADF", "ADF rej", "avg PP", "PP rej",
               "avg KPSS", "KPSS rej", "avg KS", "KS rej", "AD", "WW" )
@@ -294,6 +294,21 @@ factor.lists <- function( data, SA, grid ) {
 }
 
 
+# ==== Do sensitivity analysis of a fitted model ====
+
+sensitivity.lsd <- function( data, model, krig.sa = FALSE, sa.samp = 1000,
+                             factor1 = 0, factor2 = 0, factor3 = 0 ) {
+
+  if( class( model ) == "kriging-model" )
+    out <- kriging.sensitivity.lsd( data, model, krig.sa = krig.sa, sa.samp = sa.samp,
+			                        factor1 = factor1, factor2 = factor2, factor3 = factor3 )
+  else
+    out <- polynomial.sensitivity.lsd( data, model, sa.samp = sa.samp, factor1 = factor1,
+                                       factor2 = factor2, factor3 = factor3  )
+
+  return( out )
+}
+
 # ==== Calculate predicted responses ====
 
 # predict model results given data
@@ -371,7 +386,7 @@ response.surface.lsd <- function( data, model, SA, gridSz = 25, defPos = 2 ) {
 # ==== Optimize meta-model (minimize or maximize) ====
 
 optim.lsd <- function( model, lower.domain, upper.domain, starting.values = NULL,
-                       minimize = TRUE, pop.size = 500, max.generations = 30,
+                       minimize = TRUE, pop.size = 1000, max.generations = 30,
                        wait.generations = 10, precision = 1e-5 ) {
 
   # check variables allowed to variate (lower != upper)
@@ -410,10 +425,15 @@ optim.lsd <- function( model, lower.domain, upper.domain, starting.values = NULL
         return ( as.numeric( predict.lsd( X, model )$mean ) )
   }
 
-
-
-  #cluster <- makePSOCKcluster( detectCores( ) )
-  cluster <- FALSE
+  # enable multiprocessing (not working in Windows)
+  if( Sys.info( )[[ "sysname" ]] == "Linux" ) {
+    cluster <- makeForkCluster( detectCores( ) / 2 )
+    setDefaultCluster( cluster )
+  } else {
+    #cluster <- makePSOCKcluster( detectCores( ) / 2 )
+    #setDefaultCluster( cluster )
+    cluster <- FALSE
+  }
 
   xStar <- try( genoud( fn = f, nvars = j, max = ! minimize,
                         starting.values = varStart,
@@ -426,10 +446,11 @@ optim.lsd <- function( model, lower.domain, upper.domain, starting.values = NULL
                         P1 = 39, P2 = 40, P3 = 40, P4 = 40,
                         P5 = 40, P6 = 40, P7 = 40, P8 = 40,
                         cluster = cluster,
-                        print.level = 1 ),
+                        print.level = 0 ),
                 silent = TRUE )
 
-  #stopCluster( cluster )
+  # release multiprocessing cluster
+  try( stopCluster( cluster ), silent = TRUE )
 
   if( class( xStar ) == "try-error" ) return( t( rep( NA, length( lower.domain ) ) ) )
 
@@ -453,7 +474,7 @@ optim.lsd <- function( model, lower.domain, upper.domain, starting.values = NULL
 # ==== Compute meta-model minimum and maximum points for up to 2 factors ====
 
 max.min.lsd <- function( data, model, factor1 = 1, factor2 = 2, factor3 = 3,
-                         pop.size = 500, max.generations = 30,
+                         pop.size = 1000, max.generations = 30,
                          wait.generations = 10, precision = 1e-5  ) {
 
   vars <- names( data$facDef )
@@ -641,8 +662,8 @@ fit.poly <- function( response, doe, resp.noise = NULL,
                  na.action = na.exclude )
 
   # calculate variance inflation factors
-  fit.uwgth <- lm( formula = formulas[[ order, interaction + 1 ]], data = doe,
-                   na.action = na.exclude )
+  fit.uwgth <- lm( formula = formulas[[ order, interaction + 1 ]],
+                   data = doe, na.action = na.exclude )
   inflat <- try( vif( fit.uwgth ), silent = TRUE )
 
   fit <- list( model = fit, R2 = summary( fit )$adj.r.squared,
@@ -664,7 +685,8 @@ fit.kriging <- function( response, doe, resp.noise = NULL, trend.func = ~1,
   scaleFactor <- 0.5
 
   # Cross validation - don't use noise info because of Q2 doesn't support it
-  fit <- km( design = doe, response = response, formula = trend.func, covtype = cov.func )
+  fit <- km( design = doe, response = response, formula = trend.func,
+             covtype = cov.func, control = list( trace = FALSE, print.level = 0 ) )
   Q2 <- Q2.kriging( fit )
 
   # External validation - reestimate the model using noise information
@@ -675,7 +697,8 @@ fit.kriging <- function( response, doe, resp.noise = NULL, trend.func = ~1,
   while( ! is.null( resp.noise ) && ! ok && trial < trials ) {
     ok <- TRUE
     tryCatch( fit <- km( design = doe, response = response, formula = trend.func,
-                         covtype = cov.func, noise.var = resp.noise * ( scaleFactor ^ trial ) ),
+                         covtype = cov.func, noise.var = resp.noise * ( scaleFactor ^ trial ),
+                         control = list( trace = FALSE, print.level = 0 ) ),
               error = function( ex ) {
                 warning( "Model search: Problem in function 'km', trying to scale down noise..." )
                 trial <<- trial + 1
@@ -994,7 +1017,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
       resp <- eval.run( poolData, run = k, varIdx = varIdx, conf = conf  )
 
     } else {                            # default processing - just calculate
-      # the average of all runs
+                                        # the average of all runs
       mAc <- vAc <- obs <- 0
       for( i in 1 : nSize ) {
         data <- poolData[[ k, varIdx, i ]]

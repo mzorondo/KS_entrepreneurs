@@ -385,7 +385,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Wages in logs",
+              expCol = colors, xlab = "Time", ylab = "Standard deviation of log wages",
               tit = "Real Wages Dispersion",
               subtit = paste( "MC runs =", nSize ) )
 
