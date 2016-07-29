@@ -522,7 +522,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ==== check aggregated variables for stationarity and ergodicity ====
 
-    statErgo <- ergodicity.tests( mcData[[ k ]], vars = statErgo.vars, start.period = warmUpE )
+    statErgo <- ergodicity.lsd( mcData[[ k ]], vars = statErgo.vars, start.period = warmUpE )
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )

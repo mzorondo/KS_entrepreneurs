@@ -779,7 +779,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
 
-    statErgo <- ergodicity.tests( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
+    statErgo <- ergodicity.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
                                   vars = statErgo.vars )
 
     # plot table
@@ -1025,6 +1025,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Write table to the disk as CSV files for Excel
   write.csv( cases.stats, paste0(folder, "/", baseName, "", k, "_cases_stats.csv"))
 
+  if( nExp > 1 ) {
   # Print performance comparison table
   colnames( perf.comp ) <- perf.labels
   rownames( perf.comp ) <- labels
@@ -1036,7 +1037,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( perf.comp, paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
-
+  }
   #
   # ======= Labor market analysis =======
   #
