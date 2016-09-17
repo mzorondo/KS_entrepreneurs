@@ -1,0 +1,523 @@
+/******************************************************************************
+
+	WORKER OBJECT EQUATIONS
+	-----------------------
+
+	Equations that are specific to the worker objects in the K+S LSD model 
+	are coded below.
+ 
+ ******************************************************************************/
+
+/*------------------------------ Key equations -------------------------------*/
+
+EQUATION( "_searchProb" )
+/*
+Probability of searching for job in period (individual)
+*/
+
+switch ( ( int ) V( "flagSearchDisc" ) )		// handle discouragement mode
+{
+	case 0:										// always search
+		v[0] = 1;
+		break;
+
+	case 1:										// global search
+		v[0] = V( "searchProb" );
+		break;
+
+	case 2:										// individual search
+		v[1] = V( "lambda" );
+		v[2] = V( "_Tu" );						// periods unemployed
+		v[0] = v[1] * exp( - v[1] * v[2] );		// compute individual prob.
+		break;
+}
+
+RESULT( min( v[0], 1 ) )
+
+
+EQUATION( "_appl" )
+/*
+Number of job applications for firms in the period.
+Insert candidate in the corresponding sector 1 and 2 firms' queues.
+If 0 < nQemp/nWunemp < 1, use the value to draw the probability to apply
+at least fot one firm.
+*/
+
+EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
+
+k = V( "_employed" );							// employment status
+
+// select the correct parameter values for post-change type of firms
+i = 1;											// assume pre-change firm
+if ( k == 2 )									// employed in sector 2?
+{												// handle post-change
+	cur = V_EXT( extWorker, employer2 );		// pointer to employer
+	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
+	{
+		v[1] = V( "nQempChg" );					// # firms to queue for employed
+		v[2] = V( "flagSearchModeChg" );        // worker search mode
+		i = 0;									// correct assumption
+	}
+}
+if ( i )										// use pre-change values
+{
+	v[1] = V( "nQemp" );						// # firms to queue for employed
+	v[2] = V( "flagSearchMode" );				// worker search mode
+}
+
+v[3] = k ? v[1] : V( "nQunemp");				// max num. of queues to apply
+if ( v[3] == 0 )								// no applications to do?
+	END_EQUATION( 0 );							// just quit
+
+switch ( ( int ) v[2] )							// process specific search mode
+{
+	case 0:										// always search
+		v[4] = V( "_searchProb" ) * v[3];		// effective queues to apply
+		break;
+	case 1:										// search only if unemployed
+		if ( ! k )
+			v[4] = V( "_searchProb" ) * v[3];
+		else
+			v[4] = 0;
+		break;
+	case 2:										// search if wage below average
+		if ( VL( "_w", 1 ) < VL( "woAvg2", 1 ) )
+			v[4] = V( "_searchProb" ) * v[3];
+		else
+			v[4] = 0;
+		break;
+}
+
+if ( v[4] > 0 && v[4] < 1 )						// handle "fractional" number
+	h = ( RND < v[4] ) ? 1 : 0;					// by drawing its probability
+else
+	h = floor( v[4] );
+
+// apply to each queue, until all are done, skipping repeated firms
+V( "firms2wgtd" );								// make sure weights are updat. 
+double *weight = VS_P_COUNTRY( PARENT, firms2wgtd );	// firms weights vector
+i = 0; 											// number of iterations limiter
+k = V( "N2" );									// number of firms
+while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
+{
+	double acMS = RND;							// take a random number in [0,1]
+	
+	// see which firm is in that position for accumulated market share
+	// in practice, it draws firms with probability proportional to m.s.
+	double *f = upper_bound( weight, weight + k, acMS );
+
+	// calculate position (index) in the array (same as firm ID - 1)
+	int firm = f - weight + 1;
+	if ( firm > k )								// work-around for errors
+		firm = k;
+	cur1 = VS_1P_COUNTRY( PARENT, firms2ptr, firm - 1 );	// target firm pointer
+	
+	// add firm to targets list
+	const setElem target = { .ID = firm, .ptr = cur1, .attr = 0 };
+	EXEC_EXT( extWorker, targetFirms, push_back, target );
+	// but remove previous instance if firm is repeated
+	EXEC_EXT( extWorker, targetFirms, unique, sameID );
+	
+	i++;										// count sent application
+	
+	if ( i > ( 2 * v[3] ) )						// probably too few firms?
+		break;									// stop searching
+}
+
+if ( V( "flagUseReqWageInfo" ) == 0 )			// firms consider wage requests?
+	v[3] = VL( "_s", 1 );						// no: inform current skills
+else											// yes: workers present req. w.
+	v[3] = V( "_wr" );							// inform current wage requested
+
+// set application as a list item
+const setElem applic = { .ID = V( "ID" ), .ptr = p, .attr = v[3] };
+
+// insert worker application in the selected firms' queues
+CYCLE_EXT( it, extWorker, targetFirms )
+	// add application to the job queue of corresponding firm in sector 2
+	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
+
+if ( h > 0 && k != 1 )							// apply to setor 1 if not there
+	VS_OS_COUNTRY( PARENT, firms1candidates, push_back, applic );	
+												// sector 1 queue pool
+
+RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
+
+
+EQUATION( "_wR" )
+/*
+Reservation wage
+*/
+
+RESULT( V( "wUnemp" ) )							// unemployed wage (benefit)
+
+
+EQUATION( "_ws" )
+/*
+Satisfacing wage
+*/
+
+v[1] = V( "Ts" );								// wage memory
+
+if ( v[1] == 0 )								// no memory?
+	END_EQUATION( V( "_wR" ) )
+
+v[0] = 0;
+for ( i = 1; i <= v[1]; ++i )
+	v[0] += VL( "_w", i );						// sum past wages
+
+RESULT( v[0] / v[1] )
+
+
+EQUATION( "_wr" )
+/*
+Requested/required wage to accept job offer
+*/
+
+if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
+	END_EQUATION( V( "w" ) );
+
+if ( ! V( "_employed" ) )						// unemployed?
+	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
+else
+	v[0] = V( "_w" ) * ( 1 + V( "epsilon" ) );	// no: base on last wage
+
+v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
+
+// check for abnormal change
+v[1] = V( "wcapx" );							// wage cap multiplier
+if ( CURRENT > 0 && v[1] > 0 )
+{
+	v[2] = v[0] / CURRENT;						// calculate multiple
+	v[3] = v[2] < 1 ? 1 / v[2] : v[2];
+	if ( v[3] > v[1] )							// explosive change?
+	{
+		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage request! (capped)" );
+	}
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_w" )
+/*
+Effective wage received.
+Adjust employed workers wages according to indexation rules.
+*/
+
+h = V( "_employed" );							// employment situation
+v[14] = V( "flagHeterWage" );					// heterogeneous wage mode
+
+// select the correct parameter values for post-change type of firms
+i = 1;											// assume pre-change firm
+if ( h == 2 )									// employed in sector 2?
+{												// handle post-change
+	cur = V_EXT( extWorker, employer2 );		// pointer to employer
+	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
+	{
+		v[15] = V( "flagIndexWageChg" );		// wage indexation mode
+		v[16] = V( "flagFireRuleChg" );			// firm firing rule
+		i = 0;									// correct assumption
+	}
+}
+if ( i )										// use pre-change values
+{
+	v[15] = V( "flagIndexWage" );				// wage indexation mode
+	v[16] = V( "flagFireRule" );				// firm firing rule
+}
+
+if ( ! h )										// unemployed?
+	if ( V( "flagC" ) == 2 )					// unemployment wage available?
+		v[0] = V( "wUnemp" );					// use benefit
+	else
+		v[0] = 0;
+else
+{
+	if ( v[15] == 0 )							// no wage adjustment?
+		END_EQUATION( CURRENT );
+
+	if ( v[14] == 0 )							// homogeneous wages
+		END_EQUATION( V( "w" ) );				// use K+S generated value
+
+	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
+	{
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		END_EQUATION( VS( cur, "_wo2" ) );		// use current offered wage
+	}
+	
+	v[1] = V( "psi1" );							// inflation adjust. parameter
+	v[2] = V( "psi2" );							// general prod. adjust. param.
+	v[3] = V( "psi3" );							// unemploym. adjust. parameter
+	v[4] = V( "psi4" );							// firm prod. adjust. parameter
+	v[5] = V( "d_cpi" );						// inflation variation
+	v[6] = V( "d_Am");							// general productivity variat.
+	v[7] = VL( "d_Ue", 1 );						// unemployment variation
+	
+	if ( h == 1 )								// worker in sector 1?
+		v[8] = v[6];							// average productivity variation
+	else										// sector 2 workers
+	{
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		switch ( ( int ) v[14] )				// how consider productivity?
+		{	
+			case 0:								// all homogeneous (K+S std.)
+				END_EQUATION( V( "w" ) );		// use K+S generated value
+				break;	
+			case 1:								// firm-level heterogeneity
+				if ( VS( cur, "_ind_ee2" ) )	// handle entrants
+					v[8] = 0;
+				else
+					v[8] = VLS( cur, "_d_A2", 1 );	// product. variation (firm)
+				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
+					v[8] = max( 0, v[8] );		// apply limit if enabled
+				break;	
+			case 2:								// worker-level heterogeneity
+				v[8] = VL( "_d_s", 1 );			// delta skills (worker)
+				break;
+		}
+	}
+
+	// make sure total productivity effect is bounded to 1
+	if ( ( v[2] + v[4] ) > 1 )
+		v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
+
+	// adjust wage by composite index
+	v[9] = 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
+	v[0] = CURRENT * v[9];
+	
+	// labor sharing mode? (applicable only in sector 2, for non-entrants)
+	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_ind_ee2" ) )
+	{
+		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
+		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
+		// adjust wage as utilization changes but not over ceiling
+		v[0] *= 1 + V( "rho" ) * VS( cur, "_d_Qd2e" ) / VLS( cur, "_Q2e", 1 );
+		v[0] = max( v[0], v[10] );
+	}
+	
+	// under minimum wage?
+	v[0] = max( v[0], V( "wMinPolicy" ) );		// adjust if necessary
+}
+
+// check for abnormal change
+v[11] = V( "wcapx" );							// wage cap multiplier
+if ( v[11] > 0 )
+{
+	v[12] = v[0] / CURRENT;						// calculate multiple
+	v[13] = v[12] < 1 ? 1 / v[12] : v[12];
+	if ( v[13] > v[11] )						// explosive change?
+	{
+		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage adjustment! (capped)" );
+	}
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_vintage" )
+/*
+Current machine vintage being used by worker in the format tttt.ffff, where 
+tttt is the time of vintage launch and ffff is the firm (in sector 1) that 
+produced the machine. 
+Initial vintage allocation is done on hiring and then updated here.
+The match between workers and new machines is only approximate in this
+version of the model (to keep the production engine independent).
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0.0 );						// vintage = 0.0
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+if ( T0( CURRENT ) < VS( cur, "_oldVint2" ) )	// vint. no longer used in firm?
+	v[0] = VINTAGE( t, VS( cur, "_fornit" ) );	// yes: adopt current vintage
+else
+	v[0] = CURRENT;								// no: keep current
+
+RESULT( v[0] )
+
+
+EQUATION( "_s" )
+/*
+Worker skills in last period technology vintage
+*/
+
+if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+	END_EQUATION( 1.0 );						// skills = 1
+	
+v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
+if ( v[1] == 0.0 )								// discard unempl./sect.1 in t-1
+	END_EQUATION( V( "sigmaA2" ) );				// skills = public skills
+
+v[2] = VL( "_CQ", 1 );
+
+if ( v[2] == 0.0 )								// no production yet
+	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sp );
+												// start with public skills
+else
+	v[0] = CURRENT + V( "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
+					 CURRENT * ( 1 - CURRENT );
+												// update skills
+RESULT( v[0] )
+
+
+EQUATION( "_pBack" )
+/*
+Worker current payback for the employing firm.
+Result is scaled according to the defined scale.
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0 );							// payback = 0
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+v[1] = VL( "_vintage", 1 );						// worker last vintage
+if ( v[1] == 0.0 )								// new worker (no experience)?
+	v[2] = 0.0;
+else
+{
+	i = T0( v[1] );								// get current vintage coords.
+	j = FIRM1( v[1] );
+	v[2] = VS_O_COUNTRY( PARENT, A, i, j );		// vintage max. productivity
+	v[3] = VS_2S_COUNTRY( PARENT, vintProd, i - 1, j - 1, sAvg );
+												// average vintage skills
+}
+
+// wage gap ( w - wo ), zero for entrants
+v[4] = VS( cur, "_ind_ee2" ) ? 0 : VL( "_w", 1 ) - VLS( cur, "_wo2", 1 );
+v[5] = v[2] * ( VL( "_s", 1 ) - v[3] );			// prod. gap ( A( s - sAvg ) )
+
+v[0] = V( "m" ) * v[5] - v[4];					// m A( s - sAvg ) - ( w - wo )
+
+RESULT( v[0] * V( "laborScale" ) )				// scale the payback
+
+
+/*---------------------------- Support equations -----------------------------*/
+
+EQUATION( "_Te" )
+/*
+Number of periods of employment in current firm (0 if just hired)
+*/
+
+if ( ! V( "_employed" ) )						// unemployed?
+	v[0] = 0.0;									// yes: zero
+else											// no: update periods
+	if ( V( "_justHired" ) )					// just hired?
+	{
+		v[0] = 0.0;								// yes: reset counting
+		WRITE( "_justHired", 0 );				// no longer just hired
+	}
+	else
+		v[0] = CURRENT + 1;						// no: keep counting
+
+RESULT( v[0] )
+
+
+EQUATION( "_Tu" )
+/*
+Number of periods of unemployment (0 if employed)
+*/
+
+if ( ! V( "_employed" ) )						// unemployed?
+	v[0] = CURRENT + 1;							// yes: one period more
+else
+	v[0] = 0.0;									// no: zero periods
+
+RESULT( v[0] )
+
+
+EQUATION( "_d_s" )
+/*
+Worker skills change rate (%)
+*/
+
+v[1] = VL( "_s", 1 );
+v[2] = V( "mdw" );								// multiple to define limits
+
+v[0] = ( v[1] != 0 ) ? V( "_s" ) / v[1] - 1 : 0;
+
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
+
+RESULT( v[0] )
+
+
+EQUATION( "_Qp" )
+/*
+Potential production with current worker skills in current technology.
+If not using any technology, assume public skills in top technology.
+Result is scaled according to the defined scale.
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+    END_EQUATION( 0 );							// no production
+
+v[2] = V( "_vintage" );							// worker current vintage
+v[3] = V( "flagLBU" );							// firm level learning-by-use
+
+// select the right skills for the case
+if ( v[2] > 0 )									// valid vintage?
+{
+	i = T0( v[2] ) - 1;							// vintage worker has experience
+	j = FIRM1( v[2] ) - 1;
+
+	if ( v[3] )									// if firm level learning is on
+	{	
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		k = VS( cur, "ID2" ) - 1;				// employer ID
+		v[1] = VS_3A_COUNTRY( PARENT, s2A2, i, j, k );	// employer skills
+	}
+	else
+		v[1] = V( "_s" ); 						// worker skills
+}
+else
+{												// no vintage assigned, use
+	v[4] = V( "topVint2" );						// top productivity vintage
+	i = T0( v[4] ) - 1;
+	j = FIRM1( v[4] ) - 1;
+
+	if ( v[3] )									// if firm level learning is on
+		v[1] = VS_O_COUNTRY( PARENT, sp2A2, i + 1, j + 1 );// public skills
+	else
+		v[1] = VS_2S_COUNTRY( PARENT, vintProd, i, j, sp );
+												// public skills (worker level)
+}
+
+// worker effective productivity
+v[0] = v[1] * VS_O_COUNTRY( PARENT, A, i + 1, j + 1 );
+
+RESULT( v[0] * V( "laborScale" ) )				// Qp = Aeff * scale
+
+
+EQUATION( "_Q" )
+/*
+Effective production in period (considering firm labor utilization).
+Result is already scaled from Qp.
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0 );							// no production
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+RESULT( V( "_Qp" ) * VS( cur, "_Lu2e" ) )		// Q = Qp * Lut
+
+
+EQUATION( "_CQ" )
+/*
+Cumulated production with current technology
+*/
+
+// check if worker changed machine vintage operated and reset the accumulator
+if ( V( "_vintage" ) != VL( "_vintage", 1 ) )
+	v[0] = 0;
+else
+	v[0] = CURRENT + V( "_Q" );
+
+RESULT( v[0] )

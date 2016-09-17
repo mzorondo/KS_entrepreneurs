@@ -41,6 +41,23 @@ struct extFirm2									// extensions to Firm2 object
 	set workers;								// set of effective workers
 };
 
+
+/*============================ ADDITIONAL CLASSES ============================*/
+
+// set comparison predicates for searching and ordering set elements
+bool sameID( setElem el1, setElem el2 ) { return el1.ID == el2.ID; };
+bool ascend( setElem el1, setElem el2 ) { return el1.attr < el2.attr; };
+bool descend( setElem el1, setElem el2 ) { return el1.attr > el2.attr; };
+
+// define list finder function
+set::iterator find_elem( set *blist, int tID )
+{
+	set::iterator it;
+	for ( it = blist->begin(); it != blist->end() && it->ID != tID; ++it );
+	return it;
+};
+
+
 /*=========================== K+S GENERAL MACROS =============================*/
 
 // macros for interfacing with LSD
@@ -106,3 +123,14 @@ struct extFirm2									// extensions to Firm2 object
 #define VS_1P_COUNTRY( O, X, Y ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] )
 #define WRITE_1P_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] = T;
 #define WRITES_1P_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
+
+
+/*============================ ADDITIONAL MACROS =============================*/
+
+// macros to pack/unpack vintage (machine technological generation) data
+#define VINTAGE( X, Y ) \
+	( trunc( X ) + ( double ) trunc( Y ) / 10000 )
+#define T0( X ) \
+	( ( int ) trunc( X ) )
+#define FIRM1( Y ) \
+	( ( int ) round( 10000 * ( ( Y ) - trunc( Y ) ) ) )

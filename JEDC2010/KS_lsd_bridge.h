@@ -10,6 +10,7 @@ CYCLES( root, cur, "Country" )					// scan all country objects
 
 use_nan = true;									// allow "Not a Number" values
 fast = true;									// disable verbose logging
+ran_gen = 2;									// Mersenne Twister random #s
 
 PARAMETER;										// execute only once
 

@@ -1,5 +1,5 @@
 TARGET=lsd_gnu
-FUN=fun_LaborMkt
+FUN=fun_KS
 SWITCH_CC=-march=native -std=c++11 -I ./JEDC2010 -O3
 SWITCH_CC_LNK=-L ./lib64ms -lksmat  -lnewmat
 

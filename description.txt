@@ -1,7 +1,9 @@
-K+S JEDC2010 + Detailed Labor Market (version 2)
-====================================
+K+S JEDC2010 + Detailed Labor Market + Product Quality (version 3)
+==================================================================
 
 Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings ca be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
+
+Including product quality defined by the average skills of workers in each firm. Firms have, then, a new dimension where relative competitiveness is measured (in addition to prices and unfilled demand).
 
 The integration of the model in LSD is partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injectd from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
 
@@ -20,7 +22,7 @@ Job search mode (parameter flagSearchMode)
 
 Sector 1 search mode (parameter flagSearchSect1)
 --------------------
-0 - most skilled / expensive
+0 - most skilled
 1 - random
 
 Job search discouragement (parameter flagSearchDisc)
@@ -43,6 +45,12 @@ Firing rule operation (parameter flagFireRule)
 4 - fire if payback is achieved ("American mode")
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
+
+Firing order (parameter flagFireOrder)
+------------
+0 - fire lower payback period workers first (same as 1 if flagLearnByUsing=0)
+1 - fire higher wage workers first
+2 - fire lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
 
 Wage indexation (parameter flagIndexWage)
 ---------------
@@ -72,16 +80,23 @@ Wage premium mode (parameter flagWagePremium)
 1 - indexation mechanism (WP1)
 2 - endogenous mechanism (WP2)
 
-Learning cumulativeness (parameter flagLearnByUsing)
------------------------
+Worker level learning cumulativeness (parameter flagLearnByUsing)
+------------------------------------
 0 - no worker level learning-by-using
-1 - learning-by-using at the worker level (can't be used with flagLBU=1)
+1 - learning-by-using-vintage at the worker level (can't be used with flagLBU=1)
+2 - learning-by-tenure at the worker level
+
+Firm-specific regime change (flagAllFirmsChg)
+---------------------------
+0 - only a fraction of new firms at t=TregChg change
+1 - all firms change at t=TregChg
 
 Regime change control and parameters (TregChg)
 ------------------------------------
 0 = no regime change during simulation
 t = regime change in t by changing parameters:
 	flagFireRule -> flagFireRuleChg
+	flagFireOrder -> flagFireOrderChg
 	flagIndexWage -> flagIndexWageChg
 	flagIndexMinWage -> flagIndexMinWageChg
 	flagSearchMode -> flagSearchModeChg
@@ -105,4 +120,5 @@ epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
 wcapx = wage change multiple cap (>1), set to 0 for no cap
 maxShort1 = maximum shortage allowed in sector 1 (0-1)
+f2CritChg = minimum market share of "regime changed" type firms (0=all firms equal)
 

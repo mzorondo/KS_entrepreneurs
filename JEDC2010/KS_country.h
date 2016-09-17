@@ -13,7 +13,7 @@
 #include "gammln.h"		// Logarithm of the Gamma function
 
 // Include definitions for K+S classes and macros
-#include "investment_class.h"
+#include "KS_class.h"
 
 
 /******************************************************************************
@@ -28,21 +28,21 @@
 struct KScountry
 {
 // Define class methods
-#include "Inv_brochure.cpp"
-#include "Inv_compet.cpp"
-#include "Inv_entryexit.cpp"
-#include "Inv_initialize.cpp"
-#include "Inv_invest.cpp"
-#include "Inv_mach.cpp"
-#include "Inv_macro.cpp"
-#include "Inv_prodmach.cpp"
-#include "Inv_profit.cpp"
-#include "Inv_techange.cpp"
-#include "Inv_update.cpp"
+#include "KS_brochure.h"
+#include "KS_compet.h"
+#include "KS_entryexit.h"
+#include "KS_initialize.h"
+#include "KS_invest.h"
+#include "KS_mach.h"
+#include "KS_macro.h"
+#include "KS_prodmach.h"
+#include "KS_profit.h"
+#include "KS_techange.h"
+#include "KS_update.h"
 
 // Define flags & parameters
-#include "investment_flag.h"
-#include "investment_constant.h"
+#include "KS_flag.h"
+#include "KS_constant.h"
 
 // Constructor
 KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
