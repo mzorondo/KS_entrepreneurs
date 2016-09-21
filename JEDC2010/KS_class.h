@@ -19,7 +19,7 @@ struct setElem									// element of set of objects
 {
 	int ID;										// object ID number
 	object *ptr;								// pointer to the real object
-	double attr;								// ordering attribute
+	double attr1, attr2, attr3, attr4;			// ordering attributes
 };
 
 typedef list< setElem > set;					// doubly-linked list of element
@@ -28,11 +28,6 @@ struct extWorker								// extensions to Worker object
 {
 	object *employer2;							// pointer to sector 2 employer
 	set targetFirms;							// set of target firms
-};
-
-struct extFirm1									// extensions to Firm1 object
-{
-	set workers;								// set of effective workers
 };
 
 struct extFirm2									// extensions to Firm2 object
@@ -46,8 +41,14 @@ struct extFirm2									// extensions to Firm2 object
 
 // set comparison predicates for searching and ordering set elements
 bool sameID( setElem el1, setElem el2 ) { return el1.ID == el2.ID; };
-bool ascend( setElem el1, setElem el2 ) { return el1.attr < el2.attr; };
-bool descend( setElem el1, setElem el2 ) { return el1.attr > el2.attr; };
+bool ascend1( setElem el1, setElem el2 ) { return el1.attr1 < el2.attr1; };
+bool descend1( setElem el1, setElem el2 ) { return el1.attr1 > el2.attr1; };
+bool ascend2( setElem el1, setElem el2 ) { return el1.attr2 < el2.attr2; };
+bool descend2( setElem el1, setElem el2 ) { return el1.attr2 > el2.attr2; };
+bool ascend3( setElem el1, setElem el2 ) { return el1.attr3 < el2.attr3; };
+bool descend3( setElem el1, setElem el2 ) { return el1.attr3 > el2.attr3; };
+bool ascend4( setElem el1, setElem el2 ) { return el1.attr4 < el2.attr4; };
+bool descend4( setElem el1, setElem el2 ) { return el1.attr4 > el2.attr4; };
 
 // define list finder function
 set::iterator find_elem( set *blist, int tID )

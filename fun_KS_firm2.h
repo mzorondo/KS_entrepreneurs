@@ -35,7 +35,6 @@ else
 	else
 		v[0] = 0;
 
-
 RESULT( v[0] )
 
 
@@ -89,12 +88,14 @@ else
 	v[0] = 0;									// workers to fire
 	v[1] = max( VL( "_Qp2e", 1 ) - V( "_Qd2" ), 0 );// expected extra capacity
 
-	// Check if would fire too many workers because of scaling (# of "modules")
+	// check if would fire too many workers because of scaling (# of "modules")
 	v[2] = V( "laborScale" ) * VL( "_A2e", 1 );	// prod.-adjusted module size
 	v[1] /= v[2];		 						// # of modules to fire
 	v[1] = floor( v[1] ) * v[2];				// rounded down capacity shrink
 	
-	switch ( ( int ) V( "flagFireRule" ) )
+	// pick the appropriate firing rule
+	int fRule = V( "_postChg2" ) ? V( "flagFireRuleChg" ) : V( "flagFireRule" );
+	switch ( fRule )
 	{
 		case 0:									// never fire (exc. retirement)
 		case 1:									// never fire with sharing
@@ -150,8 +151,12 @@ h = V( "_ind_ee2" );							// entrant in period flag
 if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
 	v[0] = V( "w" );							// use K+S set wage
 else
-	if ( V( "flagUseReqWageInfo" ) == 0 )		// firms consider wage request?
-	{											// no: set premium wage
+{
+	// handle different wage offer strategies
+	int wOffer = V( "_postChg2" ) ? V( "flagWageOfferChg" ) : 
+									V( "flagWageOffer" );
+	if ( wOffer == 0 )							// wage premium mode?
+	{
 		if ( h )								// if entrant
 			v[0] = VL( "woAvg2", 1 );			// use market average as base
 		else
@@ -173,7 +178,7 @@ else
 				v[7] = VL( "d_Ue", 1 );			// unemployment variation
 				// notional productivity variation (firm), consider entrants
 				v[8] = h ? 0 : VL( "_d_A2", 1 );
-				if ( V( "flagNegProdWage" ) == 1 )	// negative product. floor?
+				if ( V( "flagNegProdWage" ) == 1 )// negative product. floor?
 					v[8] = max( 0, v[8] );		// apply limit if enabled
 				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
 				
@@ -186,7 +191,7 @@ else
 				break;
 
 			case 2:
-				// introduce some noise it the firm reading of the average offers
+				// introduce noise it the firm reading of the average offers
 				v[9] = VL( "woAvg2", 1 );
 				v[9] = norm( v[9], V( "woErrSD" ) * v[9] );
 				if ( v[0] != 0 )				// valid  offer last period?
@@ -196,23 +201,32 @@ else
 				break;
 		}
 	}
-	else										// yes: pick the cheapest workers
-	{
+	else		
+	{											// lowest wage mode
 		V( "applAvg" );							// ensure applications are done
 		k = V( "laborScale" );					// labor scaling
 		j = ceil( V( "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k );
 												// number of workers (scaled)
-		// sort firm's candidate list in increasing wages order
-		EXEC_EXT( extFirm2, candidates, sort, ascend );
+		// sort firm's candidate list according to the defined strategy
+		int hOrder = V( "_postChg2" ) ? V( "flagHireOrder2Chg" ) : 
+										V( "flagHireOrder2" );
+		order_workers( hOrder, & P_EXT( extFirm2 ) -> candidates, false );
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
-		CYCLE_EXT( it, extFirm2, candidates )	// run over all firm's workers
+		v[0] = 0;								// highest wage found
+		CYCLE_EXT( it, extFirm2, candidates )	// run over enough candidates
+		{
+			if ( it->attr1 > v[0] )				// new high wage request?
+				v[0] = it->attr1;				// i-th worker wage
+				
 			if ( ++i >= j )
 				break;							// stop when enough workers
-
-		v[0] = it->attr;						// i-th worker wage
+		}
+		// ###### TEMPORARY (UN)FIX - WRONG!!!! ######
+		v[0] = it->attr1;
 	}
+}
 
 // check if non-entrant firm is able to pay wage
 if ( ! h )
@@ -244,7 +258,7 @@ if ( ! h && v[13] > 0 )
 }
 
 // save offer in global offers set
-setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr = v[0] };
+setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr1 = v[0] };
 VS_OS_COUNTRY( PARENT, firms2wo, push_back, offer );
 
 RESULT( v[0] )
@@ -497,6 +511,26 @@ if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 }												// assume public skills
 else
 	v[0] /= v[1];								// weighthed average
+
+RESULT( v[0] )
+
+
+EQUATION( "_sMin2" )
+/*
+Minimum workers skills of a firm in sector 2
+*/
+
+if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+	END_EQUATION( 1.0 );						// skills = 1
+	
+v[0] = INFINITY;								// current minimum
+
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+{
+	v[1] = VS( it->ptr, "_s" );					// worker current skills
+	if ( v[1] < v[0] )
+		v[0] = v[1];							// keep minimum					
+}
 
 RESULT( v[0] )
 

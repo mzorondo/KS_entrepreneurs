@@ -20,24 +20,30 @@ Job search mode (parameter flagSearchMode)
 1 - search only if unemployed
 2 - search if wage is below average
 
-Sector 1 search mode (parameter flagSearchSect1)
---------------------
-0 - most skilled
-1 - random
-
 Job search discouragement (parameter flagSearchDisc)
 -------------------------
 0 - always search
 1 - global search probability (aggregate unemployment)
 2 - individual search probability (individual unemployment)
 
-Firms use requested wage info (parameter flagUseReqWageInfo)
------------------------------
-0 - firms don't use requested wage information to set wage offers
-1 - firms use requested wage information to set wage offers
+Sectors 1 & 2 hiring order (parameters flagHireOrder1, flagHireOrder2)
+--------------------------
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
+4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
 
-Firing rule operation (parameter flagFireRule)
----------------------
+Sectors 1 & 2 firing order (parameters flagFireOrder1, flagFireOrder2)
+--------------------------
+0-8 - Same options as the hiring order above
+
+Sector 2 firing rule operation (parameter flagFireRule)
+------------------------------
 0 - never fires (always except for retirement) ("Japanese mode")
 1 - never fires with sharing ("German mode")
 2 - only fire if firm downsizing ("French mode")
@@ -46,11 +52,16 @@ Firing rule operation (parameter flagFireRule)
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
 
-Firing order (parameter flagFireOrder)
-------------
-0 - fire lower payback period workers first (same as 1 if flagLearnByUsing=0)
-1 - fire higher wage workers first
-2 - fire lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+Wage offer mode (parameter flagWageOffer)
+---------------
+0 - propose wage premium
+1 - propose lowest possible wage
+
+Wage premium mode (parameter flagWagePremium)
+-----------------
+0 - no premium (keep current wage)
+1 - indexation mechanism (WP1)
+2 - endogenous mechanism (WP2)
 
 Wage indexation (parameter flagIndexWage)
 ---------------
@@ -74,19 +85,13 @@ Level of wage heteregeneity (parameter flagHeterWage)
 1 - firm-level heterogeneity only (require flagUseReqWageInfo=0)
 2 - firm and worker-level heterogeneity
 
-Wage premium mode (parameter flagWagePremium)
------------------
-0 - no premium (keep current wage)
-1 - indexation mechanism (WP1)
-2 - endogenous mechanism (WP2)
-
 Worker level learning cumulativeness (parameter flagLearnByUsing)
 ------------------------------------
 0 - no worker level learning-by-using
 1 - learning-by-using-vintage at the worker level (can't be used with flagLBU=1)
 2 - learning-by-tenure at the worker level
 
-Firm-specific regime change (flagAllFirmsChg)
+Sector 2 firm-specific regime change (flagAllFirmsChg)
 ---------------------------
 0 - only a fraction of new firms at t=TregChg change
 1 - all firms change at t=TregChg
@@ -96,7 +101,9 @@ Regime change control and parameters (TregChg)
 0 = no regime change during simulation
 t = regime change in t by changing parameters:
 	flagFireRule -> flagFireRuleChg
-	flagFireOrder -> flagFireOrderChg
+	flagFireOrder1 -> flagFireOrder1Chg
+	flagFireOrder2 -> flagFireOrder2Chg
+	flagFireOrderSect1 -> flagFireOrderSect1Chg
 	flagIndexWage -> flagIndexWageChg
 	flagIndexMinWage -> flagIndexMinWageChg
 	flagSearchMode -> flagSearchModeChg

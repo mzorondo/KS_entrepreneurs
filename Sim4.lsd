@@ -44,6 +44,7 @@ Label Root
 			Var: _f2
 			Var: _p2
 			Var: _sAvg2
+			Var: _sMin2
 			Var: _wo2
 			Var: _wAvg2
 			Var: _mu2
@@ -281,9 +282,7 @@ Label Root
 		Var: wSD
 		Param: flagFeedLaborMkt
 		Param: flagSearchMode
-		Param: flagSearchSect1
 		Param: flagSearchDisc
-		Param: flagUseReqWageInfo
 		Param: flagFireRule
 		Param: flagIndexWage
 		Param: flagIndexMinWage
@@ -380,7 +379,6 @@ Label Root
 		Var: regimeChange
 		Param: TregChg
 		Param: flagSearchModeChg
-		Param: flagUseReqWageInfoChg
 		Param: flagFireRuleChg
 		Param: flagIndexWageChg
 		Param: flagIndexMinWageChg
@@ -389,11 +387,20 @@ Label Root
 		Param: nQempChg
 		Param: TsChg
 		Param: flagAllFirmsChg
-		Param: flagFireOrder
-		Param: flagFireOrderChg
-		Var: f2postChg
+		Param: flagFireOrder2
+		Param: flagFireOrder2Chg
 		Param: f2CritChg
 		Param: critThrshChg
+		Var: f2postChg
+		Var: sMin1
+		Param: flagFireOrder1
+		Param: flagFireOrder1Chg
+		Param: flagHireOrder1
+		Param: flagHireOrder1Chg
+		Param: flagHireOrder2
+		Param: flagHireOrder2Chg
+		Param: flagWageOffer
+		Param: flagWageOfferChg
 
 	}
 
@@ -606,9 +613,7 @@ Var: diff_w 0 s + n n
 Var: wSD 0 s + n n
 Param: flagFeedLaborMkt 0 n + n n	1
 Param: flagSearchMode 0 n + n n	1
-Param: flagSearchSect1 0 n + n n	0
 Param: flagSearchDisc 0 n + n n	0
-Param: flagUseReqWageInfo 0 n + n n	0
 Param: flagFireRule 0 n + n n	3
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
@@ -657,7 +662,7 @@ Var: Luavg2e 0 s + n n
 Var: Q2e 0 s + n n
 Var: Qd2e 0 s + n n
 Var: Qu2e 0 s + n n
-Var: TeAvg 0 s + n n
+Var: TeAvg 1 s + n n	0
 Var: Ue 1 s + n n	0
 Var: Us 0 s + n n
 Var: d_Ue 1 n + n n	0
@@ -705,7 +710,6 @@ Param: wsMin 0 s + n n	0
 Var: regimeChange 0 n + n n
 Param: TregChg 0 n + n n	200
 Param: flagSearchModeChg 0 n + n n	0
-Param: flagUseReqWageInfoChg 0 n + n n	1
 Param: flagFireRuleChg 0 n + n n	2
 Param: flagIndexWageChg 0 n + n n	0
 Param: flagIndexMinWageChg 0 n + n n	0.99
@@ -714,11 +718,20 @@ Param: aliqChg 0 n + n n	0.05
 Param: nQempChg 0 n + n n	5
 Param: TsChg 0 n + n n	4
 Param: flagAllFirmsChg 0 n + n n	1
-Param: flagFireOrder 0 n + n n	0
-Param: flagFireOrderChg 0 n + n n	0
-Var: f2postChg 1 s + n p	0
+Param: flagFireOrder2 0 n + n n	6
+Param: flagFireOrder2Chg 0 n + n n	6
 Param: f2CritChg 0 n + n n	0
 Param: critThrshChg 0 n + n n	0
+Var: f2postChg 1 s + n p	0
+Var: sMin1 1 s + n n	0
+Param: flagFireOrder1 0 n + n n	9
+Param: flagFireOrder1Chg 0 n + n n	9
+Param: flagHireOrder1 0 n + n n	1
+Param: flagHireOrder1Chg 0 n + n n	1
+Param: flagHireOrder2 0 n + n n	3
+Param: flagHireOrder2Chg 0 n + n n	2
+Param: flagWageOffer 0 n + n n	0
+Param: flagWageOfferChg 0 n + n n	1
 
 Object: Firm1 C	50
 Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -754,6 +767,7 @@ Var: _S2 0 s + n n
 Var: _f2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _p2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _sAvg2 0 n + n n
+Var: _sMin2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wAvg2 0 n + n n
 Var: _mu2 0 n + n n
@@ -2141,27 +2155,11 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_flagSearchSect1
-Sector 1 search mode:
-0 - most skilled (flagFirstMover=0) / expensive (flagFirstMover=0)
-1 - random
-_INIT_
- All 1 instances equal to 0.
-END_DESCRIPTION
-
 Parameter_flagSearchDisc
 Job search discouragement:
 0 - always search
 1 - global search probability (aggregate unemployment)
 2 - individual search probability (individual unemployment)
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagUseReqWageInfo
-First-mover in hiring:
-0 - firms move first
-1 - workers move first
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2501,7 +2499,7 @@ Average number of periods in the current job
 
 'TeAvg' appears in the equation for: (never used).
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Ue
@@ -2862,12 +2860,6 @@ _INIT_
 All 3 instances equal to 0.
 END_DESCRIPTION
 
-Parameter_flagUseReqWageInfoChg
-Regime change value for flagUseReqWageInfo
-_INIT_
-All 3 instances equal to 1.
-END_DESCRIPTION
-
 Parameter_flagFireRuleChg
 Regime change value for flagFireRule
 _INIT_
@@ -2918,25 +2910,25 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_flagFireOrder
-Firing order of workers:
-0 - fire lower payback period workers first (same as 1 if flagLearnByUsing=0)
-1 - fire higher wage workers first
-2 - fire lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+Parameter_flagFireOrder2
+Firing order of workers in sector 2:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
+4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 6.
 END_DESCRIPTION
 
-Parameter_flagFireOrderChg
-Regime change value for flagFireOrder
+Parameter_flagFireOrder2Chg
+Regime change value for flagFireOrder2
 _INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_f2postChg
-Joint market share hold by all firms of post-change type in sector 2
-_INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 6.
 END_DESCRIPTION
 
 Parameter_f2CritChg
@@ -2949,6 +2941,95 @@ Parameter_critThrshChg
 Flag indicaing the critical joint market share for post-change type of firms (fCritChg) was met once.
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_f2postChg
+Joint market share hold by all firms of post-change type in sector 2
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_sMin1
+Minimum workers skills in sector 1
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagFireOrder1
+Firing order of workers in sector 1:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
+4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 9.
+END_DESCRIPTION
+
+Parameter_flagFireOrder1Chg
+Regime change value for flagFireOrder1
+_INIT_
+All 1 instances equal to 9.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1
+Hiring order of workers in sector 1:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
+4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1Chg
+Regime change value for flagHireOrder1
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2
+Hiring order of workers in sector 2:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
+4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2Chg
+Regime change value for flagHireOrder2
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagWageOffer
+Wage offer mode:
+0 - propose wage premium
+1 - propose lowest possible wage
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagWageOfferChg
+Regime change value for flagWageOffer
+_INIT_
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Object_Firm1
@@ -3167,6 +3248,12 @@ Average workers skills of a firm in sector 2
 '_sAvg2' appears in the equation for: feedLaborMkt.
 _INIT_
 
+END_DESCRIPTION
+
+Variable__sMin2
+Minimum workers skills of a firm in sector 2
+_INIT_
+All 200 instances equal to 0.
 END_DESCRIPTION
 
 Variable__wo2

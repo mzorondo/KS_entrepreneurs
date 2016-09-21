@@ -113,7 +113,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 	cur1 = VS_1P_COUNTRY( PARENT, firms2ptr, firm - 1 );	// target firm pointer
 	
 	// add firm to targets list
-	const setElem target = { .ID = firm, .ptr = cur1, .attr = 0 };
+	const setElem target = { .ID = firm, .ptr = cur1, .attr1 = 0 };
 	EXEC_EXT( extWorker, targetFirms, push_back, target );
 	// but remove previous instance if firm is repeated
 	EXEC_EXT( extWorker, targetFirms, unique, sameID );
@@ -124,13 +124,11 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 		break;									// stop searching
 }
 
-if ( V( "flagUseReqWageInfo" ) == 0 )			// firms consider wage requests?
-	v[3] = VL( "_s", 1 );						// no: inform current skills
-else											// yes: workers present req. w.
-	v[3] = V( "_wr" );							// inform current wage requested
 
 // set application as a list item
-const setElem applic = { .ID = V( "ID" ), .ptr = p, .attr = v[3] };
+const setElem applic = { .ID = ( int ) V( "ID" ), .ptr = p, .attr1 = V( "_wr" ), 
+						 .attr2 = VL( "_s", 1 ), .attr3 = VL( "_pBack", 1 ),
+						 .attr4 = VL( "_Te", 1 ) };
 
 // insert worker application in the selected firms' queues
 CYCLE_EXT( it, extWorker, targetFirms )
@@ -343,26 +341,53 @@ RESULT( v[0] )
 
 EQUATION( "_s" )
 /*
-Worker skills in last period technology vintage
+Worker skills in last period, according to two alternative criteria: 
+	. technology vintage learning-by-using
+	. tenure learning-by-doing
 */
 
-if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+switch ( ( int ) V( "flagLearnByUsing" ) )
+{
+	case 0:										// no learning by using
 	END_EQUATION( 1.0 );						// skills = 1
 	
-v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
-if ( v[1] == 0.0 )								// discard unempl./sect.1 in t-1
-	END_EQUATION( V( "sigmaA2" ) );				// skills = public skills
+	case 1:										// learning-by-using vintage
+		v[1] = VL( "_vintage", 1 );				// vintage used by worker in t-1
+		if ( v[1] == 0.0 )						// discard unempl./sect.1 in t-1
+			END_EQUATION( V( "sigmaA2" ) );		// skills = public skills
 
-v[2] = VL( "_CQ", 1 );
+		v[2] = VL( "_CQ", 1 );
 
-if ( v[2] == 0.0 )								// no production yet
-	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
-						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sp );
+		if ( v[2] == 0.0 )						// no production yet
+			v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+								  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sp );
 												// start with public skills
-else
-	v[0] = CURRENT + V( "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
-					 CURRENT * ( 1 - CURRENT );
+		else
+			v[0] = CURRENT + V( "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
+							 CURRENT * ( 1 - CURRENT );
 												// update skills
+		break;
+		
+	case 2:										// learning-by-tenure
+		h = V( "_employed" );					// employment status
+		if ( ! h )								// not employed?
+			v[0] = max( CURRENT - 1, 0 );		// decrease skills
+		else
+			if ( V( "_justHired" ) )			// just hired in firm?
+			{
+				if ( h == 1 )					// sector 1?
+					v[1] = VL( "sMin1", 1 );	// minimum skills in sector
+				else							// sector 2
+				{
+					cur = V_EXT( extWorker, employer2 );// pointer to employer
+					v[1] = VLS( cur, "_sMin2", 1 );// firm minimum skills
+				}
+				v[0] = max( CURRENT, v[1] );	
+			}
+			else								// already working
+				v[0] = CURRENT + 1;				// increase skills
+}
+
 RESULT( v[0] )
 
 
@@ -372,28 +397,37 @@ Worker current payback for the employing firm.
 Result is scaled according to the defined scale.
 */
 
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// payback = 0
-
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
-
-v[1] = VL( "_vintage", 1 );						// worker last vintage
-if ( v[1] == 0.0 )								// new worker (no experience)?
-	v[2] = 0.0;
-else
+switch ( ( int ) V( "_employed" ) )				// unemployed, sector 1 or 2?
 {
-	i = T0( v[1] );								// get current vintage coords.
-	j = FIRM1( v[1] );
-	v[2] = VS_O_COUNTRY( PARENT, A, i, j );		// vintage max. productivity
-	v[3] = VS_2S_COUNTRY( PARENT, vintProd, i - 1, j - 1, sAvg );
+	case 0:
+		END_EQUATION( 0 );						// payback = 0
+
+	case 1:
+		v[4] = VL( "_w", 1 ) - VL( "woAvg2", 1 );// proxy for wage gap
+		v[5] = VL( "_Te", 1 ) - VL( "TeAvg", 1 );// proxy for productivity gap
+		break;
+		
+	case 2:
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+
+		v[1] = VL( "_vintage", 1 );				// worker last vintage
+		if ( v[1] == 0.0 )						// new worker (no experience)?
+			v[2] = 0.0;
+		else
+		{
+			i = T0( v[1] );						// get current vintage coords.
+			j = FIRM1( v[1] );
+			v[2] = VS_O_COUNTRY( PARENT, A, i, j );	// vintage max. productivity
+			v[3] = VS_2S_COUNTRY( PARENT, vintProd, i - 1, j - 1, sAvg );
 												// average vintage skills
+		}
+
+		// wage gap ( w - wo ), zero for entrants
+		v[4] = VS( cur, "_ind_ee2" ) ? 0 : VL( "_w", 1 ) - VLS( cur, "_wo2", 1 );
+		v[5] = v[2] * ( VL( "_s", 1 ) - v[3] );	// prod. gap ( A( s - sAvg ) )
 }
 
-// wage gap ( w - wo ), zero for entrants
-v[4] = VS( cur, "_ind_ee2" ) ? 0 : VL( "_w", 1 ) - VLS( cur, "_wo2", 1 );
-v[5] = v[2] * ( VL( "_s", 1 ) - v[3] );			// prod. gap ( A( s - sAvg ) )
-
-v[0] = V( "m" ) * v[5] - v[4];					// m A( s - sAvg ) - ( w - wo )
+v[0] = V( "m" ) * v[5] - v[4];			// m A( s - sAvg ) - ( w - wo )
 
 RESULT( v[0] * V( "laborScale" ) )				// scale the payback
 

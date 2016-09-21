@@ -17,14 +17,17 @@ If TregChg is zero, there is no regime change
 Changed parameters:
 	Global:
 		flagIndexMinWage -> flagIndexMinWageChg
+		flagHireOrder1 -> flagHireOrder1Chg
+		flagFireOrder1 -> flagFireOrder1Chg
 		aliq -> aliqChg
 		Ts -> TsChg
 		wu -> wuChg
 	Firm-specific:
 		flagSearchMode -> flagSearchModeChg
-		flagUseReqWageInfo -> flagUseReqWageInfoChg
+		flagHireOrder2 -> flagHireOrder2Chg
+		flagFireOrder2 -> flagFireOrder2Chg
 		flagFireRule -> flagFireRuleChg
-		flagFireOrder -> flagFireOrderChg
+		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
 		nQemp -> nQempChg
 */
@@ -32,6 +35,8 @@ Changed parameters:
 if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
 	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
+	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
+	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
 	WRITE( "aliq", V( "aliqChg" ) );
 	WRITE( "Ts", V( "TsChg" ) );
 	WRITE( "wu", V( "wuChg" ) );
@@ -39,9 +44,10 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
 		WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
-		WRITE( "flagUseReqWageInfo", V( "flagUseReqWageInfoChg" ) );
+		WRITE( "flagHireOrder2", V( "flagHireOrder2Chg" ) );
+		WRITE( "flagFireOrder2", V( "flagFireOrder2Chg" ) );
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
-		WRITE( "flagFireOrder", V( "flagFireOrderChg" ) );
+		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
 		WRITE( "nQemp", V( "nQempChg" ) );
 	}
@@ -93,7 +99,10 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 // fires in sector 1, scaled and rounded up
 j = floor( ( VL( "L1e", 1 ) - v[2] - v[3] ) / k );
 
-// check firing worker by worker in sector 1 pool, older workers fired first
+// order firing list
+order_workers( ( int ) V( "flagFireOrder1" ), workers, false );
+
+// check firing worker by worker in sector 1 pool
 for ( i = 0, it = workers->begin(); i < j && it != workers->end(); )
 {
 	object *worker = it->ptr;
@@ -117,10 +126,6 @@ Number of workers hired by firms in sector 1.
 Start the labor market hiring all workers needed in sector 1.
 */
 
-// support function: shuffling a list & leaving current jobs
-void shuffle_list( set *list );
-void quit_worker( object *worker );
-
 V( "fires1e" );									// make sure firing is done
 V( "fires2e" );									// in both sectors
 V( "applAvg" );									// and applications are done
@@ -136,13 +141,10 @@ set *candidates = & V_P_COUNTRY( firms1candidates );
 // get current top wage offered (and also sort the offers list)
 v[1] = V( "woMax2" );
 
-if ( V( "flagSearchSect1" ) == 0 )				// prefer most skilled?
-	// sort sector 1 candidate list in decreasing skills order
-	candidates->sort( descend );
-else
-	shuffle_list( candidates );					// shuffle sector candidate list
+// sort sector 1 candidate list according to the defined mode
+order_workers( ( int ) V( "flagHireOrder1" ), candidates, false );
 
-// hire the most skilled or expensive candidates until queue is exhausted
+// hire the ordered candidates until queue is exhausted
 i = 0;											// counter to hired workers
 while ( j > 0 && candidates->size() > 0 )
 {
@@ -158,7 +160,7 @@ while ( j > 0 && candidates->size() > 0 )
 			quit_worker( cur );
 
 		// set wage
-		candidate.attr = v[1];					// save initial wage in list
+		candidate.attr1 = v[1];					// save initial wage in list
 		WRITES( cur, "_w", v[1] );				// update worker object
 		// flag hiring and set employer and vintage to be used by worker
 		WRITES( cur, "_justHired", 1 );
@@ -198,17 +200,13 @@ its demand for labor), the order firms hire is draw each time period.
 As result, the variable contains the total number of hires.
 */
 
-// support functions: shuffling an objects array into a list & leaving jobs
-void shuffle_array( object **ptr, int size, set *list );
-void quit_worker( object *worker );
-
 V( "hires1e" );									// make sure sector 1 is done
 
 k = V( "laborScale" );							// labor scaling
-int hStrat = V( "flagUseReqWageInfo" );			// hiring strategy
 set *offers = & V_P_COUNTRY( firms2wo );		// wage offers list
 
-if ( hStrat == 1 || V( "flagHeterWage" ) == 0 )	// workers presented req. wages?
+// workers req. wages are being considered?
+if ( V( "flagWageOffer" ) == 1 || ! V( "flagHeterWage" ) )
 	// shuffle the firms list to force random pickup every time step
 	shuffle_array( V_P_COUNTRY( firms2ptr ), V( "N2" ), offers );
 
@@ -217,21 +215,15 @@ for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 {
 	cur = it->ptr;								// pointer to current firm
 	
-	int fStrat = hStrat;						// assume firm is pre-change
-//	if ( VS( cur, "_postChg2" ) )
-//		fStrat = V( "flagUseReqWageInfoChg" );
-	
-	if ( fStrat == 0 )							// workers submitted skills?
-		// sort firm's candidate list in decreasing skills order
-		EXECS_EXT( cur, extFirm2, candidates, sort, descend );
-	else
-		// sort firm's candidate list in increasing wages order
-		EXECS_EXT( cur, extFirm2, candidates, sort, ascend );
+	// sort firm's candidate list according to the defined strategy
+	int hOrder = VS( cur, "_postChg2" ) ? V( "flagHireOrder2Chg" ) : 
+										  V( "flagHireOrder2" );// hiring order
+	order_workers( hOrder, & PS_EXT( cur, extFirm2 ) -> candidates, false );
 
 	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
-	// hire the most skilled or cheaper candidates until queue is exhausted
+	// hire the ordered candidates until queue is exhausted
 	h = 0;										// firm hiring counter
 	while ( j > 0 && EXECS_EXT( cur, extFirm2, candidates, size ) > 0 )
 	{
@@ -247,7 +239,7 @@ for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 				quit_worker( cur1 );
 
 			// set wage
-			candidate.attr = v[1];				// save initial wage in list
+			candidate.attr1 = v[1];				// save initial wage in list
 			WRITES( cur1, "_w", v[1] );			// update worker object
 			// flag hiring and set employer and vintage to be used by worker
 			WRITES( cur1, "_justHired", 1 );
@@ -748,15 +740,15 @@ Also sorts the firms offer list in decreasing order.
 
 set *offers = & V_P_COUNTRY( firms2wo );		// wage offers list
 
-offers->sort( descend );						// sort according to value
+offers->sort( descend1 );						// sort according to value
 
 it = offers->end();								// end of list (no firm)
 --it;											// pointer to last firm
-WRITE( "woMin2", it->attr );					// update min here (timing)
+WRITE( "woMin2", it->attr1 );					// update min here (timing)
 
 it = offers->begin();							// pointer to first firm
 
-RESULT( it->attr )								// best offer value
+RESULT( it->attr1 )								// best offer value
 
 
 EQUATION( "woMin2" )
@@ -1081,6 +1073,28 @@ It is calculated when variable sAvg2 is computed
 V( "sAvg2" );									// force updating
 
 RESULT( CURRENT )								// never change value here
+
+
+EQUATION( "sMin1" )
+/*
+Minimum workers skills in sector 1
+*/
+
+if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
+	END_EQUATION( 1.0 );						// skills = 1
+
+set *workers = & V_P_COUNTRY( firms1workers );	// pointer to workers pool (s.1)
+
+v[0] = INFINITY;								// current minimum
+
+for ( it = workers->begin( ); it != workers->end( ); ++it )
+{
+	v[1] = VS( it->ptr, "_s" );					// worker current skills
+	if ( v[1] < v[0] )
+		v[0] = v[1];							// keep minimum					
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "f2postChg" )
