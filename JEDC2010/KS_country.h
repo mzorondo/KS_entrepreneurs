@@ -48,7 +48,8 @@ struct KScountry
 KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 		 T( lsdT ), N2( lsdN2 ), N1( lsdN1 ), N1f( lsdN1f )
 {
-	void error_hard(void);		// LSD crash management
+	// LSD crash management
+	void error_hard( const char *logText, const char *boxTitle, const char *boxText = "" );
 	
 	// allocate dynamic space for arrays (allow for heterogeneous countries)
 	g = new double**[T];		// matrice 3D frequenze macchine
@@ -70,8 +71,8 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || vintProd == NULL || Td == NULL || 
 		 Tdw == NULL || firms2wgtd == NULL || firms2ptr == NULL )
 	{
-		plog( "\n Error: out of memory." );
-		error_hard( );
+		char msg[] = "out of memory allocating KS data structures";
+		error_hard( msg, "Out of memory" );
 	}
 
 	for(int i = 0; i < T; ++i)
@@ -90,8 +91,8 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL ||
 			vintProd[ i ] == NULL )
 		{
-			plog( "\n Error: out of memory." );
-			error_hard( );
+			char msg[] = "out of memory allocating KS data structures";
+			error_hard( msg, "Out of memory" );
 		}
 
 		for(int j = 0; j < N1; ++j)
@@ -108,8 +109,8 @@ KScountry( long lsdT, long lsdN2, long lsdN1, long lsdN1f ):
 			if( g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || g_c[i][j] == NULL || 
 				gtemp[i][j] == NULL || s2A2[i][j] == NULL || CQ2A2[i][j] == NULL || age[i][j] == NULL )
 			{
-				plog( "\n Error: out of memory." );
-				error_hard( );
+				char msg[] = "out of memory allocating KS data structures";
+				error_hard( msg, "Out of memory" );
 			}
 		}
 	}
@@ -309,7 +310,6 @@ ColumnVector ppi{2};			// Indice prezzi produzione
 ColumnVector U{2};				// Tasso di disoccupazione
 ColumnVector w{3};				// Salario
 ColumnVector G{2};				// Componente domanda esogena
-ColumnVector ftot{3};			// Somma market share
 ColumnVector diff_w{2};			// Diff. prima salario
 ColumnVector diff_cpi{2};		// Diff. cpi
 ColumnVector GDP{3};			// GDP
@@ -343,7 +343,6 @@ double payback;					// Risultato payback
 double cmax;					// Costo massimo per payback
 double N1r;						// Numero imprese industria 1 in tipo real
 double N2r;						// Numero imprese industria 2 in tipo real
-double N2eff;					// Numero imprese effettivo
 double epss;					// Random number from Normal distribution
 double NW;						// Net Worth per razionamento
 double LD1tot;					// Domanda lavoro aggregata industria machine tool (effective)
@@ -362,8 +361,6 @@ double Lexit2;					// labor exit rate in sector 2
 double Lvacan1;					// labor vacancy rate in sector 1
 double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
-double l2m;						// Medie
-double p2m;
 double LSe;
 double d_cpi;
 double d_Am;
@@ -388,7 +385,6 @@ double nmp_temp;
 double Amax;
 double prestmax;
 double A1m;
-double ftot1;
 double Itot;
 double D1tot;
 double npayback;

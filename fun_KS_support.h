@@ -51,15 +51,13 @@ void shuffle_array( object **array, int size, set *list )
 void quit_worker( object *worker )
 {
 	set::iterator it;
-	object *cur;
-	set *workers = & VS_P_COUNTRY( worker->up, firms1workers );	
-												// pointer to worker pool
 	
 	int k = VS( worker->up, "laborScale" );		// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
+		set *workers = & VS_P_COUNTRY( worker->up, firms1workers );	
 		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
@@ -78,7 +76,7 @@ void quit_worker( object *worker )
 		// remove from previous employer's workers list, if found
 		if ( it != EXECS_EXT( firm, extFirm2, workers, end ) )
 		{
-			cur = VS_EXT( worker, extWorker, employer2 );
+			object *cur = VS_EXT( worker, extWorker, employer2 );
 			INCRS( cur, "_quits2", k );
 			EXECS_EXT( firm, extFirm2, workers, erase, it );
 		}
@@ -98,20 +96,24 @@ void quit_worker( object *worker )
 #define MODE_EXIT 5								// fire all when firm exiting
 
 
-// order firing list for firm in sector 2
-void order_workers( int order, set *workers, bool update = true )
+// update workers attributes in firm' worker list
+void update_workers( object *caller, set *workers )
 {
-	// update workers attributes if required
-	if ( update )
-		for ( set::iterator it = workers->begin( ); it != workers->end( ); ++it )
-		{
-			it->attr1 = VS( it->ptr, "_w" );		// save wage,
-			it->attr2 = VLS( it->ptr, "_s", 1 );	// skills,
-			it->attr3 = VLS( it->ptr, "_pBack", 1 );// payback,
-			it->attr4 = VLS( it->ptr, "_Te", 1 );	// and time in job to list
-		}
+	for ( set::iterator it = workers->begin( ); it != workers->end( ); ++it )
+	{
+		double w = VS( it->ptr, "_w" );
+		double s = VLS( it->ptr, "_s", 1 );
+		it->attr1 = w;							// save wage,
+		it->attr2 = s;							// compound skills,
+		it->attr3 = w / s;						// payback,
+		it->attr4 = VLS( it->ptr, "_Te", 1 );	// and time in job to list
+	}
+}
 
-	// order workers list according to the current firing order
+
+// order firing list for firm in sector 2
+void order_workers( int order, set *workers )
+{
 	switch ( order )
 	{
 		case 0:									// random order
@@ -164,6 +166,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 										   VS( firm->up, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
+	// update workers attributes
+	update_workers( firm->up, & PS_EXT( firm, extFirm2 ) -> workers );
 	order_workers( fOrder, & PS_EXT( firm, extFirm2 ) -> workers );
 	
 	// check firing worker by worker
@@ -174,7 +178,16 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		object *worker = it->ptr;
 		it1 = it++;								// save current, points next
 		int Te = VLS( worker, "_Te", 1 ) + 1;
+		int age =  VS( worker, "_age" );
 
+		// check retirement
+		if ( Tr > 0 && age >= Tr )				// retiring?
+			fire = true;						// yes: mark for firing
+		else
+			// contract not finished and firm not exiting market?
+			if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
+				continue;						// go to next worker
+			
 		// wage under unemployment benefit? Worker quits
 		if ( VS( worker, "_w" ) < unBenef )
 		{
@@ -183,28 +196,17 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			INCRS( firm, "_quits2", k );		// account quitting
 		}
 			
-		
-		// contract not finished and firm not exiting market?
-		if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
-			continue;							// go to next worker
-
-		// check retirement
-		if ( Tr > 0 && Te >= Tr )				// retiring?
-			fire = true;						// yes: mark for firing
-			
 		switch ( mode )							// handle different modes
 		{
 			case MODE_ALL:						// fire all workers
 			case MODE_EXIT:						// firm exiting market
 				fire = true;					// simply fire
 				break;
-
 			case MODE_IPROT:					// fire only unprotected
 				if ( *redCap < xsCap )			// not enough fires?
 					if ( Te <= Tp )				// is worker yet unprotected
 						fire = true;
 				break;
-
 			case MODE_PBACK:					// fire negative paybacks
 				// negative payback (attrib.) or required labor reduction
 				if ( it->attr3 < 0 )
@@ -214,7 +216,6 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 				if ( *redCap < xsCap )			// not enough fires?
 					fire = true;
 				break;
-
 			default:							// all other cases: do nothing
 				break;
 		}
@@ -222,6 +223,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		if ( fire )								// if marked, process firing
 		{
 			WRITES( worker, "_employed", 0 );	// register fire
+			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
 			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
 			EXECS_EXT( firm, extFirm2, workers, erase, it1 );
 			++i;								// scaled equivalent fires

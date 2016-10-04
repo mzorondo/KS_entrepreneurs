@@ -26,17 +26,23 @@ Job search discouragement (parameter flagSearchDisc)
 1 - global search probability (aggregate unemployment)
 2 - individual search probability (individual unemployment)
 
+Sector 2 hiring sequence (parameter flagHireSeq)
+---------------------
+0 - firms hire workers in random order
+1 - firms offering higher wages  first
+
 Sectors 1 & 2 hiring order (parameters flagHireOrder1, flagHireOrder2)
 --------------------------
 0 - random order
 1 - higher wage workers first
 2 - lower wage workers first
-3 - higher skills workers first (requires flagLearnByUsing=1 to be meaningful)
-4 - lower skills workers first (requires flagLearnByUsing=1 to be meaningful)
+3 - higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 - lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
 5 - higher payback period workers first
 6 - lower payback period workers first
 7 - old hired workers first
 8 - recent hired workers first
+9 - do not reorder (test only)
 
 Sectors 1 & 2 firing order (parameters flagFireOrder1, flagFireOrder2)
 --------------------------
@@ -52,10 +58,16 @@ Sector 2 firing rule operation (parameter flagFireRule)
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
 
+Wage indexation heteregeneity (parameter flagHeterWage)
+-----------------------------
+0 - firm and worker level homogeneous (K+S default)
+1 - firm-level heterogeneity only
+2 - worker-level heterogeneity
+
 Wage offer mode (parameter flagWageOffer)
 ---------------
-0 - propose wage premium
-1 - propose lowest possible wage
+0 - propose wage premium (don't consider requested wages)
+1 - propose lowest possible wage based on workers' requested wages
 
 Wage premium mode (parameter flagWagePremium)
 -----------------
@@ -79,17 +91,19 @@ Limit negative productivity indexation (parameter flagNegProdWage)
 0 - Negative productivity shocks on wages are allowed
 1 - Negative productivity shocks on wages are capped at 0
 
-Level of wage heteregeneity (parameter flagHeterWage)
----------------------------
-0 - firm and worker level homogeneous (K+S default)
-1 - firm-level heterogeneity only (require flagUseReqWageInfo=0)
-2 - firm and worker-level heterogeneity
-
-Worker level learning cumulativeness (parameter flagLearnByUsing)
+Worker-level learning cumulativeness (parameter flagWorkerLBU)
 ------------------------------------
-0 - no worker level learning-by-using
-1 - learning-by-using-vintage at the worker level (can't be used with flagLBU=1)
-2 - learning-by-tenure at the worker level
+0 - no worker-level learning
+1 - worker-level learning-by-using-vintage
+2 - worker-level learning-by-tenure
+3 - worker-level learning-by-using-vintage & learning-by-tenure
+
+Worker-level learning in sector 1 (parameter flagLearnSect1)
+---------------------------------
+0 - no learning, preserve skills
+1 - no learning, reducing skills (like unemployed)
+2 - learning, increasing skills (like sector 2)
+3 - learning with minimum skills in sector 1
 
 Sector 2 firm-specific regime change (flagAllFirmsChg)
 ---------------------------
@@ -100,6 +114,7 @@ Regime change control and parameters (TregChg)
 ------------------------------------
 0 = no regime change during simulation
 t = regime change in t by changing parameters:
+	flagHireSeq -> flagHireSeqChg
 	flagFireRule -> flagFireRuleChg
 	flagFireOrder1 -> flagFireOrder1Chg
 	flagFireOrder2 -> flagFireOrder2Chg
@@ -125,7 +140,11 @@ wu = multiple of the average wage to calculate unemployment benefit (<1)
 aliq = tax rate to pay for unemployment benefit
 epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
+f2trdChg = minimum market share threshold of "regime changed" type firms (0=all firms equal)
+f2minPostChg = absolute minimum probability (floor) of new post-change firms after t=TregChg
+delta = the multiplicative learning step rate (>0)
+sigmaT0 = the initial tenure skills of workers (>0)
+omega3 = the sensitivity of firm competitiveness to product quality
 wcapx = wage change multiple cap (>1), set to 0 for no cap
 maxShort1 = maximum shortage allowed in sector 1 (0-1)
-f2CritChg = minimum market share of "regime changed" type firms (0=all firms equal)
 

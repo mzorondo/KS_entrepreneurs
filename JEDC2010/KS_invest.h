@@ -222,7 +222,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 	{
 		for (tt = t0; tt <= t; tt++)
 		{
-			if( flagLBU == 1 )							// only use skill if applicable
+			if( flagFirmLBU == 1 )						// only use skill if applicable
 			{
 				firmSkill = s2A2[tt - 1][i - 1][j - 1];	// current firm skill for that vintage
 				pubSkill = sigmaA2;						// current public skills for new vintage
@@ -313,7 +313,7 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 		{
 			for (tt = t0; tt <= t; tt++)
 			{
-				if( flagLBU == 1 )						// only use skill if applicable
+				if( flagFirmLBU == 1 )					// only use skill if applicable
 					skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
 
 				if (g_c[tt - 1][i - 1][j - 1] > 0 && ( skill * A(tt, i) ) > Amax)
@@ -328,7 +328,7 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 
 		if (nmachprod>0)
 		{
-			if( flagLBU == 1 )								// only use skill if applicable
+			if( flagFirmLBU == 1 )							// only use skill if applicable
 				skill = s2A2[tmax - 1][imax - 1][jmax - 1];	// current skill for best vintage
 
 			if (g_c[tmax - 1][imax - 1][jmax - 1] >= nmp_temp)	// Produzione resid. <= dim. macchina

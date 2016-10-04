@@ -77,7 +77,7 @@ double flagMuStick;				// Flag for mark-up return-to-the-average stickness
 								// =0 no mark-up return-to-the-average mechanism
 								// >0 intensity of the mark-up return-to-the-average stickness
 
-int flagLBU;					// learning-by-use is in action for firms in sector 2 
+int flagFirmLBU;				// learning-by-use is in action for firms in sector 2 
 								// =0 no learning
 								// =1 learning-by-using at firm level
 

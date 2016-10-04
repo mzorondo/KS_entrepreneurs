@@ -254,6 +254,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 
 void ALLOC(void)								// Alloca domanda beni di consumo
 {
+	ColumnVector ftot(3);						// Somma market share
+	
 	n = 1;
 	ftot = 0;
 	if (cpi(1)>0)

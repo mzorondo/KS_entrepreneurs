@@ -5,8 +5,8 @@ string LONGSTR(long);							// Convert int to string
 
 struct vintageElem								// element of table of vintages
 {
-	double sp, spLag;							// public skills for vintage
-	double sAvg, sAvgLag;						// average skills for vintage
+	double sVp, sVpLag;							// public skills for vintage
+	double sVavg, sVavgLag;						// average skills for vintage
 	long workers;								// current workers using
 };
 

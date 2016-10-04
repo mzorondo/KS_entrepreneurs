@@ -1,6 +1,7 @@
 void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
 
 {
+	double N2eff = N2r;					// Numero imprese effettivo
 	double skill = 1;							// skill level (default is 1)
 
  	if (flagTCGEN == 1 && flagTC == 2 && t == 2)	// con progr. tecn. det. bisogna modficare
@@ -10,7 +11,6 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			A(1, i) = A0*(1 + uu);
 	}
 
-	N2eff = N2r;													// Numero imprese effettivo
 	for (j = 1; j >= N2; j++)										// Ke puo essere > 0 solo se entry nel settore 2
 	{															// non e random
 		if (Ke(j)>0 && flagENTRY<2)
@@ -76,7 +76,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				g[tt - 1][i - 1][j - 1] = gtemp[tt - 1][i - 1][j - 1];
 				g_c[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 
-				if ( flagLBU == 1 )						// only use skill if applicable
+				if ( flagFirmLBU == 1 )					// only use skill if applicable
 					skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
 
 				if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / ( skill * A(tt, i) ) > p2(2, j) && flagPC == 1)
@@ -107,7 +107,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				for (i = 1; i <= N1; i++)
 					for (tt = t0; tt <= t; tt++)
 					{
-						if( flagLBU == 1 )						// only use skill if applicable
+						if( flagFirmLBU == 1 )					// only use skill if applicable
 							skill = s2A2[tt - 1][i - 1][j - 1];	// current skill for that vintage
 
 						// calculate costs using the real firm average wages

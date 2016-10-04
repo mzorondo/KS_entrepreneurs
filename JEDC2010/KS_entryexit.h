@@ -461,6 +461,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			}
 		}
 	}
+
+	ColumnVector ftot(3);							// Somma market share
 	ftot = 0;										// Riscaliamo quote mercato
 	
 	for (j = 1; j <= N2; j++)

@@ -27,13 +27,116 @@ if ( ! V( "_ind_ee2" ) )						// not an entrant?
 if ( t < ( int ) V( "TregChg" ) )				// before regime change?
 	END_EQUATION( 0 );							// it's pre-change type
 
-if ( ! V( "critThrshChg" ) ) 					// critical threshold not met?
+if ( ! V( "f2critChg" ) ) 						// critical threshold not met?
 	v[0] = 1;									// firm of post-change type
 else
-	if ( V( "f2CritChg" ) > 0 )					// post-change threshold active?
-		v[0] = RND < VL( "f2postChg", 1 ) ? 1 : 0;// draw type according distrib.
+	if ( V( "f2trdChg" ) > 0 )					// post-change threshold active?
+	{
+		v[1] = max( VL( "f2postChg", 1 ), V( "f2minPostChg" ) ); // prob. floor
+		v[0] = RND < v[1] ? 1 : 0;				// draw type according distrib.
+	}
 	else
 		v[0] = 0;
+
+RESULT( v[0] )
+
+
+EQUATION( "_f2e" )
+/*
+Effective market share of firm in sector 2. It is computed using a replicator 
+equation over the relative competitiveness of the firm.
+*/
+
+if ( ! V( "_op2" ) )							// non-operational entrant?
+	v[0] = 0;
+else
+	v[0] = VL( "_f2", 1 ) * ( 1 + V( "chi" ) * ( V( "_E2e" ) / V( "Eavg2" ) - 1 ) );
+
+if ( v[0] < V( "exit2" ) )						// firm too small?
+	v[0] = 0;									// mark for exit
+	
+RESULT( min( v[0], 1 ) )						// limit to 1
+
+
+EQUATION( "_E2e" )
+/*
+Effective competitiveness of a firm in sector 2, considering the price, 
+unfilled demand and the quality of the product for the consumer
+*/
+
+if ( ! V( "_op2" ) )							// non-operating entrant?
+	END_EQUATION( VL( "Eavg2", 1 ) );			// average competitiveness
+	
+v[1] = V( "pMin2" );
+v[2] = V( "pMax2" );
+v[3] = V( "lMin2" );
+v[4] = V( "lMax2" );
+v[5] = V( "qMin2" );
+v[6] = V( "qMax2" );
+
+// rescaled to [0,1] price
+v[7] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
+// rescaled to [0,1] unfilled demand
+v[8] = v[4] > v[3] ? ( V( "_l2" ) - v[3] ) / ( v[4] - v[3] ) : 0;
+// rescaled to [0,1] quality
+v[9] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
+
+RESULT( - V( "omega1" ) * v[7] - V( "omega2" ) * v[8] + V( "omega3" ) * v[9] )
+
+
+EQUATION( "_q2" )
+/*
+Product quality of a firm in sector 2.
+Equal to the average of the log tenure skills of workers.
+*/
+
+v[0] = i = 0;									// accumulators
+CYCLE_EXT( it, extFirm2, workers )				// run through all employees
+{
+	v[0] += VS( it->ptr, "_sT" );
+	i++;
+}
+
+RESULT( i > 0 ? v[0] / i : V( "sTmin" ) )
+
+
+EQUATION( "_d_Qd2e" )
+/*
+Desired production change (absolute) for a firm in sector 2, 
+considering its previous potential as base
+*/
+
+v[1] = V( "_Qd2" );								// desired production
+
+if ( V("_Q2") < 1 )								// is firm exiting ?
+	v[0] = 0;
+else
+	if ( V( "_ind_ee2" ) )						// is firm entering?
+		v[0] = v[1];							// start from zero
+	else
+		v[0] = v[1] - VL( "_Qp2e", 1 );			// estimate change
+
+RESULT( v[0] )
+
+
+EQUATION( "_Q2e" )
+/*
+Effective production for a firm in sector 2
+*/
+
+v[1] = V( "_Qd2" );								// desired production
+v[2] = V( "_Qp2e" );							// potential production
+
+if ( V("_Q2") < 1 )								// is firm exiting?
+	v[0] = 0;
+else
+	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
+		v[0] = v[1];							// start from zero
+	else
+		if ( v[1] > v[2] ) 
+			v[0] = v[2];						// production labor constrained
+		else
+			v[0] = v[1];						// ok to produce desired quant.
 
 RESULT( v[0] )
 
@@ -47,27 +150,16 @@ May be different from the effective change in employed labor due to the
 detailed firing and hiring processes that consider individual skills of workers.
 */
 
-V( "sAvg2" );									// make sure vintage table updt.
+i = V( "_ind_ee2" );							// prod. of existing workers
+v[1] = V( "_d_Qd2e" );							// incremental production
 
-j = V( "_fornit" );								// current machine supplier
-v[1] = VS_O_COUNTRY( PARENT, A, t, j );			// vintage max. productivity
-
-if ( V( "flagLBU" ) )							// firm level learning-by-use?
-	v[2] = VS_O_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
+if ( i || v[1] > 0 )							// entrant or growing/hiring?
+	v[0] = v[1] / V( "_A2p" );					// yes:use expected productivity
 else
-	v[2] = VS_2S_COUNTRY( PARENT, vintProd, t - 1, j - 1, sp ) * v[1];	
-												// expected prod. of new workers
-
-v[3] = V( "_ind_ee2" ) ? v[2] : VL( "_A2e", 1 );// prod. of existing workers
-v[4] = V( "_d_Qd2e" );							// incremental production
-
-if ( v[4] > 0 || v[3] == 0 )					// growing or invalid prod?
-	v[0] = v[4] / v[2];							// yes:use expected productivity
-else
-	v[0] = v[4] / v[3];							// no: use past productivity
+	v[0] = v[1] / VL( "_A2e", 1 );				// no: use past productivity
 
 // fire all but not more
-v[0] = floor( max( v[0], V( "_ind_ee2" ) ? 0 : - VL( "_L2e", 1 ) ) );
+v[0] = floor( max( v[0], i ? 0 : - VL( "_L2e", 1 ) ) );// don't overfire
 
 RESULT( v[0] )
 
@@ -102,29 +194,28 @@ else
 			// always fire retiring guys
 			v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
 			break;
-
 		case 2:									// only fire if firm downsizing
 			// production being reduced and extra capacity is expected?
 			if ( V( "_d_Qd2e" ) < 0 && v[1] > 0 )// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
+			else								// just handle retirement
+				v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
 			break;
-
 		case 3:									// only fire if firm at losses
 			// production being reduced and extra capacity is expected?
 			if ( VL( "_Pi2", 1 ) < 0 && v[1] > 0 )	// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
+			else								// just handle retirement
+				v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
 			break;
-
 		case 4:									// fire if payback is achieved
 			// fire negative payback workers
 			v[0] = fire_workers( p, MODE_PBACK, v[1], &v[2] );
 			break;
-
 		case 5:									// fire when contract ends
 			// fire all workers with finished contracts
 			v[0] = fire_workers( p, MODE_ALL, v[1], &v[2] );
 			break;
-
 		case 6:									// reg. 5 until t=T, then reg. Y
 			// fire non needed, non stable workers
 			v[0] = fire_workers( p, MODE_IPROT, v[1], &v[2] );
@@ -143,7 +234,7 @@ Wage offer to workers in queue of firm in sector 2
 if ( V( "_d_Ld2e" ) <= 0 )						// nobody to hire?
 {
 	EXEC_EXT( extFirm2, candidates, clear );	// clear existing applic. queue
-	END_EQUATION( CURRENT );					// keep current offer
+	END_EQUATION( VL( "woAvg2", 1 ) );			// minimum pro-forma offer
 }
 	
 h = V( "_ind_ee2" );							// entrant in period flag
@@ -190,7 +281,7 @@ else
 						v[4] * v[8] + v[11] * v[12];
 				break;
 
-			case 2:
+			case 2:								// endogenous mechanism (WP2)
 				// introduce noise it the firm reading of the average offers
 				v[9] = VL( "woAvg2", 1 );
 				v[9] = norm( v[9], V( "woErrSD" ) * v[9] );
@@ -210,7 +301,7 @@ else
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = V( "_postChg2" ) ? V( "flagHireOrder2Chg" ) : 
 										V( "flagHireOrder2" );
-		order_workers( hOrder, & P_EXT( extFirm2 ) -> candidates, false );
+		order_workers( hOrder, & P_EXT( extFirm2 ) -> candidates );
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
@@ -223,8 +314,20 @@ else
 			if ( ++i >= j )
 				break;							// stop when enough workers
 		}
-		// ###### TEMPORARY (UN)FIX - WRONG!!!! ######
-		v[0] = it->attr1;
+	}
+}
+
+// check for abnormal change
+v[13] = V( "wcapx" );							// wage cap multiplier
+if ( ! h && v[13] > 0 )
+{
+	v[14] = v[0] / CURRENT;						// calculate multiple
+	v[15] = v[14] < 1 ? 1 / v[14] : v[14];
+	if ( v[15] > v[13] )						// explosive change?
+	{
+		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
+		if ( ! fast  )
+			plog( "\n Warning: too big wage offer! (capped)" );
 	}
 }
 
@@ -242,20 +345,6 @@ if ( ! h )
 
 // under unemployment benefit or minimum wage? Adjust if necessary
 v[0] = max( v[0], max( V( "wUnemp" ), V( "wMinPolicy" ) ) );
-
-// check for abnormal change
-v[13] = V( "wcapx" );							// wage cap multiplier
-if ( ! h && v[13] > 0 )
-{
-	v[14] = v[0] / CURRENT;						// calculate multiple
-	v[15] = v[14] < 1 ? 1 / v[14] : v[14];
-	if ( v[15] > v[13] )						// explosive change?
-	{
-		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-		if ( ! fast  )
-			plog( "\n Warning: too big wage offer! (capped)" );
-	}
-}
 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr1 = v[0] };
@@ -383,47 +472,6 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_d_Qd2e" )
-/*
-Desired production change (absolute) for a firm in sector 2, 
-considering its previous potential as base
-*/
-
-v[1] = V( "_Qd2" );								// desired production
-
-if ( V("_Q2") < 1 )								// is firm exiting ?
-	v[0] = 0;
-else
-	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
-		v[0] = v[1];							// start from zero
-	else
-		v[0] = v[1] - VL( "_Qp2e", 1 );			// estimate change
-
-RESULT( v[0] )
-
-
-EQUATION( "_Q2e" )
-/*
-Effective production for a firm in sector 2
-*/
-
-v[1] = V( "_Qd2" );								// desired production
-v[2] = V( "_Qp2e" );							// potential production
-
-if ( V("_Q2") < 1 )								// is firm exiting?
-	v[0] = 0;
-else
-	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
-		v[0] = v[1];							// start from zero
-	else
-		if ( v[1] > v[2] ) 
-			v[0] = v[2];						// production labor constrained
-		else
-			v[0] = v[1];						// ok to produce desired quant.
-
-RESULT( v[0] )
-
-
 EQUATION( "_Qp2e" )
 /*
 Potential production with existing workers for a firm in sector 2
@@ -447,9 +495,27 @@ v[1] = V( "_Qp2e" );							// effective production
 RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// util = real / potential
 
 
+EQUATION( "_A2p" )
+/*
+New workers potential productivity for firm in sector 2
+*/
+
+V( "sVavg2" );									// make sure vintage table updt.
+
+j = V( "_fornit" );								// current machine supplier
+v[1] = VS_O_COUNTRY( PARENT, A, t, j );			// vintage max. productivity
+
+if ( V( "flagFirmLBU" ) )						// firm level learning-by-use?
+	v[0] = VS_O_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
+else
+	v[0] = VS_2S_COUNTRY( PARENT, vintProd, t - 1, j - 1, sVp ) * v[1];	
+												// expected prod. of new workers
+RESULT( v[0] )
+
+
 EQUATION( "_A2e" )
 /*
-Labor potential productivity for firm in sector 2
+Labor effective productivity for firm in sector 2
 */
 
 if ( t == 1 )									// handle initial condition
@@ -459,7 +525,7 @@ v[1] = V( "_L2e" );								// effective number of workers
 v[2] = V( "_Qp2e" );							// potential capacity
 
 if ( v[1] == 0 || v[2] == 0 )					// invalid data?
-	v[0] = CURRENT;								// keep current productivity
+	v[0] = V( "_A2p" );							// new workers productivity
 else
 	v[0] = v[2] / v[1];							// calculate new
 
@@ -487,27 +553,27 @@ v[0] = max( v[0], - v[1] * v[3] );
 RESULT( v[0] )
 
 
-EQUATION( "_sAvg2" )
+EQUATION( "_sVavg2" )
 /*
-Weighted average workers skills of a firm in sector 2
+Weighted average workers vintage skills of a firm in sector 2
 */
 
-if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
-	END_EQUATION( 1.0 );						// skills = 1
+i = V( "flagWorkerLBU" );						// worker-level learning mode
+if ( i == 0 || i == 2 )							// no learning by vintage mode?
+	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = v[1] = 0;								// accumulators
-
 CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 {
 	v[1] += v[2] = VS( it->ptr, "_Q" );			// worker current production
-	v[0] += VS( it->ptr, "_s" ) * v[2] ;		// add worker potential
+	v[0] += VS( it->ptr, "_sV" ) * v[2] ;		// add worker potential
 }
 
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {
 	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
 	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
-						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sp );
+						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sVp );
 }												// assume public skills
 else
 	v[0] /= v[1];								// weighthed average
@@ -515,24 +581,42 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_sMin2" )
+EQUATION( "_sTmin2" )
 /*
-Minimum workers skills of a firm in sector 2
+Minimum workers tenure skills of a firm in sector 2
 */
 
-if ( V( "flagLearnByUsing" ) == 0 )				// no learning by using
-	END_EQUATION( 1.0 );						// skills = 1
+i = V( "flagWorkerLBU" );						// worker-level learning mode
+if ( i == 0 || i == 1 )							// no learning by tenure mode?
+	END_EQUATION( 1 );							// skills = 1
 	
-v[0] = INFINITY;								// current minimum
-
+v[0] = DBL_MAX;									// current minimum
 CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 {
-	v[1] = VS( it->ptr, "_s" );					// worker current skills
+	v[1] = VS( it->ptr, "_sT" );				// worker current skills
 	if ( v[1] < v[0] )
 		v[0] = v[1];							// keep minimum					
 }
 
-RESULT( v[0] )
+RESULT( v[0] == DBL_MAX ? CURRENT : v[0] )		// handle the no worker case
+
+
+EQUATION( "_sAvg2" )
+/*
+Weighted average workers compound skills of a firm in sector 2
+*/
+
+if ( V( "flagWorkerLBU" ) == 0 )				// no learning by using
+	END_EQUATION( 1 );							// skills = 1
+	
+v[0] = i = 0;									// accumulators
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+{
+	v[0] += VS( it->ptr, "_s" );				// add worker compound skills
+	i++;
+}
+
+RESULT( ( i > 0 ) ? v[0] / i : 1 )				// handle the no worker case
 
 
 EQUATION( "_oldVint2" )

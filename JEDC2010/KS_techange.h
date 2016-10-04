@@ -480,7 +480,7 @@ void LEARNINGBYUSING(void)								// calculate learning-by-using skills of firm 
 	double Qj;											// production of a machine vintage in t for firm j
 	double nA2tot;										// total number of machines of vintage installed
 
-	if( flagLBU != 1 )									// only execute if required, to save time
+	if( flagFirmLBU != 1 )								// only execute if required, to save time
 		return;
 
 	// First update the private skills of firms in sector 2

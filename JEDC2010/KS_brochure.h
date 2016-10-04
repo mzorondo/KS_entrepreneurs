@@ -1,5 +1,7 @@
 void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio brochure
 {
+	ColumnVector ftot(3);			// Somma market share
+	
 	ftot = 0;
 	flag = 0;
 

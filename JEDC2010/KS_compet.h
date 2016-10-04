@@ -1,6 +1,10 @@
 void COMPET2(void)				// Calcolo competitivita e market share industria manifatturiera 
 
 {
+	ColumnVector ftot(3);			// Somma market share
+	double N2eff = 0;				// Numero imprese effettivo
+	double p2m = 0, l2m = 0;		// Medie
+	
 	Em2(1) = 0;
 
 	if (flagENTRY < 2)								// Random Copy
@@ -10,9 +14,6 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 	}
 	else											// Chi entra compra beni capitali
 	{
-		p2m = 0;
-		l2m = 0;
-		N2eff = 0;
 		for (j = 1; j <= N2; j++)
 		{
 			if (Ke(j) == 0)							// Calcolo media escludendo imprese 
@@ -84,7 +85,6 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 		ftot(3) += f2(3, j);
 	}
 
-	ftot1 = 0;
 	if (ftot(1) == 0 || ftot(2) == 0 || ftot(3) == 0)
 		plog("\n ERRORE: ftot=0!!!");
 	for (j = 1; j <= N2; j++)
@@ -92,6 +92,5 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 		f2(1, j) /= ftot(1);
 		f2(2, j) /= ftot(2);
 		f2(3, j) /= ftot(3);
-		ftot1 += f2(1, j);
 	}
 }

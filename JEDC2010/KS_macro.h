@@ -1,6 +1,8 @@
 void MACRO(void)						// Calcolo variabili macro
 
 {
+	double N2eff = 0;					// Numero imprese effettivo
+	
 	Debtot2 = 0;
 	Debtot1 = 0;
 	Am(1) = 0;
@@ -36,7 +38,6 @@ void MACRO(void)						// Calcolo variabili macro
 	Qtot1 = Q1.Sum();
 	if (Qtot1 == 0)
 		contQtot1++;
-	N2eff = 0;
 	N2lI = 0;
 	N2hI = 0;
 	N2lEI = 0;
