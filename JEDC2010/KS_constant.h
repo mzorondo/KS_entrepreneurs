@@ -126,7 +126,8 @@ double delta6;			// Parametro aspettative estrapolative (0.0000001 - 0.00000001 
 
 double Crec;			// Unfulfilled past consumption recover limit (as fraction of current consumption)
 
-double short1max;		// max labor shortage that can be imposed on sector 1 (increase shortage in sector 2)
+double short1max;		// max labor shortage that can be imposed on sector 1 (increase shortage in sector 2) (0-1)
+double LD1max;			// maximum share of labor market for sector 1 (production workers) (0-1)
 
 double sigmaA2;			// initial using skills for firms [0, 1]
 double alpha1A2;		// level of opportunities of learning-by-using for firms

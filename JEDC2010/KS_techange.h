@@ -143,9 +143,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	#define RD_LIMIT 0.2
 	if ( LD1rdtot > RD_LIMIT * LS )						// hard limit in R&D (20% of total labor supply)
 	{
-		if ( ! fast )
-			plog( "\n Warning: R&D labor shortage!" );
 		shortage = RD_LIMIT * LS / LD1rdtot;			// shortage factor
+		LOG( "\n R&D labor shortage (t=%d): shortage=%.3lf", t, shortage );
 	}
 
 	for (i = 1; i <= N1; i++)
@@ -159,7 +158,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			RDin(i) = RD(1, i)*xi;
 			RDim(i) = RD(1, i)*(1 - xi);
 			if ( t == 1 )
-				plog( "\n Warning: innovation driven by sales (success rate -> 100%)" );
+				LOG( "\n Innovation driven by sales (success rate -> 100%)" );
 		}
 		else													// R&D reale (utilizza lavoratori)
 		{
@@ -271,7 +270,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				}
 			}
 			if (A1pinn(i) == 0 || A1inn(i) == 0 || A1p(i) == 0 || A1(i) == 0)
-				plog("\n ERRORE A1=0!!!");
+				plog("\n ERRORE: A1=0!!!");
 		}
 
 		if (Imm(i) == 1)									// Impresa imita
@@ -430,8 +429,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			A1ptop(1) = A1p(i);
 	}
 	if ((A1top(1) == 1 || A1ptop(1) == 1) && t>1)
-		if( ! fast )
-			plog( "\n Warning: A1top or A1ptop == 1 in t > 1!!!" );
+		LOG( "\n A1top or A1ptop == 1 (t=%d)", t );
 
 	for (i = 1; i <= N1; i++)									// Calcolo max produttività imprese esistenti
 	{

@@ -16,8 +16,11 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	Kexp = 0;
 	f2exit = 0;
 	n2exit = 0;
+	Em2(1) = 0;
 	ColumnVector orders( N1 );			// count total orders in the last nexit1 periods
 	orders = 0;
+	// exit statistics
+	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0, nexit2Q = 0;
 
 	for (i = 1; i <= N1; i++)
 	{
@@ -30,11 +33,24 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			nwm1++;						// Numero imprese sopravvissute industria 1
 		}
 		else
+		{
+			int ord = orders( i ), nclient1 = nclient( 1, i ), nclient2 = nclient( 2, i ), nclient3 = nclient( 3, i ), nclient4 = nclient( 4, i );
+			double W1i = W1(1, i);
+			
 			ind_ee1(i) = 1;				// Se impresa muore ee1 = 1
+
+			if ( ! ( orders( i ) >= exit1 ) )	// keep exit statistics
+				nexit1MS++;
+			else
+				if ( ! ( W1(1, i) > 0 ) )
+					nexit1W++;
+		}
 	}
 	
 	if (nwm1 == 0)							// prevent killing all firms (keep larger)
 	{
+		LOG( "\n Almost all firms in sector 1 killed (t=%d)", t );
+		
 		double bestOrders = -1;
 		int bestFirm = 1;
 		for ( i = 1; i <= N1; ++i )			// find the best dead firm
@@ -63,12 +79,25 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		else
 		{
 			if (Ke(j) == 0)				// Impresa non e entrata nel turno precedente
+			{
 				ind_ee2(j) = 1;			// Se impresa muore, ee2 = 1
+				
+				if ( ! ( f2(1, j) >= exit2 ) )	// keep exit statistics
+					nexit2MS++;
+				else
+					if ( ! ( W2(1, j) > 0 ) )
+						nexit2W++;
+					else
+						if ( ! ( Q2(1, j) >= 1 ) )
+							nexit2Q++;
+			}
 		}
 	}
 
 	if ( nwm2 == 0 )						// prevent killing all firms (keep largest)
 	{
+		LOG( "\n Warning: almost all firms in sector 2 killed (t=%d)", t );
+		
 		double bestK = -1;
 		int bestFirm = 1;
 		for ( j = 1; j <= N2; ++j )			// find the largest dead firm
@@ -94,8 +123,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 			gtemp[t - 1][i - 1][bestFirm - 1] = newMach;
 			g_c[t - 1][i - 1][bestFirm - 1] = newMach;
 			age[t - 1][i - 1][bestFirm - 1] = 1;
-			if( ! fast )
-				plog( "\n Warning: last firm had no machine!" );
+			LOG( "\n Last firm in sector 2 had no machine (t=%d)", t );
 		}
 		Km += K( bestFirm );
 		W2m += W2(1, bestFirm);
@@ -104,6 +132,12 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	
 	W2m /= nwm2;
 	Km /= nwm2;
+	
+	if ( ( double ) ( nexit1MS + nexit1W ) / N1 > 0.2 || ( double ) ( nexit2MS + nexit2W + nexit2Q ) / N2 > 0.2 )
+		LOG( "\n Too many exits (t=%d): nexit1=%d/%d%% (MS=%d W=%d)  nexit2=%d/%d%% (MS=%d W=%d Q=%d)",
+			 t, nexit1MS + nexit1W, ( int ) ( 100 * ( nexit1MS + nexit1W ) / N1 ), nexit1MS, nexit1W, 
+			 nexit2MS + nexit2W + nexit2Q, ( int ) ( 100 * ( nexit2MS + nexit2W + nexit2Q ) / N2 ), 
+			 nexit2MS, nexit2W, nexit2Q );
 
 	if (flagENTRY >= 2 )							// Se entry settore 2 non e random copy
 	{												// chi entra al tempo t, dovra avere
@@ -132,6 +166,9 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		indforn = int(fornit(j));				// vengono consegnate
 		if (ind_ee1(indforn) == 1)
 		{
+			if ( orders( indforn ) == 0 && W1( 1, indforn ) > 0 )
+				LOG( "\n Exiting firm with customer and W1>0 (t=%d/firm1=%d)", t, indforn );
+			
 			for (i = 1; i <= N1; i++)
 			{
 				for (tt = t0; tt <= t; tt++)
@@ -145,8 +182,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				f2(1, j) = 0;
 				f2(2, j) = 0;
 				f2(3, j) = 0;
-				if ( !fast )
-					plog("\n Impresa appena entrata non ha K x morte fornitore!!!");
+				LOG( "\n Impresa appena entrata non ha K x morte fornitore (t=%d/firm2=%d)", t, j );
 			}
 			EI(1, j) = 0;
 			EI(2, j) = 0;
@@ -162,12 +198,8 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	{
 		if ( ind_ee1(i) == 1 )					// Condizione di uscita
 		{
-			if ( orders( i ) >= 1 && W1(1, i) <= 0 && !fast )
-			{
-				char out[128];
-				sprintf(out, "\n Uscita per W1! %lf", W1(1, i));
-				plog(out);
-			}
+			if ( orders( i ) >= 1 && W1(1, i) <= 0 )
+				LOG( "\n Uscita per W1 (t=%d/firm1=%d): W1=%.3g", t, i, W1(1, i));
 
 			next1++;
 			for (j = 1; j <= N2; j++)			// Se impresa muore, cancello i suoi clienti
@@ -193,7 +225,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				}
 				if ( flag == 0 )
 				{
-					double bestW = - INFINITY;
+					double bestW = - DBL_MAX;
 					int bestFirm = 1;
 					for ( ii = 1; ii <= N1; ++ii )				// find the best firm alive
 						if ( ind_ee1(ii) == 0 && W1(1, ii) > bestW )
@@ -212,6 +244,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				p1(2, i) = p1(2, iii);
 				A1p(i) = A1p(iii);
 				A(t, i) = A1(iii);
+				nclient.Column(i) = nclient.Column(iii);
 			}
 			else if ( flagENTRY == 1 || flagENTRY == 3)	// Entra impresa medio piccola
 			{
@@ -253,11 +286,11 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 					plog("\n ERRORE: A1p=0!!!");
 				p1(1, i) = (1 + mi1)*c1(i);
 				p1(2, i) = p1(1, i);
+				nclient.Column( i ) = 1;			// to prevent early exit
 				if (A1(i) > A1max && A1p(i) > A1pmax)
 				{
 					contA1entry++;
-					if ( !fast )
-						plog("\n Produttivita entry > incumbent!");
+					LOG( "\n Produttivita entry > incumbent (t=%d/firm1=%d)", t, i );
 				}
 			}
 			else
@@ -331,7 +364,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				}
 				if ( flag == 0 )
 				{
-					double bestW = - INFINITY;
+					double bestW = - DBL_MAX;
 					int bestFirm = 1;
 					for ( jj = 1; jj <= N2; ++jj )			// find the best dead firm
 						if ( ind_ee2(jj) == 1 && W2(1, jj) > bestW )
@@ -407,8 +440,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 					Ke(j) = floor(Ke(j) / dim_mach)*dim_mach;
 					if (Ke(j) <= 0)
 					{
-						if ( ! fast )
-							plog("\n Ke=0 dopo arrotondamento! Forzato Ke=1!");
+						LOG( "\n Ke=0 dopo arrotondamento, forzato Ke=1 (t=%d/firm2=%d)", t, j );
 						Ke(j) = dim_mach;
 						//W2(1,j)=p1(1,rni)+u*dim_mach*(1+theta)*w(1)/A1(rni);
 						W2(1, j) = p1(1, rni) + dim_mach*w(1) / A1(rni);
@@ -462,6 +494,9 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 	}
 
+	if (next2 > nextmax2)
+		nextmax2 = next2;
+
 	ColumnVector ftot(3);							// Somma market share
 	ftot = 0;										// Riscaliamo quote mercato
 	
@@ -471,7 +506,10 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		ftot(2) += f2(2, j);
 		ftot(3) += f2(3, j);
 	}
-	Em2(1) = 0;
+
+	if ( ftot(1) > 1.2 )
+		LOG( "\n Severe market share redistribution (>20%) (t=%d)", t );
+	
 	for (j = 1; j <= N2; j++)
 	{
 		f2(1, j) = ftot(1) > 0 ? f2(1, j) / ftot(1) : 1 / ( double ) N2;
@@ -479,16 +517,12 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		f2(3, j) = ftot(3) > 0 ? f2(3, j) / ftot(3) : f2(2, j);
 	}
 
-	if (next2 > nextmax2)
-		nextmax2 = next2;
-
 	for (i = 1; i <= N1; i++)
 	{
 		// save orders history before shuffling customers lists again
-		nclient(4, i) = nclient(3, i);
-		nclient(3, i) = nclient(2, i);
-		nclient(2, i) = nclient(1, i);
-	
+		for ( int h = nexit1; h > 1; --h )
+			nclient( h, i ) = nclient( h - 1, i );
+
 		nclient(1, i) = 0;
 		for (j = 1; j <= N2; j++)
 			nclient(1, i) += Match(j, i);
@@ -531,10 +565,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 		if ( ( int ) machtemp != 0)
 		{
-			char out[128];
-			sprintf(out, "\n Warning: K != g[]!!!   TRE   %lf", machtemp);
-			if ( ! fast )
-				plog(out);
+			LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp);
 			n_mach(j) = round( contmach );
 			K(j)=n_mach(j)*dim_mach;
 		}

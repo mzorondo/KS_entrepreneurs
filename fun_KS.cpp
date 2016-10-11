@@ -10,6 +10,9 @@
  
  ******************************************************************************/
 
+// disable/enable full logging (FAST=true/false)
+#define FAST false								
+
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
 
 // C++ additional standard libraries
@@ -32,8 +35,6 @@ set::iterator it, it1;							// iterators to list sets
 
 MODELBEGIN
 
-fast = true;									// disable full logging (=true)
-
 //DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
 /*========================= WORKER OBJECT EQUATIONS ==========================*/
@@ -52,6 +53,10 @@ fast = true;									// disable full logging (=true)
 
 #include "JEDC2010/KS_lsd_bridge.h"				// update LSD variables with K+S
 
+/*======================= STATISTICS ONLY EQUATIONS ==========================*/
+
+#include "fun_KS_stats.h"
+
 /*================= BACK BRIDGE FROM LSD EQUATIONS TO K+S  ===================*/
 
 EQUATION( "feedLaborMkt" )
@@ -61,21 +66,21 @@ Feed labor market results back into main K+S country object
 
 if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 {
-	V( "f2rescale" );							// check market shares are ok
-
 	// first make sure labor market is closed for the period
 	WRITE_COUNTRY( hires1tot, V( "hires1e" ) );	// hires in sector 1
 	WRITE_COUNTRY( hires2tot, V( "hires2e" ) );	// hires in sector 2
 	WRITE_COUNTRY( fires1tot, V( "fires1e" ) );	// fires in sector 1
 	WRITE_COUNTRY( fires2tot, V( "fires2e" ) );	// fires in sector 2
 
-	v[1] = V( "LD1tot" ) + V( "LD1rdtot" );		// total workers in sector 1
-	v[2] = V( "L2e" );
+	v[1] = V( "L1e" ) + V( "L2e" );				// total workers
+	v[2] = V( "LD1dtot" ) + V( "LD1rdtot" );	// labor demand in sector 1
 	
 	WRITE_COUNTRY( LS, V( "Le" ) );				// total labor supply
-	WRITE_COUNTRY( LD, v[1] + v[2] );			// total labor demand
-	WRITE_COUNTRY( LD2, v[1] + v[2] - V( "LD1rdtot" ) );	// demand except R&D
-	WRITE_COUNTRY( LD2tot, v[2] );				// labor demand in sector 2
+	WRITE_COUNTRY( LD, v[1] );					// total labor demand
+	WRITE_COUNTRY( LDprod, v[1] - V( "LD1rdtot" ) );// demand except R&D
+	WRITE_COUNTRY( LD1tot, V( "L1e" ) );		// labor demand in sector 1
+	WRITE_COUNTRY( LD2tot, V( "L2e" ) );		// labor demand in sector 2
+	WRITE_COUNTRY( LD1dtot, v[2] );				// desired labor demand sector 2
 	WRITE_COUNTRY( LD2dtot, V( "Ld2e" ) );		// desired labor demand sector 2
 	WRITE_COUNTRY( Lentry1, V( "Lentry1e" ) );	// labor entry rate in sector 1
 	WRITE_COUNTRY( Lentry2, V( "Lentry2e" ) );	// labor entry rate in sector 2
@@ -89,13 +94,13 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 	WRITE_O_COUNTRY( w, V( "wAvgEmp" ), 1 );	// average wage for employed
 	WRITE_O_COUNTRY( Em2, V( "Eavg2" ), 1 );	// average competitiveness
 
-	v[2] = V( "wAvg1");							// average wage in sector 1
+	v[3] = V( "wAvg1" );						// average wage in sector 1
 
 	// inject firm level data
 	CYCLE( cur, "Firm1" )						// sector 1 firms
 	{
 		i = VS( cur, "ID1" );					// firm ID
-		WRITE_O_COUNTRY( w1, v[2], i );
+		WRITE_O_COUNTRY( w1, v[3], i );
 	}
 
 	V( "fAvg2" );								// make sure m.s. are rescaled
@@ -111,6 +116,8 @@ if ( V( "flagFeedLaborMkt" ) == 1 )				// feed back flag
 		WRITE_O_COUNTRY( s2, VS( cur, "_sAvg2" ), j );	// avg. firm skills
 		WRITE_O_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 	// firm avg. wage
 	}
+	
+	V( "f2rescale" );							// rescale all m.s. legacy lags
 }
 
 RESULT( V( "flagFeedLaborMkt" ) )
@@ -135,8 +142,8 @@ Extend the firm (sector 2) and worker objects in this object to allow for
 the more sophisticated labor market (it is run only once).
 */
 
-if ( ! fast && V( "flagFeedLaborMkt" ) == 0 )
-	plog( "\n Warning: labor market feedback into K+S turned off!" );
+if ( V( "flagFeedLaborMkt" ) == 0 )
+	LOG( "\n Warning: labor market feedback into K+S turned off!" );
 
 // round some labor market parameters to integer values
 WRITE( "nQemp", round( V( "nQemp" ) ) );
@@ -158,12 +165,10 @@ if ( v[0] == 0 )								// setting from existing objects
 else
 	if ( v[0] != i )							// is scaling needed?
 	{
-		if ( ! fast )
-			plog( "\n Warning: Labor being scaled!");
+		LOG( "\n Warning: Labor being scaled!");
 		if( ( int ) v[0] % i != 0 ) 			// scale has to be integer
 		{
-			if ( ! fast )
-				plog( " (LS0 adjusted downwards)" );
+			LOG( " (LS0 adjusted downwards)" );
 			WRITE( "LS0", v[0] - ( int ) v[0] % i );
 		}
 		WRITE( "laborScale", V( "LS0" ) / i );	// set scaling

@@ -115,13 +115,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 						A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 					}
 			else
-				if ( ! fast )
-					plog("\n Firm has no machine!!! ");
+				LOG( "\n Firm has no machine (t=%d/firm2=%d)", t, j );
 			
 			if ( c2(1, j) <= 0 || A2(j) <= 0 )
 			{
-				if ( n_mach(j) > 0 && ! fast )
-					plog( "\n Warning: invalid unit cost c2 or productivity A2!!!" );
+				if ( n_mach(j) > 0 )
+					LOG( "\n Warning: invalid unit cost c2 or productivity A2 (t=%d/firm2=%d)", t, j );
 				c2(1, j) = c2tot;							// use average cost
 				A2(j) = Am2;								// and average productivity
 			}
@@ -139,11 +138,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			else 
 				mu2( 1, j ) = mu2( 2, j );
 			
-			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) && !fast ) {
-				char out[128];
-				sprintf(out, "\n mark-up fuori range 0-1:   %lf", mu2(1, j));
-				plog(out);
-			}
+			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) )
+				LOG( "\n mark-up fuori range 0-1 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+			
 			p2(1, j) = (1 + mu2(1, j))*c2(1, j);						// Nuovo prezzo
 			if (p2(1, j) < pmin)
 			{
@@ -151,13 +148,11 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				p2(1, j) = pmin;
 				if (p2(2, j) < pmin)
 					p2(2, j) = pmin;
-				if ( ! fast )
-					plog("\n Warning: p2 = pmin!!! ");
-				
+				LOG( "\n p2 = pmin (t=%d/firm2=%d)!!!", t, j );
 			}
 		}
 	}
-
+	
 	for (j = 1; j <= N2; j++)
 	{											// Se impresa che produce beni di consumo non ha
 		if ( isnan( fornit( j ) ) || fornit(j) < 1 || fornit(j) > N1)	// il fornitore, perche e morto nel turno precedente
@@ -239,13 +234,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 		if ( ( int ) machtemp != 0)
 		{
-			char out[128];
-			sprintf(out, "\n Warning: K != g[]!!!   UNO   %lf", machtemp);
-			if ( ! fast )
-				plog(out);
+			LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
 			n_mach(j) = round( contmach );
 			K(j)=n_mach(j)*dim_mach;
-
 		}
 	}
 }

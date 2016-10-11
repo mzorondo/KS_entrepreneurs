@@ -29,7 +29,6 @@ Label Root
 			Var: _E2e
 			Var: _JO2
 			Var: _L2e
-			Var: _Lc2
 			Var: _Ld2e
 			Var: _d_Ld2e
 			Var: _Lu2e
@@ -120,6 +119,7 @@ Label Root
 		Param: Crec
 		Param: K0
 		Param: LS0
+		Param: LD1max
 		Param: N1
 		Param: N1f
 		Param: N2
@@ -313,7 +313,6 @@ Label Root
 		Var: feedLaborMkt
 		Var: d_Am1
 		Var: Aavg2e
-		Var: d_Aavg2e
 		Var: JO1
 		Var: JO2
 		Var: Le
@@ -343,6 +342,7 @@ Label Root
 		Var: woMin2
 		Var: wAvg
 		Var: wAvgEmp
+		Var: wAvgRealEmp
 		Var: wAvg1
 		Var: wAvg2
 		Var: wUnemp
@@ -360,7 +360,6 @@ Label Root
 		Param: topVint2
 		Param: wAvgLarg2
 		Param: wAvgReal
-		Param: wAvgRealEmp
 		Param: wGini
 		Param: wLogSD
 		Param: wMax
@@ -456,7 +455,7 @@ Object: Country C	1
 Param: flagFRONT 0 n + n n	2
 Param: flagFRONTEX 0 n + n n	0
 Param: flagPAT 0 n + n n	0
-Param: flagENTRY 0 n + n n	2
+Param: flagENTRY 0 n + n n	3
 Param: flagdie 0 n + n n	1
 Param: flagdieW 0 n + n n	0
 Param: flagdieP 0 n + n n	0
@@ -478,6 +477,7 @@ Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
 Param: K0 0 n + n n	800
 Param: LS0 0 n + n n	250000
+Param: LD1max 0 n + n n	0.2
 Param: N1 0 n + n n	50
 Param: N1f 0 n + n n	50
 Param: N2 0 n + n n	200
@@ -512,7 +512,7 @@ Param: gdrift 0 n + n n	42000
 Param: gpar 0 n + n n	1.01
 Param: kinf 0 n + n n	0.1
 Param: ksup 0 n + n n	0.9
-Param: nexit1 0 n + n n	4
+Param: nexit1 0 n + n n	8
 Param: uinf 0 n + n n	-0.15
 Param: usup 0 n + n n	0.15
 Param: ustar 0 n + n n	0.01
@@ -558,7 +558,7 @@ Param: psi2 0 n + n n	1
 Param: psi3 0 n + n n	0
 Param: psi4 0 n + n n	0.5
 Param: psi5 0 n + n n	0
-Param: chi 0 n + n n	-1
+Param: chi 0 n + n n	1
 Param: sigmaA2 0 n + n n	0.5
 Param: theta 0 n + n n	0.1
 Param: xi 0 n + n n	0.5
@@ -570,18 +570,18 @@ Var: d_Am 0 s + n n
 Var: Am1 1 s + n n	1
 Var: Am2 0 s + n n
 Var: A_sd 0 s + n n
-Var: Cons 0 s + n n
-Var: Cpast 0 s + n n
+Var: Cons 0 n + n n
+Var: Cpast 0 n + n n
 Var: Creal 0 s + n n
-Var: D1tot 0 s + n n
-Var: D2tot 0 s + n n
+Var: D1tot 0 n + n n
+Var: D2tot 0 n + n n
 Var: Deb 0 s + n n
-Var: DebonGDP 0 s + n n
+Var: DebonGDP 0 n + n n
 Var: Debtot1 0 s + n n
 Var: Debtot2 0 s + n n
 Var: Def 0 s + n n
-Var: DefonGDP 0 s + n n
-Var: Divtot 0 s + n n
+Var: DefonGDP 0 n + n n
+Var: Divtot 0 n + n n
 Var: DF1 0 s + n n
 Var: DF2 0 s + n n
 Var: EItot 0 s + n n
@@ -591,8 +591,8 @@ Var: diff_GDP 0 s + n n
 Var: GDP1 0 n + n n
 Var: H1 0 s + n n
 Var: H2 0 s + n n
-Var: Immtot2 0 s + n n
-Var: Inntot2 0 s + n n
+Var: Immtot2 0 n + n n
+Var: Inntot2 0 n + n n
 Var: Ir 0 s + n n
 Var: LD 0 s + n n
 Var: LD1tot 0 s + n n
@@ -601,19 +601,19 @@ Var: LD1dtot 0 s + n n
 Var: LD2dtot 0 s + n n
 Var: LD1rdtot 0 s + n n
 Var: LS 0 s + n n
-Var: Lentry1 0 s + n n
-Var: Lentry2 0 s + n n
-Var: Lexit1 0 s + n n
-Var: Lexit2 0 s + n n
-Var: Lvacan1 0 s + n n
-Var: Lvacan2 0 s + n n
+Var: Lentry1 0 n + n n
+Var: Lentry2 0 n + n n
+Var: Lexit1 0 n + n n
+Var: Lexit2 0 n + n n
+Var: Lvacan1 0 n + n n
+Var: Lvacan2 0 n + n n
 Var: Mutot 0 s + n n
 Var: Ntot 0 s + n n
 Var: dNtot 0 s + n n
-Var: N2hI 0 s + n n
-Var: N2hEI 0 s + n n
-Var: N2lI 0 s + n n
-Var: N2lEI 0 s + n n
+Var: N2hI 0 n + n n
+Var: N2hEI 0 n + n n
+Var: N2lI 0 n + n n
+Var: N2lEI 0 n + n n
 Var: Pitot1 0 s + n n
 Var: Pitot2 0 s + n n
 Var: Qtot1 0 s + n n
@@ -625,11 +625,11 @@ Var: SItot 0 s + n n
 Var: Tax 0 s + n n
 Var: U 0 s + n p
 Var: d_U 0 n + n n
-Var: Ushort 0 s + n n
+Var: Ushort 0 n + n n
 Var: Wtot1 0 s + n n
 Var: Wtot2 0 s + n n
-Var: ageavg 0 s + n n
-Var: agetop 0 s + n n
+Var: ageavg 0 n + n n
+Var: agetop 0 n + n n
 Var: cpi 0 s + n n
 Var: d_cpi 0 n + n n
 Var: diff_cpi 0 s + n n
@@ -670,70 +670,69 @@ Func: updFirms2ptr 0 n + n n
 Var: initLaborMkt 0 n + n n
 Var: feedLaborMkt 0 n + n n
 Var: d_Am1 0 n + n n
-Var: Aavg2e 1 s + n n	0
-Var: d_Aavg2e 1 n + n n	0
+Var: Aavg2e 1 n + n n	0
 Var: JO1 0 n + n n
 Var: JO2 0 n + n n
-Var: Le 0 s + n n
-Var: L1e 1 s + n n	0
-Var: L2e 0 s + d n
-Var: Ld2e 0 s + n n
+Var: Le 0 n + n n
+Var: L1e 1 n + n n	0
+Var: L2e 0 n + n n
+Var: Ld2e 0 n + n n
 Var: Lentry 0 s + n n
 Var: Lentry1e 0 n + n n
-Var: Lentry2e 0 s + n n
+Var: Lentry2e 0 n + n n
 Var: Lexit 0 s + n n
 Var: Lexit1e 0 n + n n
-Var: Lexit2e 0 s + n n
+Var: Lexit2e 0 n + n n
 Var: Lvacan1e 0 n + n n
-Var: Lvacan2e 0 s + n n
-Var: Luavg2e 0 s + n n
-Var: Q2e 0 s + n n
-Var: Qd2e 0 s + n n
-Var: Qu2e 0 s + n n
-Var: TeAvg 1 s + n n	0
-Var: Ue 1 s + n n	0
-Var: Us 0 s + n n
+Var: Lvacan2e 0 n + n n
+Var: Luavg2e 0 n + n n
+Var: Q2e 0 n + n n
+Var: Qd2e 0 n + n n
+Var: Qu2e 0 n + n n
+Var: TeAvg 1 n + n n	0
+Var: Ue 1 n + n n	0
+Var: Us 0 n + n n
 Var: d_Ue 1 n + n n	0
 Var: V 0 s + n p
 Var: wMinPolicy 0 s + n n
 Var: woAvg2 1 s + n n	0
-Var: woMax2 0 s + n n
-Var: woMin2 0 s + n n
-Var: wAvg 0 s + n n
-Var: wAvgEmp 1 s + n n	0
-Var: wAvg1 0 s + n n
-Var: wAvg2 1 s + n n	0
-Var: wUnemp 0 s + n n
-Var: applAvg 0 s + n n
-Var: fires1e 0 s + n n
-Var: fires2e 0 s + n n
+Var: woMax2 0 n + n n
+Var: woMin2 0 n + n n
+Var: wAvg 0 n + n n
+Var: wAvgEmp 1 n + n n	0
+Var: wAvgRealEmp 0 n + n n
+Var: wAvg1 0 n + n n
+Var: wAvg2 1 n + n n	0
+Var: wUnemp 0 n + n n
+Var: applAvg 0 n + n n
+Var: fires1e 0 n + n n
+Var: fires2e 0 n + n n
 Var: firms2wgtd 0 n + n n
-Var: hires1e 0 s + n n
-Var: hires2e 0 s + n n
-Var: oldVint2 1 s + n n	1
-Var: quits1 0 s + n n
-Var: quits2 0 s + n n
-Var: searchProb 0 s + n n
-Param: Llarg2 0 s + n n	0
-Param: topVint2 0 s + n n	0
-Param: wAvgLarg2 0 s + n n	0
-Param: wAvgReal 0 s + n n	0
-Param: wAvgRealEmp 0 s + n n	0
+Var: hires1e 0 n + n n
+Var: hires2e 0 n + n n
+Var: oldVint2 1 n + n n	1
+Var: quits1 0 n + n n
+Var: quits2 0 n + n n
+Var: searchProb 0 n + n n
+Param: Llarg2 0 n + n n	0
+Param: topVint2 0 n + n n	0
+Param: wAvgLarg2 0 n + n n	0
+Param: wAvgReal 0 n + n n	0
 Param: wGini 0 s + n n	0
-Param: wLogSD 0 s + n n	0
-Param: wMax 0 s + n n	0
-Param: wMin 0 s + n n	0
+Param: wLogSD 0 n + n n	0
+Param: wMax 0 n + n n	0
+Param: wMin 0 n + n n	0
 Param: wMaxEmp 0 s + n n	0
 Param: wMinEmp 0 s + n n	0
-Param: wLogSDEmp 0 s + n n	0
+Param: wLogSDEmp 0 n + n n	0
 Param: wrAvg 0 s + n n	0
 Param: wrLogSD 0 s + n n	0
-Param: wrMax 0 s + n n	0
-Param: wrMin 0 s + n n	0
+Param: wrMax 0 n + n n	0
+Param: wrMin 0 n + n n	0
 Param: wsAvg 0 s + n n	0
-Param: wsLogSD 0 s + n n	0
-Param: wsMax 0 s + n n	0
-Param: wsMin 0 s + n n	0
+Param: wsLogSD 0 n + n n	0
+Param: wsMax 0 n + n n	0
+Param: wsMin 0 n + n n	0
 Param: flagAllFirmsChg 0 n + n n	0
 Param: flagSearchMode 0 n + n n	1
 Param: flagSearchModeChg 0 n + n n	0
@@ -777,80 +776,79 @@ Param: f2critChg 0 n + n n	0
 Var: f2postChg 1 s + n p	0
 Var: sAvg 1 s + n n	1
 Var: sAvg1 1 n + n n	1
-Var: sTavg 1 s + n n	1
-Var: sTmax 0 s + n n
-Var: sTmin 1 s + n n	1
-Var: sTmin1 1 s + n n	0
+Var: sTavg 1 n + n n	1
+Var: sTmax 0 n + n n
+Var: sTmin 1 n + n n	1
+Var: sTmin1 1 n + n n	0
 Var: sVavg2 0 n + n n
 Var: Eavg2 1 s + n n	0
-Var: lAvg2 0 s + n n
-Var: lMax2 0 s + n n
-Var: lMin2 0 s + n n
-Var: pAvg2 0 s + n n
-Var: pMax2 0 s + n n
-Var: pMin2 0 s + n n
-Var: qAvg2 0 s + n n
-Var: qMax2 0 s + n n
-Var: qMin2 0 s + n n
-Var: pNavg2 0 s + n n
-Var: lNavg2 0 s + n n
-Var: qNavg2 0 s + n n
+Var: lAvg2 0 n + n n
+Var: lMax2 0 n + n n
+Var: lMin2 0 n + n n
+Var: pAvg2 0 n + n n
+Var: pMax2 0 n + n n
+Var: pMin2 0 n + n n
+Var: qAvg2 0 n + n n
+Var: qMax2 0 n + n n
+Var: qMin2 0 n + n n
+Var: pNavg2 0 n + n n
+Var: lNavg2 0 n + n n
+Var: qNavg2 0 n + n n
 
 Object: Firm1 C	50
 Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _A1p 0 n + n n
-Var: _A1scr 0 n + n n
-Var: _S1 0 n + n n
-Var: _size1 0 n + n n
-Var: _growth1 0 n + n n
-Var: _growthS1 0 n + n n
+Var: _A1p 0 s + n n
+Var: _A1scr 0 s + n n
+Var: _S1 0 s + n n
+Var: _size1 0 s + n n
+Var: _growth1 0 s + n n
+Var: _growthS1 0 s + n n
 
 Object: Firm2 C	200
 Param: ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _A2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _d_A2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2p 0 n + n n
-Var: _A2scr 0 n + n n
-Var: _E2e 0 s + n n
+Var: _A2scr 0 s + n n
+Var: _E2e 0 n + n n
 Var: _JO2 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _Lc2 0 n + n n
 Var: _Ld2e 0 n + n n
 Var: _d_Ld2e 0 n + n n
 Var: _Lu2e 0 n + n n
 Var: _Lvacan2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _Q2 0 s + n n
-Var: _Q2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _Qd2 0 s + n n
+Var: _Q2 0 n + n n
+Var: _Q2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Qd2 0 n + n n
 Var: _Qf2 0 n + n n
 Var: _Qp2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _d_Qd2e 0 n + n n
 Var: _Qu2e 0 n + n n
-Var: _S2 0 n + n n
+Var: _S2 0 s + n n
 Var: _f2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _f2e 0 s + n n
-Var: _l2 0 s + n n
-Var: _q2 0 s + n n
-Var: _p2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _f2e 0 n + n n
+Var: _l2 0 n + n n
+Var: _q2 0 n + n n
+Var: _p2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _sAvg2 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _sTmin2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _sVavg2 0 n + n n
 Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wAvg2 0 n + n n
 Var: _mu2 0 n + n n
-Var: _ind_ee2 0 s + n n
+Var: _ind_ee2 0 n + n n
 Var: _fires2e 0 n + n n
 Var: _hires2e 0 n + n n
 Var: _fornit 0 n + n n
-Var: _growth2 0 n + n n
-Var: _growthS2 0 n + n n
+Var: _growth2 0 s + n n
+Var: _growthS2 0 s + n n
 Var: _oldVint2 0 n + n n
 Var: _op2 0 n + n n
 Var: _postChg2 0 n + n n
 Var: _quits2 0 n + n n
-Var: _size2 0 n + n n
+Var: _size2 0 s + n n
 
 Object: Worker C	1000
 Param: ID 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -936,7 +934,7 @@ Flag per modalità entry
 =2 random copy SOLO settore 1
 =3 mai random copy
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_flagdie
@@ -1095,6 +1093,12 @@ Parameter_LS0
 Inizializzazione offerta lavoro iniziale
 _INIT_
 All 1 instances equal to 250000.
+END_DESCRIPTION
+
+Parameter_LD1max
+Maximum share of labor market for sector 1 (production workers) (0-1)
+_INIT_
+All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_N1
@@ -1302,9 +1306,9 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_nexit1
-Number of periods (1-4) for evaluating market share
+Number of periods (1-10) for evaluating market share
 _INIT_
-All 1 instances equal to 4.
+All 1 instances equal to 8.
 END_DESCRIPTION
 
 Parameter_uinf
@@ -1580,7 +1584,7 @@ END_DESCRIPTION
 Parameter_chi
 Replicator dynamics industria consumption good
 _INIT_
- All 1 instances equal to -1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_sigmaA2
@@ -2370,14 +2374,6 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_d_Aavg2e
-Effective variation in the average productivity in sector 2, SUBJECT TO LIMITS
-
-'d_Aavg2e' appears in the equation for: _w.
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
 Variable_JO1
 Open job positions in sector 1
 _INIT_
@@ -2581,6 +2577,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_wAvgRealEmp
+Real average wage (cpi adjusted) of employed workers
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_wAvg1
 Average wage received by workers in sector 1
 
@@ -2697,12 +2699,6 @@ END_DESCRIPTION
 
 Parameter_wAvgReal
 Real average wage (cpi adjusted) including unemployed
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_wAvgRealEmp
-Real average wage (cpi adjusted) of employed workers
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -3057,7 +3053,6 @@ END_DESCRIPTION
 
 Parameter_f2minPostChg
 Absolute minimum probability of a new firm being of the post change type (after TregChg only)
-
 _INIT_
 All 1 instances equal to 0.01.
 END_DESCRIPTION
@@ -3395,12 +3390,6 @@ Variable__L2e
 Effective labor available for firm in sector 2
 _INIT_
  All 200 instances equal to 0.
-END_DESCRIPTION
-
-Variable__Lc2
-Labor supply for the period (worker candidates queue size)
-_INIT_
-
 END_DESCRIPTION
 
 Variable__Ld2e

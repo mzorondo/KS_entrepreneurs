@@ -59,9 +59,8 @@ void INITIALIZE(void)
 	W2 = W20;
 	if ( ( long ) K0 % ( int ) dim_mach != 0 )
 	{
-		if ( ! fast )
-			plog( "\n Warning: K0 has to be a multiple of dim_mach, adjusting" );
 		K0 = ( floor( K0 / dim_mach ) + 1 ) * dim_mach;
+		LOG( "\n K0 has to be a multiple of dim_mach, adjusting to %.0lf", K0 );
 	}
 	K = K0;								// Inizializzo capitale impresa
 	LS = LS0;

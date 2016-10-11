@@ -17,7 +17,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 	Tax = 0;
 	CF = 0;
 	tax1 = 0;
-
+	
 	for (i = 1; i <= N1; i++)									// Industria macchinari
 	{
 		Pi1(i) = S1(1, i) - c1(i)*Q1(i) - RD(2, i) + r*W1(2, i) - r*Deb1(2, i);
@@ -33,10 +33,9 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 			tax1 = aliq*Pi1(i);
 			W1(1, i) -= tax1;
-			if (W1(1, i) < 0 && flagdieW == 0 && !fast)			// imprese posso morire x motivi finanziari
-			{
-				plog("\n W1 < tax!!! ");
-			}
+			if (W1(1, i) < 0 && flagdieW == 0)			// imprese posso morire x motivi finanziari
+				LOG( "\n W1 < tax (t=%d/firm1=%d)", t, i );
+				
 			if (W1(1, i) < 0 && flagdieW == 1)					// imprese non possono morire x motivi finanziari
 			{
 				W1(1, i) += tax1;
@@ -78,10 +77,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		else		// firm should not die because of financial reason
 			if (W1(1, i) <= 0)	// so adjust W1 and Deb1 if needed
 			{
-				char out[128];
-				sprintf(out, "\n W1 < 0 Dopo tasse %lf", W1(1, i));
-				if ( !fast )
-					plog(out);
+				LOG( "\n W1 < 0 Dopo tasse (t=%d/firm1=%d): W1=%.2lf", t, i, W1(1, i));
 				W1(1, i) = 0.1;
 				Deb1(1, i) = 0;
 			}
@@ -146,12 +142,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		if (p2(1, j) <= 0 && Ke(j) == 0)
 			plog("\n ERRORE: p2 = 0!");
 	}
-	if ( cpi(1) < 0.01 && ! fast )							// cpi >=1 per non fare
-	{
-		char out[128];
-		sprintf(out, "\n Warning: CPI < 0.01!!!  %lf", cpi(1)); // esploredere variabili reali
-		plog(out);
-	}
+	if ( cpi(1) < 0.01 )									// cpi >=1 per non fare
+		LOG( "\n CPI < 0.01 (t=%d): cpi=%.4lf", t, cpi(1)); // esploredere variabili reali
 
 	ALLOC();											// Alloco consumi ad imprese
 
@@ -246,18 +238,22 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		Wtot2 += W2(1, j);								// Ricchezza industria 2
 
 	}
-	if (!fast && (Wtot2 < 20000 || Wtot1 < 5000))
-		plog("\n Ricchezza netta in esaurimento!");
+	if (Wtot2 < 20000 || Wtot1 < 5000)
+		LOG( "\n Ricchezza netta in esaurimento (t=%d): Wtot1=%.0lf Wtot2=%.0lf", t, Wtot1, Wtot2 );
 }
 
 //--------------------------------------------------------------------------------------------
 
 void ALLOC(void)								// Alloca domanda beni di consumo
 {
-	ColumnVector ftot(3);						// Somma market share
+	RowVector f2temp( N2 );
+	RowVector Q2temp( N2 );
+	RowVector D2temp( N2 );
 	
-	n = 1;
-	ftot = 0;
+	double Cres = 0;
+	double ftot = 0;
+	int round = 1;
+	
 	if (cpi(1)>0)
 		Cres = Cons / cpi(1);
 	else
@@ -266,54 +262,43 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		sprintf(out, "\n ERRORE: cpi=0!!!     %lf", cpi(1));
 		plog(out);
 	}
-	D2tot = 0;
-	Cpast = 0;
 
 	for (j = 1; j <= N2; j++)
 	{
 		D2(1, j) = 0;
-		f_temp2(j) = f2(1, j);
-		ftot(1) += f_temp2(j);
+		ftot += f2temp(j) = f2(1, j);
 		Q2temp(j) = Q2(1, j) + N(2, j);
+		l2(j) = 1;							// l1=1 per via dei logaritmi
 	}
 
-	while (Cres >= 1 && ftot(1) > 0)			// Cicla finche tutta la domanda non e assegnata
-	{											// (Cres=0) o finche tutte le imprese razionano 	
-		Cresbis = Cres;							// (se net worth insufficiente, ftot=0)
+	while (Cres >= 1 && ftot > 0)			// Cicla finche tutta la domanda non e assegnata
+	{										// (Cres=0) o finche tutte le imprese razionano 	
+											// (se net worth insufficiente, ftot=0)
 		for (j = 1; j <= N2; j++)
 		{
-			if (f_temp2(j) > 0)
+			if (f2temp(j) > 0)
 			{
-				D_temp2(j) = Cres*f_temp2(j);
-				if (n == 1)
+				D2temp(j) = Cres*f2temp(j);
+				if (D2temp(j) <= Q2temp(j))	// Imprese soddisfano tutta la domanda
 				{
-					D2(1, j) += D_temp2(j);
+					D2(1, j) += D2temp(j);
+					Cres -= D2temp(j);
+					Q2temp(j) -= D2temp(j);
 				}
-				if (D_temp2(j) <= Q2temp(j))	// Imprese soddisfano tutta la domanda
+				else						// Imprese razionano
 				{
-					if (n > 1)
-						D2(1, j) += D_temp2(j);
-					Cresbis -= D_temp2(j);
-					Q2temp(j) -= D_temp2(j);
-					if (n == 1)
-						l2(j) = 1;				// Domanda non soddisfatta assegnata giro while
-				}								// l1=1 per via dei logaritmi
-				else							// Imprese razionano
-				{
-					if (n > 1)
-						D2(1, j) += Q2temp(j);
-					Cresbis -= Q2temp(j);
-					f_temp2(j) = 0;			// assegnazione domanda residua
-					if (n == 1)
-						l2(j) = 1 + D_temp2(j) - Q2temp(j);
+					D2(1, j) += Q2temp(j);
+					Cres -= Q2temp(j);
+					f2temp(j) = 0;			// assegnazione domanda residua
+					if (round == 1)
+						l2(j) += D2temp(j) - Q2temp(j);
 					Q2temp(j) = 0;
 				}
 			}
 		}
-		ftot(1) = f_temp2.Sum();
-		f_temp2 /= ftot(1);
-		Cres = Cresbis;
-		n++;
+		ftot = f2temp.Sum();
+		f2temp /= ftot;
+		round++;
 	}
 	Cpast = Cres;
 }

@@ -430,9 +430,10 @@ if ( v[11] > 0 )
 	v[13] = v[12] < 1 ? 1 / v[12] : v[12];
 	if ( v[13] > v[11] )						// explosive change?
 	{
+		v[14] = v[0];
 		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
-		if ( ! fast  )
-			plog( "\n Warning: too big wage adjustment! (capped)" );
+		LOG( "\n Abnormal wage adjustment (t=%d/worker=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+			 t, ( int ) V( "ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }
 	
@@ -490,9 +491,10 @@ if ( CURRENT > 0 && v[1] > 0 )
 	v[3] = v[2] < 1 ? 1 / v[2] : v[2];
 	if ( v[3] > v[1] )							// explosive change?
 	{
+		v[4] = v[0];
 		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
-		if ( ! fast  )
-			plog( "\n Warning: too big wage request! (capped)" );
+		LOG( "\n Abnormal wage adjustment (t=%d/worker=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+			 t, ( int ) V( "ID" ), CURRENT, v[4], v[3], v[0] );
 	}
 }
 

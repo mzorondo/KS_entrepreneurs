@@ -146,5 +146,6 @@ delta = the multiplicative learning step rate (>0)
 sigmaT0 = the initial tenure skills of workers (>0)
 omega3 = the sensitivity of firm competitiveness to product quality
 wcapx = wage change multiple cap (>1), set to 0 for no cap
-maxShort1 = maximum shortage allowed in sector 1 (0-1)
+short1max = maximum shortage allowed in sector 1 (0-1)
+LD1max = maximum share of labor market for sector 1 (production workers) (0-1)
 

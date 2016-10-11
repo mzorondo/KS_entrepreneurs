@@ -1,0 +1,327 @@
+/******************************************************************************
+
+	STATISTICS EQUATIONS
+	--------------------
+
+	Equations that are not required for the model to run but may produce
+	useful statistics for analysis.
+ 
+ ******************************************************************************/
+
+EQUATION( "Q2e" )
+/*
+Total production of sector 2 (effective)
+*/
+
+v[0] = 0;										// production accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Q2e" );
+
+RESULT( v[0] )
+
+
+EQUATION( "Qd2e" )
+/*
+Total desired production of sector 2 (effective)
+*/
+
+v[0] = 0;										// production accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Qd2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "Qu2e" )
+/*
+Average capacity utilization of sector 2
+*/
+
+v[0] = 0;										// sum of utilizations
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Qu2e" );
+
+RESULT( v[0] / V( "N2" ) )
+
+
+EQUATION( "Aavg2e" )
+/*
+Average productivity of firms in sector 2
+*/
+
+i = 0;											// valid cases count
+v[0] = 0;										// productivity accumulator
+CYCLE( cur, "Firm2" )
+{
+	v[1] = VS( cur, "_A2e" );
+	if ( ! NAMESPACE isnan( v[1] ) )
+	{
+		v[0] += v[1];
+		++i;
+	}
+}
+
+RESULT( v[0] / i )								// sum ( prod. ) / num. cases
+
+
+EQUATION( "pAvg2" )
+/*
+Average (weighted by effective production) price charged by firms in sector 2
+*/
+
+v[1] = V( "Q2e" );								// total production of sector 2
+
+v[0] = 0;										// accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_p2" ) * VS( cur, "_Q2e" );// compute weighted sum
+
+v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
+
+RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
+
+
+EQUATION( "lAvg2" )
+/*
+Average (weighted by effective production) unfilled demand of firms in sector 2
+*/
+
+v[1] = V( "Q2e" );								// total production of sector 2
+
+v[0] = 0;										// accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_l2" ) * VS( cur, "_Q2e" );// compute weighted average
+
+v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
+
+RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
+
+
+EQUATION( "qAvg2" )
+/*
+Average (weighted by effective production) product quality offered by firms 
+in sector 2
+*/
+
+v[1] = V( "Q2e" );								// total production of sector 2
+
+v[0] = 0;										// accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_q2" ) * VS( cur, "_Q2e" );// compute weighted average
+
+v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
+
+RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
+
+
+EQUATION( "pNavg2" )
+/*
+Average (weighted by effective production) price competitiveness of 
+firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "pMin2" );
+v[2] = V( "pMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "pAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "lNavg2" )
+/*
+Average (weighted by effective production) unfilled demand
+competitiveness of firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "lMin2" );
+v[2] = V( "lMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "lAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "qNavg2" )
+/*
+Average (weighted by effective production) product quality
+competitiveness of firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "qMin2" );
+v[2] = V( "qMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "V" )
+/*
+Effective vacancy rate (unfilled positions over total labor supply)
+*/
+
+RESULT( ( V( "JO1" ) + V( "JO2" ) ) / V( "Le" ) )
+
+
+EQUATION( "Lentry" )
+/*
+Entry rate of labor (hires over total labor)
+*/
+
+RESULT( ( V( "hires1e" ) + V( "hires2e" ) ) / V( "Le" ) )
+
+
+EQUATION( "Lexit" )
+/*
+Exit rate of labor (fires+quits over labor employed)
+*/
+
+v[1] = V( "fires1e" ) + V( "quits1" ) + V( "fires2e" ) + V( "quits2" );
+
+RESULT( v[1] / V( "Le" ) )
+
+
+EQUATION( "Luavg2e" )
+/*
+Average labor utilization in firms in sector 2
+Weighted by number of workers
+*/
+
+v[0] = 0;										// labor demand accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Lu2e" ) * VS( cur, "_L2e");
+
+v[1] = V( "L2e" );
+
+RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
+
+
+EQUATION( "wAvg" )
+/*
+Average wage received by workers (including unemployment benefits)
+Also updates several worker level wage statistics at once:
+	wAvgReal: real average wage (cpi adjusted)
+	wMax: highest wage
+	wMin: lowest wage
+	wrAvg: average wage requested by workers
+	wrMax: highest wage requested by workers
+	wrMin: lowest wage requested by workers
+	wsAvg: average satisficing wage of workers
+	wsMax: highest satisficing wage of workers
+	wsMin: lowest satisficing wage of workers
+	wLogSD: wage dispersion measured by the standard deviation of wage log
+	wrLogSD: log wage requested standard deviation
+	wsLogSD: satisficing log wage standard deviation
+	wGini: wage dispersion measured by the Gini index (Jasso-Deaton formula)
+*/
+
+i = 0;											// counter
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+v[11] = v[12] = v[13] = v[14] = 0;
+v[21] = v[22] = v[23] = v[24] = 0;
+v[5] = v[15] = v[25] = DBL_MAX;					// minimum register
+
+j = trunc( V( "Le" ) / V( "laborScale" ) );		// real number of worker objects
+double *rank = new double[ j ];					// allocate space for rank
+
+CYCLE( cur, "Worker" )							// consider all workers
+{
+	v[0] = VS( cur, "_w" );						// current wage
+	v[1] += v[0];								// sum of wages
+	v[2] += log( v[0] );						// sum of log wages
+	v[3] += pow( log( v[0] ), 2 );				// sum of squared log wages
+	v[4] = max( v[0], v[4] );					// max wage
+	v[5] = min( v[0], v[5] );					// min wage
+	
+	rank[ i++ ] = v[0];							// insert wage int rank array
+	
+	v[0] = VS( cur, "_ws" );					// current satisfacing wage
+	v[11] += v[0];								// sum of satisfacing wages
+	v[12] += log( v[0] );						// sum of log satisfacing wages
+	v[13] += pow( log( v[0] ), 2 );				// sum of sq. log satisf. wages
+	v[14] = max( v[0], v[14] );					// max satisfacing wage
+	v[15] = min( v[0], v[15] );					// min satisfacing wage
+	
+	v[0] = VS( cur, "_wr" );					// current requested wage
+	v[21] += v[0];								// sum of requested wages
+	v[22] += log( v[0] );						// sum of log requested wages
+	v[23] += pow( log( v[0] ), 2 );				// sum of sq. log req.  wages
+	v[24] = max( v[0], v[24] );					// max requested wage
+	v[25] = min( v[0], v[25] );					// min requested wage
+}
+
+// averages
+v[6] = v[1] / i;								// average of wages
+v[16] = v[11] / i;								// average of satisfacing wages
+v[26] = v[21] / i;								// average of requested wages
+
+// SDs
+v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+v[17] = sqrt( ( v[13] / i ) - pow( v[12] / i, 2 ) );// SD of log satisf. wages
+v[27] = sqrt( ( v[23] / i ) - pow( v[22] / i, 2 ) );// SD of log req. wages
+
+// sort rank in descending order
+sort( rank, rank + j, greater< double >() );
+
+for ( v[8] = v[9] = 0, k = 0; k < j; ++k )
+{
+	v[8] += ( k + 1 ) * rank[ k ];				// sum rank x wage
+	v[9] += rank[ k ];							// sum wage
+}
+
+delete [] rank;
+
+// apply the Jasso-Deaton formula
+v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
+
+v[0] = V( "cpi" );								// consumer price index
+v[0] = t == 1 ? 1 : v[0];						// handle initial period
+
+// write results into parameters
+WRITE( "wAvgReal", v[6] / v[0] );				// real wage
+WRITE( "wsAvg", v[16] );						// average satisficing wage
+WRITE( "wrAvg", v[26] );						// average requested wage
+WRITE( "wLogSD", v[7] );						// log wage SD
+WRITE( "wsLogSD", v[17] );						// log satisficing wage SD
+WRITE( "wrLogSD", v[27] );						// log requested wage SD
+WRITE( "wMax", v[4] );							// max wage
+WRITE( "wsMax", v[14] );						// max satisficing wage
+WRITE( "wrMax", v[24] );						// max requested wage
+WRITE( "wMin", v[5] );							// min wage
+WRITE( "wsMin", v[15] );						// min satisficing wage
+WRITE( "wrMin", v[25] );						// min requested wage
+WRITE( "wGini", v[10] );						// Gini index
+
+if ( j != i )
+	plog ( "\n Error: wrong number of Worker objects!" );
+
+RESULT( v[6] )
+
+
+EQUATION( "wAvgRealEmp" )
+/*
+Average real wage received by employed workers (excluding unemployment benefits)
+Also updates other worker level wage statistics at once:
+	wMaxEmp: highest wage of employed workers
+	wMinEmp: lowest wage of employed workers
+*/
+
+i = 0;											// counter
+v[1] = v[2] = 0;								// accumulators
+v[3] = DBL_MAX;									// minimum register
+
+CYCLE( cur, "Worker" )							// consider all workers
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		v[0] = VS( cur, "_w" );					// current wage
+		v[1] += v[0];							// sum of wages
+		v[2] = max( v[0], v[2] );				// max wage
+		v[3] = min( v[0], v[3] );				// min wage
+		
+		++i;
+	}
+
+v[6] = i > 0 ? v[1] / i : CURRENT;				// average of wages
+
+v[0] = V( "cpi" );								// consumer price index
+v[0] = t == 1 ? 1 : v[0];						// handle initial period
+
+// write results into parameters
+WRITE( "wMaxEmp", v[2] );						// max wage
+WRITE( "wMinEmp", v[3] );						// min wage
+
+RESULT( v[6] / v[0] )

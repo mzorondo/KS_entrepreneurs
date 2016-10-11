@@ -81,7 +81,15 @@ v[8] = v[4] > v[3] ? ( V( "_l2" ) - v[3] ) / ( v[4] - v[3] ) : 0;
 // rescaled to [0,1] quality
 v[9] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
 
-RESULT( - V( "omega1" ) * v[7] - V( "omega2" ) * v[8] + V( "omega3" ) * v[9] )
+v[10] = V( "omega1" );
+v[11] = V( "omega2" );
+v[12] = V( "omega3" );
+
+// competitivity rescaled to [0,1]
+v[0] = ( v[10] + v[11] - v[10] * v[7] - v[11] * v[8] + v[12] * v[9] ) / 
+	   ( v[10] + v[11] + v[12] );
+
+RESULT( v[0] )
 
 
 EQUATION( "_q2" )
@@ -314,6 +322,9 @@ else
 			if ( ++i >= j )
 				break;							// stop when enough workers
 		}
+		
+		if ( v[0] == 0 )						// no worker in queue
+			v[0] = CURRENT;						// keep current offer
 	}
 }
 
@@ -325,9 +336,10 @@ if ( ! h && v[13] > 0 )
 	v[15] = v[14] < 1 ? 1 / v[14] : v[14];
 	if ( v[15] > v[13] )						// explosive change?
 	{
+		v[16] = v[0];
 		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-		if ( ! fast  )
-			plog( "\n Warning: too big wage offer! (capped)" );
+		LOG( "\n Abnormal wage offer (t=%d/firm2=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+			 t, ( int ) V( "ID2" ), CURRENT, v[16], v[15], v[0] );
 	}
 }
 
@@ -373,17 +385,6 @@ for variable "hires2e" (aggregated hires) above, return -1 indicates error.
 */
 
 RESULT( -1 )
-
-
-EQUATION( "_Lc2" )
-/*
-Final number of candidades for firm in sector 2 (absolute)
-Result is scaled according to the defined scale
-*/
-
-V( "applAvg" );									// make sure applications done
-
-RESULT( EXEC_EXT( extFirm2, candidates, size ) * V( "laborScale" ) )
 
 
 EQUATION( "_Ld2e" )

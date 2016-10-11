@@ -182,7 +182,7 @@ Matrix RD{2,(int)N1};			// Spesa R&D
 Matrix size1{2,(int)N1};		// Size imprese
 Matrix f1{2,(int)N1};			// Quota di mercato imprese 
 Matrix Ld1{2,(int)N1};			// Domanda di lavoro effective (after shortage adjustment)
-Matrix nclient{4,(int)N1};		// Numero clienti (last four periods)
+Matrix nclient{10,(int)N1};		// Numero clienti (up to last ten periods)
 
 RowVector Q1{(int)N1};			// Produzione (after labor shortage & financial constraint)
 RowVector Qd1{(int)N1};			// Produzione desiderata (after financial constraint)
@@ -268,9 +268,6 @@ RowVector Pi2{(int)N2};			// Profitti
 RowVector ueff{(int)N2};		// Percentuale utilizzo capacità produttiva
 RowVector ee2{(int)N2};			// Vettore per entrata imprese
 RowVector ind_ee2{(int)N2};		// Vettore indici per entrata imprese
-RowVector Q2temp{(int)N2};
-RowVector f_temp2{(int)N2};
-RowVector D_temp2{(int)N2};
 RowVector dN{(int)N2};			// Variazione scorte
 RowVector dNm{(int)N2};
 RowVector Debmax2{(int)N2};		// Debito massimo
@@ -328,7 +325,7 @@ double SItot;					// Investimenti sostituzione totali reali
 double Y;						// GDP
 double LS;						// Offerta totale lavoro	
 double LD;						// Domanda totale lavoro
-double LD2;						// Domanda totale lavoro - R&D
+double LDprod;						// Domanda totale lavoro - R&D
 double Pitot1;					// Profitti totali industria 1
 double Pitot2;					// Profitti totali industria 2
 double Pitot;					// Profitti totali economia
@@ -395,8 +392,6 @@ double Cpast;
 double machtemp;
 double Am1;
 double Am2;
-double Cres;
-double Cresbis;
 double p1m;
 double c1m;
 double S1m;
@@ -516,7 +511,6 @@ int iii;
 int jjj;							
 int ttt;
 int tt;
-int n;
 int num;						// numero per salvare file
 int jmax;						// indici per massimi
 int tmax;

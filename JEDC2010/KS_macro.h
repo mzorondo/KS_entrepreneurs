@@ -56,12 +56,11 @@ void MACRO(void)						// Calcolo variabili macro
 		Am2 += A2e(j)*f2(1, j);
 		if ( isnormal( age_mach( j ) ) )
 			ageavg += age_mach( j ) / N2;							// average machine age
-		if (LD2>0)
-			Am(1) += Ld2(1, j) / LD2*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
+		if (LDprod>0)
+			Am(1) += Ld2(1, j) / LDprod*A2e(j);						// Dividere per LD per conteggiare anche lavoratori R&D
 		else 
 		{
-			if ( ! fast )
-				plog("\n Warning: no worker in production (LD2==0)!!!");
+			LOG( "\n No worker in production (t=%d/firm2=%d)", t, j );
 			Am(1) += 0.5 * A2e(j) * f2(1, j);						// "proxy" measure when labor market collapse
 		}
 			
@@ -154,10 +153,10 @@ void MACRO(void)						// Calcolo variabili macro
 			Am1 += A1p(i);
 			Am1bis += A1(i);
 		}
-		if (LD2>0)
+		if (LDprod>0)
 		{
-			Am(1) += Ld1(1, i) / LD2*A1p(i);			// Dividere per LD per conteggiare anche lavoratori R&D
-		}												// Dividere per LD2 per non conteggiare lavoratori R&D
+			Am(1) += Ld1(1, i) / LDprod*A1p(i);			// Dividere per LD per conteggiare anche lavoratori R&D
+		}												// Dividere per LDprod per non conteggiare lavoratori R&D
 		else 
 			Am(1) += 0.5 * A1p(i) * f1( 1, i );			// "proxy" measure when labor market collapse
 	}
@@ -201,12 +200,8 @@ void MACRO(void)						// Calcolo variabili macro
 		A1pfstd = sqrt(A1pfstd);
 	}
 
-	if ( ! fast && ppi(1) < 0.01 )
-	{
-		char out[128];
-		sprintf(out, "\n Warning: ppi < 0.01!!! %lf", ppi(1));
-		plog(out);
-	}
+	if ( ppi(1) < 0.01 )
+		LOG( "\n ppi < 0.01 (t=%d): ppi=%.4lf", t, ppi(1) );
 
 	A1_mi /= N1;
 	H1 = (H1 - 1 / N1) / (1 - 1 / N1);									// Riscalo Herfindahl
@@ -249,7 +244,7 @@ void MACRO(void)						// Calcolo variabili macro
 	else
 	{
 		char out[128];
-		sprintf(out, "\n ERRORE cpi==0!!!     %lf", cpi(1));
+		sprintf(out, "\n ERRORE: cpi==0!!!     %lf", cpi(1));
 		plog(out);
 	}
 
@@ -285,12 +280,8 @@ void MACRO(void)						// Calcolo variabili macro
 	U(1) = (LS - LD) / LS;										// Disoccupazione 
 	if (U(1)<0)
 	{
-		if ( U(1) < -0.001 && !fast )
-		{
-			char out[128];
-			sprintf(out, "\n U < 0!!!     %lf", U(1));
-			plog(out);
-		}
+		if ( U(1) < -0.001 )
+			LOG( "\n U < 0 (t=%d): U=%.1lf%%", 100 * U(1) );
 		U(1) = 0;
 	}
 	
@@ -298,12 +289,9 @@ void MACRO(void)						// Calcolo variabili macro
 	
 	if (t>100)
 		Umean += U(1);
-	if (t == 1 && !fast)
-	{
-		char out[128];
-		sprintf(out, "\n Disoccupazione: %lf", U(1));
-		plog(out);
-	}
+	if (t == 1)
+		LOG( "\n Disoccupazione initiale: %.1lf%%", 100 * U(1) );
+	
 	if (c2tot>0)
 		Mutot = (cpi(1) - c2tot) / c2tot;							// Mark-up globale
 	else 

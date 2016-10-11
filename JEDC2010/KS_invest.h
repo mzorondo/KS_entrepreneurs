@@ -5,6 +5,7 @@ void INVEST(void)									// Investimenti
 	flag = 0;
 	agetop = 0;
 	npayback = 0;
+	double Q2sum = 0, Qdsum = 0, EIsum = 0, EIdsum = 0, SIsum = 0, SIdsum = 0;
 
 	for (j = 1; j <= N2; j++)
 	{
@@ -86,12 +87,25 @@ void INVEST(void)									// Investimenti
 		}
 
 		PRODORD();						// calcolo investimenti totali domandati con credito
+		
+		Qdsum += Qd( j );							// total desired production
+		Q2sum += Q2( 1, j );						// total intended production
+		EIdsum += EId( j );							// total desired expansion investment
+		EIsum += EI( 1, j );						// total expansion investment
+		SIdsum += SId( j );							// total desired substitution investment
+		SIsum += SI( 1, j );						// total substitution investment
+		
 	}
 
-	if (flag == 1 && !fast)
-		plog("\n I < EId + SId!!!");
-	if (flag == 2 && !fast)
-		plog("\n Q2 < Qd!!!");
+	double deltaQ = Q2sum / Qdsum - 1;
+	double deltaI = ( EIsum + SIsum ) / ( EIdsum + SIdsum ) - 1;
+	
+	if (flag == 1 && deltaI > 0.01)
+		LOG( "\n I < EId + SId because of W2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
+			 t, EIsum + SIsum, EIdsum + SIdsum, 100 * deltaI );
+	if (flag == 2 && deltaQ > 0.01)
+		LOG( "\n Q2 < Qd because of W2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
+			 t, Q2sum, Qdsum, 100 * deltaQ );
 
 	Itot = 0;
 	ninv = 0;
@@ -107,12 +121,8 @@ void INVEST(void)									// Investimenti
 	}
 	Itot /= dim_mach;
 
-	if (agetop > agemax + 1 && !fast)
-	{
-		char out[128];
-		sprintf(out, "\n Age scrapping macchinari: %lf", agetop);
-		plog(out);
-	}
+	if (agetop > agemax + 1)
+		LOG( "\n Old machines not scrapped (t=%d): max_age=%l.0f", t, agetop);
 }
 
 //------------------------------------------------------------------------------------------
@@ -194,12 +204,8 @@ void SCRAP_OLD( void )							// scrap unused old machines
 
 	if ( effScrap > 0 )
 	{
-		if ( effScrap / n_mach( j ) > 0.3 && ! fast )
-		{
-			char out[ 256 ];
-			sprintf( out, "\n Old machines scrapped (>30%%) w/o substitution: %d%%", ( int ) ( 100 * effScrap / n_mach( j ) ) );
-			plog( out );
-		}
+		if ( effScrap / n_mach( j ) > 0.3 )
+			LOG( "\n Old machines scrapped w/o substitution (t=%d/firm2=%d): old=%.1lf%%", t, j, 100 * effScrap / n_mach( j ) );
 		// adjust current capital according to the effective scrapping done
 		n_mach( j ) -= round( effScrap );
 		K( j ) = n_mach( j ) * dim_mach;
@@ -249,8 +255,8 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 				if (payback <= b)
 				{
 					npayback++;
-					if (contSI == 0 && !fast)
-						plog("\n Primo Scrapping!!!");
+					if (contSI == 0)
+						LOG( "\n Primo Scrapping (t=%d)", t );
 					contSI++;
 					g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 					C_pb[tt - 1][i - 1][j - 1] = ( 1 / firmSkill ) * w2(j) / A(tt, i);	// costo produzione macchine sostituire
@@ -294,10 +300,7 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 	}
 	if ( ( int ) machtemp != 0 || ( int ) K(j) == 0)
 	{
-		char out[128];
-		sprintf(out, "\n Warning: K != g[]!!!   DUE   %lf", machtemp);
-		if ( ! fast )
-			plog(out);
+		LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp);
 		n_mach(j) = round( contmach );
 		K(j)=n_mach(j)*dim_mach;
 	}
@@ -359,8 +362,8 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 
 	if ( c2e(j) <= 0 || A2e(j) <= 0 )
 	{
-		if ( n_mach(j) > 0 && ! fast )
-			plog( "\n Warning: invalid effective unit cost c2e or effective productivity A2!!!" );
+		if ( n_mach(j) > 0 )
+			LOG( "\n Invalid unit cost c2e or productivity A2 (t=%d/firm2=%d)", t, j );
 		c2e(j) = c2(1, j);							// use nominal cost
 		A2e(j) = A2(j);								// and nominal productivity
 	}
@@ -407,13 +410,11 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 			flag = 2;
 			if (I(2, j) > 0)  // conto quante imprese che hanno pagate macchine non riescono a produrre
 				contQI++;
-			if (flagENTRY >= 2 && Kexp(j) == 1 && !fast)
-			{
-				plog("\n Kexp=1 e Debito x Prod.!!!");
-			}
+			if (flagENTRY >= 2 && Kexp(j) == 1)
+				LOG( "\n Kexp=1 e Debito x Prod. (t=%d/firm2=%d)", t, j );
 		}
 	}
-
+	
 	if (flagENTRY >= 2 && Ke(j)>0)
 		Ld2(1, j) = 0;
 	else
@@ -460,8 +461,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 					f2(1, j) = 0;
 					f2(2, j) = 0;
 					f2(3, j) = 0;
-					if ( ! fast )
-						plog("\n Imprese entrate non riescono ad investire!");
+					LOG( "\n Imprese entrate non riescono ad investire (t=%d/firm2=%d)", t, j );
 				}
 			}
 			prestmax = 0;
@@ -476,7 +476,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 	indforn = int(fornit(j));
 	p1prova = p1(1, indforn);					// Necessario altrimenti mi crea function p1!
 	if (p1prova <= 0)
-		plog("\n ERRORE p1 <=0!!!");
+		plog("\n ERRORE: p1 <=0!!!");
 	if ((SId(j) / dim_mach)*p1prova < NW)
 	{
 		SI(1, j) = SId(j);

@@ -132,8 +132,13 @@ Initialize the model, allocating K+S objects for each "Country" object.
 CYCLES( root, cur, "Country" )					// scan all country objects
 	VS( cur, "initCountry" );					// initialize country
 
+#ifdef FAST
+	fast = FAST;								// set user selected log mode
+#else
+	fast = true;								// or disable verbose logging
+#endif
+
 use_nan = true;									// allow "Not a Number" values
-fast = true;									// disable verbose logging
 ran_gen = 2;									// Mersenne Twister random #s
 
 PARAMETER;										// execute only once
@@ -169,8 +174,7 @@ WRITE( "N2", v[3] );
 
 if ( ( int ) v[3] % ( int ) v[2] != 0 )			// N2 has to be a multiple of N1
 {
-	if ( ! fast )
-		plog( "\n Warning: N2 has to be a multiple of N1, adjusting N2!");
+	LOG( "\n Warning: N2 has to be a multiple of N1, adjusting N2!" );
 	v[3] -= ( int ) v[3] % ( int ) v[2];		// adjust downward
 	WRITE( "N2", v[3] );
 }
@@ -180,8 +184,7 @@ if( v[2] == 0 )
 else
 	if ( v[2] != v[0] )
 	{
-		if ( ! fast )
-			plog( "\n Warning: Firm1 object number being updated!");
+		LOG( "\n Warning: Firm1 object number being updated!");
 		i = 0;
 		if( v[2] > v[0] )
 			ADDNOBJ( "Firm1", v[2] - v[0] );
@@ -196,8 +199,7 @@ if( v[3] == 0 )
 else
 	if ( v[3] != v[1] )
 	{
-		if ( ! fast )
-			plog( "\n Warning: Firm2 object number being updated!");
+		LOG( "\n Warning: Firm2 object number being updated!");
 		i = 0;
 		if( v[3] > v[1] )
 			ADDNOBJ( "Firm2", v[3] - v[1] );
@@ -342,6 +344,7 @@ WRITE_COUNTRY( delta5, V( "delta5" ) );
 WRITE_COUNTRY( delta6, V( "delta6" ) );
 WRITE_COUNTRY( Crec, V( "Crec" ) );
 WRITE_COUNTRY( short1max, V( "short1max" ) );
+WRITE_COUNTRY( LD1max, V( "LD1max" ) );
 WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
 WRITE_COUNTRY( alpha1A2, V( "alpha1A2" ) );
 WRITE_COUNTRY( alpha2A2, V( "alpha2A2" ) );
@@ -394,7 +397,7 @@ v[3] = V( "dNtot" );
 v[4] = V_COUNTRY( flagEXTRA );
 
 if ( round( v[0] ) != round( v[1] + v[2] + v[3] ) && v[4] != 1 )
-	plog("\n Error: national accounting not consistent!");
+	plog( "\n Error: national accounting not consistent!" );
 RESULT( v[0] )
 
 EQUATION( "diff_GDP" )
@@ -1101,34 +1104,47 @@ Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
 consider non-operating firms
 */
 
-double ftot1 = 0, ftot2 = 0, ftot3 = 0;			// accumulators
 h = V( "N2" );									// number of firms
 k = V( "flagENTRY" );							// entry mode
+v[0] = V( "exit2" );							// market minimum threshold
+
+v[1] = v[2] = v[3] = 0;							// accumulators
 
 for ( j = 1; j <= h; ++j )						// consider all operating firms
-	if ( k < 2 || V_O_COUNTRY( Ke, j ) == 0 )
-	{
-		ftot1 += V_O_COUNTRY( f2, 1, j );
-		ftot2 += V_O_COUNTRY( f2, 2, j );
-		ftot3 += V_O_COUNTRY( f2, 3, j );
-	}
-
-if ( ftot1 <= 0 || ftot2 <= 0 || ftot3 <= 0 )
-	END_EQUATION( -1 );							// invalid market shares
-
-for ( j = 1; j <= h; ++j )						// consider all op. firms again
-	if ( k < 2 || V_O_COUNTRY( Ke, j ) == 0 )
-	{
-		WRITE_O_COUNTRY( f2, V_O_COUNTRY( f2, 1, j ) / ftot1, 1, j );
-		WRITE_O_COUNTRY( f2, V_O_COUNTRY( f2, 2, j ) / ftot2, 2, j );
-		WRITE_O_COUNTRY( f2, V_O_COUNTRY( f2, 3, j ) / ftot3, 3, j );
-	}
-	else										// zero non-operating firms m.s.
+{
+	v[4] = V_O_COUNTRY( f2, 1, j );
+	if ( ( k >= 2 && V_O_COUNTRY( Ke, j ) > 0 ) || v[4] < v[0] )
 	{
 		WRITE_O_COUNTRY( f2, 0, 1, j );
 		WRITE_O_COUNTRY( f2, 0, 2, j );
 		WRITE_O_COUNTRY( f2, 0, 3, j );
 	}
-		
+	else										// zero non-operating firms m.s.
+	{
+		v[1] += v[4]; 
+		v[2] += V_O_COUNTRY( f2, 2, j );
+		v[3] += V_O_COUNTRY( f2, 3, j );
+	}
+}
+
+if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
+	END_EQUATION( -1 );							// invalid market shares
+
+for ( j = 1; j <= h; ++j )						// consider all op. firms again
+{
+	v[4] = V_O_COUNTRY( f2, 1, j );
+	v[5] = V_O_COUNTRY( f2, 2, j );
+	v[6] = V_O_COUNTRY( f2, 3, j );
+	if ( v[4] > 0 )
+	{
+		WRITE_O_COUNTRY( f2, v[4] / v[1], 1, j );
+		WRITE_O_COUNTRY( f2, v[5] / v[2], 2, j );
+		WRITE_O_COUNTRY( f2, v[6] / v[3], 3, j );
+	}
+	else
+		if ( v[5] != 0 || v[6] != 0 )
+			plog( "\n Error: invalid f2 lags scaling!" );
+}
+	
 // average absolute error
-RESULT( ( abs( ftot1 ) + abs( ftot2 ) + abs( ftot3 ) ) / 3 - 1 )
+RESULT( ( abs( v[1] ) + abs( v[2] ) + abs( v[3] ) ) / 3 - 1 )

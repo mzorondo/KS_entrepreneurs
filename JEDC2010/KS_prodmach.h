@@ -110,8 +110,8 @@ void PRODMACH(void)						// Produzione imprese macchinari
 		}
 	}
 
-	if (flag == 1 && !fast)
-		plog("\n Produzione macchinari razionata!");
+	if (flag == 1)
+		LOG( "\n Produzione macchinari razionata (t=%d)!", t );
 }
 // original PRODMACH was split here, so LABOR can be managed in the main K+S loop
 // ADJMACH was created to finish the machine number adjustment after LABEL
@@ -173,31 +173,41 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 	}
 	LSe = LS;
 
-	if (LD1rdtot < LSe)
+	if (LD1rdtot < LSe / 2 )
 		LSe -= LD1rdtot;
 	else
 	{
 		char out[256];
-		sprintf(out, "\n ERRORE: LD1rdtot > LS!!!   %lf", LD1rdtot);
+		sprintf(out, "\n ERRORE: LD1rdtot > 50% LS!!!   %lf", LD1rdtot);
 		plog(out);
 		LD1rdtot = 0;
 	}
 
 	if ( LD2dtot + LD1dtot > LSe )
 	{
-		if (!fast)
-			plog("\n Piena occupazione!!!");
+		LOG( "\n Piena occupazione (t=%d)", t );
 		contFE++;
 		
 		double short1, short2, shortTot;
 		shortTot = LSe / ( LD1dtot + LD2dtot );				// total labor constraint
 		if ( shortTot < ( 1 - short1max ) )					// handle steep labor shortages
 		{
-			short1 = 1 - short1max;							// cap shortage in sector 1
-			short2 = ( LSe - LD1dtot * short1 ) / LD2dtot;	// and compensate in sector 2
+			if ( LD1dtot < LSe * LD1max )				 	// sector 1 less than cap of labor market?
+			{
+				short1 = 1 - short1max;							// cap shortage in sector 1
+				short2 = ( LSe - LD1dtot * short1 ) / LD2dtot;	// and compensate in sector 2
+			}
+			else											// split at the fixed ratio
+			{
+				short1 = LSe * LD1max / LD1dtot;			// cap sector 1 in the labor market
+				short2 = LSe * (1 - LD1max ) / LD2dtot;		// and the rest to sector 2
+			}
 		}
 		else
 			short1 = short2 = shortTot;
+
+		if ( short1 < 0 || short1 > 1 || short2 < 0 || short2 > 1 )
+			plog( " \n Error: invalid labor rationing!");
 
 		for (j = 1; j <= N2; j++)
 		{
@@ -221,8 +231,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 							I(1, j) = dim_mach;
 							Q1(i)++;
 							Ld1(1, i) += 1 / (A1p(i)*a);					// aggiungo lavoratori per produrre macchina
-							if ( ! fast )
-								plog("\n Nuova impresa senza K per arrotondamento! Forzato K=1!");
+							LOG( "\n Nuova impresa senza K per arrotondamento, forzato K=1 (t=%d/firm2=%d)", t, j );
 						}
 						if (I(1, j)<EI(1, j))			// Dato razionamento, ripartizione investimenti
 						{
@@ -253,7 +262,7 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 	}
 	
 	LD = LD1tot + LD2tot + LD1rdtot;
-	LD2 = LD1tot + LD2tot;
+	LDprod = LD1tot + LD2tot;
 	
 	// compute labor market indicators
 	Lentry1 = ( LD1tot > 0 ) ? hires1tot / LD1tot : 0;
@@ -340,10 +349,5 @@ void CANCMACH(void)
 	}
 	
 	if ( cmax == -1 )
-	{
-		char out[256];
-		sprintf( out, "\n Warning: excess substitution investment (SI)! (undone scrapping=%lf)", scrapmax );
-		if ( ! fast )
-			plog( out );
-	}
+		LOG( "\n Excess substitution investment (SI), undone (t=%d/firm2=%d): scrapping=%.0lf)", t, j, scrapmax );
 }

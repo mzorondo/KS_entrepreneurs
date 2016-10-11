@@ -53,7 +53,9 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
 		WRITE( "nQemp", V( "nQempChg" ) );
 	}
+	LOG( "\n ==============" );
 	plog( "\n Regime changed" );
+	LOG( "\n ==============" );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
@@ -552,29 +554,6 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] )
 
 
-EQUATION( "V" )
-/*
-Effective vacancy rate (unfilled positions over total labor supply)
-*/
-
-RESULT( ( V( "JO1" ) + V( "JO2" ) ) / V( "Le" ) )
-
-
-EQUATION( "Luavg2e" )
-/*
-Average labor utilization in firms in sector 2
-Weighted by number of workers
-*/
-
-v[0] = 0;										// labor demand accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Lu2e" ) * VS( cur, "_L2e");
-
-v[1] = V( "L2e" );
-
-RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
-
-
 EQUATION( "fires2e" )
 /*
 Workers fired in sector 2
@@ -613,14 +592,6 @@ CYCLE( cur, "Firm2" )
 RESULT( i )										// sum ( quits )
 
 
-EQUATION( "Lentry" )
-/*
-Entry rate of labor (hires over total labor)
-*/
-
-RESULT( ( V( "hires1e" ) + V( "hires2e" ) ) / V( "Le" ) )
-
-
 EQUATION( "Lentry1e" )
 /*
 Entry rate of labor (hires over labor employed) in sector 1 (effective)
@@ -639,16 +610,6 @@ Entry rate of labor (hires over labor employed) in sector 2 (effective)
 v[1] = V( "L2e" );
 
 RESULT( ( v[1] > 0 ) ? V( "hires2e" ) / v[1] : 0 )
-
-
-EQUATION( "Lexit" )
-/*
-Exit rate of labor (fires+quits over labor employed)
-*/
-
-v[1] = V( "fires1e" ) + V( "quits1" ) + V( "fires2e" ) + V( "quits2" );
-
-RESULT( v[1] / V( "Le" ) )
 
 
 EQUATION( "Lexit1e" )
@@ -833,121 +794,15 @@ WRITE( "wAvgLarg2", v[2] );						// save largest average wage
 RESULT( v[0] )									// compute average
 
 
-EQUATION( "wAvg" )
-/*
-Average wage received by workers (including unemployment benefits)
-Also updates several worker level wage statistics at once:
-	wAvgReal: real average wage (cpi adjusted)
-	wMax: highest wage
-	wMin: lowest wage
-	wrAvg: average wage requested by workers
-	wrMax: highest wage requested by workers
-	wrMin: lowest wage requested by workers
-	wsAvg: average satisficing wage of workers
-	wsMax: highest satisficing wage of workers
-	wsMin: lowest satisficing wage of workers
-	wLogSD: wage dispersion measured by the standard deviation of wage log
-	wrLogSD: log wage requested standard deviation
-	wsLogSD: satisficing log wage standard deviation
-	wGini: wage dispersion measured by the Gini index (Jasso-Deaton formula)
-*/
-
-i = 0;											// counter
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-v[11] = v[12] = v[13] = v[14] = 0;
-v[21] = v[22] = v[23] = v[24] = 0;
-v[5] = v[15] = v[25] = DBL_MAX;					// minimum register
-
-j = trunc( V( "Le" ) / V( "laborScale" ) );		// real number of worker objects
-double *rank = new double[ j ];					// allocate space for rank
-
-CYCLE( cur, "Worker" )							// consider all workers
-{
-	v[0] = VS( cur, "_w" );						// current wage
-	v[1] += v[0];								// sum of wages
-	v[2] += log( v[0] );						// sum of log wages
-	v[3] += pow( log( v[0] ), 2 );				// sum of squared log wages
-	v[4] = max( v[0], v[4] );					// max wage
-	v[5] = min( v[0], v[5] );					// min wage
-	
-	rank[ i++ ] = v[0];							// insert wage int rank array
-	
-	v[0] = VS( cur, "_ws" );					// current satisfacing wage
-	v[11] += v[0];								// sum of satisfacing wages
-	v[12] += log( v[0] );						// sum of log satisfacing wages
-	v[13] += pow( log( v[0] ), 2 );				// sum of sq. log satisf. wages
-	v[14] = max( v[0], v[14] );					// max satisfacing wage
-	v[15] = min( v[0], v[15] );					// min satisfacing wage
-	
-	v[0] = VS( cur, "_wr" );					// current requested wage
-	v[21] += v[0];								// sum of requested wages
-	v[22] += log( v[0] );						// sum of log requested wages
-	v[23] += pow( log( v[0] ), 2 );				// sum of sq. log req.  wages
-	v[24] = max( v[0], v[24] );					// max requested wage
-	v[25] = min( v[0], v[25] );					// min requested wage
-}
-
-// averages
-v[6] = v[1] / i;								// average of wages
-v[16] = v[11] / i;								// average of satisfacing wages
-v[26] = v[21] / i;								// average of requested wages
-
-// SDs
-v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
-v[17] = sqrt( ( v[13] / i ) - pow( v[12] / i, 2 ) );// SD of log satisf. wages
-v[27] = sqrt( ( v[23] / i ) - pow( v[22] / i, 2 ) );// SD of log req. wages
-
-// sort rank in descending order
-sort( rank, rank + j, greater< double >() );
-
-for ( v[8] = v[9] = 0, k = 0; k < j; ++k )
-{
-	v[8] += ( k + 1 ) * rank[ k ];				// sum rank x wage
-	v[9] += rank[ k ];							// sum wage
-}
-
-delete [] rank;
-
-// apply the Jasso-Deaton formula
-v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
-
-v[0] = V( "cpi" );								// consumer price index
-v[0] = t == 1 ? 1 : v[0];						// handle initial period
-
-// write results into parameters
-WRITE( "wAvgReal", v[6] / v[0] );				// real wage
-WRITE( "wsAvg", v[16] );						// average satisficing wage
-WRITE( "wrAvg", v[26] );						// average requested wage
-WRITE( "wLogSD", v[7] );						// log wage SD
-WRITE( "wsLogSD", v[17] );						// log satisficing wage SD
-WRITE( "wrLogSD", v[27] );						// log requested wage SD
-WRITE( "wMax", v[4] );							// max wage
-WRITE( "wsMax", v[14] );						// max satisficing wage
-WRITE( "wrMax", v[24] );						// max requested wage
-WRITE( "wMin", v[5] );							// min wage
-WRITE( "wsMin", v[15] );						// min satisficing wage
-WRITE( "wrMin", v[25] );						// min requested wage
-WRITE( "wGini", v[10] );						// Gini index
-
-if ( j != i )
-	plog ( "\n Error: wrong number of Worker objects!" );
-
-RESULT( v[6] )
-
-
 EQUATION( "wAvgEmp" )
 /*
 Average wage received by employed workers (excluding unemployment benefits)
 Also updates other worker level wage statistics at once:
-	wAvgRealEmp: real average wage (cpi adjusted) of employed workers
-	wMaxEmp: highest wage of employed workers
-	wMinEmp: lowest wage of employed workers
 	wLogSDEmp: employed workers wage standard deviation of wage log
 */
 
 i = 0;											// counter
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-v[5] = DBL_MAX;									// minimum register
+v[1] = v[2] = v[3] = 0;							// accumulators
 
 CYCLE( cur, "Worker" )							// consider all workers
 	if ( VS( cur, "_employed" ) )				// account only employed
@@ -956,33 +811,25 @@ CYCLE( cur, "Worker" )							// consider all workers
 		v[1] += v[0];							// sum of wages
 		v[2] += log( v[0] );					// sum of log wages
 		v[3] += pow( log( v[0] ), 2 );			// sum of squared log wages
-		v[4] = max( v[0], v[4] );				// max wage
-		v[5] = min( v[0], v[5] );				// min wage
 		
 		++i;
 	}
 
 if ( i > 0 )
 {
-	v[6] = v[1] / i;								// average of wages
-	v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+	v[4] = v[1] / i;								// average of wages
+	v[5] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
 }
 else
 {
-	v[6] = CURRENT;
-	v[7] = 0;
+	v[4] = CURRENT;
+	v[5] = 0;
 }
 
-v[0] = V( "cpi" );								// consumer price index
-v[0] = t == 1 ? 1 : v[0];						// handle initial period
-
 // write results into parameters
-WRITE( "wAvgRealEmp", v[6] / v[0] );			// real wage
-WRITE( "wLogSDEmp", v[7] );						// log wage SD
-WRITE( "wMaxEmp", v[4] );						// max wage
-WRITE( "wMinEmp", v[5] );						// min wage
+WRITE( "wLogSDEmp", v[5] );						// log wage SD
 
-RESULT( v[6] )
+RESULT( v[4] )
 
 
 EQUATION( "firms2wgtd" )
@@ -1004,78 +851,6 @@ if ( v[1] < 0.999 || v[1] > 1.001 )
 	plog( "\n Error: sum of market shares is inconsistent!!!" );
 
 RESULT( v[1] )
-
-
-EQUATION( "Q2e" )
-/*
-Total production of sector 2 (effective)
-*/
-
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Q2e" );
-
-RESULT( v[0] )
-
-
-EQUATION( "Qd2e" )
-/*
-Total desired production of sector 2 (effective)
-*/
-
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qd2" );
-
-RESULT( v[0] )
-
-
-EQUATION( "Qu2e" )
-/*
-Average capacity utilization of sector 2
-*/
-
-v[0] = 0;										// sum of utilizations
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qu2e" );
-
-RESULT( v[0] / V( "N2" ) )
-
-
-EQUATION( "Aavg2e" )
-/*
-Average productivity of firms in sector 2
-*/
-
-i = 0;											// valid cases count
-v[0] = 0;										// productivity accumulator
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_A2e" );
-	if ( ! NAMESPACE isnan( v[1] ) )
-	{
-		v[0] += v[1];
-		++i;
-	}
-}
-
-RESULT( v[0] / i )								// sum ( prod. ) / num. cases
-
-
-EQUATION( "d_Aavg2e" )
-/*
-Effective variation in the average productivity in sector 2, SUBJECT TO LIMITS
-*/
-
-v[1] = VL( "Aavg2e", 1 );						// t-1 period productivity
-v[2] = V( "mdw" );								// multiple to define limits
-
-v[0] = ( v[1] > 0 ) ? V( "Aavg2e" ) / v[1] - 1 : 0;
-
-v[0] = min( v[0], v[1] * v[2] );				// apply limits
-v[0] = max( v[0], - v[1] * v[2] );
-
-RESULT( v[0] )
 
 
 EQUATION( "d_Am1" )
@@ -1353,91 +1128,6 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] == DBL_MAX ? 1 : v[0] )
 
 
-EQUATION( "pAvg2" )
-/*
-Average (weighted by effective production) price charged by firms in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_p2" ) * VS( cur, "_Q2e" );// compute weighted sum
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
-EQUATION( "lAvg2" )
-/*
-Average (weighted by effective production) unfilled demand of firms in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_l2" ) * VS( cur, "_Q2e" );// compute weighted average
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
-EQUATION( "qAvg2" )
-/*
-Average (weighted by effective production) product quality offered by firms 
-in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_q2" ) * VS( cur, "_Q2e" );// compute weighted average
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
-EQUATION( "pNavg2" )
-/*
-Average (weighted by effective production) price competitiveness of 
-firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "pMin2" );
-v[2] = V( "pMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "pAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
-EQUATION( "lNavg2" )
-/*
-Average (weighted by effective production) unfilled demand
-competitiveness of firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "lMin2" );
-v[2] = V( "lMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "lAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
-EQUATION( "qNavg2" )
-/*
-Average (weighted by effective production) product quality
-competitiveness of firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "qMin2" );
-v[2] = V( "qMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
 /*-------------------------- Support LSD functions ---------------------------*/
 
 FUNCTION( "fAvg2" )
@@ -1448,39 +1138,50 @@ Rescale market shares to ensure adding to 1.
 
 v[1] = V( "exit2" );							// market minimum threshold
 
-v[0] = v[2] = v[3] = i = j = 0;					// accumulators
+v[0] = v[2] = v[5] = i = j = 0;					// accumulators
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_op2" ) )					// consider only operating firms
 		v[2] += VS( cur, "_f2e" );				// check if m.s. adds up to 1	
+	else
+		VS( cur, "_f2e" );						// simply make sure updating now
 
 CYCLE( cur, "Firm2" )							// do first rescale round
 	if ( VS( cur, "_op2" ) )					// consider only operating firms
 	{
-		v[4] =  VS( cur, "_f2e" ) / v[2];		// rescaled market share
+		v[3] =  VS( cur, "_f2e" );
+		if ( v[3] == 0 )						// ignore exiting firms
+			continue;
+			
+		v[4] = v[3] / v[2];						// rescaled market share
 		if ( v[4] < v[1] )						// should be out of market ?
 			v[4] = 0;
-		v[3] += v[4];							// check adding up to 1 again
 		WRITES( cur, "_f2e", v[4] );			// save updated m.s.
+		v[5] += v[4];							// check adding up to 1 again
 		i++;
 	}
 	else
 		WRITES( cur, "_f2e", 0 );				// make sure m.s. is zero)
 
-if ( v[3] < 0.99999 || v[3] > 1.00001 )			// if scaling not precise enough
+if ( v[5] < 0.99999 || v[5] > 1.00001 )			// if scaling not precise enough
 {
 	CYCLE( cur, "Firm2" )						// do a final rescale round
-	{
-		v[4] =  VS( cur, "_f2e" ) / v[3];		// rescaled market share
-		if ( v[4] < v[1] )						// should be out of market ?
-			v[4] = 0;
-		v[0] += v[4];							// check adding up to 1 again
-		WRITES( cur, "_f2e", v[4] );			// save updated m.s.
-		j++;
-	}
+		if ( VS( cur, "_op2" ) )				// consider only operating firms
+		{
+			v[3] =  VS( cur, "_f2e" );
+			if ( v[3] == 0 )					// ignore exiting firms
+				continue;
+				
+			v[4] = v[3] / v[5];					// rescaled market share
+			if ( v[4] < v[1] )					// should be out of market ?
+				v[4] = 0;
+			WRITES( cur, "_f2e", v[4] );		// save updated m.s.
+			v[0] += v[4];						// check adding up to 1 again
+			j++;
+		}
 }
 else
 {
-	v[0] = v[3];
+	v[0] = v[5];
 	j = i;
 }
 	
