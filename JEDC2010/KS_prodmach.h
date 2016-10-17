@@ -5,6 +5,7 @@ void PRODMACH(void)						// Produzione imprese macchinari
 	flag = 0;
 	Itot = 0;
 	D1tot = 0;
+	double Q1tot = 0;
 
 	for (i = 1; i <= N1; i++)
 	{
@@ -78,6 +79,8 @@ void PRODMACH(void)						// Produzione imprese macchinari
 				}
 			}
 		}
+		
+		Q1tot += Q1( i );
 
 		if (D1(i) > Q1(i))							// Domanda > produzione
 		{
@@ -102,7 +105,7 @@ void PRODMACH(void)						// Produzione imprese macchinari
 			Ld1(1, i) = Q1(i) / (A1p(i)*a);					// Domanda lavoro
 		else 
 			plog("\n ERRORE: A1p(i)=0!!!");
-		if (W1(1, i) <= 0)
+		if (W1(1, i) < 0)
 		{
 			char out[256];
 			sprintf(out, "\n ERRORE: W1 < 0 dopo Prodmach %lf", W1(1, i));
@@ -110,8 +113,10 @@ void PRODMACH(void)						// Produzione imprese macchinari
 		}
 	}
 
-	if (flag == 1)
-		LOG( "\n Produzione macchinari razionata (t=%d)!", t );
+	double machGap = Q1tot / D1tot - 1;
+	if ( flag == 1 && machGap < -0.1 )
+		LOG( "\n Produzione macchinari razionata (t=%d): D1=%.0lf Q1=%.0lf (%.0lf%%)", 
+			 t, D1tot, Q1tot, 100 * machGap );
 }
 // original PRODMACH was split here, so LABOR can be managed in the main K+S loop
 // ADJMACH was created to finish the machine number adjustment after LABEL

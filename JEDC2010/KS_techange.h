@@ -371,8 +371,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				plog("\n ERRORE: A1=0!!!");
 		}
 
-		if (((1 + mi1)*w1(i) / (A1pimm(i)*a))*(w1(i) / A1imm(i))*b < ((1 + mi1)*w1(i) / (A1p(i)*a))*(w1(i) / A1(i))*b)
-		{													// Scelgo macchina con minore p*c*b
+		if ( 1 / ( A1pimm(i) * A1imm(i) ) < 1 / ( A1p(i) * A1(i) ) )
+		{													// Scelgo macchina con minore c
 			A1(i) = A1imm(i);									// Aggiorno produttivita macchinario impresa i
 			A1p(i) = A1pimm(i);								// Aggiorno produttivita processo impresa i
 			Immtot2++;
@@ -384,8 +384,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 		}
 
-		if (((1 + mi1)*w1(i) / (A1pinn(i)*a))*(w1(i) / A1inn(i))*b < ((1 + mi1)*w1(i) / (A1p(i)*a))*(w1(i) / A1(i))*b)
-		{													// Scelgo macchina con minore p*c*b				
+		if ( 1 / ( A1pinn(i) * A1inn(i) ) < 1 / ( A1p(i) * A1(i) ) )
+		{													// Scelgo macchina con minore c				
 			tao(i)++;										// Incremento generazione macchinari
 			A1(i) = A1inn(i);									// Aggiorno produttivita macchinario impresa i
 			A1p(i) = A1pinn(i);								// Aggiorno produttivita processo impresa i

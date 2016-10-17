@@ -152,6 +152,13 @@ WRITE( "nQunemp", round( V( "nQunemp" ) ) );
 WRITE( "Tr", round( V( "Tr" ) ) );
 WRITE( "Ts", round( V( "Ts" ) ) );
 
+// fix invalid parameters for labor market K+S
+if ( V( "flagENTRY" ) < 2 )
+{
+	WRITE( "flagENTRY", V( "flagENTRY" ) + 2 );
+	LOG( "\n Invalid flagENTRY value, changing to %d", ( int ) V( "flagENTRY" ) );
+}
+
 // count objects for workers
 i = 0;
 CYCLE( cur, "Worker" )

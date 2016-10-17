@@ -33,8 +33,6 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 			tax1 = aliq*Pi1(i);
 			W1(1, i) -= tax1;
-			if (W1(1, i) < 0 && flagdieW == 0)			// imprese posso morire x motivi finanziari
-				LOG( "\n W1 < tax (t=%d/firm1=%d)", t, i );
 				
 			if (W1(1, i) < 0 && flagdieW == 1)					// imprese non possono morire x motivi finanziari
 			{

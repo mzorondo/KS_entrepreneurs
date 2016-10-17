@@ -1085,16 +1085,6 @@ if ( i < 1 || i > VS_COUNTRY( PARENT, N1 ) )
 }
 RESULT( i )
 
-EQUATION( "_op2" )
-/*
-Indicates if the firm in sector 2 is operating. If entrant firm is a "clone"
-(random copy) of an existing incumbent (flagENTRY >= 2), it's always operating.
-If not (flagENTRY < 2), it needs one period to start producing, so it starts
-operating only from t+1.
-*/
-j = V( "ID2" );
-RESULT( V( "flagENTRY" ) >= 2 && VS_O_COUNTRY( PARENT, Ke, j ) != 0 ? false : true )
-
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 

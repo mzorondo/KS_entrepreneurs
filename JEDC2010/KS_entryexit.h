@@ -20,7 +20,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	ColumnVector orders( N1 );			// count total orders in the last nexit1 periods
 	orders = 0;
 	// exit statistics
-	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0, nexit2Q = 0;
+	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;
 
 	for (i = 1; i <= N1; i++)
 	{
@@ -70,7 +70,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 
 	for (j = 1; j <= N2; j++)
 	{
-		if (f2(1, j) >= exit2 && W2(1, j) > 0 && Q2(1, j) >= 1 )
+		if ( f2(1, j) >= exit2 && W2(1, j) > 0 )
 		{
 			Km += K(j);
 			W2m += W2(1, j);
@@ -87,9 +87,6 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				else
 					if ( ! ( W2(1, j) > 0 ) )
 						nexit2W++;
-					else
-						if ( ! ( Q2(1, j) >= 1 ) )
-							nexit2Q++;
 			}
 		}
 	}
@@ -133,11 +130,11 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	W2m /= nwm2;
 	Km /= nwm2;
 	
-	if ( ( double ) ( nexit1MS + nexit1W ) / N1 > 0.2 || ( double ) ( nexit2MS + nexit2W + nexit2Q ) / N2 > 0.2 )
-		LOG( "\n Too many exits (t=%d): nexit1=%d/%d%% (MS=%d W=%d)  nexit2=%d/%d%% (MS=%d W=%d Q=%d)",
+	if ( ( double ) ( nexit1MS + nexit1W ) / N1 > 0.2 || ( double ) ( nexit2MS + nexit2W ) / N2 > 0.2 )
+		LOG( "\n Too many exits (t=%d): nexit1=%d/%d%% (MS=%d W=%d)  nexit2=%d/%d%% (MS=%d W=%d)",
 			 t, nexit1MS + nexit1W, ( int ) ( 100 * ( nexit1MS + nexit1W ) / N1 ), nexit1MS, nexit1W, 
-			 nexit2MS + nexit2W + nexit2Q, ( int ) ( 100 * ( nexit2MS + nexit2W + nexit2Q ) / N2 ), 
-			 nexit2MS, nexit2W, nexit2Q );
+			 nexit2MS + nexit2W, ( int ) ( 100 * ( nexit2MS + nexit2W ) / N2 ), 
+			 nexit2MS, nexit2W );
 
 	if (flagENTRY >= 2 )							// Se entry settore 2 non e random copy
 	{												// chi entra al tempo t, dovra avere
@@ -182,7 +179,6 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 				f2(1, j) = 0;
 				f2(2, j) = 0;
 				f2(3, j) = 0;
-				LOG( "\n Impresa appena entrata non ha K x morte fornitore (t=%d/firm2=%d)", t, j );
 			}
 			EI(1, j) = 0;
 			EI(2, j) = 0;
@@ -198,9 +194,6 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	{
 		if ( ind_ee1(i) == 1 )					// Condizione di uscita
 		{
-			if ( orders( i ) >= 1 && W1(1, i) <= 0 )
-				LOG( "\n Uscita per W1 (t=%d/firm1=%d): W1=%.3g", t, i, W1(1, i));
-
 			next1++;
 			for (j = 1; j <= N2; j++)			// Se impresa muore, cancello i suoi clienti
 			{									// e la elimino dai fornitori delle imprese
@@ -556,11 +549,13 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	{
 		f2check += f2(1, j);
 		machtemp = n_mach(j);
+		contmach = 0;
 		for (i = 1; i <= N1; i++)
 		{
 			for (tt = t0; tt <= t; tt++)
 			{
 				machtemp -= g[tt - 1][i - 1][j - 1];
+				contmach += g[tt - 1][i - 1][j - 1];
 			}
 		}
 		if ( ( int ) machtemp != 0)

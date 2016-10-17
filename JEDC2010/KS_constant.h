@@ -76,7 +76,7 @@ double u;				// Utilizzo capacità produttiva
 double alfa;			// Trigger investimenti
 double alfasup;
 
-double b;				// Pay-back (320)
+double b;				// Pay-back (3)
 
 double dim_mach;		// Dimensione macchinario
 

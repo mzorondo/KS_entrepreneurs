@@ -31,6 +31,7 @@ Label Root
 			Var: _L2e
 			Var: _Ld2e
 			Var: _d_Ld2e
+			Var: _Ld2gap
 			Var: _Lu2e
 			Var: _Lvacan2e
 			Var: _Pi2
@@ -60,7 +61,6 @@ Label Root
 			Var: _growth2
 			Var: _growthS2
 			Var: _oldVint2
-			Var: _op2
 			Var: _postChg2
 			Var: _quits2
 			Var: _size2
@@ -484,7 +484,7 @@ Param: N2 0 n + n n	200
 Param: W10 0 n + n n	10000
 Param: W20 0 n + n n	10000
 Param: a 0 n + n n	0.1
-Param: b 0 n + n n	120
+Param: b 0 n + n n	3
 Param: b_a1 0 n + n n	3
 Param: b_a2 0 n + n n	2
 Param: b_a3 0 n + n n	3
@@ -551,7 +551,7 @@ Param: mi2 0 n + n n	0.3
 Param: nu 0 n + n n	0.04
 Param: omega1 0 n + n n	1
 Param: omega2 0 n + n n	1
-Param: phi1 0 n + n n	2
+Param: phi1 0 n + n n	5
 Param: phi2 0 n + n n	2
 Param: psi1 0 n + n n	0
 Param: psi2 0 n + n n	1
@@ -607,7 +607,7 @@ Var: Lexit1 0 n + n n
 Var: Lexit2 0 n + n n
 Var: Lvacan1 0 n + n n
 Var: Lvacan2 0 n + n n
-Var: Mutot 0 s + n n
+Var: Mutot 0 s + n p
 Var: Ntot 0 s + n n
 Var: dNtot 0 s + n n
 Var: N2hI 0 n + n n
@@ -744,22 +744,22 @@ Param: flagWageOffer 0 n + n n	0
 Param: flagWageOfferChg 0 n + n n	1
 Param: flagHireSeq 0 n + n n	1
 Param: flagHireSeqChg 0 n + n n	0
-Param: flagHireOrder1 0 n + n n	3
-Param: flagHireOrder1Chg 0 n + n n	6
+Param: flagHireOrder1 0 n + n n	0
+Param: flagHireOrder1Chg 0 n + n n	0
 Param: flagHireOrder2 0 n + n n	3
 Param: flagHireOrder2Chg 0 n + n n	6
 Param: flagFireRule 0 n + n n	3
 Param: flagFireRuleChg 0 n + n n	2
-Param: flagFireOrder1 0 n + n n	4
-Param: flagFireOrder1Chg 0 n + n n	5
+Param: flagFireOrder1 0 n + n n	0
+Param: flagFireOrder1Chg 0 n + n n	0
 Param: flagFireOrder2 0 n + n n	4
 Param: flagFireOrder2Chg 0 n + n n	5
 Param: flagWorkerLBU 0 n + n n	2
 Param: flagLearnSect1 0 n + n n	2
 Param: aliq 0 n + n n	0.1
 Param: aliqChg 0 n + n n	0.05
-Param: f2minPostChg 0 n + n n	0.01
-Param: f2trdChg 0 n + n n	0.1
+Param: f2minPostChg 0 n + n n	0.1
+Param: f2trdChg 0 n + n n	0.2
 Param: nQemp 0 n + n n	0
 Param: nQempChg 0 n + n n	5
 Param: wu 0 n + n n	0.4
@@ -816,6 +816,7 @@ Var: _JO2 0 n + n n
 Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Ld2e 0 n + n n
 Var: _d_Ld2e 0 n + n n
+Var: _Ld2gap 0 n + n n
 Var: _Lu2e 0 n + n n
 Var: _Lvacan2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -845,7 +846,6 @@ Var: _fornit 0 n + n n
 Var: _growth2 0 s + n n
 Var: _growthS2 0 s + n n
 Var: _oldVint2 0 n + n n
-Var: _op2 0 n + n n
 Var: _postChg2 0 n + n n
 Var: _quits2 0 n + n n
 Var: _size2 0 s + n n
@@ -1140,7 +1140,7 @@ END_DESCRIPTION
 Parameter_b
 Pay-back (320)
 _INIT_
-All 1 instances equal to 120.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_b_a1
@@ -1530,19 +1530,19 @@ END_DESCRIPTION
 Parameter_omega1
 Competitività prezzo manufactoring
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_omega2
 Competitività domanda non soddisfatta manufactoring
 _INIT_
- All 1 instances equal to 1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_phi1
 Regola credito massimo
 _INIT_
- All 1 instances equal to 2.
+All 1 instances equal to 5.
 END_DESCRIPTION
 
 Parameter_phi2
@@ -2930,13 +2930,13 @@ Hiring order of workers in sector 1:
 7 - old hired workers first
 8 - recent hired workers first
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagHireOrder1Chg
 Regime change value for flagHireOrder1
 _INIT_
-All 1 instances equal to 6.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagHireOrder2
@@ -2951,7 +2951,7 @@ Hiring order of workers in sector 2:
 7 - old hired workers first
 8 - recent hired workers first
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_flagHireOrder2Chg
@@ -2990,13 +2990,13 @@ Firing order of workers in sector 1:
 7 - old hired workers first
 8 - recent hired workers first
 _INIT_
-All 1 instances equal to 4.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagFireOrder1Chg
 Regime change value for flagFireOrder1
 _INIT_
-All 1 instances equal to 5.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagFireOrder2
@@ -3054,13 +3054,13 @@ END_DESCRIPTION
 Parameter_f2minPostChg
 Absolute minimum probability of a new firm being of the post change type (after TregChg only)
 _INIT_
-All 1 instances equal to 0.01.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_f2trdChg
 Minimum market share of "regime changed" type firms (0=all firms equal)
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_nQemp
@@ -3404,6 +3404,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__Ld2gap
+Gap between the desired number of workers and the effective one
+_INIT_
+
+END_DESCRIPTION
+
 Variable__Lu2e
 Labor utilization (demanded/employed) for firm in sector 2
 _INIT_
@@ -3584,13 +3590,6 @@ END_DESCRIPTION
 
 Variable__oldVint2
 Oldest vintage in use by firm in period
-_INIT_
-
-END_DESCRIPTION
-
-Variable__op2
-Indicates if the firm in sector 2 is operating. If entrant firm is a "clone" (random copy) of an existing incumbent (flagENTRY >= 2), it's always operating. If not (flagENTRY < 2), it needs one period to start producing, so it starts
-operating only from t+1.
 _INIT_
 
 END_DESCRIPTION

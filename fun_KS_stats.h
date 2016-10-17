@@ -8,6 +8,8 @@
  
  ******************************************************************************/
 
+/*========================= COUNTRY-LEVEL STATISTICS =========================*/
+
 EQUATION( "Q2e" )
 /*
 Total production of sector 2 (effective)
@@ -325,3 +327,13 @@ WRITE( "wMaxEmp", v[2] );						// max wage
 WRITE( "wMinEmp", v[3] );						// min wage
 
 RESULT( v[6] / v[0] )
+
+
+/*=========================== FIRM-LEVEL STATISTICS ==========================*/
+
+EQUATION( "_Ld2gap" )
+/*
+Gap between the desired number of workers and the effective one
+*/
+
+RESULT( V( "_ind_ee2" ) ? 0 : V( "_Ld2e") - V( "_L2e" ) )

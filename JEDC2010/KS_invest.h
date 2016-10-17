@@ -1,3 +1,5 @@
+int capQ2, capSI, capEI;							// production & investment cap counters
+
 void INVEST(void)									// Investimenti
 
 {
@@ -5,6 +7,7 @@ void INVEST(void)									// Investimenti
 	flag = 0;
 	agetop = 0;
 	npayback = 0;
+	capQ2 = capSI = capEI = 0;
 	double Q2sum = 0, Qdsum = 0, EIsum = 0, EIdsum = 0, SIsum = 0, SIdsum = 0;
 
 	for (j = 1; j <= N2; j++)
@@ -100,12 +103,15 @@ void INVEST(void)									// Investimenti
 	double deltaQ = Q2sum / Qdsum - 1;
 	double deltaI = ( EIsum + SIsum ) / ( EIdsum + SIdsum ) - 1;
 	
-	if (flag == 1 && deltaI > 0.01)
+	if (flag == 1 && deltaI < -0.1)
 		LOG( "\n I < EId + SId because of W2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
 			 t, EIsum + SIsum, EIdsum + SIdsum, 100 * deltaI );
-	if (flag == 2 && deltaQ > 0.01)
+	if (flag == 2 && deltaQ < -0.1)
 		LOG( "\n Q2 < Qd because of W2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
 			 t, Q2sum, Qdsum, 100 * deltaQ );
+	if ( capQ2 / N2 > 0.1 || capEI / N2 > 0.1 || capSI / N2 > 0.1 )
+		LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%, EI=%.0lf%%, SI=%.0lf%%",
+			 t, 100 * capQ2 / N2, 100 * capEI / N2, 100 * capSI / N2 );
 
 	Itot = 0;
 	ninv = 0;
@@ -204,8 +210,6 @@ void SCRAP_OLD( void )							// scrap unused old machines
 
 	if ( effScrap > 0 )
 	{
-		if ( effScrap / n_mach( j ) > 0.3 )
-			LOG( "\n Old machines scrapped w/o substitution (t=%d/firm2=%d): old=%.1lf%%", t, j, 100 * effScrap / n_mach( j ) );
 		// adjust current capital according to the effective scrapping done
 		n_mach( j ) -= round( effScrap );
 		K( j ) = n_mach( j ) * dim_mach;
@@ -243,9 +247,8 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 			g_pb[tt - 1][i - 1][j - 1] = 0;								// Se macchina non deve essere
 			if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < A1(indforn))	// sostituita (>b) g_pb rimane 0
 			{													// altrimenti memorizzo numero 
-				//payback=p1/(w2(j)/A(tt,i)-w2(j)/A1(indforn));	// macchine da sostituire. 
-				if (w2(j) > 0 && A(tt, i) > 0 && A1(indforn) > 0)
-					payback = p1(1, indforn) / (w2(j) / ( firmSkill * A(tt, i) ) - w2(j) / ( pubSkill * A1(indforn) ) );
+				if ( w2(j) > 0 && A(tt, i) > 0 && A1(indforn) > 0 )
+					payback = p1(1, indforn) / ( w2(j) / ( firmSkill * A(tt, i) ) - w2(j) / ( pubSkill * A1(indforn) ) ) / dim_mach;
 				else 
 				{
 					plog("\n ERRORE: payback divisione per zero!!!");
@@ -412,6 +415,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 				contQI++;
 			if (flagENTRY >= 2 && Kexp(j) == 1)
 				LOG( "\n Kexp=1 e Debito x Prod. (t=%d/firm2=%d)", t, j );
+			capQ2++;
 		}
 	}
 	
@@ -466,6 +470,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 			}
 			prestmax = 0;
 			NW = 0;
+			capEI++;
 		}
 	}
 
@@ -490,6 +495,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 		else
 		{
 			SI(1, j) = floor((NW + prestmax) / p1(1, indforn))*dim_mach;
+			capSI++;
 		}
 	}
 

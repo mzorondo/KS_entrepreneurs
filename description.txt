@@ -114,19 +114,22 @@ Regime change control and parameters (TregChg)
 ------------------------------------
 0 = no regime change during simulation
 t = regime change in t by changing parameters:
-	flagHireSeq -> flagHireSeqChg
-	flagFireRule -> flagFireRuleChg
-	flagFireOrder1 -> flagFireOrder1Chg
-	flagFireOrder2 -> flagFireOrder2Chg
-	flagFireOrderSect1 -> flagFireOrderSect1Chg
-	flagIndexWage -> flagIndexWageChg
-	flagIndexMinWage -> flagIndexMinWageChg
-	flagSearchMode -> flagSearchModeChg
-	flagUseReqWageInfo -> flagUseReqWageInfoChg
-	aliq -> aliqChg
-	nQemp -> nQempChg
-	Ts -> TsChg
-	wu -> wuChg
+	Global:
+		flagIndexMinWage -> flagIndexMinWageChg
+		flagHireSeq -> flagHireSeqChg
+		flagHireOrder1 -> flagHireOrder1Chg
+		flagFireOrder1 -> flagFireOrder1Chg
+		aliq -> aliqChg
+		Ts -> TsChg
+		wu -> wuChg
+	Firm-specific:
+		flagSearchMode -> flagSearchModeChg
+		flagHireOrder2 -> flagHireOrder2Chg
+		flagFireOrder2 -> flagFireOrder2Chg
+		flagFireRule -> flagFireRuleChg
+		flagWageOffer -> flagWageOfferChg
+		flagIndexWage -> flagIndexWageChg
+		nQemp -> nQempChg
 
 Other (new) relevant parameters
 -------------------------------

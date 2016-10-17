@@ -53,9 +53,8 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
 		WRITE( "nQemp", V( "nQempChg" ) );
 	}
-	LOG( "\n ==============" );
-	plog( "\n Regime changed" );
-	LOG( "\n ==============" );
+	
+	LOG( "\n ========================\n  Regime changed (t=%d)\n ========================", t );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
@@ -876,8 +875,6 @@ This is the time of vintage launch
 It is calculated when variable sVavg2 is computed
 */
 
-V( "sVavg2" );									// force updating
-
 RESULT( CURRENT )								// never change value here
 
 
@@ -1013,7 +1010,10 @@ CYCLE( cur, "Firm2" )
 		v[0] += VS( cur, "_f2" );
 
 if ( v[0] >= V( "f2trdChg" ) )					// check if critical threshold
+{
 	WRITE( "f2critChg", 1 );					// was met and flag it
+	LOG( "\n Post-change firms critical threshold met (t=%d)", t );
+}
 
 RESULT( v[0] )
 
@@ -1026,7 +1026,7 @@ Average (weighted by market share) competitiveness of firms in sector 2
 v[0] = 0;										// accumulator
 
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_op2" ) )					// consider only operating firms
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only operating firms
 		v[0] += VS( cur, "_E2e" ) * VLS( cur, "_f2", 1 );
 												// compute weighted average
 RESULT( v[0] )
@@ -1041,7 +1041,7 @@ v[0] = 1e-9;									// don't start from zero
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_p2" );
-	if ( v[1] > v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] > v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1057,7 +1057,7 @@ v[0] = 1;
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_l2" );
-	if ( v[1] > v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] > v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1073,7 +1073,7 @@ v[0] = 1;
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_q2" );
-	if ( v[1] > v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] > v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1089,7 +1089,7 @@ v[0] = DBL_MAX;
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_p2" );
-	if ( v[1] < v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] < v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1105,7 +1105,7 @@ v[0] = DBL_MAX;
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_l2" );
-	if ( v[1] < v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] < v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1121,7 +1121,7 @@ v[0] = DBL_MAX;
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_q2" );
-	if ( v[1] < v[0] && VS( cur, "_op2" ) )		// consider only operating firms
+	if ( v[1] < v[0] && ! VS( cur, "_ind_ee2" ) )// only operating firms
 		v[0] = v[1];
 }
 
@@ -1140,13 +1140,13 @@ v[1] = V( "exit2" );							// market minimum threshold
 
 v[0] = v[2] = v[5] = i = j = 0;					// accumulators
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_op2" ) )					// consider only operating firms
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only operating firms
 		v[2] += VS( cur, "_f2e" );				// check if m.s. adds up to 1	
 	else
 		VS( cur, "_f2e" );						// simply make sure updating now
 
 CYCLE( cur, "Firm2" )							// do first rescale round
-	if ( VS( cur, "_op2" ) )					// consider only operating firms
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only operating firms
 	{
 		v[3] =  VS( cur, "_f2e" );
 		if ( v[3] == 0 )						// ignore exiting firms
@@ -1165,7 +1165,7 @@ CYCLE( cur, "Firm2" )							// do first rescale round
 if ( v[5] < 0.99999 || v[5] > 1.00001 )			// if scaling not precise enough
 {
 	CYCLE( cur, "Firm2" )						// do a final rescale round
-		if ( VS( cur, "_op2" ) )				// consider only operating firms
+		if ( ! VS( cur, "_ind_ee2" ) )			// consider only operating firms
 		{
 			v[3] =  VS( cur, "_f2e" );
 			if ( v[3] == 0 )					// ignore exiting firms

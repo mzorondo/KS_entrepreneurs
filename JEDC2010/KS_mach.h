@@ -114,8 +114,6 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 						c2(1, j) += ( 1 / skill ) * ( w2(j) / A(tt, i) )*g[tt - 1][i - 1][j - 1] / n_mach(j);
 						A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 					}
-			else
-				LOG( "\n Firm has no machine (t=%d/firm2=%d)", t, j );
 			
 			if ( c2(1, j) <= 0 || A2(j) <= 0 )
 			{
@@ -139,7 +137,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				mu2( 1, j ) = mu2( 2, j );
 			
 			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) )
-				LOG( "\n mark-up fuori range 0-1 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+				LOG( "\n Mark-up fuori range 0-1 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
 			
 			p2(1, j) = (1 + mu2(1, j))*c2(1, j);						// Nuovo prezzo
 			if (p2(1, j) < pmin)

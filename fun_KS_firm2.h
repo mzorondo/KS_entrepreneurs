@@ -47,7 +47,7 @@ Effective market share of firm in sector 2. It is computed using a replicator
 equation over the relative competitiveness of the firm.
 */
 
-if ( ! V( "_op2" ) )							// non-operational entrant?
+if ( V( "_ind_ee2" ) )							// non-operational entrant?
 	v[0] = 0;
 else
 	v[0] = VL( "_f2", 1 ) * ( 1 + V( "chi" ) * ( V( "_E2e" ) / V( "Eavg2" ) - 1 ) );
@@ -64,7 +64,7 @@ Effective competitiveness of a firm in sector 2, considering the price,
 unfilled demand and the quality of the product for the consumer
 */
 
-if ( ! V( "_op2" ) )							// non-operating entrant?
+if ( V( "_ind_ee2" ) )							// non-operating entrant?
 	END_EQUATION( VL( "Eavg2", 1 ) );			// average competitiveness
 	
 v[1] = V( "pMin2" );
@@ -138,7 +138,7 @@ v[2] = V( "_Qp2e" );							// potential production
 if ( V("_Q2") < 1 )								// is firm exiting?
 	v[0] = 0;
 else
-	if ( V( "_ind_ee2" ) == 1 )					// is firm entering?
+	if ( V( "_ind_ee2" ) )						// is firm entering?
 		v[0] = v[1];							// start from zero
 	else
 		if ( v[1] > v[2] ) 
@@ -158,7 +158,7 @@ May be different from the effective change in employed labor due to the
 detailed firing and hiring processes that consider individual skills of workers.
 */
 
-i = V( "_ind_ee2" );							// prod. of existing workers
+i = V( "_ind_ee2" );							// entrant firm state
 v[1] = V( "_d_Qd2e" );							// incremental production
 
 if ( i || v[1] > 0 )							// entrant or growing/hiring?

@@ -171,6 +171,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	order_workers( fOrder, & PS_EXT( firm, extFirm2 ) -> workers );
 	
 	// check firing worker by worker
+	// first round: retirement and quits
 	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
 		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
 	{
@@ -195,6 +196,32 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			++j; 								// one more quit
 			INCRS( firm, "_quits2", k );		// account quitting
 		}
+			
+		if ( fire )								// if marked, process firing
+		{
+			WRITES( worker, "_employed", 0 );	// register fire
+			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
+			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
+			EXECS_EXT( firm, extFirm2, workers, erase, it1 );
+			++i;								// scaled equivalent fires
+		}
+	}
+	
+	if ( mode == MODE_RETIR )					// just retirements and quits?
+		return ( i - j ) * k;
+
+	// second round: firm desired adjustments
+	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
+		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
+	{
+		bool fire = false;
+		object *worker = it->ptr;
+		it1 = it++;								// save current, points next
+		int Te = VLS( worker, "_Te", 1 ) + 1;
+
+		// contract not finished and firm not exiting market?
+		if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
+			continue;						// go to next worker
 			
 		switch ( mode )							// handle different modes
 		{
@@ -229,5 +256,6 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			++i;								// scaled equivalent fires
 		}
 	}
+
 	return ( i - j ) * k;
 }
