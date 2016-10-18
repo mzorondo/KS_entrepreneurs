@@ -246,15 +246,9 @@ void MACRO(void)						// Calcolo variabili macro
 		char out[128];
 		sprintf(out, "\n ERRORE: cpi==0!!!     %lf", cpi(1));
 		plog(out);
+		Creal = Cons / cpi(2);
 	}
 
-	if (Cpast / Creal >= 0.5)
-	{
-		contCC++;
-	}
-
-	if (flagCN == 1)
-		Creal -= Cpast;
 	Y = Creal + Ir;
 	GDP(1) = Creal + Ir + dNtot;
 	if (GDP(1) < 0 && GDP(1) > -1)

@@ -136,31 +136,56 @@ void INVEST(void)									// Investimenti
 void EXPECT(void)						// Aspettative domanda imprese industria 2
 
 {
+	double D2_2, D2_3, D2_4, D2_5;
+	switch ( flagExpect )				// choode past data to use
+	{
+		default:
+			plog( "\n Invalid flabExpect");
+		case 0:							// effective past production data
+			D2_2 = D2(2, j);
+			D2_3 = D2(3, j); 
+			D2_4 = D2(4, j);
+			D2_5 = D2(5, j);
+			break;
+		case 1:							// effective past demand data
+			D2_2 = D2pot(2, j);
+			D2_3 = D2pot(3, j); 
+			D2_4 = D2pot(4, j);
+			D2_5 = D2pot(5, j);
+			break;
+		case 2:							// mean of past production and demand data
+			D2_2 = ( D2(2, j) + D2pot(2, j) ) / 2; 
+			D2_3 = ( D2(3, j) + D2pot(3, j) ) / 2; 
+			D2_4 = ( D2(4, j) + D2pot(4, j) ) / 2; 
+			D2_5 = ( D2(5, j) + D2pot(5, j) ) / 2;
+			break;
+	}
+	
 	switch (flagEXP)
 	{
-	case 0:							// Aspettative miopi
-		De(1, j) = D2(2, j);
-		break;
-	case 1:						// Aspettative miopi con memoria 1-4
-		De(1, j) = beta1*D2(2, j) + beta2*D2(3, j) + beta3*D2(4, j) + beta3*D2(5, j);
-		break;
-	case 2:						// Aspettative accelerative GD 
-		if (D2(3, j) <= 0)
-			D2(3, j) = 1;
-		De(1, j) = (1 + beta*(D2(2, j) - D2(3, j)) / D2(3, j)) * D2(2, j);
-		break;
-	case 3:						// Aspettative adattive
-		De(1, j) = De(2, j) + delta1*(D2(2, j) - De(2, j));
-		break;
-	case 4:						// Aspettative estrapolative - accelerative
-		if (D2(3, j) <= 0)
-			D2(3, j) = 1;
-		if (GDP(3) <= 0)
-			GDP(3) = 1;
-		De(1, j) = (1 + delta5*(D2(2, j) - D2(3, j)) / D2(3, j) + delta6*(GDP(2) - GDP(3)) / GDP(3))*D2(2, j);
-		break;
 	default:
 		plog("\n ERRORE aspettative!");
+	case 0:							// Aspettative miopi
+		De(1, j) = D2_2;
+		break;
+	case 1:						// Aspettative miopi con memoria 1-4
+		De(1, j) = beta1 * D2_2 + beta2 * D2_3 + beta3 * D2_4 + beta3 * D2_5;
+		break;
+	case 2:						// Aspettative accelerative GD 
+		if (D2_3 <= 0)
+			D2_3 = 1;
+		De(1, j) = ( 1 + beta * ( D2_2 - D2_3 ) / D2_3 ) * D2_2;
+		break;
+	case 3:						// Aspettative adattive
+		De(1, j) = De(2, j) + delta1 * ( D2_2 - De(2, j) );
+		break;
+	case 4:						// Aspettative estrapolative - accelerative
+		if (D2_3 <= 0)
+			D2_3 = 1;
+		if (GDP(3) <= 0)
+			GDP(3) = 1;
+		De(1, j) = ( 1 + delta5 * ( D2_2 - D2_3 ) / D2_3 + delta6 * ( GDP(2) - GDP(3) ) / GDP(3) ) * D2_2;
+		break;
 	}
 }
 

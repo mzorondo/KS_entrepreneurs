@@ -72,7 +72,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 		}
 		else
 		{
-			f2(1, j) = f2(2, j)*(1 + chi*(E2(1, j) - Em2(1)) / Em2(1));	// aggiorno market share
+			f2(1, j) = f2(2, j)*(1 - chi*(E2(1, j) - Em2(1)) / Em2(1));	// aggiorno market share
 			if (f2(1, j) < exit2)
 			{
 				f2(1, j) = 0;

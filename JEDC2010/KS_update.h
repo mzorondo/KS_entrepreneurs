@@ -43,6 +43,10 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		D2(4, j) = D2(3, j);
 		D2(3, j) = D2(2, j);
 		D2(2, j) = D2(1, j);
+		D2pot(5, j) = D2pot(4, j);
+		D2pot(4, j) = D2pot(3, j);
+		D2pot(3, j) = D2pot(2, j);
+		D2pot(2, j) = D2pot(1, j);
 		De(3, j) = De(2, j);
 		De(2, j) = De(1, j);
 		Q2(2, j) = Q2(1, j);

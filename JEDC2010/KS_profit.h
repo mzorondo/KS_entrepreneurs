@@ -61,7 +61,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		{
 			if (W1(1, i) <= 0 && debres1(i) + W1(1, i) >= 0)
 			{
-				Deb1(1, i) -= W1(1, i) + 1;
+				Deb1(1, i) -= W1(1, i) - 1;
 				debres1(i) = 0;
 				W1(1, i) = 1;
 			}
@@ -75,7 +75,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		else		// firm should not die because of financial reason
 			if (W1(1, i) <= 0)	// so adjust W1 and Deb1 if needed
 			{
-				LOG( "\n W1 < 0 Dopo tasse (t=%d/firm1=%d): W1=%.2lf", t, i, W1(1, i));
+				cExit += - W1(1, i) + 0.1 + Deb1(1, i);	// account losses
 				W1(1, i) = 0.1;
 				Deb1(1, i) = 0;
 			}
@@ -100,29 +100,42 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			Gtot += G(1);
 		}
 	}
-
+	
 	Cons = w(2)*LD + Divtot(2) + G(1);				// base consumption
 	
-	if (flagCN == 1)
-		Cons += Cpast*(1 + r);		// recover all constrained consumption this period
-	else
-		if ( flagCN == 2 )
-		// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
-		// so recover up to a limit of current consumption is implemented for flagCN=2
-		{
-			Cpast += Scons;				// past savings not spent yet
-			Cpast *= 1 + r;				// accrue interest on savings
-			if ( Cpast < ( Cons * Crec ) )
+	// temporal and stock-and-flow (SFC) consistent accounting of savings and entry and exit expenses
+	Cpast *= 1 + r;									// update past period unfilled demand
+	Scons *= 1 + r;									// update unfilled demand from older periods (forced savings)
+
+	switch( flagCN )
+	{
+		case 3:										// recover all constrained consumption this period
+			Cpast -= cEntry + cExit;				// considering entry/exit costs
+		case 1:										// same but ignoring entry/exit costs (NOT SFC!)
+			Cons += Cpast;
+			break;
+		case 4:
+			// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
+			// so recover up to a limit of current consumption
+			Cpast -= cEntry + cExit;				// considering entry/exit costs
+		case 2:										// same but ignoring entry/exit costs (NOT SFC!)
+			Cpast += Scons;							// past savings not spent yet
+			
+			if ( abs( Cpast ) <= ( Cons * Crec ) )	// fit in limit?
 			{
-				Cons += Cpast;			// if under limit, use all savings
+				Cons += Cpast;						// yes: use all savings
 				Scons = 0;
 			}
 			else
 			{
-				Cons *= 1 + Crec;		// if not, spend the limit and save the rest
-				Scons = Cpast - Cons * Crec;
+				int sign = Cpast > 0 ? 1 : -1;
+				Cons *= 1 + sign * Crec;			// no: spend the limit and save the rest
+				Scons = Cpast - sign * Cons * Crec;
 			}
-		}
+			break;
+		default:
+			break;
+	}
 
 	if (flagTAX == 1)			// Tasse su consumi
 	{
@@ -248,9 +261,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 	RowVector Q2temp( N2 );
 	RowVector D2temp( N2 );
 	
-	double Cres = 0;
-	double ftot = 0;
-	int round = 1;
+	double Cres, Q2res = 0, ftot = 0;
 	
 	if (cpi(1)>0)
 		Cres = Cons / cpi(1);
@@ -259,44 +270,62 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		char out[128];
 		sprintf(out, "\n ERRORE: cpi=0!!!     %lf", cpi(1));
 		plog(out);
+		Cres = Cons / cpi(2);
 	}
-
+	
 	for (j = 1; j <= N2; j++)
 	{
 		D2(1, j) = 0;
-		ftot += f2temp(j) = f2(1, j);
-		Q2temp(j) = Q2(1, j) + N(2, j);
 		l2(j) = 1;							// l1=1 per via dei logaritmi
-	}
 
-	while (Cres >= 1 && ftot > 0)			// Cicla finche tutta la domanda non e assegnata
-	{										// (Cres=0) o finche tutte le imprese razionano 	
-											// (se net worth insufficiente, ftot=0)
-		for (j = 1; j <= N2; j++)
+		if ( flagENTRY >= 2 && Ke( j ) > 0 )// ignore non-producing firms
 		{
-			if (f2temp(j) > 0)
+			f2temp( j ) = 0;
+			Q2temp( j ) = 0;
+		}
+		else
+		{
+			ftot += f2temp( j ) = f2( 1, j );
+			Q2res += Q2temp( j ) = Q2( 1, j ) + N( 2, j );
+		}
+	}
+	
+	if ( ftot < 0.999 || ftot > 1.001 )
+		LOG( "\n Invalid m.s. sum (t=%d): f2tot=%.3lf", t, ftot );
+
+	double Cini = Cres, Q2ini = Q2res;
+
+	while ( Cres >= 1 && Q2res >= 1 )		// Cicla finche tutta la domanda non e assegnata
+	{										// (Cres=0) o finche tutte le imprese razionano 	
+		ftot = 0;							// (se net worth insufficiente, ftot=0)
+		for (j = 1; j <= N2; j++)
+			if ( Q2temp(j) > 0 )
 			{
-				D2temp(j) = Cres*f2temp(j);
+				D2temp(j) = Cres * f2temp(j);
 				if (D2temp(j) <= Q2temp(j))	// Imprese soddisfano tutta la domanda
 				{
 					D2(1, j) += D2temp(j);
 					Cres -= D2temp(j);
+					Q2res -= D2temp(j);
 					Q2temp(j) -= D2temp(j);
 				}
 				else						// Imprese razionano
 				{
-					D2(1, j) += Q2temp(j);
+					D2(1, j) += Q2temp(j);	// assegnazione domanda residua
 					Cres -= Q2temp(j);
-					f2temp(j) = 0;			// assegnazione domanda residua
-					if (round == 1)
-						l2(j) += D2temp(j) - Q2temp(j);
+					Q2res -= Q2temp(j);
+					l2(j) += D2temp(j) - Q2temp(j);
 					Q2temp(j) = 0;
+					f2temp(j) = 0;
 				}
+				ftot += f2temp( j );		// remaining total shares
 			}
-		}
-		ftot = f2temp.Sum();
-		f2temp /= ftot;
-		round++;
+			
+		f2temp /= ftot;						// rescale remaining shares
 	}
 	Cpast = Cres;
+	
+	if ( Cres > 0.5 * Cini )
+		LOG( "\n Unfilled demand (t=%d): Cpot=%.3g Q2tot=%.3g Ceff=%.3g (-%.0lf%%)", 
+			 t, Cini, Q2ini, Cini - Cres, 100 * Cres / Cini );
 }

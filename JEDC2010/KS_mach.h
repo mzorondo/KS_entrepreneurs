@@ -212,10 +212,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	}
 
 	if (flagdie == 1)
-	{
 		for (i = 1; i <= N1; i++)
-			S1(1, i) += die(i);  // Ricevono pagamento imprese morte fine periodo precedente
-	}
+			if ( die( i ) > 0 )
+			{
+				S1(1, i) += die(i);  // Ricevono pagamento imprese morte fine periodo precedente
+				cExit += die( i );
+			}
 
 	for (j = 1; j <= N2; j++)
 	{

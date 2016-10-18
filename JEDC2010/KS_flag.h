@@ -40,8 +40,12 @@ int flagC;						// flag Consumo: 0 work-or-die
                                 //               1 spesa pubblica
                                 //               2 sussidio disoccupazione
 
-int flagCN;						// flag contabilità nazionale: 1 C =  Q2+N
-								//							   0 C >= Q2+N
+int flagCN;						// flag contabilità nazionale:
+								// =0 C = Q2+N (unfilled past demand is lost)
+								// =1 C >= Q2+N (unfilled past consumption recovered at once)
+								// =2 C >= Q2+N (recover past consumption with limit Crec)
+								// =3 C >,<,= Q2+N (unfilled past consumption recovered at once less entry/exit costs)
+								// =4 C >,<,= Q2+N (recover past consumption less entry/exit costs with limit Crec)
 
 int flagGDP;					// Flag per calcolo GDP: 1 GDP pesa I e C
 								//						 0 GDP non pesa I e C	
@@ -88,3 +92,8 @@ int flagFeedLaborMkt;			// Control the usage of the heterogeneous labor market
 int flagHeterWage;				// Flag for worker-level wage heterogeneity
 								// =0 homogeneous (same) wage to all workers
 								// =1 heterogeneous wages among workers/firms
+								
+int flagExpect;					// Define base data firms use to form demand expectations
+								// =0 effective past production data
+								// =1 effective past demand data
+								// =2 mean of past production and demand data

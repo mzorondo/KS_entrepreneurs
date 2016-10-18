@@ -432,7 +432,7 @@ if ( v[11] > 0 )
 	{
 		v[14] = v[0];
 		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
-		LOG( "\n Abnormal wage adjustment (t=%d/worker=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+		LOG( "\n Large wage change (t=%d/worker=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }

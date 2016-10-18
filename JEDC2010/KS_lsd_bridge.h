@@ -260,6 +260,7 @@ WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
 WRITE_COUNTRY( flagFirmLBU, V( "flagFirmLBU" ) );
 WRITE_COUNTRY( flagFeedLaborMkt, V( "flagFeedLaborMkt" ) );
 WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
+WRITE_COUNTRY( flagExpect, V( "flagExpect" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( T, max_step );
@@ -284,8 +285,6 @@ WRITE_COUNTRY( patdur, V( "patdur" ) );
 WRITE_COUNTRY( patbre, V( "patbre" ) );
 WRITE_COUNTRY( w1sup, V( "w1sup" ) );
 WRITE_COUNTRY( w1inf, V( "w1inf" ) );
-WRITE_COUNTRY( w2sup, V( "w2sup" ) );
-WRITE_COUNTRY( w2inf, V( "w2inf" ) );
 WRITE_COUNTRY( ksup, V( "ksup" ) );
 WRITE_COUNTRY( kinf, V( "kinf" ) );
 WRITE_COUNTRY( phi1, V( "phi1" ) );
@@ -368,7 +367,6 @@ WRITE_COUNTRY( contSI, 0 );
 WRITE_COUNTRY( contMONOP, 0 );
 WRITE_COUNTRY( contcpi1, 0 );
 WRITE_COUNTRY( contppi1, 0 );
-WRITE_COUNTRY( contCC, 0 );
 WRITE_COUNTRY( contIMMnaz, 0 );
 WRITE_COUNTRY( contIMMfor, 0 );
 
@@ -484,6 +482,18 @@ EQUATION( "Scons" )
 Accumulated consumers savings (unfulfilled consumption).
 */
 RESULT( V_COUNTRY( Scons ) )
+
+EQUATION( "cEntry" )
+/*
+Entry investment in both sectors for the period.
+*/
+RESULT( V_COUNTRY( cEntry ) )
+
+EQUATION( "cExit" )
+/*
+Exit costs in both sectors for the period.
+*/
+RESULT( V_COUNTRY( cExit ) )
 
 EQUATION( "D1tot" )
 /*
@@ -682,6 +692,12 @@ EQUATION( "Mutot" )
 Average Markup of sector 2.
 */
 RESULT( V_COUNTRY( Mutot ) )
+
+EQUATION( "Em2" )
+/*
+Average competitiveness of firms in sector 2.
+*/
+RESULT( V_O_COUNTRY( Em2, 2 ) )
 
 EQUATION( "H1" )
 /*
@@ -1034,6 +1050,12 @@ Market share of a firm in sector 2
 */
 RESULT( VS_O_COUNTRY( PARENT, f2, 1, V( "ID2" ) ) )
 
+EQUATION( "_E2" )
+/*
+Competitiveness of a firm in sector 2
+*/
+RESULT( VS_O_COUNTRY( PARENT, E2, 1, V( "ID2" ) ) )
+
 EQUATION( "_p2" )
 /*
 Price of goods from a firm in sector 2
@@ -1042,9 +1064,9 @@ RESULT( VS_O_COUNTRY( PARENT, p2, 1, V( "ID2" ) ) )
 
 EQUATION( "_l2" )
 /*
-Unfilled demand for goods from a firm in sector 2 (in logs)
+Unfilled demand for goods from a firm in sector 2
 */
-RESULT( log( VS_O_COUNTRY( PARENT, l2, V( "ID2" ) ) ) )
+RESULT( VS_O_COUNTRY( PARENT, l2, V( "ID2" ) ) )
 
 EQUATION( "_Pi2" )
 /*
@@ -1135,6 +1157,9 @@ for ( j = 1; j <= h; ++j )						// consider all op. firms again
 		if ( v[5] != 0 || v[6] != 0 )
 			plog( "\n Error: invalid f2 lags scaling!" );
 }
-	
+
+CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
+	WRITES( cur, "_f2e", V_O_COUNTRY( f2, 1, VS( cur, "ID2" ) ) );
+
 // average absolute error
 RESULT( ( abs( v[1] ) + abs( v[2] ) + abs( v[3] ) ) / 3 - 1 )

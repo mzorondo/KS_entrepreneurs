@@ -29,7 +29,7 @@ Job search discouragement (parameter flagSearchDisc)
 Sector 2 hiring sequence (parameter flagHireSeq)
 ---------------------
 0 - firms hire workers in random order
-1 - firms offering higher wages  first
+1 - firms offering higher wages hire first
 
 Sectors 1 & 2 hiring order (parameters flagHireOrder1, flagHireOrder2)
 --------------------------
@@ -130,6 +130,12 @@ t = regime change in t by changing parameters:
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
 		nQemp -> nQempChg
+
+Competitiveness equation format (flagCompetEq)
+-------------------------------
+0 - use JEDC2010 non-weighted averages to normalize components
+1 - use production weighted averages to normalize components
+2 - use rescaled to [0,1] components
 
 Other (new) relevant parameters
 -------------------------------

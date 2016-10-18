@@ -27,7 +27,7 @@ if ( ! V( "_ind_ee2" ) )						// not an entrant?
 if ( t < ( int ) V( "TregChg" ) )				// before regime change?
 	END_EQUATION( 0 );							// it's pre-change type
 
-if ( ! V( "f2critChg" ) ) 						// critical threshold not met?
+if ( ! VL( "f2critChg", 1 ) )					// critical threshold not met?
 	v[0] = 1;									// firm of post-change type
 else
 	if ( V( "f2trdChg" ) > 0 )					// post-change threshold active?
@@ -50,7 +50,12 @@ equation over the relative competitiveness of the firm.
 if ( V( "_ind_ee2" ) )							// non-operational entrant?
 	v[0] = 0;
 else
-	v[0] = VL( "_f2", 1 ) * ( 1 + V( "chi" ) * ( V( "_E2e" ) / V( "Eavg2" ) - 1 ) );
+{
+	// handle negative and positive competitiveness scales
+	v[1] = ( V( "flagCompetEq") == 2 ) ? V( "chi" ) : - V( "chi" );
+
+	v[0] = VL( "_f2", 1 ) * ( 1 + v[1] * ( V( "_E2e" ) / V( "Eavg2" ) - 1 ) );
+}
 
 if ( v[0] < V( "exit2" ) )						// firm too small?
 	v[0] = 0;									// mark for exit
@@ -66,28 +71,37 @@ unfilled demand and the quality of the product for the consumer
 
 if ( V( "_ind_ee2" ) )							// non-operating entrant?
 	END_EQUATION( VL( "Eavg2", 1 ) );			// average competitiveness
-	
-v[1] = V( "pMin2" );
-v[2] = V( "pMax2" );
-v[3] = V( "lMin2" );
-v[4] = V( "lMax2" );
-v[5] = V( "qMin2" );
-v[6] = V( "qMax2" );
 
-// rescaled to [0,1] price
-v[7] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
-// rescaled to [0,1] unfilled demand
-v[8] = v[4] > v[3] ? ( V( "_l2" ) - v[3] ) / ( v[4] - v[3] ) : 0;
-// rescaled to [0,1] quality
-v[9] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
-
-v[10] = V( "omega1" );
+v[10] = V( "omega1" );							// competitiveness weights
 v[11] = V( "omega2" );
 v[12] = V( "omega3" );
 
-// competitivity rescaled to [0,1]
-v[0] = ( v[10] + v[11] - v[10] * v[7] - v[11] * v[8] + v[12] * v[9] ) / 
-	   ( v[10] + v[11] + v[12] );
+if ( V( "flagCompetEq") == 2 )					// use rescaled weights?
+{
+	v[1] = V( "pMin2" );
+	v[2] = V( "pMax2" );
+	v[3] = V( "lMin2" );
+	v[4] = V( "lMax2" );
+	v[5] = V( "qMin2" );
+	v[6] = V( "qMax2" );
+
+	// rescaled to [0,1] price
+	v[7] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
+	// rescaled to [0,1] unfilled demand
+	v[8] = v[4] > v[3] ? ( V( "_l2" ) - v[3] ) / ( v[4] - v[3] ) : 0;
+	// rescaled to [0,1] quality
+	v[9] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
+
+	// competitivity rescaled to [0,1]
+	v[0] = ( v[10] + v[11] - v[10] * v[7] - v[11] * v[8] + v[12] * v[9] ) / 
+		   ( v[10] + v[11] + v[12] );
+}
+else											// no: just so simple normaliz.
+{
+	v[0] = - v[10] * V( "_p2" ) /  V( "pAvg2" )
+		   - v[11] * V( "_l2" ) / V( "lAvg2" )
+		   + v[12] * V( "_q2" ) / V( "qAvg2" );
+}
 
 RESULT( v[0] )
 
@@ -338,7 +352,7 @@ if ( ! h && v[13] > 0 )
 	{
 		v[16] = v[0];
 		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-		LOG( "\n Abnormal wage offer (t=%d/firm2=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+		LOG( "\n Large wage change (t=%d/firm2=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID2" ), CURRENT, v[16], v[15], v[0] );
 	}
 }
@@ -629,7 +643,7 @@ This is the time of vintage launch
 k = V( "ID2" );										// firm ID
 h = V( "N1" );										// number of suppliers
 
-for ( i = V( "oldVint2" ); i <= t; ++i )			// run across periods
+for ( i = VL( "oldVint2", 1 ); i <= t; ++i )		// run across periods
 {
 	int totMach = 0;								// machine counter in period
 	for ( j = 1; j < h; ++j )						// run across suppliers

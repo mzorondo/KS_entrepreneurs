@@ -190,7 +190,6 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 
 	if ( LD2dtot + LD1dtot > LSe )
 	{
-		LOG( "\n Piena occupazione (t=%d)", t );
 		contFE++;
 		
 		double short1, short2, shortTot;

@@ -113,6 +113,7 @@ Label Root
 		Param: flagTCGEN
 		Param: flagTC
 		Param: flagSCRAP
+		Param: flagExpect
 		Param: flagMuStick
 		Param: flagFirmLBU
 		Param: A0
@@ -160,8 +161,6 @@ Label Root
 		Param: ustar
 		Param: w1sup
 		Param: w1inf
-		Param: w2sup
-		Param: w2inf
 		Param: agemax
 		Param: dim_mach
 		Param: exit1
@@ -227,6 +226,7 @@ Label Root
 		Var: DF1
 		Var: DF2
 		Var: EItot
+		Var: Em2
 		Var: G
 		Var: GDP
 		Var: diff_GDP
@@ -272,6 +272,8 @@ Label Root
 		Var: Wtot2
 		Var: ageavg
 		Var: agetop
+		Var: cEntry
+		Var: cExit
 		Var: cpi
 		Var: d_cpi
 		Var: diff_cpi
@@ -376,6 +378,7 @@ Label Root
 		Param: wsMax
 		Param: wsMin
 		Param: flagAllFirmsChg
+		Param: flagCompetEq
 		Param: flagSearchMode
 		Param: flagSearchModeChg
 		Param: flagIndexWage
@@ -414,15 +417,18 @@ Label Root
 		Param: sigmaT0
 		Var: regChg
 		Func: fAvg2
-		Param: f2critChg
+		Var: f2critChg
 		Var: f2postChg
 		Var: sAvg
 		Var: sAvg1
 		Var: sTavg
+		Param: sTsd
 		Var: sTmax
 		Var: sTmin
 		Var: sTmin1
+		Param: sVavg
 		Var: sVavg2
+		Param: sVsd
 		Var: Eavg2
 		Var: lAvg2
 		Var: lMax2
@@ -462,7 +468,7 @@ Param: flagdieP 0 n + n n	0
 Param: flagTAX 0 n + n n	2
 Param: flagPC 0 n + n n	0
 Param: flagC 0 n + n n	2
-Param: flagCN 0 n + n n	2
+Param: flagCN 0 n + n n	4
 Param: flagGDP 0 n + n n	0
 Param: flagRD 0 n + n n	1
 Param: flagEXP 0 n + n n	0
@@ -471,6 +477,7 @@ Param: flagSticky 0 n + n n	0
 Param: flagTCGEN 0 n + n n	2
 Param: flagTC 0 n + n n	1
 Param: flagSCRAP 0 n + n n	1
+Param: flagExpect 0 n + n n	1
 Param: flagMuStick 0 n + n n	1
 Param: flagFirmLBU 0 n + n n	0
 Param: A0 0 n + n n	1
@@ -518,8 +525,6 @@ Param: usup 0 n + n n	0.15
 Param: ustar 0 n + n n	0.01
 Param: w1sup 0 n + n n	0.9
 Param: w1inf 0 n + n n	0.1
-Param: w2sup 0 n + n n	0.9
-Param: w2inf 0 n + n n	0.1
 Param: agemax 0 n + n n	19
 Param: dim_mach 0 n + n n	40
 Param: exit1 0 n + n n	1
@@ -551,7 +556,7 @@ Param: mi2 0 n + n n	0.3
 Param: nu 0 n + n n	0.04
 Param: omega1 0 n + n n	1
 Param: omega2 0 n + n n	1
-Param: phi1 0 n + n n	5
+Param: phi1 0 n + n n	2
 Param: phi2 0 n + n n	2
 Param: psi1 0 n + n n	0
 Param: psi2 0 n + n n	1
@@ -585,6 +590,7 @@ Var: Divtot 0 n + n n
 Var: DF1 0 s + n n
 Var: DF2 0 s + n n
 Var: EItot 0 s + n n
+Var: Em2 0 n + n n
 Var: G 0 s + n n
 Var: GDP 0 s + n n
 Var: diff_GDP 0 s + n n
@@ -630,6 +636,8 @@ Var: Wtot1 0 s + n n
 Var: Wtot2 0 s + n n
 Var: ageavg 0 n + n n
 Var: agetop 0 n + n n
+Var: cEntry 0 s + n n
+Var: cExit 0 s + n n
 Var: cpi 0 s + n n
 Var: d_cpi 0 n + n n
 Var: diff_cpi 0 s + n n
@@ -687,7 +695,7 @@ Var: Lvacan1e 0 n + n n
 Var: Lvacan2e 0 n + n n
 Var: Luavg2e 0 n + n n
 Var: Q2e 0 n + n n
-Var: Qd2e 0 n + n n
+Var: Qd2e 0 s + n n
 Var: Qu2e 0 n + n n
 Var: TeAvg 1 n + n n	0
 Var: Ue 1 n + n n	0
@@ -734,6 +742,7 @@ Param: wsLogSD 0 n + n n	0
 Param: wsMax 0 n + n n	0
 Param: wsMin 0 n + n n	0
 Param: flagAllFirmsChg 0 n + n n	0
+Param: flagCompetEq 0 n + n n	1
 Param: flagSearchMode 0 n + n n	1
 Param: flagSearchModeChg 0 n + n n	0
 Param: flagIndexWage 0 n + n n	1
@@ -744,22 +753,22 @@ Param: flagWageOffer 0 n + n n	0
 Param: flagWageOfferChg 0 n + n n	1
 Param: flagHireSeq 0 n + n n	1
 Param: flagHireSeqChg 0 n + n n	0
-Param: flagHireOrder1 0 n + n n	0
-Param: flagHireOrder1Chg 0 n + n n	0
+Param: flagHireOrder1 0 n + n n	3
+Param: flagHireOrder1Chg 0 n + n n	6
 Param: flagHireOrder2 0 n + n n	3
 Param: flagHireOrder2Chg 0 n + n n	6
 Param: flagFireRule 0 n + n n	3
 Param: flagFireRuleChg 0 n + n n	2
-Param: flagFireOrder1 0 n + n n	0
-Param: flagFireOrder1Chg 0 n + n n	0
+Param: flagFireOrder1 0 n + n n	4
+Param: flagFireOrder1Chg 0 n + n n	5
 Param: flagFireOrder2 0 n + n n	4
 Param: flagFireOrder2Chg 0 n + n n	5
-Param: flagWorkerLBU 0 n + n n	2
-Param: flagLearnSect1 0 n + n n	2
+Param: flagWorkerLBU 0 n + n n	0
+Param: flagLearnSect1 0 n + n n	0
 Param: aliq 0 n + n n	0.1
 Param: aliqChg 0 n + n n	0.05
-Param: f2minPostChg 0 n + n n	0.1
-Param: f2trdChg 0 n + n n	0.2
+Param: f2minPostChg 0 n + n n	1
+Param: f2trdChg 0 n + n n	1
 Param: nQemp 0 n + n n	0
 Param: nQempChg 0 n + n n	5
 Param: wu 0 n + n n	0.4
@@ -768,27 +777,30 @@ Param: TregChg 0 n + n n	200
 Param: Ts 0 n + n n	0
 Param: TsChg 0 n + n n	4
 Param: delta 0 n + n n	0.01
-Param: omega3 0 n + n n	1
+Param: omega3 0 n + n n	0
 Param: sigmaT0 0 n + n n	1
 Var: regChg 0 n + n n
 Func: fAvg2 0 n + n n
-Param: f2critChg 0 n + n n	0
+Var: f2critChg 1 n + n n	0
 Var: f2postChg 1 s + n p	0
 Var: sAvg 1 s + n n	1
 Var: sAvg1 1 n + n n	1
-Var: sTavg 1 n + n n	1
+Var: sTavg 1 s + n n	1
+Param: sTsd 0 s + n n	0
 Var: sTmax 0 n + n n
 Var: sTmin 1 n + n n	1
-Var: sTmin1 1 n + n n	0
+Var: sTmin1 1 n + n n	1
+Param: sVavg 0 n + n n	1
 Var: sVavg2 0 n + n n
+Param: sVsd 0 n + n n	0
 Var: Eavg2 1 s + n n	0
-Var: lAvg2 0 n + n n
+Var: lAvg2 0 s + n n
 Var: lMax2 0 n + n n
 Var: lMin2 0 n + n n
-Var: pAvg2 0 n + n n
+Var: pAvg2 0 s + n n
 Var: pMax2 0 n + n n
 Var: pMin2 0 n + n n
-Var: qAvg2 0 n + n n
+Var: qAvg2 0 s + n n
 Var: qMax2 0 n + n n
 Var: qMin2 0 n + n n
 Var: pNavg2 0 n + n n
@@ -984,11 +996,14 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_flagCN
-flag contabilità nazionale: 0 C =  Q2+N
-			    1 C >= Q2+N
-                            2 C >= Q2+N with limit
+flag contabilita nazionale: 
+0 - C =  Q2+N
+1 - C >= Q2+N (unfilled past consumption recovered at once)
+2 - C >= Q2+N (recover past consumption with limit Crec)
+3 - C >,<,= Q2+N (unfilled past consumption recovered at once less entry/exit costs)
+4 - C >,<,= Q2+N (recover past consumption less entry/exit costs with limit Crec)
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 4.
 END_DESCRIPTION
 
 Parameter_flagGDP
@@ -1055,6 +1070,15 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_flagExpect
+Define base data firms use to form demand expectations:
+=0 effective past production data
+=1 effective past demand data
+=2 mean of past production and demand data
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_flagMuStick
 Flag for mark-up return-to-the-average stickness
 =0 no mark-up return-to-the-average mechanism
@@ -1104,7 +1128,7 @@ END_DESCRIPTION
 Parameter_N1
 Numero imprese industria machine tools
 _INIT_
- All 1 instances equal to 50.
+All 1 instances equal to 50.
 END_DESCRIPTION
 
 Parameter_N1f
@@ -1116,7 +1140,7 @@ END_DESCRIPTION
 Parameter_N2
 Numero imprese industria manufatturiera
 _INIT_
- All 1 instances equal to 200.
+All 1 instances equal to 200.
 END_DESCRIPTION
 
 Parameter_W10
@@ -1341,18 +1365,6 @@ _INIT_
  All 1 instances equal to 0.1.
 END_DESCRIPTION
 
-Parameter_w2sup
-Perc. max ricchezza netta imprese entranti settore 2
-_INIT_
- All 1 instances equal to 0.9.
-END_DESCRIPTION
-
-Parameter_w2inf
-Perc. min ricchezza netta imprese entranti settore 2
-_INIT_
- All 1 instances equal to 0.1.
-END_DESCRIPTION
-
 Parameter_agemax
 (no description available)
 _INIT_
@@ -1494,7 +1506,7 @@ END_DESCRIPTION
 Parameter_deltami2
 Parametro variazione mark-up flessibile (0.075)
 _INIT_
- All 1 instances equal to 0.04.
+All 1 instances equal to 0.04.
 END_DESCRIPTION
 
 Parameter_eta
@@ -1518,7 +1530,7 @@ END_DESCRIPTION
 Parameter_mi2
 Mark-up industria 2 (0.18 - 0.3)
 _INIT_
- All 1 instances equal to 0.3.
+All 1 instances equal to 0.3.
 END_DESCRIPTION
 
 Parameter_nu
@@ -1542,13 +1554,13 @@ END_DESCRIPTION
 Parameter_phi1
 Regola credito massimo
 _INIT_
-All 1 instances equal to 5.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_phi2
 Regola credito max per investimenti
 _INIT_
- All 1 instances equal to 2.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_psi1
@@ -1770,6 +1782,12 @@ Variable_EItot
 Real total Expansion Investment.
 
 'EItot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Em2
+Average (weighted by market share) competitiveness of firms in sector 2 (legacy calculation)
 _INIT_
 
 END_DESCRIPTION
@@ -2090,6 +2108,18 @@ END_DESCRIPTION
 Variable_agetop
 Maximum age of a machine in use in sector 2
 
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cEntry
+Entry investments in current period, can be deducted from accumulated consumer savings according to flagCN
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cExit
+Exit losses (on debt) in current period, can be deducted from accumulated consumer savings according to flagCN
 _INIT_
 
 END_DESCRIPTION
@@ -2844,6 +2874,15 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_flagCompetEq
+Select the form of the competitiveness equation:
+0 - use JEDC2010 non-weighted averages to normalize
+1 - use production weighted averages to normalize
+2 - use rescaled to [0,1] components
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
 Parameter_flagSearchMode
 Workers job searching behavior:
 0 - always search
@@ -2930,13 +2969,13 @@ Hiring order of workers in sector 1:
 7 - old hired workers first
 8 - recent hired workers first
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_flagHireOrder1Chg
 Regime change value for flagHireOrder1
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 6.
 END_DESCRIPTION
 
 Parameter_flagHireOrder2
@@ -2990,13 +3029,13 @@ Firing order of workers in sector 1:
 7 - old hired workers first
 8 - recent hired workers first
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 4.
 END_DESCRIPTION
 
 Parameter_flagFireOrder1Chg
 Regime change value for flagFireOrder1
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 5.
 END_DESCRIPTION
 
 Parameter_flagFireOrder2
@@ -3027,7 +3066,7 @@ Worker-level learning cumulativeness:
 2 - worker-level learning-by-tenure
 3 - worker-level learning-by-using-vintage & learning-by-tenure
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagLearnSect1
@@ -3036,7 +3075,7 @@ Worker-level learning in sector 1:
 1 - no learning, reducing skills (like unemployed)
 2 - learning with minimum skills in sector 1
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_aliq
@@ -3054,13 +3093,13 @@ END_DESCRIPTION
 Parameter_f2minPostChg
 Absolute minimum probability of a new firm being of the post change type (after TregChg only)
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_f2trdChg
 Minimum market share of "regime changed" type firms (0=all firms equal)
 _INIT_
-All 1 instances equal to 0.2.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_nQemp
@@ -3115,7 +3154,7 @@ END_DESCRIPTION
 Parameter_omega3
 Quality weight for competitivity in the consumer-good sector
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_sigmaT0
@@ -3136,7 +3175,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Parameter_f2critChg
+Variable_f2critChg
 Flag indicating the threshold joint market share for post-change type of firms (f2trdChg) was met once.
 Doesn't need to be initialized (rewrite during execution).
 _INIT_
@@ -3167,6 +3206,13 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_sTsd
+Workers tenure skills standard deviation in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_sTmax
 Maximum workers tenure skills in all sectors
 _INIT_
@@ -3182,13 +3228,27 @@ END_DESCRIPTION
 Variable_sTmin1
 Minimum workers tenure skills in sector 1
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_sVavg
+Average workers vintage skills in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Variable_sVavg2
 Average skills for all technologies in use (sector 2)
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_sVsd
+Workers vintage skills standard deviation in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Eavg2
@@ -3481,8 +3541,10 @@ END_DESCRIPTION
 
 Variable__f2
 Market share of a firm in sector 2
+
 _INIT_
- All 200 instances equal to 0.
+All 200 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable__f2e

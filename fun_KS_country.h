@@ -945,18 +945,35 @@ RESULT( v[0] )
 EQUATION( "sTavg" )
 /*
 Average workers tenure skills in all sectors
+Also updates:
+	sTsd: workers tenure skills standard deviation in all sectors
+	sVavg: average workers vintage skills in all sectors
+	sVsd: workers vintage skills standard deviation in all sectors
 */
 
-i = V( "flagWorkerLBU" );						// worker-level learning mode
-if ( i == 0 || i == 1 )							// no tenure learning?
+h = V( "flagWorkerLBU" );						// worker-level learning mode
+if ( h == 0 )									// no learning?
 	END_EQUATION( 1 );							// avg skills = 1
 
-v[0] = i = 0;									// accumulators
+v[0] = v[1] = v[2] = v[3] = i = 0;				// accumulators
 CYCLE( cur, "Worker" )
 {
-	v[0] += VS( cur, "_sT" );					// worker current tenure skills
+	v[4] = VS( cur, "_sT" );
+	v[5] = VS( cur, "_sV" );
+	v[0] += v[4];								// sum of tenure skills
+	v[1] += pow( v[4], 2 );						// sum of square skills
+	v[2] += v[5];								// sum of vintage skills
+	v[3] += pow( v[5], 2 );						// sum of square skills
 	i++;
 }
+
+v[6] = sqrt( ( v[1] / i ) - pow( v[0] / i, 2 ) );// SD of tenure skills
+v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );// SD of vintage skills
+
+// write results into parameters
+WRITE( "sVavg", v[2] / i );						// average vintage skills
+WRITE( "sTsd", v[6] );							// tenure skills SD
+WRITE( "sVsd", v[7] );							// vintage skills SD
 
 RESULT( v[0] / i )
 
@@ -1007,13 +1024,23 @@ Joint market share hold by all firms of post-change type in sector 2
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_postChg2" ) > 0 )			// is a post-change firm?
-		v[0] += VS( cur, "_f2" );
+		v[0] += VS( cur, "_f2e" );
 
-if ( v[0] >= V( "f2trdChg" ) )					// check if critical threshold
+RESULT( v[0] )
+
+
+EQUATION( "f2critChg" )
+/*
+Check if critical threshold for post-change firms was met
+*/
+
+if ( V( "f2postChg" ) >= V( "f2trdChg" ) )
 {
-	WRITE( "f2critChg", 1 );					// was met and flag it
-	LOG( "\n Post-change firms critical threshold met (t=%d)", t );
+	v[0] = 1;									// threshold was met
+	PARAMETER;									// turn into parameter
 }
+else
+	v[0] = 0;
 
 RESULT( v[0] )
 
@@ -1030,6 +1057,81 @@ CYCLE( cur, "Firm2" )
 		v[0] += VS( cur, "_E2e" ) * VLS( cur, "_f2", 1 );
 												// compute weighted average
 RESULT( v[0] )
+
+
+EQUATION( "pAvg2" )
+/*
+Average price charged by firms in sector 2. It can be weighted by effective 
+production according to the competitiveness equation mode in place.
+*/
+
+h = V( "flagCompetEq" );						// competitiveness equation mode
+
+v[0] = i = 0;									// accumulators
+CYCLE( cur, "Firm2" )
+{
+	if ( VS( cur, "_ind_ee2" ) )
+		continue;								// ignore entrants
+	
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[0] += VS( cur, "_p2" ) * v[1];			// compute weighted sum
+	i++;
+}
+
+v[2] = ( h == 0 ) ? i : V( "Q2e" );				// total weights sum
+v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
+
+RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
+
+
+EQUATION( "lAvg2" )
+/*
+Average unfilled demand of firms in sector 2. It can be weighted by effective 
+production according to the competitiveness equation mode in place.
+*/
+
+h = V( "flagCompetEq" );						// competitiveness equation mode
+
+v[0] = i = 0;									// accumulators
+CYCLE( cur, "Firm2" )
+{
+	if ( VS( cur, "_ind_ee2" ) )
+		continue;								// ignore entrants
+	
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[0] += VS( cur, "_l2" ) * v[1];			// compute weighted sum
+	i++;
+}
+
+v[2] = ( h == 0 ) ? i : V( "Q2e" );				// total weights sum
+v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
+
+RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
+
+
+EQUATION( "qAvg2" )
+/*
+Average product quality offered by firms in sector 2. It can be weighted by 
+effective production according to the competitiveness equation mode in place.
+*/
+
+h = V( "flagCompetEq" );						// competitiveness equation mode
+
+v[0] = i = 0;									// accumulators
+CYCLE( cur, "Firm2" )
+{
+	if ( VS( cur, "_ind_ee2" ) )
+		continue;								// ignore entrants
+	
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[0] += VS( cur, "_q2" ) * v[1];			// compute weighted sum
+	i++;
+}
+
+v[2] = ( h == 0 ) ? i : V( "Q2e" );				// total weights sum
+v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
+
+RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
 
 
 EQUATION( "pMax2" )

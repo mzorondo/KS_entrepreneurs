@@ -36,10 +36,8 @@ double patbre;			// Parametro breadth patent
 
 double w1sup;			// Perc. max ricchezza netta imprese entranti settore 1
 double w1inf;			// Perc. min ricchezza netta imprese entranti settore 1
-double w2sup;			// Perc. max ricchezza netta imprese entranti settore 2
-double w2inf;			// Perc. min ricchezza netta imprese entranti settore 2
-double ksup;			// Capitale max. imprese entranti settore 2
-double kinf;			// Capitale max. imprese entranti settore 2
+double ksup;			// Perc. capitale max. imprese entranti settore 2
+double kinf;			// Perc. capitale min. imprese entranti settore 2
 
 double phi1;			// Regola credito massimo
 double phi2;			// Regola credito max per investimenti

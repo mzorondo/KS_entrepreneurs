@@ -223,6 +223,7 @@ RowVector Patw{(int)N1+(int)N1f};// Vettore durata residua Patent con imprese mo
 // Imprese settore manifatturiero
 
 Matrix D2{5,(int)N2};			// Domanda (N2 = numero imprese, 5 = memoria tempo)
+Matrix D2pot{5,(int)N2};		// Potential demand effecyively faced by firms
 Matrix De{3,(int)N2};			// Domanda attesa
 Matrix f2{3,(int)N2};			// Market share
 Matrix E2{2,(int)N2};			// Competitivita
@@ -318,7 +319,10 @@ ColumnVector A1ptop{2};			// Produttività processo frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
 
 double Cons;					// Consumi
+double Cpast;					// unfilled consumption from previous period
 double Scons;					// accumulated consumers savings (unfulfilled consumption)
+double cEntry;					// entry investments in current period
+double cExit;					// exit losses (on debt) in current period
 double Imon;					// Investimenti monetari
 double EItot;					// Investimenti d'espansione totali reali
 double SItot;					// Investimenti sostituzione totali reali
@@ -388,7 +392,6 @@ double npayback;
 double mintao;
 double Q2tot;
 double D2tot;
-double Cpast;
 double machtemp;
 double Am1;
 double Am2;
@@ -432,7 +435,6 @@ double contfront2;
 double contA1entry;
 double contA1front;
 double contFE;
-double contCC;
 double contcpi1;
 double contppi1;
 double contIMMnaz;

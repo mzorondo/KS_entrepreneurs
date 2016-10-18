@@ -66,55 +66,6 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] / i )								// sum ( prod. ) / num. cases
 
 
-EQUATION( "pAvg2" )
-/*
-Average (weighted by effective production) price charged by firms in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_p2" ) * VS( cur, "_Q2e" );// compute weighted sum
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
-EQUATION( "lAvg2" )
-/*
-Average (weighted by effective production) unfilled demand of firms in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_l2" ) * VS( cur, "_Q2e" );// compute weighted average
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
-EQUATION( "qAvg2" )
-/*
-Average (weighted by effective production) product quality offered by firms 
-in sector 2
-*/
-
-v[1] = V( "Q2e" );								// total production of sector 2
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_q2" ) * VS( cur, "_Q2e" );// compute weighted average
-
-v[0] = v[1] > 0 ? v[0] / v[1] : 0;				// calculate average
-
-RESULT( v[0] > 0 ? v[0] : 1e-9 )				// prevent zero average
-
-
 EQUATION( "pNavg2" )
 /*
 Average (weighted by effective production) price competitiveness of 

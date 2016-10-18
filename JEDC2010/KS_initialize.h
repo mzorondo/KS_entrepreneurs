@@ -210,6 +210,7 @@ void INITIALIZE(void)
 	else D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N2r) / (p2(1, 1) - w(2) / A2(1));
 
 	D2 = D20 / N2r;
+	D2pot = D20 / N2r;
 	De = D20 / N2r;								// Aspettative adattive miopi
 
 	Ne = theta*D20 / N2r;
@@ -219,6 +220,9 @@ void INITIALIZE(void)
 	S2 = D20 / N2r*p2(1, 1);
 	mol = 0;
 	dNtot2 = 0;
+	
+	cEntry =  N1 * W10 + N2 * ( W20 + K0 / dim_mach * p1( 1, 1 ) + Nm( 1, 1 ) ); // entry investment
+	cExit = 0;
 
 	step = N2 / N1;							// Inizializzo matrice matching macchine
 	cont = 0;
