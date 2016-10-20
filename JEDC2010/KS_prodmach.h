@@ -7,7 +7,7 @@ void PRODMACH(void)						// Produzione imprese macchinari
 	D1tot = 0;
 	double Q1tot = 0;
 
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		if (W1(1, i) < 0)
 		{
@@ -22,8 +22,9 @@ void PRODMACH(void)						// Produzione imprese macchinari
 		if (Debmax1(i) > Deb1(2, i))
 			debres1(i) = Debmax1(i) - Deb1(2, i);
 		else debres1(i) = 0;
-		for (j = 1; j <= N2; j++)					// Calcolo domanda di ogni impresa
-		{
+
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+		{												// Calcolo domanda di ogni impresa
 			Itot += I(1, j);
 			if (Match(j, i) == 1)
 			{
@@ -39,7 +40,6 @@ void PRODMACH(void)						// Produzione imprese macchinari
 
 		}
 		else
-		{
 			if (c1(i)*D1(i) <= W1(2, i) + S1(1, i) - RD(2, i) + debres1(i))
 			{
 				Q1(i) = D1(i);
@@ -78,15 +78,14 @@ void PRODMACH(void)						// Produzione imprese macchinari
 					}
 				}
 			}
-		}
 		
 		Q1tot += Q1( i );
 
 		if (D1(i) > Q1(i))							// Domanda > produzione
 		{
 			flag = 1;
-			for (j = 1; j <= N2; j++)
-			{										// Imprese beni di consumo sono razionate
+			for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+													// Imprese beni di consumo sono razionate
 				if (Match(j, i) == 1)
 				{
 					if (D1(i) > 0)
@@ -99,12 +98,13 @@ void PRODMACH(void)						// Produzione imprese macchinari
 					if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) == 0)	// se impresa appena entrata si compra
 						EI(1, j) = dim_mach;						// 1 macchina
 				}
-			}
 		}
+		
 		if (A1p(i)>0)
 			Ld1(1, i) = Q1(i) / (A1p(i)*a);					// Domanda lavoro
 		else 
 			plog("\n ERRORE: A1p(i)=0!!!");
+		
 		if (W1(1, i) < 0)
 		{
 			char out[256];
@@ -130,29 +130,22 @@ void ADJMACH( void )					// adjust number of machines (capital stock)
 {
 	Itot /= dim_mach;
 
-	for (j = 1; j <= N2; j++)				// Aggiorno matrice temporanea frequenze macchine 
-	{
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	{									// Aggiorno matrice temporanea frequenze macchine
 		if (SI(1, j) > 0)				// Cancellazione macchine scrappate
-		{
 			CANCMACH();
-		}
 
-		for (i = 1; i <= N1; i++)
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			for (tt = t0; tt <= t; tt++)
-			{
 				if (gtemp[tt - 1][i - 1][j - 1] == 0)
 					age[tt - 1][i - 1][j - 1] = 0;
-			}
-		}
+
 		indforn = int(fornit(j));
 		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / dim_mach;
 
 		if (I(1, j) > 0)
-		{
 			if (gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / dim_mach)
 				age[t - 1][indforn - 1][j - 1] = 0;
-		}
 	}
 }
 
@@ -161,21 +154,21 @@ void ADJMACH( void )					// adjust number of machines (capital stock)
 void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 {
 	LD1dtot = LD2dtot = 0;
-	for ( i = 1; i <= N1; i++ )
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		LD1dtot += Ld1d( i ) = Ld1( 1, i );		// save desired labor demand (before shortage)
 		Qd1( i ) = Q1( i );						// and desired production (before labor shortage & after financial constraint)
 	}
-	for ( j = 1; j <= N2; j++ )
+
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		LD2dtot += Ld2d( j ) = Ld2( 1, j );
 		Qd2( j ) = Q2( 1, j );
 	}
 	
 	if (flagEXTRA == 1 && LD1rdtot + LD2dtot + LD1dtot>LS)
-	{
 		LS *= 1.02;
-	}
+
 	LSe = LS;
 
 	if (LD1rdtot < LSe / 2 )
@@ -213,20 +206,19 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 		if ( short1 < 0 || short1 > 1 || short2 < 0 || short2 > 1 )
 			plog( " \n Error: invalid labor rationing!");
 
-		for (j = 1; j <= N2; j++)
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 		{
 			Q2(1, j) = Q2(1, j) * short2;						// Riduco produzione imprese
 			Ld2(1, j) = Ld2(1, j) * short2;							// Ricalcolo domanda lavoro	
 		}
 
-		for (i = 1; i <= N1; i++)
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			if (Qd1(i) > 0)
 			{
 				Q1(i) = floor( Q1(i) * short1 );
 				Ld1(1, i) = Ld1(1, i) * short1 ;					// Domanda lavoro
-				for (j = 1; j <= N2; j++)
-				{
+				
+				for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 					if (Match(j, i) == 1)
 					{
 						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / Qd1(i))*dim_mach;
@@ -238,26 +230,23 @@ void LABOR(void)									// Calcola domanda di lavoro nei 2 settori
 							LOG( "\n Nuova impresa senza K per arrotondamento, forzato K=1 (t=%d/firm2=%d)", t, j );
 						}
 						if (I(1, j)<EI(1, j))			// Dato razionamento, ripartizione investimenti
-						{
 							EI(1, j) = I(1, j);
-						}
 						SI(1, j) = I(1, j) - EI(1, j);
 					}
-				}
 			}
-		}
 	}
 
 	// compute hires and fires for both sectors
 	LD1tot = hires1tot = fires1tot = LD2tot = hires2tot = fires2tot = 0;
-	for ( i = 1; i <= N1; i++ )
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		int hires = Ld1( 1, i ) - Ld1( 2, i );
 		hires1tot += hires1( i ) = max( 0, hires );
 		fires1tot += fires1( i ) = max( 0, - hires );
 		LD1tot += Ld1( 1, i );
 	}
-	for ( j = 1; j <= N2; j++ )
+	
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		int hires = Ld2( 1, j ) - Ld2( 2, j );
 		hires2tot += hires2( j ) = max( 0, hires );
@@ -296,10 +285,9 @@ void CANCMACH(void)
 {
 	scrapmax = floor( SI(1, j) / dim_mach );			// numero max di macchine che si possono scrappare
 
-	for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
-	{									// cioe quella che dovra essere sostituita per prima
-		for (tt = t0; tt <= t; tt++)
-		{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+														// Con le due for trovo macchina con costo massimo,
+		for (tt = t0; tt <= t; tt++)					// cioe quella che dovra essere sostituita per prima
 			if (scrapmax > 0 && g_pb[tt - 1][i - 1][j - 1] > 0 && age[tt - 1][i - 1][j - 1]>agemax)
 			{
 				if (g_pb[tt - 1][i - 1][j - 1] >= scrapmax)	// Frequenze assoluta macchina con costo 
@@ -316,24 +304,20 @@ void CANCMACH(void)
 				}
 
 			}
-		}
-	}
+
 	// Posizione macchine nella matrice conta
 	while ( floor ( scrapmax ) > 0 )			// sono scrappate prima macchine con indice basso
 	{
 		cmax = -1;
-		for (i = 1; i <= N1; i++)				// Con le due for trovo macchina con costo massimo,
-		{									// cioe quella che dovra essere sostituita per prima
-			for (tt = t0; tt <= t; tt++)
-			{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+												// Con le due for trovo macchina con costo massimo,
+			for (tt = t0; tt <= t; tt++)		// cioe quella che dovra essere sostituita per prima
 				if (g_pb[tt - 1][i - 1][j - 1] > 0 && C_pb[tt - 1][i - 1][j - 1] > cmax)
 				{
 					ind_i = i;					// Memorizzo indici macchina con costo massimo
 					ind_tt = tt;
 					cmax = C_pb[tt - 1][i - 1][j - 1]; // Aggiorno costo massimo
 				}
-			}
-		}
 
 		if ( cmax == -1 )					// no machine found - avoid dead-lock
 			break;

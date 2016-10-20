@@ -2,6 +2,26 @@ void INITIALIZE(void)
 {
 	srand(::seed);						// use LSD global seed value
 
+	// reset legacy K+S internal counters (not used in LSD)
+	contQI = 0;
+	contalfasup = 0;
+	contQtot1 = 0;
+	contINN = 0;
+	contIMM = 0;
+	contfront = 0;
+	contfront2 = 0;
+	contA1entry = 0;
+	contA1front = 0;
+	contFE = 0;
+	DebonGDPm1 = 0;
+	DebonGDPm2 = 0;
+	contSI = 0;
+	contMONOP = 0;
+	contcpi1 = 0;
+	contppi1 = 0;
+	contIMMnaz = 0;
+	contIMMfor = 0;
+
 	if (alfa > alfasup)
 		plog("\n ERRORE: alfa > alfasup!");
 
@@ -57,19 +77,14 @@ void INITIALIZE(void)
 	l2 = 1;								// Uguali ad 1 per via del logaritmo
 	W1 = W10;
 	W2 = W20;
-	if ( ( long ) K0 % ( int ) dim_mach != 0 )
-	{
-		K0 = ( floor( K0 / dim_mach ) + 1 ) * dim_mach;
-		LOG( "\n K0 has to be a multiple of dim_mach, adjusting to %.0lf", K0 );
-	}
 	K = K0;								// Inizializzo capitale impresa
 	LS = LS0;
+	N1 = N10;							// initial number of firms
+	N2 = N20;
 	U(2) = 1;
-	N1r = double(N1);
-	N2r = double(N2);
 	E2 = 1;
-	f1 = 1 / N1r;
-	f2 = 1 / N2r;
+	f1 = 1.0 / N10;
+	f2 = 1.0 / N20;
 	ueff = 0;
 	next1 = 0;
 	next2 = 0;
@@ -115,7 +130,8 @@ void INITIALIZE(void)
 	Ke = 0;
 	Kexp = 0;
 	f2max = 0;
-	Td[0] = 0;
+	Td = 0;
+	Tdw = 0;
 	Pat = 0;
 	Patw = 0;
 	Umean = 0;
@@ -132,27 +148,32 @@ void INITIALIZE(void)
 	tenure = 1;								// average worker tenure
 	wSD = 0;								// log wages standard deviation
 
-	step = N2 / N1;							// Inizializzo matrice matching macchine
+	step = N20 / N10;						// Inizializzo matrice matching macchine
 	cont = 0;
 	cmax = 0;
-
 	Match = 0;
+	fornit = 0;
 
-	for (i = 1; i <= N1; i++)
+	for (i = 1; i <= N10; i++)				// assign suppliers to sector 2 firms
 	{
 		cont += step;
-		for (j = 0; j<step; j++)
+		for (j = 0; j < step; j++)
 		{
 			Match(cont - j, i) = 1;
 			fornit(cont - j) = i;
 		}
+		
+		op1.push_back( i );					// insert operating firms in sector 1 in flag list
+		op1w.push_back( i );				// and also in the sector 1 worldwide list
 	}
+	
+	for ( ; i <= N10 + N1f; ++i )			// complete the worldwide list with
+		op1w.push_back( i );				// the foreign sector 1 firms
 
-	for (tt = 1; tt <= T; tt++)
-	{
-		for (i = 1; i <= N1; i++)
+	for (tt = 1; tt <= T; tt++)				// initialize productivity & firm-level skills tables
+		for (i = 1; i <= N1max; i++)
 		{
-			for (j = 1; j <= N2; j++)
+			for (j = 1; j <= N2max; j++)
 			{
 				g[tt - 1][i - 1][j - 1] = 0;
 				gtemp[tt - 1][i - 1][j - 1] = 0;
@@ -165,9 +186,10 @@ void INITIALIZE(void)
 			sm2A2l( tt, i ) = sigmaA2;
 			sp2A2( tt, i ) = sigmaA2;					// initial public skills
 		}
-	}
 
-	for (j = 1; j <= N2; j++)					// Inizializzo matrice 3d frequenze macchine
+	n_mach = 0;
+	
+	for (i = 1, j = 1; j <= N20; j++)					// Inizializzo matrice 3d frequenze macchine
 	{
 		n_mach(j) = round( K(j) / dim_mach );
 		age0 = agemax + 1;
@@ -177,7 +199,7 @@ void INITIALIZE(void)
 		while (n_mach(j) > 0)
 		{
 			i++;	// Solo le macchine di prima generazione (tt=1)		 
-			if (i > N1)
+			if (i > N10)
 				i = 1;
 			if (fornit(j) != i)
 			{
@@ -194,49 +216,36 @@ void INITIALIZE(void)
 
 			}
 		}
-
+		
+		op2.push_back( j );					// insert operating firms in sector 2 in flag list
 	}
 
 	// Inizializzazione D2(t-1) sotto hp steady state uguale x tutte le imprese
 	if (flagC == 2)
 	{
 		if (flagTCGEN == 1)
-			D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N2r*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
+			D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N20*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
 		if (flagTCGEN == 2 && flagTAX == 1)
-			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N2r*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
+			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N20*(1 - wu - aliq) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu - aliq)*w(2) / A2(1)));
 		if (flagTCGEN == 2 && flagTAX == 2)
-			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N2r*(1 - wu) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu)*w(2) / A2(1)));
+			D20 = ((w(2) / (A1p(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*N20*(1 - wu) + wu*w(2)*LS) / (p2(1, 1) - ((1 - wu)*w(2) / A2(1)));
 	}
-	else D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N2r) / (p2(1, 1) - w(2) / A2(1));
+	else D20 = (w(2) / (A1p(i)*a)*(I(2, 1) / dim_mach)*N20) / (p2(1, 1) - w(2) / A2(1));
 
-	D2 = D20 / N2r;
-	D2pot = D20 / N2r;
-	De = D20 / N2r;								// Aspettative adattive miopi
+	D2 = D20 / N20;
+	D2pot = D20 / N20;
+	De = D20 / N20;								// Aspettative adattive miopi
 
-	Ne = theta*D20 / N2r;
-	N = theta*D20 / N2r;
-	Nm = (theta*D20 / N2r)*p2(1, 1);
-	S1 = (((I(2, 1) / dim_mach)*N2r) / N1r)*p1(1, 1);
-	S2 = D20 / N2r*p2(1, 1);
+	Ne = theta * D20 / N20;
+	N = theta * D20 / N20;
+	Nm = ( theta * D20 / N20 ) * p2(1, 1);
+	S1 = ( ( ( I(2, 1) / dim_mach ) * N20) / N10 ) * p1(1, 1);
+	S2 = D20 / N20 * p2(1, 1);
 	mol = 0;
 	dNtot2 = 0;
 	
-	cEntry =  N1 * W10 + N2 * ( W20 + K0 / dim_mach * p1( 1, 1 ) + Nm( 1, 1 ) ); // entry investment
+	cEntry =  N10 * W10 + N20 * ( W20 + K0 / dim_mach * p1( 1, 1 ) + Nm( 1, 1 ) ); // entry investment
 	cExit = 0;
-
-	step = N2 / N1;							// Inizializzo matrice matching macchine
-	cont = 0;
-	Match = 0;
-
-	for (i = 1; i <= N1; i++)
-	{
-		cont += step;
-		for (j = 0; j<step; j++)
-		{
-			Match(cont - j, i) = 1;
-			fornit(cont - j) = i;
-		}
-	}
 
 	if (flagTCGEN == 2)						// Se progresso tecnico endogeno e inizio turno, devo lanciare innovazione
 	{
@@ -249,7 +258,7 @@ void INITIALIZE(void)
 		RD = nu*S1(2, 1);						// Inizializzo R&D.	
 		t = 0;
 		TECHANGEND();						// procedura fuori dal ciclo temporale
-		S1 = (((I(2, 1) / dim_mach)*N2r) / N1r)*p1(1, 1);
+		S1 = ( ( ( I(2, 1) / dim_mach ) * N20 ) / N10 ) * p1(1, 1);
 		A1top(2) = A1top(1);
 		A1ptop(2) = A1ptop(1);
 		A1front(2) = A1front(1);

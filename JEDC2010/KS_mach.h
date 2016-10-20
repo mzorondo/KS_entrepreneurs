@@ -1,19 +1,19 @@
 void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
 
 {
-	double N2eff = N2r;					// Numero imprese effettivo
+	double N2eff = N2;							// Numero imprese effettivo
 	double skill = 1;							// skill level (default is 1)
 
  	if (flagTCGEN == 1 && flagTC == 2 && t == 2)	// con progr. tecn. det. bisogna modficare
 	{										// modello in modo che al tempo 2 la produttivita cresca
 		plog("\n Error: flagTC=2 in Mach");
-		for (i = 1; i <= N1; i++)
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			A(1, i) = A0*(1 + uu);
 	}
 
-	for (j = 1; j >= N2; j++)										// Ke puo essere > 0 solo se entry nel settore 2
-	{															// non e random
-		if (Ke(j)>0 && flagENTRY<2)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	{												// Ke puo essere > 0 solo se entry nel settore 2
+		if (Ke(j)>0 && flagENTRY<2)					// non e random
 			plog("\n ERRORE: entry settore 2 Ke!!!!");
 		if (Ke(j)>0)												// Se impresa e appena entrata non ha K e non e
 			N2eff--;											// calcolata nel numero imprese effettivo
@@ -28,9 +28,10 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	p1m = 0;
 	c1m = 0;
 	S1m = 0;
+	A1m = 0;
 
-	for (i = 1; i <= N1; i++)								// Costi unitari macchine esistenti
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+	{												// Costi unitari macchine esistenti
 		if (flagTCGEN != 2 && RD(2, i) != 0)
 			plog("\n ERRORE: R&D > 0!!!");
 		S1(1, i) = 0;
@@ -58,20 +59,19 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		}
 		p1m += p1(2, i);
 		c1m += c1(i);
+		A1m += A1( i );
 	}
 
 	c1m /= N1;
 	p1m /= N1;
+	A1m /= N1;
 
-	A1m = A1.Sum() / N1r;
-
-	for (j = 1; j <= N2; j++)								// Imprese ricevono macchine, 
-	{													// aggiornano stock di capitale e 
-		flag = 0;
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	{				 										// Imprese ricevono macchine, 
+		flag = 0;											// aggiornano stock di capitale e
 		K(j) += EI(2, j);									// scrappano macchine che hanno costo produzione superiore
-		for (i = 1; i <= N1; i++)							// costo produzione superiore 
-		{												// prezzo del periodo precedente
-			for (tt = t0; tt <= t; tt++)
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+			for (tt = t0; tt <= t; tt++)					// prezzo del periodo precedente
 			{
 				g[tt - 1][i - 1][j - 1] = gtemp[tt - 1][i - 1][j - 1];
 				g_c[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
@@ -90,13 +90,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 						flag = 1;
 				}
 			}
-		}
 	}
 
 	if (flag == 1)
 		plog("\n ERRORE: K <= 0!");
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		if (Ke(j) == 0)										// Se impresa e incumbent,
 		{													// calcolo nuova produttivita, costi
@@ -104,7 +103,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			c2(1, j) = 0;										// costo totale macchine acquistate
 			A2(j) = 0;
 			if (n_mach(j)>0)
-				for (i = 1; i <= N1; i++)
+				for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 					for (tt = t0; tt <= t; tt++)
 					{
 						if( flagFirmLBU == 1 )					// only use skill if applicable
@@ -151,7 +150,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		}
 	}
 	
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{											// Se impresa che produce beni di consumo non ha
 		if ( isnan( fornit( j ) ) || fornit(j) < 1 || fornit(j) > N1)	// il fornitore, perche e morto nel turno precedente
 		{										// ne ottiene uno in maniera random
@@ -212,25 +211,23 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	}
 
 	if (flagdie == 1)
-		for (i = 1; i <= N1; i++)
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			if ( die( i ) > 0 )
 			{
 				S1(1, i) += die(i);  // Ricevono pagamento imprese morte fine periodo precedente
 				cExit += die( i );
 			}
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		machtemp = n_mach(j);
 		contmach = 0;
-		for (i = 1; i <= N1; i++)
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			for (tt = t0; tt <= t; tt++)
 			{
 				machtemp -= g[tt - 1][i - 1][j - 1];
 				contmach += g[tt - 1][i - 1][j - 1];
 			}
-		}
 
 		if ( ( int ) machtemp != 0)
 		{

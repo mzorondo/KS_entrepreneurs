@@ -1,13 +1,11 @@
 void TECHANGEX(void)						// Progresso Tecnico settore macchinari
 {
 
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		epss = 100;
 		while (epss < -uu2 || epss > uu2)
-		{
 			epss = gasdev();
-		}
 
 		if (flagTC == 2)  // Progresso tecnico deterministico
 			epss = uu;
@@ -33,27 +31,19 @@ void TECHANGEX(void)						// Progresso Tecnico settore macchinari
 			}
 		}
 		else
-		{
 			if (t>1)
 				A(t, i) = A(t - 1, i);
-		}
 
 		epss = 100;
 		while (epss < -uu1 || epss > uu1)		// Innovazione processo
-		{
 			epss = gasdev();
-		}
 
 		if (flagTC == 2)
 			epss = uu;
 
 		if ((flagTC == 1 || flagTC == 2))
-		{
 			if (A1p(i)*(1 + epss) > A1p(i))// && i==1)
-			{
 				A1p(i) *= (1 + epss);					// Aggiorno produttivita macchinario impresa i
-			}
-		}
 	}
 }
 
@@ -66,9 +56,10 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		A1front(1) = A1front(2)*(1 + uu3);
 		A1pfront(1) = A1pfront(2)*(1 + uu4);
 	}
+	
 	if (flagFRONT == 1 && flagFRONTEX == 3)		// Espansione frontiera esogena
 	{											// formata da imprese stilizzate
-		for (i = 1; i <= N1; i++)
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 		{
 			A1w(i) = A1(i);
 			A1pw(i) = A1p(i);
@@ -95,12 +86,11 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			A1w(N1 + i) = A1f(i);									// Creo unico vettore con imprese nazionaoi e straniere
 			A1pw(N1 + i) = A1pf(i);
 			if (flagPAT >= 1 && Pat(N1 + i) >= 1)
-			{
 				Patw(N1 + i)--;
-			}
 		}
 	}
 
+	LD1rdtot = 0;
 	Inn = 0;
 	Imm = 0;
 	A1inn = 0.00001;								// Inizializzo in modo che se
@@ -118,16 +108,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	//A1fmax=0;
 	//A1pfmax=0;
 
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		RD(1, i) = nu*S1(1, i);							// Allocazione risorse R&D				
 		if (S1(1, i) == 0)								// Se nel periodo precedente clienti non hanno investito,
 		{												// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
 			if (nclient(1, i) < exit1)					// entrate al tempo t (perche c'e time-to-build)
-			{
 				plog("\n ERRORE: nclient < min!!!");
-			}
 		}
 		if (w1(i)>0)
 			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
@@ -136,9 +124,10 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			plog("\n Error: w1=0!!!");
 			Ld1rd(i) = 1;
 		}
+		
+		LD1rdtot += Ld1rd( i );							// Domanda lavoro aggregata R&D
 	}
 	
-	LD1rdtot = Ld1rd.Sum();								// Domanda lavoro aggregata R&D
 	double shortage = 1;								// no shortage scaling
 	#define RD_LIMIT 0.2
 	if ( LD1rdtot > RD_LIMIT * LS )						// hard limit in R&D (20% of total labor supply)
@@ -147,7 +136,9 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		LOG( "\n R&D labor shortage (t=%d): shortage=%.3lf", t, shortage );
 	}
 
-	for (i = 1; i <= N1; i++)
+	LD1rdtot = 0;
+
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		int laborShort = ( 1 - shortage ) * Ld1rd( i ); // adjust to labor shortage
 		Ld1rd( i ) -= laborShort;						// adjust firm R&D labor
@@ -167,6 +158,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			RDin(i) = adjustedLdRd*xi;							// use normalized R&D
 			RDim(i) = adjustedLdRd*(1 - xi);					// to avoid Inn/Imm -> 1
 		}
+
+		LD1rdtot += Ld1rd( i );									// Domanda lavoro aggregata R&D
 
 		parber = 1 - exp(-o1*RDin(i));							// Primo stadio innovazione
 		parbertot += parber;									// Parametro Bernulli
@@ -239,7 +232,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 
 			if (flagPAT == 2)									// Patent breadth
 			{
-				for (ii = 1; ii <= N1; ii++)
+				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 				{
 					if (A1inn(i) >= A1(ii)*(1 - patbre) && A1inn(i) <= A1(ii)*(1 + patbre))
 					{
@@ -281,23 +274,24 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			Tdtot = 0;
 			if (flagFRONT == 1 && flagFRONTEX == 3)			// Imito imprese nazionali e imprese paese sviluppato
 			{												// su frontiera esogena
-				for (ii = 1; ii <= N1 + N1f; ii++)						// Calcolo distanza tecnologica con imprese frontiera
-				{
-					Tdw[ii] = sqrt(((A1w(ii) - A1(i))*(A1w(ii) - A1(i))) + ((A1pw(ii) - A1p(i))*(A1pw(ii) - A1p(i))));
-					if (Tdw[ii]>0)
-						Tdw[ii] = 1 / Tdw[ii];
-					else Tdw[ii] = 1 / 0.01;
-					Tdtot += Tdw[ii];
+				for ( it3 = op1w.begin(), ii = *it3; it3 != op1w.end(); ++it3, ii = *it3 )
+				{											// Calcolo distanza tecnologica con imprese frontiera
+					Tdw(ii) = sqrt(((A1w(ii) - A1(i))*(A1w(ii) - A1(i))) + ((A1pw(ii) - A1p(i))*(A1pw(ii) - A1p(i))));
+					if (Tdw(ii)>0)
+						Tdw(ii) = 1 / Tdw(ii);
+					else 
+						Tdw(ii) = 1 / 0.01;
+					Tdtot += Tdw(ii);
 				}
-				for (ii = 1; ii <= N1 + N1f; ii++)						// Normalizzo e ordino su segmento (0,1)
-				{
-					Tdw[ii] /= Tdtot;
-					Tdw[ii] += Tdw[ii - 1];
+				for ( it3 = op1w.begin(), ii = *it3; it3 != op1w.end(); ++it3, ii = *it3 )
+				{											// Normalizzo e ordino su segmento (0,1)
+					Tdw(ii) = Tdw(ii) / Tdtot;
+					Tdw(ii) = ( ii == 1 ) ? Tdw(ii) : Tdw(ii) + Tdw(ii - 1);
 				}
-				rnd = RND;								// Estraggo da uniforme tra 0 e 1
-				for (ii = 1; ii <= N1 + N1f; ii++)						// Scelgo impresa da imitare
-				{
-					if (rnd <= Tdw[ii] && rnd > Tdw[ii - 1] && Patw(ii) == 0)
+				rnd = RND;									// Estraggo da uniforme tra 0 e 1
+				for ( it3 = op1w.begin(), ii = *it3; it3 != op1w.end(); ++it3, ii = *it3 )
+				{											// Scelgo impresa da imitare
+					if (rnd <= Tdw(ii) && rnd > ( ( ii == 1 ) ? 0 : Tdw(ii - 1) ) && Patw(ii) == 0)
 					{
 						A1imm(i) = A1w(ii);
 						A1pimm(i) = A1pw(ii);
@@ -310,33 +304,33 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 			else												// Imito solo imprese local
 			{
-				for (ii = 1; ii <= N1; ii++)						// Calcolo distanza tecnologica con altre imprese
-				{
-					Td[ii] = sqrt(((A1(ii) - A1(i))*(A1(ii) - A1(i))) + ((A1p(ii) - A1p(i))*(A1p(ii) - A1p(i))));
-					if (Td[ii]>0)
-						Td[ii] = 1 / Td[ii];
-					else Td[ii] = 0;
-					Tdtot += Td[ii];
+				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
+				{										// Calcolo distanza tecnologica con altre imprese
+					Td(ii) = sqrt(((A1(ii) - A1(i))*(A1(ii) - A1(i))) + ((A1p(ii) - A1p(i))*(A1p(ii) - A1p(i))));
+					if (Td(ii)>0)
+						Td(ii) = 1 / Td(ii);
+					else 
+						Td(ii) = 0;
+					Tdtot += Td(ii);
 				}
-				for (ii = 1; ii <= N1; ii++)						// Normalizzo e ordino su segmento (0,1)
-				{
-					Td[ii] /= Tdtot;
-					Td[ii] += Td[ii - 1];
+				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
+				{										// Normalizzo e ordino su segmento (0,1)
+					Td(ii) = Td(ii) / Tdtot;
+					Td(ii) = ( ii == 1 ) ? Td(ii) : Td(ii) + Td(ii - 1);
 				}
 				rnd = RND;								// Estraggo da uniforme tra 0 e 1
-				for (ii = 1; ii <= N1; ii++)						// Scelgo impresa da imitare
-				{
-					if (rnd <= Td[ii] && rnd > Td[ii - 1] && Pat(ii) == 0)
+				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
+														// Scelgo impresa da imitare
+					if (rnd <= Td(ii) && rnd > ( ( ii == 1 ) ? 0 : Td(ii - 1) ) && Pat(ii) == 0)
 					{
 						A1imm(i) = A1(ii);
 						A1pimm(i) = A1p(ii);
 					}
-				}
 			}
 
 			if (flagPAT == 2)									// Patent breadth
 			{
-				for (ii = 1; ii <= N1; ii++)
+				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 				{
 					if (A1imm(i) >= A1(ii)*(1 - patbre) && A1imm(i) <= A1(ii)*(1 + patbre))
 					{
@@ -411,17 +405,16 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			plog("\n ERRORE: Patent!!!");
 	}
 
-	LD1rdtot = Ld1rd.Sum();									// Domanda lavoro aggregata R&D
-	parbertot /= N1r;										// Parametro medio Bernulli (tienen conto anche imprese con RD=0)
-	parbertot1 /= N1r;
-	Inntot1 /= N1r;											// Percentuale imprese innovano
-	Inntot2 /= N1r;											// Percentuale imprese innovano e scelgono nuova macchina
-	Immtot1 /= N1r;											// Percentuale imprese imitano
-	Immtot2 /= N1r;											// Percentuale imprese imitano macchina migliore
+	parbertot /= N1;										// Parametro medio Bernulli (tienen conto anche imprese con RD=0)
+	parbertot1 /= N1;
+	Inntot1 /= N1;											// Percentuale imprese innovano
+	Inntot2 /= N1;											// Percentuale imprese innovano e scelgono nuova macchina
+	Immtot1 /= N1;											// Percentuale imprese imitano
+	Immtot2 /= N1;											// Percentuale imprese imitano macchina migliore
 
 	A1top(1) = 1;											// Calcolo top incumbent
 	A1ptop(1) = 1;
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		if (A1(i) > A1top(1))
 			A1top(1) = A1(i);
@@ -431,8 +424,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	if ((A1top(1) == 1 || A1ptop(1) == 1) && t>1)
 		LOG( "\n A1top or A1ptop == 1 (t=%d)", t );
 
-	for (i = 1; i <= N1; i++)									// Calcolo max produttività imprese esistenti
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+	{														// Calcolo max produttivita imprese esistenti
 		if (A1(i)>A1max)
 			A1max = A1(i);
 		if (A1p(i)>A1pmax)
@@ -478,26 +471,28 @@ void LEARNINGBYUSING(void)								// calculate learning-by-using skills of firm 
 	double Qj;											// production of a machine vintage in t for firm j
 	double nA2tot;										// total number of machines of vintage installed
 
-	if( flagFirmLBU != 1 )								// only execute if required, to save time
+	if ( flagFirmLBU != 1 )								// only execute if required, to save time
 		return;
 
 	// First update the private skills of firms in sector 2
-	for( i = 1; i <= N1; ++i )							// for all possible sector 1 firms
-		for( tt = t0; tt <= t; ++tt )					// and all of their active vintages
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+														// for all possible sector 1 firms
+		for ( tt = t0; tt <= t; ++tt )					// and all of their active vintages
 		{
 			sm2A2l( tt, i ) = sm2A2c( tt, i );			// save previous value
 			sm2A2c( tt, i ) = 0;						// reset current vintage average private skills
 			nA2tot = 0;									// count the total number of machines in the vintage
 
-			for( j = 1; j <= N2 ; ++j )					// look for all sector 2 firms
-				if( g[tt - 1][i - 1][j - 1] != 0 )		// that have at least 1 machine of such vintage
+			for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+														// look for all sector 2 firms
+				if ( g[tt - 1][i - 1][j - 1] != 0 )		// that have at least 1 machine of such vintage
 				{
 					nA2tot += g[tt - 1][i - 1][j - 1];	// accumulate number of machines of that vintage
 					Qj = Q2(1, j) * g[tt - 1][i - 1][j - 1] / n_mach(j);
 														// calculate the produced quantity (approx.) in period
 					CQ2A2[tt - 1][i - 1][j - 1] += Qj;	// and accumulate the total per vintage and firm
 
-					if( CQ2A2[tt - 1][i - 1][j - 1] == 0 ) // if no production is accumulated yet
+					if ( CQ2A2[tt - 1][i - 1][j - 1] == 0 ) // if no production is accumulated yet
 						s2A2[tt - 1][i - 1][j - 1] = s2A2[tt - 1][i - 1][j - 1] + alpha1A2 * alpha2A2 * 
 													 ( s2A2[tt - 1][i - 1][j - 1] * 
 														( 1 - s2A2[tt - 1][i - 1][j - 1] ) );
@@ -508,7 +503,7 @@ void LEARNINGBYUSING(void)								// calculate learning-by-using skills of firm 
 													   ( 1 - s2A2[tt - 1][i - 1][j - 1] ) );
 														// updates the using skills (eq. 8.12)
 
-					if( s2A2[tt - 1][i - 1][j - 1] < sp2A2( tt, i ) )
+					if ( s2A2[tt - 1][i - 1][j - 1] < sp2A2( tt, i ) )
 														// if private skills are lower than public skills
 						s2A2[tt - 1][i - 1][j - 1] = sp2A2( tt, i );
 														// then adopt public skills
@@ -518,21 +513,22 @@ void LEARNINGBYUSING(void)								// calculate learning-by-using skills of firm 
 														// by the share in the user base of machine A2
 				}
 
-			if( nA2tot != 0 )
+			if ( nA2tot != 0 )
 				sm2A2c( tt, i ) /= nA2tot;				// normalize between 0 and 1
 			else
 				sm2A2c( tt, i ) = 0;					// no machine installed, no private skill
 		}
 
 	// Then updates the public skills for each machine vintage
-	for( i = 1; i <= N1; ++i )							// form all possible sector 1 firms
-		for( tt = t0; tt <= t; ++tt )					// and all of their active vintages
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+														// form all possible sector 1 firms
+		for ( tt = t0; tt <= t; ++tt )					// and all of their active vintages
 		{
 			double sp2A2Last = sp2A2( tt, i );
 			sp2A2( tt, i ) = sp2A2Last + beta1A2 * ( sm2A2l( tt, i ) - sp2A2Last );
 														// calculate the new public skills (eq. 8.13)
 
-			if( sp2A2( tt, i ) < sp2A2Last )			// if public skills would be reduced
+			if ( sp2A2( tt, i ) < sp2A2Last )			// if public skills would be reduced
 				sp2A2( tt, i ) = sp2A2Last;				// then preserve existing skills
 		}
 }

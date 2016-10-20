@@ -113,7 +113,7 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		double newKcost = 0;
 		if ( K( bestFirm ) < K0 * ppi( 1 ) )// if too few machines, provide new machines
 		{
-			long newMach = ( long ) floor( K0 * ppi( 1 ) / dim_mach );
+			int newMach = floor( K0 * ppi( 1 ) / dim_mach );
 			n_mach( bestFirm ) += newMach;
 			K( bestFirm ) = n_mach( bestFirm ) * dim_mach;
 			i = fornit( bestFirm ) = max( 1, min( N1, int( RND * 10000 ) % N1 + 1 ) );

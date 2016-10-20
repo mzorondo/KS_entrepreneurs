@@ -32,18 +32,14 @@ void MACRO(void)						// Calcolo variabili macro
 	DF2 = 0;
 	IxHI = 0;
 	IxHIn = 0;
-
 	Stot1 = 0;
 
-	Qtot1 = Q1.Sum();
-	if (Qtot1 == 0)
-		contQtot1++;
 	N2lI = 0;
 	N2hI = 0;
 	N2lEI = 0;
 	N2hEI = 0;
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		Q2tot += Q2(1, j);
 		D2tot += D2(1, j);
@@ -71,7 +67,6 @@ void MACRO(void)						// Calcolo variabili macro
 			H2 += f2(1, j)*f2(1, j);							// Herfindahl index
 		}
 		else
-		{
 			if (Ke(j) == 0)
 			{
 				A_mi += log(A2(j));
@@ -86,7 +81,7 @@ void MACRO(void)						// Calcolo variabili macro
 				if (EI(1, j) / K(j)>0.35)
 					N2hEI++;
 			}
-		}
+
 		Cmon += p2(1, j)*Q2(1, j);
 	}
 
@@ -108,39 +103,40 @@ void MACRO(void)						// Calcolo variabili macro
 	EItot /= dim_mach;
 	SItot /= dim_mach;
 
-	for (j = 1; j <= N2; j++)
-	{
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 		if (flagENTRY < 2)
-		{
 			A_sd += (log(A2(j)) - A_mi)*(log(A2(j)) - A_mi);
-		}
 		else
-		{
 			if (Ke(j) == 0)
-			{
 				A_sd += (log(A2(j)) - A_mi)*(log(A2(j)) - A_mi);
-			}
 
-		}
-	}
 
 	if (flagENTRY < 2)
-		A_sd = sqrt(A_sd / N2);								// Varianza produttività
+		A_sd = sqrt(A_sd / N2);								// Varianza produttivita
 	else
 		A_sd = sqrt(A_sd / N2eff);
 
-	for (i = 1; i <= N1; i++)
+	Qtot1 = 0;
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+		Qtot1 += Q1( i );
+	if (Qtot1 == 0)
+		contQtot1++;
+
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		Stot1 += S1(1, i);						// updates total sales
 
 		if (Qtot1 > 0)
 			f1(1, i) = Q1(i) / Qtot1;
-		else f1(1, i) = f1(2, i);
+		else 
+			f1(1, i) = f1(2, i);
+		
 		H1 += f1(1, i)*f1(1, i);								// Herfindahl
-		DF1 += fabs(f1(1, i) - f1(2, i));						// Indice variabilità quote mercato
+		DF1 += fabs(f1(1, i) - f1(2, i));						// Indice variabilita quote mercato
 		A1_mi += log(A1p(i));
 		Debtot1 += Deb1(1, i);
 		Imon += p1(1, i)*Q1(i);
+		
 		if (Qtot1 > 0)
 		{
 			ppi(1) += p1(1, i)*Q1(i) / Qtot1;
@@ -153,11 +149,10 @@ void MACRO(void)						// Calcolo variabili macro
 			Am1 += A1p(i);
 			Am1bis += A1(i);
 		}
+		
 		if (LDprod>0)
-		{
 			Am(1) += Ld1(1, i) / LDprod*A1p(i);			// Dividere per LD per conteggiare anche lavoratori R&D
-		}												// Dividere per LDprod per non conteggiare lavoratori R&D
-		else 
+		else 											// Dividere per LDprod per non conteggiare lavoratori R&D
 			Am(1) += 0.5 * A1p(i) * f1( 1, i );			// "proxy" measure when labor market collapse
 	}
 
@@ -169,11 +164,13 @@ void MACRO(void)						// Calcolo variabili macro
 		A1pfavg = 0;
 		A1fmax = 0;
 		A1pfmax = 0;
-		for (i = 1; i <= N1; i++)
+		
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 		{
 			A1avg += A1(i) / N1;
 			A1pavg += A1p(i) / N1;
 		}
+		
 		for (i = 1; i <= N1f; i++)
 		{
 			if (A1f(i)>A1fmax)
@@ -183,10 +180,12 @@ void MACRO(void)						// Calcolo variabili macro
 			A1favg += A1f(i) / N1f;
 			A1pfavg += A1pf(i) / N1f;
 		}
+		
 		A1fmin = A1fmax;
 		A1pfmin = A1pfmax;
 		A1fstd = 0;
 		A1pfstd = 0;
+		
 		for (i = 1; i <= N1f; i++)
 		{
 			if (A1f(i)<A1fmin)
@@ -214,7 +213,7 @@ void MACRO(void)						// Calcolo variabili macro
 
 	Ir = Qtot1;
 
-	// for (j=1; j<=N2; j++)									// Calcolo Herfindahl investimenti
+	//   for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Calcolo Herfindahl investimenti
 	//	 {
 	//		 if (Ke(j) == 0)
 	//		 {
@@ -224,23 +223,20 @@ void MACRO(void)						// Calcolo variabili macro
 	//		 HI+=((I(1,j)/dim_mach)/Ir)*((I(1,j)/dim_mach)/Ir);
 	//		 HIn+=((EI(1,j)/dim_mach)/EItot)*((EI(1,j)/dim_mach)/EItot);
 	//	 }
-	//	 for (j=1; j<=N2; j++)									// Calcolo Herfindahl investimenti
-	//	 {
+	//	 for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Calcolo Herfindahl investimenti
 	//		 if (Ke(j) == 0)
 	//		 {
 	//			 HI+=(I(1,j)/IxHI)*(I(1,j)/IxHI);
 	//			 HIn+=(EI(1,j)/IxHIn)*(EI(1,j)/IxHIn);
 	//		 }
-	//	 }
+	//
 	//	 if (Ir==0 || IxHI==0)
 	//		 HI=0;
 	//	 if (EItot==0 || IxHIn==0)
 	//		 HIn=0;
 
 	if (cpi(1)>0)
-	{
 		Creal = Cons / cpi(1);
-	}
 	else
 	{
 		char out[128];
@@ -255,7 +251,8 @@ void MACRO(void)						// Calcolo variabili macro
 		GDP(1) = 0;
 	if (LD>0)
 		TFP = GDP(1) / LD;
-	else TFP = GDP(1);
+	else 
+		TFP = GDP(1);
 
 	GDP1 = Qtot1 + Qtot2;
 	GDPm = Cmon + Imon + dNmtot;
@@ -295,6 +292,7 @@ void MACRO(void)						// Calcolo variabili macro
 	GDPonPi = Pitot / GDP(1);
 	dNonGDP = dNtot / GDP(1);
 	IonK = (Pitot2 - (Ir2*ppi(1))) / (Ir2*ppi(1));
+	
 	if (GDPm>1)											// Rapporto tra GDP
 	{														// nominale e deficit
 		DefonGDP = Def / GDPm;									// debito
@@ -311,6 +309,7 @@ void MACRO(void)						// Calcolo variabili macro
 	if (U(2) < ustar)
 		U(2) = ustar;
 	d_U = (U(1) - U(2)) / U(2);
+	
 	if (cpi(2) != 0)
 		d_cpi = (cpi(1) - cpi(2)) / cpi(2);
 	else

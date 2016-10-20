@@ -18,8 +18,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 	CF = 0;
 	tax1 = 0;
 	
-	for (i = 1; i <= N1; i++)									// Industria macchinari
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+	{															// Industria macchinari
 		Pi1(i) = S1(1, i) - c1(i)*Q1(i) - RD(2, i) + r*W1(2, i) - r*Deb1(2, i);
 		if (Pi1(i) > 0)
 		{
@@ -89,7 +89,6 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 	if (flagC == 0)
 		G(1) = 0;
 	else
-	{
 		if (flagC == 1)
 			G(1) = (1 + 0.005)*G(2);
 		else
@@ -99,7 +98,6 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 			else G(1) = 0;
 			Gtot += G(1);
 		}
-	}
 	
 	Cons = w(2)*LD + Divtot(2) + G(1);				// base consumption
 	
@@ -143,8 +141,8 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 		Tax += aliq*w(2)*LD;		// tasso consumi
 	}
 
-	for (j = 1; j <= N2; j++)								// Industria manifatturiera
-	{
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	{														// Industria manifatturiera
 		if (Q2(1, j) > K(j))
 			plog("\n ERRORE: Produzione > Capitale!");
 		cpi(1) += p2(1, j)*f2(1, j);						// Consumer price index
@@ -162,7 +160,7 @@ void PROFIT(void)			// Calcolo domanda di lavoro, profitti e net worth imprese
 	dNtot = 0;
 	dNmtot = 0;
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		if (flagENTRY >= 2 && Ke(j) > 0)
 			ueff(j) = 0;
@@ -273,7 +271,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		Cres = Cons / cpi(2);
 	}
 	
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		D2(1, j) = 0;
 		l2(j) = 1;							// l1=1 per via dei logaritmi
@@ -298,7 +296,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 	while ( Cres >= 1 && Q2res >= 1 )		// Cicla finche tutta la domanda non e assegnata
 	{										// (Cres=0) o finche tutte le imprese razionano 	
 		ftot = 0;							// (se net worth insufficiente, ftot=0)
-		for (j = 1; j <= N2; j++)
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 			if ( Q2temp(j) > 0 )
 			{
 				D2temp(j) = Cres * f2temp(j);

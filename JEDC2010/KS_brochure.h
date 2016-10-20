@@ -1,14 +1,12 @@
 void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio brochure
 {
 	ColumnVector ftot(3);			// Somma market share
-	
-	ftot = 0;
-	flag = 0;
+	ftot = flag = 0;
 
-	for (i = 1; i <= N1; i++)		// Per ogni impresa che produce macchinari, determinano quali
-	{							// potenziali clienti riceveranno la brochure
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// Per ogni impresa che produce macchinari, determinano quali
+	{																		// potenziali clienti riceveranno la brochure
 		nclient(1, i) = 0;
-		for (j = 1; j <= N2; j++)
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 			nclient(1, i) += Match(j, i);							// Numero clienti
 		if (nclient(1, i) <= 0)
 			flag = 1;
@@ -30,11 +28,10 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 	if (flag == 1)
 		plog("\n ERRORE: Numero clienti pari a zero!!!");
 
-	for (j = 1; j <= N2; j++)				// Ogni impresa che produce beni di consumo sceglie
-	{									// fornitore di fiducia
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Ogni impresa che produce beni di consumo sceglie
+	{																		// fornitore di fiducia
 		indforn = int(fornit(j));
-		for (i = 1; i <= N1; i++)
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			if (A1(i) > 0)
 			{
 				if (Match(j, i) == 1 && p1(1, i) / A1(i) < p1(1, indforn) / A1(indforn) ) //Impresa sceglie fornitore con minore p*c
@@ -42,31 +39,26 @@ void BROCHURE(void)				// Calcolo competitivita industria macchinari + invio bro
 			}
 			else 
 				plog("\n ERRORE: A1(i) = 0!!!");
-		}
+			
 		fornit(j) = indforn;
-		for (i = 1; i <= N1; i++)
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 			if (i != indforn)
 				Match(j, i) = 0;
-		}
 	}
 
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		nclient(1, i) = 0;
-		for (j = 1; j <= N2; j++)
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 			if (Match(j, i) == 1)
 				nclient(1, i)++;
 	}
 
 	nclientmax = 0;
-	for (i = 1; i <= N1; i++) // calcolo numero di clienti massimi che ha impresa beni capitali
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 ) // calcolo numero di clienti massimi che ha impresa beni capitali
 		if (nclient(1, i) > nclientmax)
 			nclientmax = nclient(1, i);
-	}
-	if (nclientmax / N2r >= 0.99)
-	{
+	
+	if ( nclientmax / N2 >= 0.99 )
 		contMONOP++;
-	}
 }

@@ -1,7 +1,9 @@
 ﻿// Define Constant parameters
-long N1;				// Numero imprese industria machine tools
-long N2;				// Numero imprese industria manufatturiera
-long T;					// Numero cicli temporali
+int N1max;				// Numero massimo imprese industria machine tools (sector 1)
+int N2max;				// Numero massimo imprese industria manufatturiera (sector 2)
+int N1min, N2min;		// Minimum number of firms in sectors 1 and 2
+int N1f;				// Numero imprese straniere
+int T;					// Numero cicli temporali
 
 double nu;				// Parametro spesa R&D
 
@@ -18,7 +20,6 @@ double uu6;				// Limite positivo variazione produttività macchinari
 
 double uu7;				// Limite max supporto entry frontiera endogena
 
-long N1f;				// Numero imprese straniere
 double uinf;			// Limite inferiore supporto Uniforme innovazione frontiera esogena
 double usup;			// Limite superiore supporto Uniforme innovazione frontiera esogena
 
@@ -95,6 +96,7 @@ double W10;				// Inizializzazione ricchezza netta
 double W20;
 double w0;				// Inizializzazione salario
 double K0;				// Inizializzazione stock capitale iniziale
+int N10, N20;			// initial number of firms in sectors 1 and 2
 
 ////////////////////////////////////////////////////////////////////////////////
 

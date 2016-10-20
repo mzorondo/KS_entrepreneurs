@@ -21,7 +21,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 	A1top(2) = A1top(1);
 	A1ptop(2) = A1ptop(1);
 	
-	for (i = 1; i <= N1; i++)
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 	{
 		W1(2, i) = W1(1, i);
 		S1(2, i) = S1(1, i);
@@ -33,7 +33,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		Ld1(2, i) = Ld1(1, i);
 	}
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		E2(2, j) = E2(1, j);
 		f2(3, j) = f2(2, j);
@@ -63,14 +63,10 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		size2(2, j) = size2(1, j);
 		Ld2(2, j) = Ld2(1, j);
 
-		for (i = 1; i <= N1; i++)						// Aumento eta macchine
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// Aumento eta macchine
 			for (tt = t0; tt <= t; tt++)
-			{
 				if (gtemp[tt - 1][i - 1][j - 1] > 0)
 					age[tt - 1][i - 1][j - 1]++;
-			}
-		}
 	}
 }
 
@@ -81,17 +77,19 @@ void OVERBOOST(void)
 {
 	t00 = t0;
 	flag = 0;
-	mintao = tao.Minimum();
+	
+	mintao = DBL_MAX;
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end() && flag == 0; ++it1, i = *it1 )
+		if ( tao( i ) < mintao )
+			mintao = tao( i );
+
 	for (tt = t00; tt <= t && flag == 0; tt++)
 	{
-		for (i = 1; i <= N1 && flag == 0; i++)
-		{
-			for (j = 1; j <= N2 && flag == 0; j++)
-			{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end() && flag == 0; ++it1, i = *it1 )
+			for ( it2 = op2.begin(), j = *it2; it2 != op2.end() && flag == 0; ++it2, j = *it2 )
 				if (g[tt - 1][i - 1][j - 1] > 0 || gtemp[tt - 1][i - 1][j - 1] > 0)
 					flag = 1;
-			}
-		}
+
 		if (flag == 0)
 			t0++;
 	}

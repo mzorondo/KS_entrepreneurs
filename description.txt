@@ -14,6 +14,12 @@ Feed labor market results back into main K+S (parameter flagFeedLaborMkt)
 0 - do not feed back (K+S is not affected by labor market)
 1 - feed back results (labor market influences main K+S)
 
+Competitiveness equation format (flagCompetEq)
+-------------------------------
+0 - use JEDC2010 non-weighted averages to normalize components
+1 - use production weighted averages to normalize components
+2 - use rescaled to [0,1] components (required for using product quality)
+
 Job search mode (parameter flagSearchMode)
 ---------------
 0 - always search
@@ -130,12 +136,6 @@ t = regime change in t by changing parameters:
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
 		nQemp -> nQempChg
-
-Competitiveness equation format (flagCompetEq)
--------------------------------
-0 - use JEDC2010 non-weighted averages to normalize components
-1 - use production weighted averages to normalize components
-2 - use rescaled to [0,1] components
 
 Other (new) relevant parameters
 -------------------------------

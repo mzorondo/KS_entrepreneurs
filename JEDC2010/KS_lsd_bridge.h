@@ -97,16 +97,6 @@ EXEC_COUNTRY( LEARNINGBYUSING );
 
 /* ---------------------------- do support tasks ---------------------------- */
 
-// set initial references
-if ( t == 1 ) 
-{
-	WRITE_COUNTRY( Y0, V_COUNTRY( Y ) );
-	WRITE_COUNTRY( Am0, V_O_COUNTRY( Am, 1 ) );
-	WRITE_COUNTRY( LD0, V_COUNTRY( LD ) );
-	WRITE_COUNTRY( Pi20, V_COUNTRY( Pitot2 ) );
-	WRITE_COUNTRY( Pi10, V_COUNTRY( Pitot1 ) );
-}
-
 // record maximum Bernulli parameter (technical change process)
 if ( V_COUNTRY( parbertot ) > V_COUNTRY( parbermax ) )	// innovation parameter
 {
@@ -117,6 +107,16 @@ if ( V_COUNTRY( parbertot1 ) > V_COUNTRY( parbermax1 ) )// imitation parameter
 {
 	WRITE_COUNTRY( parbermax1, V_COUNTRY( parbertot1 ) );
 	WRITE_COUNTRY( tbermax1, t );
+}
+
+// set initial references
+if ( t == 1 ) 
+{
+	WRITE_COUNTRY( Y0, V_COUNTRY( Y ) );
+	WRITE_COUNTRY( Am0, V_O_COUNTRY( Am, 1 ) );
+	WRITE_COUNTRY( LD0, V_COUNTRY( LD ) );
+	WRITE_COUNTRY( Pi20, V_COUNTRY( Pitot2 ) );
+	WRITE_COUNTRY( Pi10, V_COUNTRY( Pitot1 ) );
 }
 
 RESULT( t )
@@ -154,10 +154,29 @@ object containing this variable (that is run only once).
 
 // round some parameters to integer values
 WRITE( "agemax", round( V( "agemax" ) ) );
-WRITE( "dim_mach", round( V( "dim_mach" ) ) );
-WRITE( "K0", round( V( "K0" ) ) );
 WRITE( "LS0", round( V( "LS0" ) ) );
 WRITE( "N1f", round( V( "N1f" ) ) );
+
+// ensure that values requiring exact multiples are ok
+i = round( V( "dim_mach" ) );
+j = round( V( "K0" ) );
+if ( j % i != 0 )								// K0 has to be multiple of dim
+{
+	LOG( "\n Warning: K0 has to be a multiple of dim_mach, adjusting K0!" );
+	j -= j % i;									// adjust downward
+}
+WRITE( "dim_mach", i );
+WRITE( "K0", j );
+
+i = round( V( "N10" ) );						// required by the legacy K+S
+j = round( V( "N20" ) );						// initialization code
+if ( j % i != 0 )								// N2 has to be a multiple of N1
+{
+	LOG( "\n Warning: N20 has to be a multiple of N10, adjusting N20!" );
+	j -= j % i;									// adjust downward
+}
+WRITE( "N10", i );
+WRITE( "N20", j );
 
 // count objects for firms in sectors 1 and 2
 v[0] = v[1] = 0;
@@ -167,45 +186,38 @@ CYCLE( cur, "Firm2" )
 	v[1]++;
 
 // make objects numbers and parameters consistent
-v[2] = round( V( "N1" ) );
-v[3] = round( V( "N2" ) );
-WRITE( "N1", v[2] );							// make sure N1/N2 are integers
-WRITE( "N2", v[3] );
+i = round( V( "N1max" ) );
+j = round( V( "N2max" ) );
+WRITE( "N1max", i );							// make sure N1/N2 are integers
+WRITE( "N2max", j );
 
-if ( ( int ) v[3] % ( int ) v[2] != 0 )			// N2 has to be a multiple of N1
-{
-	LOG( "\n Warning: N2 has to be a multiple of N1, adjusting N2!" );
-	v[3] -= ( int ) v[3] % ( int ) v[2];		// adjust downward
-	WRITE( "N2", v[3] );
-}
-
-if( v[2] == 0 )
-	WRITE( "N1", v[0] );
+if( i == 0 )
+	WRITE( "N1max", v[0] );
 else
-	if ( v[2] != v[0] )
+	if ( i != v[0] )
 	{
 		LOG( "\n Warning: Firm1 object number being updated!");
-		i = 0;
-		if( v[2] > v[0] )
-			ADDNOBJ( "Firm1", v[2] - v[0] );
+		k = 0;
+		if( i > v[0] )
+			ADDNOBJ( "Firm1", i - v[0] );
 		else
 			CYCLE_SAFE( cur, "Firm1" )
-				if ( ++i > v[2] )
+				if ( ++k > i )
 					DELETE( cur );
 	}
 	
-if( v[3] == 0 )
-	WRITE( "N2", v[1] );
+if( j == 0 )
+	WRITE( "N2max", v[1] );
 else
-	if ( v[3] != v[1] )
+	if ( j != v[1] )
 	{
 		LOG( "\n Warning: Firm2 object number being updated!");
-		i = 0;
-		if( v[3] > v[1] )
-			ADDNOBJ( "Firm2", v[3] - v[1] );
+		k = 0;
+		if( j > v[1] )
+			ADDNOBJ( "Firm2", j - v[1] );
 		else
 			CYCLE_SAFE( cur, "Firm2" )
-				if ( ++i > v[3] )
+				if ( ++k > j )
 					DELETE( cur );
 		
 	}
@@ -213,7 +225,7 @@ else
 // give sequential number to firm objects and force update at t=1
 i = j = 1;
 v[4] = V( "A0" );
-v[5] = 1 / V( "N2" );							// initial market share sector 2
+v[5] = 1 / V( "N20" );							// initial market share sector 2
 v[6] = ( 1 + V( "mi2" ) ) * V( "w0" ) / V( "A0" );// initial price sector 2
 
 CYCLE( cur, "Firm1" )
@@ -234,7 +246,7 @@ CYCLE( cur, "Firm2" )
 }
 
 // create the new K+S country inside current object
-ADD_COUNTRY( V( "N2" ), V( "N1" ), V( "N1f" ) );
+ADD_COUNTRY( V( "N2max" ), V( "N1max" ), V( "N1f" ) );
 
 // set K+S country flags
 WRITE_COUNTRY( flagFRONT, V( "flagFRONT" ) );
@@ -325,6 +337,10 @@ WRITE_COUNTRY( W10, V( "W10" ) );
 WRITE_COUNTRY( W20, V( "W20" ) );
 WRITE_COUNTRY( w0, V( "w0" ) );
 WRITE_COUNTRY( K0, V( "K0" ) );
+WRITE_COUNTRY( N10, V( "N10" ) );
+WRITE_COUNTRY( N20, V( "N20" ) );
+WRITE_COUNTRY( N1min, V( "N1min" ) );
+WRITE_COUNTRY( N2min, V( "N2min" ) );
 WRITE_COUNTRY( sticky, V( "sticky" ) );
 WRITE_COUNTRY( d1, V( "d1" ) );
 WRITE_COUNTRY( d2, V( "d2" ) );
@@ -348,27 +364,6 @@ WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
 WRITE_COUNTRY( alpha1A2, V( "alpha1A2" ) );
 WRITE_COUNTRY( alpha2A2, V( "alpha2A2" ) );
 WRITE_COUNTRY( beta1A2, V( "beta1A2" ) );
-
-// reset K+S internal counters
-WRITE_COUNTRY( num, 100 );
-WRITE_COUNTRY( contQI, 0 );
-WRITE_COUNTRY( contalfasup, 0 );
-WRITE_COUNTRY( contQtot1, 0 );
-WRITE_COUNTRY( contINN, 0 );
-WRITE_COUNTRY( contIMM, 0 );
-WRITE_COUNTRY( contfront, 0 );
-WRITE_COUNTRY( contfront2, 0 );
-WRITE_COUNTRY( contA1entry, 0 );
-WRITE_COUNTRY( contA1front, 0 );
-WRITE_COUNTRY( contFE, 0 );
-WRITE_COUNTRY( DebonGDPm1, 0 );
-WRITE_COUNTRY( DebonGDPm2, 0 );
-WRITE_COUNTRY( contSI, 0 );
-WRITE_COUNTRY( contMONOP, 0 );
-WRITE_COUNTRY( contcpi1, 0 );
-WRITE_COUNTRY( contppi1, 0 );
-WRITE_COUNTRY( contIMMnaz, 0 );
-WRITE_COUNTRY( contIMMfor, 0 );
 
 // initialize derived variables and seed random number generator
 EXEC_COUNTRY( INITIALIZE );
@@ -674,6 +669,18 @@ EQUATION( "Am2" )
 Average productivity of sector 2.
 */
 RESULT( V_COUNTRY( Am2 ) )
+
+EQUATION( "N1" )
+/*
+Number of operating firms in sector 1.
+*/
+RESULT( V_COUNTRY( N1 ) )
+
+EQUATION( "N2" )
+/*
+Number of operating firms in sector 2.
+*/
+RESULT( V_COUNTRY( N2 ) )
 
 EQUATION( "next1" )
 /*

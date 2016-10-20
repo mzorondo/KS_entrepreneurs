@@ -10,10 +10,11 @@ void INVEST(void)									// Investimenti
 	capQ2 = capSI = capEI = 0;
 	double Q2sum = 0, Qdsum = 0, EIsum = 0, EIdsum = 0, SIsum = 0, SIdsum = 0;
 
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		EXPECT();
-		if (Kexp(j) == 1 && flagENTRY >= 2){			// Se impresa entra periodo t-2
+		if (Kexp(j) == 1 && flagENTRY >= 2)				// Se impresa entra periodo t-2
+		{
 			De(1, j) = u*K(j);							// De = u*K
 			if (De(1, j) <= 0)
 			{
@@ -35,7 +36,7 @@ void INVEST(void)									// Investimenti
 		else
 			Kd(j) = Qd(j) / u;
 		
-		SCRAP_OLD( );					// if desired capital is less than current capital
+		SCRAP_OLD();					// if desired capital is less than current capital
 										// then scrap old machines (without replacing them)
 
 		Ktrig(j) = K(j)*(1 + alfa);						// calcolo soglia per investimento
@@ -74,9 +75,7 @@ void INVEST(void)									// Investimenti
 		SCRAPPING();								// calcolo investimenti sostituzione
 
 		if (Qd(j) > 0 && Qd(j) < K(j))				// Produzione minore capitale: uso
-		{
 			COSTPROD();								// macchine piu produttive
-		}
 		else
 		{
 			// if LSD labor market, use the productivity potential considering the labor skills
@@ -115,13 +114,11 @@ void INVEST(void)									// Investimenti
 
 	Itot = 0;
 	ninv = 0;
-	for (j = 1; j <= N2; j++)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 	{
 		Itot += I(1, j);
 		if (I(1, j) < 0 || EI(1, j) < 0 || SI(1, j) < 0)
-		{
 			plog("\n ERRORE: I < 0 ");
-		}
 		if (I(1, j) == 0)
 			ninv++;
 	}
@@ -137,6 +134,7 @@ void EXPECT(void)						// Aspettative domanda imprese industria 2
 
 {
 	double D2_2, D2_3, D2_4, D2_5;
+	
 	switch ( flagExpect )				// choode past data to use
 	{
 		default:
@@ -163,29 +161,29 @@ void EXPECT(void)						// Aspettative domanda imprese industria 2
 	
 	switch (flagEXP)
 	{
-	default:
-		plog("\n ERRORE aspettative!");
-	case 0:							// Aspettative miopi
-		De(1, j) = D2_2;
-		break;
-	case 1:						// Aspettative miopi con memoria 1-4
-		De(1, j) = beta1 * D2_2 + beta2 * D2_3 + beta3 * D2_4 + beta3 * D2_5;
-		break;
-	case 2:						// Aspettative accelerative GD 
-		if (D2_3 <= 0)
-			D2_3 = 1;
-		De(1, j) = ( 1 + beta * ( D2_2 - D2_3 ) / D2_3 ) * D2_2;
-		break;
-	case 3:						// Aspettative adattive
-		De(1, j) = De(2, j) + delta1 * ( D2_2 - De(2, j) );
-		break;
-	case 4:						// Aspettative estrapolative - accelerative
-		if (D2_3 <= 0)
-			D2_3 = 1;
-		if (GDP(3) <= 0)
-			GDP(3) = 1;
-		De(1, j) = ( 1 + delta5 * ( D2_2 - D2_3 ) / D2_3 + delta6 * ( GDP(2) - GDP(3) ) / GDP(3) ) * D2_2;
-		break;
+		default:
+			plog("\n ERRORE aspettative!");
+		case 0:							// Aspettative miopi
+			De(1, j) = D2_2;
+			break;
+		case 1:						// Aspettative miopi con memoria 1-4
+			De(1, j) = beta1 * D2_2 + beta2 * D2_3 + beta3 * D2_4 + beta3 * D2_5;
+			break;
+		case 2:						// Aspettative accelerative GD 
+			if (D2_3 <= 0)
+				D2_3 = 1;
+			De(1, j) = ( 1 + beta * ( D2_2 - D2_3 ) / D2_3 ) * D2_2;
+			break;
+		case 3:						// Aspettative adattive
+			De(1, j) = De(2, j) + delta1 * ( D2_2 - De(2, j) );
+			break;
+		case 4:						// Aspettative estrapolative - accelerative
+			if (D2_3 <= 0)
+				D2_3 = 1;
+			if (GDP(3) <= 0)
+				GDP(3) = 1;
+			De(1, j) = ( 1 + delta5 * ( D2_2 - D2_3 ) / D2_3 + delta6 * ( GDP(2) - GDP(3) ) / GDP(3) ) * D2_2;
+			break;
 	}
 }
 
@@ -193,7 +191,7 @@ void EXPECT(void)						// Aspettative domanda imprese industria 2
 
 void SCRAP_OLD( void )							// scrap unused old machines
 {
-	long maxScrap, toScrap, effScrap = 0;		// max and effective number of machines to scrap / scrapped
+	int maxScrap, toScrap, effScrap = 0;		// max and effective number of machines to scrap / scrapped
 	
 	if ( flagSCRAP == 0 )						// mode of old machine scrapping
 		return;									// 0: no scrapping w/o substitution
@@ -209,10 +207,9 @@ void SCRAP_OLD( void )							// scrap unused old machines
 	else
 		maxScrap = toScrap = n_mach( j ) - 1;	// 2: scrap all old machines (except last one)
 
-	for ( i = 1; i <= N1 && toScrap > 0 ; ++i )	// scan all vintages
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end() && toScrap > 0; ++it1, i = *it1 )
+												// scan all vintages
 		for ( tt = t0; tt <= t - agemax && toScrap > 0; ++tt )
-		{
 			if ( g[tt - 1][i - 1][j - 1] > 0 )		
 				if ( g[tt - 1][i - 1][j - 1] >= toScrap )
 				{
@@ -230,8 +227,6 @@ void SCRAP_OLD( void )							// scrap unused old machines
 					g_c[tt - 1][i - 1][j - 1] = 0;
 					gtemp[tt - 1][i - 1][j - 1] = 0;
 				}
-		}
-	}
 
 	if ( effScrap > 0 )
 	{
@@ -252,9 +247,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 	double num_mach = 0;						// total firms machines
 	double firmSkill = 1, pubSkill = 1;			// skill level (default is 1)
 
-
-	for (i = 1; i <= N1; i++)
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 		for (tt = t0; tt <= t; tt++)
 		{
 			if( flagFirmLBU == 1 )						// only use skill if applicable
@@ -291,6 +284,7 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 					SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati					
 				}
 			}
+			
 			if (g[tt - 1][i - 1][j - 1] > 0 && g_pb[tt - 1][i - 1][j - 1] == 0 && age[tt - 1][i - 1][j - 1] > agemax)
 			{ // Macchine scrappate anche se superano eta massima
 				//npayback++;
@@ -299,7 +293,6 @@ void SCRAPPING(void)							// Calcola investimenti di rimpiazzo desiderati
 				SId(j) += dim_mach*g_pb[tt - 1][i - 1][j - 1];	// Invest. sostituz. desiderati
 			}
 		}
-	}
 	
 	if ( num_mach > 0 )
 		age_mach(j) /= num_mach;				// weighted average machine age
@@ -315,17 +308,15 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 	nmp_temp = nmachprod;
 	double skill = 1;							// skill level (default is 1)
 
-
 	machtemp = K(j) / dim_mach;
 	contmach = 0;
-	for (i = 1; i <= N1; i++)
-	{
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
 		for (tt = t0; tt <= t; tt++)
 		{
 			machtemp -= g_c[tt - 1][i - 1][j - 1];
 			contmach += g_c[tt - 1][i - 1][j - 1];
 		}
-	}
+
 	if ( ( int ) machtemp != 0 || ( int ) K(j) == 0)
 	{
 		LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp);
@@ -340,8 +331,8 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 		jmax = 0;
 		tmax = 0;
 
-		for (i = 1; i <= N1; i++)			// Trovo macchina con produttivita massima
-		{
+		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+														// Trovo macchina con produttivita massima
 			for (tt = t0; tt <= t; tt++)
 			{
 				if( flagFirmLBU == 1 )					// only use skill if applicable
@@ -355,7 +346,6 @@ void COSTPROD(void)  // Calcola costo unitario investimenti di rimpiazzo desider
 					tmax = tt;
 				}
 			}
-		}
 
 		if (nmachprod>0)
 		{
@@ -406,9 +396,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 	I(1, j) = 0;
 
 	if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
-	{
 		plog("\n ERRORE: Deb > Debmax!!! +++");
-	}
 
 	if (c2e(j)*Qd(j) <= W2(1, j))	// Determina produzione
 	{
@@ -416,7 +404,6 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 		W2(1, j) -= c2e(j)*Qd(j);
 	}
 	else
-	{
 		if (c2e(j)*Qd(j) <= W2(1, j) + debres2(j))
 		{
 			Deb2(1, j) += c2e(j)*Qd(j) - W2(1, j);
@@ -442,7 +429,6 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 				LOG( "\n Kexp=1 e Debito x Prod. (t=%d/firm2=%d)", t, j );
 			capQ2++;
 		}
-	}
 	
 	if (flagENTRY >= 2 && Ke(j)>0)
 		Ld2(1, j) = 0;
@@ -461,6 +447,7 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 	if (debres2(j) > prestmax)
 		prestmax = debres2(j);
 	indforn = int(fornit(j));
+	
 	if ((EId(j) / dim_mach)*p1(1, indforn) < NW)
 	{
 		EI(1, j) = EId(j);
@@ -499,24 +486,19 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 		}
 	}
 
-	if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) <= 0) {
+	if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) <= 0)
 		plog("\n ERRORE: imprese entrate non investono!!!");
-	}
 
 	indforn = int(fornit(j));
 	p1prova = p1(1, indforn);					// Necessario altrimenti mi crea function p1!
 	if (p1prova <= 0)
 		plog("\n ERRORE: p1 <=0!!!");
 	if ((SId(j) / dim_mach)*p1prova < NW)
-	{
 		SI(1, j) = SId(j);
-	}
 	else
 	{
 		if ((SId(j) / dim_mach)*p1prova - NW <= prestmax)
-		{
 			SI(1, j) = SId(j);
-		}
 		else
 		{
 			SI(1, j) = floor((NW + prestmax) / p1(1, indforn))*dim_mach;
@@ -526,8 +508,6 @@ void PRODORD(void)		// Calcola produzione effettiva e ordini investimenti
 
 	I(1, j) = EI(1, j) + SI(1, j);			// Investimenti domandati totali impresa
 	if (flag != 2)
-	{
 		if (EI(1, j) < EId(j) || SI(1, j) < SId(j))
 			flag = 1;
-	}
 }
