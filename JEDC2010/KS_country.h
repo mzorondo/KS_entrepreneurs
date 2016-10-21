@@ -463,9 +463,6 @@ double ninv;
 double A1max;
 double A1pmax;
 double Km;
-double f2exit;
-double n2exit;
-double f2max;
 double Tdtot;
 double tax1;
 double p1prova;
@@ -523,8 +520,6 @@ int flag;						// flag
 int rni;						// Random number
 int t0;
 int t00;
-int nwm1;
-int nwm2;
 int cont;
 int newbroch;					// Numero di nuovi clienti da contattare
 int step;
@@ -534,7 +529,7 @@ int nextmax2;
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
 
-std::list<int>::iterator it1, it2, it3;	// iterators to cycle through firms
+list <int>::iterator it1, it2, it3;	// iterators to cycle through firms
 };
 
 //-------------------------------------------------------------------------------------------

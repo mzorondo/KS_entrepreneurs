@@ -129,7 +129,6 @@ void INITIALIZE(void)
 	parbermax1 = 0;
 	Ke = 0;
 	Kexp = 0;
-	f2max = 0;
 	Td = 0;
 	Tdw = 0;
 	Pat = 0;

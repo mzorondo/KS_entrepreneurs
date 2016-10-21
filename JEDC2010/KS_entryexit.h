@@ -1,4 +1,4 @@
-void ENTRYEXIT(void)									// Entrata - uscita imprese
+void ENTRYEXIT(void)								// Entrata - uscita imprese
 {
 	flag = 2;
 	ee1 = 0;
@@ -6,25 +6,22 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 	W1m = 0;
 	W2m = 0;
 	Km = 0;
-	nwm1 = 0;
-	nwm2 = 0;
 	next1 = 0;
 	next2 = 0;
 	ind_ee1 = 0;
 	ind_ee2 = 0;
 	die = 0;
 	Kexp = 0;
-	f2exit = 0;
-	n2exit = 0;
 	cEntry = 0;
 	cExit = 0;
 	
-	ColumnVector orders( N1 );			// count total orders in the last nexit1 periods
+	ColumnVector orders( N1 );						// count total orders in the last nexit1 periods
 	orders = 0;
 	// exit statistics
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;
 
-	for (i = 1; i <= N1; i++)
+	list <int> op1ini = op1;						// save the initial operating firms list
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); i = *it1 )
 	{
 		for ( int k = 1; k <= nexit1; ++k )
 			orders( i ) += nclient( k, i );
@@ -32,14 +29,17 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		if ( orders( i ) >= exit1 && W1(1, i) > 0 )
 		{
 			W1m += W1(1, i);
-			nwm1++;						// Numero imprese sopravvissute industria 1
+			it1++;									// next operating firm
 		}
 		else
 		{
-			ind_ee1(i) = 1;					// Se impresa muore ee1 = 1
-			cExit += Deb1(1, i) - W1(1, i);	// account closing balances (likely losses)
+			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
+			N1--;									// update current number of firms in sector 1
+			it1 = op1.erase( it1 );					// remove from operating list (domestic)
+			op1w.erase( find( op1w.begin(), op1w.end(), i ) );	// remove from worldwide list
+			cExit += Deb1(1, i) - W1(1, i);			// account closing balances (likely losses)
 
-			if ( ! ( orders( i ) >= exit1 ) )	// keep exit statistics
+			if ( ! ( orders( i ) >= exit1 ) )			// keep exit statistics
 				nexit1MS++;
 			else
 				if ( ! ( W1(1, i) > 0 ) )
@@ -47,44 +47,52 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 	}
 	
-	if (nwm1 == 0)							// prevent killing all firms (keep larger)
+	if ( N1 <= 0 )									// prevent killing all firms (keep larger)
 	{
-		LOG( "\n Almost all firms in sector 1 killed (t=%d)", t );
+		LOG( "\n One firm kept in sector 1 (t=%d)", t );
 		
 		double bestOrders = -1;
 		int bestFirm = 1;
-		for ( i = 1; i <= N1; ++i )			// find the best dead firm
-			if ( ind_ee1( i ) == 1 && orders( i ) > bestOrders )
+		
+		// find the best dead firm
+		for ( it1 = op1ini.begin(), i = *it1; it1 != op1ini.end(); ++it1, i = *it1 )
+			if ( orders( i ) > bestOrders )
 			{
 				bestFirm = i;
 				bestOrders = orders( i );
 			}
-		ind_ee1( bestFirm ) = 0;			// "revive" best firm found
-		W1(1, bestFirm) = W10*ppi(1);		// provide new capital and "forgive" debt
+
+		ind_ee1( bestFirm ) = 0;					// "revive" best firm found
+		N1 = 1;										// update current number of firms in sector 1
+		op1.push_back( bestFirm );					// reinsert operating firm in sector 1 list
+		op1w.push_front( bestFirm );				// reinsert firm in worldwide list
+		W1(1, bestFirm) = W10*ppi(1);				// provide new capital and "forgive" debt
 		Deb1(1, bestFirm) = 0;
 		W1m += W1(1, bestFirm);
-		cEntry += W1( 1, bestFirm );		// revival cost
-		nwm1++;								// Numero imprese sopravvissute industria 1
+		cEntry += W1( 1, bestFirm );				// revival cost
 	}
 	
-	W1m /= nwm1;
+	W1m /= N1;
 
-	for (j = 1; j <= N2; j++)
+	list <int> op2ini = op2;						// save the initial operating firms list
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); j = *it2 )
 	{
 		if ( f2(1, j) >= exit2 && W2(1, j) > 0 )
 		{
 			Km += K(j);
 			W2m += W2(1, j);
-			nwm2++;						// Numero imprese sopravvissute industria 2
+			it2++;									// next operating firm
 		}
 		else
 		{
-			if (Ke(j) == 0)				// Impresa non e entrata nel turno precedente
+			if (Ke(j) == 0)							// Impresa non e entrata nel turno precedente
 			{
-				ind_ee2(j) = 1;			// Se impresa muore, ee2 = 1
-				cExit += Deb2(1, j) - W2(1, j);// account closing balances (likely losses)
+				ind_ee2(j) = 1;						// Se impresa muore, ee2 = 1
+				N2--;								// update current number of firms in sector 2
+				it2 = op2.erase( it2 );				// remove from operating list
+				cExit += Deb2(1, j) - W2(1, j);		// account closing balances (likely losses)
 				
-				if ( ! ( f2(1, j) >= exit2 ) )	// keep exit statistics
+				if ( ! ( f2(1, j) >= exit2 ) )		// keep exit statistics
 					nexit2MS++;
 				else
 					if ( ! ( W2(1, j) > 0 ) )
@@ -93,31 +101,36 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 	}
 
-	if ( nwm2 == 0 )						// prevent killing all firms (keep largest)
+	if ( N2 <= 0 )									// prevent killing all firms (keep largest)
 	{
-		LOG( "\n Warning: almost all firms in sector 2 killed (t=%d)", t );
+		LOG( "\n One firm kept in sector 2 (t=%d)", t );
 		
 		double bestK = -1;
 		int bestFirm = 1;
-		for ( j = 1; j <= N2; ++j )			// find the largest dead firm
-			if ( ind_ee2( j ) == 1 && K( j ) > bestK )
+		
+		// find the largest dead firm
+		for ( it2 = op2ini.begin(), j = *it2; it2 != op2ini.end(); ++it2, j = *it2 )
+			if ( K( j ) > bestK )
 			{
 				bestFirm = j;
 				bestK = K( j );
 			}
-		ind_ee2( bestFirm ) = 0;			// "revive" largest firm found
-		W2( 1, bestFirm ) = W20 * ppi( 1 );	// provide new capital and "forgive" debt
+			
+		ind_ee2( bestFirm ) = 0;					// "revive" largest firm found
+		N2 = 1;										// update current number of firms in sector 2
+		op2.push_back( bestFirm );					// reinsert operating firm in sector 2 list
+		W2( 1, bestFirm ) = W20 * ppi( 1 );			// provide new capital and "forgive" debt
 		Deb2( 1, bestFirm ) = 0;
-		f2( 1, bestFirm ) = 1;				// firm takes all market
+		f2( 1, bestFirm ) = 1;						// firm takes all market
 		
 		double newKcost = 0;
-		if ( K( bestFirm ) < K0 * ppi( 1 ) )// if too few machines, provide new machines
+		if ( K( bestFirm ) < K0 * ppi( 1 ) )		// if too few machines, provide new machines
 		{
 			int newMach = floor( K0 * ppi( 1 ) / dim_mach );
 			n_mach( bestFirm ) += newMach;
 			K( bestFirm ) = n_mach( bestFirm ) * dim_mach;
 			i = fornit( bestFirm ) = max( 1, min( N1, int( RND * 10000 ) % N1 + 1 ) );
-			if( isnan( fornit( bestFirm ) ) )// try to recover from some float point bugs
+			if( isnan( fornit( bestFirm ) ) )		// try to recover from some float point bugs
 				i = fornit( bestFirm ) = 1;
 			Match( bestFirm, i ) = 1;
 			g[t - 1][i - 1][bestFirm - 1] = newMach;	
@@ -129,63 +142,49 @@ void ENTRYEXIT(void)									// Entrata - uscita imprese
 		}
 		Km += K( bestFirm );
 		W2m += W2(1, bestFirm);
-		cEntry += W2( 1, bestFirm ) + newKcost;// revival cost
-		nwm2++;								// Numero imprese sopravvissute industria 1
+		cEntry += W2( 1, bestFirm ) + newKcost;		// revival cost
 	}
 	
-	W2m /= nwm2;
-	Km /= nwm2;
+	W2m /= N2;
+	Km /= N2;
 	
-	if ( ( double ) ( nexit1MS + nexit1W ) / N1 > 0.2 || ( double ) ( nexit2MS + nexit2W ) / N2 > 0.2 )
+	if ( ( double ) ( nexit1MS + nexit1W ) / N1max > 0.2 || ( double ) ( nexit2MS + nexit2W ) / N2max > 0.2 )
 		LOG( "\n Too many exits (t=%d): nexit1=%d/%d%% (MS=%d W=%d)  nexit2=%d/%d%% (MS=%d W=%d)",
-			 t, nexit1MS + nexit1W, ( int ) ( 100 * ( nexit1MS + nexit1W ) / N1 ), nexit1MS, nexit1W, 
-			 nexit2MS + nexit2W, ( int ) ( 100 * ( nexit2MS + nexit2W ) / N2 ), 
+			 t, nexit1MS + nexit1W, ( int ) ( 100 * ( nexit1MS + nexit1W ) / N1max ), nexit1MS, nexit1W, 
+			 nexit2MS + nexit2W, ( int ) ( 100 * ( nexit2MS + nexit2W ) / N2max ), 
 			 nexit2MS, nexit2W );
 
-	if (flagENTRY >= 2 )							// Se entry settore 2 non e random copy
-	{												// chi entra al tempo t, dovra avere
-		for (j = 1; j <= N2; j++)					// quota mercato e domanda attesa al tempo t+1
-		{											// Per cui alla fine del tempo t, diamo
-			if (Ke(j)>0)							// quota di mercato proporzionale al K dei 
-			{										// sopravvissuti e mettiamo un flag per fare
-				f2(1, j) = Ke(j) / (Km*nwm2);		// che al tempo t+1 la domanda attesa coincida
-				if (f2(1, j) < exit2)				// con capacita produttiva desiderata
-					f2(1, j) = exit2;
-				f2(2, j) = f2(1, j);
-				f2(3, j) = f2(1, j);
+	if ( flagENTRY >= 2 )							// Se entry settore 2 non e random copy
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+			if (Ke(j)>0)							// chi entra al tempo t, dovra avere
+			{										// quota mercato e domanda attesa al tempo t+1
+				f2(1, j) = Ke(j) / (Km * N2);		// Per cui alla fine del tempo t, diamo
+				if (f2(1, j) < exit2)				// quota di mercato proporzionale al K dei 
+					f2(1, j) = exit2;				// sopravvissuti e mettiamo un flag per fare
+				f2(2, j) = f2(1, j);				// che al tempo t+1 la domanda attesa coincida
+				f2(3, j) = f2(1, j);				// con capacita produttiva desiderata
 				Kexp(j) = 1;
-				f2exit += f2(1, j);
-				n2exit++;
 			}
-		}
-		if (f2exit > f2max)
-			f2max = f2exit;
-	}
 
 	Ke = 0;
 
-	for (j = 1; j <= N2; j++)					// Se fornitore impresa beni di consumo muore, l'impresa
-	{											// rimane senza fornitore e le macchine ordinate non
-		indforn = int(fornit(j));				// vengono consegnate
-		if (ind_ee1(indforn) == 1)
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	{												// Se fornitore impresa beni di consumo muore, l'impresa
+		indforn = int(fornit(j));					// rimane senza fornitore e le macchine ordinate non
+		if (ind_ee1(indforn) == 1)					// vengono consegnate
 		{
-			if ( orders( indforn ) == 0 && W1( 1, indforn ) > 0 )
-				LOG( "\n Exiting firm with customer and W1>0 (t=%d/firm1=%d)", t, indforn );
-			
-			for (i = 1; i <= N1; i++)
-			{
+			for (i = 1; i <= N1max; i++)
 				for (tt = t0; tt <= t; tt++)
-				{
 					gtemp[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
-				}
-			}
-			if (flagENTRY >= 2 && Kexp(j) == 1)	// Se impresa era appena entrata, rimane senza K...
-			{									// ... muore
+
+			if (flagENTRY >= 2 && Kexp(j) == 1)		// Se impresa era appena entrata, rimane senza K...
+			{										// ... muore
 				Kexp(j) = 0;
 				f2(1, j) = 0;
 				f2(2, j) = 0;
 				f2(3, j) = 0;
 			}
+			
 			EI(1, j) = 0;
 			EI(2, j) = 0;
 			SI(1, j) = 0;
