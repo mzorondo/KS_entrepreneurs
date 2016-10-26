@@ -8,7 +8,7 @@
  
  ******************************************************************************/
 
-/*-------------------- Country object support C functions --------------------*/
+/*================== MARKET LEVEL (L1) SUPPORT C FUNCTIONS ===================*/
 
 // support function for equation "hires1e" and function "order_workers"
 void shuffle_list( set *list )
@@ -57,12 +57,12 @@ void quit_worker( object *worker )
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
-		set *workers = & VS_P_COUNTRY( worker->up, firms1workers );	
+		set *workers = & VS_P_COUNTRY( worker->up->up, firms1workers );	
 		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
 		{
-			INCRS( worker->up, "quits1", k );
+			INCRS( SEARCHS( worker->up->up, "CapitalMkt" ), "quits1", k );
 			workers->erase( it );
 		}
 	}
@@ -84,7 +84,7 @@ void quit_worker( object *worker )
 }
 
 
-/*--------------------- Firm2 object support C functions ---------------------*/
+/*=================== FIRM2 LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
 // support functions for equations "fires1e" and "_fires2e"
 
@@ -97,7 +97,7 @@ void quit_worker( object *worker )
 
 
 // update workers attributes in firm' worker list
-void update_workers( object *caller, set *workers )
+void update_workers( set *workers )
 {
 	for ( set::iterator it = workers->begin( ); it != workers->end( ); ++it )
 	{
@@ -153,27 +153,29 @@ void order_workers( int order, set *workers )
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
 	set::iterator it, it1;						// iterators to list sets	
+	object *cur = firm->up->up;					// pointers to objects
+	object *cur3 = SEARCHS( cur, "LaborMkt" );
 	int i = 0, j = 0;							// fired/quit workers counter
-	int k = VS( firm->up, "laborScale" );		// labor scaling
+	int k = VS( cur3, "laborScale" );			// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
-	xsCap *= 1 - VS( firm->up, "zeta" );		// create slack (extra workers)
-	int Tp = VS( firm->up, "Tp" );				// time for protected workers
-	int Tr = VS( firm->up, "Tr" );				// retiring age
-	double unBenef = VS( firm->up, "wUnemp" );	// unemployment benefit in t
+	xsCap *= 1 - VS( cur3, "theta" );			// create slack (extra workers)
+	int Tp = VS( cur3, "Tp" );					// time for protected workers
+	int Tr = VS( cur3, "Tr" );					// retiring age
+	double unBenef = VS( cur3, "wUnemp" );		// unemployment benefit in t
 	
 	// order workers to fire according firm preference
-	int fOrder = VS( firm, "_postChg2" ) ? VS( firm->up, "flagFireOrder2Chg" ) : 
-										   VS( firm->up, "flagFireOrder2" );
+	int fOrder = VS( firm, "_postChg2" ) ? VS( cur, "flagFireOrder2Chg" ) : 
+										   VS( cur, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
 	// update workers attributes
-	update_workers( firm->up, & PS_EXT( firm, extFirm2 ) -> workers );
+	update_workers( & PS_EXT( firm, extFirm2 ) -> workers );
 	order_workers( fOrder, & PS_EXT( firm, extFirm2 ) -> workers );
 	
 	// check firing worker by worker
 	// first round: retirement and quits
-	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
-		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
+	for ( it = EXECS_EXT( firm, extFirm2, workers, begin );
+		  it != EXECS_EXT( firm, extFirm2, workers, end ); )
 	{
 		bool fire = false;
 		object *worker = it->ptr;
@@ -211,8 +213,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		return ( i - j ) * k;
 
 	// second round: firm desired adjustments
-	for ( it = ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.begin();
-		  it != ( reinterpret_cast< extFirm2 * >( firm->hook ) ) -> workers.end(); )
+	for ( it = EXECS_EXT( firm, extFirm2, workers, begin );
+		  it != EXECS_EXT( firm, extFirm2, workers, end ); )
 	{
 		bool fire = false;
 		object *worker = it->ptr;

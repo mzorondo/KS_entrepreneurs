@@ -125,9 +125,9 @@ t = regime change in t by changing parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		aliq -> aliqChg
+		tr -> tr
 		Ts -> TsChg
-		wu -> wuChg
+		phi -> phiChg
 	Firm-specific:
 		flagSearchMode -> flagSearchModeChg
 		flagHireOrder2 -> flagHireOrder2Chg
@@ -145,8 +145,8 @@ Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retir
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
 w0 = initial wage of employed workers
 w_min = initial minimum wage imposed on firms when hiring
-wu = multiple of the average wage to calculate unemployment benefit (<1)
-aliq = tax rate to pay for unemployment benefit
+psi = multiple of the average wage to calculate unemployment benefit (<1)
+tr = tax rate to pay for unemployment benefit
 epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
 f2trdChg = minimum market share threshold of "regime changed" type firms (0=all firms equal)

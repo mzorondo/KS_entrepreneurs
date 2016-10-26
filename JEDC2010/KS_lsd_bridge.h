@@ -69,7 +69,7 @@ EXEC_COUNTRY( ADJMACH );
 
 if ( V( "flagFeedLaborMkt" ) == 0 )				// no LSD labor market?
 	// sector 2 firms competitiveness & market shares (replicator)
-	EXEC_COUNTRY( COMPET2 );
+	{ EXEC_COUNTRY( COMPET2 ); }
 
 // determine profits, net worth, cash flow, consumption, cpi, inventories
 // (also exit firms for financial reason)
@@ -78,19 +78,17 @@ EXEC_COUNTRY( PROFIT );
 // update aggregated variables
 EXEC_COUNTRY( MACRO );
 
-// Entry & Exit
+// Entry & Exit in both sectors plus resync of firms' objects in LSD
+// entry is not automatic after exit, it depends on entry conditions
 EXEC_COUNTRY( ENTRYEXIT );	
+VS( CAPMKTL0, "adjFirms1" );
+VS( CONSMKTL0, "adjFirms2" );
 
 // do technical change according to the regime
-switch ( ( int ) V( "flagTCGEN") )
-{
-	case 1:
-		EXEC_COUNTRY( TECHANGEX );	// Technical change exogenous
-		break;
-	case 2:
-		EXEC_COUNTRY( TECHANGEND );  // Technical change endogenous
-		break;
-}
+if ( V( "flagTCGEN") == 1 )
+	{ EXEC_COUNTRY( TECHANGEX ); }				// Technical change exogenous
+else
+	{ EXEC_COUNTRY( TECHANGEND ); } 			// Technical change endogenous
 
 // adjust productivity according to learning-by-using (sector 2 only)
 EXEC_COUNTRY( LEARNINGBYUSING );		
@@ -129,8 +127,9 @@ EQUATION("init")
 Initialize the model, allocating K+S objects for each "Country" object.
 */
 
-CYCLES( root, cur, "Country" )					// scan all country objects
-	VS( cur, "initCountry" );					// initialize country
+use_nan = true;									// allow "Not a Number" values
+def_res = NAN;									// default equation result
+ran_gen = 2;									// Mersenne Twister random #s
 
 #ifdef FAST
 	fast = FAST;								// set user selected log mode
@@ -138,8 +137,8 @@ CYCLES( root, cur, "Country" )					// scan all country objects
 	fast = true;								// or disable verbose logging
 #endif
 
-use_nan = true;									// allow "Not a Number" values
-ran_gen = 2;									// Mersenne Twister random #s
+CYCLES( root, cur, "Country" )					// scan all country objects
+	VS( cur, "initCountry" );					// initialize country
 
 PARAMETER;										// execute only once
 
@@ -152,101 +151,103 @@ Create the K+S country object and attach (hook) it to the LSD
 object containing this variable (that is run only once).
 */
 
+// pointers to speed-up the access to individual market containers
+cur1 = SEARCH( "CapitalMkt" );
+cur2 = SEARCH( "ConsumerMkt" );
+cur3 = SEARCH( "LaborMkt" );
+
 // round some parameters to integer values
-WRITE( "agemax", round( V( "agemax" ) ) );
-WRITE( "LS0", round( V( "LS0" ) ) );
-WRITE( "N1f", round( V( "N1f" ) ) );
+WRITES( cur1, "F1f", round( VS( cur1, "F1f" ) ) );
+WRITES( cur1, "F1max", round( VS( cur1, "F1max" ) ) );
+WRITES( cur2, "F2max", round( VS( cur2, "F2max" ) ) );
+WRITES( cur2, "eta", round( VS( cur2, "eta" ) ) );
+WRITES( cur3, "LS0", round( VS( cur3, "LS0" ) ) );
 
 // ensure that values requiring exact multiples are ok
-i = round( V( "dim_mach" ) );
-j = round( V( "K0" ) );
+i = round( VS( cur2, "dim_mach" ) );
+j = round( VS( cur2, "K0" ) );
 if ( j % i != 0 )								// K0 has to be multiple of dim
 {
 	LOG( "\n Warning: K0 has to be a multiple of dim_mach, adjusting K0!" );
 	j -= j % i;									// adjust downward
 }
-WRITE( "dim_mach", i );
-WRITE( "K0", j );
+WRITES( cur2, "dim_mach", i );
+WRITES( cur2, "K0", j );
 
-i = round( V( "N10" ) );						// required by the legacy K+S
-j = round( V( "N20" ) );						// initialization code
-if ( j % i != 0 )								// N2 has to be a multiple of N1
+i = round( VS( cur1, "F10" ) );					// required by the legacy K+S
+j = round( VS( cur2, "F20" ) );					// initialization code
+if ( j % i != 0 )								// F2 has to be a multiple of F1
 {
-	LOG( "\n Warning: N20 has to be a multiple of N10, adjusting N20!" );
+	LOG( "\n Warning: F20 has to be a multiple of F10, adjusting F20!" );
 	j -= j % i;									// adjust downward
 }
-WRITE( "N10", i );
-WRITE( "N20", j );
+WRITES( cur1, "F10", i );
+WRITES( cur2, "F20", j );
 
 // count objects for firms in sectors 1 and 2
 v[0] = v[1] = 0;
-CYCLE( cur, "Firm1" )
+CYCLES( cur1, cur, "Firm1" )
 	v[0]++;
-CYCLE( cur, "Firm2" )
+CYCLES( cur2, cur, "Firm2" )
 	v[1]++;
 
-// make objects numbers and parameters consistent
-i = round( V( "N1max" ) );
-j = round( V( "N2max" ) );
-WRITE( "N1max", i );							// make sure N1/N2 are integers
-WRITE( "N2max", j );
-
 if( i == 0 )
-	WRITE( "N1max", v[0] );
+	WRITES( cur1, "F1max", v[0] );
 else
 	if ( i != v[0] )
 	{
 		LOG( "\n Warning: Firm1 object number being updated!");
 		k = 0;
 		if( i > v[0] )
-			ADDNOBJ( "Firm1", i - v[0] );
+			ADDNOBJLS( cur1, "Firm1", i - v[0], 0 );
 		else
-			CYCLE_SAFE( cur, "Firm1" )
+			CYCLE_SAFES( cur1, cur, "Firm1" )
 				if ( ++k > i )
 					DELETE( cur );
 	}
 	
 if( j == 0 )
-	WRITE( "N2max", v[1] );
+	WRITES( cur2, "F2max", v[1] );
 else
 	if ( j != v[1] )
 	{
 		LOG( "\n Warning: Firm2 object number being updated!");
 		k = 0;
 		if( j > v[1] )
-			ADDNOBJ( "Firm2", j - v[1] );
+			ADDNOBJLS( cur2, "Firm2", j - v[1], 0 );
 		else
-			CYCLE_SAFE( cur, "Firm2" )
+			CYCLE_SAFES( cur2, cur, "Firm2" )
 				if ( ++k > j )
 					DELETE( cur );
 		
 	}
 
-// give sequential number to firm objects and force update at t=1
+// give sequential number to firm objects and set initial conditions
 i = j = 1;
 v[4] = V( "A0" );
-v[5] = 1 / V( "N20" );							// initial market share sector 2
-v[6] = ( 1 + V( "mi2" ) ) * V( "w0" ) / V( "A0" );// initial price sector 2
+v[5] = 1 / V( "F20" );							// initial market share sector 2
+v[6] = ( 1 + V( "mu20" ) ) * V( "w0" ) / V( "A0" );	// initial price sector 2
 
-CYCLE( cur, "Firm1" )
-{
+// set LSD special initial values and legacy lagged values
+CYCLES( cur1, cur, "Firm1" )
 	WRITES( cur, "ID1", i++ );
-	WRITES( cur, "_A1p", v[4] );
-	WRITES( cur, "_A1scr", v[4] );
-}
-CYCLE( cur, "Firm2" )
+
+CYCLES( cur2, cur, "Firm2" )
 {
 	WRITES( cur, "ID2", j++ );
-	WRITES( cur, "_A2scr", v[4] );
-	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_d_A2", 0, -1 );
-	WRITELS( cur, "_Pi2", 0, -1 );
+	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_f2", v[5], -1 );
 	WRITELS( cur, "_p2", v[6], -1 );
 }
 
 // create the new K+S country inside current object
-ADD_COUNTRY( V( "N2max" ), V( "N1max" ), V( "N1f" ) );
+ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "F1f" ) );
+
+// pointers to speed-up the access to individual market containers
+WRITE_P_COUNTRY( capMkt, cur1 );
+WRITE_P_COUNTRY( consMkt, cur2 );
+WRITE_P_COUNTRY( labMkt, cur3 );
 
 // set K+S country flags
 WRITE_COUNTRY( flagFRONT, V( "flagFRONT" ) );
@@ -272,98 +273,98 @@ WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
 WRITE_COUNTRY( flagFirmLBU, V( "flagFirmLBU" ) );
 WRITE_COUNTRY( flagFeedLaborMkt, V( "flagFeedLaborMkt" ) );
 WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
-WRITE_COUNTRY( flagExpect, V( "flagExpect" ) );
+WRITE_COUNTRY( flagEXP2, V( "flagEXP2" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( T, max_step );
+WRITE_COUNTRY( Lambda, V( "Lambda" ) );
+WRITE_COUNTRY( Phi1, V( "Phi1" ) );
+WRITE_COUNTRY( Phi2, V( "Phi2" ) );
+WRITE_COUNTRY( Phi3, V( "Phi3" ) );
+WRITE_COUNTRY( Phi4, V( "Phi4" ) );
+WRITE_COUNTRY( alpha1, V( "alpha1" ) );
+WRITE_COUNTRY( alpha1A2, V( "alpha1A2" ) );
+WRITE_COUNTRY( alpha2A2, V( "alpha2A2" ) );
+WRITE_COUNTRY( alpha2, V( "alpha2" ) );
+WRITE_COUNTRY( alpha3, V( "alpha3" ) );
+WRITE_COUNTRY( beta1, V( "beta1" ) );
+WRITE_COUNTRY( beta1A2, V( "beta1A2" ) );
+WRITE_COUNTRY( beta2, V( "beta2" ) );
+WRITE_COUNTRY( beta3, V( "beta3" ) );
+WRITE_COUNTRY( delta, V( "delta" ) );
+WRITE_COUNTRY( eta, V( "eta" ) );
+WRITE_COUNTRY( phi, V( "phi" ) );
+WRITE_COUNTRY( gamma, V( "gamma" ) );
+WRITE_COUNTRY( iota, V( "iota" ) );
+WRITE_COUNTRY( mu1, V( "mu1" ) );
+WRITE_COUNTRY( mu20, V( "mu20" ) );
 WRITE_COUNTRY( nu, V( "nu" ) );
-WRITE_COUNTRY( xi, V( "xi" ) );
-WRITE_COUNTRY( o1, V( "o1" ) );
-WRITE_COUNTRY( o2, V( "o2" ) );
-WRITE_COUNTRY( uu3, V( "uu3" ) );
-WRITE_COUNTRY( uu4, V( "uu4" ) );
-WRITE_COUNTRY( uu5, V( "uu5" ) );
-WRITE_COUNTRY( uu6, V( "uu6" ) );
-WRITE_COUNTRY( uu7, V( "uu7" ) );
-WRITE_COUNTRY( uinf, V( "uinf" ) );
-WRITE_COUNTRY( usup, V( "usup" ) );
-WRITE_COUNTRY( b_a1, V( "b_a1" ) );
-WRITE_COUNTRY( b_b1, V( "b_b1" ) );
-WRITE_COUNTRY( b_a2, V( "b_a2" ) );
-WRITE_COUNTRY( b_b2, V( "b_b2" ) );
-WRITE_COUNTRY( b_a3, V( "b_a3" ) );
-WRITE_COUNTRY( b_b3, V( "b_b3" ) );
-WRITE_COUNTRY( patdur, V( "patdur" ) );
-WRITE_COUNTRY( patbre, V( "patbre" ) );
-WRITE_COUNTRY( w1sup, V( "w1sup" ) );
-WRITE_COUNTRY( w1inf, V( "w1inf" ) );
-WRITE_COUNTRY( ksup, V( "ksup" ) );
-WRITE_COUNTRY( kinf, V( "kinf" ) );
-WRITE_COUNTRY( phi1, V( "phi1" ) );
-WRITE_COUNTRY( phi2, V( "phi2" ) );
-WRITE_COUNTRY( mi2, V( "mi2" ) );
-WRITE_COUNTRY( mi1, V( "mi1" ) );
-WRITE_COUNTRY( deltami2, V( "deltami2" ) );
-WRITE_COUNTRY( Gamma, V( "Gamma" ) );
-WRITE_COUNTRY( f1max, V( "f1max" ) );
-WRITE_COUNTRY( chi, V( "chi" ) );
+WRITE_COUNTRY( omicron, V( "omicron" ) );
 WRITE_COUNTRY( omega1, V( "omega1" ) );
 WRITE_COUNTRY( omega2, V( "omega2" ) );
 WRITE_COUNTRY( psi1, V( "psi1" ) );
 WRITE_COUNTRY( psi2, V( "psi2" ) );
 WRITE_COUNTRY( psi3, V( "psi3" ) );
-WRITE_COUNTRY( ustar, V( "ustar" ) );
-WRITE_COUNTRY( exit2, V( "exit2" ) );
-WRITE_COUNTRY( exit1, V( "exit1" ) );
-WRITE_COUNTRY( nexit1, V( "nexit1" ) );
-WRITE_COUNTRY( w_min, V( "w_min" ) );
-WRITE_COUNTRY( pmin, V( "pmin" ) );
-WRITE_COUNTRY( mdw, V( "mdw" ) );
-WRITE_COUNTRY( theta, V( "theta" ) );
-WRITE_COUNTRY( u, V( "u" ) );
-WRITE_COUNTRY( alfa, V( "alfa" ) );
-WRITE_COUNTRY( alfasup, V( "alfasup" ) );
-WRITE_COUNTRY( b, V( "b" ) );
-WRITE_COUNTRY( dim_mach, V( "dim_mach" ) );
-WRITE_COUNTRY( eta, V( "eta" ) );
-WRITE_COUNTRY( r, V( "r" ) );
-WRITE_COUNTRY( agemax, V( "agemax" ) );
-WRITE_COUNTRY( wu, V( "wu" ) );
-WRITE_COUNTRY( aliq, V( "aliq" ) );
-WRITE_COUNTRY( a, V( "a" ) );
+WRITE_COUNTRY( chi, V( "chi" ) );
+WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
+WRITE_COUNTRY( xi, V( "xi" ) );
+WRITE_COUNTRY( upsilon, V( "upsilon" ) );
+WRITE_COUNTRY( zeta1, V( "zeta1" ) );
+WRITE_COUNTRY( zeta2, V( "zeta2" ) );
 WRITE_COUNTRY( A0, V( "A0" ) );
+WRITE_COUNTRY( Crec, V( "Crec" ) );
+WRITE_COUNTRY( F10, V( "F10" ) );
+WRITE_COUNTRY( F20, V( "F20" ) );
+WRITE_COUNTRY( F1min, V( "F1min" ) );
+WRITE_COUNTRY( F2min, V( "F2min" ) );
+WRITE_COUNTRY( K0, V( "K0" ) );
+WRITE_COUNTRY( LD1max, V( "LD1max" ) );
 WRITE_COUNTRY( LS0, V( "LS0" ) );
 WRITE_COUNTRY( W10, V( "W10" ) );
 WRITE_COUNTRY( W20, V( "W20" ) );
-WRITE_COUNTRY( w0, V( "w0" ) );
-WRITE_COUNTRY( K0, V( "K0" ) );
-WRITE_COUNTRY( N10, V( "N10" ) );
-WRITE_COUNTRY( N20, V( "N20" ) );
-WRITE_COUNTRY( N1min, V( "N1min" ) );
-WRITE_COUNTRY( N2min, V( "N2min" ) );
-WRITE_COUNTRY( sticky, V( "sticky" ) );
+WRITE_COUNTRY( a, V( "a" ) );
+WRITE_COUNTRY( b, V( "b" ) );
 WRITE_COUNTRY( d1, V( "d1" ) );
 WRITE_COUNTRY( d2, V( "d2" ) );
-WRITE_COUNTRY( gdrift, V( "gdrift" ) );
-WRITE_COUNTRY( gpar, V( "gpar" ) );
-WRITE_COUNTRY( uu, V( "uu" ) );
-WRITE_COUNTRY( uu1, V( "uu1" ) );
-WRITE_COUNTRY( uu2, V( "uu2" ) );
-WRITE_COUNTRY( beta1, V( "beta1" ) );
-WRITE_COUNTRY( beta2, V( "beta2" ) );
-WRITE_COUNTRY( beta3, V( "beta3" ) );
-WRITE_COUNTRY( beta4, V( "beta4" ) );
-WRITE_COUNTRY( beta, V( "beta" ) );
-WRITE_COUNTRY( delta1, V( "delta1" ) );
-WRITE_COUNTRY( delta5, V( "delta5" ) );
-WRITE_COUNTRY( delta6, V( "delta6" ) );
-WRITE_COUNTRY( Crec, V( "Crec" ) );
+WRITE_COUNTRY( e0, V( "e0" ) );
+WRITE_COUNTRY( e1, V( "e1" ) );
+WRITE_COUNTRY( e2, V( "e2" ) );
+WRITE_COUNTRY( e3, V( "e3" ) );
+WRITE_COUNTRY( e4, V( "e4" ) );
+WRITE_COUNTRY( e11, V( "e11" ) );
+WRITE_COUNTRY( e21, V( "e21" ) );
+WRITE_COUNTRY( e22, V( "e22" ) );
+WRITE_COUNTRY( f1max, V( "f1max" ) );
+WRITE_COUNTRY( ktrig, V( "ktrig" ) );
+WRITE_COUNTRY( ktrigtop, V( "ktrigtop" ) );
+WRITE_COUNTRY( mdw, V( "mdw" ) );
+WRITE_COUNTRY( nexit1, V( "nexit1" ) );
+WRITE_COUNTRY( pmin, V( "pmin" ) );
+WRITE_COUNTRY( r, V( "r" ) );
+WRITE_COUNTRY( tr, V( "tr" ) );
+WRITE_COUNTRY( u, V( "u" ) );
+WRITE_COUNTRY( uinf, V( "uinf" ) );
+WRITE_COUNTRY( usup, V( "usup" ) );
+WRITE_COUNTRY( ustar, V( "ustar" ) );
+WRITE_COUNTRY( w0, V( "w0" ) );
+WRITE_COUNTRY( w_min, V( "w_min" ) );
+WRITE_COUNTRY( x0, V( "x0" ) );
+WRITE_COUNTRY( x1inf, V( "x1inf" ) );
+WRITE_COUNTRY( x1sup, V( "x1sup" ) );
+WRITE_COUNTRY( x2inf, V( "x2inf" ) );
+WRITE_COUNTRY( x2sup, V( "x2sup" ) );
+WRITE_COUNTRY( x3, V( "x3" ) );
+WRITE_COUNTRY( x4, V( "x4" ) );
+WRITE_COUNTRY( x5, V( "x5" ) );
+WRITE_COUNTRY( x6, V( "x6" ) );
+WRITE_COUNTRY( x7, V( "x7" ) );
+WRITE_COUNTRY( dim_mach, V( "dim_mach" ) );
+WRITE_COUNTRY( exit2, V( "exit2" ) );
+WRITE_COUNTRY( exit1, V( "exit1" ) );
+WRITE_COUNTRY( patbre, V( "patbre" ) );
+WRITE_COUNTRY( patdur, V( "patdur" ) );
 WRITE_COUNTRY( short1max, V( "short1max" ) );
-WRITE_COUNTRY( LD1max, V( "LD1max" ) );
-WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
-WRITE_COUNTRY( alpha1A2, V( "alpha1A2" ) );
-WRITE_COUNTRY( alpha2A2, V( "alpha2A2" ) );
-WRITE_COUNTRY( beta1A2, V( "beta1A2" ) );
+WRITE_COUNTRY( sticky, V( "sticky" ) );
 
 // initialize derived variables and seed random number generator
 EXEC_COUNTRY( INITIALIZE );
@@ -371,10 +372,126 @@ EXEC_COUNTRY( INITIALIZE );
 // initialize LSD labor market
 V( "initLaborMkt" );
 
-
 PARAMETER;										// execute only once per country
 
 RESULT( 1 )
+
+
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+FUNCTION( "fAvg2" )
+/*
+Average market share of firms in sector 2.
+Rescale market shares to ensure adding to 1.
+*/
+
+v[1] = V( "exit2" );							// market minimum threshold
+
+v[0] = v[2] = v[5] = i = j = 0;					// accumulators
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only operating firms
+		v[2] += VS( cur, "_f2e" );				// check if m.s. adds up to 1	
+	else
+		VS( cur, "_f2e" );						// simply make sure updating now
+
+CYCLE( cur, "Firm2" )							// do first rescale round
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only operating firms
+	{
+		v[3] =  VS( cur, "_f2e" );
+		if ( v[3] == 0 )						// ignore exiting firms
+			continue;
+			
+		v[4] = v[3] / v[2];						// rescaled market share
+		if ( v[4] < v[1] )						// should be out of market ?
+			v[4] = 0;
+		WRITES( cur, "_f2e", v[4] );			// save updated m.s.
+		v[5] += v[4];							// check adding up to 1 again
+		i++;
+	}
+	else
+		WRITES( cur, "_f2e", 0 );				// make sure m.s. is zero)
+
+if ( v[5] < 0.99999 || v[5] > 1.00001 )			// if scaling not precise enough
+{
+	CYCLE( cur, "Firm2" )						// do a final rescale round
+		if ( ! VS( cur, "_ind_ee2" ) )			// consider only operating firms
+		{
+			v[3] =  VS( cur, "_f2e" );
+			if ( v[3] == 0 )					// ignore exiting firms
+				continue;
+				
+			v[4] = v[3] / v[5];					// rescaled market share
+			if ( v[4] < v[1] )					// should be out of market ?
+				v[4] = 0;
+			WRITES( cur, "_f2e", v[4] );		// save updated m.s.
+			v[0] += v[4];						// check adding up to 1 again
+			j++;
+		}
+}
+else
+{
+	v[0] = v[5];
+	j = i;
+}
+	
+RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
+
+
+FUNCTION( "f2rescale" )
+/*
+Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
+consider non-operating firms
+*/
+
+list < int >::iterator it;						// iterator to operating list
+k = VS( PARENT, "flagENTRY" );					// entry mode
+v[0] = V( "exit2" );							// market minimum threshold
+
+v[1] = v[2] = v[3] = 0;							// accumulators
+
+for ( it = VS_OS_COUNTRY( PARENT, op2, begin ); 
+	  it != VS_OS_COUNTRY( PARENT, op2, end ); ++it )
+{												// consider all operating firms
+	v[4] = VS_O_COUNTRY( PARENT, f2, 1, *it );
+	if ( ( k >= 2 && VS_O_COUNTRY( PARENT, Ke, *it ) > 0 ) || v[4] < v[0] )
+	{
+		WRITES_O_COUNTRY( PARENT, f2, 0, 1, *it );
+		WRITES_O_COUNTRY( PARENT, f2, 0, 2, *it );
+		WRITES_O_COUNTRY( PARENT, f2, 0, 3, *it );
+	}
+	else										// zero entering firms m.s.
+	{
+		v[1] += v[4]; 
+		v[2] += VS_O_COUNTRY( PARENT, f2, 2, *it );
+		v[3] += VS_O_COUNTRY( PARENT, f2, 3, *it );
+	}
+}
+
+if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
+	END_EQUATION( -1 );							// invalid market shares
+
+for ( it = VS_OS_COUNTRY( PARENT, op2, begin ); 
+	  it != VS_OS_COUNTRY( PARENT, op2, end ); ++it )
+{												// consider all op. firms again
+	v[4] = VS_O_COUNTRY( PARENT, f2, 1, *it );
+	v[5] = VS_O_COUNTRY( PARENT, f2, 2, *it );
+	v[6] = VS_O_COUNTRY( PARENT, f2, 3, *it );
+	if ( v[4] > 0 )
+	{
+		WRITES_O_COUNTRY( PARENT, f2, v[4] / v[1], 1, *it );
+		WRITES_O_COUNTRY( PARENT, f2, v[5] / v[2], 2, *it );
+		WRITES_O_COUNTRY( PARENT, f2, v[6] / v[3], 3, *it );
+	}
+	else
+		if ( v[5] != 0 || v[6] != 0 )
+			plog( "\n Error: invalid f2 lags scaling!" );
+}
+
+CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
+	WRITES( cur, "_f2e", VS_O_COUNTRY( PARENT, f2, 1, VS( cur, "ID2" ) ) );
+
+// average absolute error
+RESULT( ( abs( v[1] ) + abs( v[2] ) + abs( v[3] ) ) / 3 - 1 )
 
 
 /*=========== BRIDGES TO EXISTING VARIABLES IN K+S (MACRO LEVEL) =============*/
@@ -386,7 +503,7 @@ Gross Domestic Product (expenditure approach).
 v[0] = V_O_COUNTRY( GDP, 1 );
 v[1] = V( "Creal" );
 v[2] = V( "Ir" );
-v[3] = V( "dNtot" );
+v[3] = VS( CONSMKTL0, "dNtot" );
 v[4] = V_COUNTRY( flagEXTRA );
 
 if ( round( v[0] ) != round( v[1] + v[2] + v[3] ) && v[4] != 1 )
@@ -411,42 +528,6 @@ EQUATION( "GDP1" )
 Gross Domestic Product (production approach).
 */
 RESULT( V_COUNTRY( GDP1 ) )
-
-EQUATION( "EItot" )
-/*
-Real total Expansion Investment.
-*/
-RESULT( V_COUNTRY( EItot ) )
-
-EQUATION( "SItot" )
-/*
-Real total Substitution Investment.
-*/
-RESULT( V_COUNTRY( SItot ) )
-
-EQUATION( "Ntot" )
-/*
-Total Inventories.
-*/
-RESULT( V_COUNTRY( Ntot ) )
-
-EQUATION( "dNtot" )
-/*
-Changes (delta) in Inventories.
-*/
-RESULT( V_COUNTRY( dNtot ) )
-
-EQUATION( "Qtot1" )
-/*
-Total Production of sector 1 (real).
-*/
-RESULT( V_COUNTRY( Qtot1 ) )
-
-EQUATION( "Qtot2" )
-/*
-Total Production of sector 2 (real).
-*/
-RESULT( V_COUNTRY( Qtot2 ) )
 
 EQUATION( "Cons" )
 /*
@@ -477,150 +558,6 @@ EQUATION( "Scons" )
 Accumulated consumers savings (unfulfilled consumption).
 */
 RESULT( V_COUNTRY( Scons ) )
-
-EQUATION( "cEntry" )
-/*
-Entry investment in both sectors for the period.
-*/
-RESULT( V_COUNTRY( cEntry ) )
-
-EQUATION( "cExit" )
-/*
-Exit costs in both sectors for the period.
-*/
-RESULT( V_COUNTRY( cExit ) )
-
-EQUATION( "D1tot" )
-/*
-Total Demand for sector 1.
-*/
-RESULT( V_COUNTRY( D1tot ) )
-
-EQUATION( "D2tot" )
-/*
-Total Demand for sector 2.
-*/
-RESULT( V_COUNTRY( D2tot ) )
-
-EQUATION( "Debtot1" )
-/*
-Total Debt of sector 1.
-*/
-RESULT( V_COUNTRY( Debtot1 ) )
-
-EQUATION( "Debtot2" )
-/*
-Total Debt of sector 2.
-*/
-RESULT( V_COUNTRY( Debtot2 ) )
-
-EQUATION( "Pitot1" )
-/*
-Total Profits of sector 1.
-*/
-RESULT( V_COUNTRY( Pitot1 ) )
-
-EQUATION( "Pitot2" )
-/*
-Total Profits of sector 2.
-*/
-RESULT( V_COUNTRY( Pitot2 ) )
-
-EQUATION( "Wtot1" )
-/*
-Total net Worth of sector 1.
-*/
-RESULT( V_COUNTRY( Wtot1 ) )
-
-EQUATION( "Wtot2" )
-/*
-Total net Worth of sector 2.
-*/
-RESULT( V_COUNTRY( Wtot2 ) )
-
-EQUATION( "Stot1" )
-/*
-Total sales of sector 1.
-*/
-RESULT( V_COUNTRY( Stot1 ) )
-
-EQUATION( "Stot2" )
-/*
-Total sales of sector 2.
-*/
-RESULT( V_COUNTRY( Stot2 ) )
-
-EQUATION( "Divtot" )
-/*
-Total dividends paid by firms.
-*/
-RESULT( V_O_COUNTRY( Divtot, 1 ) )
-
-EQUATION( "ppi" )
-/*
-Production Price Index.
-*/
-RESULT( V_O_COUNTRY( ppi, 1 ) )
-
-EQUATION( "cpi" )
-/*
-Consumption Price Index.
-*/
-RESULT( V_O_COUNTRY( cpi, 1 ) )
-
-EQUATION( "diff_cpi" )
-/*
-CPI first difference (in log).
-*/
-RESULT( V_O_COUNTRY( diff_cpi, 1 ) )
-
-EQUATION( "d_cpi" )
-/*
-Consumption Price Index rate of change (bounded)
-*/
-RESULT( V_COUNTRY( d_cpi ) )
-
-EQUATION( "Am" )
-/*
-Average productivity.
-*/
-RESULT( V_O_COUNTRY( Am, 1 ) )
-
-EQUATION( "A_sd" )
-/*
-Standard deviation of productivity in sector 2.
-*/
-RESULT( V_COUNTRY( A_sd ) )
-
-EQUATION( "d_Am" )
-/*
-Average productivity rate of change (bounded)
-*/
-RESULT( V_COUNTRY( d_Am ) )
-
-EQUATION( "Inntot2" )
-/*
-Percentage of firms that succesfully innovate in sector 1
-*/
-RESULT( V_COUNTRY( Inntot2 ) )
-
-EQUATION( "Immtot2" )
-/*
-Percentage of firms that succesfully imitate in sector 1
-*/
-RESULT( V_COUNTRY( Immtot2 ) )
-
-EQUATION( "agetop" )
-/*
-Maximum age of a machine in use in sector 2
-*/
-RESULT( V_COUNTRY( agetop ) )
-
-EQUATION( "ageavg" )
-/*
-Average age of machines in use in sector 2
-*/
-RESULT( V_COUNTRY( ageavg ) )
 
 EQUATION( "G" )
 /*
@@ -658,101 +595,11 @@ Government Debt on GDP ratio.
 */
 RESULT( V_COUNTRY( DebonGDP ) )
 
-EQUATION( "Am1" )
+EQUATION( "Divtot" )
 /*
-Average productivity of sector 1.
+Total dividends paid by firms.
 */
-RESULT( V_COUNTRY( Am1 ) )
-
-EQUATION( "Am2" )
-/*
-Average productivity of sector 2.
-*/
-RESULT( V_COUNTRY( Am2 ) )
-
-EQUATION( "N1" )
-/*
-Number of operating firms in sector 1.
-*/
-RESULT( V_COUNTRY( N1 ) )
-
-EQUATION( "N2" )
-/*
-Number of operating firms in sector 2.
-*/
-RESULT( V_COUNTRY( N2 ) )
-
-EQUATION( "next1" )
-/*
-Number of exiting firms in sector 1.
-*/
-RESULT( V_COUNTRY( next1 ) )
-
-EQUATION( "next2" )
-/*
-Number of exiting firms in sector 2.
-*/
-RESULT( V_COUNTRY( next2 ) )
-
-EQUATION( "Mutot" )
-/*
-Average Markup of sector 2.
-*/
-RESULT( V_COUNTRY( Mutot ) )
-
-EQUATION( "Em2" )
-/*
-Average competitiveness of firms in sector 2.
-*/
-RESULT( V_O_COUNTRY( Em2, 2 ) )
-
-EQUATION( "H1" )
-/*
-Herfindahl-Hirschman Index for sector 1.
-*/
-RESULT( V_COUNTRY( H1 ) )
-
-EQUATION( "H2" )
-/*
-Herfindahl-Hirschman Index for sector 2.
-*/
-RESULT( V_COUNTRY( H2 ) )
-
-EQUATION( "N2lI" )
-/*
-Number of low investing firms in sector 2 (I/K < 2%).
-*/
-RESULT( V_COUNTRY( N2lI ) )
-
-EQUATION( "N2hI" )
-/*
-Number of high investing firms in sector 2 (I/K > 35%).
-*/
-RESULT( V_COUNTRY( N2hI ) )
-
-EQUATION( "N2lEI" )
-/*
-Number of low expansion investing firms in sector 2 (EI/K < 2%).
-*/
-RESULT( V_COUNTRY( N2lEI ) )
-
-EQUATION( "N2hEI" )
-/*
-Number of high expansion investing firms in sector 2 (EI/K > 35%).
-*/
-RESULT( V_COUNTRY( N2hEI ) )
-
-EQUATION( "DF1" )
-/*
-Sum of Marke Share changes (delta) in sector 1.
-*/
-RESULT( V_COUNTRY( DF1 ) )
-
-EQUATION( "DF2" )
-/*
-Sum of Marke Share changes (delta) in sector 2.
-*/
-RESULT( V_COUNTRY( DF2 ) )
+RESULT( V_O_COUNTRY( Divtot, 1 ) )
 
 EQUATION( "LD" )
 /*
@@ -760,173 +607,383 @@ Labor aggregated Demand.
 */
 RESULT( V_COUNTRY( LD ) )
 
+EQUATION( "Am" )
+/*
+Average productivity.
+*/
+RESULT( V_O_COUNTRY( Am, 1 ) )
+
+EQUATION( "d_Am" )
+/*
+Average productivity rate of change (bounded)
+*/
+RESULT( V_COUNTRY( d_Am ) )
+
+EQUATION( "cEntry" )
+/*
+Entry investment in both sectors for the period.
+*/
+RESULT( V_COUNTRY( cEntry ) )
+
+EQUATION( "cExit" )
+/*
+Exit costs in both sectors for the period.
+*/
+RESULT( V_COUNTRY( cExit ) )
+
+EQUATION( "EItot" )
+/*
+Real total Expansion Investment.
+*/
+RESULT( VS_COUNTRY( PARENT, EItot ) )
+
+EQUATION( "SItot" )
+/*
+Real total Substitution Investment.
+*/
+RESULT( VS_COUNTRY( PARENT, SItot ) )
+
+EQUATION( "Ntot" )
+/*
+Total Inventories.
+*/
+RESULT( VS_COUNTRY( PARENT, Ntot ) )
+
+EQUATION( "dNtot" )
+/*
+Changes (delta) in Inventories.
+*/
+RESULT( VS_COUNTRY( PARENT, dNtot ) )
+
+EQUATION( "Qtot1" )
+/*
+Total Production of sector 1 (real).
+*/
+RESULT( VS_COUNTRY( PARENT, Qtot1 ) )
+
+EQUATION( "Qtot2" )
+/*
+Total Production of sector 2 (real).
+*/
+RESULT( VS_COUNTRY( PARENT, Qtot2 ) )
+
+EQUATION( "D1tot" )
+/*
+Total Demand for sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, D1tot ) )
+
+EQUATION( "D2tot" )
+/*
+Total Demand for sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, D2tot ) )
+
+EQUATION( "Debtot1" )
+/*
+Total Debt of sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, Debtot1 ) )
+
+EQUATION( "Debtot2" )
+/*
+Total Debt of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Debtot2 ) )
+
+EQUATION( "Pitot1" )
+/*
+Total Profits of sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, Pitot1 ) )
+
+EQUATION( "Pitot2" )
+/*
+Total Profits of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Pitot2 ) )
+
+EQUATION( "Wtot1" )
+/*
+Total net Worth of sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, Wtot1 ) )
+
+EQUATION( "Wtot2" )
+/*
+Total net Worth of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Wtot2 ) )
+
+EQUATION( "Stot1" )
+/*
+Total sales of sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, Stot1 ) )
+
+EQUATION( "Stot2" )
+/*
+Total sales of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Stot2 ) )
+
+EQUATION( "ppi" )
+/*
+Production Price Index.
+*/
+RESULT( VS_O_COUNTRY( PARENT, ppi, 1 ) )
+
+EQUATION( "cpi" )
+/*
+Consumption Price Index.
+*/
+RESULT( VS_O_COUNTRY( PARENT, cpi, 1 ) )
+
+EQUATION( "diff_cpi" )
+/*
+CPI first difference (in log).
+*/
+RESULT( VS_O_COUNTRY( PARENT, diff_cpi, 1 ) )
+
+EQUATION( "d_cpi" )
+/*
+Consumption Price Index rate of change (bounded)
+*/
+RESULT( VS_COUNTRY( PARENT, d_cpi ) )
+
+EQUATION( "Inntot2" )
+/*
+Percentage of firms that succesfully innovate in sector 1
+*/
+RESULT( VS_COUNTRY( PARENT, Inntot2 ) )
+
+EQUATION( "Immtot2" )
+/*
+Percentage of firms that succesfully imitate in sector 1
+*/
+RESULT( VS_COUNTRY( PARENT, Immtot2 ) )
+
+EQUATION( "agetop" )
+/*
+Maximum age of a machine in use in sector 2
+*/
+RESULT( VS_COUNTRY( PARENT, agetop ) )
+
+EQUATION( "ageavg" )
+/*
+Average age of machines in use in sector 2
+*/
+RESULT( VS_COUNTRY( PARENT, ageavg ) )
+
+EQUATION( "Am1" )
+/*
+Average productivity of sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, Am1 ) )
+
+EQUATION( "Am2" )
+/*
+Average productivity of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Am2 ) )
+
+EQUATION( "A2sd" )
+/*
+Standard deviation of productivity in sector 2.
+*/
+RESULT( V_COUNTRY( A2sd ) )
+
+EQUATION( "F1" )
+/*
+Number of operating firms in sector 1.
+*/
+RESULT( VS_O_COUNTRY( PARENT, F1, 2 ) )
+
+EQUATION( "F2" )
+/*
+Number of operating firms in sector 2.
+*/
+RESULT( VS_O_COUNTRY( PARENT, F2, 2 ) )
+
+EQUATION( "next1" )
+/*
+Number of exiting firms in sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, next1 ) )
+
+EQUATION( "next2" )
+/*
+Number of exiting firms in sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, next2 ) )
+
+EQUATION( "Mutot" )
+/*
+Average Markup of sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, Mutot ) )
+
+EQUATION( "Em2" )
+/*
+Average competitiveness of firms in sector 2.
+*/
+RESULT( VS_O_COUNTRY( PARENT, Em2, 2 ) )
+
+EQUATION( "H1" )
+/*
+Herfindahl-Hirschman Index for sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, H1 ) )
+
+EQUATION( "H2" )
+/*
+Herfindahl-Hirschman Index for sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, H2 ) )
+
+EQUATION( "N2lI" )
+/*
+Number of low investing firms in sector 2 (I/K < 2%).
+*/
+RESULT( VS_COUNTRY( PARENT, N2lI ) )
+
+EQUATION( "N2hI" )
+/*
+Number of high investing firms in sector 2 (I/K > 35%).
+*/
+RESULT( VS_COUNTRY( PARENT, N2hI ) )
+
+EQUATION( "N2lEI" )
+/*
+Number of low expansion investing firms in sector 2 (EI/K < 2%).
+*/
+RESULT( VS_COUNTRY( PARENT, N2lEI ) )
+
+EQUATION( "N2hEI" )
+/*
+Number of high expansion investing firms in sector 2 (EI/K > 35%).
+*/
+RESULT( VS_COUNTRY( PARENT, N2hEI ) )
+
+EQUATION( "DF1" )
+/*
+Sum of Marke Share changes (delta) in sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, DF1 ) )
+
+EQUATION( "DF2" )
+/*
+Sum of Marke Share changes (delta) in sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, DF2 ) )
+
 EQUATION( "LS" )
 /*
 Labor supply
 */
-RESULT( V_COUNTRY( LS ) )
+RESULT( VS_COUNTRY( PARENT, LS ) )
 
 EQUATION( "LD1tot" )
 /*
 Final labor demand for sector 1 (after shortages).
 Does not include demand for R&D labor.
 */
-RESULT( V_COUNTRY( LD1tot ) )
+RESULT( VS_COUNTRY( PARENT, LD1tot ) )
 
 EQUATION( "LD1rdtot" )
 /*
 Final R&D labor demand for sector 1.
 */
-RESULT( V_COUNTRY( LD1rdtot ) )
+RESULT( VS_COUNTRY( PARENT, LD1rdtot ) )
 
 EQUATION( "LD2tot" )
 /*
 Final labor demand for sector 2 (after shortages).
 */
-RESULT( V_COUNTRY( LD2tot ) )
+RESULT( VS_COUNTRY( PARENT, LD2tot ) )
 
 EQUATION( "LD1dtot" )
 /*
 Desired labor demand for sector 1 (before shortages).
 */
-RESULT( V_COUNTRY( LD1dtot ) )
+RESULT( VS_COUNTRY( PARENT, LD1dtot ) )
 
 EQUATION( "LD2dtot" )
 /*
 Desired labor demand for sector 2 (before shortages).
 */
-RESULT( V_COUNTRY( LD2dtot ) )
-
-EQUATION( "fires1tot" )
-/*
-Number of fires in sector 1.
-*/
-RESULT( V_COUNTRY( fires1tot ) )
-
-EQUATION( "fires2tot" )
-/*
-Number of fires in sector 2.
-*/
-RESULT( V_COUNTRY( fires2tot ) )
-
-EQUATION( "hires1tot" )
-/*
-Number of hires in sector 1.
-*/
-RESULT( V_COUNTRY( hires1tot ) )
-
-EQUATION( "hires2tot" )
-/*
-Number of hires in sector 2.
-*/
-RESULT( V_COUNTRY( hires2tot ) )
-
-EQUATION( "Lentry1" )
-/*
-Entry rate of labor (hires over labor employed) in sector 1.
-*/
-RESULT( V_COUNTRY( Lentry1 ) )
-
-EQUATION( "Lentry2" )
-/*
-Entry rate of labor (hires over labor employed) in sector 2.
-*/
-RESULT( V_COUNTRY( Lentry2 ) )
-
-EQUATION( "Lexit1" )
-/*
-Exit rate of labor (fires over labor employed) in sector 1.
-*/
-RESULT( V_COUNTRY( Lexit1 ) )
-
-EQUATION( "Lexit2" )
-/*
-Exit rate of labor (fires over labor employed) in sector 2.
-*/
-RESULT( V_COUNTRY( Lexit2 ) )
-
-EQUATION( "Lvacan1" )
-/*
-Vacancy rate of labor (unfilled positions over labor employed) in sector 1.
-*/
-RESULT( V_COUNTRY( Lvacan1 ) )
-
-EQUATION( "Lvacan2" )
-/*
-Vacancy rate of labor (unfilled positions over labor employed) in sector 2.
-*/
-RESULT( V_COUNTRY( Lvacan2 ) )
+RESULT( VS_COUNTRY( PARENT, LD2dtot ) )
 
 EQUATION( "U" )
 /*
 Unemployment rate.
 */
-RESULT( V_O_COUNTRY( U, 1 ) )
+RESULT( VS_O_COUNTRY( PARENT, U, 1 ) )
 
 EQUATION( "d_U" )
 /*
 Unemployment rate change rate (bounded)
 */
-RESULT( V_COUNTRY( d_U ) )
+RESULT( VS_COUNTRY( PARENT, d_U ) )
 
 EQUATION( "Ushort" )
 /*
 Short term (1 period) unemployment rate.
 */
-RESULT( V_COUNTRY( Ushort ) )
+RESULT( VS_COUNTRY( PARENT, Ushort ) )
 
 EQUATION( "w" )
 /*
 Average nominal wage.
 */
-RESULT( V_O_COUNTRY( w, 2 ) )
+RESULT( VS_O_COUNTRY( PARENT, w, 2 ) )
 
 EQUATION( "dw" )
 /*
 Nominal general wage increase in period.
 */
-RESULT( V_COUNTRY( dw ) )
+RESULT( VS_COUNTRY( PARENT, dw ) )
 
 EQUATION( "diff_w" )
 /*
 Average nominal wage first difference (in log).
 */
-RESULT( V_O_COUNTRY( diff_w, 2 ) )
+RESULT( VS_O_COUNTRY( PARENT, diff_w, 2 ) )
 
 EQUATION( "rw" )
 /*
 Average real wage.
 */
-RESULT( V_COUNTRY( rw ) )
+RESULT( VS_COUNTRY( PARENT, rw ) )
 
 EQUATION( "wSD" )
 /*
 Log wages standard deviation.
 */
-RESULT( V_COUNTRY( wSD ) )
+RESULT( VS_COUNTRY( PARENT, wSD ) )
 
 EQUATION( "tenure" )
 /*
 Average worker tenure in current job.
 */
-RESULT( V_COUNTRY( tenure ) )
+RESULT( VS_COUNTRY( PARENT, tenure ) )
 
 
 /*============ BRIDGES TO EXISTING VARIABLES IN K+S (FIRM LEVEL) =============*/
 
-EQUATION( "_A1p" )
+EQUATION( "_A1" )
 /*
 Productivity of a firm in sector 1.
 */
-RESULT( VS_O_COUNTRY( PARENT, A1p, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, A1, V( "ID1" ) ) )
 
 EQUATION( "_A2" )
 /*
 Productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-if ( VS_O_COUNTRY( PARENT, Ke, v[0] ) == 0 )
-	v[1] = VS_O_COUNTRY( PARENT, A2, v[0] );
+if ( VS_O_COUNTRY( GRANDPARENT, Ke, v[0] ) == 0 )
+	v[1] = VS_O_COUNTRY( GRANDPARENT, A2, v[0] );
 else
 	v[1] = NAN;
 RESULT( v[1] )
@@ -936,10 +993,10 @@ EQUATION( "_A1scr" )
 Normalized productivity of a firm in sector 1.
 */
 v[0] = V( "ID1" );				// firm number
-v[1] = VS_O_COUNTRY( PARENT, nclient, 1, v[0] );
-v[2] = VS_O_COUNTRY( PARENT, W1, 1, v[0] );
-v[3] = VS_O_COUNTRY( PARENT, A1p, v[0] );
-v[4] = VS_COUNTRY( PARENT, A_mi );
+v[1] = VS_O_COUNTRY( GRANDPARENT, nclient, 1, v[0] );
+v[2] = VS_O_COUNTRY( GRANDPARENT, W1, 1, v[0] );
+v[3] = VS_O_COUNTRY( GRANDPARENT, A1, v[0] );
+v[4] = VS_COUNTRY( GRANDPARENT, A1logm );
 if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! NAMESPACE isinf( v[4] ) )
 	v[5] = log( v[3] ) - v[4];
 else
@@ -951,12 +1008,12 @@ EQUATION( "_A2scr" )
 Normalized productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( PARENT, f2, 1, v[0] );
-v[2] = VS_COUNTRY( PARENT, exit2 );
-v[3] = VS_O_COUNTRY( PARENT, W2, 1, v[0] );
-v[4] = VS_O_COUNTRY( PARENT, Ke, v[0] );
-v[5] = VS_O_COUNTRY( PARENT, A2, v[0] );
-v[6] = VS_COUNTRY( PARENT, A_mi );
+v[1] = VS_O_COUNTRY( GRANDPARENT, f2, 1, v[0] );
+v[2] = VS_COUNTRY( GRANDPARENT, exit2 );
+v[3] = VS_O_COUNTRY( GRANDPARENT, W2, 1, v[0] );
+v[4] = VS_O_COUNTRY( GRANDPARENT, Ke, v[0] );
+v[5] = VS_O_COUNTRY( GRANDPARENT, A2, v[0] );
+v[6] = VS_COUNTRY( GRANDPARENT, A2logm );
 if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! NAMESPACE isinf( v[6] ) )
 	v[7] = log( v[5] ) - v[6];
 else
@@ -967,33 +1024,33 @@ EQUATION( "_size1" )
 /*
 Size of a firm (output) in sector 1.
 */
-RESULT( VS_O_COUNTRY( PARENT, size1, 1, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, size1, 1, V( "ID1" ) ) )
 
 EQUATION( "_size2" )
 /*
 Size of a firm (output) in sector 2.
 */
-RESULT( VS_O_COUNTRY( PARENT, size2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, size2, 1, V( "ID2" ) ) )
 
 EQUATION( "_S1" )
 /*
 Sales of a firm in sector 1.
 */
-RESULT( VS_O_COUNTRY( PARENT, S1, 1, V( "ID1" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, S1, 1, V( "ID1" ) ) )
 
 EQUATION( "_S2" )
 /*
 Sales of a firm in sector 2.
 */
-RESULT( VS_O_COUNTRY( PARENT, S2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, S2, 1, V( "ID2" ) ) )
 
 EQUATION( "_growth1" )
 /*
 Size growth (output) of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_O_COUNTRY( PARENT, size1, 2, v[0] );
-v[2] = VS_O_COUNTRY( PARENT, size1, 1, v[0] );
+v[1] = VS_O_COUNTRY( GRANDPARENT, size1, 2, v[0] );
+v[2] = VS_O_COUNTRY( GRANDPARENT, size1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1005,8 +1062,8 @@ EQUATION( "_growth2" )
 Size growth (output) of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( PARENT, size2, 2, v[0] );
-v[2] = VS_O_COUNTRY( PARENT, size2, 1, v[0] );
+v[1] = VS_O_COUNTRY( GRANDPARENT, size2, 2, v[0] );
+v[2] = VS_O_COUNTRY( GRANDPARENT, size2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1018,8 +1075,8 @@ EQUATION( "_growthS1" )
 Growth of sales of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_O_COUNTRY( PARENT, S1, 2, v[0] );
-v[2] = VS_O_COUNTRY( PARENT, S1, 1, v[0] );
+v[1] = VS_O_COUNTRY( GRANDPARENT, S1, 2, v[0] );
+v[2] = VS_O_COUNTRY( GRANDPARENT, S1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1031,73 +1088,91 @@ EQUATION( "_growthS2" )
 Growth of sales of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( PARENT, S2, 2, v[0] );
-v[2] = VS_O_COUNTRY( PARENT, S2, 1, v[0] );
+v[1] = VS_O_COUNTRY( GRANDPARENT, S2, 2, v[0] );
+v[2] = VS_O_COUNTRY( GRANDPARENT, S2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
 	v[3] = NAN;
 RESULT( v[3] )
 
+EQUATION( "_ind_ee1" )
+/*
+Indicates entry in market this period (=1) or not (=0) in sector 1
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, ind_ee1, V( "ID1" ) ) )
+
 EQUATION( "_ind_ee2" )
 /*
 Indicates entry in market this period (=1) or not (=0) in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, ind_ee2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, ind_ee2, V( "ID2" ) ) )
+
+EQUATION( "_ind_op1" )
+/*
+Indicates firm in operation this period (=1) or not (=0) in sector 1
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, ind_op1, V( "ID1" ) ) )
+
+EQUATION( "_ind_op2" )
+/*
+Indicates firm in operation this period (=1) or not (=0) in sector 2
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, ind_op2, V( "ID2" ) ) )
 
 EQUATION( "_mu2" )
 /*
 Mark-up of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, mu2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, mu2, 1, V( "ID2" ) ) )
 
 EQUATION( "_f2" )
 /*
 Market share of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, f2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, f2, 1, V( "ID2" ) ) )
 
 EQUATION( "_E2" )
 /*
 Competitiveness of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, E2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, E2, 1, V( "ID2" ) ) )
 
 EQUATION( "_p2" )
 /*
 Price of goods from a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, p2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, p2, 1, V( "ID2" ) ) )
 
 EQUATION( "_l2" )
 /*
 Unfilled demand for goods from a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, l2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, l2, V( "ID2" ) ) )
 
 EQUATION( "_Pi2" )
 /*
 Profits of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, Pi2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, Pi2, V( "ID2" ) ) )
 
 EQUATION( "_Q2" )
 /*
 Effective production volume for a firm in sector 2 (after labor & financial constraints)
 */
-RESULT( VS_O_COUNTRY( PARENT, Q2, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, Q2, 1, V( "ID2" ) ) )
 
 EQUATION( "_Qd2" )
 /*
 Desired production volume for a firm in sector 2 (after financial constraint)
 */
-RESULT( VS_O_COUNTRY( PARENT, Qd2, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, Qd2, V( "ID2" ) ) )
 
 EQUATION( "_Qf2" )
 /*
 Production volume restriction before financial constraint for a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( PARENT, Qd, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, Qd, V( "ID2" ) ) )
 
 EQUATION( "_fornit" )
 /*
@@ -1105,68 +1180,11 @@ Machine supplier for a firm in sector 2 during the period
 If no supplier is defined yet, select a random one and update K+S
 */
 j = V( "ID2" );
-i = VS_O_COUNTRY( PARENT, fornit, j );
-if ( i < 1 || i > VS_COUNTRY( PARENT, N1 ) )
+i = VS_O_COUNTRY( GRANDPARENT, fornit, j );
+if ( i < 1 || i > VS_COUNTRY( GRANDPARENT, F1max ) )
 {	
-	i = int( RND * 10000 ) % int( VS_COUNTRY( PARENT, N1 ) ) + 1 ;
-	WRITES_O_COUNTRY( PARENT, fornit, i, j );
-	WRITES_O_COUNTRY( PARENT, Match, 1, j, i );
+	i = IFUNCS_COUNTRY( GRANDPARENT, DRAW_FIRM, 1, false );
+	WRITES_O_COUNTRY( GRANDPARENT, fornit, i, j );
+	WRITES_O_COUNTRY( GRANDPARENT, Match, 1, j, i );
 }
 RESULT( i )
-
-
-/*========================== SUPPORT LSD FUNCTIONS ===========================*/
-
-FUNCTION( "f2rescale" )
-/*
-Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
-consider non-operating firms
-*/
-
-h = V( "N2" );									// number of firms
-k = V( "flagENTRY" );							// entry mode
-v[0] = V( "exit2" );							// market minimum threshold
-
-v[1] = v[2] = v[3] = 0;							// accumulators
-
-for ( j = 1; j <= h; ++j )						// consider all operating firms
-{
-	v[4] = V_O_COUNTRY( f2, 1, j );
-	if ( ( k >= 2 && V_O_COUNTRY( Ke, j ) > 0 ) || v[4] < v[0] )
-	{
-		WRITE_O_COUNTRY( f2, 0, 1, j );
-		WRITE_O_COUNTRY( f2, 0, 2, j );
-		WRITE_O_COUNTRY( f2, 0, 3, j );
-	}
-	else										// zero non-operating firms m.s.
-	{
-		v[1] += v[4]; 
-		v[2] += V_O_COUNTRY( f2, 2, j );
-		v[3] += V_O_COUNTRY( f2, 3, j );
-	}
-}
-
-if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
-	END_EQUATION( -1 );							// invalid market shares
-
-for ( j = 1; j <= h; ++j )						// consider all op. firms again
-{
-	v[4] = V_O_COUNTRY( f2, 1, j );
-	v[5] = V_O_COUNTRY( f2, 2, j );
-	v[6] = V_O_COUNTRY( f2, 3, j );
-	if ( v[4] > 0 )
-	{
-		WRITE_O_COUNTRY( f2, v[4] / v[1], 1, j );
-		WRITE_O_COUNTRY( f2, v[5] / v[2], 2, j );
-		WRITE_O_COUNTRY( f2, v[6] / v[3], 3, j );
-	}
-	else
-		if ( v[5] != 0 || v[6] != 0 )
-			plog( "\n Error: invalid f2 lags scaling!" );
-}
-
-CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
-	WRITES( cur, "_f2e", V_O_COUNTRY( f2, 1, VS( cur, "ID2" ) ) );
-
-// average absolute error
-RESULT( ( abs( v[1] ) + abs( v[2] ) + abs( v[3] ) ) / 3 - 1 )

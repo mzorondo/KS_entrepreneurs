@@ -67,8 +67,14 @@ set::iterator find_elem( set *blist, int tID )
 #define ADD_COUNTRY( X, Y, Z ) p->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
 #define ADDS_COUNTRY( O, X, Y, Z ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
 #define DELETE_COUNTRY( X ) if ( X->hook != NULL ) { delete reinterpret_cast < KScountry * > ( X->hook ); X->hook = NULL; }
+// access to K+S C object methods without returning value
 #define EXEC_COUNTRY( X, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ );
 #define EXECS_COUNTRY( O, X, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ );
+// access to K+S C functions returning integers or doubles
+#define IFUNC_COUNTRY( X, ... ) ( p->hook != NULL ? ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) : 0 )
+#define IFUNCS_COUNTRY( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0 )
+#define DFUNC_COUNTRY( X, ... ) ( p->hook != NULL ? ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) : 0. )
+#define DFUNCS_COUNTRY( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0. )
 // access to K+S scalars
 #define V_COUNTRY( X ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X : 0. )
 #define VS_COUNTRY( O, X ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X : 0. )
@@ -124,6 +130,16 @@ set::iterator find_elem( set *blist, int tID )
 #define VS_1P_COUNTRY( O, X, Y ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] )
 #define WRITE_1P_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] = T;
 #define WRITES_1P_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
+// pointers to speed-up the access to individual market containers (by caller equation levels)
+#define CAPMKTL0 VS_P_COUNTRY( p, capMkt )
+#define CAPMKTL1 VS_P_COUNTRY( PARENT, capMkt )
+#define CAPMKTL2 VS_P_COUNTRY( GRANDPARENT, capMkt )
+#define CONSMKTL0 VS_P_COUNTRY( p, consMkt )
+#define CONSMKTL1 VS_P_COUNTRY( PARENT, consMkt )
+#define CONSMKTL2 VS_P_COUNTRY( GRANDPARENT, consMkt )
+#define LABMKTL0 VS_P_COUNTRY( p, labMkt )
+#define LABMKTL1 VS_P_COUNTRY( PARENT, labMkt )
+#define LABMKTL2 VS_P_COUNTRY( GRANDPARENT, labMkt )
 
 
 /*============================ ADDITIONAL MACROS =============================*/
@@ -135,3 +151,19 @@ set::iterator find_elem( set *blist, int tID )
 	( ( int ) trunc( X ) )
 #define FIRM1( Y ) \
 	( ( int ) round( 10000 * ( ( Y ) - trunc( Y ) ) ) )
+
+	
+/*========================= ADDITIONAL C++ FUNCTIONS =========================*/
+
+// read helpers for Newmat objects in GDB
+double __attribute__ (( noinline )) m( Matrix const &m, int i, int j )	
+{
+	asm( "" );					// prevent inlining
+	return m( i, j );
+}
+
+double __attribute__ (( noinline )) m( RowVector const &m, int i )	
+{
+	asm( "" );					// prevent inlining
+	return m( i );
+}

@@ -19,7 +19,7 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )  # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A1p", "_A1scr", "_size1", "_growth1", "_S1", "_growthS1" )
+firmVar <- c( "_A1", "_A1scr", "_size1", "_growth1", "_S1", "_growthS1" )
 addFirmVar <- c( "normO1", "normA1", "normO1grow", "normA1grow", "normS1", "normS1grow" )
 sector <- "( Capital-goods sector )"
 

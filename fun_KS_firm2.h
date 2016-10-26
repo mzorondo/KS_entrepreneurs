@@ -8,7 +8,7 @@
  
  ******************************************************************************/
 
-/*------------------------------ Key equations -------------------------------*/
+/*============================== KEY EQUATIONS ===============================*/
 
 EQUATION( "_postChg2" )
 /*
@@ -24,15 +24,16 @@ of post-change firms in time t-1.
 if ( ! V( "_ind_ee2" ) )						// not an entrant?
 	END_EQUATION( CURRENT );					// keep existing type
 	
-if ( t < ( int ) V( "TregChg" ) )				// before regime change?
+if ( t < ( int ) VS( GRANDPARENT, "TregChg" ) )	// before regime change?
 	END_EQUATION( 0 );							// it's pre-change type
 
-if ( ! VL( "f2critChg", 1 ) )					// critical threshold not met?
+if ( ! VLS( PARENT, "f2critChg", 1 ) )			// critical threshold not met?
 	v[0] = 1;									// firm of post-change type
 else
-	if ( V( "f2trdChg" ) > 0 )					// post-change threshold active?
+	if ( VS( PARENT, "f2trdChg" ) > 0 )			// post-change threshold active?
 	{
-		v[1] = max( VL( "f2postChg", 1 ), V( "f2minPostChg" ) ); // prob. floor
+		// draw probability floor
+		v[1] = max( VLS( PARENT, "f2postChg", 1 ), VS( PARENT, "f2minPostChg" ) );
 		v[0] = RND < v[1] ? 1 : 0;				// draw type according distrib.
 	}
 	else
@@ -47,17 +48,18 @@ Effective market share of firm in sector 2. It is computed using a replicator
 equation over the relative competitiveness of the firm.
 */
 
-if ( V( "_ind_ee2" ) )							// non-operational entrant?
-	v[0] = 0;
+if ( V( "_ind_ee2" ) && VS( GRANDPARENT, "flagENTRY" ) >= 2 )
+	v[0] = 0;									// non-producing entrant
 else
 {
 	// handle negative and positive competitiveness scales
-	v[1] = ( V( "flagCompetEq") == 2 ) ? V( "chi" ) : - V( "chi" );
-
-	v[0] = VL( "_f2", 1 ) * ( 1 + v[1] * ( V( "_E2e" ) / V( "Eavg2" ) - 1 ) );
+	v[1] = ( VS( GRANDPARENT, "flagCompetEq" ) == 2 ) ? VS( PARENT, "chi" ) : 
+														- VS( PARENT, "chi" );
+	v[0] = VL( "_f2", 1 ) * ( 1 + v[1] * ( V( "_E2e" ) / 
+		   VS( PARENT, "Eavg2" ) - 1 ) );
 }
 
-if ( v[0] < V( "exit2" ) )						// firm too small?
+if ( v[0] < VS( PARENT, "exit2" ) )				// firm too small?
 	v[0] = 0;									// mark for exit
 	
 RESULT( min( v[0], 1 ) )						// limit to 1
@@ -69,21 +71,21 @@ Effective competitiveness of a firm in sector 2, considering the price,
 unfilled demand and the quality of the product for the consumer
 */
 
-if ( V( "_ind_ee2" ) )							// non-operating entrant?
-	END_EQUATION( VL( "Eavg2", 1 ) );			// average competitiveness
+if ( V( "_ind_ee2" ) && VS( GRANDPARENT, "flagENTRY" ) >= 2 )
+	END_EQUATION( VLS( PARENT, "Eavg2", 1 ) );// non-producing entrant
 
-v[10] = V( "omega1" );							// competitiveness weights
-v[11] = V( "omega2" );
-v[12] = V( "omega3" );
+v[10] = VS( PARENT, "omega1" );					// competitiveness weights
+v[11] = VS( PARENT, "omega2" );
+v[12] = VS( PARENT, "omega3" );
 
-if ( V( "flagCompetEq") == 2 )					// use rescaled weights?
+if ( VS( GRANDPARENT, "flagCompetEq") == 2 )	// use rescaled weights?
 {
-	v[1] = V( "pMin2" );
-	v[2] = V( "pMax2" );
-	v[3] = V( "lMin2" );
-	v[4] = V( "lMax2" );
-	v[5] = V( "qMin2" );
-	v[6] = V( "qMax2" );
+	v[1] = VS( PARENT, "pMin2" );
+	v[2] = VS( PARENT, "pMax2" );
+	v[3] = VS( PARENT, "lMin2" );
+	v[4] = VS( PARENT, "lMax2" );
+	v[5] = VS( PARENT, "qMin2" );
+	v[6] = VS( PARENT, "qMax2" );
 
 	// rescaled to [0,1] price
 	v[7] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
@@ -98,9 +100,9 @@ if ( V( "flagCompetEq") == 2 )					// use rescaled weights?
 }
 else											// no: just so simple normaliz.
 {
-	v[0] = - v[10] * V( "_p2" ) /  V( "pAvg2" )
-		   - v[11] * V( "_l2" ) / V( "lAvg2" )
-		   + v[12] * V( "_q2" ) / V( "qAvg2" );
+	v[0] = - v[10] * V( "_p2" ) /  VS( PARENT, "pAvg2" )
+		   - v[11] * V( "_l2" ) / VS( PARENT, "lAvg2" )
+		   + v[12] * V( "_q2" ) / VS( PARENT, "qAvg2" );
 }
 
 RESULT( v[0] )
@@ -119,7 +121,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run through all employees
 	i++;
 }
 
-RESULT( i > 0 ? v[0] / i : V( "sTmin" ) )
+RESULT( i > 0 ? v[0] / i : VS( LABMKTL2, "sTmin" ) )
 
 
 EQUATION( "_d_Qd2e" )
@@ -130,7 +132,7 @@ considering its previous potential as base
 
 v[1] = V( "_Qd2" );								// desired production
 
-if ( V("_Q2") < 1 )								// is firm exiting ?
+if ( V( "_Q2" ) < 1 )							// is firm exiting ?
 	v[0] = 0;
 else
 	if ( V( "_ind_ee2" ) )						// is firm entering?
@@ -149,7 +151,7 @@ Effective production for a firm in sector 2
 v[1] = V( "_Qd2" );								// desired production
 v[2] = V( "_Qp2e" );							// potential production
 
-if ( V("_Q2") < 1 )								// is firm exiting?
+if ( V( "_Q2" ) < 1 )							// is firm exiting?
 	v[0] = 0;
 else
 	if ( V( "_ind_ee2" ) )						// is firm entering?
@@ -203,12 +205,14 @@ else
 	v[1] = max( VL( "_Qp2e", 1 ) - V( "_Qd2" ), 0 );// expected extra capacity
 
 	// check if would fire too many workers because of scaling (# of "modules")
-	v[2] = V( "laborScale" ) * VL( "_A2e", 1 );	// prod.-adjusted module size
+	v[2] = VS( LABMKTL2, "laborScale" ) * VL( "_A2e", 1 );
+												// prod.-adjusted module size
 	v[1] /= v[2];		 						// # of modules to fire
 	v[1] = floor( v[1] ) * v[2];				// rounded down capacity shrink
 	
 	// pick the appropriate firing rule
-	int fRule = V( "_postChg2" ) ? V( "flagFireRuleChg" ) : V( "flagFireRule" );
+	int fRule = V( "_postChg2" ) ? VS( GRANDPARENT, "flagFireRuleChg" ) : 
+								   VS( GRANDPARENT, "flagFireRule" );
 	switch ( fRule )
 	{
 		case 0:									// never fire (exc. retirement)
@@ -256,42 +260,43 @@ Wage offer to workers in queue of firm in sector 2
 if ( V( "_d_Ld2e" ) <= 0 )						// nobody to hire?
 {
 	EXEC_EXT( extFirm2, candidates, clear );	// clear existing applic. queue
-	END_EQUATION( VL( "woAvg2", 1 ) );			// minimum pro-forma offer
+	END_EQUATION( VLS( PARENT, "woAvg2", 1 ) );	// minimum pro-forma offer
 }
 	
 h = V( "_ind_ee2" );							// entrant in period flag
 
-if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
-	v[0] = V( "w" );							// use K+S set wage
+if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
+	v[0] = VS( LABMKTL2, "w" );					// use K+S set wage
 else
 {
 	// handle different wage offer strategies
-	int wOffer = V( "_postChg2" ) ? V( "flagWageOfferChg" ) : 
-									V( "flagWageOffer" );
+	int wOffer = V( "_postChg2" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
+									VS( GRANDPARENT, "flagWageOffer" );
 	if ( wOffer == 0 )							// wage premium mode?
 	{
 		if ( h )								// if entrant
-			v[0] = VL( "woAvg2", 1 );			// use market average as base
+			v[0] = VLS( PARENT, "woAvg2", 1 );	// use market average as base
 		else
 			v[0] = CURRENT;
 		
-		switch ( ( int ) V( "flagWagePremium" ) )// define wage premium type
-		{
+		switch ( ( int ) VS( GRANDPARENT, "flagWagePremium" ) )
+		{										// define wage premium type
 			case 0:								// no premium
 				break;
 			
 			case 1:								// indexed premium (WP1)
-				v[1] = V( "psi1" );				// inflation adjust. parameter
-				v[2] = V( "psi2" );				// general prod. adjust. param.
-				v[3] = V( "psi3" );				// unemploym. adjust. parameter
-				v[4] = V( "psi4" );				// firm prod. adjust. parameter
-				v[11] = V( "psi5" );			// firm vacancy booster param.
-				v[5] = V( "d_cpi" );			// inflation variation
-				v[6] = V( "d_Am");				// general productivity variat.
-				v[7] = VL( "d_Ue", 1 );			// unemployment variation
+				v[1] = VS( LABMKTL2, "psi1" );	// inflation adjust. parameter
+				v[2] = VS( LABMKTL2, "psi2" );	// general prod. adjust. param.
+				v[3] = VS( LABMKTL2, "psi3" );	// unemploym. adjust. parameter
+				v[4] = VS( LABMKTL2, "psi4" );	// firm prod. adjust. parameter
+				v[11] = VS( LABMKTL2, "psi5" );	// firm vacancy booster param.
+				v[5] = VS( PARENT, "d_cpi" );	// inflation variation
+				v[6] = VS( GRANDPARENT, "d_Am");// general productivity variat.
+				v[7] = VLS( LABMKTL2, "d_Ue", 1 );	// unemployment variation
 				// notional productivity variation (firm), consider entrants
 				v[8] = h ? 0 : VL( "_d_A2", 1 );
-				if ( V( "flagNegProdWage" ) == 1 )// negative product. floor?
+				// negative product. floor?
+				if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 )
 					v[8] = max( 0, v[8] );		// apply limit if enabled
 				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
 				
@@ -305,24 +310,24 @@ else
 
 			case 2:								// endogenous mechanism (WP2)
 				// introduce noise it the firm reading of the average offers
-				v[9] = VL( "woAvg2", 1 );
-				v[9] = norm( v[9], V( "woErrSD" ) * v[9] );
+				v[9] = VLS( PARENT, "woAvg2", 1 );
+				v[9] = norm( v[9], VS( PARENT, "woErrSD" ) * v[9] );
 				if ( v[0] != 0 )				// valid  offer last period?
 					v[0] *= 1 + max( v[9] / v[0] - 1, 0 );
 				else							// no: use market average
-					v[0] = VL( "woAvg2", 1 );
+					v[0] = VLS( PARENT, "woAvg2", 1 );
 				break;
 		}
 	}
 	else		
 	{											// lowest wage mode
-		V( "applAvg" );							// ensure applications are done
-		k = V( "laborScale" );					// labor scaling
-		j = ceil( V( "_d_Ld2e" ) * ( 1 + V( "zeta" ) ) / k );
+		VS( LABMKTL2, "applAvg" );				// ensure applications are done
+		k = VS( LABMKTL2, "laborScale" );		// labor scaling
+		j = ceil( V( "_d_Ld2e" ) * ( 1 + VS( LABMKTL2, "theta" ) ) / k );
 												// number of workers (scaled)
 		// sort firm's candidate list according to the defined strategy
-		int hOrder = V( "_postChg2" ) ? V( "flagHireOrder2Chg" ) : 
-										V( "flagHireOrder2" );
+		int hOrder = V( "_postChg2" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
+										VS( GRANDPARENT, "flagHireOrder2" );
 		order_workers( hOrder, & P_EXT( extFirm2 ) -> candidates );
 
 		// search candidates set (increasing wage requests) for enough workers
@@ -343,7 +348,7 @@ else
 }
 
 // check for abnormal change
-v[13] = V( "wcapx" );							// wage cap multiplier
+v[13] = VS( LABMKTL2, "wcapx" );				// wage cap multiplier
 if ( ! h && v[13] > 0 )
 {
 	v[14] = v[0] / CURRENT;						// calculate multiple
@@ -360,7 +365,7 @@ if ( ! h && v[13] > 0 )
 // check if non-entrant firm is able to pay wage
 if ( ! h )
 {
-	v[10] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + V( "muMin" ) );	
+	v[10] = VL( "_p2", 1 ) * VL( "_A2e", 1 ) / ( 1 + VS( PARENT, "mu2Min" ) );	
 												// max wage for minimum markup
 	if ( v[10] > 0 && v[0] > v[10] )			// over max?
 		v[0] = v[10];
@@ -370,16 +375,16 @@ if ( ! h )
 }
 
 // under unemployment benefit or minimum wage? Adjust if necessary
-v[0] = max( v[0], max( V( "wUnemp" ), V( "wMinPolicy" ) ) );
+v[0] = max( v[0], max( VS( LABMKTL2, "wUnemp" ), VS( LABMKTL2, "wMinPolicy" ) ) );
 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, .attr1 = v[0] };
-VS_OS_COUNTRY( PARENT, firms2wo, push_back, offer );
+VS_OS_COUNTRY( GRANDPARENT, firms2wo, push_back, offer );
 
 RESULT( v[0] )
 
 
-/*---------------------------- Support equations -----------------------------*/
+/*============================ SUPPORT EQUATIONS =============================*/
 
 EQUATION( "_hires2e" )
 /*
@@ -415,9 +420,9 @@ Effective number of workers for firm in sector 2 (absolute)
 Result is scaled according to the defined scale
 */
 
-V( "hires2e" );									// make sure hiring done
+VS( PARENT, "hires2e" );						// make sure hiring done
 
-RESULT( EXEC_EXT( extFirm2, workers, size ) * V( "laborScale" ) )
+RESULT( EXEC_EXT( extFirm2, workers, size ) * VS( LABMKTL2, "laborScale" ) )
 
 
 EQUATION( "_Lu2e" )
@@ -443,7 +448,7 @@ It doesn't consider quits (to be replaced) in current period
 */
 
 v[1] = V( "_d_Ld2e" );							// labor demand change
-v[2] = V( "zeta" );								// extra workers factor
+v[2] = VS( LABMKTL2, "theta" );					// extra workers factor
 
 // firm current net demand for workers plus slack (s) scaled and rounded up
 RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) ) ) )
@@ -476,7 +481,7 @@ j = EXEC_EXT( extFirm2, workers, size );		// workers in firm
 v[0] = 0;										// wage accumulator
 
 if ( j == 0 ) 									// if no worker in firm
-	v[0] = VL( "wAvg2", 1 );					// use sector average
+	v[0] = VLS( PARENT, "wAvg2", 1 );			// use sector average
 else
 {
 	CYCLE_EXT( it, extFirm2, workers )			// run through all employees
@@ -515,15 +520,15 @@ EQUATION( "_A2p" )
 New workers potential productivity for firm in sector 2
 */
 
-V( "sVavg2" );									// make sure vintage table updt.
+VS( PARENT, "sVavg2" );							// make sure vintage table updt.
 
 j = V( "_fornit" );								// current machine supplier
-v[1] = VS_O_COUNTRY( PARENT, A, t, j );			// vintage max. productivity
+v[1] = VS_O_COUNTRY( GRANDPARENT, A, t, j );	// vintage max. productivity
 
-if ( V( "flagFirmLBU" ) )						// firm level learning-by-use?
-	v[0] = VS_O_COUNTRY( PARENT, sp2A2, t, j ) * v[1];
+if ( VS( GRANDPARENT, "flagFirmLBU" ) )			// firm level learning-by-use?
+	v[0] = VS_O_COUNTRY( GRANDPARENT, sp2A2, t, j ) * v[1];
 else
-	v[0] = VS_2S_COUNTRY( PARENT, vintProd, t - 1, j - 1, sVp ) * v[1];	
+	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, t - 1, j - 1, sVp ) * v[1];	
 												// expected prod. of new workers
 RESULT( v[0] )
 
@@ -534,7 +539,7 @@ Labor effective productivity for firm in sector 2
 */
 
 if ( t == 1 )									// handle initial condition
-	END_EQUATION( V( "A0" ) );
+	END_EQUATION( VS( GRANDPARENT, "A0" ) );
 
 v[1] = V( "_L2e" );								// effective number of workers
 v[2] = V( "_Qp2e" );							// potential capacity
@@ -558,7 +563,7 @@ if ( V( "_ind_ee2" ) )							// entrants have change = 0
 
 v[1] = V( "_A2" );								// current potential productiv.
 v[2] = VL( "_A2", 1 );							// past productivity
-v[3] = V( "mdw" );								// multiple to define limits
+v[3] = VS( GRANDPARENT, "mdw" );				// multiple to define limits
 
 v[0] = v[2] > 0 ? v[1] / v[2] - 1 : 0;			// handle initial periods
 
@@ -573,7 +578,7 @@ EQUATION( "_sVavg2" )
 Weighted average workers vintage skills of a firm in sector 2
 */
 
-i = V( "flagWorkerLBU" );						// worker-level learning mode
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 	
@@ -587,7 +592,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {
 	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
-	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, 
 						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sVp );
 }												// assume public skills
 else
@@ -601,7 +606,7 @@ EQUATION( "_sTmin2" )
 Minimum workers tenure skills of a firm in sector 2
 */
 
-i = V( "flagWorkerLBU" );						// worker-level learning mode
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 	
@@ -621,7 +626,7 @@ EQUATION( "_sAvg2" )
 Weighted average workers compound skills of a firm in sector 2
 */
 
-if ( V( "flagWorkerLBU" ) == 0 )				// no learning by using
+if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no learning ?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = i = 0;									// accumulators
@@ -640,17 +645,32 @@ Oldest vintage (time) in use by firm in period
 This is the time of vintage launch
 */
 
-k = V( "ID2" );										// firm ID
-h = V( "N1" );										// number of suppliers
+k = V( "ID2" );									// firm ID
+h = VS( CAPMKTL2, "F1max" );					// number of suppliers
 
-for ( i = VL( "oldVint2", 1 ); i <= t; ++i )		// run across periods
+for ( i = VLS( PARENT, "oldVint2", 1 ); i <= t; ++i )	// run across periods
 {
-	int totMach = 0;								// machine counter in period
-	for ( j = 1; j < h; ++j )						// run across suppliers
-		totMach += VS_3A_COUNTRY( PARENT, g, i - 1, j - 1, k - 1 );
+	int totMach = 0;							// machine counter in period
+	for ( j = 1; j < h; ++j )					// run across suppliers
+		totMach += VS_3A_COUNTRY( GRANDPARENT, g, i - 1, j - 1, k - 1 );
 	// stop when old machines in operation are found
 	if ( totMach > 0 )
 		break;
 }
 
 RESULT( i )
+
+
+/*======================== STATISTICS-ONLY EQUATIONS =========================*/
+
+EQUATION( "_Ld2gap" )
+/*
+Gap between the desired number of workers and the effective one
+*/
+
+if ( V( "_ind_ee2" ) && VS( GRANDPARENT, "flagENTRY" ) >= 2 )
+	v[0] = 0;									// non-producing entrant
+else
+	v[0] = V( "_Ld2e") - V( "_L2e" );
+
+RESULT( v[0] )

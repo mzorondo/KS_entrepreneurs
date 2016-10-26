@@ -1,26 +1,26 @@
 void COMPET2(void)				// Calcolo competitivita e market share industria manifatturiera 
 
 {
-	ColumnVector ftot(3);			// Somma market share
-	double N2eff = 0;				// Numero imprese effettivo
-	double p2m = 0, l2m = 0;		// Medie
+	ColumnVector ftot(3);							// Somma market share
+	double N2eff = 0;								// Numero imprese effettivo
+	double p2m = 0, l2m = 0;						// Medie
 	
 	Em2(1) = 0;
 
 	if (flagENTRY < 2)								// Random Copy
 	{
-		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
-		{										// appena entrate
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
+		{											// appena entrate
 			p2m += p2(1, j);
 			l2m += l2(j);
 		}
 		
-		p2m /= N2;
-		l2m /= N2;
+		p2m /= F2(1);
+		l2m /= F2(1);
 	}
 	else											// Chi entra compra beni capitali
 	{
-		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 			if (Ke(j) == 0)							// Calcolo media escludendo imprese 
 			{										// appena entrate
 				p2m += p2(1, j);
@@ -39,7 +39,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 
 	ftot = 0;
 
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
 		E2(1, j) = -omega1*p2(1, j) / p2m - omega2*l2(j) / l2m;
 		ftot(1) += f2(1, j);
@@ -48,7 +48,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 	}
 
 	if (ftot(1)>0)
-		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 		{											// Riscalo competitivita tenendo conto imprese morte
 			f2(1, j) /= ftot(1);
 			f2(2, j) /= ftot(2);
@@ -65,10 +65,10 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 	if (Em2(1) == 0)
 		plog("\n ERRORE: Em2(1)=0!!! ");
 
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
-		if (flagENTRY >= 2 && Ke(j)>0)							// Imprese appena entrate non producono
-		{														// e hanno market share nulla
+		if (flagENTRY >= 2 && Ke(j)>0)				// Imprese appena entrate non producono
+		{											// e hanno market share nulla
 			f2(1, j) = 0;
 			f2(2, j) = 0;
 			f2(3, j) = 0;
@@ -91,7 +91,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 	if (ftot(1) == 0 || ftot(2) == 0 || ftot(3) == 0)
 		plog("\n ERRORE: ftot=0!!!");
 	
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
 		f2(1, j) /= ftot(1);
 		f2(2, j) /= ftot(2);

@@ -19,9 +19,9 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 # ====== User parameters ======
 
 # Database files
-folder   <- "data/NOLH-16/Competitive2"                    # data files folder
-baseName <- "Competitive2" #"Sim1"                    # data files base name (same as .lsd file)
-varName <- "U"                         # analysis variable name
+folder   <- "data"                    # data files folder
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
+varName <- "U"                        # analysis variable name
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 onlyCross <- FALSE                    # use only cross validation to select model

@@ -4,11 +4,9 @@
 	--------------------
 
 	Equations that are not required for the model to run but may produce
-	useful statistics for analysis.
+	useful country- or sector-level statistics for analysis.
  
  ******************************************************************************/
-
-/*========================= COUNTRY-LEVEL STATISTICS =========================*/
 
 EQUATION( "Q2e" )
 /*
@@ -43,7 +41,7 @@ v[0] = 0;										// sum of utilizations
 CYCLE( cur, "Firm2" )
 	v[0] += VS( cur, "_Qu2e" );
 
-RESULT( v[0] / V( "N2" ) )
+RESULT( v[0] / V( "F2" ) )
 
 
 EQUATION( "Aavg2e" )
@@ -107,7 +105,7 @@ EQUATION( "V" )
 Effective vacancy rate (unfilled positions over total labor supply)
 */
 
-RESULT( ( V( "JO1" ) + V( "JO2" ) ) / V( "Le" ) )
+RESULT( ( VS( CAPMKTL1, "JO1" ) + VS( CONSMKTL1, "JO2" ) ) / V( "Le" ) )
 
 
 EQUATION( "Lentry" )
@@ -115,7 +113,7 @@ EQUATION( "Lentry" )
 Entry rate of labor (hires over total labor)
 */
 
-RESULT( ( V( "hires1e" ) + V( "hires2e" ) ) / V( "Le" ) )
+RESULT( ( VS( CAPMKTL1, "hires1e" ) + VS( CONSMKTL1, "hires2e" ) ) / V( "Le" ) )
 
 
 EQUATION( "Lexit" )
@@ -123,7 +121,8 @@ EQUATION( "Lexit" )
 Exit rate of labor (fires+quits over labor employed)
 */
 
-v[1] = V( "fires1e" ) + V( "quits1" ) + V( "fires2e" ) + V( "quits2" );
+v[1] = VS( CAPMKTL1, "fires1e" ) + VS( CAPMKTL1, "quits1" ) + 
+	   VS( CONSMKTL1, "fires2e" ) + VS( CONSMKTL1, "quits2" );
 
 RESULT( v[1] / V( "Le" ) )
 
@@ -270,7 +269,7 @@ CYCLE( cur, "Worker" )							// consider all workers
 
 v[6] = i > 0 ? v[1] / i : CURRENT;				// average of wages
 
-v[0] = V( "cpi" );								// consumer price index
+v[0] = VS( CONSMKTL1, "cpi" );					// consumer price index
 v[0] = t == 1 ? 1 : v[0];						// handle initial period
 
 // write results into parameters
@@ -278,13 +277,3 @@ WRITE( "wMaxEmp", v[2] );						// max wage
 WRITE( "wMinEmp", v[3] );						// min wage
 
 RESULT( v[6] / v[0] )
-
-
-/*=========================== FIRM-LEVEL STATISTICS ==========================*/
-
-EQUATION( "_Ld2gap" )
-/*
-Gap between the desired number of workers and the effective one
-*/
-
-RESULT( V( "_ind_ee2" ) ? 0 : V( "_Ld2e") - V( "_L2e" ) )

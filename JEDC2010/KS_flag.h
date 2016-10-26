@@ -74,8 +74,8 @@ int flagTC;						// Flag per progresso tecnico ESOGENO:
 
 int flagSCRAP;					// Flag for controlling old machines scrapping
 								// =0 no scrapping without substitution (new investment)
-								// =1 scrap old machines (>agemax) if not required for production
-								// =2 always scrap old machines (>agemax)
+								// =1 scrap old machines (>eta) if not required for production
+								// =2 always scrap old machines (>eta)
 
 double flagMuStick;				// Flag for mark-up return-to-the-average stickness
 								// =0 no mark-up return-to-the-average mechanism
@@ -93,7 +93,7 @@ int flagHeterWage;				// Flag for worker-level wage heterogeneity
 								// =0 homogeneous (same) wage to all workers
 								// =1 heterogeneous wages among workers/firms
 								
-int flagExpect;					// Define base data firms use to form demand expectations
+int flagEXP2;					// Define base data firms use to form demand expectations
 								// =0 effective past production data
 								// =1 effective past demand data
 								// =2 mean of past production and demand data

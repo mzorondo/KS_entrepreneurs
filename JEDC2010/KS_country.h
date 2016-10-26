@@ -45,8 +45,8 @@ struct KScountry
 #include "KS_constant.h"
 
 // Constructor
-KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
-		 T( lsdT ), N2max( lsdN2 ), N1max( lsdN1 ), N1f( lsdN1f )
+KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
+		 T( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), F1f( lsdF1f )
 {
 	// LSD crash management
 	void error_hard( const char *logText, const char *boxTitle, const char *boxText = "" );
@@ -62,8 +62,8 @@ KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
 	age = new int**[T];			// matrice 3D età macchine
 	vintProd = new vintageElem *[ T ];// vintages productivity simple table
 
-	firms2wgtd = new double [ N2max ];// table of market share cumulative weights
-	firms2ptr = new object *[ N2max ];// firms map table
+	firms2wgtd = new double [ F2max ];// table of market share cumulative weights
+	firms2ptr = new object *[ F2max ];// firms map table
 	
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
 		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || vintProd == NULL || 
@@ -75,15 +75,15 @@ KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
 
 	for(int i = 0; i < T; ++i)
 	{
-		g[i] = new double*[N1max];		
-		g_pb[i] = new double*[N1max];	
-		C_pb[i] = new double*[N1max];	
-		g_c[i] = new double*[N1max];	
-		gtemp[i] = new double*[N1max];	
-		s2A2[i] = new double*[N1max];	
-		CQ2A2[i] = new double*[N1max];	
-		age[i] = new int*[N1max];		
-		vintProd[ i ] = new vintageElem [ N1max ];
+		g[i] = new double*[F1max];		
+		g_pb[i] = new double*[F1max];	
+		C_pb[i] = new double*[F1max];	
+		g_c[i] = new double*[F1max];	
+		gtemp[i] = new double*[F1max];	
+		s2A2[i] = new double*[F1max];	
+		CQ2A2[i] = new double*[F1max];	
+		age[i] = new int*[F1max];		
+		vintProd[ i ] = new vintageElem [ F1max ];
 		
 		if( g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || g_c[i] == NULL || 
 			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL ||
@@ -93,16 +93,16 @@ KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
 			error_hard( msg, "Out of memory" );
 		}
 
-		for(int j = 0; j < N1max; ++j)
+		for(int j = 0; j < F1max; ++j)
 		{
-			g[i][j] = new double[N2max];		
-			g_pb[i][j] = new double[N2max];	
-			C_pb[i][j] = new double[N2max];	
-			g_c[i][j] = new double[N2max];	
-			gtemp[i][j] = new double[N2max];	
-			s2A2[i][j] = new double[N2max];	
-			CQ2A2[i][j] = new double[N2max];	
-			age[i][j] = new int[N2max];		
+			g[i][j] = new double[F2max];		
+			g_pb[i][j] = new double[F2max];	
+			C_pb[i][j] = new double[F2max];	
+			g_c[i][j] = new double[F2max];	
+			gtemp[i][j] = new double[F2max];	
+			s2A2[i][j] = new double[F2max];	
+			CQ2A2[i][j] = new double[F2max];	
+			age[i][j] = new int[F2max];		
 
 			if( g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || g_c[i][j] == NULL || 
 				gtemp[i][j] == NULL || s2A2[i][j] == NULL || CQ2A2[i][j] == NULL || age[i][j] == NULL )
@@ -120,7 +120,7 @@ KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
 	// de-allocate dynamic space for arrays
 	for(int i = 0; i < T; ++i)
 	{
-		for(int j = 0; j < N1max; ++j)
+		for(int j = 0; j < F1max; ++j)
 		{
 			delete [] g[i][j]; 
 			delete [] g_pb[i][j]; 
@@ -156,6 +156,9 @@ KScountry( int lsdT, int lsdN2, int lsdN1, int lsdN1f ):
 	delete [] firms2ptr;
 }
 
+// pointers to speed-up the access to individual market containers
+object *capMkt, *consMkt, *labMkt;
+
 // Define country level variables
 
 vintageElem **vintProd;			// global table of vintage
@@ -173,117 +176,114 @@ set firms1candidates;			// queue sector 1 job candidates
 list <int> op1;					// list of operating firms in sector 1
 list <int> op1w;				// list of operating firms in sector 1 worldwide
 
-Matrix W1{2, N1max};			// Ricchezza netta
-Matrix S1{2, N1max};			// Sales
-Matrix Deb1{2, N1max};			// Fatturato
-Matrix p1{2, N1max};			// Prezzo
-Matrix RD{2, N1max};			// Spesa R&D
-Matrix size1{2, N1max};			// Size imprese
-Matrix f1{2, N1max};			// Quota di mercato imprese 
-Matrix Ld1{2, N1max};			// Domanda di lavoro effective (after shortage adjustment)
-Matrix nclient{10, N1max};		// Numero clienti (up to last ten periods)
+Matrix W1{2, F1max};			// Ricchezza netta
+Matrix S1{2, F1max};			// Sales
+Matrix Deb1{2, F1max};			// Fatturato
+Matrix p1{2, F1max};			// Prezzo
+Matrix RD{2, F1max};			// Spesa R&D
+Matrix size1{2, F1max};			// Size imprese
+Matrix f1{2, F1max};			// Quota di mercato imprese 
+Matrix Ld1{2, F1max};			// Domanda di lavoro effective (after shortage adjustment)
+Matrix nclient{10, F1max};		// Numero clienti (up to last ten periods)
 
-RowVector Q1{N1max};			// Produzione (after labor shortage & financial constraint)
-RowVector Qd1{N1max};			// Produzione desiderata (after financial constraint)
-RowVector D1{N1max};			// Domanda
-RowVector tao{N1max};			// Generazione macchinario
-RowVector A1{N1max};			// Produttività macchinario prodotto
-RowVector Anew{N1max};			// Produttività nuovo macchinario
-RowVector A1inn{N1max};			// Produttività macchinario innovazione
-RowVector A1pinn{N1max};		// Produttività processo innovazione 
-RowVector A1imm{N1max};			// Produttività macchinario innovazione
-RowVector A1pimm{N1max};		// Produttività processo innovazione
-RowVector Pi1{N1max};			// Profitti
-RowVector Ld1d{N1max};			// Domanda di lavoro desired (before shortage adjustment)
-RowVector Ld1rd{N1max};			// Domanda lavoro R&D
-RowVector fires1{N1max};		// number of fired workers in period
-RowVector hires1{N1max};		// number of hired workers in period
-RowVector w1{N1max};			// average wage paid in previous period
-RowVector ee1{N1max};			// Vettore per entrata imprese
-RowVector ind_ee1{N1max};		// Vettore indici per entrata imprese
-RowVector Debmax1{N1max};		// Debito massimo
-RowVector debres1{N1max};		// Linea di credito residua
-RowVector div1{N1max};			// Dividendi
-RowVector die{N1max};
-RowVector c1{N1max};			// Costi produzione
-RowVector A1p{N1max};			// Produttività
-RowVector RDin{N1max};			// Spesa R&D innovazione
-RowVector RDim{N1max};			// Spesa R&D imitazione
-RowVector Inn{N1max};			// Vettore flag =1 se impresa innova
-RowVector Imm{N1max};			// Vettore flag =1 se impresa imita
-RowVector Pat{N1max};			// Vettore anni durata residua patent
-RowVector flagA1{N1max};		// Vettore di flag per file persistenza produttivita
-RowVector A1f{N1max};			// Vettore produttività imprese straniere
-RowVector A1pf{N1max};			// Vettore tecnologia imprse straniere
-RowVector A1w{N1max + N1f};		// Vettore tecnologia mondiale (frontiera esogena)
-RowVector A1pw{N1max + N1f};	// Vettore tecnologia mondiale (frontiera esogena)
-RowVector Patw{N1max + N1f};	// Vettore durata residua Patent con imprese mondiali
-RowVector Td{N1max};			// Vettore distanza tecnologica
-RowVector Tdw{N1max + N1f};		// Vettore distanza tecnologica mondiale
+RowVector Q1{F1max};			// Produzione (after labor shortage & financial constraint)
+RowVector Qd1{F1max};			// Produzione desiderata (after financial constraint)
+RowVector D1{F1max};			// Domanda
+RowVector A1{F1max};			// Produttività
+RowVector A1inn{F1max};			// Produttività processo innovazione 
+RowVector A1imm{F1max};			// Produttività processo innovazione
+RowVector B{F1max};				// Produttività macchinario prodotto
+RowVector Bnew{F1max};			// Produttività nuovo macchinario
+RowVector Binn{F1max};			// Produttività macchinario innovazione
+RowVector Bimm{F1max};			// Produttività macchinario innovazione
+RowVector Pi1{F1max};			// Profitti
+RowVector Ld1d{F1max};			// Domanda di lavoro desired (before shortage adjustment)
+RowVector Ld1rd{F1max};			// Domanda lavoro R&D
+RowVector fires1{F1max};		// number of fired workers in period
+RowVector hires1{F1max};		// number of hired workers in period
+RowVector w1{F1max};			// average wage paid in previous period
+RowVector ind_ee1{F1max};		// Vettore indici per entrata imprese
+RowVector ind_op1{F1max};		// Vector indicating operating firms
+RowVector Debmax1{F1max};		// Debito massimo
+RowVector debres1{F1max};		// Linea di credito residua
+RowVector div1{F1max};			// Dividendi
+RowVector die{F1max};
+RowVector c1{F1max};			// Costi produzione
+RowVector RDin{F1max};			// Spesa R&D innovazione
+RowVector RDim{F1max};			// Spesa R&D imitazione
+RowVector Inn{F1max};			// Vettore flag =1 se impresa innova
+RowVector Imm{F1max};			// Vettore flag =1 se impresa imita
+RowVector Pat{F1max};			// Vettore anni durata residua patent
+RowVector A1f{F1max};			// Vettore tecnologia imprse straniere
+RowVector A1w{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
+RowVector Bf{F1max};			// Vettore produttività imprese straniere
+RowVector Bw{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
+RowVector Patw{F1max + F1f};	// Vettore durata residua Patent con imprese mondiali
+RowVector Td{F1max};			// Vettore distanza tecnologica
+RowVector Tdw{F1max + F1f};		// Vettore distanza tecnologica mondiale
 
 // Imprese settore manifatturiero
 
 list <int> op2;					// list of operating firms in sector 2
 
-Matrix D2{5, N2max};			// Domanda (N2max = numero imprese, 5 = memoria tempo)
-Matrix D2pot{5, N2max};			// Potential demand effecyively faced by firms
-Matrix De{3, N2max};			// Domanda attesa
-Matrix f2{3, N2max};			// Market share
-Matrix E2{2, N2max};			// Competitivita
-Matrix c2{2, N2max};			// Costo unitario di produzione
-Matrix Q2{2, N2max};			// Produzione (after labor shortage & financial constraint)
-Matrix N{2, N2max};				// Scorte
-Matrix Nm{2, N2max};
-Matrix W2{2, N2max};			// Ricchezza netta
-Matrix size2{2, N2max};			// Size imprese
-Matrix I{2, N2max};				// Investimento totale impresa
-Matrix EI{2, N2max};			// Investimento espansione effettivo
-Matrix SI{2, N2max};			// Investimento sostituzione
-Matrix S2{2, N2max};			// Fatturato
-Matrix Deb2{2, N2max};			// Stock debito
-Matrix p2{2, N2max};			// Prezzo
-Matrix mu2{2, N2max};			// Vettore mark-up
-Matrix Ld2{2, N2max};			// Domanda di lavoro effective (after shortage adjustment)
+Matrix D2{5, F2max};			// Domanda (F2max = numero imprese, 5 = memoria tempo)
+Matrix D2pot{5, F2max};			// Potential demand effecyively faced by firms
+Matrix De{3, F2max};			// Domanda attesa
+Matrix f2{3, F2max};			// Market share
+Matrix E2{2, F2max};			// Competitivita
+Matrix c2{2, F2max};			// Costo unitario di produzione
+Matrix Q2{2, F2max};			// Produzione (after labor shortage & financial constraint)
+Matrix N{2, F2max};				// Scorte
+Matrix Nm{2, F2max};
+Matrix W2{2, F2max};			// Ricchezza netta
+Matrix size2{2, F2max};			// Size imprese
+Matrix I{2, F2max};				// Investimento totale impresa
+Matrix EI{2, F2max};			// Investimento espansione effettivo
+Matrix SI{2, F2max};			// Investimento sostituzione
+Matrix S2{2, F2max};			// Fatturato
+Matrix Deb2{2, F2max};			// Stock debito
+Matrix p2{2, F2max};			// Prezzo
+Matrix mu2{2, F2max};			// Vettore mark-up
+Matrix Ld2{2, F2max};			// Domanda di lavoro effective (after shortage adjustment)
 
 ColumnVector Em2{2};			// Competitivita media settore manifatturiero
 
-RowVector EId{N2max};			// Investimento espansione desiderato
-RowVector SId{N2max};			// Investimento sostituzione desiderato
-RowVector A2{N2max};			// Produttivita media
-RowVector A2e{N2max};			// Produttivita effettiva
-RowVector A2p{N2max};			// Potential productivity considering labor skills
-RowVector s2{N2max};			// Average labor skills
-RowVector c2e{N2max};			// Costo di produzione effettivo
-RowVector Ld2d{N2max};			// Domanda di lavoro desired (before shortage adjustment)
-RowVector fires2{N2max};		// number of fired workers in period
-RowVector hires2{N2max};		// number of hired workers in period
-RowVector w2{N2max};			// average wage paid in previous period
-RowVector l2{N2max};			// Domanda non soddisfatta
-RowVector n_mach{N2max};		// Numero macchine impresa j
-RowVector age_mach{N2max};		// Weighted average age of macchine impresa j
-RowVector Qd{N2max};			// Produzione desiderata (before financial constraint)
-RowVector Qd2{N2max};			// Produzione desiderata (after financial constraint)
-RowVector K{N2max};				// Capitale
-RowVector Kd{N2max};			// Capitale desiderato
-RowVector Ktrig{N2max};			// Capitale trigger
-RowVector Ktop{N2max};			// Capitale max
-RowVector Ke{N2max};			// Capitale imprese entranti
-RowVector Pi2{N2max};			// Profitti
-RowVector ueff{N2max};			// Percentuale utilizzo capacità produttiva
-RowVector ee2{N2max};			// Vettore per entrata imprese
-RowVector ind_ee2{N2max};		// Vettore indici per entrata imprese
-RowVector dN{N2max};			// Variazione scorte
-RowVector dNm{N2max};
-RowVector Debmax2{N2max};		// Debito massimo
-RowVector debres2{N2max};		// Linea dicredito residua
-RowVector fornit{N2max};		// Indice fornitore macchine
-RowVector Cmach{N2max};			// Costo macchine
-RowVector Ne{N2max};			// Scorte attese
-RowVector mol{N2max};			// Margine operativo lordo
-RowVector CF{N2max};			// Cash Flow
-RowVector div2{N2max};
-RowVector flagA2{N2max};		// Vettore flag per file produttività
-RowVector Kexp{N2max};			// Vettore flag per aspettative con entry a K variabile settore 2
+RowVector EId{F2max};			// Investimento espansione desiderato
+RowVector SId{F2max};			// Investimento sostituzione desiderato
+RowVector A2{F2max};			// Produttivita media
+RowVector A2e{F2max};			// Produttivita effettiva
+RowVector A2p{F2max};			// Potential productivity considering labor skills
+RowVector s2{F2max};			// Average labor skills
+RowVector c2e{F2max};			// Costo di produzione effettivo
+RowVector Ld2d{F2max};			// Domanda di lavoro desired (before shortage adjustment)
+RowVector fires2{F2max};		// number of fired workers in period
+RowVector hires2{F2max};		// number of hired workers in period
+RowVector w2{F2max};			// average wage paid in previous period
+RowVector l2{F2max};			// Domanda non soddisfatta
+RowVector n_mach{F2max};		// Numero macchine impresa j
+RowVector age_mach{F2max};		// Weighted average age of macchine impresa j
+RowVector Qd{F2max};			// Produzione desiderata (before financial constraint)
+RowVector Qd2{F2max};			// Produzione desiderata (after financial constraint)
+RowVector K{F2max};				// Capitale
+RowVector Kd{F2max};			// Capitale desiderato
+RowVector Ktrig{F2max};			// Capitale trigger
+RowVector Ktop{F2max};			// Capitale max
+RowVector Ke{F2max};			// Capitale imprese entranti
+RowVector Pi2{F2max};			// Profitti
+RowVector ueff{F2max};			// Percentuale utilizzo capacità produttiva
+RowVector ind_ee2{F2max};		// Vettore indici per entrata imprese
+RowVector ind_op2{F2max};		// Vector indicating operating firms
+RowVector dN{F2max};			// Variazione scorte
+RowVector dNm{F2max};
+RowVector Debmax2{F2max};		// Debito massimo
+RowVector debres2{F2max};		// Linea dicredito residua
+RowVector fornit{F2max};		// Indice fornitore macchine
+RowVector Cmach{F2max};			// Costo macchine
+RowVector Ne{F2max};			// Scorte attese
+RowVector mol{F2max};			// Margine operativo lordo
+RowVector CF{F2max};			// Cash Flow
+RowVector div2{F2max};
+RowVector Kexp{F2max};			// Vettore flag per aspettative con entry a K variabile settore 2
 
 // Variabili Generali
 
@@ -296,12 +296,12 @@ double ***s2A2;					// 3D matrix learning-by-using skill of firm j operating eac
 double ***CQ2A2;				// 3D matrix cumulative production of firm j on each machine vintage
 int ***age;						// matrice 3D età macchine
 
-Matrix A{T, N1max};				// Matrice che contiene produttivita macchine esistenti
-Matrix Match{N2max, N1max};		// Matrice matching tra fornitori/client
-Matrix mat2d{T, N1max};
-Matrix sp2A2{T, N1max};			// Matrix of public skill level operating each machine vintage
-Matrix sm2A2c{T, N1max};			// Matrix of weighted average skill of firms operating each machine vintage (current)
-Matrix sm2A2l{T, N1max};			// Matrix of weighted average skill of firms operating each machine vintage (last)
+Matrix A{T, F1max};				// Matrice che contiene produttivita macchine esistenti
+Matrix Match{F2max, F1max};		// Matrice matching tra fornitori/client
+Matrix mat2d{T, F1max};
+Matrix sp2A2{T, F1max};			// Matrix of public skill level operating each machine vintage
+Matrix sm2A2c{T, F1max};			// Matrix of weighted average skill of firms operating each machine vintage (current)
+Matrix sm2A2l{T, F1max};			// Matrix of weighted average skill of firms operating each machine vintage (last)
 
 ColumnVector Am{2};				// Produttività media
 ColumnVector cpi{2};			// Indice prezzi al consumo
@@ -313,11 +313,15 @@ ColumnVector diff_w{2};			// Diff. prima salario
 ColumnVector diff_cpi{2};		// Diff. cpi
 ColumnVector GDP{3};			// GDP
 ColumnVector Divtot{2};			// Dividendi totali
-ColumnVector A1front{2};		// Produttività macchinari frontiera esogena
-ColumnVector A1pfront{2};		// Produttività processo frontiera esogena
-ColumnVector A1top{2};			// Produttività macchinari frontiera endogena
-ColumnVector A1ptop{2};			// Produttività processo frontiera endogena
+ColumnVector A1front{2};		// Produttività processo frontiera esogena
+ColumnVector A1top{2};			// Produttività processo frontiera endogena
+ColumnVector Bfront{2};			// Produttività macchinari frontiera esogena
+ColumnVector Btop{2};			// Produttività macchinari frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
+ColumnVector F1{2};				// Numero imprese industria 1
+ColumnVector F2{2};				// Numero imprese industria 2
+ColumnVector mc1{2};			// Market condition sector 1 (liquid assets vs. debt ratio)
+ColumnVector mc2{2};			// Market condition sector 2 (liquid assets vs. debt ratio)
 
 double Cons;					// Consumi
 double Cpast;					// unfilled consumption from previous period
@@ -365,6 +369,8 @@ double LSe;
 double d_cpi;
 double d_Am;
 double d_U;
+double Umean;
+double Ushort;					// short term unemployment rate
 double Qtot1;
 double Qtot2;
 double W1m;
@@ -384,15 +390,15 @@ double nmachprod;
 double nmp_temp;
 double Amax;
 double prestmax;
-double A1m;
+double Bm;
 double Itot;
 double D1tot;
 double npayback;
-double mintao;
 double Q2tot;
 double D2tot;
 double machtemp;
 double Am1;
+double Am1bis;
 double Am2;
 double p1m;
 double c1m;
@@ -407,11 +413,7 @@ double ageavg;
 double dNmtot;
 double Cmon;
 double GDPm;
-double A_mi;
-double A1_mi;
-double A_sd;
-
-double LD0; // Variabili in più rispetto a inv_GD
+double LD0; 					// Variabili in più rispetto a inv_GD
 double Pi20;
 double avg_Pi2;
 double Pi10;
@@ -421,8 +423,9 @@ double GDPonPi1;
 double GDPonPi2;
 double dNonGDP;
 double IonK;
-double dNtot2;
 double rw;
+double wSD;						// log wages standard deviation
+double tenure;					// average worker tenure
 double nclientmax;
 double contQI;
 double contalfasup;
@@ -431,8 +434,7 @@ double contINN;
 double contIMM;
 double contfront;
 double contfront2;
-double contA1entry;
-double contA1front;
+double contBentry;
 double contFE;
 double contcpi1;
 double contppi1;
@@ -460,8 +462,8 @@ double parbermax1;
 double tbermax;
 double tbermax1;
 double ninv;
+double Bmax;
 double A1max;
-double A1pmax;
 double Km;
 double Tdtot;
 double tax1;
@@ -469,7 +471,6 @@ double p1prova;
 double DebonGDPm1;
 double DebonGDPm2;
 double contSI;
-double Umean;
 double contMONOP;
 double H1;
 double H2; 
@@ -484,23 +485,20 @@ double N2hI;
 double N2lEI;
 double N2hEI;
 double contmach;
-double A1fmax;
-double A1pfmax;
-double A1fmin;
-double A1pfmin;
-double A1favg;
-double A1pfavg;
-double A1fstd;
-double A1pfstd;
-double Am1bis;
 double A1avg;
-double A1pavg;
-double tenure;					// average worker tenure
-double Ushort;					// short term unemployment rate
-double wSD;						// log wages standard deviation
+double A1logm;
+double A1favg;
+double A1fmax;
+double A1fmin;
+double A1fsd;
+double A2logm;
+double A2sd;
+double Bfmax;
+double Bfmin;
+double Bfavg;
+double Bfsd;
+double Bavg;
 
-int N1;						// Numero imprese industria 1
-int N2;						// Numero imprese industria 2
 int i;							// Indici per cicli
 int j;							
 int t;
@@ -522,27 +520,10 @@ int t0;
 int t00;
 int cont;
 int newbroch;					// Numero di nuovi clienti da contattare
-int step;
-int stepbis;
 int nextmax1;
 int nextmax2;
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
 
-list <int>::iterator it1, it2, it3;	// iterators to cycle through firms
+list < int >::iterator it1, it2, it3;	// iterators to cycle through firms
 };
-
-//-------------------------------------------------------------------------------------------
-
-// read helpers for Newmat objects in GDB
-double __attribute__ (( noinline )) mat( Matrix const &m, int i, int j )	
-{
-	asm( "" );					// prevent inlining
-	return m( i, j );
-}
-
-double __attribute__ (( noinline )) vec( RowVector const &m, int i )	
-{
-	asm( "" );					// prevent inlining
-	return m( i );
-}

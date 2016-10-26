@@ -8,7 +8,7 @@
  
  ******************************************************************************/
 
-/*------------------------------ Key equations -------------------------------*/
+/*============================== KEY EQUATIONS ===============================*/
 
 EQUATION( "_Qp" )
 /*
@@ -21,8 +21,8 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
     END_EQUATION( 0 );							// no production
 
 v[2] = V( "_vintage" );							// worker current vintage
-v[3] = V( "flagFirmLBU" );						// firm-level learning-by-use
-v[4] = V( "flagWorkerLBU" );					// worker-level learning-by-use
+v[3] = VS( GRANDPARENT, "flagFirmLBU" );		// firm-level learning-by-use
+v[4] = VS( GRANDPARENT, "flagWorkerLBU" );		// worker-level learning-by-use
 
 // identify worker-specific vintage
 if ( v[2] > 0 )									// valid vintage?
@@ -32,7 +32,7 @@ if ( v[2] > 0 )									// valid vintage?
 }
 else											// no associated vintage
 {
-	v[5] = V( "topVint2" );						// top productivity vintage
+	v[5] = VS( CONSMKTL2, "topVint2" );			// top productivity vintage
 	i = T0( v[5] ) - 1;
 	j = FIRM1( v[5] ) - 1;
 }
@@ -46,17 +46,17 @@ if ( v[3] || v[4] == 1 || v[4] == 3 )			// vintage skills?
 		{	
 			cur = V_EXT( extWorker, employer2 );// pointer to employer
 			k = VS( cur, "ID2" ) - 1;			// employer ID
-			v[1] = VS_3A_COUNTRY( PARENT, s2A2, i, j, k );	// employer skills
-		}
+			v[1] = VS_3A_COUNTRY( GRANDPARENT, s2A2, i, j, k );
+		}										// employer skills
 		else
 			v[1] = V( "_sV" ); 					// worker vintage skills
 	}
 	else
 	{											// no vintage assigned, use
 		if ( v[3] )								// if firm level learning is on
-			v[1] = VS_O_COUNTRY( PARENT, sp2A2, i + 1, j + 1 );// public skills
-		else
-			v[1] = VS_2S_COUNTRY( PARENT, vintProd, i, j, sVp );
+			v[1] = VS_O_COUNTRY( GRANDPARENT, sp2A2, i + 1, j + 1 );
+		else									// public skills
+			v[1] = VS_2S_COUNTRY( GRANDPARENT, vintProd, i, j, sVp );
 												// public skills (worker level)
 	}
 }
@@ -64,9 +64,9 @@ else											// tenure skills
 	v[1] = 1; 									// do not affect productivity
 
 // worker effective productivity
-v[0] = v[1] * VS_O_COUNTRY( PARENT, A, i + 1, j + 1 );
+v[0] = v[1] * VS_O_COUNTRY( GRANDPARENT, A, i + 1, j + 1 );
 
-RESULT( v[0] * V( "laborScale" ) )				// Qp = Aeff * scale
+RESULT( v[0] * VS( PARENT, "laborScale" ) )		// Qp = Aeff * scale
 
 
 EQUATION( "_vintage" )
@@ -98,7 +98,7 @@ Worker compounded skills in last period, due to the worker-level learning from
 vintage learning-by-doing (50%) and tenure experience (50%) in the [0,1] range
 */
 
-RESULT( ( V( "_sV" ) + V( "_sT" ) / V( "sTmax" ) ) / 2 )
+RESULT( ( V( "_sV" ) + V( "_sT" ) / VS( PARENT, "sTmax" ) ) / 2 )
 
 
 EQUATION( "_sV" )
@@ -107,22 +107,22 @@ Worker skills in last period, due to technology vintage learning-by-using.
 Vintage skills are in the [0,1] range.
 */
 
-i = V( "flagWorkerLBU" );						// worker-level learning mode
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 
 v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
 if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
-	END_EQUATION( V( "sigmaA2" ) );				// skills = public skills
+	END_EQUATION( VS( CONSMKTL2, "sigmaA2" ) );	// skills = public skills
 
 v[2] = VL( "_CQ", 1 );
 
 if ( v[2] == 0 )								// no production yet
-	v[0] = VS_2S_COUNTRY( PARENT, vintProd, 
+	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, 
 						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sVp );
 												// start with public skills
 else
-	v[0] = CURRENT + V( "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
+	v[0] = CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
 					 CURRENT * ( 1 - CURRENT );
 												// update skills
 RESULT( v[0] )
@@ -134,14 +134,14 @@ Worker skills in last period, due to tenure learning-by-doing.
 Tenure skills are >= 1 and unbounded.
 */
 
-i = V( "flagWorkerLBU" );						// worker-level learning mode
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 	
 if ( V( "_age" ) == 1 )							// just "born"?
-	END_EQUATION( VL( "sTmin", 1 ) );			// get minimum existing skills
+	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
 
-v[1] = V( "delta" );							// tenure learning rate
+v[1] = VS( PARENT, "tau" );						// tenure learning rate
 
 switch ( ( int ) V( "_employed" ) )				// employment status
 {
@@ -149,7 +149,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		v[0] = CURRENT / ( 1 + v[1] );			// decrease skills
 		break;
 	case 1:										// sector 1
-		switch ( ( int ) V( "flagLearnSect1" ) )
+		switch ( ( int ) VS( GRANDPARENT, "flagLearnSect1" ) )
 		{
 			case 0:
 				v[0] = CURRENT;					// keep skills
@@ -161,7 +161,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
 				break;
 			case 3:
-				v[0] = VL( "sTmin1", 1 );		// minimum skills in sector 1
+				v[0] = VLS( CAPMKTL2, "sTmin1", 1 );// minimum skills in sector 1
 				break;
 		}
 		break;
@@ -175,7 +175,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 			v[0] = CURRENT  * ( 1 + v[1] );		// increase skills
 }
 
-RESULT( max( v[0], VL( "sTmin", 1 ) ) )			// minimum skills is current min
+RESULT( max( v[0], VLS( PARENT, "sTmin", 1 ) ) )// minimum skills is current min
 
 
 EQUATION( "_age" )
@@ -184,7 +184,7 @@ Worker working age. Accumulates age and make worker to reborn after retirement.
 New "born" worker goes immediately to the labor market under minimum skills.
 */
 
-i = V( "Tr" );									// retirement age
+i = VS( PARENT, "Tr" );							// retirement age
 if ( i == 0 || CURRENT <= i )					// lives until retirement if any
 	v[0] = CURRENT + 1;							// simply gets older
 else
@@ -198,18 +198,19 @@ EQUATION( "_searchProb" )
 Probability of searching for job in period (individual)
 */
 
-switch ( ( int ) V( "flagSearchDisc" ) )		// handle discouragement mode
+// handle discouragement mode
+switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
 {
 	case 0:										// always search
 		v[0] = 1;
 		break;
 
 	case 1:										// global search
-		v[0] = V( "searchProb" );
+		v[0] = VS( PARENT, "searchProb" );
 		break;
 
 	case 2:										// individual search
-		v[1] = V( "lambda" );
+		v[1] = VS( PARENT, "lambda" );
 		v[2] = V( "_Tu" );						// periods unemployed
 		v[0] = v[1] * exp( - v[1] * v[2] );		// compute individual prob.
 		break;
@@ -228,7 +229,7 @@ at least fot one firm.
 
 EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
 
-if ( V( "_age" ) >= V( "Tr" ) )					// don't apply if retiring
+if ( V( "_age" ) >= VS( PARENT, "Tr" ) )		// don't apply if retiring
 	END_EQUATION( 0 );
 
 k = V( "_employed" );							// employment status
@@ -240,18 +241,18 @@ if ( k == 2 )									// employed in sector 2?
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
 	{
-		v[1] = V( "nQempChg" );					// # firms to queue for employed
-		v[2] = V( "flagSearchModeChg" );        // worker search mode
+		v[1] = VS( PARENT, "nQempChg" );		// # firms to queue for employed
+		v[2] = VS( GRANDPARENT, "flagSearchModeChg" );	// worker search mode
 		i = 0;									// correct assumption
 	}
 }
 if ( i )										// use pre-change values
 {
-	v[1] = V( "nQemp" );						// # firms to queue for employed
-	v[2] = V( "flagSearchMode" );				// worker search mode
+	v[1] = VS( PARENT, "nQemp" );				// # firms to queue for employed
+	v[2] = VS( GRANDPARENT, "flagSearchMode" );	// worker search mode
 }
 
-v[3] = k ? v[1] : V( "nQunemp");				// max num. of queues to apply
+v[3] = k ? v[1] : VS( PARENT, "nQunemp");		// max num. of queues to apply
 if ( v[3] == 0 )								// no applications to do?
 	END_EQUATION( 0 );							// just quit
 
@@ -267,7 +268,7 @@ switch ( ( int ) v[2] )							// process specific search mode
 			v[4] = 0;
 		break;
 	case 2:										// search if wage below average
-		if ( VL( "_w", 1 ) < VL( "woAvg2", 1 ) )
+		if ( VL( "_w", 1 ) < VLS( CONSMKTL2, "woAvg2", 1 ) )
 			v[4] = V( "_searchProb" ) * v[3];
 		else
 			v[4] = 0;
@@ -280,10 +281,10 @@ else
 	h = floor( v[4] );
 
 // apply to each queue, until all are done, skipping repeated firms
-V( "firms2wgtd" );								// make sure weights are updat. 
-double *weight = VS_P_COUNTRY( PARENT, firms2wgtd );	// firms weights vector
+VS( CONSMKTL2, "firms2wgtd" );					// make sure weights are updat. 
+double *weight = VS_P_COUNTRY( GRANDPARENT, firms2wgtd );// firms weights vector
 i = 0; 											// number of iterations limiter
-j = V( "N2" );									// number of firms
+j = VS( CONSMKTL2, "F2" );					// number of operating firms
 while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 {
 	double acMS = RND;							// take a random number in [0,1]
@@ -296,7 +297,9 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 	int firm = f - weight + 1;
 	if ( firm > j )								// work-around for errors
 		firm = j;
-	cur1 = VS_1P_COUNTRY( PARENT, firms2ptr, firm - 1 );	// target firm pointer
+	
+	// target firm pointer
+	cur1 = VS_1P_COUNTRY( GRANDPARENT, firms2ptr, firm - 1 );
 	
 	if ( k != 2 || cur1 != cur )				// don't submit to employer
 	{
@@ -327,7 +330,7 @@ CYCLE_EXT( it, extWorker, targetFirms )
 	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
 
 if ( h > 0 && k != 1 )							// apply to setor 1 if not there
-	VS_OS_COUNTRY( PARENT, firms1candidates, push_back, applic );	
+	VS_OS_COUNTRY( GRANDPARENT, firms1candidates, push_back, applic );	
 												// sector 1 queue pool
 
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
@@ -340,7 +343,7 @@ Adjust employed workers wages according to indexation rules.
 */
 
 h = V( "_employed" );							// employment situation
-v[14] = V( "flagHeterWage" );					// heterogeneous wage mode
+v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
 
 // select the correct parameter values for post-change type of firms
 i = 1;											// assume pre-change firm
@@ -349,20 +352,20 @@ if ( h == 2 )									// employed in sector 2?
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
 	{
-		v[15] = V( "flagIndexWageChg" );		// wage indexation mode
-		v[16] = V( "flagFireRuleChg" );			// firm firing rule
+		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );	// wage indexation mode
+		v[16] = VS( GRANDPARENT, "flagFireRuleChg" );	// firm firing rule
 		i = 0;									// correct assumption
 	}
 }
 if ( i )										// use pre-change values
 {
-	v[15] = V( "flagIndexWage" );				// wage indexation mode
-	v[16] = V( "flagFireRule" );				// firm firing rule
+	v[15] = VS( GRANDPARENT, "flagIndexWage" );	// wage indexation mode
+	v[16] = VS( GRANDPARENT, "flagFireRule" );	// firm firing rule
 }
 
 if ( ! h )										// unemployed?
-	if ( V( "flagC" ) == 2 )					// unemployment wage available?
-		v[0] = V( "wUnemp" );					// use benefit
+	if ( VS( GRANDPARENT, "flagC" ) == 2 )		// unemployment wage available?
+		v[0] = VS( PARENT, "wUnemp" );			// use benefit
 	else
 		v[0] = 0;
 else
@@ -371,7 +374,7 @@ else
 		END_EQUATION( CURRENT );
 
 	if ( v[14] == 0 )							// homogeneous wages
-		END_EQUATION( V( "w" ) );				// use K+S generated value
+		END_EQUATION( VS( PARENT, "w" ) );		// use K+S generated value
 
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
 	{
@@ -379,16 +382,16 @@ else
 		END_EQUATION( VS( cur, "_wo2" ) );		// use current offered wage
 	}
 	
-	v[1] = V( "psi1" );							// inflation adjust. parameter
-	v[2] = V( "psi2" );							// general prod. adjust. param.
-	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[4] = V( "psi4" );							// firm prod. adjust. parameter
-	v[5] = V( "d_cpi" );						// inflation variation
-	v[6] = V( "d_Am");							// general productivity variat.
-	v[7] = VL( "d_Ue", 1 );						// unemployment variation
+	v[1] = VS( PARENT, "psi1" );				// inflation adjust. parameter
+	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
+	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
+	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
+	v[5] = VS( CONSMKTL2, "d_cpi" );			// inflation variation
+	v[6] = VS( GRANDPARENT, "d_Am");			// general productivity variat.
+	v[7] = VLS( PARENT, "d_Ue", 1 );			// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = V( "d_Am1");						// sector 1 productivity variat.
+		v[8] = VS( CAPMKTL2, "d_Am1");			// sector 1 productivity variat.
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
@@ -400,7 +403,7 @@ else
 			else
 				v[8] = VL( "_d_Qp", 1 );		// delta pot. prod. (worker)
 	}
-	if ( V( "flagNegProdWage" ) == 1 )			// negative product. floor?
+	if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 ) // negative product. floor?
 		v[8] = max( 0, v[8] );					// apply limit if enabled
 
 	// make sure total productivity effect is bounded to 1
@@ -417,13 +420,14 @@ else
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + V( "rho" ) * VS( cur, "_d_Qd2e" ) / VLS( cur, "_Q2e", 1 );
+		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_d_Qd2e" ) / 
+										  VLS( cur, "_Q2e", 1 );
 		v[0] = max( v[0], v[10] );
 	}
 }
 
 // check for abnormal change
-v[11] = V( "wcapx" );							// wage cap multiplier
+v[11] = VS( PARENT, "wcapx" );					// wage cap multiplier
 if ( v[11] > 0 )
 {
 	v[12] = v[0] / CURRENT;						// calculate multiple
@@ -438,7 +442,7 @@ if ( v[11] > 0 )
 }
 	
 // under minimum wage?
-v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust if necessary
+v[0] = max( v[0], VS( PARENT, "wMinPolicy" ) );	// adjust if necessary
 
 RESULT( v[0] )
 
@@ -448,7 +452,7 @@ EQUATION( "_wR" )
 Reservation wage
 */
 
-RESULT( V( "wUnemp" ) )							// unemployed wage (benefit)
+RESULT( VS( PARENT, "wUnemp" ) )				// unemployed wage (benefit)
 
 
 EQUATION( "_ws" )
@@ -456,7 +460,7 @@ EQUATION( "_ws" )
 Satisfacing wage
 */
 
-j = V( "Ts" );									// wage memory
+j = VS( PARENT, "Ts" );							// wage memory
 
 if ( j == 0 )									// no memory?
 	END_EQUATION( V( "_wR" ) )
@@ -473,18 +477,18 @@ EQUATION( "_wr" )
 Requested/required wage to accept job offer
 */
 
-if ( V( "flagHeterWage" ) == 0 )				// centralized wage setting?
-	END_EQUATION( V( "w" ) );
+if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
+	END_EQUATION( VS( PARENT, "w" ) );
 
 if ( ! V( "_employed" ) )						// unemployed?
 	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
 else
-	v[0] = V( "_w" ) * ( 1 + V( "epsilon" ) );	// no: base on last wage
+	v[0] = V( "_w" ) * ( 1 + VS( PARENT, "epsilon" ) );	// no: base on last wage
 
-v[0] = max( v[0], V( "wMinPolicy" ) );			// adjust to minimum if needed
+v[0] = max( v[0], VS( PARENT, "wMinPolicy" ) );	// adjust to minimum if needed
 
 // check for abnormal change
-v[1] = V( "wcapx" );							// wage cap multiplier
+v[1] = VS( PARENT, "wcapx" );					// wage cap multiplier
 if ( CURRENT > 0 && v[1] > 0 )
 {
 	v[2] = v[0] / CURRENT;						// calculate multiple
@@ -493,7 +497,7 @@ if ( CURRENT > 0 && v[1] > 0 )
 	{
 		v[4] = v[0];
 		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
-		LOG( "\n Abnormal wage adjustment (t=%d/worker=%d): %.2lf to %.2lf (%.1lfx), capped at %.2lf",
+		LOG( "\n Large wage change (t=%d/worker=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID" ), CURRENT, v[4], v[3], v[0] );
 	}
 }
@@ -501,7 +505,7 @@ if ( CURRENT > 0 && v[1] > 0 )
 RESULT( v[0] )
 
 
-/*---------------------------- Support equations -----------------------------*/
+/*============================ SUPPORT EQUATIONS =============================*/
 
 EQUATION( "_Te" )
 /*
@@ -541,7 +545,7 @@ Worker productivity change rate (%)
 */
 
 v[1] = VL( "_Qp", 1 );
-v[2] = V( "mdw" );								// multiple to define limits
+v[2] = VS( GRANDPARENT, "mdw" );				// multiple to define limits
 
 v[0] = ( v[1] != 0 ) ? V( "_Qp" ) / v[1] - 1 : 0;
 

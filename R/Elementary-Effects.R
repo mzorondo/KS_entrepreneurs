@@ -19,7 +19,7 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 # Database files / time steps to use
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
-varName <- ""						  # analysis variable name
+varName <- "U"					              # analysis variable name
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 

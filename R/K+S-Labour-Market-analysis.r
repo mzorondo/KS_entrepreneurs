@@ -27,8 +27,8 @@ logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
 aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
                                 "LD2dtot", "V", "Lentry", "Lexit", "tenure",
                                 "U", "wGini", "wSD", "diff_w", "sAvg", "ppi",
-                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1", "next2", 
-								"Mutot", "H1", "H2", "DF1", "DF2", "Eavg2" ) )
+                                "cpi", "diff_cpi", "d_Am", "A2sd", "next1", "next2",
+							                	"Mutot", "H1", "H2", "DF1", "DF2", "Eavg2" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",

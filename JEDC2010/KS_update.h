@@ -1,4 +1,4 @@
-void UPDATE(void)							// Aggiorno variabili per prossimo turno
+void UPDATE(void)									// Aggiorno variabili per prossimo turno
 {
 	Em2(2) = Em2(1);
 	Am(2) = Am(1);
@@ -15,13 +15,16 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 	G(2) = G(1);
 	Divtot(2) = Divtot(1);
 	Ir2 = Ir;
-	dNtot2 = dNtot;
+	Bfront(2) = Bfront(1);
 	A1front(2) = A1front(1);
-	A1pfront(2) = A1pfront(1);
+	Btop(2) = Btop(1);
 	A1top(2) = A1top(1);
-	A1ptop(2) = A1ptop(1);
+	F1(2) = F1(1);
+	F2(2) = F2(1);
+	mc1(2) = mc1(1);
+	mc2(2) = mc2(1);
 	
-	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )
+	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
 		W1(2, i) = W1(1, i);
 		S1(2, i) = S1(1, i);
@@ -33,7 +36,7 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		Ld1(2, i) = Ld1(1, i);
 	}
 
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
 		E2(2, j) = E2(1, j);
 		f2(3, j) = f2(2, j);
@@ -63,10 +66,11 @@ void UPDATE(void)							// Aggiorno variabili per prossimo turno
 		size2(2, j) = size2(1, j);
 		Ld2(2, j) = Ld2(1, j);
 
-		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// Aumento eta macchine
-			for (tt = t0; tt <= t; tt++)
-				if (gtemp[tt - 1][i - 1][j - 1] > 0)
-					age[tt - 1][i - 1][j - 1]++;
+		for ( i = 1; i <= F1max; ++i )					// run over vintages from firms operating or not  
+			for ( tt = t0; tt <= t; ++tt )				// Aumento eta macchine
+				if ( A( tt, i ) > 0 )					// only if vintage was actually produced
+					if (gtemp[tt - 1][i - 1][j - 1] > 0)
+						age[tt - 1][i - 1][j - 1]++;
 	}
 }
 
@@ -78,17 +82,13 @@ void OVERBOOST(void)
 	t00 = t0;
 	flag = 0;
 	
-	mintao = DBL_MAX;
-	for ( it1 = op1.begin(), i = *it1; it1 != op1.end() && flag == 0; ++it1, i = *it1 )
-		if ( tao( i ) < mintao )
-			mintao = tao( i );
-
 	for (tt = t00; tt <= t && flag == 0; tt++)
 	{
-		for ( it1 = op1.begin(), i = *it1; it1 != op1.end() && flag == 0; ++it1, i = *it1 )
-			for ( it2 = op2.begin(), j = *it2; it2 != op2.end() && flag == 0; ++it2, j = *it2 )
-				if (g[tt - 1][i - 1][j - 1] > 0 || gtemp[tt - 1][i - 1][j - 1] > 0)
-					flag = 1;
+		for ( i = 1; i <= F1max && flag == 0; ++i )		// run over vintages from firms operating or not  
+			if ( A( tt, i ) > 0 )						// only if vintage was actually produced
+				for ( it2 = op2.begin(), j = *it2; it2 != op2.end() && flag == 0; ++it2, j = *it2 )	// operating firms only
+					if (g[tt - 1][i - 1][j - 1] > 0 || gtemp[tt - 1][i - 1][j - 1] > 0)
+						flag = 1;
 
 		if (flag == 0)
 			t0++;

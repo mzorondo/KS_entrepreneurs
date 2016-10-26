@@ -1,0 +1,313 @@
+/******************************************************************************
+
+	LABOR MARKET OBJECT EQUATIONS
+	-----------------------------
+
+	Equations that are specific to the Labor Market objects in the K+S LSD 
+	model are coded below.
+ 
+ ******************************************************************************/
+
+/*============================== KEY EQUATIONS ===============================*/
+
+EQUATION( "searchProb" )
+/*
+Probability of searching for job in period (global)
+*/
+
+if ( VS( PARENT, "flagSearchDisc" ) == 1 )		// global discouragement mode?
+{
+	v[1] = V( "kappa" );
+	v[2] = VL( "Ue", 1 );						// unemployment rate
+	v[0] = v[1] * exp( - v[1] * v[2] );			// compute global prob.
+}
+else
+	v[0] = 1.0;									// no: always search 
+
+RESULT( v[0] )
+
+
+EQUATION( "wMinPolicy" )
+/*
+Minimum wage set by government policy
+*/
+
+v[4] = VS( PARENT, "flagIndexMinWage" );		// flag and weight for indexat.
+v[8] = V( "w_min" );							// absolute minimum
+v[0] = ( t == 1 ) ? v[8] : CURRENT;				// previous period min wage
+
+if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
+{												// and it is time
+	v[1] = V( "psi1" );							// inflation adjust. parameter
+	v[2] = V( "psi2" );							// general prod. adjust. param.
+	v[3] = V( "psi3" );							// unemploym. adjust. parameter
+	v[5] = VS( CONSMKTL1, "d_cpi" );			// inflation variation
+	v[6] = VS( GRANDPARENT, "d_Am");			// general productivity variat.
+	v[7] = VL( "d_Ue", 1 );						// unemployment variation
+
+	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
+}
+
+RESULT( v[0] < v[8] ? v[8] : v[0] )
+
+
+EQUATION( "wUnemp" )
+/*
+Unemployment benefit ("wage") paid by government.
+Any change in the formula has to be matched in PROFIT (G and Cons calculation).
+*/
+
+RESULT( VL( "wAvgEmp", 1 ) * V( "phi" ) )		// a fraction of last t avg wage
+
+
+/*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "Le" )
+/*
+Effective work force (labor) size, increase workforce if full employment and
+flagEXTRA is set to 1
+Result is scaled according to the defined scale
+*/
+
+k = V( "laborScale" );							// labor scaling
+
+i = 0;											// count the worker objects
+CYCLE( cur, "Worker" )
+	++i;
+
+h = i * k;										// adjust for scale
+	
+v[0] = V( "delta" );							// population growth rate
+
+// growing workforce and demand is higher than labor supply?
+if ( VS( GRANDPARENT, "flagEXTRA" ) == 1 && 
+	 ( VS( CAPMKTL1, "LD1rdtot" ) + VS( CAPMKTL1, "LD1dtot" ) + 
+	   VS( CONSMKTL1, "LD2dtot" ) ) > h )
+	v[0] += 0.02;								// lump grow in labor suppy
+	
+j = h * ( 1 + v[0] );							// grow population
+
+v[1] = V( "wUnemp" );							// unemployed wage (benefit)
+v[2] = V( "Tc" );								// contract term
+	
+for ( ; h < j ; h += k ) 						// add missing workers
+{	
+	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
+	WRITES( cur, "ID", ++i );					// new ID
+	WRITES( cur, "_employed", 0 );				// unemployed
+	if ( t > 4 )								// set wage lags
+		WRITELS( cur, "_w", v[1], t - 4 );
+	if ( t > 3 )
+		WRITELS( cur, "_w", v[1], t - 3 );	
+	if ( t > 2 )
+		WRITELS( cur, "_w", v[1], t - 2 );	
+	if ( t > 1 )
+		WRITELS( cur, "_w", v[1], t - 1 );	
+	WRITES( cur, "_wR", v[1] );					// reservation wage
+	WRITES( cur, "_Tc", v[2] );					// set work contract term
+	ADDS_EXT( cur, extWorker );					// allocate extended data
+}
+
+RESULT( h )
+
+
+EQUATION( "Ue" )
+/*
+Effective unemployment rate
+*/
+
+RESULT( 1 - ( VS( CAPMKTL1, "L1e" ) + VS( CONSMKTL1, "L2e" ) ) / V( "Le" ) )
+
+
+EQUATION( "d_Ue" )
+/*
+Effective variation in the unemployment, SUBJECT TO LIMITS
+*/
+
+v[1] = VL( "Ue", 1 );							// t-1 period unemployment
+v[2] = VS( GRANDPARENT, "mdw" );				// multiple to define limits
+
+v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
+
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
+
+RESULT( v[0] )
+
+
+EQUATION( "Us" )
+/*
+Short term unemployment rate (workers unemployed for less than 1 period)
+*/
+
+i = 0;											// count the fresh unempl.
+CYCLE( cur, "Worker" )
+	if ( ! VS( cur, "_employed" ) && VS( cur, "_Tu" ) <= 1 )
+		++i;
+
+RESULT( i * V( "laborScale" ) / V( "Le" ) )
+
+
+EQUATION( "applAvg" )
+/*
+Number of worker applications for firms in sector 2
+Required to make sure all workers have applied for jobs (if applicable)
+*/
+
+j = V( "Le" );									// updated labor supply
+i = 0;											// count the applications
+CYCLE( cur, "Worker" )
+	i += VS( cur, "_appl" );
+
+RESULT( i * V( "laborScale" ) / j )				// sum ( wr ) * scale / Le
+
+
+EQUATION( "TeAvg" )
+/*
+Average number of periods in the current job
+*/
+
+i = j = 0;										// count the time at job
+CYCLE( cur, "Worker" )
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		i += VS( cur, "_Te" );
+		++j;
+	}
+
+RESULT( j == 0 ? 0 : ( double ) i / j )			// sum ( Te ) / Lempl
+
+
+EQUATION( "wAvgEmp" )
+/*
+Average wage received by employed workers (excluding unemployment benefits)
+Also updates other worker level wage statistics at once:
+	wLogSDEmp: employed workers wage standard deviation of wage log
+*/
+
+i = 0;											// counter
+v[1] = v[2] = v[3] = 0;							// accumulators
+
+CYCLE( cur, "Worker" )							// consider all workers
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		v[0] = VS( cur, "_w" );					// current wage
+		v[1] += v[0];							// sum of wages
+		v[2] += log( v[0] );					// sum of log wages
+		v[3] += pow( log( v[0] ), 2 );			// sum of squared log wages
+		
+		++i;
+	}
+
+if ( i > 0 )
+{
+	v[4] = v[1] / i;								// average of wages
+	v[5] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+}
+else
+{
+	v[4] = CURRENT;
+	v[5] = 0;
+}
+
+// write results into parameters
+WRITE( "wLogSDEmp", v[5] );						// log wage SD
+
+RESULT( v[4] )
+
+
+EQUATION( "sTmin" )
+/*
+Minimum workers tenure skills in all sectors
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 1 )							// no tenure learning?
+	END_EQUATION( 1 );							// min skills = 1
+	
+// pointer to workers pool (sector 1)
+set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+
+v[0] = DBL_MAX;									// current minimum
+CYCLE( cur, "Worker" )
+{
+	v[1] = VS( cur, "_sT" );					// worker current tenure skills
+	if ( v[1] < v[0] )
+		v[0] = v[1];							// save minimum					
+}
+
+RESULT( v[0] == DBL_MAX ? 1 : v[0] )
+
+
+EQUATION( "sTmax" )
+/*
+Maximum workers tenure skills in all sectors
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 1 )							// no tenure learning?
+	END_EQUATION( 1 );							// max skills = 1
+
+v[0] = 1;										// current maximum
+CYCLE( cur, "Worker" )
+{
+	v[1] = VS( cur, "_sT" );					// worker current tenure skills
+	if ( v[1] > v[0] )
+		v[0] = v[1];							// save maximum					
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "sTavg" )
+/*
+Average workers tenure skills in all sectors
+Also updates:
+	sTsd: workers tenure skills standard deviation in all sectors
+	sVavg: average workers vintage skills in all sectors
+	sVsd: workers vintage skills standard deviation in all sectors
+*/
+
+h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( h == 0 )									// no learning?
+	END_EQUATION( 1 );							// avg skills = 1
+
+v[0] = v[1] = v[2] = v[3] = i = 0;				// accumulators
+CYCLE( cur, "Worker" )
+{
+	v[4] = VS( cur, "_sT" );
+	v[5] = VS( cur, "_sV" );
+	v[0] += v[4];								// sum of tenure skills
+	v[1] += pow( v[4], 2 );						// sum of square skills
+	v[2] += v[5];								// sum of vintage skills
+	v[3] += pow( v[5], 2 );						// sum of square skills
+	i++;
+}
+
+v[6] = sqrt( ( v[1] / i ) - pow( v[0] / i, 2 ) );// SD of tenure skills
+v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );// SD of vintage skills
+
+// write results into parameters
+WRITE( "sVavg", v[2] / i );						// average vintage skills
+WRITE( "sTsd", v[6] );							// tenure skills SD
+WRITE( "sVsd", v[7] );							// vintage skills SD
+
+RESULT( v[0] / i )
+
+
+EQUATION( "sAvg" )
+/*
+Average workers compound skills in all sectors
+*/
+
+if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+	END_EQUATION( 1 );							// skills = 1
+
+v[0] = i = 0;									// accumulators
+CYCLE( cur, "Worker" )
+{
+	v[0] += VS( cur, "_s" );					// worker current compound skills
+	i++;				
+}
+
+RESULT( v[0] / i )
