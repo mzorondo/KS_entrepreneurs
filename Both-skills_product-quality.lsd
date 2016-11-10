@@ -1,0 +1,3926 @@
+	
+Label Root
+{
+	Son: Country
+	Label Country
+	{
+		Son: CapitalMkt
+		Label CapitalMkt
+		{
+			Son: Firm1
+			Label Firm1
+			{
+				Param: ID1
+				Var: _A1
+				Var: _A1scr
+				Var: _S1
+				Var: _ind_ee1
+				Var: _ind_op1
+				Var: _size1
+				Var: _growth1
+				Var: _growthS1
+
+			}
+
+			Param: F10
+			Param: F1f
+			Param: F1max
+			Param: F1min
+			Param: LD1max
+			Param: W10
+			Param: a
+			Param: d1
+			Param: f1max
+			Param: nexit1
+			Param: uinf
+			Param: usup
+			Param: x0
+			Param: x1inf
+			Param: x1sup
+			Param: x3
+			Param: x4
+			Param: x5
+			Param: x6
+			Param: x7
+			Param: exit1
+			Param: patbre
+			Param: patdur
+			Param: short1max
+			Param: Phi3
+			Param: Phi4
+			Param: alpha1
+			Param: alpha2
+			Param: alpha3
+			Param: beta1
+			Param: beta2
+			Param: beta3
+			Param: gamma
+			Param: mu1
+			Param: nu
+			Param: xi
+			Param: zeta1
+			Param: zeta2
+			Var: adjFirms1
+			Var: Am1
+			Var: d_Am1
+			Var: D1tot
+			Var: DF1
+			Var: F1
+			Var: H1
+			Var: Immtot2
+			Var: Inntot2
+			Var: JO1
+			Var: L1e
+			Var: LD1tot
+			Var: LD1dtot
+			Var: LD1rdtot
+			Var: Lentry1e
+			Var: Lexit1e
+			Var: Lvacan1e
+			Var: Pitot1
+			Var: Qtot1
+			Var: Stot1
+			Var: Wtot1
+			Var: Debtot1
+			Var: fires1e
+			Var: hires1e
+			Var: next1
+			Var: ppi
+			Var: quits1
+			Var: sAvg1
+			Var: sTmin1
+			Var: wAvg1
+
+		}
+
+		Son: ConsumerMkt
+		Label ConsumerMkt
+		{
+			Son: Firm2
+			Label Firm2
+			{
+				Param: ID2
+				Var: _A2
+				Var: _d_A2
+				Var: _A2e
+				Var: _A2p
+				Var: _A2scr
+				Var: _E2e
+				Var: _JO2
+				Var: _L2e
+				Var: _Ld2e
+				Var: _d_Ld2e
+				Var: _Ld2gap
+				Var: _Lu2e
+				Var: _Lvacan2e
+				Var: _Pi2
+				Var: _Q2
+				Var: _Q2e
+				Var: _Qd2
+				Var: _Qf2
+				Var: _Qp2e
+				Var: _d_Qd2e
+				Var: _Qu2e
+				Var: _S2
+				Var: _f2
+				Var: _f2e
+				Var: _l2
+				Var: _q2
+				Var: _p2
+				Var: _sAvg2
+				Var: _sTmin2
+				Var: _sVavg2
+				Var: _wo2
+				Var: _wAvg2
+				Var: _mu2
+				Var: _ind_ee2
+				Var: _ind_op2
+				Var: _fires2e
+				Var: _hires2e
+				Var: _fornit
+				Var: _growth2
+				Var: _growthS2
+				Var: _oldVint2
+				Var: _postChg2
+				Var: _quits2
+				Var: _size2
+
+			}
+
+			Param: F20
+			Param: F2max
+			Param: F2min
+			Param: K0
+			Param: W20
+			Param: b
+			Param: d2
+			Param: e0
+			Param: e1
+			Param: e2
+			Param: e3
+			Param: e4
+			Param: e11
+			Param: e21
+			Param: e22
+			Param: f2minPostChg
+			Param: f2trdChg
+			Param: u
+			Param: dim_mach
+			Param: exit2
+			Param: ktrig
+			Param: ktrigtop
+			Param: pmin
+			Param: woErrSD
+			Param: Phi1
+			Param: Phi2
+			Param: alpha1A2
+			Param: alpha2A2
+			Param: beta1A2
+			Param: eta
+			Param: iota
+			Param: mu20
+			Param: mu2Min
+			Param: omega1
+			Param: omega2
+			Param: omega3
+			Param: chi
+			Param: sigmaA2
+			Param: upsilon
+			Func: fAvg2
+			Func: f2rescale
+			Func: updFirms2ptr
+			Var: adjFirms2
+			Var: firms2wgtd
+			Var: Aavg2e
+			Var: Am2
+			Var: A2sd
+			Var: D2tot
+			Var: DF2
+			Var: EItot
+			Var: Eavg2
+			Var: Em2
+			Var: F2
+			Var: H2
+			Var: L2e
+			Var: LD2tot
+			Var: Ld2e
+			Var: LD2dtot
+			Var: Lentry2e
+			Var: Lexit2e
+			Param: Llarg2
+			Var: Lvacan2e
+			Var: Luavg2e
+			Var: JO2
+			Var: Mutot
+			Var: Ntot
+			Var: dNtot
+			Var: N2hI
+			Var: N2hEI
+			Var: N2lI
+			Var: N2lEI
+			Var: Pitot2
+			Var: Q2e
+			Var: Qtot2
+			Var: Qd2e
+			Var: Qu2e
+			Var: Stot2
+			Var: SItot
+			Var: Wtot2
+			Var: Debtot2
+			Var: ageavg
+			Var: agetop
+			Var: cpi
+			Var: d_cpi
+			Var: diff_cpi
+			Var: f2critChg
+			Var: f2postChg
+			Var: fires2e
+			Var: fires2exit
+			Var: hires2e
+			Var: lAvg2
+			Var: lMax2
+			Var: lMin2
+			Var: lNavg2
+			Var: oldVint2
+			Var: next2
+			Var: pAvg2
+			Var: pMax2
+			Var: pMin2
+			Var: pNavg2
+			Var: qAvg2
+			Var: qMax2
+			Var: qMin2
+			Var: qNavg2
+			Var: quits2
+			Var: sAvg2
+			Var: sVavg2
+			Param: topVint2
+			Var: wAvg2
+			Param: wAvgLarg2
+			Var: woAvg2
+			Var: woMax2
+			Var: woMin2
+
+		}
+
+		Son: LaborMkt
+		Label LaborMkt
+		{
+			Son: Worker
+			Label Worker
+			{
+				Param: ID
+				Var: _age
+				Param: _employed
+				Param: _justHired
+				Param: _Tc
+				Var: _appl
+				Var: _searchProb
+				Var: _vintage
+				Var: _w
+				Var: _ws
+				Var: _wr
+				Var: _wR
+				Var: _s
+				Var: _sT
+				Var: _sV
+				Var: _Q
+				Var: _CQ
+				Var: _Qp
+				Var: _d_Qp
+				Var: _Te
+				Var: _Tu
+
+			}
+
+			Var: initLaborMkt
+			Param: LS0
+			Param: Tc
+			Param: Tp
+			Param: Tr
+			Param: Ts
+			Param: TsChg
+			Param: laborScale
+			Param: nQemp
+			Param: nQempChg
+			Param: nQunemp
+			Param: ustar
+			Param: w0
+			Param: w_min
+			Param: wcapx
+			Param: sticky
+			Param: delta
+			Param: epsilon
+			Param: phi
+			Param: phiChg
+			Param: kappa
+			Param: lambda
+			Param: psi1
+			Param: psi2
+			Param: psi3
+			Param: psi4
+			Param: psi5
+			Param: rho
+			Param: sigma
+			Param: sigmaT0
+			Param: tau
+			Param: theta
+			Var: Le
+			Var: LS
+			Var: Lentry
+			Var: Lexit
+			Var: U
+			Var: d_U
+			Var: Ushort
+			Var: wSD
+			Var: rw
+			Var: applAvg
+			Var: searchProb
+			Var: tenure
+			Var: TeAvg
+			Var: Ue
+			Var: Us
+			Var: d_Ue
+			Var: V
+			Var: sAvg
+			Var: sTavg
+			Var: sTmax
+			Var: sTmin
+			Param: sTsd
+			Param: sVavg
+			Param: sVsd
+			Var: w
+			Var: diff_w
+			Var: dw
+			Var: wAvg
+			Var: wAvgEmp
+			Var: wAvgRealEmp
+			Var: wMinPolicy
+			Var: wUnemp
+			Param: wAvgReal
+			Param: wGini
+			Param: wLogSD
+			Param: wLogSDEmp
+			Param: wMax
+			Param: wMin
+			Param: wMaxEmp
+			Param: wMinEmp
+			Param: wrAvg
+			Param: wrLogSD
+			Param: wrMax
+			Param: wrMin
+			Param: wsAvg
+			Param: wsLogSD
+			Param: wsMax
+			Param: wsMin
+
+		}
+
+		Var: initCountry
+		Var: timeStep
+		Var: feedLaborMkt
+		Param: flagFRONT
+		Param: flagFRONTEX
+		Param: flagPAT
+		Param: flagENTRY
+		Param: flagdie
+		Param: flagdieW
+		Param: flagdieP
+		Param: flagTAX
+		Param: flagPC
+		Param: flagC
+		Param: flagCN
+		Param: flagGDP
+		Param: flagRD
+		Param: flagEXP
+		Param: flagEXP2
+		Param: flagEXTRA
+		Param: flagTCGEN
+		Param: flagTC
+		Param: flagSCRAP
+		Param: flagSticky
+		Param: flagMuStick
+		Param: flagFxStick
+		Param: flagFirmLBU
+		Param: flagFeedLaborMkt
+		Param: flagCompetEq
+		Param: flagSearchMode
+		Param: flagSearchModeChg
+		Param: flagSearchDisc
+		Param: flagHireSeq
+		Param: flagHireSeqChg
+		Param: flagHireOrder1
+		Param: flagHireOrder1Chg
+		Param: flagHireOrder2
+		Param: flagHireOrder2Chg
+		Param: flagFireOrder1
+		Param: flagFireOrder1Chg
+		Param: flagFireOrder2
+		Param: flagFireOrder2Chg
+		Param: flagFireRule
+		Param: flagFireRuleChg
+		Param: flagHeterWage
+		Param: flagWageOffer
+		Param: flagWageOfferChg
+		Param: flagWagePremium
+		Param: flagIndexWage
+		Param: flagIndexWageChg
+		Param: flagIndexMinWage
+		Param: flagIndexMinWageChg
+		Param: flagNegProdWage
+		Param: flagWorkerLBU
+		Param: flagLearnSect1
+		Param: flagAllFirmsChg
+		Param: A0
+		Param: Crec
+		Param: TregChg
+		Param: mdw
+		Param: r
+		Param: tr
+		Param: trChg
+		Param: x2inf
+		Param: x2sup
+		Param: Lambda
+		Param: omicron
+		Var: Am
+		Var: d_Am
+		Var: Cons
+		Var: Cpast
+		Var: Creal
+		Var: Deb
+		Var: DebonGDP
+		Var: Def
+		Var: DefonGDP
+		Var: Divtot
+		Var: G
+		Var: GDP
+		Var: diff_GDP
+		Var: GDP1
+		Var: Ir
+		Var: LD
+		Var: Scons
+		Var: Tax
+		Var: cEntry
+		Var: cExit
+		Var: regChg
+
+	}
+
+	Var: init
+	Var: runCountry
+
+}
+
+
+DATA
+
+Object: Root C	1
+Var: init 0 n + n n
+Var: runCountry 0 n + n n
+
+Object: Country C	1
+Var: initCountry 0 n + n n
+Var: timeStep 0 n + n n
+Var: feedLaborMkt 0 n + n n
+Param: flagFRONT 0 n + n n	2
+Param: flagFRONTEX 0 n + n n	0
+Param: flagPAT 0 n + n n	0
+Param: flagENTRY 0 n + n n	3
+Param: flagdie 0 n + n n	1
+Param: flagdieW 0 n + n n	1
+Param: flagdieP 0 n + n n	0
+Param: flagTAX 0 n + n n	2
+Param: flagPC 0 n + n n	0
+Param: flagC 0 n + n n	2
+Param: flagCN 0 n + n n	4
+Param: flagGDP 0 n + n n	0
+Param: flagRD 0 n + n n	1
+Param: flagEXP 0 n + n n	0
+Param: flagEXP2 0 n + n n	2
+Param: flagEXTRA 0 n + n n	0
+Param: flagTCGEN 0 n + n n	2
+Param: flagTC 0 n + n n	1
+Param: flagSCRAP 0 n + n n	1
+Param: flagSticky 0 n + n n	0
+Param: flagMuStick 0 n + n n	1
+Param: flagFxStick 0 n + n n	1
+Param: flagFirmLBU 0 n + n n	0
+Param: flagFeedLaborMkt 0 n + n n	1
+Param: flagCompetEq 0 n + n n	2
+Param: flagSearchMode 0 n + n n	1
+Param: flagSearchModeChg 0 n + n n	0
+Param: flagSearchDisc 0 n + n n	0
+Param: flagHireSeq 0 n + n n	1
+Param: flagHireSeqChg 0 n + n n	0
+Param: flagHireOrder1 0 n + n n	3
+Param: flagHireOrder1Chg 0 n + n n	6
+Param: flagHireOrder2 0 n + n n	3
+Param: flagHireOrder2Chg 0 n + n n	6
+Param: flagFireOrder1 0 n + n n	4
+Param: flagFireOrder1Chg 0 n + n n	5
+Param: flagFireOrder2 0 n + n n	4
+Param: flagFireOrder2Chg 0 n + n n	5
+Param: flagFireRule 0 n + n n	3
+Param: flagFireRuleChg 0 n + n n	2
+Param: flagHeterWage 0 n + n n	1
+Param: flagWageOffer 0 n + n n	0
+Param: flagWageOfferChg 0 n + n n	1
+Param: flagWagePremium 0 n + n n	1
+Param: flagIndexWage 0 n + n n	1
+Param: flagIndexWageChg 0 n + n n	0
+Param: flagIndexMinWage 0 n + n n	1
+Param: flagIndexMinWageChg 0 n + n n	0.99
+Param: flagNegProdWage 0 n + n n	0
+Param: flagWorkerLBU 0 n + n n	3
+Param: flagLearnSect1 0 n + n n	2
+Param: flagAllFirmsChg 0 n + n n	0
+Param: A0 0 n + n n	1
+Param: Crec 0 n + n n	0.2
+Param: TregChg 0 n + n n	200
+Param: mdw 0 n + n n	1
+Param: r 0 n + n n	0.01
+Param: tr 0 n + n n	0.1
+Param: trChg 0 n + n n	0.05
+Param: x2inf 0 n + n n	-0.1
+Param: x2sup 0 n + n n	0.1
+Param: Lambda 0 n + n n	2
+Param: omicron 0 n + n n	0.5
+Var: Am 1 s + n n	1
+Var: d_Am 0 s + n n
+Var: Cons 0 n + n n
+Var: Cpast 0 n + n n
+Var: Creal 0 s + n n
+Var: Deb 0 s + n n
+Var: DebonGDP 0 n + n n
+Var: Def 0 s + n n
+Var: DefonGDP 0 n + n n
+Var: Divtot 0 n + n n
+Var: G 0 s + n n
+Var: GDP 0 s + n n
+Var: diff_GDP 0 s + n n
+Var: GDP1 0 n + n n
+Var: Ir 0 s + n n
+Var: LD 0 s + n n
+Var: Scons 0 s + n n
+Var: Tax 0 s + n n
+Var: cEntry 0 s + n n
+Var: cExit 0 s + n n
+Var: regChg 0 n + n n
+
+Object: CapitalMkt C	1
+Param: F10 0 n + n n	50
+Param: F1f 0 n + n n	50
+Param: F1max 0 n + n n	75
+Param: F1min 0 n + n n	25
+Param: LD1max 0 n + n n	0.2
+Param: W10 0 n + n n	10000
+Param: a 0 n + n n	0.1
+Param: d1 0 n + n n	0
+Param: f1max 0 n + n n	1
+Param: nexit1 0 n + n n	8
+Param: uinf 0 n + n n	-0.15
+Param: usup 0 n + n n	0.15
+Param: x0 0 n + n n	0.005
+Param: x1inf 0 n + n n	-0.15
+Param: x1sup 0 n + n n	0.15
+Param: x3 0 n + n n	0.0275
+Param: x4 0 n + n n	0.0275
+Param: x5 0 n + n n	0.3
+Param: x6 0 n + n n	0.04
+Param: x7 0 n + n n	0.04
+Param: exit1 0 n + n n	1
+Param: patbre 0 n + n n	0.01
+Param: patdur 0 n + n n	12
+Param: short1max 0 n + n n	0.2
+Param: Phi3 0 n + n n	0.1
+Param: Phi4 0 n + n n	0.9
+Param: alpha1 0 n + n n	3
+Param: alpha2 0 n + n n	2
+Param: alpha3 0 n + n n	3
+Param: beta1 0 n + n n	3
+Param: beta2 0 n + n n	4
+Param: beta3 0 n + n n	3
+Param: gamma 0 n + n n	0.5
+Param: mu1 0 n + n n	0.05
+Param: nu 0 n + n n	0.04
+Param: xi 0 n + n n	0.5
+Param: zeta1 0 n + n n	0.3
+Param: zeta2 0 n + n n	0.3
+Var: adjFirms1 0 s + n n
+Var: Am1 1 s + n n	1
+Var: d_Am1 0 n + n n
+Var: D1tot 0 n + n n
+Var: DF1 0 s + n n
+Var: F1 0 s + n n
+Var: H1 0 s + n n
+Var: Immtot2 0 n + n n
+Var: Inntot2 0 n + n n
+Var: JO1 0 n + n n
+Var: L1e 1 n + n n	0
+Var: LD1tot 0 s + n n
+Var: LD1dtot 0 s + n n
+Var: LD1rdtot 0 s + n n
+Var: Lentry1e 0 n + n n
+Var: Lexit1e 0 n + n n
+Var: Lvacan1e 0 n + n n
+Var: Pitot1 0 s + n n
+Var: Qtot1 0 s + n n
+Var: Stot1 0 s + n n
+Var: Wtot1 0 s + n n
+Var: Debtot1 0 s + n n
+Var: fires1e 0 n + n n
+Var: hires1e 0 n + n n
+Var: next1 0 s + n n
+Var: ppi 0 s + n n
+Var: quits1 0 n + n n
+Var: sAvg1 1 n + n n	1
+Var: sTmin1 1 n + n n	1
+Var: wAvg1 0 n + n n
+
+Object: Firm1 C	50
+Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A1 0 s + n n
+Var: _A1scr 0 s + n n
+Var: _S1 0 s + n n
+Var: _ind_ee1 0 n + n n
+Var: _ind_op1 0 n + n n
+Var: _size1 0 s + n n
+Var: _growth1 0 s + n n
+Var: _growthS1 0 s + n n
+
+Object: ConsumerMkt C	1
+Param: F20 0 n + n n	200
+Param: F2max 0 n + n n	250
+Param: F2min 0 n + n n	1
+Param: K0 0 n + n n	800
+Param: W20 0 n + n n	10000
+Param: b 0 n + n n	3
+Param: d2 0 n + n n	0
+Param: e0 0 n + n n	0.5
+Param: e1 0 n + n n	0.4
+Param: e2 0 n + n n	0.4
+Param: e3 0 n + n n	0
+Param: e4 0 n + n n	0
+Param: e11 0 n + n n	1
+Param: e21 0 n + n n	0.3
+Param: e22 0 n + n n	0.3
+Param: f2minPostChg 0 n + n n	0.1
+Param: f2trdChg 0 n + n n	0.5
+Param: u 0 n + n n	0.75
+Param: dim_mach 0 n + n n	40
+Param: exit2 0 n + n n	1e-05
+Param: ktrig 0 n + n n	0
+Param: ktrigtop 0 n + n n	0.5
+Param: pmin 0 n + n n	0.01
+Param: woErrSD 0 n + n n	0.1
+Param: Phi1 0 n + n n	0.1
+Param: Phi2 0 n + n n	0.9
+Param: alpha1A2 0 n + n n	1
+Param: alpha2A2 0 n + n n	0
+Param: beta1A2 0 n + n n	0.5
+Param: eta 0 n + n n	19
+Param: iota 0 n + n n	0.1
+Param: mu20 0 n + n n	0.3
+Param: mu2Min 0 n + n n	0
+Param: omega1 0 n + n n	1
+Param: omega2 0 n + n n	1
+Param: omega3 0 n + n n	1
+Param: chi 0 n + n n	1
+Param: sigmaA2 0 n + n n	0.5
+Param: upsilon 0 n + n n	0.04
+Func: fAvg2 0 n + n n
+Func: f2rescale 0 n + n n
+Func: updFirms2ptr 0 n + n n
+Var: adjFirms2 0 s + n n
+Var: firms2wgtd 0 n + n n
+Var: Aavg2e 1 n + n n	0
+Var: Am2 0 s + n n
+Var: A2sd 0 s + n n
+Var: D2tot 0 n + n n
+Var: DF2 0 s + n n
+Var: EItot 0 s + n n
+Var: Eavg2 1 s + n n	0
+Var: Em2 0 n + n n
+Var: F2 0 s + n n
+Var: H2 0 s + n n
+Var: L2e 0 n + n n
+Var: LD2tot 0 s + n n
+Var: Ld2e 0 n + n n
+Var: LD2dtot 0 s + n n
+Var: Lentry2e 0 n + n n
+Var: Lexit2e 0 n + n n
+Param: Llarg2 0 n + n n	0
+Var: Lvacan2e 0 n + n n
+Var: Luavg2e 0 n + n n
+Var: JO2 0 n + n n
+Var: Mutot 0 s + n p
+Var: Ntot 0 s + n n
+Var: dNtot 0 s + n n
+Var: N2hI 0 n + n n
+Var: N2hEI 0 n + n n
+Var: N2lI 0 n + n n
+Var: N2lEI 0 n + n n
+Var: Pitot2 0 s + n n
+Var: Q2e 0 n + n n
+Var: Qtot2 0 s + n n
+Var: Qd2e 0 s + n n
+Var: Qu2e 0 n + n n
+Var: Stot2 0 s + n n
+Var: SItot 0 s + n n
+Var: Wtot2 0 s + n n
+Var: Debtot2 0 s + n n
+Var: ageavg 0 n + n n
+Var: agetop 0 n + n n
+Var: cpi 0 s + n n
+Var: d_cpi 0 n + n n
+Var: diff_cpi 0 s + n n
+Var: f2critChg 1 n + n n	0
+Var: f2postChg 1 s + n p	0
+Var: fires2e 0 n + n n
+Var: fires2exit 0 n + n n
+Var: hires2e 0 n + n n
+Var: lAvg2 0 s + n n
+Var: lMax2 0 n + n n
+Var: lMin2 0 n + n n
+Var: lNavg2 0 n + n n
+Var: oldVint2 1 n + n n	1
+Var: next2 0 s + n n
+Var: pAvg2 0 s + n n
+Var: pMax2 0 n + n n
+Var: pMin2 0 n + n n
+Var: pNavg2 0 n + n n
+Var: qAvg2 0 s + n n
+Var: qMax2 0 n + n n
+Var: qMin2 0 n + n n
+Var: qNavg2 0 n + n n
+Var: quits2 0 n + n n
+Var: sAvg2 0 n + n n
+Var: sVavg2 0 n + n n
+Param: topVint2 0 n + n n	0
+Var: wAvg2 1 n + n n	0
+Param: wAvgLarg2 0 n + n n	0
+Var: woAvg2 1 s + n n	0
+Var: woMax2 0 n + n n
+Var: woMin2 0 n + n n
+
+Object: Firm2 C	200
+Param: ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _d_A2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _A2p 0 n + n n
+Var: _A2scr 0 s + n n
+Var: _E2e 0 n + n n
+Var: _JO2 0 n + n n
+Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Ld2e 0 n + n n
+Var: _d_Ld2e 0 n + n n
+Var: _Ld2gap 0 n + n n
+Var: _Lu2e 0 n + n n
+Var: _Lvacan2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Q2 0 n + n n
+Var: _Q2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Qd2 0 n + n n
+Var: _Qf2 0 n + n n
+Var: _Qp2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _d_Qd2e 0 n + n n
+Var: _Qu2e 0 n + n n
+Var: _S2 0 s + n n
+Var: _f2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _f2e 0 n + n n
+Var: _l2 0 n + n n
+Var: _q2 0 n + n n
+Var: _p2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _sAvg2 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _sTmin2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _sVavg2 0 n + n n
+Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _wAvg2 0 n + n n
+Var: _mu2 0 n + n n
+Var: _ind_ee2 0 n + n n
+Var: _ind_op2 0 n + n n
+Var: _fires2e 0 n + n n
+Var: _hires2e 0 n + n n
+Var: _fornit 0 n + n n
+Var: _growth2 0 s + n n
+Var: _growthS2 0 s + n n
+Var: _oldVint2 0 n + n n
+Var: _postChg2 0 n + n n
+Var: _quits2 0 n + n n
+Var: _size2 0 s + n n
+
+Object: LaborMkt C	1
+Var: initLaborMkt 0 n + n n
+Param: LS0 0 n + n n	250000
+Param: Tc 0 n + n n	1
+Param: Tp 0 n + n n	0
+Param: Tr 0 n + n n	120
+Param: Ts 0 n + n n	0
+Param: TsChg 0 n + n n	4
+Param: laborScale 0 n + n n	1
+Param: nQemp 0 n + n n	0
+Param: nQempChg 0 n + n n	5
+Param: nQunemp 0 n + n n	5
+Param: ustar 0 n + n n	0.01
+Param: w0 0 n + n n	1
+Param: w_min 0 n + n n	0.5
+Param: wcapx 0 n + n n	10
+Param: sticky 0 n + n n	0.9
+Param: delta 0 n + n n	0
+Param: epsilon 0 n + n n	0.02
+Param: phi 0 n + n n	0.4
+Param: phiChg 0 n + n n	0.2
+Param: kappa 0 n + n n	1
+Param: lambda 0 n + n n	1
+Param: psi1 0 n + n n	0
+Param: psi2 0 n + n n	1
+Param: psi3 0 n + n n	0
+Param: psi4 0 n + n n	0.5
+Param: psi5 0 n + n n	0
+Param: rho 0 n + n n	1
+Param: sigma 0 n + n n	0.5
+Param: sigmaT0 0 n + n n	1
+Param: tau 0 n + n n	0.01
+Param: theta 0 n + n n	0
+Var: Le 0 n + n n
+Var: LS 0 s + n n
+Var: Lentry 0 s + n n
+Var: Lexit 0 s + n n
+Var: U 0 s + n p
+Var: d_U 0 n + n n
+Var: Ushort 0 n + n n
+Var: wSD 0 s + n n
+Var: rw 0 s + n n
+Var: applAvg 0 n + n n
+Var: searchProb 0 n + n n
+Var: tenure 0 s + n n
+Var: TeAvg 1 n + n n	0
+Var: Ue 1 n + n n	0
+Var: Us 0 n + n n
+Var: d_Ue 1 n + n n	0
+Var: V 0 s + n p
+Var: sAvg 1 s + n n	1
+Var: sTavg 1 s + n n	1
+Var: sTmax 0 n + n n
+Var: sTmin 1 n + n n	1
+Param: sTsd 0 s + n n	0
+Param: sVavg 0 n + n n	1
+Param: sVsd 0 n + n n	0
+Var: w 0 s + n n
+Var: diff_w 0 s + n n
+Var: dw 0 n + n n
+Var: wAvg 0 n + n n
+Var: wAvgEmp 1 n + n n	0
+Var: wAvgRealEmp 0 n + n n
+Var: wMinPolicy 0 s + n n
+Var: wUnemp 0 n + n n
+Param: wAvgReal 0 n + n n	0
+Param: wGini 0 s + n n	0
+Param: wLogSD 0 n + n n	0
+Param: wLogSDEmp 0 n + n n	0
+Param: wMax 0 n + n n	0
+Param: wMin 0 n + n n	0
+Param: wMaxEmp 0 s + n n	0
+Param: wMinEmp 0 s + n n	0
+Param: wrAvg 0 s + n n	0
+Param: wrLogSD 0 s + n n	0
+Param: wrMax 0 n + n n	0
+Param: wrMin 0 n + n n	0
+Param: wsAvg 0 s + n n	0
+Param: wsLogSD 0 n + n n	0
+Param: wsMax 0 n + n n	0
+Param: wsMin 0 n + n n	0
+
+Object: Worker C	1000
+Param: ID 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _age 0 n + n n
+Param: _employed 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _justHired 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _Tc 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _appl 0 n + n n
+Var: _searchProb 0 n + n n
+Var: _vintage 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _w 4 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _ws 0 n + n n
+Var: _wr 0 n + n n
+Var: _wR 0 n + n n
+Var: _s 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _sT 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _sV 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _Q 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _CQ 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Qp 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _d_Qp 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Te 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Tu 0 n + n n
+
+SIM_NUM 1
+SEED 2
+MAX_STEP 400
+EQUATION fun_LaborMkt.cpp
+ MODELREPORT modelreport.html
+
+DESCRIPTION
+
+Object_Root
+(no description available)
+END_DESCRIPTION
+
+Variable_init
+(no description available)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_runCountry
+Execute the time step for all countries
+_INIT_
+
+END_DESCRIPTION
+
+Object_Country
+(no description available )
+_INIT_
+
+END_DESCRIPTION
+
+Variable_initCountry
+Create the K+S country object and attach (hook) it to the LSD
+object containing this variable (that is run only once).
+
+'initCountry' appears in the equation for: init.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_timeStep
+(no description available)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_feedLaborMkt
+(no description available)
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_flagFRONT
+Flag per frontiera progresso tecnico endogeno
+=1 frontiera esogena
+=2 frontiera endogena
+_INIT_
+ All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagFRONTEX
+Flag per frontiera esogena
+=0 entry frontiera, innovation local
+=1 entry local, innovation frontiera
+=2 entry frontiera, innovation frontiera
+=3 entry local, innovation imprese-frontiera
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagPAT
+Flag per patent (=0 off; =1 on =2 on + breadth)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagENTRY
+Flag per modalità entry
+=0 random copy in entrambi i settori
+=1 random copy SOLO settore 2
+=2 random copy SOLO settore 1
+=3 mai random copy
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagdie
+flag pagamenti imprese macchinari se cliente muore
+flagdie = 0 imprese macchinari non sono pagate 
+flagdie = 1 imprese macchinari sempre pagate
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagdieW
+flag morte imprese macchinari per motivi finanziari (W1<0)
+flagdieW = 0 imprese macchinari muoiono
+flagdieW = 1 imprese macchinari non muoiono
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagdieP
+flag imprese macchinari variabili finanziarie influenzano produzione
+flagdieP = 0 produzione imprese vincolata risorse finanziarie
+flagdieP = 1 produzione imprese non vincolata risorse finanziarie
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagTAX
+flag per applicazione tasse
+=1 tasse su profitti e salari
+=2 tasse solo su profitti
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagPC
+Flag per scrapping se c2(t)>p2(t-1): =1 scrapping 
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagC
+flag Consumo: 0 work-or-die
+              1 spesa pubblica
+              2 sussidio disoccupazione
+_INIT_
+ All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagCN
+flag contabilita nazionale: 
+0 - C =  Q2+N
+1 - C >= Q2+N (unfilled past consumption recovered at once)
+2 - C >= Q2+N (recover past consumption with limit Crec)
+3 - C >,<,= Q2+N (unfilled past consumption recovered at once less entry/exit costs)
+4 - C >,<,= Q2+N (recover past consumption less entry/exit costs with limit Crec)
+_INIT_
+All 1 instances equal to 4.
+END_DESCRIPTION
+
+Parameter_flagGDP
+Flag per calcolo GDP: 1 GDP pesa I e C
+		      0 GDP non pesa I e C
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagRD
+Flag per fondi destinati a R&D
+=0 nominale, frazione del fatturato
+=1 reale frazione di fatturato/salario
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagEXP
+Flag x aspettative: 0 miopi memoria 1
+                    1 miopi memoria t
+		    2 accelerative GD
+                    3 1st order adaptive
+                    4 Estrapolative - Accelerative
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagEXP2
+Define base data firms use to form demand expectations:
+=0 effective past production data
+=1 effective past demand data
+=2 mean of past production and demand data
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagEXTRA
+Flag per marocchini in forza lavoro =1 marocchi
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagTCGEN
+Flag progresso tecnico Esogeno/Endogeno
+=1 esogeno
+=2 endogeno
+_INIT_
+ All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagTC
+Flag per progresso tecnico ESOGENO: 
+=1 progr. tecnico stocastico
+=2 progr. tecnico deterministico
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSCRAP
+Flag for controlling old machines scrapping
+=0 no scrapping without substitution (new investment)
+=1 scrap old machines (>agemax) if not required for production
+=2 always scrap old machines (>agemax)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSticky
+Flag per sticky wages 
+=0 flexible wages 
+=1 sticky wages
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagMuStick
+Flag for mark-up return-to-the-average stickness
+=0 no mark-up return-to-the-average mechanism
+>0 intensity of the mark-up return-to-the-average stickness
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagFxStick
+Flag for number of firms return-to-the-average stickness
+=0 no return-to-the-average mechanism
+>0 intensity of the return-to-the-average stickness
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagFirmLBU
+Learning-by-use is in action for firms in sector 2
+=0 no learning
+=1 learning-by-using at firm level
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagFeedLaborMkt
+Feed labor market results back into main K+S country object
+0 - do not feed back (K+S is not affected by labor market)
+1 - feed back results (labor market influences main K+S)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagCompetEq
+Select the form of the competitiveness equation:
+0 - use JEDC2010 non-weighted averages to normalize
+1 - use production weighted averages to normalize
+2 - use rescaled to [0,1] components
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagSearchMode
+Workers job searching behavior:
+0 - always search
+1 - search only if unemployed
+2 - search if wage is below average
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSearchModeChg
+Regime change value for flagSearchMode
+_INIT_
+All 3 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagSearchDisc
+Job search discouragement:
+0 - always search
+1 - global search probability (aggregate unemployment)
+2 - individual search probability (individual unemployment)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagHireSeq
+Sector 2 hiring sequence:
+0 - firms hire workers in random order
+1 - firms offering higher wages  first
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagHireSeqChg
+Regime change value for flagHireSeq
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1
+Hiring order of workers in sector 1:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 - lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1Chg
+Regime change value for flagHireOrder1
+_INIT_
+All 1 instances equal to 6.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2
+Hiring order of workers in sector 2:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 - lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2Chg
+Regime change value for flagHireOrder2
+_INIT_
+All 1 instances equal to 6.
+END_DESCRIPTION
+
+Parameter_flagFireOrder1
+Firing order of workers in sector 1:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 - lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 4.
+END_DESCRIPTION
+
+Parameter_flagFireOrder1Chg
+Regime change value for flagFireOrder1
+_INIT_
+All 1 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_flagFireOrder2
+Firing order of workers in sector 2:
+0 - random order
+1 - higher wage workers first
+2 - lower wage workers first
+3 - higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 - lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 - higher payback period workers first
+6 - lower payback period workers first
+7 - old hired workers first
+8 - recent hired workers first
+_INIT_
+All 1 instances equal to 4.
+END_DESCRIPTION
+
+Parameter_flagFireOrder2Chg
+Regime change value for flagFireOrder2
+_INIT_
+All 1 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_flagFireRule
+0 - never fires (always except for retirement) ("Japanese mode")
+1 - never fires with sharing ("German mode")
+2 - only fire if firm downsizing ("French mode")
+3 - only fire if firm is at losses ("Italian mode")
+4 - fire if payback is achieved ("American mode")
+5 - always fire when contract ends ("Brazilian mode")
+6 - regime 5 until t=T and then regime Y ("increasing protection")
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagFireRuleChg
+Regime change value for flagFireRule
+_INIT_
+All 3 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagHeterWage
+Level of wage heteregeneity:
+0 - firm and worker level homogeneous (K+S default)
+1 - firm-level heterogeneity only (require flagFirstMover=0)
+2 - firm and worker-level heterogeneity
+
+'flagHeterWage' appears in the equation for: hires2e, _wo2, _w, _wr.
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagWageOffer
+Wage offer mode:
+0 - propose wage premium
+1 - propose lowest possible wage
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagWageOfferChg
+Regime change value for flagWageOffer
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagWagePremium
+Wage premium mode:
+0 - no premium
+1 - indexation mechanism (WP1)
+2 - endogenous mechanism (WP2)
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagIndexWage
+Wages of workers are periodically adjusted after hiring:
+0 - no wage adustment during employment
+1 - periodic wage adjustment (according to flagHeterWages)
+2 - current wage offer replication to existing workers (sector 2 only)
+
+_INIT_
+All 1 instances equal to 1.
+
+END_DESCRIPTION
+
+Parameter_flagIndexWageChg
+Regime change value for flagIndexWage
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagIndexMinWage
+Minimum Wage indexation flag
+0 - no minimum wage adjustment
+1 - periodic minimum wage adjustment (value in ]0,1] to weight indexation)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagIndexMinWageChg
+Regime change value for flagIndexMinWage
+_INIT_
+All 3 instances equal to 0.99.
+END_DESCRIPTION
+
+Parameter_flagNegProdWage
+Limit negative productivity indexation of wages
+0 - Negative productivity shocks on wages are allowed
+1 - Negative productivity shocks on wages are capped at 0
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagWorkerLBU
+Worker-level learning cumulativeness:
+0 - no worker-level learning
+1 - worker-level learning-by-using-vintage
+2 - worker-level learning-by-tenure
+3 - worker-level learning-by-using-vintage & learning-by-tenure
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagLearnSect1
+Worker-level learning in sector 1:
+0 - no learning, preserve skills
+1 - no learning, reducing skills (like unemployed)
+2 - learning with minimum skills in sector 1
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagAllFirmsChg
+Mode of firm-specific regime change:
+0 - only a fraction of new firms at t=TregChg change
+1 - all firms change at t=TregChg
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_A0
+Inizializzazione produttività
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_Crec
+Unfulfilled past consumption recover limit (as fraction of current consumption)
+_INIT_
+All 1 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_TregChg
+Time to execute thr labor market regime change
+If set to zero, there is no regime change
+_INIT_
+All 1 instances equal to 200.
+END_DESCRIPTION
+
+Parameter_mdw
+Massima variazione salario
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_r
+Tasso esogeno
+_INIT_
+ All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_tr
+Aliquota imposta
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_trChg
+Regime change value for aliq
+_INIT_
+All 3 instances equal to 0.05.
+END_DESCRIPTION
+
+Parameter_x2inf
+Inferior support for the entry draw distribution 
+(-1 < x2inf <= x2sup < 1).
+_INIT_
+All 1 instances equal to -0.1.
+END_DESCRIPTION
+
+Parameter_x2sup
+Superior support for the entry draw distribution 
+(-1 < x2inf <= x2sup < 1).
+_INIT_
+All 1 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_Lambda
+Regola credito massimo
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_omicron
+Parameter determining the sensitivity of entry to the liquid assets vs. debt ratio (0 <= omicron <= 1).
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Variable_Am
+Average productivity.
+
+'Am' appears in the equation for: (Never Used).
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_d_Am
+Average productivity rate of change (bounded)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Cons
+Nominal aggregated Consumption
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Cpast
+Residual Consumption from previous period
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Creal
+Real aggregated Consumption.
+
+'Creal' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Deb
+Government accumulated debt.
+
+'Deb' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_DebonGDP
+Government Debt on GDP ratio.
+
+'DebonGDP' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Def
+Government deficit.
+
+'Def' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_DefonGDP
+Government Deficit on GDP ratio.
+
+'DefonGDP' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Divtot
+Total dividends paid by firms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_G
+Government expenditure (exogenous demand).
+
+'G' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_GDP
+Gross Domestic Product (expenditure approach).
+
+'GDP' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_diff_GDP
+Gross Domestic Product growth (expenditure  approach)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_GDP1
+Gross Domestic Product (production approach).
+
+'GDP1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Ir
+Real aggregated investment.
+
+'Ir' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LD
+Labor aggregated Demand.
+
+'LD' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Scons
+accumulated consumers savings (unfulfilled consumption)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Tax
+Government tax income.
+
+'Tax' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cEntry
+Entry investments in current period, can be deducted from accumulated consumer savings according to flagCN
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cExit
+Exit losses (on debt) in current period, can be deducted from accumulated consumer savings according to flagCN
+_INIT_
+
+END_DESCRIPTION
+
+Variable_regChg
+Indicate and control the change to the labor market regime during the simulation. It is 0 before a regime change and 1 afterwards.
+_INIT_
+
+END_DESCRIPTION
+
+Object_CapitalMkt
+Contains the supply side of the capital goods market (sector 1 firms)
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_F10
+Initial number of firms in sector 1
+_INIT_
+All 1 instances equal to 50.
+END_DESCRIPTION
+
+Parameter_F1f
+Numero imprese straniere
+_INIT_
+ All 1 instances equal to 50.
+END_DESCRIPTION
+
+Parameter_F1max
+Maximum number of firms in sector 1
+_INIT_
+All 1 instances equal to 75.
+END_DESCRIPTION
+
+Parameter_F1min
+Minimum number of firms in sector 1
+_INIT_
+All 1 instances equal to 25.
+END_DESCRIPTION
+
+Parameter_LD1max
+Maximum share of labor market for sector 1 (production workers) (0-1)
+_INIT_
+All 1 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_W10
+Inizializzazione ricchezza netta (1)
+_INIT_
+ All 1 instances equal to 10000.
+END_DESCRIPTION
+
+Parameter_a
+Parametro scala
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_d1
+Aliquota dividendi (1)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_f1max
+Tetto antitrust settore 1. Se f1max >=1 --> no antitrust
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_nexit1
+Number of periods (1-10) for evaluating market share
+_INIT_
+All 1 instances equal to 8.
+END_DESCRIPTION
+
+Parameter_uinf
+Limite inferiore supporto Uniforme innovazione frontiera esogena
+_INIT_
+ All 1 instances equal to -0.15.
+END_DESCRIPTION
+
+Parameter_usup
+Limite superiore supporto Uniforme innovazione frontiera esogena
+_INIT_
+ All 1 instances equal to 0.15.
+END_DESCRIPTION
+
+Parameter_x0
+Tasso di crescita progresso tecnico esogeno costante
+_INIT_
+ All 1 instances equal to 0.005.
+END_DESCRIPTION
+
+Parameter_x1inf
+Limite negativo variazione produttività macchinari
+_INIT_
+ All 1 instances equal to -0.15.
+END_DESCRIPTION
+
+Parameter_x1sup
+Limite positivo variazione produttività macchinari
+_INIT_
+ All 1 instances equal to 0.15.
+END_DESCRIPTION
+
+Parameter_x3
+Tasso di crescita frontiera esogena produttività macchinari
+_INIT_
+ All 1 instances equal to 0.0275.
+END_DESCRIPTION
+
+Parameter_x4
+Tasso di crescita frontiera esogena produttività processo
+_INIT_
+ All 1 instances equal to 0.0275.
+END_DESCRIPTION
+
+Parameter_x5
+Limite max supporto entry frontiera endogena
+_INIT_
+ All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Parameter_x6
+Supporto uniforme innovazione processo esogena
+_INIT_
+ All 1 instances equal to 0.04.
+END_DESCRIPTION
+
+Parameter_x7
+Supporto uniforme innovazione prodotto esogena
+_INIT_
+ All 1 instances equal to 0.04.
+END_DESCRIPTION
+
+Parameter_exit1
+Market share per uscita industria macchine
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_patbre
+Parametro breadth patent
+_INIT_
+ All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_patdur
+Parametro durata patent
+_INIT_
+ All 1 instances equal to 12.
+END_DESCRIPTION
+
+Parameter_short1max
+Maximum labor shortage (percentage) that can be imposed on sector 1 (by increasing shortage in sector 2) (0-1)
+_INIT_
+All 1 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_Phi3
+Perc. min ricchezza netta imprese entranti settore 1
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_Phi4
+Perc. max ricchezza netta imprese entranti settore 1
+_INIT_
+ All 1 instances equal to 0.9.
+END_DESCRIPTION
+
+Parameter_alpha1
+Parametro alfa distribuzione Beta innovazione (3)
+_INIT_
+ All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_alpha2
+Parametro alfa distribuzione Beta entry (2)
+_INIT_
+ All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_alpha3
+Parametro alfa distribuzione Beta innovazione frontiera (3)
+_INIT_
+ All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_beta1
+Parametro beta distribuzione Beta innovazione (3)
+_INIT_
+ All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_beta2
+Parametro beta distribuzione Beta entry (4)
+_INIT_
+ All 1 instances equal to 4.
+END_DESCRIPTION
+
+Parameter_beta3
+Parametro beta distribuzione Beta innovazione frontiera (3)
+_INIT_
+ All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_gamma
+Regola numero nuovi clienti contattati da imprese macchin
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_mu1
+Mark-up industria 1
+_INIT_
+All 1 instances equal to 0.05.
+END_DESCRIPTION
+
+Parameter_nu
+Parametro spesa R&D
+_INIT_
+ All 1 instances equal to 0.04.
+END_DESCRIPTION
+
+Parameter_xi
+Alloca spesa R&D tra innovazione e imitazione (=1 solo innovazione)
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_zeta1
+Produttività spesa in R&D innovazione (0.3)
+_INIT_
+ All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Parameter_zeta2
+Produttività spesa in R&D imitazione (0.3)
+_INIT_
+ All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Variable_adjFirms1
+Adjusts the objects representing the firms in sector 1 to reflect entry and exit in the legacy K+S code
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Am1
+Average productivity of sector 1.
+
+'Am1' appears in the equation for: (Never Used).
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_d_Am1
+Variation in the average productivity in sector 1, SUBJECT TO LIMITS
+_INIT_
+
+END_DESCRIPTION
+
+Variable_D1tot
+Total Demand for sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_DF1
+Sum of Marke Share changes (delta) in sector 1.
+
+'DF1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_F1
+Numero imprese industria machine tools
+_INIT_
+All 1 instances equal to 50.
+END_DESCRIPTION
+
+Variable_H1
+Herfindahl-Hirschman Index for sector 1.
+
+'H1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Immtot2
+Percentage of firms that succesfully imitate in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Inntot2
+Percentage of firms that succesfully innovate in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_JO1
+Open job positions in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L1e
+Total workers employed in firms in sector 1
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_LD1tot
+Labor demand for sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LD1dtot
+Desired labor demand for sector 1 (before shortages).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LD1rdtot
+Final R&D labor demand for sector 1.
+
+'LD1rdtot' appears in the equation for: hires1e.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lentry1e
+Entry rate of labor (hires over labor employed) in sector 1 (effective)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lexit1e
+Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lvacan1e
+Vacancy rate of labor (unfilled positions over labor employed) in sector 1
+ (effective)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Pitot1
+Total Profits of sector 1.
+
+'Pitot1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Qtot1
+Total Production of sector 1 (real).
+
+'Qtot1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Stot1
+'Stot1' appears in the equation for: .
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Wtot1
+Total net Worth of sector 1.
+
+'Wtot1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Debtot1
+Total Debt of sector 1.
+
+'Debtot1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_fires1e
+Total fires in sector 1 firms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_hires1e
+Number of workers hired by firms in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_next1
+Number of exiting firms in sector 1.
+
+'next1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_ppi
+Production Price Index.
+
+'ppi' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_quits1
+Number of workers quitting jobs (not fired) in period in sector 1.
+Should never be called by LSD, as the variable is calculated in equation
+for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+
+'quits1' appears in the equation for: hires1e.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_sAvg1
+Average workers compound skills in sector 1
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_sTmin1
+Minimum workers tenure skills in sector 1
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_wAvg1
+Average wage received by workers in sector 1
+
+'wAvg1' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Object_Firm1
+Firm in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_ID1
+Firm sequential ID (from 1)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable__A1
+Productivity of a firm in sector 1.
+
+'A1p' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__A1scr
+Normalized productivity of a firm in sector 1.
+
+'A1scr' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__S1
+Sales of a firm in sector 1.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_ee1
+Indicates entry in market this period (=1) or not (=0) in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_op1
+Indicates firm in operation this period (=1) or not (=0) in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable__size1
+Size of a firm in sector 1.
+
+'size1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__growth1
+Size growth of a firm in sector 1.
+
+'growth1' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__growthS1
+Growth of sales of a firm in sector 1.
+_INIT_
+
+END_DESCRIPTION
+
+Object_ConsumerMkt
+Contains the supply side of the consumer goods market (sector 2 firms)
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_F20
+Initial number of firms in sector 2
+_INIT_
+All 1 instances equal to 200.
+END_DESCRIPTION
+
+Parameter_F2max
+Maximum number of firms in sector 2
+_INIT_
+All 1 instances equal to 250.
+END_DESCRIPTION
+
+Parameter_F2min
+Minimum number of firms in sector 2
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_K0
+Inizializzazione stock capitale iniziale
+_INIT_
+ All 1 instances equal to 800.
+END_DESCRIPTION
+
+Parameter_W20
+Inizializzazione ricchezza netta (2)
+_INIT_
+ All 1 instances equal to 10000.
+END_DESCRIPTION
+
+Parameter_b
+Pay-back (320)
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_d2
+Aliquota dividendi (2)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_e0
+Parametro aspettative accelerative GD
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_e1
+Parametro t-1 aspettative miopi
+_INIT_
+ All 1 instances equal to 0.4.
+END_DESCRIPTION
+
+Parameter_e2
+Parametro t-2 aspettative miopi
+_INIT_
+ All 1 instances equal to 0.4.
+END_DESCRIPTION
+
+Parameter_e3
+Parametro t-3 aspettative miopi
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_e4
+Parametro t-4 aspettative miopi
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_e11
+Parametro aspettative first order adaptive
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_e21
+Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005)
+_INIT_
+ All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Parameter_e22
+Parametro aspettative estrapolative (0.0000001 - 0.00000001 - 0.00000005)
+_INIT_
+ All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Parameter_f2minPostChg
+Absolute minimum probability of a new firm being of the post change type (after TregChg only)
+_INIT_
+All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_f2trdChg
+Minimum market share of "regime changed" type firms (0=all firms equal)
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_u
+Utilizzo capacità produttiva
+_INIT_
+ All 1 instances equal to 0.75.
+END_DESCRIPTION
+
+Parameter_dim_mach
+Dimensione macchinario
+_INIT_
+ All 1 instances equal to 40.
+END_DESCRIPTION
+
+Parameter_exit2
+Market share per uscita industria manifatturiera
+_INIT_
+ All 1 instances equal to 1e-05.
+END_DESCRIPTION
+
+Parameter_ktrig
+Trigger investimenti
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_ktrigtop
+(no description available)
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_pmin
+Limite inferiore prezzi imprese 0.01
+_INIT_
+ All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_woErrSD
+Standard deviation of the error when the firm reads the average wage offered by the market in multiples of the average
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_Phi1
+Capitale max. imprese entranti settore 2
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_Phi2
+Capitale max. imprese entranti settore 2
+_INIT_
+ All 1 instances equal to 0.9.
+END_DESCRIPTION
+
+Parameter_alpha1A2
+Level of opportunities of learning-by-using for firms
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_alpha2A2
+Parameter defining the minimum learning-by-owning level for firms [0,1]
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_beta1A2
+Parameter controlling the appropriability of learning-by-using skills for firms [0,1]
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_eta
+(no description available)
+_INIT_
+ All 1 instances equal to 19.
+END_DESCRIPTION
+
+Parameter_iota
+Scorte attese
+_INIT_
+ All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_mu20
+Mark-up industria 2 (0.18 - 0.3)
+_INIT_
+All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Parameter_mu2Min
+Minimum markup (for definition of maximum wage) (>0)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_omega1
+Competitività prezzo manufactoring
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_omega2
+Competitività domanda non soddisfatta manufactoring
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_omega3
+Quality weight for competitivity in the consumer-good sector
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_chi
+Replicator dynamics industria consumption good
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_sigmaA2
+Initial skills for using a new technology vintage in sector 2
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_upsilon
+Parametro variazione mark-up flessibile (0.075)
+_INIT_
+All 1 instances equal to 0.04.
+END_DESCRIPTION
+
+Function_fAvg2
+Average market share of firms in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Function_f2rescale
+Rescales K+S market shares (3 lags) to make sure they add to 1 and do not consider non-operating firms
+_INIT_
+
+END_DESCRIPTION
+
+Function_updFirms2ptr
+Updates the "static map" of firm ID to firm object pointers, to avoid repeated searches. It has to be called only if firm objects in sector 2 are created or destroyed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_adjFirms2
+Adjusts the objects representing the firms in sector 2 to reflect entry and exit in the legacy K+S code
+_INIT_
+
+END_DESCRIPTION
+
+Variable_firms2wgtd
+Updates the table of market share cumulative weights, used by workers when choosing where to queue for jobs (bigger firms get more applicants)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Aavg2e
+Average productivity of firms in sector 2
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Am2
+Average productivity of sector 2.
+
+'Am2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_A2sd
+Standard deviation of productivity in sector 2.
+
+'A_sd' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_D2tot
+Total Demand for sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_DF2
+Sum of Marke Share changes (delta) in sector 2.
+
+'DF2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_EItot
+Real total Expansion Investment.
+
+'EItot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Eavg2
+Average (weighted by market share) competitiveness of firms in sector 2
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Em2
+Average (weighted by market share) competitiveness of firms in sector 2 (legacy calculation)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_F2
+Numero imprese industria manufatturiera
+_INIT_
+All 1 instances equal to 200.
+END_DESCRIPTION
+
+Variable_H2
+Herfindahl-Hirschman Index for sector 2.
+
+'H2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2e
+Effective work force (labor) size employed by sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LD2tot
+Labor demand for sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Ld2e
+Desired work force (labor) size by sector 2
+Result is scaled according to the defined scale
+
+'Ld2' appears in the equation for: Lvacan2e.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LD2dtot
+Desired labor demand for sector 2 (before shortages)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lentry2e
+Entry rate of labor (hires over labor employed) in sector 2 (effective)
+
+'Lentry2e' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lexit2e
+Exit rate of labor (fires over labor employed) in sector 2 (effective)
+
+'Lexit2e' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_Llarg2
+number of workers of largest firm in sector 2
+(this is a statistics result, not a model parameter)
+
+'Llarg2' appears in the equation for: wAvg2.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Lvacan2e
+Vacancy rate of labor (unfilled positions over labor employed) in sector 2 (effective)
+
+'Lvacan2e' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Luavg2e
+Average labor utilization in firms in sector 2
+Weighted by number of workers
+
+'Luavg2' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_JO2
+Open job positions in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Mutot
+Average Markup of sector 2.
+
+'Mutot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Ntot
+Total Inventories.
+
+'Ntot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_dNtot
+Changes (delta) in Inventories.
+
+'dNtot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_N2hI
+Number of high investing firms in sector 2 (I/K > 35%).
+
+'N2hI' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_N2hEI
+Number of high expansion investing firms in sector 2 (EI/K > 35%).
+
+'N2hEI' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_N2lI
+Number of low investing firms in sector 2 (I/K < 2%).
+
+'N2lI' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_N2lEI
+Number of low expansion investing firms in sector 2 (EI/K < 2%).
+
+'N2lEI' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Pitot2
+Total Profits of sector 2.
+
+'Pitot2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Q2e
+Total Production of sector 2 (real)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Qtot2
+Total Production of sector 2 (real).
+
+'Qtot2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Qd2e
+Total desired production of sector 2 (real)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Qu2e
+Average capacity utilization of sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Stot2
+(no description available)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_SItot
+Real total Substitution Investment.
+
+'SItot' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Wtot2
+Total net Worth of sector 2.
+
+'Wtot2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Debtot2
+Total Debt of sector 2.
+
+'Debtot2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_ageavg
+Average age of machines in use in sector 2
+
+_INIT_
+
+END_DESCRIPTION
+
+Variable_agetop
+Maximum age of a machine in use in sector 2
+
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cpi
+Consumption Price Index.
+
+'cpi' appears in the equation for: (Never Used).
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_d_cpi
+Consumption Price Index rate of change (bounded)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_diff_cpi
+CPI first difference (in log).
+
+'diff_cpi' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_f2critChg
+Flag indicating the threshold joint market share for post-change type of firms (f2trdChg) was met once.
+Doesn't need to be initialized (rewrite during execution).
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_f2postChg
+Joint market share hold by all firms of post-change type in sector 2
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_fires2e
+Total workers fired in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_fires2exit
+Workers fired in sector 2 due to exiting firms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_hires2e
+Number of workers hired by firms in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_lAvg2
+Average (weighted by effective production) unfilled demand of firms in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_lMax2
+Maximum unfilled demand of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_lMin2
+Minimum unfilled demand of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_lNavg2
+Average (weighted by effective production) unfilled demand competitiveness of firms in sector 2 rescaled to the [0,1] range
+_INIT_
+
+END_DESCRIPTION
+
+Variable_oldVint2
+Oldest vintage (time) in use by any firm in sector 2 in period. This is the time of vintage launch.
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_next2
+Number of exiting firms in sector 2.
+
+'next2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_pAvg2
+Average (weighted by effective production) price charged by firms in sector 2
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_pMax2
+Maximum price of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_pMin2
+Minimum price of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_pNavg2
+Average (weighted by effective production) price competitiveness of firms in sector 2 rescaled to the [0,1] range
+_INIT_
+
+END_DESCRIPTION
+
+Variable_qAvg2
+Average (weighted by effective production) product quality offered by firms in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_qMax2
+Maximum product quality of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_qMin2
+Minimum product quality of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable_qNavg2
+Average (weighted by effective production) product quality competitiveness of firms in sector 2 rescaled to the [0,1] range
+_INIT_
+
+END_DESCRIPTION
+
+Variable_quits2
+Workers quitting (not fired) in sector 2
+
+'quits2' appears in the equation for: Lexit2e.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_sAvg2
+Average weighted firms' workers compound skills in sector 2
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_sVavg2
+Average skills for all technologies in use (sector 2)
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_topVint2
+Highest productivity vintage in period
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wAvg2
+Average wage received by workers in sector 2
+
+'wAvg2' appears in the equation for: (never used).
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wAvgLarg2
+average wage paid by largest firm in sector 2
+(this is a statistics result, not a model parameter)
+
+'wAvgLarg2' appears in the equation for: wAvg2.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_woAvg2
+Average wage offered by firms in sector 2
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_woMax2
+Highest wage offered by a firm in sector 2.
+Also sorts the firms offer list in decreasing order.
+
+'woMax2' appears in the equation for: initLaborMkt, hires1e, _w.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_woMin2
+Lowest wage offered by a firm in sector 2.
+Never called, value is updated in woMax2 because of list management
+because of the risk list being already destroyed when called.
+
+'woMin2' appears in the equation for: woMax2.
+_INIT_
+
+END_DESCRIPTION
+
+Object_Firm2
+Firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_ID2
+Firm sequential ID (from 1)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable__A2
+Productivity of a firm in sector 2.
+
+'A2' appears in the equation for: (Never Used).
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__d_A2
+Firm productivity rate of change
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__A2e
+Labor potential productivity for firm in sector 2
+
+'_A2e' appears in the equation for: Aavg2e, _d_Ld2e, _wo2, _d_A2e, _w.
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__A2p
+New workers potential productivity for firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__A2scr
+Normalized productivity of a firm in sector 2.
+
+'A2scr' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__E2e
+Effective competitiveness of a firm in sector 2, considering the price, unfilled demand and the quality of the product for the consumer
+_INIT_
+
+END_DESCRIPTION
+
+Variable__JO2
+Open job positions for a firm in sector 2
+It doesn't consider quits (to be replaced) in current period
+_INIT_
+
+END_DESCRIPTION
+
+Variable__L2e
+Effective labor available for firm in sector 2
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Ld2e
+Labor demand of firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__d_Ld2e
+Expected incremental labor demand of firm in sector 2 for the period
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Ld2gap
+Gap between the desired number of workers and the effective one
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Lu2e
+Labor utilization (demanded/employed) for firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Lvacan2e
+Vacancy rate of labor (unfilled positions over labor employed) for firm
+in sector 2 (effective)
+
+'_Lvacan2e' appears in the equation for: (never used).
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Pi2
+Profits of a firm in sector 2
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Q2
+Effective production volume for a firm in sector 2 (from K+S)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Q2e
+Effective production volume
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Qd2
+Desired production volume
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Qf2
+Production volume restriction before financial constraint for a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Qp2e
+Potential production with existing workers for a firm in sector 2
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__d_Qd2e
+Desired production change (absolute)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Qu2e
+Capacity (capital+labor) utilization for a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__S2
+Sales of a firm in sector 2.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__f2
+Market share of a firm in sector 2
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__f2e
+Effective market share of firm in sector 2. It is computed using a replicator equation over the relative competitiveness of the firm.
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__l2
+Unfilled demand of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__q2
+Product quality of a firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__p2
+Price of goods from a firm in sector 2
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__sAvg2
+Weighted average workers compound skills of a firm in sector 2
+_INIT_
+All 200 instances equal to 1.
+END_DESCRIPTION
+
+Variable__sTmin2
+Minimum workers skills of a firm in sector 2
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__sVavg2
+Average workers skills of a firm in sector 2
+
+'_sAvg2' appears in the equation for: feedLaborMkt.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__wo2
+Wage offered to workers in queue of firm in sector 2
+_INIT_
+ All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__wAvg2
+Average wage paid by firm in sector 2
+
+'_wAvg2' appears in the equation for: feedLaborMkt, wAvg2.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__mu2
+Mark-up of a firm in sector 2
+
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_ee2
+Indicates entry in market this period (=1) or not (=0)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_op2
+Indicates firm in operation this period (=1) or not (=0) in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__fires2e
+Apply the appropriate firing rule and count fires for firms in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__hires2e
+Number of workers hired in period for firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__fornit
+Machine supplier for a firm in sector 2 during the period
+_INIT_
+
+END_DESCRIPTION
+
+Variable__growth2
+Size growth of a firm in sector 2.
+
+'growth2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable__growthS2
+Growth of sales of a firm in sector 2.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__oldVint2
+Oldest vintage in use by firm in period
+_INIT_
+
+END_DESCRIPTION
+
+Variable__postChg2
+Flag to indicate a post regime change type of firm (=1)
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__quits2
+Number of workers quitting jobs (not fired) in period for firm in sector 2.
+Should never be called by LSD, as the variable is calculated in equation
+for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+
+'_quits2' appears in the equation for: hires2e, quits2.
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__size2
+Size of a firm in sector 2.
+
+'size2' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Object_LaborMkt
+Contains the supply side of the labor market (workers)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_initLaborMkt
+Initialize labor-specific objects and settings
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_LS0
+Inizializzazione offerta lavoro iniziale
+_INIT_
+All 1 instances equal to 250000.
+END_DESCRIPTION
+
+Parameter_Tc
+Global work contract term (in periods)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_Tp
+Number of periods after firing is not allowed (increasing protection)
+If set to 0, there is no protection 
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_Tr
+Maximum number of periods a worker may stay in a firm (before "retiring")
+_INIT_
+ All 1 instances equal to 120.
+END_DESCRIPTION
+
+Parameter_Ts
+Number of past periods to define wages (memory) (>0)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_TsChg
+Regime change value for Ts
+_INIT_
+All 3 instances equal to 4.
+END_DESCRIPTION
+
+Parameter_laborScale
+Effective "scale" of each Worker object in the model, that is, the number of workers each object represent.
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_nQemp
+Maximum number of firms in sector 2 where an employed worker queues at when seaching for a job
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_nQempChg
+Regime change value for nQemp
+_INIT_
+All 3 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_nQunemp
+number of firms where an unemployed worker queues at when seaching for a job
+_INIT_
+All 1 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_ustar
+Disoccupazione naturale
+_INIT_
+ All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_w0
+Inizializzazione salario
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_w_min
+Salario sussistenza
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_wcapx
+Wage change multiple cap (>1), applicable when defining offers, requests and adjustments
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
+Parameter_sticky
+threshold sticky wages
+_INIT_
+ All 1 instances equal to 0.9.
+END_DESCRIPTION
+
+Parameter_delta
+Crescita offerta lavoro
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_epsilon
+Minimum wage increment to change jobs ("menu cost") (fraction >0)
+_INIT_
+All 1 instances equal to 0.02.
+END_DESCRIPTION
+
+Parameter_phi
+Salario disoccupazione (% of current wage)
+_INIT_
+All 1 instances equal to 0.4.
+END_DESCRIPTION
+
+Parameter_phiChg
+Regime change value for wu
+_INIT_
+All 3 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_kappa
+Parameter of the job search probability equation (global) (>0)
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_lambda
+Parameter of the job search probability equation (individual) (>0)
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_psi1
+Salario inflazione
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_psi2
+Wage to general productivity elasticity
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_psi3
+Salario disoccupazione
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_psi4
+Wage to firm productivity elasticity (only applicable when heterogeneous wages are enabled)
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_psi5
+Wage to firm past vacancy rate elasticity (only applicable when firms dont use wage requested information)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_rho
+Labor sharing parameter
+_INIT_
+ All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_sigma
+Degree of learning-by-doing (>0,<1)
+_INIT_
+ All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_sigmaT0
+Initial tenure skills
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_tau
+Tenure learning factor
+_INIT_
+All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_theta
+Slack (extra capacity) when hiring labor (zeta>=0) as proportion of required labor
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Le
+Labor supply, effective work force (labor) size (employed + unemployed)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_LS
+Labor supply
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lentry
+Entry rate of labor (hires over total labor)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Lexit
+Exit rate of labor (fires+quits over labor employed)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_U
+Unemployment rate.
+
+'U' appears in the equation for: (Never Used).
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_d_U
+Unemployment rate change rate (bounded)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Ushort
+Short term (1 period) unemployment rate
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wSD
+Log wages standard deviation
+_INIT_
+
+END_DESCRIPTION
+
+Variable_rw
+Average real wage.
+
+'rw' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_applAvg
+Average worker requested wage
+_INIT_
+
+END_DESCRIPTION
+
+Variable_searchProb
+Probability of searching for job in period (global level)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_tenure
+Average worker tenure in current job
+_INIT_
+
+END_DESCRIPTION
+
+Variable_TeAvg
+Average number of periods in the current job
+
+'TeAvg' appears in the equation for: (never used).
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Ue
+Effective unemployment rate
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Us
+Short term unemployment rate (workers unemployed for up to 1 period)
+
+'Ushort' appears in the equation for: (never used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_d_Ue
+Effective variation in the unemployment, SUBJECT TO LIMITS
+
+'d_Ue' appears in the equation for: _wo2, _w.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_V
+Effective vacancy rate (unfilled positions over total labor supply)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_sAvg
+Average workers compound skills in all sectors
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_sTavg
+Average workers tenure skills in all sectors
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_sTmax
+Maximum workers tenure skills in all sectors
+_INIT_
+
+END_DESCRIPTION
+
+Variable_sTmin
+Minimum workers tenure skills in all sectors
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_sTsd
+Workers tenure skills standard deviation in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_sVavg
+Average workers vintage skills in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_sVsd
+Workers vintage skills standard deviation in all sectors
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_w
+Average nominal wage.
+
+'w' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_diff_w
+Average nominal wage first difference (in log).
+
+'diff_w' appears in the equation for: (Never Used).
+_INIT_
+
+END_DESCRIPTION
+
+Variable_dw
+Periodic (centralized) wage adjustment factor.
+
+'dw' appears in the equation for: _w.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_wAvg
+Average wage received by workers (including unemployment benefits)
+_INIT_
+ All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wAvgEmp
+Average wage received by employed workers (excluding unemployment benefits)
+
+'wAvgEmp' appears in the equation for: feedLaborMkt.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wAvgRealEmp
+Real average wage (cpi adjusted) of employed workers
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_wMinPolicy
+Minimum wage imposed to hiring firms by government policy (>=0)
+Usually having at least a small value (like 0.1) is recommended for avoiding wages getting to zero and producing problems in the simulation (divisions by 0).
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Variable_wUnemp
+Unemployment benefit ("wage") paid by government
+
+'wUnemp' appears in the equation for: _wR, _w, Le, initLaborMkt.
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_wAvgReal
+Real average wage (cpi adjusted) including unemployed
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wGini
+Wage dispersion measured by the Gini index using the Jasso-Deaton formula
+(this is a statistics result, not a model parameter)
+
+'wGini' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wLogSD
+Wage dispersion measured by the standard deviation of the wage log
+(this is a statistics result, not a model parameter)
+
+'wLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wLogSDEmp
+Employed workers wage standard deviation of wage log
+(this is a statistics result, not a model parameter)
+
+'wLogSDEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMax
+Highest wage in period
+(this is a statistics result, not a model parameter)
+
+'wMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMin
+Lowest wage
+(this is a statistics result, not a model parameter)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMaxEmp
+Highest wage of employed workers
+(this is a statistics result, not a model parameter)
+
+'wMaxEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wMinEmp
+lowest wage of employed workers
+(this is a statistics result, not a model parameter)
+
+'wMinEmp' appears in the equation for: wAvgEmp.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrAvg
+Average wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrAvg' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrLogSD
+Requested log wage standard deviation
+(this is a statistics result, not a model parameter)
+
+'wrLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrMax
+Highest wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wrMin
+Lowest wage requested by workers
+(this is a statistics result, not a model parameter)
+
+'wrMin' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsAvg
+Average satisficing wage of workers
+(this is a statistics result, not a model parameter)
+
+'wsAvg' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsLogSD
+Satisficing log wage standard deviation
+(this is a statistics result, not a model parameter)
+
+'wsLogSD' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsMax
+Highest satisficing wage
+(this is a statistics result, not a model parameter)
+
+'wsMax' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_wsMin
+Lowest satiscificing wage
+(this is a statistics result, not a model parameter)
+
+'wsMin' appears in the equation for: wAvg.
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Object_Worker
+Ccan represent a single worker or a group of workers if scaling is different than 1
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_ID
+Unique serial integer ID of each worker
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__age
+Worker working age. Accumulates age and make worker to reborn after retirement. New "born" worker goes immediately to the labor market under minimum skills.
+_INIT_
+
+END_DESCRIPTION
+
+Parameter__employed
+Employed at a firm in sector 1 (=1), sector 2 (=2) or unemployed (=0)
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__justHired
+Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire)
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__Tc
+Number of periods of employment contract (can't be fired before end of contract)
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__appl
+(no description available)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__searchProb
+Probability of searching for job
+_INIT_
+
+END_DESCRIPTION
+
+Variable__vintage
+Current machine vintage being used in the format tttt.ffff, where tttt is the time of vintage launch and ffff is the firm (in sector 1) that produced the machine
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__w
+Effective wage
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__ws
+Satisficing wage
+_INIT_
+
+END_DESCRIPTION
+
+Variable__wr
+Requested/required wage to accept job offer
+_INIT_
+
+END_DESCRIPTION
+
+Variable__wR
+Reservation wage
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__s
+Worker compounded skills in last period, due to the worker-level learning mode in the [0,1] range
+_INIT_
+ All 250 instances equal to 1.
+END_DESCRIPTION
+
+Variable__sT
+Worker skills in last period, due to tenure learning-by-doing
+_INIT_
+All 1000 instances equal to 1.
+END_DESCRIPTION
+
+Variable__sV
+Worker skills in last period, due to technology vintage learning-by-using
+_INIT_
+All 1000 instances equal to 1.
+END_DESCRIPTION
+
+Variable__Q
+Production in period
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__CQ
+cumulated production in current technology
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Qp
+Potential production with current worker skills in current technology
+_INIT_
+All 1000 instances equal to 0.
+END_DESCRIPTION
+
+Variable__d_Qp
+Worker productivity change rate
+_INIT_
+ All 250 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Te
+Number of periods in the current firm (0 if just hired)
+_INIT_
+All 1000 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Tu
+Number of periods of unemployment (0 if employed)
+_INIT_
+
+END_DESCRIPTION
+
+
+DOCUOBSERVE
+
+END_DOCUOBSERVE
+
+
+DOCUINITIAL
+
+END_DOCUINITIAL
+
+
+EQ_FILE
+#include "fun_head.h"
+#include "investment_include.h"
+#include "Inv_globalvar.cpp"
+
+KScountry country;																			// create the country object
+
+MODELBEGIN
+
+
+EQUATION( "timeStep" )
+/*
+Execute one timestep of K+S code
+*/
+
+country.t_step( t );
+
+RESULT( t )
+
+
+MODELEND
+
+
+
+
+void close_sim(void)
+{
+
+}
+
+
+
+END_EQ_FILE

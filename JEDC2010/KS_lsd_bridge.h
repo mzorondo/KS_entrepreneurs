@@ -270,6 +270,7 @@ WRITE_COUNTRY( flagTCGEN, V( "flagTCGEN" ) );
 WRITE_COUNTRY( flagTC, V( "flagTC" ) );
 WRITE_COUNTRY( flagSCRAP, V( "flagSCRAP" ) );
 WRITE_COUNTRY( flagMuStick, V( "flagMuStick" ) );
+WRITE_COUNTRY( flagFxStick, V( "flagFxStick" ) );
 WRITE_COUNTRY( flagFirmLBU, V( "flagFirmLBU" ) );
 WRITE_COUNTRY( flagFeedLaborMkt, V( "flagFeedLaborMkt" ) );
 WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );

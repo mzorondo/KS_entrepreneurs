@@ -400,6 +400,7 @@ Label Root
 		Param: flagSCRAP
 		Param: flagSticky
 		Param: flagMuStick
+		Param: flagFxStick
 		Param: flagFirmLBU
 		Param: flagFeedLaborMkt
 		Param: flagCompetEq
@@ -502,6 +503,7 @@ Param: flagTC 0 n + n n	1
 Param: flagSCRAP 0 n + n n	1
 Param: flagSticky 0 n + n n	0
 Param: flagMuStick 0 n + n n	1
+Param: flagFxStick 0 n + n n	1
 Param: flagFirmLBU 0 n + n n	0
 Param: flagFeedLaborMkt 0 n + n n	1
 Param: flagCompetEq 0 n + n n	1
@@ -649,7 +651,7 @@ Var: _growthS1 0 s + n n
 Object: ConsumerMkt C	1
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	250
-Param: F2min 0 n + n n	150
+Param: F2min 0 n + n n	1
 Param: K0 0 n + n n	800
 Param: W20 0 n + n n	10000
 Param: b 0 n + n n	3
@@ -1085,10 +1087,8 @@ Define base data firms use to form demand expectations:
 =0 effective past production data
 =1 effective past demand data
 =2 mean of past production and demand data
-
 _INIT_
 All 1 instances equal to 2.
-
 END_DESCRIPTION
 
 Parameter_flagEXTRA
@@ -1134,6 +1134,14 @@ Parameter_flagMuStick
 Flag for mark-up return-to-the-average stickness
 =0 no mark-up return-to-the-average mechanism
 >0 intensity of the mark-up return-to-the-average stickness
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagFxStick
+Flag for number of firms return-to-the-average stickness
+=0 no return-to-the-average mechanism
+>0 intensity of the return-to-the-average stickness
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -2152,7 +2160,7 @@ END_DESCRIPTION
 Parameter_F2min
 Minimum number of firms in sector 2
 _INIT_
-All 1 instances equal to 150.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_K0

@@ -149,13 +149,20 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 						 omicron * min( max( mc1(1) - mc1(2), x2inf ), x2sup ) );
 	int Ent2 = F2(2) * ( ( 1 - omicron ) * ( x2inf + RND * ( x2sup - x2inf ) ) + 
 						 omicron * min( max( mc2(1) - mc2(2), x2inf ), x2sup ) );
+						 
+	// define the return-to-the-average stickness factor for number of firms
+	if ( ! flagFxStick == 0 )
+	{
+		if ( F1( 1 ) > F1min && F1( 1 ) < F1max )
+			Ent1 *= pow( F1( 1 ) / F10, copysign( flagFxStick, F1( 1 ) - F1( 2 ) ) );
+		if ( F2( 1 ) > F2min && F2( 1 ) < F2max )
+			Ent2 *= pow( F2( 1 ) / F20, copysign( flagFxStick, F2( 1 ) - F2( 2 ) ) );
+	}
+	
 	if ( F1(1) + Ent1 < F1min )						// ensure minimum floor is enforced
 		Ent1 = F1min - F1(1);
 	if ( F2(1) + Ent2 < F2min )
 		Ent2 = F2min - F2(1);
-//	LOG( "\n t=%d:  F1=%.0lf E1=%d mc1=%.2lf d_mc1=%.2lf   F2=%.0lf E2=%d mc2=%.2lf d_mc2=%.2lf", 
-//		 t, F1(1), Ent1, mc1(1), min( max( mc1(1) - mc1(2), -1 ), 1 ), 
-//		 F2(1), Ent2, mc2(1), min( max( mc2(1) - mc2(2), -1 ), 1 ) );
 
 	if ( flagENTRY >= 2 )							// Se entry settore 2 non e random copy
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
