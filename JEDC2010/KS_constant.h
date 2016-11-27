@@ -15,8 +15,10 @@ double zeta2;			// Produttività spesa in R&D imitazione (0.3)
 double x1inf;			// Limite negativo variazione produttività macchinari
 double x1sup;			// Limite positivo variazione produttività macchinari
 
-double x2inf;			// Inferior support for the entry draw distribution
-double x2sup;			// Superior support for the entry draw distribution
+double x21inf;			// Inferior support for the entry draw distribution in sector 1
+double x21sup;			// Superior support for the entry draw distribution in sector 1
+double x22inf;			// Inferior support for the entry draw distribution in sector 2
+double x22sup;			// Superior support for the entry draw distribution in sector 2
 
 double x3;				// Tasso di crescita frontiera esogena produttività macchinari
 double x4;				// Tasso di crescita frontiera esogena produttività processo
@@ -66,7 +68,8 @@ double ustar;			// Disoccupazione naturale
 
 double exit2;			// Market share per uscita industria manifatturiera
 double exit1;			// Market share per uscita industria macchine
-double nexit1;			// Number of periods (1-4) for evaluating market share
+double nexit1;			// Number of periods (1-10) for evaluating market share in sector 1
+double nexit2;			// Number of periods (1-5) for evaluating market share in sector 2
 
 double w_min;			// Salario sussistenza
 double pmin;			// Limite inferiore prezzi imprese 0.01
@@ -96,8 +99,9 @@ double a;				// Parametro scala
 
 double A0;				// Inizializzazione produttività
 double LS0;				// Inizializzazione offerta lavoro iniziale
-double W10;				// Inizializzazione ricchezza netta
-double W20;
+double NW10;			// Inizializzazione ricchezza netta
+double NW20;
+double Sav0;			// Initial consumer savings (to pay for firms entry)
 double w0;				// Inizializzazione salario
 double K0;				// Inizializzazione stock capitale iniziale
 int F10, F20;			// initial number of firms in sectors 1 and 2
@@ -113,12 +117,14 @@ double x0;				// Tasso di crescita progresso tecnico esogeno costante
 double x6;				// Supporto uniforme innovazione processo esogena
 double x7;				// Supporto uniforme innovazione prodotto esogena
 
+double e0;				// weight of potential demand on expectations
+
 double e1;				// Parametro t-1 aspettative miopi
 double e2;				// Parametro t-2 aspettative miopi
 double e3;				// Parametro t-3 aspettative miopi
 double e4;				// Parametro t-4 aspettative miopi
 
-double e0;				// Parametro aspettative accelerative GD
+double e5;				// Parametro aspettative accelerative GD
 
 double e11;				// Parametro aspettative first order adaptive
 

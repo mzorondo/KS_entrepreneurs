@@ -21,7 +21,7 @@ expVal <- c( "Fordism", "Competitive", "JEDC2010/25K" )    # case parameter valu
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
               "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
+              "NWtot1", "NWtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
               "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
               "Def", "Deb", "Stot1", "Stot2", "Scons" )
 aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",

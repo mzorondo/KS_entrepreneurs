@@ -35,12 +35,11 @@ VS( CAPMKTL1, "hires1e" );						// make sure sector 1 is done
 k = VS( LABMKTL1, "laborScale" );				// labor scaling
 set *offers = & VS_P_COUNTRY( PARENT, firms2wo );// wage offers list
 
-// heterogeneous wages or random hiring sequence mode?
-if ( VS( PARENT, "flagHeterWage" ) == 0 || VS( PARENT, "flagHireSeq" ) == 0 )
-	// shuffle the firms list to force random hiring sequence every time step
-	shuffle_array( VS_P_COUNTRY( PARENT, firms2ptr ), V( "F2" ), offers );
+// define the firms order for hiring (random if homogeneous wages)
+h =  VS( PARENT, "flagHeterWage" ) == 0 ? 0 : VS( PARENT, "flagHireSeq" );
+order_offers( h, offers );
 
-// firms hire employees according to the strategy order
+// firms hire employees according to the selected hiring order
 for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 {
 	cur = it->ptr;								// pointer to current firm
@@ -173,53 +172,6 @@ RESULT( v[1] == 0 ? V( "sigmaA2" ) : v[0] / v[1] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "adjFirms2" )
-/*
-Adjusts the objects representing the firms in sector 2 to reflect entry and exit
-in the legacy K+S code
-*/
-
-h = V( "F2max" );								// max firms in sector 1
-
-vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
-vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
-
-CYCLE( cur, "Firm2" )							// scan operating firms
-{
-	int id = VS( cur, "ID2" );					// firm id in legacy K+S
-	opLsd[ id  ] = true;						// register operating in LSD
-	firmLsd[ id ] = cur;						// save pointer to it
-}
-	
-for ( v[0] = v[1] = 0, i = 1; i <= h; ++i )		// scan all potential firms
-{
-	// remove firm object for exiting/non-existing firm
-	if ( opLsd[ i ] && ! VS_O_COUNTRY( PARENT, ind_op2, i ) )
-	{
-		// first fire all workers
-		v[1] += fire_workers( firmLsd[ i ], MODE_EXIT, 0, &v[2] );
-		DELETE( firmLsd[ i ] );
-		v[0]--;
-	}
-	
-	// add firm object for entering/missing firm
-	if ( ! opLsd[ i ] && VS_O_COUNTRY( PARENT, ind_ee2, i ) )
-	{
-		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
-		ADDS_EXT( cur, extFirm2 );				// allocate extended data
-		WRITES( cur, "ID2", i );				// save legacy id
-		v[0]++;
-	}
-}
-
-// update the firm ID to pointer map table
-V( "updFirms2ptr" );
-
-WRITE( "fires2exit", v[1] );					// register fires
-
-RESULT( v[0] )
-
-
 EQUATION( "fires2exit" )
 /*
 Workers fired in sector 2 due to exiting firms.
@@ -349,30 +301,28 @@ RESULT( v[0] / V( "F2" ) )						// compute average
 EQUATION( "woMax2" )
 /*
 Highest wage offered by a firm in sector 2.
-Also sorts the firms offer list in decreasing order.
 */
 
 set *offers = & VS_P_COUNTRY( PARENT, firms2wo );	// wage offers list
 
-offers->sort( descend1 );						// sort according to value
+v[0] = 0;										// current maximum
+for ( it = offers->begin(); it != offers->end(); ++it )
+	if ( it->attr1 > v[0] )
+		v[0] = it->attr1;
 
-it = offers->end();								// end of list (no firm)
---it;											// pointer to last firm
-WRITE( "woMin2", it->attr1 );					// update min here (timing)
-
-it = offers->begin();							// pointer to first firm
-
-RESULT( it->attr1 )								// best offer value
+RESULT( v[0] )									// best offer value
 
 
-EQUATION( "woMin2" )
+EQUATION( "W2" )
 /*
-Lowest wage offered by a firm in sector 2.
-Never called, value is updated in woMax2 because of list management
-because of the risk list being already destroyed when called.
+Total wages paid by all firms in sector 2
 */
 
-RESULT( -1 )									// signal error if called
+v[0] = 0;										// wage accumulator
+CYCLE( cur, "Firm2" )							// scan all firms
+	v[0] += VS( cur, "_W2" );
+
+RESULT( v[0] )									// compute average
 
 
 EQUATION( "wAvg2" )
@@ -387,7 +337,7 @@ v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
 v[3] = V( "L2e" );								// workers in sector 2
 
 if ( v[3] <= 0 )								// no worker
-	END_EQUATION( VS( LABMKTL1, "wMinPolicy" ) );			// use minimum as proxy
+	END_EQUATION( VS( LABMKTL1, "wMinPolicy" ) );// use minimum as proxy
 
 CYCLE( cur, "Firm2" )							// scan all firms
 {
@@ -411,22 +361,31 @@ RESULT( v[0] )									// compute average
 
 EQUATION( "firms2wgtd" )
 /*
-Updates the table of market share cumulative weights, used by workers
-when choosing where to queue for jobs (bigger firms get more applicants)
+Updates the table of log transformed market share cumulative weights, used by 
+workers when choosing where to queue for jobs (bigger firms get more applicants)
+market shares are rescaled based on the minimum market share and log transformed
 */
 
+V( "fAvg2" );									// ensure m.s. add to 1
+v[1] = VS( PARENT, "exit2" );					// market exit threshold
+
 i = 0;											// firm index in array
-v[1] = 0;										// cumulative market share
+v[0] = v[2] = 0;								// cumulative market share
+// transform market share
 CYCLE( cur, "Firm2" )
 {
-	v[1] += VLS( cur, "_f2", 1 );
-	WRITES_1A_COUNTRY( PARENT, firms2wgtd, i++, v[1] );
+	v[2] += v[3] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
+	WRITES_1A_COUNTRY( PARENT, firms2wgtd, i++, v[3] );
 }
 
-if ( v[1] < 0.999 || v[1] > 1.001 )
-	plog( "\n Error: sum of market shares is inconsistent!!!" );
+// rescale the transformed shares to 1 and accumulate them
+for ( j = 0; j < i; ++j )
+{
+	v[0] += VS_1A_COUNTRY( PARENT, firms2wgtd, j ) / v[2];
+	WRITES_1A_COUNTRY( PARENT, firms2wgtd, j, v[0] );
+}
 
-RESULT( v[1] )
+RESULT( v[0] )
 
 
 EQUATION( "oldVint2" )
@@ -446,7 +405,7 @@ Joint market share hold by all firms of post-change type in sector 2
 
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_postChg2" ) > 0 )			// is a post-change firm?
+	if ( VS( cur, "_postChg2" ) )				// is a post-change firm?
 		v[0] += VS( cur, "_f2e" );
 
 RESULT( v[0] )
@@ -672,6 +631,56 @@ RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+FUNCTION( "adjFirms2" )
+/*
+Adjusts the objects representing the firms in sector 2 to reflect entry and exit
+in the legacy K+S code
+*/
+
+h = V( "F2max" );								// max firms in sector 1
+
+vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
+vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
+
+CYCLE( cur, "Firm2" )							// scan operating firms
+{
+	int id = VS( cur, "ID2" );					// firm id in legacy K+S
+	opLsd[ id  ] = true;						// register operating in LSD
+	firmLsd[ id ] = cur;						// save pointer to it
+}
+	
+for ( v[0] = v[1] = 0, j = 1; j <= h; ++j )		// scan all potential firms
+{
+	// remove firm object for non-existing or entering firm
+	if ( opLsd[ j ] && ( ! VS_O_COUNTRY( PARENT, ind_op2, j ) || 
+						 VS_O_COUNTRY( PARENT, ind_ee2, j ) ) )
+	{
+		// first fire all workers
+		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
+		DELETE( firmLsd[ j ] );
+		opLsd[ j ] = false;
+		v[0]--;
+	}
+	
+	// add firm object for entering firm
+	if ( ! opLsd[ j ] && VS_O_COUNTRY( PARENT, ind_ee2, j ) )
+	{
+		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
+		ADDS_EXT( cur, extFirm2 );				// allocate extended data
+		WRITES( cur, "ID2", j );				// save legacy id
+		WRITES( cur, "_tEnt2", t );				// save time of entry
+		v[0]++;
+	}
+}
+
+// update the firm ID to pointer map table
+V( "updFirms2ptr" );
+
+WRITE( "fires2exit", v[1] );					// register fires
+
+RESULT( v[0] )
+
 
 FUNCTION( "updFirms2ptr" )
 /*

@@ -12,17 +12,17 @@
 
 EQUATION( "_Qp" )
 /*
-Potential production with current worker skills in current technology.
-If not using any technology, assume public skills in top technology.
+Potential production with current worker skills.
+If not using any technology, assume public vintage skills in top technology.
 Result is scaled according to the defined scale.
 */
 
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
     END_EQUATION( 0 );							// no production
 
+h = VS( GRANDPARENT, "flagWorkerSkProd" );		// how skills affect product.?
 v[2] = V( "_vintage" );							// worker current vintage
 v[3] = VS( GRANDPARENT, "flagFirmLBU" );		// firm-level learning-by-use
-v[4] = VS( GRANDPARENT, "flagWorkerLBU" );		// worker-level learning-by-use
 
 // identify worker-specific vintage
 if ( v[2] > 0 )									// valid vintage?
@@ -32,36 +32,44 @@ if ( v[2] > 0 )									// valid vintage?
 }
 else											// no associated vintage
 {
-	v[5] = VS( CONSMKTL2, "topVint2" );			// top productivity vintage
-	i = T0( v[5] ) - 1;
-	j = FIRM1( v[5] ) - 1;
+	v[4] = VS( CONSMKTL2, "topVint2" );			// top productivity vintage
+	i = T0( v[4] ) - 1;
+	j = FIRM1( v[4] ) - 1;
 }
 
 // select the right skills for the case
-if ( v[3] || v[4] == 1 || v[4] == 3 )			// vintage skills?
-{	
-	if ( v[2] > 0 )								// valid vintage?
-	{
-		if ( v[3] )								// if firm level learning is on
-		{	
-			cur = V_EXT( extWorker, employer2 );// pointer to employer
-			k = VS( cur, "ID2" ) - 1;			// employer ID
-			v[1] = VS_3A_COUNTRY( GRANDPARENT, s2A2, i, j, k );
-		}										// employer skills
-		else
-			v[1] = V( "_sV" ); 					// worker vintage skills
+if ( v[2] > 0 )									// valid vintage?
+{
+	if ( v[3] )									// if firm level learning is on
+	{	
+		cur = V_EXT( extWorker, employer2 );	// pointer to employer
+		k = VS( cur, "ID2" ) - 1;				// employer ID
+		v[1] = VS_3A_COUNTRY( GRANDPARENT, s2A2, i, j, k );
+		if ( h > 1 )							// use normalized tenure skills?
+			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
 	}
-	else
-	{											// no vintage assigned, use
-		if ( v[3] )								// if firm level learning is on
-			v[1] = VS_O_COUNTRY( GRANDPARENT, sp2A2, i + 1, j + 1 );
-		else									// public skills
+	else										// employer skills
+		v[1] = V( "_s" ); 						// worker compound skills
+}
+else											// no vintage assigned
+{
+	if ( v[3] )									// if firm level learning is on
+	{
+		v[1] = VS_O_COUNTRY( GRANDPARENT, sp2A2, i + 1, j + 1 );
+		if ( h > 1 )							// use normalized tenure skills?
+			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
+	}
+	else										// public skills
+	{
+		if ( h == 1 || h == 3 )					// pub. skills at worker level?
 			v[1] = VS_2S_COUNTRY( GRANDPARENT, vintProd, i, j, sVp );
-												// public skills (worker level)
+		else
+			v[1] = 1; 							// no vintage skills effect
+
+		if ( h > 1 )							// use normalized tenure skills?
+			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
 	}
 }
-else											// tenure skills
-	v[1] = 1; 									// do not affect productivity
 
 // worker effective productivity
 v[0] = v[1] * VS_O_COUNTRY( GRANDPARENT, A, i + 1, j + 1 );
@@ -95,10 +103,31 @@ RESULT( v[0] )
 EQUATION( "_s" )
 /*
 Worker compounded skills in last period, due to the worker-level learning from
-vintage learning-by-doing (50%) and tenure experience (50%) in the [0,1] range
+vintage learning-by-doing (50%) and/or tenure experience (50%), according to
+how skills affect productivity (flagWorkerSkProd)
 */
 
-RESULT( ( V( "_sV" ) + V( "_sT" ) / VS( PARENT, "sTmax" ) ) / 2 )
+// use correct skills affecting productivity
+switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
+{
+	case 1:										// only vintage skills count
+		v[0] = V( "_sV" );
+		break;
+		
+	case 2:										// only tenure skills count
+		v[0] = V( "_sT" ) / VS( PARENT, "sTavg" );	// normalized tenure skills
+		break;
+	
+	case 3:										// both skills count
+		v[0] = V( "_sV" ) * V( "_sT" ) / VS( PARENT, "sTavg" );
+		break;
+	
+	case 0:										// skills don't affect product.
+	default:
+		v[0] = 1;
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "_sV" )
@@ -364,7 +393,7 @@ if ( i )										// use pre-change values
 }
 
 if ( ! h )										// unemployed?
-	if ( VS( GRANDPARENT, "flagC" ) == 2 )		// unemployment wage available?
+	if ( VS( GRANDPARENT, "flagC" ) > 1 )		// unemployment wage available?
 		v[0] = VS( PARENT, "wUnemp" );			// use benefit
 	else
 		v[0] = 0;

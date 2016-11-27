@@ -21,12 +21,9 @@ void INITIALIZE(void)
 	contIMMnaz = 0;
 	contIMMfor = 0;
 
-	if (ktrig > ktrigtop)
-		plog("\n ERRORE: ktrig > ktrigtop!");
-
 	GDP = GDP1 = 0;						// initialize LSD bridge variables
-	Creal = Cpast = Ir = 0;				// update whenever bidge changes
-	Scons = 0;							// accumulated consumers savings (unfulfilled consumption)
+	Creal = Ir = 0;						// update whenever bridge changes
+	iNet = Sav = 0;
 	Gtot = GonGDP = 0;
 	Tax = Def = Deb = DefonGDP = DebonGDP = 0;
 	d_cpi = d_Am = d_U = dw = A2sd = A2logm = 0;
@@ -35,7 +32,7 @@ void INITIALIZE(void)
 	fires1tot = fires2tot = hires1tot = hires2tot = 0;
 	Lentry2 = Lexit2 = Lvacan2 = 0;
 	EItot = SItot = 0;
-	Pitot1 = Pitot2 = Wtot1 = Wtot2 = 0;
+	Pitot1 = Pitot2 = NWtot1 = NWtot2 = 0;
 	Debtot1 = Debtot2 = 0;
 	Ntot = dNtot = 0;
 	Qtot1 = Qtot2 = Stot1 = Stot2 = 0;
@@ -49,6 +46,8 @@ void INITIALIZE(void)
 	Umean = 0;
 	ueff = 0;
 
+	SavAcc = Sav0;						// initial savings (to pay for initial firm launch costs)
+
 	Mutot = mu20;
 	Em2 = 1;
 	tenure = 1;							// average worker tenure
@@ -61,9 +60,12 @@ void INITIALIZE(void)
 	diff_w = 0;
 	wSD = 0;							// log wages standard deviation
 
-	cpi(2) = (1 + mu20)*w0 / A0;		// Inizializzo cpi
-	ppi(2) = (1 + mu1)*w0 / A0;
+	cpi = ( 1 + mu20 ) * w0 / A0;		// Inizializzo cpi
+	ppi = ( 1 + mu1 ) * w0 / ( A0 * a );
 	diff_cpi = 0;
+
+	mc1 = log( F10 * NW10 + 1 );		// initial market conditions indexes
+	mc2 = log( F20 * NW20 + 1 );
 
 	Am = Am1 = Am2 = A0;				// Inizializzo produttivita media
 	LS = LS0;
@@ -74,17 +76,13 @@ void INITIALIZE(void)
 	t0 = 1;
 
 	if (flagC == 1)
-		G = 0.005*LS0;
+		G = 0.005 * LS0;
 	else 
 		G = 0;
 
 	if (flagTC == 2 && flagTCGEN == 1)	// Con progresso tecnico deterministico inizializzo
 		Am = 1 / 1.005;					// per scrappare tutte macchine ogni turno
 
-	//if (tr>0)
-	//	Deb=-w0*LS0*phi*0.9567;
-	//else
-		
 	// Initialize matrices and vectors
 	
 	A = 0;
@@ -94,8 +92,8 @@ void INITIALIZE(void)
 	K = 0;
 	Ke = 0;
 	Kexp = 0;
-	W1 = 0;
-	W2 = 0;
+	NW1 = 0;
+	NW2 = 0;
 	Deb1 = 0;
 	Deb2 = 0;
 	SI = 0;
@@ -141,11 +139,11 @@ void INITIALIZE(void)
 	ind_op2 = 0;
 	size1 = 0;
 	size2 = 0;
-	mc1 = 0;							// neutral market conditions
-	mc2 = 0;
 	nclient = 0;						// initialize orders history
 	s2 = 1;								// initial average firm skills
 	l2 = 1;								// Uguali ad 1 per via del logaritmo
+	W1 = 0;
+	W2 = 0;
 
 	cont = 0;							// Inizializzo matrice matching macchine
 	cmax = 0;
@@ -160,8 +158,8 @@ void INITIALIZE(void)
 		A( 1, i ) = A0;					// Inizializzo produttivita macchinari
 		A1( i ) = A0;
 		c1( i ) = w0 / ( A0 * a );
-		W1.Column( i ) = W10;
-		p1.Column( i ) = ( 1 + mu1 ) *w0 / ( A0 * a );
+		NW1.Column( i ) = NW10;
+		p1.Column( i ) = ( 1 + mu1 ) * w0 / ( A0 * a );
 		f1.Column( i ) = 1.0 / F10;
 
 		if (flagTC == 2 && flagTCGEN == 1)	// Con progresso tecnico deterministico inizializzo
@@ -211,7 +209,7 @@ void INITIALIZE(void)
 		ind_op2( j ) = 1;				// flag firm as operating 
 		A2( j ) = A0;
 		K( j ) = K0;					// Inizializzo capitale impresa
-		W2.Column( j ) = W20;
+		NW2.Column( j ) = NW20;
 		mu2.Column( j ) = mu20;
 		c2.Column( j ) = w0 / A0;
 		p2.Column( j ) = ( 1 + mu20 ) * w0 / A0;
@@ -231,8 +229,7 @@ void INITIALIZE(void)
 		n_mach(j) = round( K(j) / dim_mach );
 		age0 = eta + 1;
 		Amax = eta + 1;
-		if (n_mach(j) <= 0)
-			plog("\n ERRORE Inizializzazione!!!");
+
 		while (n_mach(j) > 0)
 		{
 			i++;						// Solo le macchine di prima generazione (tt=1)		 
@@ -254,32 +251,28 @@ void INITIALIZE(void)
 		}
 	}
 
-	// Inizializzazione D2(t-1) sotto hp steady state uguale x tutte le imprese
-	if (flagC == 2)
-	{
-		if (flagTCGEN == 1)
-			D20 = (w(2) / (A1(i)*a)*(I(2, 1) / dim_mach)*F20*(1 - phi - tr) + phi*w(2)*LS) / (p2(1, 1) - ((1 - phi - tr)*w(2) / A2(1)));
-		if (flagTCGEN == 2 && flagTAX == 1)
-			D20 = ((w(2) / (A1(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*F20*(1 - phi - tr) + phi*w(2)*LS) / (p2(1, 1) - ((1 - phi - tr)*w(2) / A2(1)));
-		if (flagTCGEN == 2 && flagTAX == 2)
-			D20 = ((w(2) / (A1(i)*a) + nu*p1(1, 1))*I(2, 1) / dim_mach*F20*(1 - phi) + phi*w(2)*LS) / (p2(1, 1) - ((1 - phi)*w(2) / A2(1)));
-	}
-	else D20 = (w(2) / (A1(i)*a)*(I(2, 1) / dim_mach)*F20) / (p2(1, 1) - w(2) / A2(1));
+	// Inizializzazione D2(t-1) sotto full employment steady state uguale x tutte le imprese
+	if ( flagTAX == 1 )
+		D20 = ( 1 - tr ) * LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
+	else
+		D20 = LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
 
 	for ( j = 1; j <= F20; ++j )		// initialize the remaining operating firms values
 	{
 		D2.Column( j ) = D20 / F20;
 		D2pot.Column( j ) = D20 / F20;
 		De.Column( j ) = D20 / F20;		// Aspettative adattive miopi
-
-		Ne( j ) = iota * D20 / F20;
 		N.Column( j ) = iota * D20 / F20;
-		Nm.Column( j ) = ( iota * D20 / F20 ) * p2(1, 1);
-		S2.Column( j ) = D20 / F20 * p2(1, 1);
+		Nm.Column( j ) =  cpi( 1 ) * iota * D20 / F20;
+		S2.Column( j ) = cpi( 1 ) * D20 / F20;
 	}
 	
-	cEntry =  F10 * W10 + F20 * ( W20 + K0 / dim_mach * p1( 1, 1 ) + Nm( 1, 1 ) ); // entry investment
+	cEntry =  F10 * NW10 + F20 * ( NW20 + ppi( 1 ) * K0 / dim_mach + Nm( 1, 1 ) ); // entry investment
 	cExit = 0;
+	
+	// check if existing savings can afford firms' initial costs
+	if ( cEntry > Sav0 )
+		LOG( "\n Initial savings less than firms initial costs: Sav0=%.0lf cEntry=%.0lf", Sav0, cEntry );
 
 	if (flagTCGEN == 2)					// Se progresso tecnico endogeno e inizio turno, devo lanciare innovazione
 	{
@@ -297,7 +290,7 @@ void INITIALIZE(void)
 		TECHANGEND();					// procedura fuori dal ciclo temporale
 		
 		for ( i = 1; i <= F10; ++i )
-			S1.Column( i ) = ( ( ( I( 2, 1 ) / dim_mach ) * F20 ) / F10 ) * p1(1, 1);
+			S1.Column( i ) = ppi( 1 ) * ( ( I( 2, 1 ) / dim_mach ) * F20 ) / F10;
 		
 		Btop(2) = Btop(1);
 		A1top(2) = A1top(1);

@@ -1,3 +1,14 @@
+void TECHANGE( void )
+{
+	// do technical change according to the regime
+	if ( flagTCGEN == 1 )
+		TECHANGEX();							// Technical change exogenous
+	else
+		TECHANGEND();					 		// Technical change endogenous
+}
+
+//--------------------------------------------------------------------------------------------
+
 void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 {
 	Bnew = 0;
@@ -109,13 +120,13 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		{												// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
 			if (nclient(1, i) < exit1)					// entrate al tempo t (perche c'e time-to-build)
-				plog("\n ERRORE: nclient < min!!!");
+				PLOG( "\n ERRORE: nclient < min (t=%d/firm1=%d)!", t, i );
 		}
 		if (w1(i)>0)
 			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
 		else 
 		{
-			plog("\n Error: w1=0!!!");
+			PLOG( "\n Error: w1 == 0 (t=%d/firm1=%d)!", t, i );
 			Ld1rd(i) = 1;
 		}
 		
@@ -208,18 +219,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 
 			if (flagFRONT == 1 && flagFRONTEX < 3 && Binn(i) > Bfront(1))
 			{
-				char out[128];
-				sprintf(out, "\n ERRORE: oltre la frontiera!!!! B: %lf  Bfront: %lf", Binn(i), Bfront(1));
-				plog(out);
+				PLOG( "\n ERRORE: oltre la frontiera (t=%d/firm1=%d): B=%.3g Bfront=%.3g", t, i, Binn(i), Bfront(1) );
 				Binn(i) = Bfront(1);
 				contfront++;
 			}
 
 			if (flagFRONT == 1 && flagFRONTEX < 3 && A1inn(i) > A1front(1))
 			{
-				char out[128];
-				sprintf(out, "\n ERRORE: oltre la frontiera!!!! A1: %lf  A1front: %lf", A1inn(i), A1front(1));
-				plog(out);
+				PLOG( "\n ERRORE: oltre la frontiera (t=%d/firm1=%d): A1=%.3g A1front=%.3g", t, i, A1inn(i), A1front(1) );
 				A1inn(i) = A1front(1);
 				contfront2++;
 			}
@@ -257,13 +264,13 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				}
 			}
 			if (A1inn(i) == 0 || Binn(i) == 0 || A1(i) == 0 || B(i) == 0)
-				plog("\n ERRORE: B=0!!!");
+				PLOG( "\n ERRORE: B == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
 		if (Imm(i) == 1)								// Impresa imita
 		{
 			if (Imm(i) == 1 && xi == 1)
-				plog("\n ERRORE: imitazione non richiesta!!!");
+				PLOG( "\n ERRORE: imitazione non richiesta (t=%d/firm1=%d)!", t, i );
 			Immtot1++;
 			Tdtot = 0;
 			if (flagFRONT == 1 && flagFRONTEX == 3)		// Imito imprese nazionali e imprese paese sviluppato
@@ -355,7 +362,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 
 			if (A1imm(i) == 0 || Bimm(i) == 0 || A1(i) == 0 || B(i) == 0)
-				plog("\n ERRORE: A=0 o B=0!!!");
+				PLOG( "\n ERRORE: A1 == 0 o B == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
 		if ( 1 / ( A1imm(i) * Bimm(i) ) < 1 / ( A1(i) * B(i) ) )
@@ -414,8 +421,20 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		if (A1(i)>A1max)
 			A1max = A1(i);
 	}
-	if ( ( Btop(1) == 1 || A1top(1) == 1 ) && t > 1 )
+	if ( ( Btop(1) == 1 || A1top(1) == 1 ) && t > 2 )
 		LOG( "\n Btop or A1top == 1 (t=%d)", t );
+		
+	// record maximum Bernulli parameter (technical change process)
+	if ( parbertot > parbermax )				// innovation parameter
+	{
+		parbermax = parbertot;
+		tbermax = t;
+	}
+	if ( parbertot1 > parbermax1 )				// imitation parameter
+	{
+		parbermax1 = parbertot1;
+		tbermax1 = t;
+	}
 }
 
 //--------------------------------------------------------------------------------------

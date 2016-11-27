@@ -10,7 +10,7 @@
 
 /*================== MARKET LEVEL (L1) SUPPORT C FUNCTIONS ===================*/
 
-// support function for equation "hires1e" and function "order_workers"
+// support function for functions "order_offers" and "order_workers"
 void shuffle_list( set *list )
 {
 	if ( list->size() == 0 )					// prevent empty lists
@@ -22,28 +22,6 @@ void shuffle_list( set *list )
 	random_shuffle( temp.begin(), temp.end() );
 	// and copy it back to a list
 	copy( temp.begin(), temp.end(), list->begin() );
-}
-
-
-// support function for equation "hires2e"
-void shuffle_array( object **array, int size, set *list )
-{
-	if ( size == 0 )							// prevent empty arrays
-		return;
-	// make a copy of the firms pointer array 
-	object **temp = new object *[ size ];
-	object **tempOrig = temp;					// save original pointer
-	copy( array, array + size, temp );
-	// shuffle firms to choose hiring order
-	random_shuffle( temp, temp + size );
-	// and copy it back to a list
-	list->clear();								// clear existing list
-	for ( int i = 0; i < size; ++i )			// and copy random list
-	{
-		setElem item = { .ID = 0, .ptr = temp[ i ], .attr1 = 0 };
-		list->push_back( item );
-	}
-	delete [] tempOrig;							// free temp copy
 }
 
 
@@ -85,6 +63,50 @@ void quit_worker( object *worker )
 
 
 /*=================== FIRM2 LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
+
+// support function for equation "hires2e"
+void order_offers( int order, set *offers )
+{
+	int i;
+	set noWorker;
+	set::iterator it;
+	
+	if ( order == 2 || order == 3 )				// no worker firms priority?
+	{
+		offers->sort( ascend2 );				// sort by number of workers
+		// find first firm with employers
+		for ( i = 0, it = offers->begin(); it->attr2 == 0; ++i, ++it );
+		if ( i > 0 )							// at least one no worker firm?
+			// move no worker firm(s) to separate list
+			noWorker.splice( noWorker.begin(), *offers, offers->begin(), it );
+	}
+
+	switch( order )
+	{
+		default:
+		case 0:									// random order
+			shuffle_list( offers );
+			break;
+		case 1:									// higher offers first
+			offers->sort( descend1 );			// sort by higher offers first
+			break;
+		case 2:									// no worker first + random
+			
+			shuffle_list( & noWorker );			// shuffle noWorker firm(s)
+			shuffle_list( offers );				// shuffle the rest of the list
+			// insert the shuffled list of no worker firm(s) at the beginning
+			offers->splice( offers->begin(), noWorker, 
+							noWorker.begin(), noWorker.end() );
+			break;
+		case 3:									// no worker first + higher off.
+			noWorker.sort( descend1 );			// sort noWorker firm(s)
+			offers->sort( descend1 );			// sort the rest of the list
+			// insert the shuffled list of no worker firm(s) at the beginning
+			offers->splice( offers->begin(), noWorker, 
+							noWorker.begin(), noWorker.end() );
+	}
+}
+
 
 // support functions for equations "fires1e" and "_fires2e"
 

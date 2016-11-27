@@ -36,6 +36,8 @@ Sector 2 hiring sequence (parameter flagHireSeq)
 ---------------------
 0 - firms hire workers in random order
 1 - firms offering higher wages hire first
+2 - firms without workers hire first then random order
+3 - firms without workers hire first then higher wages order
 
 Sectors 1 & 2 hiring order (parameters flagHireOrder1, flagHireOrder2)
 --------------------------
@@ -104,6 +106,13 @@ Worker-level learning cumulativeness (parameter flagWorkerLBU)
 2 - worker-level learning-by-tenure
 3 - worker-level learning-by-using-vintage & learning-by-tenure
 
+Worker skills effect on productivity in sector 2 (parameter flagWorkerSkProd)
+------------------------------------------------
+0 - no effect of worker skills on productivity (firm-level skills not affected)
+1 - only worker vintage skills affect productivity
+2 - only worker tenure skills affect productivity
+3 - both worker vintage & tenure skills affect productivity
+
 Worker-level learning in sector 1 (parameter flagLearnSect1)
 ---------------------------------
 0 - no learning, preserve skills
@@ -111,12 +120,12 @@ Worker-level learning in sector 1 (parameter flagLearnSect1)
 2 - learning, increasing skills (like sector 2)
 3 - learning with minimum skills in sector 1
 
-Sector 2 firm-specific regime change (flagAllFirmsChg)
+Sector 2 firm-specific regime change (parameter flagAllFirmsChg)
 ---------------------------
 0 - only a fraction of new firms at t=TregChg change
 1 - all firms change at t=TregChg
 
-Regime change control and parameters (TregChg)
+Regime change control and parameters (parameter TregChg)
 ------------------------------------
 0 = no regime change during simulation
 t = regime change in t by changing parameters:
@@ -125,7 +134,8 @@ t = regime change in t by changing parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		tr -> tr
+		tr -> trChg
+		e0 -> e0Chg
 		Ts -> TsChg
 		phi -> phiChg
 	Firm-specific:

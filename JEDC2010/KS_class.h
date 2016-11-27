@@ -1,6 +1,3 @@
-double ROUND(double);							// Arrotonda
-string LONGSTR(long);							// Convert int to string
-
 /*========================== K+S SPECIFIC CLASSES ============================*/
 
 struct vintageElem								// element of table of vintages
@@ -162,8 +159,14 @@ double __attribute__ (( noinline )) m( Matrix const &m, int i, int j )
 	return m( i, j );
 }
 
-double __attribute__ (( noinline )) m( RowVector const &m, int i )	
+double __attribute__ (( noinline )) m( ColumnVector const &m, int i )	
 {
 	asm( "" );					// prevent inlining
 	return m( i );
+}
+
+double __attribute__ (( noinline )) m( RowVector const &m, int j )	
+{
+	asm( "" );					// prevent inlining
+	return m( j );
 }

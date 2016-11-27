@@ -22,7 +22,7 @@ int flagdie;					// flag pagamenti imprese macchinari se cliente muore
 								// flagdie = 0 imprese macchinari non sono pagate 
 								// flagdie = 1 imprese macchinari sempre pagate
 
-int flagdieW;					// flag morte imprese macchinari per motivi finanziari (W1<0)
+int flagdieW;					// flag morte imprese macchinari per motivi finanziari (NW1<0)
 								// flagdieW = 0 imprese macchinari muoiono
 								// flagdieW = 1 imprese macchinari non muoiono
 
@@ -96,8 +96,3 @@ int flagFeedLaborMkt;			// Control the usage of the heterogeneous labor market
 int flagHeterWage;				// Flag for worker-level wage heterogeneity
 								// =0 homogeneous (same) wage to all workers
 								// =1 heterogeneous wages among workers/firms
-								
-int flagEXP2;					// Define base data firms use to form demand expectations
-								// =0 effective past production data
-								// =1 effective past demand data
-								// =2 mean of past production and demand data

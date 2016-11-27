@@ -13,5 +13,16 @@
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "_W1" )
+/*
+Total wages paid by firm in sector 1
+*/
+
+// total workers in firm after possible shortage
+v[0] = round( V( "_Ld1d" ) * VS( PARENT, "L1e" ) / 
+			  ( VS( PARENT, "LD1dtot" ) + VS( PARENT, "LD1rdtot" ) ) );
+
+RESULT( v[0] * VS( PARENT, "wAvg1" ) )
+
 
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/

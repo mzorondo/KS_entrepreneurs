@@ -12,7 +12,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 		if (nclient(1, i) <= 0)
 			flag = 1;
 		
-		newbroch = ROUND(nclient(1, i)*gamma);
+		newbroch = round(nclient(1, i)*gamma);
 		if (newbroch == 0)
 			newbroch++;
 		
@@ -28,7 +28,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 	}
 	
 	if (flag == 1)
-		plog("\n ERRORE: Numero clienti pari a zero!!!");
+		PLOG( "\n ERRORE: Numero clienti pari a zero (t=%d)!", t );
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Ogni impresa che produce beni di consumo sceglie
 	{																		// fornitore di fiducia
@@ -40,7 +40,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 					indforn = i;
 			}
 			else 
-				plog("\n ERRORE: B(i) = 0!!!");
+				PLOG( "\n ERRORE: B == 0 (t=%d/firm1=%d)!", t, i );
 			
 		fornit(j) = indforn;
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -70,7 +70,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 // Random draw firm in both sectors
 int DRAW_FIRM( int sector, bool hard )
 {
-	int N, rni;
+	int n, rni;
 	double rnd;
 	
 	// iterators to cycle through (supposedly) operating firms
@@ -79,10 +79,10 @@ int DRAW_FIRM( int sector, bool hard )
 	
 	if ( hard )										// draw during sector 1 exit-entry process
 	{
-		N = ( sector == 1 ) ? F1max : F2max;		// pick maximum number of firms
-		for ( int i = 0; i < 2 * N; ++i )			// try up to 2 times Nmax
+		n = ( sector == 1 ) ? F1max : F2max;		// pick maximum number of firms
+		for ( int i = 0; i < 2 * n; ++i )			// try up to 2 times Nmax
 		{
-			rnd = int(RND * 10000) % N + 1;
+			rnd = int(RND * 10000) % n + 1;
 			rni = isnan( rnd ) ? *it : rnd;			// try to recover from some float point bugs
 			// draw an operating firm
 			if ( ( sector == 1 && ind_op1( rni ) == 1 && ind_ee1( rni ) == 0 ) ||
@@ -91,22 +91,22 @@ int DRAW_FIRM( int sector, bool hard )
 		}
 		
 		// couldn't random draw a firm to clone
-		double bestW = -DBL_MAX;
+		double bestNW = -DBL_MAX;
 		int bestFirm = *it;
 		for ( ; it != it_end; ++it )				// operating firms only
 			// find the best firm alive
-			if ( ( sector == 1 && ind_op1( *it ) == 1 && W1(1, *it) > bestW ) ||
-				 ( sector == 2 && ind_op2( *it ) == 1 && W2(1, *it) > bestW ) )
+			if ( ( sector == 1 && ind_op1( *it ) == 1 && NW1(1, *it) > bestNW ) ||
+				 ( sector == 2 && ind_op2( *it ) == 1 && NW2(1, *it) > bestNW ) )
 			{			
 				bestFirm = *it;
-				bestW = ( sector == 1 ) ? W1(1, *it) : W2(1, *it);
+				bestNW = ( sector == 1 ) ? NW1(1, *it) : NW2(1, *it);
 			}
 
 		return bestFirm;
 	}
 	
-	N = ( sector == 1 ) ? F1(1) : F2(1);			// pick effective number of firms
-	rnd = int(RND * 10000) % N;
+	n = ( sector == 1 ) ? F1(1) : F2(1);			// pick effective number of firms
+	rnd = int(RND * 10000) % n;
 	rni = isnan( rnd ) ? 0 : rnd;					// try to recover from some float point bugs
 	advance( it, rni );
 	return *it;

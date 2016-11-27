@@ -86,7 +86,7 @@ j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 set *candidates = & VS_P_COUNTRY( PARENT, firms1candidates );
 												// pointer to candidates pool
 
-// get current top wage offered (and also sort the offers list)
+// get current top wage offered
 v[1] = VS( CONSMKTL1, "woMax2" );
 
 // sort sector 1 candidate list according to the defined mode
@@ -128,45 +128,6 @@ RESULT( i * k )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
-
-EQUATION( "adjFirms1" )
-/*
-Adjusts the objects representing the firms in sector 1 to reflect entry and exit
-in the legacy K+S code
-*/
-
-h = V( "F1max" );								// max firms in sector 1
-
-vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
-vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
-
-CYCLE( cur, "Firm1" )							// scan operating firms
-{
-	int id = VS( cur, "ID1" );					// firm id in legacy K+S
-	opLsd[ id  ] = true;						// register operating in LSD
-	firmLsd[ id ] = cur;						// save pointer to it
-}
-	
-for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
-{
-	// remove firm object for exiting/non-existing firm
-	if ( opLsd[ i ] && ! VS_O_COUNTRY( PARENT, ind_op1, i ) )
-	{
-		DELETE( firmLsd[ i ] );
-		v[0]--;
-	}
-	
-	// add firm object for entering/missing firm
-	if ( ! opLsd[ i ] && VS_O_COUNTRY( PARENT, ind_ee1, i ) )
-	{
-		cur = ADDOBJL( "Firm1", t - 1 );		// add object (recompute in t)
-		WRITES( cur, "ID1", i );				// save legacy id
-		v[0]++;
-	}
-}
-
-RESULT( v[0] )
-
 
 EQUATION( "L1e" )
 /*
@@ -252,6 +213,22 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "W1" )
+/*
+Total wages paid by all firms in sector 1
+*/
+
+if ( VS_OS_COUNTRY( PARENT, firms1workers, size ) <= 0 )
+	END_EQUATION( 0 );							// no worker in firm
+
+v[0] = 0;										// wage accumulator
+for ( it = VS_OS_COUNTRY( PARENT, firms1workers, begin ); 
+	  it != VS_OS_COUNTRY( PARENT, firms1workers, end ); ++it )
+	v[0] += VS( it->ptr, "_w" );
+
+RESULT( v[0] * VS( LABMKTL1, "laborScale" ) )	// consider labor scaling
+
+
 EQUATION( "wAvg1" )
 /*
 Average wage paid by firms in sector 1
@@ -333,3 +310,47 @@ for ( it = workers->begin( ); it != workers->end( ); ++it )
 }
 
 RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
+
+
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+FUNCTION( "adjFirms1" )
+/*
+Adjusts the objects representing the firms in sector 1 to reflect entry and exit
+in the legacy K+S code
+*/
+
+h = V( "F1max" );								// max firms in sector 1
+
+vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
+vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
+
+CYCLE( cur, "Firm1" )							// scan operating firms
+{
+	int id = VS( cur, "ID1" );					// firm id in legacy K+S
+	opLsd[ id  ] = true;						// register operating in LSD
+	firmLsd[ id ] = cur;						// save pointer to it
+}
+	
+for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
+{
+	// remove firm object for non-existing or entering firm
+	if ( opLsd[ i ] && ( ! VS_O_COUNTRY( PARENT, ind_op1, i ) || 
+						 VS_O_COUNTRY( PARENT, ind_ee1, i ) ) )
+	{
+		DELETE( firmLsd[ i ] );
+		opLsd[ i ] = false;
+		v[0]--;
+	}
+	
+	// add firm object for entering firm
+	if ( ! opLsd[ i ] && VS_O_COUNTRY( PARENT, ind_ee1, i ) )
+	{
+		cur = ADDOBJL( "Firm1", t - 1 );		// add object (recompute in t)
+		WRITES( cur, "ID1", i );				// save legacy id
+		WRITES( cur, "_tEnt1", t );				// save time of entry
+		v[0]++;
+	}
+}
+
+RESULT( v[0] )

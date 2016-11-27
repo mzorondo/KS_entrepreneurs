@@ -8,96 +8,16 @@
  
  ******************************************************************************/
 
-EQUATION( "Q2e" )
+/*========================= COUNTRY-LEVEL STATS ==============================*/
+
+EQUATION( "GDPinc" )
 /*
-Total production of sector 2 (effective)
+Gross Domestic Product (income approach).
 */
 
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Q2e" );
-
-RESULT( v[0] )
-
-
-EQUATION( "Qd2e" )
-/*
-Total desired production of sector 2 (effective)
-*/
-
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qd2" );
-
-RESULT( v[0] )
-
-
-EQUATION( "Qu2e" )
-/*
-Average capacity utilization of sector 2
-*/
-
-v[0] = 0;										// sum of utilizations
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qu2e" );
-
-RESULT( v[0] / V( "F2" ) )
-
-
-EQUATION( "Aavg2e" )
-/*
-Average productivity of firms in sector 2
-*/
-
-i = 0;											// valid cases count
-v[0] = 0;										// productivity accumulator
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_A2e" );
-	if ( ! NAMESPACE isnan( v[1] ) )
-	{
-		v[0] += v[1];
-		++i;
-	}
-}
-
-RESULT( v[0] / i )								// sum ( prod. ) / num. cases
-
-
-EQUATION( "pNavg2" )
-/*
-Average (weighted by effective production) price competitiveness of 
-firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "pMin2" );
-v[2] = V( "pMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "pAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
-EQUATION( "lNavg2" )
-/*
-Average (weighted by effective production) unfilled demand
-competitiveness of firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "lMin2" );
-v[2] = V( "lMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "lAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
-EQUATION( "qNavg2" )
-/*
-Average (weighted by effective production) product quality
-competitiveness of firms in sector 2 rescaled to the [0,1] range
-*/
-
-v[1] = V( "qMin2" );
-v[2] = V( "qMax2" );
-
-RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + 
+		VS( CAPMKTL0, "Pitot1" ) + VS( CONSMKTL0, "Pitot2" ) + 
+		V( "iNet" ) + V( "G" ) - V( "Tax" ) )
 
 
 EQUATION( "V" )
@@ -105,7 +25,12 @@ EQUATION( "V" )
 Effective vacancy rate (unfilled positions over total labor supply)
 */
 
-RESULT( ( VS( CAPMKTL1, "JO1" ) + VS( CONSMKTL1, "JO2" ) ) / V( "Le" ) )
+if ( t == 1 )
+	v[0] = 0;									// ignore initial vacancy
+else
+	v[0] = ( VS( CAPMKTL1, "JO1" ) + VS( CONSMKTL1, "JO2" ) ) / V( "Le" ) ;
+
+RESULT( v[0] )
 
 
 EQUATION( "Lentry" )
@@ -125,21 +50,6 @@ v[1] = VS( CAPMKTL1, "fires1e" ) + VS( CAPMKTL1, "quits1" ) +
 	   VS( CONSMKTL1, "fires2e" ) + VS( CONSMKTL1, "quits2" );
 
 RESULT( v[1] / V( "Le" ) )
-
-
-EQUATION( "Luavg2e" )
-/*
-Average labor utilization in firms in sector 2
-Weighted by number of workers
-*/
-
-v[0] = 0;										// labor demand accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Lu2e" ) * VS( cur, "_L2e");
-
-v[1] = V( "L2e" );
-
-RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
 
 
 EQUATION( "wAvg" )
@@ -239,7 +149,7 @@ WRITE( "wrMin", v[25] );						// min requested wage
 WRITE( "wGini", v[10] );						// Gini index
 
 if ( j != i )
-	plog ( "\n Error: wrong number of Worker objects!" );
+	PLOG ( "\n Error: wrong number of Worker objects (t=%d)!", t );
 
 RESULT( v[6] )
 
@@ -277,3 +187,230 @@ WRITE( "wMaxEmp", v[2] );						// max wage
 WRITE( "wMinEmp", v[3] );						// min wage
 
 RESULT( v[6] / v[0] )
+
+
+/*========================= MARKET-LEVEL STATS ===============================*/
+
+EQUATION( "Q2e" )
+/*
+Total production of sector 2 (effective)
+*/
+
+v[0] = 0;										// production accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Q2e" );
+
+RESULT( v[0] )
+
+
+EQUATION( "Qd2e" )
+/*
+Total desired production of sector 2 (effective)
+*/
+
+v[0] = 0;										// production accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Qd2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "Qu2e" )
+/*
+Average capacity utilization of sector 2
+*/
+
+v[0] = 0;										// sum of utilizations
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Qu2e" );
+
+RESULT( v[0] / V( "F2" ) )
+
+
+EQUATION( "Aavg2e" )
+/*
+Average productivity of firms in sector 2
+*/
+
+i = 0;											// valid cases count
+v[0] = 0;										// productivity accumulator
+CYCLE( cur, "Firm2" )
+{
+	v[1] = VS( cur, "_A2e" );
+	if ( ! NAMESPACE isnan( v[1] ) )
+	{
+		v[0] += v[1];
+		++i;
+	}
+}
+
+RESULT( v[0] / i )								// sum ( prod. ) / num. cases
+
+
+EQUATION( "pNavg2" )
+/*
+Average (weighted by effective production) price competitiveness of 
+firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "pMin2" );
+v[2] = V( "pMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "pAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "lNavg2" )
+/*
+Average (weighted by effective production) unfilled demand
+competitiveness of firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "lMin2" );
+v[2] = V( "lMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "lAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "qNavg2" )
+/*
+Average (weighted by effective production) product quality
+competitiveness of firms in sector 2 rescaled to the [0,1] range
+*/
+
+v[1] = V( "qMin2" );
+v[2] = V( "qMax2" );
+
+RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "woMin2" )
+/*
+Lowest wage offered by a firm in sector 2.
+*/
+
+set *offers = & VS_P_COUNTRY( PARENT, firms2wo );	// wage offers list
+
+v[0] = DBL_MAX;									// current maximum
+for ( it = offers->begin(); it != offers->end(); ++it )
+	if ( it->attr1 < v[0] )
+		v[0] = it->attr1;
+
+RESULT( v[0] )									// worse offer value
+
+
+EQUATION( "Luavg2e" )
+/*
+Average labor utilization in firms in sector 2
+Weighted by number of workers
+*/
+
+v[0] = 0;										// labor demand accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Lu2e" ) * VS( cur, "_L2e");
+
+v[1] = V( "L2e" );
+
+RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
+
+
+EQUATION( "noWorker2" )
+/*
+Share of operating firms with no worker hired in sector 2
+*/
+
+v[0] = v[1] = 0;								// no worker firm accumulator
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_ind_ee2" ) && VS( cur, "_L2e" ) == 0 )
+	{
+		v[0]++;
+		v[1] += VS( cur, "_f2e" );
+	}
+	
+v[0] /= V( "F2" );
+
+if ( v[0] > 0.2 && v[1] > 0.1 )
+	LOG( "\n Too many firms without workers (t=%d): noWorker2=%.2lf f2sum=%.2lf", 
+		 t, v[0], v[1] );
+
+RESULT( v[0] )
+
+
+EQUATION( "ageAvg1" )
+/*
+Average age of firms in sector 1
+*/
+
+v[0] = 0;										// firm age accumulator
+CYCLE( cur, "Firm1" )
+	v[0] += t - VS( cur, "_tEnt1" ) + 1;
+	
+RESULT( v[0] / V( "F1" ) )
+
+
+EQUATION( "ageAvg2" )
+/*
+Average age of firms in sector 2
+*/
+
+v[0] = 0;										// firm age accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += t - VS( cur, "_tEnt2" ) + 1;
+	
+RESULT( v[0] / V( "F2" ) )
+
+
+/*============================ FIRM-LEVEL STATS ==============================*/
+
+EQUATION( "_sTavg2" )
+/*
+Weighted average workers tenure skills of a firm in sector 2
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 1 )							// no learning by tenure mode?
+	END_EQUATION( 1 );							// skills = 1
+
+v[0] = v[1] = 0;								// accumulators
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+{
+	v[1] += v[2] = VS( it->ptr, "_Q" );			// worker current production
+	v[0] += VS( it->ptr, "_sT" ) * v[2] ;		// add worker potential
+}
+	
+RESULT( v[1] == 0 ? 0 : v[0] / v[1] )			// handle the no production case
+
+
+EQUATION( "_sVavg2" )
+/*
+Weighted average workers vintage skills of a firm in sector 2
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 2 )							// no learning by vintage mode?
+	END_EQUATION( 1 );							// skills = 1
+	
+v[0] = v[1] = 0;								// accumulators
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+{
+	v[1] += v[2] = VS( it->ptr, "_Q" );			// worker current production
+	v[0] += VS( it->ptr, "_sV" ) * v[2] ;		// add worker potential
+}
+
+if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
+{
+	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
+	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, 
+						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sVp );
+}												// assume public skills
+else
+	v[0] /= v[1];								// weighthed average
+
+RESULT( v[0] )
+
+
+EQUATION( "_Lgap2" )
+/*
+Gap in the number of desired vs. effective number of employed workers
+*/
+
+RESULT( V( "_Ld2e" ) - V( "_L2e" ) )

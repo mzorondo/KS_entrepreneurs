@@ -6,7 +6,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
  	if (flagTCGEN == 1 && flagTC == 2 && t == 2)		// con progr. tecn. det. bisogna modficare
 	{													// modello in modo che al tempo 2 la produttivita cresca
-		plog("\n Error: flagTC=2 in Mach");
+		PLOG( "\n Error: flagTC=2 in Mach (t=%d)!", t );
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 			A(1, i) = A0*(1 + x0);
 	}
@@ -14,14 +14,14 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{													// Ke puo essere > 0 solo se entry nel settore 2
 		if (Ke(j)>0 && flagENTRY<2)						// non e random
-			plog("\n ERRORE: entry settore 2 Ke!!!!");
+			PLOG( "\n ERRORE: entry settore 2 Ke > 0 (t=%d/firm2=%d)!", t, j );
 		if (Ke(j)>0)									// Se impresa e appena entrata non ha K e non e
 			N2eff--;									// calcolata nel numero imprese effettivo
 	}
 
 	if (N2eff == 0)
 	{
-		plog("\n ERRORE: nessun sopravvissuto settore 2!!!");
+		PLOG( "\n ERRORE: nessun sopravvissuto settore 2 (t=%d)!", t );
 	}
 
 	flag = 0;
@@ -33,19 +33,19 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{													// Costi unitari macchine esistenti
 		if (flagTCGEN != 2 && RD(2, i) != 0)
-			plog("\n ERRORE: R&D > 0!!!");
+			PLOG( "\n ERRORE: R&D > 0 (t=%d/firm1=%d)!", t, i );
 		S1(1, i) = 0;
 
 		if ( A( t, i ) == 0 || B( i ) == 0 )
 		{
 			A( t, i ) = Am2;
 			B( i ) = Am2;
-			plog("\n ERRORE: A(t,i) = 0!!!");
+			PLOG( "\n ERRORE: A == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		if (A1(i) <= 0)
 		{
 			A1(i) = 0.01;
-			plog("\n ERRORE: A1(i) = 0!!!");
+			PLOG( "\n ERRORE: A1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		
 		c1(i) = w1(i) / (A1(i)*a);
@@ -82,13 +82,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 					if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / ( skill * A(tt, i) ) > p2(2, j) && flagPC == 1)
 					{
-						plog("\n ERRORE: c(j) > p2(2,j)!!!");
+						PLOG( "\n ERRORE: c > p2 (t=%d/firm2=%d)!", t, j );
 						K(j) -= g[tt - 1][i - 1][j - 1] * dim_mach;
 						g[tt - 1][i - 1][j - 1] = 0;
 						g_c[tt - 1][i - 1][j - 1] = 0;
 						gtemp[tt - 1][i - 1][j - 1] = 0;
 						if (K(j) <= 0 && Ke(j) <= 0)
-							plog("\n ERRORE: K <= 0!");
+							PLOG( "\n ERRORE: K <= 0 (t=%d/firm2=%d)!", t, j );
 					}
 				}
 	}
@@ -118,7 +118,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			if ( c2(1, j) <= 0 || A2(j) <= 0 || isnan( c2(1, j) ) || isnan( A2(j) ) )
 			{
 				if ( n_mach(j) > 0 )
-					LOG( "\n Invalid unit cost c2 or productivity A2 (t=%d/firm2=%d)", t, j );
+					LOG( "\n Invalid c2 or A2 (t=%d/firm2=%d)", t, j );
 				c2(1, j) = c2tot;						// use average cost
 				A2(j) = Am2;							// and average productivity
 			}
@@ -130,8 +130,11 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			else
 				stickness = pow( mu20 / Mutot, copysign( flagMuStick, f2( 2, j ) - f2( 3, j ) ) );
 
-			// update mark-up including return-to-the-average trend
-			if ( f2( 3, j ) > 0 )
+			// update mark-up including return-to-the-average trend only if not exiting
+			// and only under normal competition and operating conditions
+			if ( ( f2( 2, j ) > exit2 && f2( 3, j ) > exit2 && Q2( 2, j ) > 0 && Q2( 3, j ) > 0 ) &&
+				 ( ( f2( 2, j ) > f2( 3, j ) && Q2( 2, j ) > Q2( 3, j ) ) ||
+					( f2( 2, j ) < f2( 3, j ) && Q2( 2, j ) < Q2( 3, j ) ) ) )
 				mu2( 1, j ) = mu2( 2, j ) * ( 1 + upsilon * ( ( f2( 2, j ) - f2( 3, j ) ) / f2( 3, j ) ) * stickness );
 			else 
 				mu2( 1, j ) = mu2( 2, j );
@@ -139,12 +142,12 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) )
 				LOG( "\n Mark-up fuori range 0-1 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
 			
-			p2(1, j) = (1 + mu2(1, j))*c2(1, j);		// Nuovo prezzo
+			p2(1, j) = ( 1 + mu2(1, j) ) * c2(1, j) / s2(j);		// Nuovo prezzo (considering last period skills)
 			if (p2(1, j) < pmin)
 			{
 				contcpi1++;
 				p2(1, j) = pmin;
-				LOG( "\n p2 = pmin (t=%d/firm2=%d)!!!", t, j );
+				LOG( "\n p2 == pmin (t=%d/firm2=%d)!!!", t, j );
 			}
 		}
 	}
@@ -169,27 +172,27 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			Cmach(j) = 0;
 		
 		Debmax2(j) = Lambda*S2(2, j);					// Limite debito imprese
-		if (Lambda*W2(2, j) > Debmax2(j))
-			Debmax2(j) = Lambda*W2(2, j);
+		if (Lambda*NW2(2, j) > Debmax2(j))
+			Debmax2(j) = Lambda*NW2(2, j);
 		
 		if (Debmax2(j) > Deb2(2, j))
 			debres2(j) = Debmax2(j) - Deb2(2, j);
 		else 
 			debres2(j) = 0;
 		
-		if (W2(2, j) >= Cmach(j))						// Ricchezza >= costo macchine
+		if (NW2(2, j) >= Cmach(j))						// Ricchezza >= costo macchine
 		{
-			W2(1, j) = W2(2, j) - Cmach(j);
+			NW2(1, j) = NW2(2, j) - Cmach(j);
 			Deb2(1, j) = Deb2(2, j);
 			if (indforn > 0)
 				S1(1, indforn) += Cmach(j);
 		}
 		else											// Ricchezza < costo macchine
-			if (Cmach(j) <= W2(2, j) + debres2(j))		// Nuovo debito permette pagare 	
+			if (Cmach(j) <= NW2(2, j) + debres2(j))		// Nuovo debito permette pagare 	
 			{											// macchine
-				Deb2(1, j) = Deb2(2, j) + Cmach(j) - W2(2, j);
-				debres2(j) -= Cmach(j) - W2(2, j);
-				W2(1, j) = 1;
+				Deb2(1, j) = Deb2(2, j) + Cmach(j) - NW2(2, j);
+				debres2(j) -= Cmach(j) - NW2(2, j);
+				NW2(1, j) = 1;
 				if (indforn > 0)
 					S1(1, indforn) += Cmach(j);
 			}
@@ -198,17 +201,17 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 				if (indforn > 0)						// macchine
 				{
 					if (flagdie == 0)
-						S1(1, indforn) += W2(2, j) + debres2(j);// Impresa beni capitali subisce perdite
+						S1(1, indforn) += NW2(2, j) + debres2(j);// Impresa beni capitali subisce perdite
 					else
 						S1(1, indforn) += Cmach(j);
 				}
-				W2(1, j) = 0;							// Impresa manifatturiera muore
+				NW2(1, j) = 0;							// Impresa manifatturiera muore
 				debres2(j) = 0;
 				Deb2(1, j) = Debmax2(j);
 			}
 
 		if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
-			plog("\n ERRORE: Deb > Debmax!!!");
+			PLOG( "\n ERRORE: Deb > Debmax (t=%d/firm2=%d)!", t, j );
 	}
 
 	if (flagdie == 1)
@@ -233,7 +236,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 		if ( ( int ) machtemp != 0)
 		{
-			LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
+			LOG( "\n K != g (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
 			n_mach(j) = round( contmach );
 			K(j)=n_mach(j)*dim_mach;
 		}

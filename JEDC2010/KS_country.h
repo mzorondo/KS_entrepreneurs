@@ -27,22 +27,23 @@
  
 struct KScountry
 {
-// Define class methods
-#include "KS_brochure.h"
-#include "KS_compet.h"
-#include "KS_entryexit.h"
-#include "KS_initialize.h"
-#include "KS_invest.h"
-#include "KS_mach.h"
-#include "KS_macro.h"
-#include "KS_prodmach.h"
-#include "KS_profit.h"
-#include "KS_techange.h"
-#include "KS_update.h"
-
 // Define flags & parameters
 #include "KS_flag.h"
 #include "KS_constant.h"
+
+// Define class methods
+#include "KS_initialize.h"
+#include "KS_mach.h"
+#include "KS_brochure.h"
+#include "KS_invest.h"
+#include "KS_prodmach.h"
+#include "KS_labor.h"
+#include "KS_compet.h"
+#include "KS_profit.h"
+#include "KS_macro.h"
+#include "KS_entryexit.h"
+#include "KS_techange.h"
+#include "KS_update.h"
 
 // Constructor
 KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
@@ -176,7 +177,7 @@ set firms1candidates;			// queue sector 1 job candidates
 list <int> op1;					// list of operating firms in sector 1
 list <int> op1w;				// list of operating firms in sector 1 worldwide
 
-Matrix W1{2, F1max};			// Ricchezza netta
+Matrix NW1{2, F1max};			// Ricchezza netta
 Matrix S1{2, F1max};			// Sales
 Matrix Deb1{2, F1max};			// Fatturato
 Matrix p1{2, F1max};			// Prezzo
@@ -202,6 +203,7 @@ RowVector Ld1rd{F1max};			// Domanda lavoro R&D
 RowVector fires1{F1max};		// number of fired workers in period
 RowVector hires1{F1max};		// number of hired workers in period
 RowVector w1{F1max};			// average wage paid in previous period
+RowVector W1{F1max};			// total wages paid in previous period
 RowVector ind_ee1{F1max};		// Vettore indici per entrata imprese
 RowVector ind_op1{F1max};		// Vector indicating operating firms
 RowVector Debmax1{F1max};		// Debito massimo
@@ -228,14 +230,14 @@ list <int> op2;					// list of operating firms in sector 2
 
 Matrix D2{5, F2max};			// Domanda (F2max = numero imprese, 5 = memoria tempo)
 Matrix D2pot{5, F2max};			// Potential demand effecyively faced by firms
-Matrix De{3, F2max};			// Domanda attesa
-Matrix f2{3, F2max};			// Market share
+Matrix De{5, F2max};			// Domanda attesa
+Matrix f2{5, F2max};			// Market share
+Matrix Q2{5, F2max};			// Produzione (after labor shortage & financial constraint)
 Matrix E2{2, F2max};			// Competitivita
 Matrix c2{2, F2max};			// Costo unitario di produzione
-Matrix Q2{2, F2max};			// Produzione (after labor shortage & financial constraint)
 Matrix N{2, F2max};				// Scorte
 Matrix Nm{2, F2max};
-Matrix W2{2, F2max};			// Ricchezza netta
+Matrix NW2{2, F2max};			// Ricchezza netta
 Matrix size2{2, F2max};			// Size imprese
 Matrix I{2, F2max};				// Investimento totale impresa
 Matrix EI{2, F2max};			// Investimento espansione effettivo
@@ -259,6 +261,7 @@ RowVector Ld2d{F2max};			// Domanda di lavoro desired (before shortage adjustmen
 RowVector fires2{F2max};		// number of fired workers in period
 RowVector hires2{F2max};		// number of hired workers in period
 RowVector w2{F2max};			// average wage paid in previous period
+RowVector W2{F2max};			// total wages paid in previous period
 RowVector l2{F2max};			// Domanda non soddisfatta
 RowVector n_mach{F2max};		// Numero macchine impresa j
 RowVector age_mach{F2max};		// Weighted average age of macchine impresa j
@@ -300,8 +303,8 @@ Matrix A{T, F1max};				// Matrice che contiene produttivita macchine esistenti
 Matrix Match{F2max, F1max};		// Matrice matching tra fornitori/client
 Matrix mat2d{T, F1max};
 Matrix sp2A2{T, F1max};			// Matrix of public skill level operating each machine vintage
-Matrix sm2A2c{T, F1max};			// Matrix of weighted average skill of firms operating each machine vintage (current)
-Matrix sm2A2l{T, F1max};			// Matrix of weighted average skill of firms operating each machine vintage (last)
+Matrix sm2A2c{T, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (current)
+Matrix sm2A2l{T, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (last)
 
 ColumnVector Am{2};				// Produttività media
 ColumnVector cpi{2};			// Indice prezzi al consumo
@@ -309,10 +312,12 @@ ColumnVector ppi{2};			// Indice prezzi produzione
 ColumnVector U{2};				// Tasso di disoccupazione
 ColumnVector w{3};				// Salario
 ColumnVector G{2};				// Componente domanda esogena
+ColumnVector Tax{2};			// Tax
 ColumnVector diff_w{2};			// Diff. prima salario
 ColumnVector diff_cpi{2};		// Diff. cpi
 ColumnVector GDP{3};			// GDP
 ColumnVector Divtot{2};			// Dividendi totali
+ColumnVector iNet{2};			// net interest payments
 ColumnVector A1front{2};		// Produttività processo frontiera esogena
 ColumnVector A1top{2};			// Produttività processo frontiera endogena
 ColumnVector Bfront{2};			// Produttività macchinari frontiera esogena
@@ -324,23 +329,24 @@ ColumnVector mc1{2};			// Market condition sector 1 (liquid assets vs. debt rati
 ColumnVector mc2{2};			// Market condition sector 2 (liquid assets vs. debt ratio)
 
 double Cons;					// Consumi
-double Cpast;					// unfilled consumption from previous period
-double Scons;					// accumulated consumers savings (unfulfilled consumption)
+double Sav;						// current consumers savings (unfulfilled consumption)
+double SavAcc;					// accumulated consumers savings (unfulfilled consumption)
 double cEntry;					// entry investments in current period
 double cExit;					// exit losses (on debt) in current period
 double Imon;					// Investimenti monetari
 double EItot;					// Investimenti d'espansione totali reali
 double SItot;					// Investimenti sostituzione totali reali
-double Y;						// GDP
 double LS;						// Offerta totale lavoro	
 double LD;						// Domanda totale lavoro
-double LDprod;						// Domanda totale lavoro - R&D
+double LDprod;					// Domanda totale lavoro - R&D
+double Wtot1;					// Total wages in sector 1
+double Wtot2;					// Total wages in sector 2
 double Pitot1;					// Profitti totali industria 1
 double Pitot2;					// Profitti totali industria 2
 double Pitot;					// Profitti totali economia
-double Wtot1;					// Net worth totale industria 1
-double Wtot2;					// Net worth totale industria 2
-double Wtot;					// Net worth totale 
+double NWtot1;					// Net worth totale industria 1
+double NWtot2;					// Net worth totale industria 2
+double NWtot;					// Net worth totale 
 double Stot1;					// Total sales sector 1
 double Stot2;					// Total sales sector 2
 double maxtao;					// Massima generazione raggiunta
@@ -373,14 +379,14 @@ double Umean;
 double Ushort;					// short term unemployment rate
 double Qtot1;
 double Qtot2;
-double W1m;
-double W2m;
+double NW1m;
+double NW2m;
 double Creal;
 double Ir;
 double Ir2;
 double dNtot;
 double dw;
-double Y0;
+double GDP0;
 double GDP1;
 double Am0;
 double TFP;
@@ -442,7 +448,6 @@ double contIMMnaz;
 double contIMMfor;
 double Gtot;
 double GonGDP;
-double Tax;
 double Deb;
 double Def;
 double DebonGDP;
@@ -466,10 +471,10 @@ double Bmax;
 double A1max;
 double Km;
 double Tdtot;
-double tax1;
 double p1prova;
 double DebonGDPm1;
 double DebonGDPm2;
+double bailout;					// government bailout expenses
 double contSI;
 double contMONOP;
 double H1;

@@ -210,7 +210,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (Am(1) <= 0)
 		Am(1) = Am(2);
 
-	Def = G(1) - Tax;
+	Def = G( 1 ) + bailout - Tax( 1 );
 	Deb += Def;
 	Ir = Qtot1;
 
@@ -236,29 +236,16 @@ void MACRO(void)									// Calcolo variabili macro
 	//	 if (EItot==0 || IxHIn==0)
 	//		 HIn=0;
 
-	if (cpi(1)>0)
-		Creal = Cons / cpi(1);
-	else
+	if (cpi(1) <= 0)
 	{
-		char out[128];
-		sprintf(out, "\n ERRORE: cpi = 0!!!     %lf", cpi(1));
-		plog(out);
-		Creal = Cons / cpi(2);
-		
-		if (cpi(2) != 0)
-		{
-			d_cpi = (cpi(1) - cpi(2)) / cpi(2);
-			diff_cpi(1) = log(cpi(1)) - log(cpi(2));
-		}
-		else
-		{
-			diff_cpi(1) = d_cpi = 0;
-			sprintf(out, "\n ERRORE: cpi2 = 0!!!     %lf", cpi(2));
-			plog(out);
-		}
+		PLOG( "\n ERRORE: cpi == 0 (t=%d): cpi=%.3g", t, cpi(1) );
+		cpi(1) = 0.01;
 	}
 
-	Y = Creal + Ir;
+	d_cpi = (cpi(1) - cpi(2)) / cpi(2);
+	diff_cpi(1) = log(cpi(1)) - log(cpi(2));
+
+	Creal = Cons / cpi(1);
 	GDP(1) = Creal + Ir + dNtot;
 	if (GDP(1) < 0 && GDP(1) > -1)
 		GDP(1) = 0;
@@ -281,7 +268,7 @@ void MACRO(void)									// Calcolo variabili macro
 	}
 
 	Pitot = Pitot1 + Pitot2;						// Profitti totali
-	Wtot = Wtot1 + Wtot2;							// Ricchezza netta totale
+	NWtot = NWtot1 + NWtot2;						// Ricchezza netta totale
 	
 	U(1) = (LS - LD) / LS;							// Disoccupazione 
 	if (U(1)<0)
@@ -305,7 +292,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (c2tot>0)
 		Mutot = (cpi(1) - c2tot) / c2tot;			// Mark-up globale
 	else 
-		plog("\n ERRORE: c2tot = 0!!!");
+		PLOG( "\n ERRORE: c2tot == 0 (t=%d)!", t );
 	
 	GDPonPi2 = Pitot2 / GDP(1);
 	GDPonPi1 = Pitot1 / GDP(1);
@@ -329,7 +316,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (Am(2) != 0)
 		d_Am = (Am(1) - Am(2)) / Am(2);
 	else 
-		plog("\n ERRORE: Am = 0!!!");
+		PLOG( "\n ERRORE: Am == 0 (t=%d)!", t );
 
 	if (d_cpi > cpi(2)*mdw)							// Limito variabilita componenti salario ed evito
 		d_cpi = cpi(2)*mdw;							// divisioni per zero!
@@ -369,9 +356,7 @@ void MACRO(void)									// Calcolo variabili macro
 
 		if (w(1) < w_min - 0.001)
 		{
-			char out[128];
-			sprintf(out, "\n ERRORE: salario inferiore a livello sussistenza!!!  w: %lf", w(1));
-			plog(out);
+			PLOG( "\n ERRORE: salario inferiore a livello sussistenza (t=%d): w=%.3g", t, w(1) );
 			w(1) = w_min;							// Salario sussistenza
 		}
 	
@@ -386,10 +371,8 @@ void MACRO(void)									// Calcolo variabili macro
 		rw = w(1) / cpi(1);							// Salario reale
 	else
 	{
+		PLOG( "\n ERRORE: cpi == 0 (t=%d): cpi=%.3g", t, cpi(1) );
 		rw = w(1);
-		char out[128];
-		sprintf(out, "\n ERRORE: cpi = 0!!!     %lf", cpi(1));
-		plog(out);
 	}
 	
 	LS *= (1 + delta);								// Offerta lavoro

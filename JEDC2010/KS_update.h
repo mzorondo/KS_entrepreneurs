@@ -1,5 +1,15 @@
 void UPDATE(void)									// Aggiorno variabili per prossimo turno
 {
+	// set initial references after t=1 period
+	if ( t == 2 ) 
+	{
+		GDP0 = GDP( 1 );
+		Am0 = Am( 1 );
+		LD0 = LD;
+		Pi20 = Pitot2;
+		Pi10 = Pitot1;
+	}
+
 	Em2(2) = Em2(1);
 	Am(2) = Am(1);
 	cpi(2) = cpi(1);
@@ -13,7 +23,9 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	GDP(3) = GDP(2);
 	GDP(2) = GDP(1);
 	G(2) = G(1);
+	Tax( 2 ) = Tax( 1 );
 	Divtot(2) = Divtot(1);
+	iNet( 2 ) = iNet( 1 );
 	Ir2 = Ir;
 	Bfront(2) = Bfront(1);
 	A1front(2) = A1front(1);
@@ -26,7 +38,7 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
-		W1(2, i) = W1(1, i);
+		NW1(2, i) = NW1(1, i);
 		S1(2, i) = S1(1, i);
 		Deb1(2, i) = Deb1(1, i);
 		p1(2, i) = p1(1, i);
@@ -38,21 +50,18 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
+		// save variables with long memory
+		for ( int h = 5; h > 1; --h )
+		{
+			f2( h, j ) = f2( h - 1, j );
+			D2( h, j ) = D2( h - 1, j );
+			D2pot( h, j ) = D2pot( h - 1, j );
+			De( h, j ) = De( h - 1, j );
+			Q2( h, j ) = Q2( h - 1, j );
+		}
+
 		E2(2, j) = E2(1, j);
-		f2(3, j) = f2(2, j);
-		f2(2, j) = f2(1, j);
-		W2(2, j) = W2(1, j);
-		D2(5, j) = D2(4, j);
-		D2(4, j) = D2(3, j);
-		D2(3, j) = D2(2, j);
-		D2(2, j) = D2(1, j);
-		D2pot(5, j) = D2pot(4, j);
-		D2pot(4, j) = D2pot(3, j);
-		D2pot(3, j) = D2pot(2, j);
-		D2pot(2, j) = D2pot(1, j);
-		De(3, j) = De(2, j);
-		De(2, j) = De(1, j);
-		Q2(2, j) = Q2(1, j);
+		NW2(2, j) = NW2(1, j);
 		c2(2, j) = c2(1, j);
 		N(2, j) = N(1, j);
 		Nm(2, j) = Nm(1, j);

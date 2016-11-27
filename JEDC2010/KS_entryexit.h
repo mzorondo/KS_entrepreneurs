@@ -1,8 +1,8 @@
 void ENTRYEXIT(void)								// Entrata - uscita imprese
 {
 	flag = 2;
-	W1m = 0;
-	W2m = 0;
+	NW1m = 0;
+	NW2m = 0;
 	Km = 0;
 	next1 = 0;
 	next2 = 0;
@@ -13,27 +13,29 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	cEntry = 0;
 	cExit = 0;
 	ColumnVector orders( F1max );					// count total orders in the last nexit1 periods
+	ColumnVector share( F2max );					// maximum market share in the last nexit2 periods
 	orders = 0;
+	share = 0;
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;	// exit statistics
-	int N2eff = F2(1);
+	int ent1, ent2, N2eff = F2(1);
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
 		for ( int k = 1; k <= nexit1; ++k )
 			orders( i ) += nclient( k, i );
 		
-		if ( orders( i ) >= exit1 && W1(1, i) > 0 )
-			W1m += W1(1, i);
+		if ( orders( i ) >= exit1 && NW1(1, i) > 0 )
+			NW1m += NW1(1, i);
 		else
 		{
 			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
 			F1(1)--;								// update current number of firms in sector 1
-			cExit += Deb1(1, i) - W1(1, i);			// account closing balances (likely losses)
+			cExit += Deb1(1, i) - NW1(1, i);		// account closing balances (likely losses)
 
 			if ( ! ( orders( i ) >= exit1 ) )		// keep exit statistics
 				nexit1MS++;
 			else
-				if ( ! ( W1(1, i) > 0 ) )
+				if ( ! ( NW1(1, i) > 0 ) )
 					nexit1W++;
 		}
 	}
@@ -55,20 +57,23 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 		ind_ee1( bestFirm ) = 0;					// "revive" best firm found
 		F1(1) = 1;									// update current number of firms in sector 1
-		W1(1, bestFirm) = W10*ppi(1);				// provide new capital and "forgive" debt
+		NW1(1, bestFirm) = NW10*ppi(1);				// provide new capital and "forgive" debt
 		Deb1(1, bestFirm) = 0;
-		W1m += W1(1, bestFirm);
-		cEntry += W1( 1, bestFirm );				// revival cost
+		NW1m += NW1(1, bestFirm);
+		cEntry += NW1( 1, bestFirm );				// revival cost
 	}
 	
-	W1m /= F1(1);
+	NW1m /= F1(1);
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
-		if ( f2(1, j) >= exit2 && W2(1, j) > 0 )
+		for ( int k = 1; k <= nexit2; ++k )
+			share( j ) += f2( k, j );				// compute accumulated market share in nexit2 periods
+		
+		if ( share( j ) >= exit2 && NW2(1, j) > 0 )
 		{
 			Km += K(j);
-			W2m += W2(1, j);
+			NW2m += NW2(1, j);
 		}
 		else
 		{
@@ -76,12 +81,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			{
 				ind_ee2(j) = 1;						// Se impresa muore, ee2 = 1
 				F2(1)--;							// update current number of firms in sector 2
-				cExit += Deb2(1, j) - W2(1, j);		// account closing balances (likely losses)
+				cExit += Deb2(1, j) - NW2(1, j);	// account closing balances (likely losses)
 				
-				if ( ! ( f2(1, j) >= exit2 ) )		// keep exit statistics
+				if ( ! ( share( j ) >= exit2 ) )	// keep exit statistics
 					nexit2MS++;
 				else
-					if ( ! ( W2(1, j) > 0 ) )
+					if ( ! ( NW2(1, j) > 0 ) )
 						nexit2W++;
 			}
 			N2eff--;
@@ -105,7 +110,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 		ind_ee2( bestFirm ) = 0;					// "revive" largest firm found
 		F2(1) = N2eff = 1;							// update current number of firms in sector 2
-		W2( 1, bestFirm ) = W20 * ppi( 1 );			// provide new capital and "forgive" debt
+		NW2( 1, bestFirm ) = NW20 * ppi( 1 );		// provide new capital and "forgive" debt
 		Deb2( 1, bestFirm ) = 0;
 		f2( 1, bestFirm ) = 1;						// firm takes all market
 		
@@ -125,17 +130,17 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			newKcost = newMach * p1( 1, i );
 		}
 		Km += K( bestFirm );
-		W2m += W2(1, bestFirm);
-		cEntry += W2( 1, bestFirm ) + newKcost;		// revival cost
+		NW2m += NW2(1, bestFirm);
+		cEntry += NW2( 1, bestFirm ) + newKcost;	// revival cost
 		N2eff++;
 	}
 	
-	W2m /= N2eff;
+	NW2m /= N2eff;
 	Km /= N2eff;
 	
-	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.2 || 
-		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.2 )
-		LOG( "\n Too many exits (t=%d): nexit1=%d/%.0lf%% (MS=%d W=%d)  nexit2=%d/%.0lf%% (MS=%d W=%d)",
+	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.3 || 
+		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.15 )
+		LOG( "\n Too many exits (t=%d): nexit1=%d/%.0lf%% (MS=%d NW=%d)  nexit2=%d/%.0lf%% (MS=%d NW=%d)",
 			 t, nexit1MS + nexit1W, 100 * ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ), 
 			 nexit1MS, nexit1W, nexit2MS + nexit2W, 
 			 100 * ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ), nexit2MS, nexit2W );
@@ -143,30 +148,31 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	// compute the expected number of entrants and the probability of entry in both sectors
 	// there is a random uniformly distributed probability component [-1,1] plus a market conditions
 	// component [-1,1] (measured by the change of firms' liquid assets vs. debt ratio)
-	mc1(1) = log( Wtot1 + 1 ) - log( Debtot1 + 1 );	// update market conditions indexes
-	mc2(1) = log( Wtot2 + 1 ) - log( Debtot2 + 1 );
-	int Ent1 = F1(2) * ( ( 1 - omicron ) * ( x2inf + RND * ( x2sup - x2inf ) ) + 
-						 omicron * min( max( mc1(1) - mc1(2), x2inf ), x2sup ) );
-	int Ent2 = F2(2) * ( ( 1 - omicron ) * ( x2inf + RND * ( x2sup - x2inf ) ) + 
-						 omicron * min( max( mc2(1) - mc2(2), x2inf ), x2sup ) );
-						 
-	// define the return-to-the-average stickness factor for number of firms
-	if ( ! flagFxStick == 0 )
-	{
-		if ( F1( 1 ) > F1min && F1( 1 ) < F1max )
-			Ent1 *= pow( F1( 1 ) / F10, copysign( flagFxStick, F1( 1 ) - F1( 2 ) ) );
-		if ( F2( 1 ) > F2min && F2( 1 ) < F2max )
-			Ent2 *= pow( F2( 1 ) / F20, copysign( flagFxStick, F2( 1 ) - F2( 2 ) ) );
-	}
+	mc1(1) = log( NWtot1 + 1 ) - log( Debtot1 + 1 );	// update market conditions indexes
+	mc2(1) = log( NWtot2 + 1 ) - log( Debtot2 + 1 );
+
+	ent1 = ceil( F1(2) * ( ( 1 - omicron ) * ( x21inf + RND * ( x21sup - x21inf ) ) + 
+						   omicron * min( max( mc1(1) - mc1(2), x21inf ), x21sup ) ) );
+	ent2 = ceil( F2(2) * ( ( 1 - omicron ) * ( x22inf + RND * ( x22sup - x22inf ) ) + 
+						   omicron * min( max( mc2(1) - mc2(2), x22inf ), x22sup ) ) );
+							   
+	// apply the return-to-the-average stickness shocks to the number of firms
+	double stick1, stick2;
+	ent1 -= stick1 = ( F1( 1 ) / F10 - 1 ) * F10 * flagFxStick * RND;
+	ent2 -= stick2 = ( F2( 1 ) / F20 - 1 ) * F20 * flagFxStick * RND;
 	
-	if ( F1(1) + Ent1 < F1min )						// ensure minimum floor is enforced
-		Ent1 = F1min - F1(1);
-	if ( F2(1) + Ent2 < F2min )
-		Ent2 = F2min - F2(1);
+	if ( F1(1) + ent1 < F1min )						// ensure minimum floor is enforced
+		ent1 = F1min - F1(1);
+	if ( F2(1) + ent2 < F2min )
+		ent2 = F2min - F2(1);
+
+//	PLOG( "\n t=%d:  F1=%.0lf E1=%d mc1=%.2lf d_mc1=%.2lf st1=%.2lf   F2=%.0lf E2=%d mc2=%.2lf d_mc2=%.2lf st2=%.2lf", 
+//		  t, F1(1), ent1, mc1(1), min( max( mc1(1) - mc1(2), -1 ), 1 ), stick1,
+//		  F2(1), ent2, mc2(1), min( max( mc2(1) - mc2(2), -1 ), 1 ), stick2 );
 
 	if ( flagENTRY >= 2 )							// Se entry settore 2 non e random copy
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
-			if (Ke(j)>0)							// chi entra al tempo t, dovra avere
+			if ( Ke(j) > 0 && ! ind_ee2(j) )		// chi entra al tempo t-1, dovra avere
 			{										// quota mercato e domanda attesa al tempo t+1
 				f2(1, j) = Ke(j) / (Km * N2eff);	// Per cui alla fine del tempo t, diamo
 				if (f2(1, j) < exit2)				// quota di mercato proporzionale al K dei 
@@ -181,7 +187,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{												// Se fornitore impresa beni di consumo muore, l'impresa
 		indforn = int(fornit(j));					// rimane senza fornitore e le macchine ordinate non
-		if (ind_ee1(indforn) == 1)					// vengono consegnate
+		if ( ind_ee1( indforn ) && ! ind_ee2(j) )	// vengono consegnate
 		{
 			for (i = 1; i <= F1max; i++)
 				for ( tt = t0; tt <= t; ++tt )
@@ -224,7 +230,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			B(i) = 0;
 			A1(i) = 0;
 			c1(i) = 0;
-			W1.Column(i) = 0;
+			NW1.Column(i) = 0;
 			Deb1.Column(i) = 0;
 			p1.Column(i) = 0;
 			f1.Column(i) = 0;
@@ -236,9 +242,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 
 	// firms out of the market in sector 1 evaluate entering
 	for ( i = 1; i <= F1max; ++i )					// check out of market firms for entering next period  
-		if ( ind_op1( i ) == 0 && Ent1 > 0 )		// if non operational and there's space to enter in t
+		if ( ind_op1( i ) == 0 && ent1 > 0 )		// if non operational and there's space to enter in t
 		{
-			Ent1--;									// adjust entrants missing
+			ent1--;									// adjust entrants missing
 			ind_ee1( i ) = 1;						// firm is entering	
 			ind_op1( i ) = 1;						// and is now operating
 			
@@ -250,7 +256,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				B(i) = B(iii);
 				A1(i) = A1(iii);
 				c1(i) = c1(iii);
-				W1.Column(i) = W1.Column(iii);
+				NW1.Column(i) = NW1.Column(iii);
 				p1.Column(i) = p1.Column(iii);
 				size1.Column(i) = size1.Column(iii);
 			}
@@ -258,7 +264,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			{
 				rnd = RND;
 				rnd = Phi3 + rnd * (Phi4 - Phi3);	// Estraggo da U(Phi3,Phi4)
-				W1.Column(i) = rnd * W1m;			// Impresa entra con frazione W media
+				NW1.Column(i) = rnd * NW1m;			// Impresa entra con frazione W media
 
 				if ( flagFRONT == 1 && ( flagFRONTEX == 0 || flagFRONTEX == 2 ) )
 				{									// Frontiera Esogena
@@ -279,7 +285,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				if (A1(i) > 0)
 					c1(i) = w(2) / (A1(i) * a);
 				else 
-					plog("\n ERRORE: A1=0!!!");
+					PLOG( "\n ERRORE: A1 == 0 (t=%d/firm1=%d)!", t, i );
 				
 				p1.Column(i) = (1 + mu1) * c1(i);
 
@@ -307,7 +313,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				}
 			}
 			
-			cEntry += W1(1, i);						// account entry cost
+			cEntry += NW1(1, i);					// account entry cost
 		}
 
 	if (next1 > nextmax1)
@@ -333,6 +339,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 			A2(j) = 0;
 			K(j) = 0;
+			Kexp(j) = 0;
 			n_mach(j) = 0;
 			l2(j) = 1;
 			mol(j) = 0;
@@ -341,7 +348,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			I.Column(j) = 0;
 			Deb2.Column(j) = 0;						// ... e non ha debiti
 			E2.Column(j) = 0;
-			W2.Column(j) = 0;
+			NW2.Column(j) = 0;
 			D2.Column(j) = 0;
 			D2pot.Column(j) = 0;
 			De.Column(j) = 0;
@@ -370,9 +377,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 	// firms out of the market in sector 2 evaluate entering
 	for ( j = 1; j <= F2max; ++j )					// check out of market firms for entering next period  
-		if ( ind_op2( j ) == 0 && Ent2 > 0 )		// if non operational and there's space to enter in t
+		if ( ind_op2( j ) == 0 && ent2 > 0 )		// if non operational and there's space to enter in t
 		{
-			Ent2--;									// adjust entrants missing
+			ent2--;									// adjust entrants missing
 			ind_ee2( j ) = 1;						// firm is entering	
 			ind_op2( j ) = 1;						// and is now operating
 			
@@ -389,7 +396,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				l2(j) = l2(jjj);
 				mol(j) = mol(jjj);
 				E2.Column(j) = E2.Column(jjj);
-				W2.Column(j) = W2.Column(jjj);
+				NW2.Column(j) = NW2.Column(jjj);
 				D2.Column(j) = D2.Column(jjj);
 				D2pot.Column(j) = D2pot.Column(jjj);
 				De.Column(j) = De.Column(jjj);
@@ -413,7 +420,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 							age[tt - 1][i - 1][j - 1] = 0;	// Eta macchine e zero
 						}
 				
-				cEntry += W2( 1, j ) + n_mach( j ) * p1( 1, ( int ) fornit( jjj ) ) + Nm( 1, j );// entry cost
+				cEntry += NW2( 1, j ) + n_mach( j ) * p1( 1, ( int ) fornit( jjj ) ) + Nm( 1, j );// entry cost
 			}
 			else									// Entra impresa medio piccola
 			{
@@ -426,17 +433,17 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 					Ke(j) = dim_mach;
 					
 				if (B(rni) <= 0)
-					plog("\n ERRORE: B=0!!!");
+					PLOG( " \n ERRORE: B == 0 (t=%d/firm1=%d)!", t, rni );
 				// define entrant initial free cash (1 period opex or default minimum)
-				double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B( rni ), W20 * ppi( 1 ) );
-				// W2 deve permettere di finanziare K e produzione primi 2 periodi
-				W2.Column( j ) = Ke( j ) / dim_mach * p1( 1, rni ) + cash;
+				double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B( rni ), NW20 * ppi( 1 ) );
+				// NW2 deve permettere di finanziare K e produzione primi 2 periodi
+				NW2.Column( j ) = Ke( j ) / dim_mach * p1( 1, rni ) + cash;
 //				mu2.Column(j) = Mutot;
 				mu2.Column(j) = mu20;
 //				p2.Column(j) = cpi;
 				p2.Column(j) = pmin;
 				
-				cEntry += W2( 1, j );				// entry cost
+				cEntry += NW2( 1, j );				// entry cost
 			}
 			
 			F2(1)++;								// update number of firms
@@ -469,7 +476,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
 		// save orders history before shuffling customers lists again
-		for ( int h = nexit1; h > 1; --h )
+		for ( int h = 10; h > 1; --h )
 			nclient( h, i ) = nclient( h - 1, i );
 
 		nclient(1, i) = 0;
