@@ -134,21 +134,20 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	switch ( flagCN )
 	{
 		case 3:											// recover all constrained consumption this period (SFC)
-			Sav -= cEntry + cExit + iNet( 2 );			// considering entry/exit costs
-														// plus bank operating net costs
+			Sav -= cEntry + cExit;						// considering entry/exit costs
 		case 1:											// same but ignoring entry/exit costs (NOT SFC!)
 			Cons += Sav;
 			break;
 		case 4:
 			// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
 			// so recover up to a limit of current consumption (SFC)
-			Sav -= cEntry + cExit + iNet( 2 );			// considering entry/exit costs
+			Sav -= cEntry + cExit;			// considering entry/exit costs
 														// plus bank operating net costs
 														
 			// if consumer savings would get negative, government assumes debt (bail-out)
 			if ( SavAcc + Sav < 0 )
 			{
-				LOG( "\n Negative savings (t=%d): Sav=%.1g cEntry=%.1g cExit=%.1g iNet=%.1g", t, Sav, cEntry, cExit, iNet( 2 ) );
+				LOG( "\n Consumers bail-out (t=%d): SavAcc+Sav=%.2g  cEntry+cExit=%.2g", t, SavAcc + Sav, cEntry + cExit );
 				bailout = - ( SavAcc + Sav );
 				SavAcc = Sav = 0;
 			}

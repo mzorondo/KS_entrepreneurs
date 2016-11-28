@@ -554,7 +554,7 @@ Param: flagLearnSect1 0 n + n n	0
 Param: flagAllFirmsChg 0 n + n n	1
 Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
-Param: Sav0 0 n + n n	2e+06
+Param: Sav0 0 n + n n	3e+06
 Param: TregChg 0 n + n n	200
 Param: mdw 0 n + n n	1
 Param: r 0 n + n n	0.01
@@ -1468,7 +1468,7 @@ END_DESCRIPTION
 Parameter_Sav0
 Initial consumer savings. Should be enough to pay for firms entry, if not it is updated to cover those costs.
 _INIT_
-All 1 instances equal to 2e+06.
+All 1 instances equal to 3e+06.
 END_DESCRIPTION
 
 Parameter_TregChg
@@ -1493,7 +1493,7 @@ END_DESCRIPTION
 Parameter_tr
 Aliquota imposta
 _INIT_
- All 1 instances equal to 0.1.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_trChg

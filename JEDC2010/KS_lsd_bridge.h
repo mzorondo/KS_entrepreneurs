@@ -126,6 +126,9 @@ Create the K+S country object and attach (hook) it to the LSD
 object containing this variable (that is run only once).
 */
 
+if ( V( "flagCN" ) < 3 )
+	LOG( "\n Warning: flagCN mode is not stock-and-flow consistent!" );
+
 // pointers to speed-up the access to individual market containers
 cur1 = SEARCH( "CapitalMkt" );
 cur2 = SEARCH( "ConsumerMkt" );

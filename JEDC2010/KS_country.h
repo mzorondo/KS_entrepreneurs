@@ -529,6 +529,7 @@ int nextmax1;
 int nextmax2;
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
+int countDeb;				// number of periods with debt > 100%
 
 list < int >::iterator it1, it2, it3;	// iterators to cycle through firms
 };

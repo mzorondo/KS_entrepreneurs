@@ -210,8 +210,6 @@ void MACRO(void)									// Calcolo variabili macro
 	if (Am(1) <= 0)
 		Am(1) = Am(2);
 
-	Def = G( 1 ) + bailout - Tax( 1 );
-	Deb += Def;
 	Ir = Qtot1;
 
 	//   for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Calcolo Herfindahl investimenti
@@ -267,6 +265,17 @@ void MACRO(void)									// Calcolo variabili macro
 		GDP(1) = Creal + Ir + dNtot;
 	}
 
+	// government budget includes net interest paid & shareholders (consumers) bailout
+	Def = G( 1 ) + iNet( 1 ) + bailout - Tax( 1 );
+	Deb += Def;
+	if ( Deb >= GDP( 1 ) )
+	{
+		if ( ++countDeb % 10 == 0 ) 
+			LOG( "\n Public debt > 100%% GDP (t=%d): Deb=%.2g (%.0lf%%)", t, Deb, 100 * Deb / GDP( 1 ) );
+	}
+	else
+		countDeb = -1;
+	
 	Pitot = Pitot1 + Pitot2;						// Profitti totali
 	NWtot = NWtot1 + NWtot2;						// Ricchezza netta totale
 	

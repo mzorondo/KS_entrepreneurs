@@ -25,7 +25,7 @@ void INITIALIZE(void)
 	Creal = Ir = 0;						// update whenever bridge changes
 	iNet = Sav = 0;
 	Gtot = GonGDP = 0;
-	Tax = Def = Deb = DefonGDP = DebonGDP = 0;
+	Tax = Def = Deb = DefonGDP = DebonGDP = countDeb = 0;
 	d_cpi = d_Am = d_U = dw = A2sd = A2logm = 0;
 
 	LD = LD1tot = LD1rdtot = LD2tot = LD1dtot = LD2dtot = 0;
