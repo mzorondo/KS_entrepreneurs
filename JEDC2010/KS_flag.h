@@ -36,16 +36,23 @@ int flagTAX;					// flag per applicazione tasse
 
 int flagPC;						// Flag per scrapping se c2(t)>p2(t-1): =1 scrapping 
 
-int flagC;						// flag Consumo: 0 work-or-die
-                                //               1 spesa pubblica
-                                //               2 sussidio disoccupazione
+int flagC;						// flag Consumo:
+								// =0 work-or-die
+								// =1 spesa pubblica (always)
+								// =2 sussidio disoccupazione (always)
+								// =3 unemployment benefit (always) and public expending (if no public debt)
+								// if 4 is added to the above, net interest and bail-out funds are also included in government expenses for full stock-and-flow consistency (SFC):
+								// =4 SFC work-or-die
+								// =5 SFC spesa pubblica (always)
+								// =6 SFC sussidio disoccupazione (always)
+								// =7 SFC unemployment benefit (always) and public expending (if no public debt)
 
 int flagCN;						// flag contabilità nazionale:
 								// =0 C = Q2+N (unfilled past demand is lost)
 								// =1 C >= Q2+N (unfilled past consumption recovered at once)
 								// =2 C >= Q2+N (recover past consumption with limit Crec)
-								// =3 C >,<,= Q2+N (unfilled past consumption recovered at once less entry/exit costs)
-								// =4 C >,<,= Q2+N (recover past consumption less entry/exit costs with limit Crec)
+								// =3 C >,<,= Q2+N (unfilled past consumption recovered at once less SFC entry/exit costs)
+								// =4 C >,<,= Q2+N (recover past consumption less SFC entry/exit costs with limit Crec)
 
 int flagGDP;					// Flag per calcolo GDP: 1 GDP pesa I e C
 								//						 0 GDP non pesa I e C	

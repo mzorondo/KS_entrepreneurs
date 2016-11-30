@@ -454,6 +454,7 @@ Label Root
 		Param: TregChg
 		Param: mdw
 		Param: r
+		Param: rChg
 		Param: tr
 		Param: trChg
 		Param: Lambda
@@ -509,7 +510,7 @@ Param: flagdieW 0 n + n n	0
 Param: flagdieP 0 n + n n	0
 Param: flagTAX 0 n + n n	2
 Param: flagPC 0 n + n n	0
-Param: flagC 0 n + n n	3
+Param: flagC 0 n + n n	7
 Param: flagCN 0 n + n n	4
 Param: flagGDP 0 n + n n	0
 Param: flagRD 0 n + n n	1
@@ -558,8 +559,9 @@ Param: Sav0 0 n + n n	3e+06
 Param: TregChg 0 n + n n	200
 Param: mdw 0 n + n n	1
 Param: r 0 n + n n	0.01
-Param: tr 0 n + n n	0.1
-Param: trChg 0 n + n n	0.05
+Param: rChg 0 n + n n	0.005
+Param: tr 0 n + n n	0.15
+Param: trChg 0 n + n n	0.1
 Param: Lambda 0 n + n n	2
 Param: omicron 0 n + n n	0.5
 Var: Am 1 s + n n	1
@@ -622,7 +624,7 @@ Param: beta1 0 n + n n	3
 Param: beta2 0 n + n n	4
 Param: beta3 0 n + n n	3
 Param: gamma 0 n + n n	0.5
-Param: mu1 0 n + n n	0.1
+Param: mu1 0 n + n n	0.05
 Param: nu 0 n + n n	0.04
 Param: xi 0 n + n n	0.5
 Param: zeta1 0 n + n n	0.3
@@ -1080,9 +1082,14 @@ flag Consumo: 0 work-or-die
 (always)
               2 sussidio disoccupazione
 (always)
-              3 unemployment benefit (always) and public spending (if no public debt)
+              3 unemployment benefit (always) and public expending (if no public debt)
+If 4 is added to the above, net interest and bail-out funds are also included in government expenses for full stock-and-flow consistency (SFC):
+              4 SFC work-or-die
+              5 SFC spesa pubblica (always)
+              6 SFC sussidio disoccupazione (always)
+              7 SFC unemployment benefit (always) and public expending (if no public debt)
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 7.
 END_DESCRIPTION
 
 Parameter_flagCN
@@ -1090,8 +1097,8 @@ flag contabilita nazionale:
 0 - C =  Q2+N
 1 - C >= Q2+N (unfilled past consumption recovered at once)
 2 - C >= Q2+N (recover past consumption with limit Crec)
-3 - C >,<,= Q2+N (unfilled past consumption recovered at once less entry/exit costs)
-4 - C >,<,= Q2+N (recover past consumption less entry/exit costs with limit Crec)
+3 - C >,<,= Q2+N (unfilled past consumption recovered at once less SFC entry/exit costs)
+4 - C >,<,= Q2+N (recover past consumption less SFC entry/exit costs with limit Crec)
 _INIT_
 All 1 instances equal to 4.
 END_DESCRIPTION
@@ -1487,19 +1494,25 @@ END_DESCRIPTION
 Parameter_r
 Tasso esogeno
 _INIT_
- All 1 instances equal to 0.01.
+All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_rChg
+Regime change value for r
+_INIT_
+All 1 instances equal to 0.005.
 END_DESCRIPTION
 
 Parameter_tr
 Aliquota imposta
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.15.
 END_DESCRIPTION
 
 Parameter_trChg
-Regime change value for aliq
+Regime change value for tr
 _INIT_
-All 3 instances equal to 0.05.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_Lambda
@@ -1897,7 +1910,7 @@ END_DESCRIPTION
 Parameter_mu1
 Mark-up industria 1
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.05.
 END_DESCRIPTION
 
 Parameter_nu

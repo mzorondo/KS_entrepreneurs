@@ -93,6 +93,7 @@ Changed parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
+		r -> rChg
 		tr -> trChg
 		Ts -> TsChg
 		phi -> phiChg
@@ -113,10 +114,16 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
 	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
+	WRITE( "r", V( "rChg" ) );
 	WRITE( "tr", V( "trChg" ) );
 	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
 	WRITES( LABMKTL0, "Ts", VS( LABMKTL0, "TsChg" ) );
 	WRITES( LABMKTL0, "phi", VS( LABMKTL0, "phiChg" ) );
+	
+	WRITE_COUNTRY( r, V( "rChg" ) );
+	WRITE_COUNTRY( tr, V( "trChg" ) );
+	WRITE_COUNTRY( e0, VS( CONSMKTL0, "e0Chg" ) );
+	WRITE_COUNTRY( phi, VS( LABMKTL0, "phiChg" ) );
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{

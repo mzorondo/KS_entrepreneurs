@@ -403,6 +403,7 @@ EQUATION( "f2postChg" )
 Joint market share hold by all firms of post-change type in sector 2
 */
 
+V( "fAvg2" );									// ensure m.s. add to 1
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_postChg2" ) )				// is a post-change firm?

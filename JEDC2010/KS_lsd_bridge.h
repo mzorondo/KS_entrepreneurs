@@ -126,6 +126,8 @@ Create the K+S country object and attach (hook) it to the LSD
 object containing this variable (that is run only once).
 */
 
+if ( V( "flagC" ) < 4 )
+	LOG( "\n Warning: flagC mode is not stock-and-flow consistent!" );
 if ( V( "flagCN" ) < 3 )
 	LOG( "\n Warning: flagCN mode is not stock-and-flow consistent!" );
 

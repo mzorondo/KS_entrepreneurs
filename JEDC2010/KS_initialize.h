@@ -75,7 +75,7 @@ void INITIALIZE(void)
 	U = 1;
 	t0 = 1;
 
-	if (flagC == 1)
+	if ( flagC == 1 || flagC == 5 )
 		G = 0.005 * LS0;
 	else 
 		G = 0;

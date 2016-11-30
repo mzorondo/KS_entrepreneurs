@@ -93,17 +93,17 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		size1(1, i) = Q1(i);
 	}
 
-	if (flagC == 0)
+	if ( flagC == 0 || flagC == 4 )
 		G(1) = 0;
 	else
-		if (flagC == 1)
+		if ( flagC == 1 || flagC == 5 )
 			G(1) = (1 + 0.005)*G(2);					// do fixed public spending
 		else
 			if ( LS > LD )
 				G(1) = (LS - LD) * w(2) * phi;			// pay unemployment benefit
 		
 	// if government has an accumulated surplus, spend it 
-	if ( Deb < 0 && flagC == 3 )
+	if ( Deb < 0 && ( flagC == 3 || flagC == 7 ) )
 	{
 		double maxGadd = max( 0, Tax( 2 ) - G( 2 ) );	// limit to current superavit
 		if ( - Deb > maxGadd )

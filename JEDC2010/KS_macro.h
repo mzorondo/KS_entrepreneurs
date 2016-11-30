@@ -265,12 +265,16 @@ void MACRO(void)									// Calcolo variabili macro
 		GDP(1) = Creal + Ir + dNtot;
 	}
 
-	// government budget includes net interest paid & shareholders (consumers) bailout
-	Def = G( 1 ) + iNet( 1 ) + bailout - Tax( 1 );
+	if ( flagC >= 4 )
+		// government budget includes net interest paid & shareholders (consumers) bailout
+		Def = G( 1 ) + iNet( 1 ) + bailout - Tax( 1 );
+	else
+		Def = G( 1 ) - Tax( 1 );
+		
 	Deb += Def;
 	if ( Deb >= GDP( 1 ) )
 	{
-		if ( ++countDeb % 10 == 0 ) 
+		if ( ++countDeb % 20 == 0 ) 
 			LOG( "\n Public debt > 100%% GDP (t=%d): Deb=%.2g (%.0lf%%)", t, Deb, 100 * Deb / GDP( 1 ) );
 	}
 	else

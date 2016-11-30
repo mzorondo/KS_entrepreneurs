@@ -393,7 +393,8 @@ if ( i )										// use pre-change values
 }
 
 if ( ! h )										// unemployed?
-	if ( VS( GRANDPARENT, "flagC" ) > 1 )		// unemployment wage available?
+	// unemployment wage available (flagC == 2, 3, 6 or 7?
+	if ( ( int ) VS( GRANDPARENT, "flagC" ) % 4 > 1 )
 		v[0] = VS( PARENT, "wUnemp" );			// use benefit
 	else
 		v[0] = 0;

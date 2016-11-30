@@ -134,10 +134,11 @@ t = regime change in t by changing parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		tr -> trChg
-		e0 -> e0Chg
-		Ts -> TsChg
-		phi -> phiChg
+		r -> rChg					(interest rate)
+		tr -> trChg				(tax rate)
+		e0 -> e0Chg				("animal spirits" in [0,1])
+		phi -> phiChg			(unemployment benefit as fraction of average wage)
+		Ts -> TsChg				(wage memory in periods)
 	Firm-specific:
 		flagSearchMode -> flagSearchModeChg
 		flagHireOrder2 -> flagHireOrder2Chg
@@ -145,7 +146,7 @@ t = regime change in t by changing parameters:
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
-		nQemp -> nQempChg
+		nQemp -> nQempChg	(average number of firms employed workers queue for jobs)
 
 Other (new) relevant parameters
 -------------------------------
