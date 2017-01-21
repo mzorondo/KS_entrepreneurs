@@ -101,13 +101,13 @@ void INVEST(void)									// Investimenti
 	double deltaI = ( EIsum + SIsum ) / ( EIdsum + SIdsum ) - 1;
 	
 	if (flag == 1 && deltaI < -0.1)
-		LOG( "\n I < EId + SId because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
+		LOG( "\n I < EId + SId because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%%%)",
 			 t, EIsum + SIsum, EIdsum + SIdsum, 100 * deltaI );
 	if (flag == 2 && deltaQ < -0.1)
-		LOG( "\n Q2 < Qd because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%)",
+		LOG( "\n Q2 < Qd because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%%%)",
 			 t, Q2sum, Qdsum, 100 * deltaQ );
 	if ( capQ2 / F2(1) > 0.1 || capEI / F2(1) > 0.1 || capSI / F2(1) > 0.1 )
-		LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%, EI=%.0lf%%, SI=%.0lf%%",
+		LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%%%, EI=%.0lf%%%%, SI=%.0lf%%%%",
 			 t, 100 * capQ2 / F2(1), 100 * capEI / F2(1), 100 * capSI / F2(1) );
 
 	Itot = 0;

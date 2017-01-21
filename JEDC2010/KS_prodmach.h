@@ -106,7 +106,7 @@ void PRODMACH(void)								// Produzione imprese macchinari
 
 	double machGap = Q1tot / D1tot - 1;
 	if ( flag == 1 && machGap < -0.1 )
-		LOG( "\n Produzione macchinari razionata (t=%d): D1=%.0lf Q1=%.0lf (%.0lf%%)", 
+		LOG( "\n Produzione macchinari razionata (t=%d): D1=%.0lf Q1=%.0lf (%.0lf%%%%)", 
 			 t, D1tot, Q1tot, 100 * machGap );
 }
 

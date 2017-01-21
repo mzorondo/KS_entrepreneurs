@@ -1,6 +1,6 @@
 #******************************************************************
 #
-# ------------ K+S Labor Market Statistical Analysis ------------
+# ----------------- K+S Aggregates analysis ---------------------
 #
 #******************************************************************
 
@@ -12,23 +12,20 @@
 
 folder   <- "data"                    # data files folder
 baseName <- "Sim"                     # data files base name (same as .lsd file)
-nExp <- 4                             # number of experiments (partially build)
+nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
-expVal <- c( "Fordist", "Competitive 1", "Competitive 2", "Competitive 3" )  # case parameter values
+expVal <- c( "Competitive switch" )   # case parameter values
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
-              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-              "NWtot1", "NWtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
-              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
-              "Def", "Deb", "Stot1", "Stot2", "Scons" )
-aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
-                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
-                                "U", "wGini", "wSD", "diff_w", "sAvg", "ppi",
-                                "cpi", "diff_cpi", "d_Am", "A2sd", "next1", "next2",
-							                	"Mutot", "H1", "H2", "DF1", "DF2", "Eavg2" ) )
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
+              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am",
+                                "F1", "F2", "nent1", "nent2", "next2", "H1",
+                                "H2", "Mutot", "U", "V", "Lentry", "Lexit",
+                                "part", "tenure", "diff_w", "wGini", "wSD" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -37,7 +34,7 @@ statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
 
 # ==== Log start mark ====
 
-cat( "\nK+S Labor Market Statistical Analysis - AGGREGATE LEVEL\n=======================================================\n" )
+cat( "\nK+S aggregates analysis\n========================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
 options( warn = -1 )
@@ -74,8 +71,8 @@ cat( " Time steps to keep =", nKeep, "\n" )
 # ==== Process LSD result files ====
 
 # Package with LSD interface functions
-library( abind, verbose = FALSE, quietly = TRUE )
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
+library( abind, verbose = FALSE, quietly = TRUE )
 
 # Lists to hold data
 mcData <- list()  # 3D Monte Carlo data
@@ -119,7 +116,7 @@ for( k in 1 : nExp ){
   # Read data from text files and format it as a 3D array with labels
   mcData[[ k ]] <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep )
 
-  cat( "Organizing and saving formatted data...\n\n" )
+  cat( "Organizing and saving formatted data...\n" )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
   stats <- info.stats.lsd( mcData[[ k ]] )
@@ -155,7 +152,6 @@ for( k in 1 : nExp ){
 
 bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
-N2        <- 200    # number of firms in sector 2
 warmUpPlot<- 100    # number of "warm-up" runs for plots
 warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
@@ -163,7 +159,9 @@ highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
 lags      <- 4      # lags to analyze
 
+
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
+sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
 plotCols  <- 1  	  # number of plots per column in a page
 plotW     <- 12     # plot window width
@@ -178,14 +176,14 @@ colors <- c( "black", "blue", "green", "red", "yellow", "orange", "brown" )
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-LSD-Support-functions.R" )
+  source( "K+S-support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
-# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl, ergodicity.tests
+# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl, ergodicity.lsd
 
 
 # ==== Support stuff ====
@@ -233,40 +231,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_labor_plots_%d.png" ),
+    png( paste0( folder, "/", baseName, "_aggr_plots_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_labor_plots.pdf" ), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", baseName, "_aggr_plots.pdf" ), width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
-  cat( "\nProcessing cases and generating reports...\n")
-
-  #
-  # ======= GDP Graphs =======
-  #
-
-  exps <- min <- max <- lo <- hi <- list( )
-  # select data to plot
-  for( k in 1 : nExp ){
-
-    # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ) )
-    # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ) )
-    # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
-  }
-
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "GDP", subtit = paste( "MC runs =", nSize ) )
+  cat( "\nProcessing experiments and generating reports...\n")
 
   #
   # ======= GDP, consumption and investment Graphs =======
@@ -306,6 +280,62 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "GDP, Investment and Consumption",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "GDP", "Investment", "Consumption" ) )
+
+  #
+  # ======= GDP Graphs =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Logs",
+              tit = "GDP", subtit = paste( "MC runs =", nSize ) )
+
+  #
+  # ======= Capacity utilization and labor market participation rates =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ],
+                       Adata[[k]]$part[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Qu2e[ TmaskPlot ],
+                      mdata[[k]]$part[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Qu2e[ TmaskPlot ],
+                      Mdata[[k]]$part[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2e[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$part[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$part[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2e[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$part[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$part[ TmaskPlot ]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Rate",
+              tit = "Capacity Utilization and Participation Rates",
+              subtit = paste( "capacity in sector 2 only / MC runs =", nSize ),
+              leg = c( "Utilization", "Participation" ) )
 
   #
   # ======= Unemployment and vacancy rates =======
@@ -388,6 +418,134 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               subtit = paste( "MC runs =", nSize ) )
 
   #
+  # ======= Real wages by firm type in sector 2 =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$rwAvgPreChg2[ TmaskPlot ] ),
+                       log0( Adata[[k]]$rwAvgPostChg2[ TmaskPlot ] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$rwAvgPreChg2[ TmaskPlot ] ),
+                      log0( mdata[[k]]$rwAvgPostChg2[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$rwAvgPreChg2[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$rwAvgPostChg2[ TmaskPlot ] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$rwAvgPreChg2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rwAvgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$rwAvgPostChg2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rwAvgPostChg2[ TmaskPlot ]  / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$rwAvgPreChg2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rwAvgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$rwAvgPostChg2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rwAvgPostChg2[ TmaskPlot ]  / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "log real wages",
+              tit = "Real wages by firm type",
+              subtit = paste( "sector 2 only / MC runs =", nSize ),
+              leg = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ======= Productivity by firm type in sector 2 =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] ),
+                       log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$AavgPreChg2[ TmaskPlot ] ),
+                      log0( mdata[[k]]$AavgPostChg2[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$AavgPreChg2[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$AavgPostChg2[ TmaskPlot ] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AagPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "log productivity",
+              tit = "Productivity by firm type",
+              subtit = paste( "sector 2 only / MC runs =", nSize ),
+              leg = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ======= Firms in the market =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$F2[ TmaskPlot ],
+                       Adata[[k]]$F1[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$F2[ TmaskPlot ],
+                      mdata[[k]]$F1[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$F2[ TmaskPlot ],
+                      Mdata[[k]]$F1[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$F2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$F2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$F1[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$F1[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$F2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$F2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$F1[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$F1[ TmaskPlot ]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Number of firms",
+              tit = "Firms operating in the market",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "Consumption-good sector", "Capital-good sector" ) )
+
+  #
+  # ======= Firms entering the market =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ],
+                       Adata[[k]]$nent1[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$nent2[ TmaskPlot ],
+                      mdata[[k]]$nent1[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$nent2[ TmaskPlot ],
+                      Mdata[[k]]$nent1[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$nent1[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent1[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$nent1[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent1[ TmaskPlot ]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Number of firms",
+              tit = "Firms entering the market",
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "Consumption-good sector", "Capital-good sector" ) )
+
+  #
   # ======= Concentration =======
   #
 
@@ -408,7 +566,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time",
-              ylab = "Standardized inverse Herfindahl-Hirschman index",
+              ylab = "Standardized Herfindahl-Hirschman index",
               tit = "Market Concentration",
               subtit = paste( "HHI in sector 2 only / MC runs =", nSize ) )
 
@@ -460,21 +618,51 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "Gini Index",
               subtit = paste( "MC runs =", nSize ) )
 
-  #
-  # === Bandpass filter and lag structure analysis ===
-  #
 
   for(k in 1 : nExp){ # Experiment k
 
-    # filtered vacancy, unemployment and productivity
+    #
+    # === Bandpass filtered GDP, consumption and investment cycles graphic ===
+    #
+
+    title <- paste( "GDP cycles (", legends[ k ], ")" )
+    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
+                       nSize, ")" )
+
+    gdp.bpf <- bkfilter(log0(Adata[[k]]$GDP), pl = lowP, pu = highP, nfix = bpfK)
+    cReal.bpf <- bkfilter(log0(Adata[[k]]$Creal), pl = lowP, pu = highP, nfix = bpfK)
+    iR.bpf <- bkfilter(log0(Adata[[k]]$Ir), pl = lowP, pu = highP, nfix = bpfK)
+    Am.bpf <- bkfilter(log0(Adata[[k]]$Am), pl = lowP, pu = highP, nfix = bpfK)
+
+    gdpPlot <- gdp.bpf$cycle[ TmaskPlot ][!is.nan(gdp.bpf$cycle[ TmaskPlot ])]
+    cRealPlot <- cReal.bpf$cycle[ TmaskPlot ][!is.nan(cReal.bpf$cycle[ TmaskPlot ])]
+    iRPlot <- iR.bpf$cycle[ TmaskPlot ][!is.nan(iR.bpf$cycle[ TmaskPlot ])]
+    AmPlot <- Am.bpf$cycle[ TmaskPlot ][!is.nan(Am.bpf$cycle[ TmaskPlot ])]
+    maxYplot <- max( abs( gdpPlot ), abs( cRealPlot ), abs( iRPlot ), abs( AmPlot ), na.rm = TRUE )
+
+    plot( gdpPlot, ylim = c( - maxYplot, maxYplot ), type = "l", col = "black",
+         main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output" )
+    lines( cRealPlot, type = "l", col = "red" )
+    lines( iRPlot, type = "l", col = "blue" )
+    lines( AmPlot, type = "l", col = "green" )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
+
+    legend( x = "topleft", inset = 0.03, cex = 0.8,
+            legend = c("GDP", "Consumption", "Investment", "Productivity" ),
+            lty = 1, lwd = 2.5, col = c("black", "red", "blue", "green" ) )
+
+    #
+    # === Bandpass filtered vacancy, unemployment and productivity ===
+    #
+
     title <- paste( "Shimer Puzzle (", legends[ k ], ")" )
     subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
                        nSize, ")" )
 
-    Am.bpf <- bkfilter(log0(Adata[[k]]$Am), pl = lowP, pu = highP, nfix = bpfK)
     U.bpf <- bkfilter(Adata[[k]]$U, pl = lowP, pu = highP, nfix = bpfK)
     V.bpf <- bkfilter(Adata[[k]]$V, pl = lowP, pu = highP, nfix = bpfK)
-    AmPlot <- Am.bpf$cycle[ TmaskPlot ][!is.nan(Am.bpf$cycle[ TmaskPlot ])]
+
     UPlot <- U.bpf$cycle[ TmaskPlot ][!is.nan(U.bpf$cycle[ TmaskPlot ])]
     VPlot <- V.bpf$cycle[ TmaskPlot ][!is.nan(V.bpf$cycle[ TmaskPlot ])]
     maxYplot <- max( abs( AmPlot ), abs( UPlot ), abs( VPlot ), na.rm = TRUE )
@@ -488,6 +676,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     legend( x = "topleft", legend = c( "Productivity", "Unemployment", "Vacancy" ),
            lty = 1, lwd = 2.5, col = c("green", "blue", "red" ), inset = 0.03, cex = 0.8 )
+
+    #
+    # === Statistics computation for tables ===
+    #
 
     for(j in 1 : nSize){  # Execute for every Monte Carlo run
 
@@ -511,10 +703,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       rw.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"rw",j]), pl = lowP, pu = highP, nfix = bpfK)
       totDeb.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Debtot1",j] + mcData[[k]][ TmaskStat,"Debtot2",j]),
                              pl = lowP, pu = highP, nfix = bpfK)
-      liqSale.bpf <- bkfilter((mcData[[k]][ TmaskStat,"Wtot1",j] + mcData[[k]][ TmaskStat,"Wtot2",j]) /
+      liqSale.bpf <- bkfilter((mcData[[k]][ TmaskStat,"NWtot1",j] + mcData[[k]][ TmaskStat,"NWtot2",j]) /
                                 (mcData[[k]][ TmaskStat,"Stot1",j] + mcData[[k]][ TmaskStat,"Stot2",j]),
                               pl = lowP, pu = highP, nfix = bpfK)
-      bankrup.bpf <- bkfilter(mcData[[k]][ TmaskStat,"next2",j] / N2, pl = lowP, pu = highP, nfix = bpfK)
+      bankrup.bpf <- bkfilter(mcData[[k]][ TmaskStat,"next2",j] / mcData[[k]][ TmaskStat,"F2",j],
+                              pl = lowP, pu = highP, nfix = bpfK)
       EItot.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"EItot",j]), pl = lowP, pu = highP, nfix = bpfK)
       dNtot.bpf <- bkfilter(mcData[[k]][ TmaskStat,"dNtot",j], pl = lowP, pu = highP, nfix = bpfK)
       Mutot.bpf <- bkfilter(mcData[[k]][ TmaskStat,"Mutot",j], pl = lowP, pu = highP, nfix = bpfK)
@@ -611,7 +804,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       Lexit.gdp.pval[i] <- t.test0(abs(unname(sapply(Lexit.gdp, `[[`, "acf"))[i,]), critCorr, CI)
     }
 
-    # Build summary statistics table (averages and standard errors)
+    #
+    # === Summary statistics table (averages and standard errors) ===
+    #
+
     key.stats <- matrix(c(mean(gdp.growth), mean(cReal.growth), mean(iR.growth),
                           mean(Am.growth), mean(rw.growth),
 
@@ -684,7 +880,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " s.d. (bpf)", " (s.e.)",
                                 " relative s.d. (GDP)" )
 
-    textplot( format( round( key.stats, digits = 4), nsmall = 4 ), cmar = 2 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 2, cex = 1.0 )
     title <- paste( "Key statistics and unit roots tests for cycles (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .(lowP),
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
@@ -694,8 +890,69 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                              warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
     title( main = title, sub = subTitle )
 
-    # Build correlation structure table (lags and standard errors)
-    corr.struct <- matrix(c(colMeans(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T),
+    #
+    # === Correlation structure tables (lags and standard errors) ===
+    #
+
+    corr.struct.1 <- matrix(c(colMeans(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              gdp.gdp.pval,
+
+                              colMeans(t(unname(sapply(cReal.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(cReal.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              cReal.gdp.pval,
+
+                              colMeans(t(unname(sapply(iR.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(iR.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              iR.gdp.pval,
+
+                              colMeans(t(unname(sapply(EItot.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(EItot.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              EItot.gdp.pval,
+
+                              colMeans(t(unname(sapply(dNtot.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(dNtot.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              dNtot.gdp.pval,
+
+                              colMeans(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              U.gdp.pval,
+
+                              colMeans(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              Am.gdp.pval,
+
+                              colMeans(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              Mutot.gdp.pval,
+
+                              colMeans(t(unname(sapply(totDeb.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(totDeb.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              totDeb.gdp.pval,
+
+                              colMeans(t(unname(sapply(liqSale.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(liqSale.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              liqSale.gdp.pval,
+
+                              colMeans(t(unname(sapply(bankrup.gdp, `[[`, "acf"))), na.rm = T),
+                              colSds(t(unname(sapply(bankrup.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                              bankrup.gdp.pval ),
+
+                            ncol = 2 * lags + 1, byrow = T)
+    colnames( corr.struct.1 ) <- gdp.gdp[[1]]$lag
+    rownames( corr.struct.1 ) <- c( "GDP (output)", " (s.e.)", " (p-val.)",
+                                    "Consumption", " (s.e.)", " (p-val.)",
+                                    "Investment", " (s.e.)", " (p-val.)",
+                                    "Net investment", " (s.e.)", " (p-val.)",
+                                    "Change in inventories", " (s.e.)", " (p-val.)",
+                                    "Unemployment rate", " (s.e.)", " (p-val.)",
+                                    "Productivity", " (s.e.)", " (p-val.)",
+                                    "Mark-up (sector 2)", " (s.e.)", " (p-val.)",
+                                    "Total firm debt", " (s.e.)", " (p-val.)",
+                                    "Liquidity-to-sales ratio", " (s.e.)", " (p-val.)",
+                                    "Bankruptcy rate", " (s.e.)", " (p-val.)" )
+
+    corr.struct.2 <- matrix(c(colMeans(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             gdp.gdp.pval,
 
@@ -707,27 +964,21 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             colSds(t(unname(sapply(iR.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             iR.gdp.pval,
 
-                            colMeans(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            U.gdp.pval,
-
                             colMeans(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             Am.gdp.pval,
-
-
-                            colMeans(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            rw.gdp.pval,
-
 
                             colMeans(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             Mutot.gdp.pval,
 
-                            colMeans(t(unname(sapply(totDeb.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(totDeb.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            totDeb.gdp.pval,
+                            colMeans(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            rw.gdp.pval,
+
+                            colMeans(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T),
+                            colSds(t(unname(sapply(U.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
+                            U.gdp.pval,
 
                             colMeans(t(unname(sapply(V.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(V.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
@@ -742,20 +993,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             Lexit.gdp.pval),
 
                             ncol = 2 * lags + 1, byrow = T)
-    colnames( corr.struct ) <- gdp.gdp[[1]]$lag
-    rownames( corr.struct ) <- c( "GDP (output)", " (s.e.)", " (p-val.)",
+    colnames( corr.struct.2 ) <- gdp.gdp[[1]]$lag
+    rownames( corr.struct.2 ) <- c( "GDP (output)", " (s.e.)", " (p-val.)",
                                   "Consumption", " (s.e.)", " (p-val.)",
                                   "Investment", " (s.e.)", " (p-val.)",
-                                  "Unempl. rate", " (s.e.)", " (p-val.)",
                                   "Productivity", " (s.e.)", " (p-val.)",
-                                  "Wage", " (s.e.)", " (p-val.)",
                                   "Mark-up", " (s.e.)", " (p-val.)",
-                                  "Total firm debt", " (s.e.)", " (p-val.)",
+                                  "Wage", " (s.e.)", " (p-val.)",
+                                  "Unemployment rate", " (s.e.)", " (p-val.)",
                                   "Vacancy rate", " (s.e.)", " (p-val.)",
                                   "Hiring rate", " (s.e.)", " (p-val.)",
                                   "Firing rate", " (s.e.)", " (p-val.)")
 
-    textplot( format( round( corr.struct, digits = 4), nsmall = 4 ), cmar = 1 )
     title <- paste( "Correlation structure for GDP (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( non-rate/ratio series are Baxter-King bandpass-filtered, low = ",
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
@@ -763,11 +1012,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        eval( bquote ( paste0( "( test H0: lag coefficient is not significant at ",
                                               .( (1 - CI) * 100),"% level", " / period = ",
                                               warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
+
+    textplot( formatC( corr.struct.1, digits = sDigits, format = "g" ), cmar = 1 )
+    title( main = title, sub = subTitle )
+    textplot( formatC( corr.struct.2, digits = sDigits, format = "g" ), cmar = 1 )
     title( main = title, sub = subTitle )
 
     # Write tables to the disk as CSV files for Excel
-    write.csv(key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv"))
-    write.csv(corr.struct, paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
+    write.csv( key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv") )
+    write.csv( rbind( corr.struct.1, corr.struct.2 ),
+               paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
   }
 
   #
@@ -791,10 +1045,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ======= Comparison of experiments on regimes =======
+  # ======= Comparison of experiments =======
   #
 
-  cat( "\nRunning regimes comparison...\n")
+  cat( "\nRunning experiments comparison...\n")
 
   numStats <- 13 # number of statistics to run comparison
 
@@ -957,10 +1211,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   rm(temp)
 
-  # Build case statistics table and performance comparison table
+  # Build experiments statistics table and performance comparison table
 
-  cases.stats <- stats[ , , 1 ]
-  cases.labels <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
+  experiments.stats <- stats[ , , 1 ]
+  experiments.labels <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
   perf.comp <- stats[ , 1, 1 ]
   perf.labels <- c( "Baseline[1]" )
 
@@ -990,344 +1244,55 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for(k in 2 : nExp){
 
       # Stats table
-      cases.stats <- cbind( cases.stats, stats[ , , k ] )
-      cases.labels <- cbind( cases.labels, c( paste0( "Avg[", k, "]" ),
-                                              paste0( "SD[", k, "]" ),
-                                              paste0( "Min[", k, "]" ),
-                                              paste0( "Max[", k, "]" ) ) )
+      experiments.stats <- cbind( experiments.stats, stats[ , , k ] )
+      experiments.labels <- cbind( experiments.labels, c( paste0( "Avg[", k, "]" ),
+                                                          paste0( "SD[", k, "]" ),
+                                                          paste0( "Min[", k, "]" ),
+                                                          paste0( "Max[", k, "]" ) ) )
 
       # Performance comparison table
       perf.comp <- cbind( perf.comp, stats[ , 1, k ] / stats[ , 1, 1 ] )
       t <- ( stats[ , 1, k ] - stats[ , 1, 1 ] ) /
         sqrt( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize )
       df <- floor( ( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize ) ^ 2 /
-           ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 +
-                                         ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
+                     ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 +
+                                                   ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
       pval <- 2 * pt( - abs ( t ), df )
       perf.comp <- cbind( perf.comp, pval )
       perf.labels <- cbind( perf.labels, t( c( paste0( "Ratio[", k, "]" ),
                                                paste0( "p-val[", k, "]" ) ) ) )
     }
-
   }
 
-  # Print cases table
-  colnames( cases.stats ) <- cases.labels
-  rownames( cases.stats ) <- labels
+  # Print experiments table
+  colnames( experiments.stats ) <- experiments.labels
+  rownames( experiments.stats ) <- labels
 
-  textplot( format( round( cases.stats, digits = 4), nsmall = 4 ), cmar = 1 )
-  title <- paste( "Sensitivity Analysis ( all regimes )" )
+  textplot( formatC( experiments.stats, digits = sDigits, format = "g" ), cmar = 1 )
+  title <- paste( "Sensitivity Analysis ( all experiments )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( cases.stats, paste0(folder, "/", baseName, "", k, "_cases_stats.csv"))
+  write.csv( experiments.stats, paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
 
   if( nExp > 1 ) {
-  # Print performance comparison table
-  colnames( perf.comp ) <- perf.labels
-  rownames( perf.comp ) <- labels
 
-  textplot( format( round( perf.comp, digits = 3), nsmall = 3 ), cmar = 1 )
-  title <- paste( "Performance Comparison ( all regimes )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =", nSize, ")" )
-  title( main = title, sub = subTitle )
+    #
+    # ======= Experiments performance comparison table =======
+    #
 
-  # Write table to the disk as CSV files for Excel
-  write.csv( perf.comp, paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
-  }
-  #
-  # ======= Labor market analysis =======
-  #
+    colnames( perf.comp ) <- perf.labels
+    rownames( perf.comp ) <- labels
 
-  cat( "\nRunning Labor market analysis...\n" )
-
-  smoothing <- 1e5    # HP filter smoothing factor (lambda)
-  numSeries <- 10     # number of Shimer statistics to create
-  numParam <- 5       # number of MC parameters to be estimated
-  limOutl <- 0.15     # quantile limits for graphs
-  remOutl <- TRUE     # remove outliers from graphs computations?
-
-  shimer.series <- array( dim = c( numSeries, TmaxStat, nExp ) )
-  temp.series <- array( dim = c( numSeries, TmaxStat ) )
-  series.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
-  shimer.param <- array( dim = c( numParam, 2, nSize, nExp ) )
-  param.labels <- list( "Beveridge curve", "Matching function", "Wage curve",
-                        "Phillips curve", "Okun curve" )
-  shimer.param.mc <- array( dim = c( numParam, 4, nExp ) )
-  param.mc.labels <- list( "b avg", "b se", "R2 avg", "R2 se" )
-
-  # Calculate the data for each experiment and present it
-
-  for( k in 1 : nExp ){
-
-    # compute statistics and find a nice case to present
-
-    R2.total <- -1
-    for( j in 1 : nSize ){
-
-      laborForce <- mcData[[k]][ TmaskStat, "LS", j ]
-
-      # Find the gaps (in level) between unemployment, vacancy, entry and exit
-      # This is used to force the average unemployment to be the same as
-      # the average vacancy and so on, so the standard deviations of logs can be
-      # compared (I guess this was the same trick Shimer used to have SDs compared)
-      # For the following analysis, this have a scale effect only
-      uvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
-                     mcData[[k]][ TmaskStat, "U", j ] )
-      fvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
-                       mcData[[k]][ TmaskStat, "Lentry", j ] )
-
-      # Calculates detrended unemployment for selected MC series
-      series <- log0( ( mcData[[k]][ TmaskStat, "U", j ] + uvGap ) * laborForce )
-      temp.series[ 1, ] <- series - hpfilter( series, smoothing ) $ trend
-
-      # Calculates detrended job vacancies for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "V", j ] * laborForce )
-      temp.series[ 2, ] <- series - hpfilter( series, smoothing ) $ trend
-
-      # Calculates detrended job vacancies/unemployment ratio for selected MC series
-      temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
-
-      # Calculates detrended job-finding rate for selected MC series
-      series <- log0( ( mcData[[k]][ TmaskStat, "Lentry", j ] + fvGap ) * laborForce )
-      temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
-
-      # Calculates detrended real log wage for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "rw", j ] )
-      temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
-
-      # Calculates detrended nominal log wage change for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "w", j ] )
-      trend <- hpfilter( series, smoothing ) $ trend
-      temp.series[ 8, 1 ] <- 0
-      for( i in 2 : TmaxStat )
-        temp.series[ 8, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
-
-      # Calculates detrended unemployment change for selected MC series
-      temp.series[ 9, 1 ] <- 0
-      for( i in 2 : TmaxStat )
-        temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
-
-      # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "GDP", j ] )
-      trend <- hpfilter( series, smoothing ) $ trend
-      temp.series[ 10, 1 ] <- 0
-      for( i in 2 : TmaxStat )
-        temp.series[ 10, i ] <- ( series[ i ] - trend[ i ] ) - ( series[ i - 1 ] - trend[ i - 1 ] )
-
-      # Save curves parameters
-
-      # Beveridge curve
-      linReg <- lm( temp.series[ 2, ] ~ temp.series[ 1, ] )
-      R2.bever <- summary( linReg ) $ adj.r.squared
-      shimer.param[ 1, , j, k ] <- c( linReg $ coefficients[2], R2.bever )
-
-      # Matching function
-      linReg <- lm( temp.series[ 4, ] ~ temp.series[ 3, ] )
-      R2.match <-  summary( linReg ) $ adj.r.squared
-      shimer.param[ 2, , j, k ] <- c( linReg $ coefficients[2], R2.match )
-
-      # Wage curve
-      linReg <- lm( temp.series[ 7, ] ~ temp.series[ 1, ] )
-      R2.wagec <-  summary( linReg ) $ adj.r.squared
-      shimer.param[ 3, , j, k ] <- c( linReg $ coefficients[2], R2.wagec )
-
-      # Phillips curve
-      linReg <- lm( temp.series[ 8, ] ~ temp.series[ 1, ] )
-      R2.phill <-  summary( linReg ) $ adj.r.squared
-      shimer.param[ 4, , j, k ] <- c( linReg $ coefficients[2], R2.phill )
-
-      # Okun curve
-      linReg <- lm( temp.series[ 10, ] ~ temp.series[ 9, ] )
-      R2.okun <-  summary( linReg ) $ adj.r.squared
-      shimer.param[ 5, , j, k ] <- c( linReg $ coefficients[2], R2.okun )
-
-      # Search for the best case to present
-      if( ! is.nan( R2.bever ) && ! is.nan( R2.match ) && ! is.nan( R2.wagec ) &&
-          ! is.nan( R2.phill ) && ! is.nan( R2.okun ) )
-        if( ( R2.bever + R2.match + R2.wagec + R2.phill + R2.okun ) > R2.total ){
-          mcCase <- j
-          shimer.series[ , , k ] <- temp.series
-          R2.total <- R2.bever + R2.match + R2.wagec + R2.phill + R2.okun
-        }
-    }
-
-    cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
-
-    # Calculates detrended separation rate for selected MC series
-    svGap <- mean( mcData[[k]][ TmaskStat, "V", mcCase ] -
-                   mcData[[k]][ TmaskStat, "Lexit", mcCase ] )
-    series <- log0( ( mcData[[k]][ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
-    shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
-    shimer.series[ 5, , k ] <- series - shimer.trend.5
-
-    # Calculates detrended per worker log production for selected MC series
-    series <- log0( mcData[[k]][ TmaskStat, "Am", mcCase ] )
-    shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
-    shimer.series[ 6, , k ] <- series - shimer.trend.6
-
-    # Plot graphs
-
-    if( remOutl ) {
-      subTitle <- paste0( "Outliers removed, included percentiles = ",
-                          limOutl * 100, "-", ( 1 - limOutl ) * 100,
-                          " / MC case = ", mcCase )
-    } else {
-      subTitle <- paste( "MC case =", mcCase )
-    }
-
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ],
-             quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Beveridge Curve (", legends[k], ")" ),
-             subtit = subTitle,
-             xlab = "Unemployment rate", ylab = "Vacancy rate" )
-
-    plot_xy( shimer.series[ 3, , k ], shimer.series[ 4, , k ],
-             quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Matching Function (", legends[k], ")" ),
-             subtit = subTitle,
-             xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
-
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 7, , k ],
-             quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Wage Curve (", legends[k], ")" ),
-             subtit = subTitle,
-             xlab = "Unemployment rate", ylab = "Real wage (logs)" )
-
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 8, , k ],
-             quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Phillips Curve (", legends[k], ")" ),
-             subtit = subTitle,
-             xlab = "Unemployment rate", ylab = "Nominal wage change (logs)" )
-
-    plot_xy( shimer.series[ 9, , k ], shimer.series[ 10, , k ],
-             quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Okun Curve (", legends[k], ")" ),
-             subtit = subTitle,
-             xlab = "Unemployment change", ylab = "GDP growth" )
-
-    plot( TmaskStat, shimer.series[ 5, , k ] + shimer.trend.5, type = "l",
-          main = paste( "Periodic Separation (", legends[k], ")" ),
-          sub = paste( "( MC case =", mcCase, ")" ),
-          xlab = "Time", ylab = "Separation probability" )
-    lines( TmaskStat, shimer.trend.5, type = "l", lwd = 2 )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ),
-             y = c( min( shimer.series[ 5, , k ] + shimer.trend.5 ),
-                    max( shimer.series[ 5, , k ] + shimer.trend.5 ) ),
-             lty = 3, col = "black" )
-
-    plot( TmaskStat, shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
-          main = paste( "Labor Productivity (", legends[k], ")" ),
-          sub = paste( "( MC case =", mcCase, ")" ),
-          xlab = "Time", ylab = "Average labor productivity (logs)" )
-    lines( TmaskStat, shimer.trend.6, type = "l", lwd = 2 )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ),
-             y = c( min( shimer.series[ 6, , k ] + shimer.trend.6 ),
-                    max( shimer.series[ 6, , k ] + shimer.trend.6 ) ),
-             lty = 3, col = "black" )
-
-    mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
-    mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
-    twoord.plot( TmaskStat, shimer.series[ 3, , k ],
-                 TmaskStat, shimer.series[ 6, , k ],
-                 main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
-                 sub = paste( "( MC case =", mcCase, ")" ),
-                 xlab = "Time", ylab = "Vacancy-unemployment rate",
-                 rylab = "Average labor productivity (logs)", rcol = "blue",
-                 lylim = c( -mL, mL ), rylim = c( -mR, mR ), type = "l" )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ), y = c( -mL, mL ), lty = 3, col = "black" )
-    legend( x = "topleft", inset = 0.03, cex = 0.8,
-           legend = c("Vacancy-unemployment", "Productivity"),
-           lwd = 2.5, col = c( "black", "blue" ) )
-
-    shimer.results <- matrix( c(
-      sd( shimer.series[ 1, , k ] ), sd( shimer.series[ 2, , k ] ), sd( shimer.series[ 3, , k ] ),
-      sd( shimer.series[ 4, , k ] ), sd( shimer.series[ 5, , k ] ), sd( shimer.series[ 6, , k ] ),
-
-      acf( shimer.series[ 1, , k ], plot = F )$acf[2], acf( shimer.series[ 2, , k ], plot = F )$acf[2],
-      acf( shimer.series[ 3, , k ], plot = F )$acf[2],
-      acf( shimer.series[ 4, , k ], plot = F )$acf[2], acf( shimer.series[ 5, , k ], plot = F )$acf[2],
-      acf( shimer.series[ 6, , k ], plot = F )$acf[2],
-
-      1, cor(  shimer.series[ 1, , k ], shimer.series[ 2, , k ] ), cor(  shimer.series[ 1, , k ],
-                                                                         shimer.series[ 3, , k ] ),
-      cor(  shimer.series[ 1, , k ], shimer.series[ 4, , k ] ), cor(  shimer.series[ 1, , k ],
-                                                                      shimer.series[ 5, , k ] ),
-      cor(  shimer.series[ 1, , k ], shimer.series[ 6, , k ] ),
-
-      NA, 1, cor(  shimer.series[ 2, , k ], shimer.series[ 3, , k ] ), cor(  shimer.series[ 2, , k ],
-                                                                             shimer.series[ 4, , k ] ),
-      cor(  shimer.series[ 2, , k ], shimer.series[ 5, , k ] ), cor(  shimer.series[ 2, , k ],
-                                                                      shimer.series[ 6, , k ] ),
-
-      NA, NA, 1, cor(  shimer.series[ 3, , k ], shimer.series[ 4, , k ] ),
-      cor(  shimer.series[ 3, , k ], shimer.series[ 5, , k ] ),
-      cor(  shimer.series[ 3, , k ], shimer.series[ 6, , k ] ),
-
-      NA, NA, NA, 1, cor(  shimer.series[ 4, , k ], shimer.series[ 5, , k ] ),
-      cor(  shimer.series[ 4, , k ], shimer.series[ 6, , k ] ),
-
-      NA, NA, NA, NA, 1, cor(  shimer.series[ 5, , k ], shimer.series[ 6, , k ] ),
-
-      NA, NA, NA, NA, NA, 1
-    ), ncol = 6, byrow = T )
-
-    # Print cases table
-
-    colnames( shimer.results ) <- unlist( series.labels )[ 1 : 6 ]
-    rownames( shimer.results ) <- cbind( c( "Standard deviation", "Quarterly autocorrelation",
-                                            unlist( series.labels )[ 1 : 6 ] ) )
-    plot.results <- format( round( shimer.results, digits = 3), nsmall = 3 )
-    plot.results[ grep( "NA", plot.results ) ] <- ""
-    textplot( plot.results, cmar = 1 )
-    title <- paste( "Summary Statistics (", legends[ k ], ")" )
-    subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
-                       mcCase, ")" )
+    textplot( formatC( perf.comp, digits = sDigits, format = "g" ), cmar = 1 )
+    title <- paste( "Performance Comparison ( all experiments )" )
+    subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =", nSize, ")" )
     title( main = title, sub = subTitle )
 
-    # Find MC results for curves parameters
-    for( i in 1 : numParam ){
-      shimer.param.mc[ i, 1, k ] <- mean( shimer.param[ i, 1, , k ] )
-      shimer.param.mc[ i, 2, k ] <- sd( shimer.param[ i, 1, , k ] ) / sqrt( nSize )
-      shimer.param.mc[ i, 3, k ] <- mean( shimer.param[ i, 2, , k ] )
-      shimer.param.mc[ i, 4, k ] <- sd( shimer.param[ i, 2, , k ] ) / sqrt( nSize )
-    }
+    # Write table to the disk as CSV files for Excel
+    write.csv( perf.comp, paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
   }
-
-  rm( temp.series, temp.trends )
-
-  # Build per case curves statistics table
-
-  curves.param <- shimer.param.mc[ , , 1 ]
-  curves.labels <- c( paste0( param.mc.labels[[1]], "[1]" ), paste0( param.mc.labels[[2]], "[1]" ),
-                      paste0( param.mc.labels[[3]], "[1]" ), paste0( param.mc.labels[[4]], "[1]" ) )
-
-  if( nExp > 1 ){
-    # Create 2D table
-    for(k in 2 : nExp){
-      curves.param <- cbind( curves.param, shimer.param.mc[ , , k ] )
-      curves.labels <- cbind( curves.labels, c( paste0( param.mc.labels[[1]], "[", k, "]" ),
-                                                paste0( param.mc.labels[[2]], "[", k, "]" ),
-                                                paste0( param.mc.labels[[3]], "[", k, "]" ),
-                                                paste0( param.mc.labels[[4]], "[", k, "]" ) ) )
-    }
-  }
-
-  # Print curves table
-  colnames( curves.param ) <- curves.labels
-  rownames( curves.param ) <- param.labels
-
-  textplot( format( round( curves.param, digits = 4), nsmall = 4 ), cmar = 1 )
-  title <- paste( "Curves Fitting ( all regimes )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
-  title( main = title, sub = subTitle )
-
-  # Write table to the disk as CSV files for Excel
-  write.csv( curves.param, paste0( folder, "/", baseName, "", k, "_curve_fit.csv" ) )
 
   cat( "\nDone...\n" )
 

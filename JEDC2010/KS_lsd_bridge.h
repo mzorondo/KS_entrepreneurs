@@ -106,6 +106,7 @@ use_nan = true;									// allow "Not a Number" values
 def_res = NAN;									// default equation result
 ran_gen = 2;									// Mersenne Twister random #s
 
+if ( cur_sim == 1 )								// first run only
 #ifdef FAST
 	fast = FAST;								// set user selected log mode
 #else
@@ -758,6 +759,18 @@ Number of operating firms in sector 2.
 */
 RESULT( VS_O_COUNTRY( PARENT, F2, 2 ) )
 
+EQUATION( "nent1" )
+/*
+Number of entering firms in sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, nent1 ) )
+
+EQUATION( "nent2" )
+/*
+Number of entering firms in sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, nent2 ) )
+
 EQUATION( "next1" )
 /*
 Number of exiting firms in sector 1.
@@ -957,7 +970,7 @@ v[1] = VS_O_COUNTRY( GRANDPARENT, nclient, 1, v[0] );
 v[2] = VS_O_COUNTRY( GRANDPARENT, NW1, 1, v[0] );
 v[3] = VS_O_COUNTRY( GRANDPARENT, A1, v[0] );
 v[4] = VS_COUNTRY( GRANDPARENT, A1logm );
-if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! NAMESPACE isinf( v[4] ) )
+if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! is_inf( v[4] ) )
 	v[5] = log( v[3] ) - v[4];
 else
 	v[5] = NAN;
@@ -974,7 +987,7 @@ v[3] = VS_O_COUNTRY( GRANDPARENT, NW2, 1, v[0] );
 v[4] = VS_O_COUNTRY( GRANDPARENT, Ke, v[0] );
 v[5] = VS_O_COUNTRY( GRANDPARENT, A2, v[0] );
 v[6] = VS_COUNTRY( GRANDPARENT, A2logm );
-if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! NAMESPACE isinf( v[6] ) )
+if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! is_inf( v[6] ) )
 	v[7] = log( v[5] ) - v[6];
 else
 	v[7] = NAN;

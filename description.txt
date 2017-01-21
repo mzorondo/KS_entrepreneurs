@@ -1,7 +1,7 @@
 K+S JEDC2010 + Detailed Labor Market + Product Quality (version 3)
 ==================================================================
 
-Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings ca be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
+Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
 
 Including product quality defined by the average skills of workers in each firm. Firms have, then, a new dimension where relative competitiveness is measured (in addition to prices and unfilled demand).
 
@@ -68,9 +68,9 @@ Sector 2 firing rule operation (parameter flagFireRule)
 
 Wage indexation heteregeneity (parameter flagHeterWage)
 -----------------------------
-0 - firm and worker level homogeneous (K+S default)
-1 - firm-level heterogeneity only
-2 - worker-level heterogeneity
+0 - firm and worker level homogeneous (economy productivity indexes wages) (K+S default)
+1 - firm-level heterogeneity only (firms productivity index wages)
+2 - worker-level heterogeneity (positive workers productivity index wages)
 
 Wage offer mode (parameter flagWageOffer)
 ---------------

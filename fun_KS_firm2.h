@@ -673,3 +673,11 @@ else
 	v[0] = V( "_Ld2e") - V( "_L2e" );
 
 RESULT( v[0] )
+
+
+EQUATION( "_rwAvg2" )
+/*
+Average real wage paid by firm in sector 2
+*/
+
+RESULT( V( "_wAvg2" ) / VS( PARENT, "cpi" ) )

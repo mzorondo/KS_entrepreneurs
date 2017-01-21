@@ -431,7 +431,7 @@ else
 			if ( v[14] == 1 )					// how consider productivity?
 				v[8] = VLS( cur, "_d_A2", 1 );	// product. variation (firm)
 			else
-				v[8] = VL( "_d_Qp", 1 );		// delta pot. prod. (worker)
+				v[8] = max( VL( "_d_Qp", 1 ), 0);// delta pot. prod. (worker)
 	}
 	if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 ) // negative product. floor?
 		v[8] = max( 0, v[8] );					// apply limit if enabled
@@ -609,5 +609,20 @@ if ( V( "_vintage" ) != VL( "_vintage", 1 ) )
 	v[0] = 0;
 else
 	v[0] = CURRENT + V( "_Q" );
+
+RESULT( v[0] )
+
+
+/*======================== STATISTICS-ONLY EQUATIONS =========================*/
+
+EQUATION( "_rw" )
+/*
+Real wage (excluding unemployment benefit) received by worker
+*/
+
+if ( V( "_employed" ) )
+	v[0] = V( "_w" ) / VS( CONSMKTL2, "cpi" );
+else
+	v[0] = 0;
 
 RESULT( v[0] )

@@ -6,6 +6,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Km = 0;
 	next1 = 0;
 	next2 = 0;
+	nent1 = 0;
+	nent2 = 0;
 	ind_ee1 = 0;
 	ind_ee2 = 0;
 	die = 0;
@@ -140,7 +142,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	
 	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.3 || 
 		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.15 )
-		LOG( "\n Too many exits (t=%d): nexit1=%d/%.0lf%% (MS=%d NW=%d)  nexit2=%d/%.0lf%% (MS=%d NW=%d)",
+		LOG( "\n Too many exits (t=%d): nexit1=%d/%.0lf%%%% (MS=%d NW=%d)  nexit2=%d/%.0lf%%%% (MS=%d NW=%d)",
 			 t, nexit1MS + nexit1W, 100 * ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ), 
 			 nexit1MS, nexit1W, nexit2MS + nexit2W, 
 			 100 * ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ), nexit2MS, nexit2W );
@@ -244,6 +246,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	for ( i = 1; i <= F1max; ++i )					// check out of market firms for entering next period  
 		if ( ind_op1( i ) == 0 && ent1 > 0 )		// if non operational and there's space to enter in t
 		{
+			nent1++;
 			ent1--;									// adjust entrants missing
 			ind_ee1( i ) = 1;						// firm is entering	
 			ind_op1( i ) = 1;						// and is now operating
@@ -379,6 +382,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	for ( j = 1; j <= F2max; ++j )					// check out of market firms for entering next period  
 		if ( ind_op2( j ) == 0 && ent2 > 0 )		// if non operational and there's space to enter in t
 		{
+			nent2++;
 			ent2--;									// adjust entrants missing
 			ind_ee2( j ) = 1;						// firm is entering	
 			ind_op2( j ) = 1;						// and is now operating

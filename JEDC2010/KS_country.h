@@ -527,6 +527,8 @@ int cont;
 int newbroch;					// Numero di nuovi clienti da contattare
 int nextmax1;
 int nextmax2;
+int nent1;						// Numero entrate industria 1
+int nent2;						// Numero entrate industria 2
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
 int countDeb;				// number of periods with debt > 100%

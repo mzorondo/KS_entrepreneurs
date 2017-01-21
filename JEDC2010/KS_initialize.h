@@ -36,7 +36,7 @@ void INITIALIZE(void)
 	Debtot1 = Debtot2 = 0;
 	Ntot = dNtot = 0;
 	Qtot1 = Qtot2 = Stot1 = Stot2 = 0;
-	next1 = next2 = 0;
+	nent1 = nent2 = next1 = next2 = 0;
 	nextmax1 = nextmax2 = 0;
 	agetop = ageavg = 0;
 	H1 = H2 = DF1 = DF2 = 0;

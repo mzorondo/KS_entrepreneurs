@@ -275,7 +275,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if ( Deb >= GDP( 1 ) )
 	{
 		if ( ++countDeb % 20 == 0 ) 
-			LOG( "\n Public debt > 100%% GDP (t=%d): Deb=%.2g (%.0lf%%)", t, Deb, 100 * Deb / GDP( 1 ) );
+			LOG( "\n Public debt > 100%%%% GDP (t=%d): Deb=%.2g (%.0lf%%%%)", t, Deb, 100 * Deb / GDP( 1 ) );
 	}
 	else
 		countDeb = -1;
@@ -287,7 +287,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (U(1)<0)
 	{
 		if ( U(1) < -0.001 )
-			LOG( "\n U < 0 (t=%d): U=%.1lf%%", 100 * U(1) );
+			LOG( "\n U < 0 (t=%d): U=%.1lf%%%%", 100 * U(1) );
 		U(1) = 0;
 	}
 	
@@ -300,7 +300,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (t > 100)
 		Umean += U(1);
 	if (t == 1)
-		LOG( "\n Disoccupazione initiale: %.1lf%%", 100 * U(1) );
+		LOG( "\n Disoccupazione initiale: %.1lf%%%%", 100 * U(1) );
 	
 	if (c2tot>0)
 		Mutot = (cpi(1) - c2tot) / c2tot;			// Mark-up globale

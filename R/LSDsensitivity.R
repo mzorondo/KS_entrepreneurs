@@ -1793,7 +1793,7 @@ eval.vars <- function( data, vars ) {
 
           if( var == "ngrowth" ) {      # Example handling a new column
             # Normalization of key variables using the period average size
-            mean <- mean( data[ i, "growth", , m ], rm.na = TRUE )
+            mean <- mean( data[ i, "growth", , m ], na.rm = TRUE )
             if( is.finite ( mean ) && mean != 0 )
               data[ i, var, j, m ] <- data[ i,"growth", j, m ] / mean
             else

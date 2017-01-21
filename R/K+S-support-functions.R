@@ -375,33 +375,53 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
   nExp <- length( exps )
   nPlots <- length( exps[[ 1 ]] )
 
-  # find y limits
-  yMax <- -Inf
-  yMin <- Inf
+  # find y and x limits
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xM <- xm <- yM <- ym <- array( dim = c( nExp, nPlots ) )
   for( k in 1 : nExp )
     for( j in 1 : length( exps[[k]] ) ){
-      yMax = max( yMax, exps[[k]][[j]] )
-      yMin = min( yMin, exps[[k]][[j]] )
-    }
-  yMax = yMax + 0.2 * ( yMax - yMin )
-  yMin = yMin - 0.1 * ( yMax - yMin )
+      # find first and last valid times
+      xM[k,j] <- xm[k,j] <- 1
+      for( i in 1 : length( exps[[k]][[j]] ) ){
+        if( is.finite( exps[[k]][[j]][i] ) ){
+          xM[k,j] <- i
+        } else {
+          if( xM[k,j] == 1 ){
+            xm[k,j] <- i + 1
+          }
+        }
+      }
 
-  title <- paste( tit, "( all regimes )" )
+      yM[k,j] <- max( exps[[k]][[j]], na.rm = TRUE )
+      ym[k,j] <- min( exps[[k]][[j]], na.rm = TRUE )
+      yM[k,j] = yM[k,j] + 0.2 * ( yM[k,j] - ym[k,j] )
+      ym[k,j] = ym[k,j] - 0.1 * ( yM[k,j] - ym[k,j] )
+
+      yMax = max( yMax, yM[k,j] )
+      yMin = min( yMin, ym[k,j] )
+      xMax = max( xMax, xM[k,j] )
+      xMin = min( xMin, xm[k,j] )
+    }
+
+  title <- paste( tit, "( all experiments )" )
   if( vMark > 0 )
     sub <- paste( "( vertical dotted line: regime change /", subtit, ")" )
   else
     sub <- paste( "(", subtit, ")" )
-  plot( exps[[1]][[1]], type = "l", main = title, sub = sub, xlab = xlab,
-        ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
+  plot( x = c( xMin : xMax ), y = exps[[1]][[1]][ xMin : xMax ], type = "l", main = title,
+        sub = sub, xlab = xlab, ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
 
   if( nExp > 1 )
     for( k in 2 : nExp )
-      lines( exps[[k]][[1]], col = expCol[k] )
+      lines( x = c( xm[k,1] : xM[k,1] ), y = exps[[k]][[1]][ xm[k,1] : xM[k,1] ],
+             col = expCol[k] )
 
   if( nPlots > 1 )
     for( k in 1 : nExp )
       for( j in 2 : length( exps[[k]] ) )
-        lines( exps[[k]][[j]], col = expCol[k], lty = j )
+        lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ],
+               col = expCol[k], lty = j )
 
   if( vMark > 0 )
     lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )
@@ -417,44 +437,41 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
   for( k in 1 : nExp ){
 
     # find y limits
-    yMax <- -Inf
-    yMin <- Inf
-    for( j in 1 : length( exps[[k]] ) ){
-      yMax = max( yMax, exps[[k]][[j]] )
-      yMin = min( yMin, exps[[k]][[j]] )
-    }
-    yMax = yMax + 0.2 * ( yMax - yMin )
-    yMin = yMin - 0.1 * ( yMax - yMin )
+    xMax <- max( xM[k, ] )
+    xMin <- min( xm[k, ] )
+    yMax <- max( yM[k, ] )
+    yMin <- min( ym[k, ] )
 
     title <- paste( tit, "(", expNam[k], ")" )
     subTitle <- as.expression( bquote( paste( "( ", .(CI * 100),
                                               "% confidence band in gray, min/max values in light gray / ",
                                               .(subtit), " )" ) ) )
-    plot( exps[[k]][[1]], type = "l", main = title, sub = subTitle,
-          xlab = xlab, ylab = ylab, ylim = c( yMin, yMax ) )
+    plot( x = c( xMin : xMax ), y = exps[[k]][[1]][ xMin : xMax ], type = "l",
+          main = title, sub = subTitle, xlab = xlab, ylab = ylab, ylim = c( yMin, yMax ) )
 
     # Plot max/min area first for all series in experiment
     if( length( min ) == nExp && length( max ) == nExp )
-      for( j in 1 : length( exps[[k]] ) ){
-        tMax <- length( exps[[k]][[j]] )
-        polygon( c( 1 : tMax, tMax : 1 ),
-                 c( pmin( max[[k]][[j]] , yMax ),
-                    rev( pmax( min[[k]][[j]], yMin ) ) ),
-                 col = "gray90", border = NA )
-      }
+      for( j in 1 : length( exps[[k]] ) )
+        if( length( min[[k]][[j]] ) == length( exps[[k]][[j]] ) &&
+            length( max[[k]][[j]] ) == length( exps[[k]][[j]] ) )
+          polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
+                   c( pmin( max[[k]][[j]][ xm[k,j] : xM[k,j] ], yMax, na.rm = TRUE ),
+                      rev( pmax( min[[k]][[j]][ xm[k,j] : xM[k,j] ], yMin, na.rm = TRUE ) ) ),
+                   col = "gray90", border = NA )
 
     # Then plot confidence interval area for all series
     if( length( CIlo ) == nExp && length( CIhi ) == nExp )
-      for( j in 1 : length( exps[[k]] ) ){
-        tMax <- length( exps[[k]][[j]] )
-        polygon( c( 1 : tMax, tMax : 1 ),
-                 c( CIhi[[k]][[j]], rev( CIlo[[k]][[j]] ) ),
-                 col = "gray70", border = NA )
-      }
+      for( j in 1 : length( exps[[k]] ) )
+        if( length( CIhi[[k]][[j]] ) == length( exps[[k]][[j]] ) &&
+            length( CIlo[[k]][[j]] ) == length( exps[[k]][[j]] ) )
+          polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
+                   c( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ],
+                      rev( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ] ) ),
+                   col = "gray70", border = NA )
 
     # And finally plot the series lines, on top of all
     for( j in 1 : length( exps[[k]] ) )
-		lines( exps[[k]][[j]], lty = j )
+		lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ], lty = j )
 
     if( vMark > 0 )
       lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )

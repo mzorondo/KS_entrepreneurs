@@ -1,0 +1,707 @@
+#******************************************************************
+#
+# ------------------ K+S sector 2 analysis ----------------------
+#
+#******************************************************************
+
+#******************************************************************
+#
+# ------------ Read Monte Carlo experiment files ----------------
+#
+#******************************************************************
+
+folder   <- "data"                    # data files folder
+baseName <- "Sim"                     # data files base name (same as .lsd file)
+nExp <- 1                             # number of experiments (partially build)
+iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
+nKeep <- -1                           # number of time steps to keep (-1=all)
+
+expVal <- c( "Competitive switch" )   # case parameter values
+
+# Firm-level variables to use
+firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2" )
+addFirmVar <- c( "normO2", "normA2", "normRW2", "normSK2", "normO2grow",
+                 "normA2grow", "normRW2grow", "normSK2grow", "normApreChg2",
+                 "normApostChg2", "normRWpreChg2", "normRWpostChg2" )
+sector <- "( Consumption-goods sector )"
+
+
+# ==== Log start mark ====
+
+cat( "\nK+S sector 2 analysis - FIRM LEVEL\n==================================\n" )
+cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
+startTime <- proc.time( )       # register current time
+
+
+# ==== Read command line parameters (if any) ====
+
+args <- commandArgs( trailingOnly = TRUE )
+cat( "Command line arguments: ", args, "\n" )
+
+if( length ( args ) > 0 ){  # first parameter has to be the folder
+  folder <- args [1]
+}
+if( length ( args ) > 1 ){  # second parameter has to be the base name
+  baseName <- args [2]
+}
+if( length ( args ) > 2 ){  # third parameter has to be the number of experiments
+  nExp <- as.integer( args [3] )
+}
+if( length ( args ) > 3 ){  # fourth parameter has to be the initial time period ( 0 is all )
+  iniDrop <- as.integer( args [4] )
+}
+if( length ( args ) > 4 ){  # fifth parameter has to be the end time period ( 0 is all )
+  nKeep <- as.integer( args [5] )
+}
+
+cat( " Folder =", folder, "\n" )
+cat( " Base name =", baseName, "\n" )
+cat( " Number of experiments =", nExp, "\n" )
+cat( " Initial time steps to drop =", iniDrop, "\n" )
+cat( " Time steps to keep =", nKeep, "\n" )
+
+
+# ==== Process LSD result files ====
+
+# Package with LSD interface functions
+library( LSDinterface, verbose = FALSE, quietly = TRUE )
+library( abind, verbose = FALSE, quietly = TRUE )
+
+# Lists to hold data
+sensData <- list()  # 4D Monte Carlo data
+poolData <- list()  # 3D Monte Carlo data
+Adata <- list()  # average data
+Sdata <- list()  # standard deviation data
+Mdata <- list()  # maximum data
+mdata <- list()  # minimum data
+
+for(k in 1 : nExp){
+  # Experiment k
+
+  # ---- Read data files ----
+
+  # Get file names
+  if( nExp > 1 ){
+    myFiles <- list.files(path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res"),
+                          full.names = TRUE )
+  }else{
+    myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
+                          full.names = TRUE )
+  }
+
+  cat( "\nData files: ", myFiles, "\n\n" )
+
+  # Determine the Monte Carlo sample size
+  nSize  <- length( myFiles )
+  # Get data set details from first file
+  dimData <- info.dimensions.lsd( myFiles[ 1 ] )
+  nTsteps <- dimData$tSteps
+  origNvar <- dimData$nVars
+  labVar <- dimData$varNames
+
+  cat( "Number of MC cases: ", nSize, "\n" )
+  cat( "Number of periods: ", nTsteps, "\n" )
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep != -1 )
+    nTsteps <- min( nKeep, nTsteps )
+  cat( "Number of used periods: ", nTsteps, "\n" )
+  cat( "Number of variables: ", origNvar, "\n\n" )
+
+  cat( "Reading data from files...\n\n" )
+
+  # Read data from text files and format it as 4D array with labels
+  dataSet <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop, nrows= nKeep )
+  nFirms <- dim( dataSet )[ 3 ]         # total number of firms (instances)
+
+  cat( "Number of firms: ", nFirms, "\n\n" )
+
+  cat( "Organizing and saving formatted data...\n\n" )
+
+  # ------ Add new variables to data set ------
+
+  # Add new variables (not in LSD files) names
+  nFirmVarOrig <- length( firmVar )     # original number of variables
+  nFirmVarNew <- length( addFirmVar )   # number of new variables to add
+  newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
+  nVar <- length( newFirmVar )          # number of variables (firm-level)
+
+  # Increase array size to allow for new variables
+  dataSet <- abind( dataSet, array( as.numeric(NA),
+                                    dim = c( nTsteps, nFirmVarNew,
+                                             nFirms, nSize ) ),
+                    along = 2, use.first.dimnames = TRUE )
+  dimnames( dataSet )[[ 2 ]] <- newFirmVar
+
+  # Compute values for new variables, preventing infinite values
+  for( m in 1 : nSize )                 # for all MC samples (files)
+    for( j in 1 : nFirms )              # all firms (instances)
+      for( i in 1 : nTsteps ){          # and all time steps
+
+        # Take care of entrants' first period to avoid atifacts in statistics
+        if( is.na( dataSet[ i, "size2", j, m ] ) || dataSet[ i, "size2", j, m ] == 0 )
+          dataSet[ i, , j, m ] <- rep( NA, nVar )
+
+        # Normalization of key variables using the period average size
+        mean <- mean( dataSet[ i, "size2", , m ], na.rm = TRUE )
+        if( is.finite ( mean ) && mean != 0 )
+          dataSet[ i, "normO2", j, m ] <- dataSet[ i,"size2", j, m ] / mean
+
+        mean <- mean( dataSet[ i, "A2", , m ], na.rm = TRUE )
+        if( is.finite ( mean ) && mean != 0 ) {
+          dataSet[ i, "normA2", j, m ] <- dataSet[ i, "A2", j, m ] / mean
+          # handle separate firms groups
+          if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
+            if( dataSet[ i, "postChg2", j, m ] == 0 )
+              dataSet[ i, "normApreChg2", j, m ] = dataSet[ i, "normA2", j, m ]
+            else
+              dataSet[ i, "normApostChg2", j, m ] = dataSet[ i, "normA2", j, m ]
+        }
+
+        mean <- mean( dataSet[ i, "rwAvg2", , m ], na.rm = TRUE )
+        if( is.finite ( mean ) && mean != 0 ) {
+          dataSet[ i, "normRW2", j, m ] <- dataSet[ i, "rwAvg2", j, m ] / mean
+          # handle separate firms groups
+          if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
+            if( dataSet[ i, "postChg2", j, m ] == 0 )
+              dataSet[ i, "normRWpreChg2", j, m ] = dataSet[ i, "normRW2", j, m ]
+            else
+              dataSet[ i, "normRWpostChg2", j, m ] = dataSet[ i, "normRW2", j, m ]
+         }
+
+        mean <- mean( dataSet[ i, "sAvg2", , m ], na.rm = TRUE )
+        if( is.finite ( mean ) && mean != 0 )
+          dataSet[ i, "normSK2", j, m ] <- dataSet[ i, "sAvg2", j, m ] / mean
+
+        # Growth rates are calculated only from 2nd period and for non-entrant firms
+        if( i > 1 )
+          if( ! is.na( dataSet[ i - 1, "size2", j, m ] ) ){
+
+            # Size, normalized sales and productivity growth
+            dataSet[ i, "normO2grow", j, m ] <- log( dataSet[ i, "normO2", j, m ] ) -
+                                                log( dataSet[ i - 1, "normO2", j, m ] )
+            dataSet[ i, "normA2grow", j, m ] <- log( dataSet[ i, "normA2", j, m ] ) -
+                                                log( dataSet[ i - 1, "normA2", j, m ] )
+            dataSet[ i, "normRW2grow", j, m ] <- log( dataSet[ i, "normRW2", j, m ] ) -
+                                                 log( dataSet[ i - 1, "normRW2", j, m ] )
+            dataSet[ i, "normSK2grow", j, m ] <- log( dataSet[ i, "normSK2", j, m ] ) -
+                                                 log( dataSet[ i - 1, "normSK2", j, m ] )
+            if( is.infinite( dataSet[ i, "normO2grow", j, m ] ) )
+              dataSet[ i, "normO2grow", j, m ] <- NA
+            if( is.infinite( dataSet[ i, "normA2grow", j, m ] ) )
+              dataSet[ i, "normA2grow", j, m ] <- NA
+            if( is.infinite( dataSet[ i, "normRW2grow", j, m ] ) )
+              dataSet[ i, "normRW2grow", j, m ] <- NA
+            if( is.infinite( dataSet[ i, "normSK2grow", j, m ] ) )
+              dataSet[ i, "normSK2grow", j, m ] <- NA
+          }
+      }
+
+  # ---- Reorganize and save data ----
+
+  # Create "flatter" 3D arrray, appending firms from different MC runs in sequence
+  pool <- array( as.numeric( NA ), dim = c( nTsteps, nVar, nFirms * nSize ),
+                 dimnames = list( c( ( iniDrop + 1 ) : ( iniDrop + nTsteps ) ),
+                                  newFirmVar, c( 1 : ( nFirms * nSize ) ) ) )
+  l <- rep( 1, nVar )                   # absolute variable instance (firm) counter
+
+  for( m in 1 : nSize )                 # MC sample
+    for( j in 1 : nVar )                # for all variables
+      for( i in 1 : nFirms ){           # for all firms
+        pool[ , j, l[ j ]] <- dataSet[ , j, i, m ]
+        l[ j ] <- l[ j ] + 1
+      }
+
+  # Save the 4D and 3D data in list
+  sensData[[ k ]] <- dataSet
+  poolData[[ k ]] <- pool
+
+  # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
+  stats <- info.stats.lsd( pool, rows = 3, cols = 2 )
+
+  # Insert a firm number column
+  firm <- as.integer( rownames( stats$avg ) )
+  Adata[[ k ]] <- as.data.frame( cbind( firm, stats$avg ) )
+  Sdata[[ k ]] <- as.data.frame( cbind( firm, stats$sd ) )
+  Mdata[[ k ]] <- as.data.frame( cbind( firm, stats$max ) )
+  mdata[[ k ]] <- as.data.frame( cbind( firm, stats$min ) )
+
+  # Write to the disk as (European) CSV files for Excel
+  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_avg.csv" ),
+             row.names = FALSE )
+  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_sd.csv" ),
+             row.names = FALSE )
+  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm2_max.csv" ),
+             row.names = FALSE )
+  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_min.csv" ),
+             row.names = FALSE )
+
+  # Clean temp variables
+  rm( dataSet, pool, stats, firm )
+}
+
+
+#******************************************************************
+#
+# --------------------- Plot statistics -------------------------
+#
+#******************************************************************
+
+# ====== User parameters ======
+
+CI     <- 0.95   # desired confidence interval
+nBins  <- 15     # number of bins to use in histograms
+outLim <- 1      # outlier limit for growth rates (absolute)
+warmUp <- 300    # number of "warm-up" runs
+
+sDigits <- 4     # significant digits in tables
+plotRows <- 1    # number of plots per row in a page
+plotCols <- 1  	 # number of plots per column in a page
+plotW <- 12      # plot window width
+plotH <- 8       # plot window height
+raster <- FALSE  # raster or vector plots
+res <- 600       # resolution of raster mode (in dpi)
+
+# Colors assigned to each experiment's lines in graphics
+colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
+#colors <- c("green", "blue", "black", "red")
+
+
+# ====== External support functions & definitions ======
+
+if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
+  source( "K+S-support-functions.R" )
+# remove warnings for support functions
+# !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
+# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats
+
+
+# ====== Support stuff ======
+
+# Generate fancy labels
+legends <- vector()
+for(k in 1 : nExp){
+  if( is.na( expVal[k]) || expVal[k] == "" )
+    legends[k] <- paste( "Case", k )
+  else
+    legends[k] <- expVal[k]
+}
+
+
+# ====== Main code ======
+
+tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
+
+  #
+  # ====== Do pooled analysis ======
+  #
+
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_firm2_pool_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0( folder, "/", baseName, "_firm2_pool.pdf" ),
+        width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
+
+  cat( "Processing cases and generating pooled reports...\n")
+
+  for( k in 1 : nExp ){
+
+    #
+    # ------ Create data & statistics vectors ------
+    #
+
+    szData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normO2", ] ) )
+    Adata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normA2", ] ) )
+    wData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normRW2", ] ) )
+    sData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normSK2", ] ) )
+    gData <- as.vector( poolData[[k]][ warmUp : nTsteps,"growth2", ] )
+    ngData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normO2grow", ] )
+    ngAdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normA2grow", ] )
+    nwgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normRW2grow", ] )
+    nsgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normSK2grow", ] )
+    exData <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps,"growth2", ] ) ) )
+
+    szData <- szData[ ! is.na( szData ) ]
+    Adata <- Adata[ ! is.na( Adata ) ]
+    wData <- wData[ ! is.na( wData ) ]
+    sData <- sData[ ! is.na( sData ) ]
+    gData <- gData[ ! is.na( gData ) ]
+    ngData <- ngData[ ! is.na( ngData ) ]
+    ngAdata <- ngAdata[ ! is.na( ngAdata ) ]
+    nwgData <- nwgData[ ! is.na( nwgData ) ]
+    nsgData <- nsgData[ ! is.na( nsgData ) ]
+    exData <- exData[ ! is.na( exData ) ]
+
+    sz <- comp_stats( szData )
+    A <- comp_stats( Adata )
+    w <- comp_stats( wData )
+    s <- comp_stats( sData )
+    g <- comp_stats( gData )
+    ng <- comp_stats( ngData )
+    ngA <- comp_stats( ngAdata )
+    nwg <- comp_stats( nwgData )
+    nsg <- comp_stats( nsgData )
+    ex <- comp_stats( exData )
+
+    #
+    # ------ Build statistics table ------
+    #
+
+    key.stats <- matrix( c( sz$avg, A$avg, w$avg, s$avg, g$avg,
+                            ng$avg, ngA$avg, nwg$avg, nsg$avg, ex$avg,
+
+                            sz$sd / sqrt( nSize ), A$sd / sqrt( nSize ),
+                            w$sd / sqrt( nSize ), s$sd / sqrt( nSize ),
+                            g$sd / sqrt( nSize ), ng$sd / sqrt( nSize ),
+                            ngA$sd / sqrt( nSize ), nwg$sd / sqrt( nSize ),
+                            nsg$sd / sqrt( nSize ), ex$sd / sqrt( nSize ),
+
+                            sz$sd, A$sd, w$sd, s$sd, g$sd, ng$sd,
+                            ngA$sd, nwg$sd, nsg$sd, ex$sd,
+
+                            sz$subbo$b, A$subbo$b, w$subbo$b, s$subbo$b,
+                            g$subbo$b, ng$subbo$b, ngA$subbo$b, nwg$subbo$b,
+                            nsg$subbo$b, ex$subbo$b,
+
+                            sz$subbo$a, A$subbo$a, w$subbo$a, s$subbo$a,
+                            g$subbo$a, ng$subbo$a, ngA$subbo$a, nwg$subbo$a,
+                            nsg$subbo$a, ex$subbo$a,
+
+                            sz$subbo$m, A$subbo$m, w$subbo$m, s$subbo$m,
+                            g$subbo$m, ng$subbo$m, ngA$subbo$m, nwg$subbo$m,
+                            nsg$subbo$m, ex$subbo$m,
+
+                            sz$jb$statistic, A$jb$statistic, w$jb$statistic,
+                            s$jb$statistic, g$jb$statistic, ng$jb$statistic,
+                            ngA$jb$statistic, nwg$jb$statistic, nsg$jb$statistic,
+                            ex$jb$statistic,
+
+                            sz$jb$p.value, A$jb$p.value, w$jb$p.value,
+                            s$jb$p.value, g$jb$p.value, ng$jb$p.value,
+                            ngA$jb$p.value, nwg$jb$p.value, nsg$jb$p.value,
+                            ex$jb$p.value,
+
+                            sz$ll$statistic, A$ll$statistic, w$ll$statistic,
+                            s$ll$statistic, g$ll$statistic, ng$ll$statistic,
+                            ngA$ll$statistic, nwg$ll$statistic, nsg$ll$statistic,
+                            ex$ll$statistic,
+
+                            sz$ll$p.value, A$ll$p.value, w$ll$p.value,
+                            s$ll$p.value, g$ll$p.value, ng$ll$p.value,
+                            ngA$ll$p.value, nwg$ll$p.value, nsg$ll$p.value,
+                            ex$ll$p.value,
+
+                            sz$ad$statistic, A$ad$statistic, w$ad$statistic,
+                            s$ad$statistic, g$ad$statistic, ng$ad$statistic,
+                            ngA$ad$statistic, nwg$ad$statistic, nsg$ad$statistic,
+                            ex$ad$statistic,
+
+                            sz$ad$p.value, A$ad$p.value, w$ad$p.value,
+                            s$ad$p.value, g$ad$p.value, ng$ad$p.value,
+                            ngA$ad$p.value, nwg$ad$p.value, nsg$ad$p.value,
+                            ex$ad$p.value,
+
+                            sz$ac$t1, A$ac$t1, w$ac$t1, s$ac$t1, g$ac$t1,
+                            ng$ac$t1, ngA$ac$t1, nwg$ac$t1, nsg$ac$t1, ex$ac$t1,
+
+                            sz$ac$t2, A$ac$t2, w$ac$t2, s$ac$t2, g$ac$t2,
+                            ng$ac$t2, ngA$ac$t2, nwg$ac$t2, nsg$ac$t2, ex$ac$t2 ),
+
+                         ncol = 10, byrow = TRUE )
+    colnames( key.stats ) <- c( "N.Output(log)", "N.Prod.(log)", "N.R.Wage(log)",
+                                "N.Skills(log)", "Output Gr.", "N.Output Gr.",
+                                "N.Prod.Gr.", "N.R.Wage Gr.", "N.Skills Gr.", "Exit Rate" )
+    rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b", " a", " m", "Jarque-Bera X2",
+                                " (p-val.)", "Lilliefors D", " (p-val.)", "Anderson-Darling A", " (p-val.)",
+                                "autocorr. t-1", "autocorr. t-2" )
+
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    title <- paste( "Pooled firm-level statistics (", legends[k], ")" )
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms * nSize ),
+                                             " firms / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+                      sector, sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    # Write table to the disk as CSV file for Excel
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm2_pool.csv" ) )
+
+    #
+    # ------ Size and productivity  distributions ( binned density x log variable in level )  ------
+    #
+
+    plot_norm( szData, "log(normalized size)", "Binned density",
+               paste( "Pooled size (output) distribution (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( Adata, "log(normalized productivity)", "Binned density",
+               paste( "Pooled productivity distribution (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normApreChg2", ] ),
+               "log(normalized productivity)", "Binned density",
+               paste( "Pooled productivity distribution (pre-change firms) (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normApostChg2", ] ),
+               "log(normalized productivity)", "Binned density",
+               paste( "Pooled productivity distribution (post-change firms) (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( wData, "log(normalized average real wage)", "Binned density",
+               paste( "Pooled average wages distribution (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normRWpreChg2", ] ),
+               "log(normalized average real wage)", "Binned density",
+               paste( "Pooled average wages distribution (pre-change firms) (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normRWpostChg2", ] ),
+               "log(normalized average real wage)", "Binned density",
+               paste( "Pooled average wages distribution (post-change firms) (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    plot_norm( sData, "log(normalized average skills level)", "Binned density",
+               paste( "Pooled average skills distribution (",
+                      legends[ k ], ")"), sector, 0, nBins )
+
+    #
+    # ------ Size distributions ( log size x rank )  ------
+    #
+
+    plot_lognorm( poolData[[k]][ warmUp : nTsteps,"size2", ],
+                  "log(size)", "Rank",
+                  paste( "Pooled size (output) distribution (",
+                         legends[ k ], ")"), sector)
+
+    #
+    # ------ Growth rate distributions ( binned density x log growth rate )  ------
+    #
+
+    plot_laplace( gData, "Size growth rate", "Binned density",
+                  paste( "Pooled size (output) growth rate distribution (",
+                         legends[ k ], ")"), sector, outLim, nBins )
+
+    plot_laplace( ngData, "Normalized size growth rate", "Binned density",
+                  paste( "Pooled size (output) growth rate distribution (",
+                         legends[ k ], ")"), sector, outLim, nBins )
+
+    plot_laplace( ngAdata, "Normalized productivity growth rate", "Binned density",
+                  paste( "Pooled productivity growth rate distribution (",
+                         legends[ k ], ")"), sector, outLim, nBins )
+
+    plot_laplace( nwgData, "Normalized average real wage growth rate", "Binned density",
+                  paste( "Pooled average wage growth distribution (",
+                         legends[ k ], ")"), sector, outLim, nBins )
+
+    plot_laplace( nsgData, "Normalized average skills level growth rate", "Binned density",
+                  paste( "Pooled average skills growth distribution (",
+                         legends[ k ], ")"), sector, outLim, nBins )
+  }
+
+  # Close plot file
+  dev.off()
+
+  #
+  # ===== Do sensitivity analysis =====
+  #
+
+  # Select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    png( paste0( folder, "/", baseName, "_firm2_sens_%d.png" ),
+         width = plotW, height = plotH, units = "in", res = res )
+
+  } else {
+    # Open PDF plot file for output
+    pdf(paste0( folder, "/", baseName, "_firm2_sens.pdf" ),
+        width = plotW, height = plotH )
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+  }
+
+  cat( "\nProcessing cases and generating sensitivity reports...\n")
+
+  for( k in 1 : nExp ){             # do for each experiment
+
+    #
+    # ------ Create MC statistics table ------
+    #
+
+    szMC <- AMC <- wMC <- sMC <- gMC <- ngMC <- ngAMC <-
+      nwgMC <- nsgMC <- exMC <- list( )
+
+    for( l in 1 : nSize ){          # for each MC run
+
+      cat( " Monte Carlo run =", l, "\n")
+
+      # ------ Update MC statistics lists ------
+
+      szMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] ) )
+      AMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] ) )
+      wMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "rwAvg2", , l ] ) )
+      sMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "sAvg2", , l ] ) )
+      gMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps,"growth2", , l ] )
+      ngMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normO2grow", , l ] )
+      ngAMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normA2grow", , l ] )
+      nwgMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normRW2grow", , l ] )
+      nsgMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normSK2grow", , l ] )
+      exMC[[l]] <- comp_stats( as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) ) )
+    }
+
+    # ------ Compute MC statistics vectors ------
+
+    sz <- comp_MC_stats( szMC )
+    A <- comp_MC_stats( AMC )
+    w <- comp_MC_stats( wMC )
+    s <- comp_MC_stats( sMC )
+    g <- comp_MC_stats( gMC )
+    ng <- comp_MC_stats( ngMC )
+    ngA <- comp_MC_stats( ngAMC )
+    nsg <- comp_MC_stats( nsgMC )
+    nwg <- comp_MC_stats( nwgMC )
+    ex <- comp_MC_stats( exMC )
+
+    # ------ Build statistics table ------
+
+    key.stats <- matrix( c( sz$avg$avg, A$avg$avg, w$avg$avg, s$avg$avg,
+                            g$avg$avg, ng$avg$avg,
+                            ngA$avg$avg, nwg$avg$avg, nsg$avg$avg, ex$avg$avg,
+
+                            sz$se$avg, A$se$avg, w$se$avg, s$se$avg,
+                            g$se$avg, ng$se$avg, ngA$se$avg,
+                            nwg$se$avg, nsg$se$avg, ex$se$avg,
+
+                            sz$sd$avg, A$sd$avg, w$sd$avg, s$sd$avg,
+                            g$sd$avg, ng$sd$avg, ngA$sd$avg,
+                            nwg$sd$avg, nsg$sd$avg, ex$sd$avg,
+
+                            sz$avg$subbo$b, A$avg$subbo$b,
+                            w$avg$subbo$b, s$avg$subbo$b, g$avg$subbo$b,
+                            ng$avg$subbo$b,
+                            ngA$avg$subbo$b, nwg$avg$subbo$b, nsg$avg$subbo$b,
+                            ex$avg$subbo$b,
+
+                            sz$se$subbo$b, A$se$subbo$b, w$se$subbo$b,
+                            s$se$subbo$b, g$se$subbo$b, ng$se$subbo$b,
+                            ngA$se$subbo$b, nwg$se$subbo$b,
+                            nsg$se$subbo$b, ex$se$subbo$b,
+
+                            sz$sd$subbo$b, A$sd$subbo$b, w$sd$subbo$b,
+                            s$sd$subbo$b, g$sd$subbo$b, ng$sd$subbo$b,
+                            ngA$sd$subbo$b, nwg$sd$subbo$b,
+                            nsg$sd$subbo$b, ex$sd$subbo$b,
+
+                            sz$avg$subbo$a, A$avg$subbo$a,
+                            w$avg$subbo$a, s$avg$subbo$a, g$avg$subbo$a,
+                            ng$avg$subbo$a,
+                            ngA$avg$subbo$a, nwg$avg$subbo$a, nsg$avg$subbo$a,
+                            ex$avg$subbo$a,
+
+                            sz$se$subbo$a, A$se$subbo$a, w$se$subbo$a,
+                            s$se$subbo$a, g$se$subbo$a, ng$se$subbo$a,
+                            ngA$se$subbo$a, nwg$se$subbo$a,
+                            nsg$se$subbo$a, ex$se$subbo$a,
+
+                            sz$sd$subbo$a, A$sd$subbo$a, w$sd$subbo$a,
+                            s$sd$subbo$a, g$sd$subbo$a, ng$sd$subbo$a,
+                            ngA$sd$subbo$a, nwg$sd$subbo$a,
+                            nsg$sd$subbo$a, ex$sd$subbo$a,
+
+                            sz$avg$subbo$m, A$avg$subbo$m,
+                            w$avg$subbo$m, s$avg$subbo$m, g$avg$subbo$m,
+                            ng$avg$subbo$m,
+                            ngA$avg$subbo$m, nwg$avg$subbo$m, nsg$avg$subbo$m,
+                            ex$avg$subbo$m,
+
+                            sz$se$subbo$m, A$se$subbo$m, w$se$subbo$m,
+                            s$se$subbo$m, g$se$subbo$m, ng$se$subbo$m,
+                            ngA$se$subbo$m, nwg$se$subbo$m,
+                            nsg$se$subbo$m, ex$se$subbo$m,
+
+                            sz$sd$subbo$m, A$sd$subbo$m, w$sd$subbo$m,
+                            s$sd$subbo$m, g$sd$subbo$m, ng$sd$subbo$m,
+                            ngA$sd$subbo$m, nwg$sd$subbo$m,
+                            nsg$sd$subbo$m, ex$sd$subbo$m,
+
+                            sz$avg$ac$t1, A$avg$ac$t1, w$avg$ac$t1,
+                            s$avg$ac$t1, g$avg$ac$t1, ng$avg$ac$t1,
+                            ngA$avg$ac$t1, nwg$avg$ac$t1, nsg$avg$ac$t1,
+                            ex$avg$ac$t1,
+
+                            sz$se$ac$t1, A$se$ac$t1, w$se$ac$t1,
+                            s$se$ac$t1, g$se$ac$t1, ng$se$ac$t1,
+                            ngA$se$ac$t1, nwg$se$ac$t1, nsg$se$ac$t1,
+                            ex$se$ac$t1,
+
+                            sz$sd$ac$t1, A$sd$ac$t1, w$sd$ac$t1,
+                            s$sd$ac$t1, g$sd$ac$t1, ng$sd$ac$t1,
+                            ngA$sd$ac$t1, nwg$sd$ac$t1, nsg$sd$ac$t1,
+                            ex$sd$ac$t1,
+
+                            sz$avg$ac$t2, A$avg$ac$t2, w$avg$ac$t2,
+                            s$avg$ac$t2, g$avg$ac$t2, ng$avg$ac$t2,
+                            ngA$avg$ac$t2, nwg$avg$ac$t2, nsg$avg$ac$t2,
+                            ex$avg$ac$t2,
+
+                            sz$se$ac$t2, A$se$ac$t2, w$se$ac$t2,
+                            s$se$ac$t2, g$se$ac$t2, ng$se$ac$t2,
+                            ngA$se$ac$t2, nwg$se$ac$t2, nsg$se$ac$t2,
+                            ex$se$ac$t2,
+
+                            sz$sd$ac$t2, A$sd$ac$t2, g$sd$ac$t2,
+                            w$sd$ac$t2, s$sd$ac$t2, ng$sd$ac$t2,
+                            ngA$sd$ac$t2, nwg$sd$ac$t2, nsg$sd$ac$t2,
+                            ex$sd$ac$t2 ),
+
+                         ncol = 10, byrow = TRUE )
+    colnames( key.stats ) <- c( "Output(log)", "Prod.(log)", "R.Wage(log)",
+                                "Skills(log)", "Output Gr.", "N.Output Gr.",
+                                "N.Prod.Gr.", "N.R.Wage Gr.", "N.Skills Gr.", "Exit Rate" )
+    rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b",
+                                " (s.e.)", " (s.d.)", "Subbotin a", " (s.e.)",
+                                " (s.d.)", "Subbotin m", " (s.e.)", " (s.d.)",
+                                "autocorr. t-1", " (s.e.)",  " (s.d.)",
+                                "autocorr. t-2", " (s.e.)",  " (s.d.)" )
+
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms ), " firms / MC runs = ", nSize,
+                                          " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+                      sector, sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    # Write table to the disk as CSV file for Excel
+    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm2_sens.csv" ) )
+
+  }
+
+  cat( "\nDone...\n" )
+
+#******************************************************************
+#
+# ------------- Exception handling code (tryCatch) -------------
+#
+#******************************************************************
+
+}, interrupt = function(ex) {
+  cat("An interrupt was detected.\n")
+  print(ex)
+  textplot("Report incomplete due to interrupt.")
+}, error = function(ex) {
+  cat("An error was detected.\n")
+  print(ex)
+  textplot("Report incomplete due to processing error.")
+}, finally = {
+  cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
+  totalTime <- proc.time( ) - startTime
+  print( totalTime )
+  # Close PDF plot file
+  dev.off()
+})

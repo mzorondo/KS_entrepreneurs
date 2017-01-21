@@ -189,6 +189,38 @@ WRITE( "wMinEmp", v[3] );						// min wage
 RESULT( v[6] / v[0] )
 
 
+EQUATION( "part" )
+/*
+Participation rate of the work force (employed + looking for jobs)
+*/
+
+i = 0;											// counter
+
+CYCLE( cur, "Worker" )							// consider all workers
+	// but account only employed or searching workers
+	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
+		++i;
+
+RESULT( i * V( "laborScale" ) / V( "LS" ) )
+
+
+EQUATION( "TuAvg" )
+/*
+Average number of periods of unemployment for unemployed workers
+*/
+
+i = j = 0;										// counters
+
+CYCLE( cur, "Worker" )							// consider all workers
+	if ( ! VS( cur, "_employed" ) )				// but account only unemployed
+	{
+		++i;									// add unemployed
+		j += VS( cur, "_Tu" );					// add unemployment periods
+	}
+
+RESULT( ( i > 0 ) ? j / ( double ) i : 0 )
+
+
 /*========================= MARKET-LEVEL STATS ===============================*/
 
 EQUATION( "Q2e" )
@@ -229,7 +261,7 @@ RESULT( v[0] / V( "F2" ) )
 
 EQUATION( "Aavg2e" )
 /*
-Average productivity of firms in sector 2
+Average productivity of all firms in sector 2
 */
 
 i = 0;											// valid cases count
@@ -237,7 +269,7 @@ v[0] = 0;										// productivity accumulator
 CYCLE( cur, "Firm2" )
 {
 	v[1] = VS( cur, "_A2e" );
-	if ( ! NAMESPACE isnan( v[1] ) )
+	if ( is_finite( v[1] ) )
 	{
 		v[0] += v[1];
 		++i;
@@ -245,6 +277,48 @@ CYCLE( cur, "Firm2" )
 }
 
 RESULT( v[0] / i )								// sum ( prod. ) / num. cases
+
+
+EQUATION( "AavgPreChg2" )
+/*
+Average productivity of pre-change firms in sector 2
+*/
+
+i = 0;											// valid cases count
+v[0] = 0;										// productivity accumulator
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	{
+		v[1] = VS( cur, "_A2e" );
+		if ( is_finite( v[1] ) )
+		{
+			v[0] += v[1];
+			++i;
+		}
+	}
+
+RESULT( ( i > 0 ) ? v[0] / i : NAN )			// sum ( prod. ) / num. cases
+
+
+EQUATION( "AavgPostChg2" )
+/*
+Average productivity of post-change firms in sector 2
+*/
+
+i = 0;											// valid cases count
+v[0] = 0;										// productivity accumulator
+CYCLE( cur, "Firm2" )
+	if ( VS( cur, "_postChg2" ) )				// post-change?
+	{
+		v[1] = VS( cur, "_A2e" );
+		if ( is_finite( v[1] ) )
+		{
+			v[0] += v[1];
+			++i;
+		}
+	}
+
+RESULT( ( i > 0 ) ? v[0] / i : NAN )			// sum ( prod. ) / num. cases
 
 
 EQUATION( "pNavg2" )
@@ -281,6 +355,50 @@ v[1] = V( "qMin2" );
 v[2] = V( "qMax2" );
 
 RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+
+
+EQUATION( "rwAvgPreChg2" )
+/*
+Weighted average real wage paid by pre-change firms in sector 2
+*/
+
+i = v[0] = 0;									// worker counter/wage average
+
+CYCLE( cur, "Firm2" )							// scan all firms
+	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	{
+		i += j = VS( cur, "_L2e" );
+		v[0] +=  VS( cur, "_wAvg2" ) * j;
+	}
+
+if ( i <= 0 )									// no worker?
+	v[0] = NAN;
+else
+	v[0] = v[0] / i / V( "cpi" );				// compute average
+
+RESULT( v[0] )			
+
+
+EQUATION( "rwAvgPostChg2" )
+/*
+Weighted average real wage paid by post-change firms in sector 2
+*/
+
+i = v[0] = 0;									// worker counter/wage average
+
+CYCLE( cur, "Firm2" )							// scan all firms
+	if ( VS( cur, "_postChg2" ) )				// post-change?
+	{
+		i += j = VS( cur, "_L2e" );
+		v[0] +=  VS( cur, "_wAvg2" ) * j;
+	}
+
+if ( i <= 0 )									// no worker?
+	v[0] = NAN;
+else
+	v[0] = v[0] / i / V( "cpi" );				// compute average
+
+RESULT( v[0] )			
 
 
 EQUATION( "woMin2" )

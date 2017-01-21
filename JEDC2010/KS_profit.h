@@ -396,7 +396,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 	Sav = Cres;										// potential consumption residual
 													// turns into forced savings
 	if ( Cres > 0.5 * Cini )
-		LOG( "\n Unfilled demand (t=%d): Cpot=%.3g Q2tot=%.3g Ceff=%.3g (-%.0lf%%)", 
+		LOG( "\n Unfilled demand (t=%d): Cpot=%.3g Q2tot=%.3g Ceff=%.3g (-%.0lf%%%%)", 
 			 t, Cini, Q2ini, Cini - Cres, 100 * Cres / Cini );
 	
 	if ( Cres >= 1 && Q2res >= 1 )
