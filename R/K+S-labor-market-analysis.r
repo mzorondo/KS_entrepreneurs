@@ -342,7 +342,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           recovery <- FALSE
           recTime <- append( recTime, i - lastCrisis )
         }
-        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] <= crisisTh ) {
+        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
           lastTuAvg <- mcData[[ k ]][ i - 1, "TuAvg", j ]

@@ -34,7 +34,7 @@ statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
 
 # ==== Log start mark ====
 
-cat( "\nK+S aggregates analysis\n========================\n" )
+cat( "\nK+S aggregates analysis\n=======================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
 options( warn = -1 )
@@ -158,7 +158,8 @@ lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
 lags      <- 4      # lags to analyze
-
+bPlotCoef <- 1.5    # boxplot whiskers extension from the box (0=extremes)
+bPlotNotc <- FALSE  # use boxplot notches
 
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
@@ -1052,16 +1053,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   numStats <- 13 # number of statistics to run comparison
 
-  stats <- array(dim = c(numStats, 4, nExp))
-  labels <- units <- list()
+  statsTb <- array( dim = c( numStats, 4, nExp ) )
+  statsBp <- array( dim = c( numStats, 5, nExp ) )
+  n <- array( dim = c( numStats, nExp ) )
+  conf <- array( dim = c( numStats, 2, nExp ) )
+  out <- array( list( ), dim = c( numStats, nExp ) )
+  names <- units <- list( )
 
   # Collect the data for each experiment
 
   for(k in 1 : nExp){
+    stat <- 0
     temp <- matrix(nrow = TmaxStat, ncol = nSize)
 
-    labels[[1]] <- "GDP Growth"
-    units[[1]] <- "Average GDP growth rate"
+    stat <- stat + 1
+    names[[ stat ]] <- "GDP Growth"
+    units[[ stat ]] <- "Average GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
       for(i in TmaskStat)
@@ -1070,14 +1077,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         }else
           temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"GDP",j]) -
                                        log0(mcData[[k]][i - 1,"GDP",j]))
-    # Remove +/-infinite values and replace by +/-10
-    temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
-    # Save full statistics
-    stats[1, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
-                      min(colMeans(temp)), max(colMeans(temp)))
+    # Remove +/-infinite values and replace by +/-1
+    temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)])
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[2]] <- "Volatility of GDP Growth Rate"
-    units[[2]] <- "Standard deviation of GDP growth rate"
+    stat <- stat + 1
+    names[[ stat ]] <- "Volatility of GDP Growth Rate"
+    units[[ stat ]] <- "Standard deviation of GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
       for(i in TmaskStat)
@@ -1086,14 +1098,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         } else
           temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"GDP",j]) -
                                        log0(mcData[[k]][i - 1,"GDP",j]))
-    # Remove +/-infinite values and replace by +/-10
-    temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
-    # Save full statistics
-    stats[2, ,k] <- c(mean(colSds(temp)), sd(colSds(temp)),
-                      min(colSds(temp)), max(colSds(temp)))
+    # Remove +/-infinite values and replace by +/-1
+    temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)])
+    x <- colSds( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[3]] <- "Likelihood of Crises"
-    units[[3]] <- "Likelihood (probability) of crises in GDP"
+    stat <- stat + 1
+    names[[ stat ]] <- "Likelihood of Crises"
+    units[[ stat ]] <- "Likelihood (probability) of crises in GDP"
     # Mark crises periods (= 1) when GDP growth is less than -3%
     for(j in 1 : nSize){
       for(i in TmaskStat){
@@ -1111,12 +1128,17 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         }
       }
     }
-    # Save full statistics
-    stats[3, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
-                      min(colMeans(temp)), max(colMeans(temp)))
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[4]] <- "Productivity Growth"
-    units[[4]] <- "Average productivity growth rate"
+    stat <- stat + 1
+    names[[ stat ]] <- "Productivity Growth"
+    units[[ stat ]] <- "Average productivity growth rate"
     # Calculates periodic productivity growth rates for each MC series
     for(j in 1 : nSize)
       for(i in TmaskStat)
@@ -1125,22 +1147,32 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         } else
           temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"Am",j]) -
                                        log0(mcData[[k]][i - 1,"Am",j]))
-    # Remove +/-infinite values and replace by +/-10
-    temp[is.infinite(temp)] <- 10 * sign(temp[is.infinite(temp)])
-    # Save full statistics
-    stats[4, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
-                      min(colMeans(temp)), max(colMeans(temp)))
+    # Remove +/-infinite values and replace by +/-1
+    temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)])
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[5]] <- "Unemployment"
-    units[[5]] <- "Average unemployment rate"
-    # Save full statistics directly
-    stats[5, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "U", ])),
-                      sd(colMeans(mcData[[k]][ TmaskStat, "U", ])),
-                      min(colMeans(mcData[[k]][ TmaskStat, "U", ])),
-                      max(colMeans(mcData[[k]][ TmaskStat, "U", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Inflation"
+    units[[ stat ]] <- "Consumer prices index growth rate"
+    temp <- mcData[[k]][ TmaskStat, "diff_cpi", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[6]] <- "Frequency of Full Employment"
-    units[[6]] <- "Frequency (probability) of full employment"
+    stat <- stat + 1
+    names[[ stat ]] <- "Frequency of Full Employment"
+    units[[ stat ]] <- "Frequency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
       for(i in TmaskStat)
@@ -1148,95 +1180,134 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           temp[i - warmUpStat,j] <- 1
         } else
           temp[i - warmUpStat,j] <- 0
-    # Save full employment statistics
-    stats[6, ,k] <- c(mean(colMeans(temp)), sd(colMeans(temp)),
-                      min(colMeans(temp)), max(colMeans(temp)))
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[7]] <- "Tenure"
-    units[[7]] <- "Average employment time in same firm (periods)"
-    # Save full statistics directly
-    stats[7, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
-                      sd(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
-                      min(colMeans(mcData[[k]][ TmaskStat, "tenure", ])),
-                      max(colMeans(mcData[[k]][ TmaskStat, "tenure", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Unemployment"
+    units[[ stat ]] <- "Average unemployment rate"
+    temp <- mcData[[k]][ TmaskStat, "U", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[8]] <- "Vacancy"
-    units[[8]] <- "Net vacancy rate"
-    # Save full statistics directly
-    stats[8, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "V", ])),
-                      sd(colMeans(mcData[[k]][ TmaskStat, "V", ])),
-                      min(colMeans(mcData[[k]][ TmaskStat, "V", ])),
-                      max(colMeans(mcData[[k]][ TmaskStat, "V", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Vacancy"
+    units[[ stat ]] <- "Net vacancy rate"
+    temp <- mcData[[k]][ TmaskStat, "V", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[9]] <- "Wages Spread"
-    units[[9]] <- "Standard deviation wage (logs)"
-    # Save full statistics directly
+    stat <- stat + 1
+    names[[ stat ]] <- "Tenure"
+    units[[ stat ]] <- "Average employment time in same firm (periods)"
+    temp <- mcData[[k]][ TmaskStat, "tenure", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Wages Spread"
+    units[[ stat ]] <- "Standard deviation wage (logs)"
     temp <- mcData[[k]][ TmaskStat, "wSD", ]
     temp[ ! is.finite( temp ) ] <- NA
-    stats[9, ,k] <- c( mean(colMeans(temp, na.rm = T)), sd(colMeans(temp, na.rm = T)),
-                       min(colMeans(temp, na.rm = T)), max(colMeans(temp, na.rm = T)) )
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[10]] <- "Inflation"
-    units[[10]] <- "Consumer prices index growth rate"
-    # Save full statistics directly
-    stats[10, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
-                       sd(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
-                       min(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])),
-                       max(colMeans(mcData[[k]][ TmaskStat, "diff_cpi", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Income Concentration"
+    units[[ stat ]] <- "Workers' income Gini index"
+    temp <- mcData[[k]][ TmaskStat, "wGini", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[11]] <- "Market Concentration"
-    units[[11]] <- "Stadardized inverse Herfindahl-Hirschman index in sector 2"
-    # Save full statistics directly
-    stats[11, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
-                       sd(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
-                       min(colMeans(mcData[[k]][ TmaskStat, "H2", ])),
-                       max(colMeans(mcData[[k]][ TmaskStat, "H2", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Market Concentration"
+    units[[ stat ]] <- "Stadardized Herfindahl-Hirschman index in sector 2"
+    temp <- mcData[[k]][ TmaskStat, "H2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
 
-    labels[[12]] <- "Mark-ups"
-    units[[12]] <- "Weighted average mark-up in sector 2"
-    # Save full statistics directly
-    stats[12, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
-                       sd(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
-                       min(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])),
-                       max(colMeans(mcData[[k]][ TmaskStat, "Mutot", ])))
-
-    labels[[13]] <- "Income Concentration"
-    units[[13]] <- "Workers' income Gini index"
-    # Save full statistics directly
-    stats[13, ,k] <- c(mean(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
-                       sd(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
-                       min(colMeans(mcData[[k]][ TmaskStat, "wGini", ])),
-                       max(colMeans(mcData[[k]][ TmaskStat, "wGini", ])))
+    stat <- stat + 1
+    names[[ stat ]] <- "Mark-ups"
+    units[[ stat ]] <- "Weighted average mark-up in sector 2"
+    temp <- mcData[[k]][ TmaskStat, "Mutot", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
   }
 
-  rm(temp)
+  rm( temp, x )
 
   # Build experiments statistics table and performance comparison table
 
-  experiments.stats <- stats[ , , 1 ]
-  experiments.labels <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
-  perf.comp <- stats[ , 1, 1 ]
-  perf.labels <- c( "Baseline[1]" )
+  table.stats <- statsTb[ , , 1 ]
+  table.names <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
+  perf.comp <- statsTb[ , 1, 1 ]
+  perf.names <- c( "Baseline[1]" )
 
   if( nExp > 1 ){
 
     # Print graphics for each statistics
 
-    for(k in 1 : numStats){
+    for( stat in 1 : numStats){
 
-      title <- labels[k]
-      subTitle <- as.expression(bquote(paste( "( ", .(CI *100), "% confidence band in gray, min/max values in light gray / MC runs = ",
-                                              .(nSize), " )" ) ) )
-      plot( stats[ k, 1, ], xaxt = "n", type = "b", pch = 19, main = title, sub = subTitle,
-            xlab = "Regime", ylab = units[[k]], ylim = c( min( stats[ k, 3, ] ), max( stats[ k, 4, ] ) ) )
-      axis( 1, at = 1 : nExp, labels = expVal[ 1 : nExp ] )
-      polygon( c( 1 : nExp, rev( 1 : nExp ) ), c( stats[ k, 3, ], rev( stats[ k, 4, ] ) ),
-               col = "gray90", border = NA )
-      polygon( c( 1 : nExp, rev( 1 : nExp ) ),
-               c( stats[ k, 1, ] + qnorm( 1 - ( 1 - CI ) / 2 ) * stats[ k, 2, ] / sqrt( nTsteps ),
-                  rev( stats[ k, 1, ] - qnorm( 1 - ( 1 - CI ) / 2) * stats[ k, 2, ] / sqrt( nTsteps ) ) ),
-               col = "gray70", border = NA)
-      lines( stats[ k, 1, ], type = "b", pch = 19 )
+      # build the outliers vectors
+      outVal <- outGrp <- vector( "numeric" )
+      for( k in 1 : nExp )
+        if( length( out[[ stat, k ]] ) > 0 ) {
+          outVal <- append( outVal, out[[ stat, k ]] )
+          outGrp <- append( outGrp, rep( k, length( out[[ stat, k ]] ) ) )
+        }
+
+      listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
+                      out = outVal, group = outGrp, names = legends )
+      title <- names[[ stat ]]
+      subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ", .(nSize), " )" ) ) )
+      bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title, sub = subTitle )
     }
 
     # Create 2D stats table and performance comparison table
@@ -1244,37 +1315,37 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for(k in 2 : nExp){
 
       # Stats table
-      experiments.stats <- cbind( experiments.stats, stats[ , , k ] )
-      experiments.labels <- cbind( experiments.labels, c( paste0( "Avg[", k, "]" ),
+      table.stats <- cbind( table.stats, statsTb[ , , k ] )
+      table.names <- cbind( table.names, c( paste0( "Avg[", k, "]" ),
                                                           paste0( "SD[", k, "]" ),
                                                           paste0( "Min[", k, "]" ),
                                                           paste0( "Max[", k, "]" ) ) )
 
       # Performance comparison table
-      perf.comp <- cbind( perf.comp, stats[ , 1, k ] / stats[ , 1, 1 ] )
-      t <- ( stats[ , 1, k ] - stats[ , 1, 1 ] ) /
-        sqrt( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize )
-      df <- floor( ( ( stats[ , 2, k ] ^ 2 + stats[ , 2, 1 ] ^ 2 ) / nSize ) ^ 2 /
-                     ( ( 1 / ( nSize - 1 ) ) * ( ( stats[ , 2, k ] ^ 2 / nSize ) ^ 2 +
-                                                   ( stats[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
+      perf.comp <- cbind( perf.comp, statsTb[ , 1, k ] / statsTb[ , 1, 1 ] )
+      t <- ( statsTb[ , 1, k ] - statsTb[ , 1, 1 ] ) /
+        sqrt( ( statsTb[ , 2, k ] ^ 2 + statsTb[ , 2, 1 ] ^ 2 ) / nSize )
+      df <- floor( ( ( statsTb[ , 2, k ] ^ 2 + statsTb[ , 2, 1 ] ^ 2 ) / nSize ) ^ 2 /
+                     ( ( 1 / ( nSize - 1 ) ) * ( ( statsTb[ , 2, k ] ^ 2 / nSize ) ^ 2 +
+                                                   ( statsTb[ , 2, 1 ] ^ 2 / nSize ) ^ 2 ) ) )
       pval <- 2 * pt( - abs ( t ), df )
       perf.comp <- cbind( perf.comp, pval )
-      perf.labels <- cbind( perf.labels, t( c( paste0( "Ratio[", k, "]" ),
+      perf.names <- cbind( perf.names, t( c( paste0( "Ratio[", k, "]" ),
                                                paste0( "p-val[", k, "]" ) ) ) )
     }
   }
 
   # Print experiments table
-  colnames( experiments.stats ) <- experiments.labels
-  rownames( experiments.stats ) <- labels
+  colnames( table.stats ) <- table.names
+  rownames( table.stats ) <- names
 
-  textplot( formatC( experiments.stats, digits = sDigits, format = "g" ), cmar = 1 )
-  title <- paste( "Sensitivity Analysis ( all experiments )" )
+  textplot( formatC( table.stats, digits = sDigits, format = "g" ), cmar = 1 )
+  title <- paste( "Monte Carlo Analysis ( all experiments )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( experiments.stats, paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
+  write.csv( table.stats, paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
 
   if( nExp > 1 ) {
 
@@ -1282,8 +1353,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ======= Experiments performance comparison table =======
     #
 
-    colnames( perf.comp ) <- perf.labels
-    rownames( perf.comp ) <- labels
+    colnames( perf.comp ) <- perf.names
+    rownames( perf.comp ) <- names
 
     textplot( formatC( perf.comp, digits = sDigits, format = "g" ), cmar = 1 )
     title <- paste( "Performance Comparison ( all experiments )" )
