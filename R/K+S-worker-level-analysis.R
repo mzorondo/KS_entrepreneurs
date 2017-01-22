@@ -10,8 +10,8 @@
 #
 #******************************************************************
 
-folder   <- "data/histeresis-labor" #"data"                    # data files folder
-baseName <- "histeresis" #"Sim"                     # data files base name (same as .lsd file)
+folder   <- "data"                    # data files folder
+baseName <- "Sim"                     # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
@@ -131,27 +131,31 @@ for(k in 1 : nExp){
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
-    for( j in 1 : nWorkers )            # all workers (instances)
-      for( i in 1 : nTsteps ){          # and all time steps
+    for( i in 1 : nTsteps ){              # all time steps
+      mean.rw <- mean( dataSet[ i, "rw", , m ], na.rm = TRUE )
+      mean.s <- mean( dataSet[ i, "s", , m ], na.rm = TRUE )
+      mean.Tu <- mean( dataSet[ i, "Tu", , m ], na.rm = TRUE )
+      if( ! is.finite( mean.rw ) ) mean.rw <- 0
+      if( ! is.finite( mean.s ) ) mean.s <- 0
+      if( ! is.finite( mean.Tu ) ) mean.Tu <- 0
+
+      for( j in 1 : nWorkers ){           # and all workers (instances)
 
         # Change zero values to NA to avoid atifacts in statistics
-        if( is.na( dataSet[ i, "rw", j, m ] ) || dataSet[ i, "rw", j, m ] == 0 )
+        if( dataSet[ i, "rw", j, m ] == 0 )
           dataSet[ i, "rw", j, m ] <- NA
-        if( is.na( dataSet[ i, "s", j, m ] ) || dataSet[ i, "s", j, m ] == 0 )
+        if( dataSet[ i, "s", j, m ] == 0 )
           dataSet[ i, "s", j, m ] <- NA
-        if( is.na( dataSet[ i, "Tu", j, m ] ) || dataSet[ i, "Tu", j, m ] == 0 )
+        if( dataSet[ i, "Tu", j, m ] == 0 )
           dataSet[ i, "Tu", j, m ] <- NA
 
         # Normalization of variables using the period average size
-        mean <- mean( dataSet[ i, "rw", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normRW", j, m ] <- dataSet[ i,"rw", j, m ] / mean
-        mean <- mean( dataSet[ i, "s", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normSK", j, m ] <- dataSet[ i, "s", j, m ] / mean
-        mean <- mean( dataSet[ i, "Tu", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normTU", j, m ] <- dataSet[ i, "Tu", j, m ] / mean
+        if( mean.rw != 0 )
+          dataSet[ i, "normRW", j, m ] <- dataSet[ i,"rw", j, m ] / mean.rw
+        if( mean.s != 0 )
+          dataSet[ i, "normSK", j, m ] <- dataSet[ i, "s", j, m ] / mean.s
+        if( mean.Tu != 0 )
+          dataSet[ i, "normTU", j, m ] <- dataSet[ i, "Tu", j, m ] / mean.Tu
 
         # Growth rates are calculated only from 2nd period
         if( i > 1 ){
@@ -164,6 +168,7 @@ for(k in 1 : nExp){
           if( ! is.na( dataSet[ i - 1, "normTU", j, m ] ) && ! is.na( dataSet[ i, "normTU", j, m ] ) )
             dataSet[ i, "normTUgrow", j, m ] <- log( dataSet[ i, "normTU", j, m ] ) -
                                                 log( dataSet[ i - 1, "normTU", j, m ] )
+
           if( is.infinite( dataSet[ i, "normRWgrow", j, m ] ) )
             dataSet[ i, "normRWgrow", j, m ] <- NA
           if( is.infinite( dataSet[ i, "normSKgrow", j, m ] ) )
@@ -172,6 +177,7 @@ for(k in 1 : nExp){
             dataSet[ i, "normTUgrow", j, m ] <- NA
         }
       }
+    }
 
   # ---- Reorganize and save data ----
 
@@ -207,7 +213,7 @@ for(k in 1 : nExp){
              row.names = FALSE )
   write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_worker_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_worker_max.csv" ),
+  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_worker_max.csv" ),
              row.names = FALSE )
   write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_worker_min.csv" ),
              row.names = FALSE )
@@ -399,15 +405,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     #
     # ------ Wages, skills & unemployment times distributions distributions ( log variable x rank )  ------
     #
-
-    plot_lognorm( exp( wData ), "log(real wage)", "Rank",
-                  paste( "Pooled wages distribution (", legends[ k ], ")"), "" )
-
-    plot_lognorm( exp( sData ), "log(skills level)", "Rank",
-                  paste( "Pooled skills distribution (", legends[ k ], ")"), "" )
-
-    plot_lognorm( exp( tData ), "log(time unemployed)", "Rank",
-                  paste( "Pooled unemployment time distribution (", legends[ k ], ")"), "" )
 
     plot_lognorm( exp( nwData ), "log(normalized real wage)", "Rank",
                   paste( "Pooled wage distribution (", legends[ k ], ")"), "" )

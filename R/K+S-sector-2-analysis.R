@@ -134,21 +134,26 @@ for(k in 1 : nExp){
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
-    for( j in 1 : nFirms )              # all firms (instances)
-      for( i in 1 : nTsteps ){          # and all time steps
+    for( i in 1 : nTsteps ){            # all time steps
+      mean.size2 <- mean( dataSet[ i, "size2", , m ], na.rm = TRUE )
+      mean.A2 <- mean( dataSet[ i, "A2", , m ], na.rm = TRUE )
+      mean.rwAvg2 <- mean( dataSet[ i, "rwAvg2", , m ], na.rm = TRUE )
+      mean.sAvg2 <- mean( dataSet[ i, "sAvg2", , m ], na.rm = TRUE )
+      if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
+      if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
+      if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
+      if( ! is.finite( mean.sAvg2 ) ) mean.sAvg2 <- 0
+
+      for( j in 1 : nFirms ){            # and all firms (instances)
 
         # Take care of entrants' first period to avoid atifacts in statistics
         if( is.na( dataSet[ i, "size2", j, m ] ) || dataSet[ i, "size2", j, m ] == 0 )
           dataSet[ i, , j, m ] <- rep( NA, nVar )
-
         # Normalization of key variables using the period average size
-        mean <- mean( dataSet[ i, "size2", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normO2", j, m ] <- dataSet[ i,"size2", j, m ] / mean
-
-        mean <- mean( dataSet[ i, "A2", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 ) {
-          dataSet[ i, "normA2", j, m ] <- dataSet[ i, "A2", j, m ] / mean
+        if( mean.size2 != 0 )
+          dataSet[ i, "normO2", j, m ] <- dataSet[ i,"size2", j, m ] / mean.size2
+        if( mean.A2 != 0 ) {
+          dataSet[ i, "normA2", j, m ] <- dataSet[ i, "A2", j, m ] / mean.A2
           # handle separate firms groups
           if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
             if( dataSet[ i, "postChg2", j, m ] == 0 )
@@ -156,10 +161,8 @@ for(k in 1 : nExp){
             else
               dataSet[ i, "normApostChg2", j, m ] = dataSet[ i, "normA2", j, m ]
         }
-
-        mean <- mean( dataSet[ i, "rwAvg2", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 ) {
-          dataSet[ i, "normRW2", j, m ] <- dataSet[ i, "rwAvg2", j, m ] / mean
+        if( mean.rwAvg2 != 0 ) {
+          dataSet[ i, "normRW2", j, m ] <- dataSet[ i, "rwAvg2", j, m ] / mean.rwAvg2
           # handle separate firms groups
           if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
             if( dataSet[ i, "postChg2", j, m ] == 0 )
@@ -167,10 +170,8 @@ for(k in 1 : nExp){
             else
               dataSet[ i, "normRWpostChg2", j, m ] = dataSet[ i, "normRW2", j, m ]
          }
-
-        mean <- mean( dataSet[ i, "sAvg2", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normSK2", j, m ] <- dataSet[ i, "sAvg2", j, m ] / mean
+        if( mean.sAvg2 != 0 )
+          dataSet[ i, "normSK2", j, m ] <- dataSet[ i, "sAvg2", j, m ] / mean.sAvg2
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
         if( i > 1 )
@@ -185,6 +186,7 @@ for(k in 1 : nExp){
                                                  log( dataSet[ i - 1, "normRW2", j, m ] )
             dataSet[ i, "normSK2grow", j, m ] <- log( dataSet[ i, "normSK2", j, m ] ) -
                                                  log( dataSet[ i - 1, "normSK2", j, m ] )
+
             if( is.infinite( dataSet[ i, "normO2grow", j, m ] ) )
               dataSet[ i, "normO2grow", j, m ] <- NA
             if( is.infinite( dataSet[ i, "normA2grow", j, m ] ) )
@@ -195,6 +197,7 @@ for(k in 1 : nExp){
               dataSet[ i, "normSK2grow", j, m ] <- NA
           }
       }
+    }
 
   # ---- Reorganize and save data ----
 
@@ -230,7 +233,7 @@ for(k in 1 : nExp){
              row.names = FALSE )
   write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm2_max.csv" ),
+  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_max.csv" ),
              row.names = FALSE )
   write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_min.csv" ),
              row.names = FALSE )

@@ -348,7 +348,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           lastTuAvg <- mcData[[ k ]][ i - 1, "TuAvg", j ]
         }
       }
+      if( length( recTime ) > 0 )
       recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ) )
+      else
+        recovery.param[ , j, k ] <- c( NA, NA )
     }
 
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
@@ -544,16 +547,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ======= Recovery times table =======
   #
 
-  recovery <- matrix( c( mean( recovery.param[ 1, , 1 ] ),
-                         mean( recovery.param[ 2, , 1 ] ),
-                         sd( recovery.param[ 1, , 1 ] ) / sqrt( nSize ) ) )
+  recovery <- matrix( c( mean( recovery.param[ 1, , 1 ], na.rm = TRUE ),
+                         mean( recovery.param[ 2, , 1 ], na.rm = TRUE ),
+                         sd( recovery.param[ 1, , 1 ], na.rm = TRUE ) / sqrt( nSize ) ) )
   recovery.labels <- c( paste0( legends[ 1 ], "[1]" ) )
   if( nExp > 1 ){
     # Create 2D table
     for(k in 2 : nExp){
-      recovery <- cbind( recovery, c( mean( recovery.param[ 1, , 1 ] ),
-                                      mean( recovery.param[ 2, , 1 ] ),
-                                      sd( recovery.param[ 1, , 1 ] ) / sqrt( nSize ) ) )
+      recovery <- cbind( recovery, c( mean( recovery.param[ 1, , k ], na.rm = TRUE ),
+                                      mean( recovery.param[ 2, , k ], na.rm = TRUE ),
+                                      sd( recovery.param[ 1, , k ], na.rm = TRUE ) / sqrt( nSize ) ) )
       recovery.labels <- append( recovery.labels, paste0( legends[ k ], "[", k, "]" ) )
     }
   }

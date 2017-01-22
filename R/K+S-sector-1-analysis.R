@@ -131,20 +131,23 @@ for(k in 1 : nExp){
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
-    for( j in 1 : nFirms )              # all firms (instances)
-      for( i in 1 : nTsteps ){          # and all time steps
+    for( i in 1 : nTsteps ){            # all time steps
+      mean.size1 <- mean( dataSet[ i, "size1", , m ], na.rm = TRUE )
+      mean.A1 <- mean( dataSet[ i, "A1", , m ], na.rm = TRUE )
+      if( ! is.finite( mean.size1 ) ) mean.size1 <- 0
+      if( ! is.finite( mean.A1 ) ) mean.A1 <- 0
+
+      for( j in 1 : nFirms ){           # and all firms (instances)
 
         # Take care of entrants' first value to NA to avoid atifacts in statistics
         if( is.na( dataSet[ i, "size1", j, m ] ) || dataSet[ i, "size1", j, m ] == 0 )
           dataSet[ i, , j, m ] <- rep( NA, nVar )
 
         # Normalization of key variables using the period average size
-        mean <- mean( dataSet[ i, "size1", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normO1", j, m ] <- dataSet[ i,"size1", j, m ] / mean
-        mean <- mean( dataSet[ i, "A1", , m ], na.rm = TRUE )
-        if( is.finite ( mean ) && mean != 0 )
-          dataSet[ i, "normA1", j, m ] <- dataSet[ i, "A1", j, m ] / mean
+        if( mean.size1 != 0 )
+          dataSet[ i, "normO1", j, m ] <- dataSet[ i,"size1", j, m ] / mean.size1
+        if( mean.A1 != 0 )
+          dataSet[ i, "normA1", j, m ] <- dataSet[ i, "A1", j, m ] / mean.A1
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
         if( i > 1 )
@@ -155,12 +158,14 @@ for(k in 1 : nExp){
                                                 log( dataSet[ i - 1, "normO1", j, m ] )
             dataSet[ i, "normA1grow", j, m ] <- log( dataSet[ i, "normA1", j, m ] ) -
                                                 log( dataSet[ i - 1, "normA1", j, m ] )
+
             if( is.infinite( dataSet[ i, "normO1grow", j, m ] ) )
               dataSet[ i, "normO1grow", j, m ] <- NA
             if( is.infinite( dataSet[ i, "normA1grow", j, m ] ) )
               dataSet[ i, "normA1grow", j, m ] <- NA
           }
       }
+    }
 
   # ---- Reorganize and save data ----
 
@@ -196,7 +201,7 @@ for(k in 1 : nExp){
              row.names = FALSE )
   write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata, paste0( folder, "/", baseName, "", k, "_firm1_max.csv" ),
+  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_max.csv" ),
              row.names = FALSE )
   write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm1_min.csv" ),
              row.names = FALSE )
