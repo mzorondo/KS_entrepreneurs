@@ -187,12 +187,32 @@ plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
 # ------------ Fit parameters to symmetric Subbotin distribution ------------
 #
 
+exec_subbofit <- function( x, type  = "symmetric" ) {
+  if( ! exists( "folder" ) )  # folder where to run Subbotools defined?
+    folder <- "."
+  if( type == "asymmetric" )
+    command <- "subboafit"
+  else
+    command <- "subbofit"
+
+  cat( "", as.character( Sys.time( ) ), "->", type, "subbofit, n =", length( x ), "... " )
+
+  outStr <- system2( paste0( subbotoolsFolder, command ), args = "-O 3",
+                     input = as.character( x ), stdout = TRUE, stderr = FALSE )
+  try( subboFit <- scan( textConnection ( outStr ), quiet = TRUE ), silent = TRUE )
+
+  if( type == "asymmetric" )
+    se <- paste( subboFit[ 6 ], subboFit[7] )
+  else
+    se <- subboFit[ 4 ]
+  cat( "done, b_se =", se, "\n" )
+
+  return( subboFit )
+}
+
 fit_subbotin <- function( x ){
   # default return in case of error
   subboFit <- c( as.numeric( NA ), as.numeric( NA ), as.numeric( NA ) )
-
-  if( ! exists( "folder" ) )  # folder where to run Subbotools defined?
-    folder <- "."
 
   # prepare valid data for Subbotools (no NA's & limited sample size)
   x <- x[ !is.na( x ) ]
@@ -203,19 +223,16 @@ fit_subbotin <- function( x ){
     return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
   }
 
-  if( useSubbotools ){
-    cat( "", as.character( Sys.time( ) ), "-> Launching Subbotools (symmetric fit)...\n " )
-    write( x, file = paste0( folder, "/subbodata.txt") )
-    outStr <- system2( paste0( subbotoolsFolder, "subbofit" ),
-                       stdin = paste0( folder, "/subbodata.txt"),
-                       stdout = TRUE, stderr = FALSE )
-    try( subboFit <- scan( textConnection ( outStr ), quiet = TRUE ), silent = TRUE )
-    file.remove( paste0( folder, "/subbodata.txt") )
-  }
+  if( useSubbotools && length( x ) >= 50 )
+    subboFit <- exec_subbofit( x )
   else{       # Alternative calculation using the normalp package
     sf <- paramp( x )
-    sf$p <- estimatep( x, mu = sf$mean, method = "direct" )
-    subboFit <- c( sf$p, sf$sp, sf$mp )
+    sf$p <- estimatep( x, mu = sf$mean, p = sf$p, method = "inverse" )
+    # use Subbotools when p < 1, as normalp doesn't work in this condition
+    if( sf$p <= 1.01 )
+      subboFit <- exec_subbofit( x )
+    else
+      subboFit <- c( sf$p, sf$sp, sf$mp )
   }
 
   # check for degenerated distribution

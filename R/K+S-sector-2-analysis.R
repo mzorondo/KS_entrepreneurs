@@ -66,48 +66,53 @@ cat( " Time steps to keep =", nKeep, "\n" )
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( abind, verbose = FALSE, quietly = TRUE )
+library( parallel, verbose = FALSE, quietly = TRUE )
 
-# Lists to hold data
-sensData <- list()  # 4D Monte Carlo data
-poolData <- list()  # 3D Monte Carlo data
-Adata <- list()  # average data
-Sdata <- list()  # standard deviation data
-Mdata <- list()  # maximum data
-mdata <- list()  # minimum data
+# ---- Read data files ----
 
-for(k in 1 : nExp){
-  # Experiment k
+# Get first experiment file names
+if( nExp > 1 ) {
+myFiles <- list.files(path = folder, pattern = paste0( baseName, "", "1", "_[0-9]+.res"),
+					  full.names = TRUE )
+} else {
+myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
+					  full.names = TRUE )
+}
 
-  # ---- Read data files ----
+# Determine the Monte Carlo sample size
+nSize  <- length( myFiles )
+# Get data set details from first file
+dimData <- info.dimensions.lsd( myFiles[ 1 ] )
+nTsteps <- dimData$tSteps
+origNvar <- dimData$nVars
+labVar <- dimData$varNames
+# Add new variables (not in LSD files) names
+nFirmVarOrig <- length( firmVar )     # original number of variables
+nFirmVarNew <- length( addFirmVar )   # number of new variables to add
+newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
+nVar <- length( newFirmVar )          # number of variables (firm-level)
 
-  # Get file names
-  if( nExp > 1 ){
-    myFiles <- list.files(path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res"),
-                          full.names = TRUE )
-  }else{
-    myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
-                          full.names = TRUE )
+cat( "\nData details:\n" )
+cat( " Number of MC cases =", nSize, "\n" )
+cat( " Number of periods =", nTsteps, "\n" )
+nTsteps <- nTsteps - iniDrop
+if( nKeep != -1 )
+  nTsteps <- min( nKeep, nTsteps )
+cat( " Number of used periods =", nTsteps, "\n" )
+cat( " Number of variables =", origNvar, "\n\n" )
+
+cat( "Reading data from files...\n\n" )
+
+# Function to read one experiment data (to be parallelized)
+readExp <- function( exper ) {
+  if( nExp > 1 ) {
+  myFiles <- list.files(path = folder, pattern = paste0( baseName, "", "1", "_[0-9]+.res"),
+  					  full.names = TRUE )
+  } else {
+  myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
+  					  full.names = TRUE )
   }
-
   cat( "\nData files: ", myFiles, "\n\n" )
-
-  # Determine the Monte Carlo sample size
-  nSize  <- length( myFiles )
-  # Get data set details from first file
-  dimData <- info.dimensions.lsd( myFiles[ 1 ] )
-  nTsteps <- dimData$tSteps
-  origNvar <- dimData$nVars
-  labVar <- dimData$varNames
-
-  cat( "Number of MC cases: ", nSize, "\n" )
-  cat( "Number of periods: ", nTsteps, "\n" )
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep != -1 )
-    nTsteps <- min( nKeep, nTsteps )
-  cat( "Number of used periods: ", nTsteps, "\n" )
-  cat( "Number of variables: ", origNvar, "\n\n" )
-
-  cat( "Reading data from files...\n\n" )
 
   # Read data from text files and format it as 4D array with labels
   dataSet <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop, nrows= nKeep )
@@ -118,12 +123,6 @@ for(k in 1 : nExp){
   cat( "Organizing and saving formatted data...\n\n" )
 
   # ------ Add new variables to data set ------
-
-  # Add new variables (not in LSD files) names
-  nFirmVarOrig <- length( firmVar )     # original number of variables
-  nFirmVarNew <- length( addFirmVar )   # number of new variables to add
-  newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
-  nVar <- length( newFirmVar )          # number of variables (firm-level)
 
   # Increase array size to allow for new variables
   dataSet <- abind( dataSet, array( as.numeric(NA),
@@ -214,33 +213,59 @@ for(k in 1 : nExp){
         l[ j ] <- l[ j ] + 1
       }
 
-  # Save the 4D and 3D data in list
-  sensData[[ k ]] <- dataSet
-  poolData[[ k ]] <- pool
-
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
   stats <- info.stats.lsd( pool, rows = 3, cols = 2 )
 
   # Insert a firm number column
   firm <- as.integer( rownames( stats$avg ) )
-  Adata[[ k ]] <- as.data.frame( cbind( firm, stats$avg ) )
-  Sdata[[ k ]] <- as.data.frame( cbind( firm, stats$sd ) )
-  Mdata[[ k ]] <- as.data.frame( cbind( firm, stats$max ) )
-  mdata[[ k ]] <- as.data.frame( cbind( firm, stats$min ) )
+  A <- as.data.frame( cbind( firm, stats$avg ) )
+  S <- as.data.frame( cbind( firm, stats$sd ) )
+  M <- as.data.frame( cbind( firm, stats$max ) )
+  m <- as.data.frame( cbind( firm, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_avg.csv" ),
+  write.csv( A, paste0( folder, "/", baseName, "", exper, "_firm2_avg.csv" ),
              row.names = FALSE )
-  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_sd.csv" ),
+  write.csv( S, paste0( folder, "/", baseName, "", exper, "_firm2_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_max.csv" ),
+  write.csv( M, paste0( folder, "/", baseName, "", exper, "_firm2_max.csv" ),
              row.names = FALSE )
-  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_firm2_min.csv" ),
+  write.csv( m, paste0( folder, "/", baseName, "", exper, "_firm2_min.csv" ),
              row.names = FALSE )
 
-  # Clean temp variables
-  rm( dataSet, pool, stats, firm )
+  return( list( sens = dataSet, pool = pool, A = A, S = S, M = M, m = m, firms = nFirms ) )
 }
+
+# load each experiment in parallel
+cl <- makeCluster( detectCores( ) - 1 )     # initiate cluster for parallel loading
+clusterExport( cl, c( "nExp", "folder", "baseName", "firmVar", "newFirmVar", "nVar",
+                      "nTsteps", "nSize", "nFirmVarNew", "iniDrop", "nKeep" ) )
+invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+data <- parLapplyLB( cl, 1 : nExp, readExp )
+
+# Lists to hold data
+sensData <- list()  # 4D Monte Carlo data
+poolData <- list()  # 3D Monte Carlo data
+Adata <- list()  # average data
+Sdata <- list()  # standard deviation data
+Mdata <- list()  # maximum data
+mdata <- list()  # minimum data
+nFirms <- list() # number of firms
+
+for( k in 1 : nExp ) {                      # realocate data in separate lists
+  sensData[[ k ]] <- data[[ k ]]$sens
+  poolData[[ k ]] <- data[[ k ]]$pool
+  Adata[[ k ]] <- data[[ k ]]$A
+  Sdata[[ k ]] <- data[[ k ]]$S
+  Mdata[[ k ]] <- data[[ k ]]$M
+  mdata[[ k ]] <- data[[ k ]]$m
+  nFirms[[ k ]] = data[[ k ]]$firms
+}
+
+# free memory
+stopCluster( cl )
+rm( data )
+invisible( gc( verbose = FALSE ) )
 
 
 #******************************************************************
@@ -314,6 +339,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "Processing cases and generating pooled reports...\n")
 
+  # initiate cluster for parallel loading
+  cl <- makeCluster( detectCores( ) - 1 )
+  invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
+
+  # run over all experiments individually
   for( k in 1 : nExp ){
 
     #
@@ -342,16 +372,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     nsgData <- nsgData[ ! is.na( nsgData ) ]
     exData <- exData[ ! is.na( exData ) ]
 
-    sz <- comp_stats( szData )
-    A <- comp_stats( Adata )
-    w <- comp_stats( wData )
-    s <- comp_stats( sData )
-    g <- comp_stats( gData )
-    ng <- comp_stats( ngData )
-    ngA <- comp_stats( ngAdata )
-    nwg <- comp_stats( nwgData )
-    nsg <- comp_stats( nsgData )
-    ex <- comp_stats( exData )
+    # compute each variable statistics in parallel
+    stats <- parLapplyLB( cl, list( szData, Adata, wData, sData, gData, ngData,
+                                    ngAdata, nwgData, nsgData, exData ), comp_stats )
+
+    sz <- stats[[ 1 ]]
+    A <- stats[[ 2 ]]
+    w <- stats[[ 3 ]]
+    s <- stats[[ 4 ]]
+    g <- stats[[ 5 ]]
+    ng <- stats[[ 6 ]]
+    ngA <- stats[[ 7 ]]
+    nwg <- stats[[ 8 ]]
+    nsg <- stats[[ 9 ]]
+    ex <- stats[[ 10 ]]
 
     #
     # ------ Build statistics table ------
@@ -427,7 +461,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "Pooled firm-level statistics (", legends[k], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms * nSize ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] * nSize ),
                                              " firms / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
@@ -542,34 +576,53 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     for( l in 1 : nSize ){          # for each MC run
 
-      cat( " Monte Carlo run =", l, "\n")
+      cat( " Experiment =", k, ", Monte Carlo run =", l, "\n")
 
       # ------ Update MC statistics lists ------
 
-      szMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] ) )
-      AMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] ) )
-      wMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "rwAvg2", , l ] ) )
-      sMC[[l]] <- comp_stats( logNA( sensData[[k]][ warmUp : nTsteps, "sAvg2", , l ] ) )
-      gMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps,"growth2", , l ] )
-      ngMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normO2grow", , l ] )
-      ngAMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normA2grow", , l ] )
-      nwgMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normRW2grow", , l ] )
-      nsgMC[[l]] <- comp_stats( sensData[[k]][ warmUp : nTsteps, "normSK2grow", , l ] )
-      exMC[[l]] <- comp_stats( as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) ) )
+      szData <- logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] )
+      Adata <- logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] )
+      wData <- logNA( sensData[[k]][ warmUp : nTsteps, "rwAvg2", , l ] )
+      sData <- logNA( sensData[[k]][ warmUp : nTsteps, "sAvg2", , l ] )
+      gData <- sensData[[k]][ warmUp : nTsteps,"growth2", , l ]
+      ngData <- sensData[[k]][ warmUp : nTsteps, "normO2grow", , l ]
+      ngAdata <- sensData[[k]][ warmUp : nTsteps, "normA2grow", , l ]
+      nwgData <- sensData[[k]][ warmUp : nTsteps, "normRW2grow", , l ]
+      nsgData <- sensData[[k]][ warmUp : nTsteps, "normSK2grow", , l ]
+      exData <- as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) )
+
+      # compute each variable statistics in parallel
+      stats <- parLapplyLB( cl, list( szData, Adata, wData, sData, gData, ngData,
+                                      ngAdata, nwgData, nsgData, exData ), comp_stats )
+
+      szMC[[l]] <- stats[[ 1 ]]
+      AMC[[l]] <- stats[[ 2 ]]
+      wMC[[l]] <- stats[[ 3 ]]
+      sMC[[l]] <- stats[[ 4 ]]
+      gMC[[l]] <- stats[[ 5 ]]
+      ngMC[[l]] <- stats[[ 6 ]]
+      ngAMC[[l]] <- stats[[ 7 ]]
+      nwgMC[[l]] <- stats[[ 8 ]]
+      nsgMC[[l]] <- stats[[ 9 ]]
+      exMC[[l]] <- stats[[ 10 ]]
     }
 
     # ------ Compute MC statistics vectors ------
 
-    sz <- comp_MC_stats( szMC )
-    A <- comp_MC_stats( AMC )
-    w <- comp_MC_stats( wMC )
-    s <- comp_MC_stats( sMC )
-    g <- comp_MC_stats( gMC )
-    ng <- comp_MC_stats( ngMC )
-    ngA <- comp_MC_stats( ngAMC )
-    nsg <- comp_MC_stats( nsgMC )
-    nwg <- comp_MC_stats( nwgMC )
-    ex <- comp_MC_stats( exMC )
+    # compute each variable statistics in parallel
+    stats <- parLapplyLB( cl, list( szMC, AMC, wMC, sMC, gMC, ngMC, ngAMC, nsgMC,
+                                    nwgMC, exMC ), comp_MC_stats )
+
+    sz <- stats[[ 1 ]]
+    A <- stats[[ 2 ]]
+    w <- stats[[ 3 ]]
+    s <- stats[[ 4 ]]
+    g <- stats[[ 5 ]]
+    ng <- stats[[ 6 ]]
+    ngA <- stats[[ 7 ]]
+    nsg <- stats[[ 8 ]]
+    nwg <- stats[[ 9 ]]
+    ex <- stats[[ 10 ]]
 
     # ------ Build statistics table ------
 
@@ -675,7 +728,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms ), " firms / MC runs = ", nSize,
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ), " firms / MC runs = ", nSize,
                                           " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
@@ -684,6 +737,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_firm2_sens.csv" ) )
 
   }
+
+  stopCluster( cl )
 
   cat( "\nDone...\n" )
 

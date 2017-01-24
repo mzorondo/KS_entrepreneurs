@@ -22,10 +22,10 @@ expVal <- c( "Competitive switch" )   # case parameter values
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am",
-                                "F1", "F2", "nent1", "nent2", "next2", "H1",
-                                "H2", "Mutot", "U", "V", "Lentry", "Lexit",
-                                "part", "tenure", "diff_w", "wGini", "wSD" ) )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
+                                "F2", "nent1", "nent2", "next2", "H1", "H2",
+                                "Mutot", "U", "V", "Lentry", "Lexit", "part",
+                                "tenure", "diff_w", "wGini", "wSD", "sAvg" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -73,28 +73,18 @@ cat( " Time steps to keep =", nKeep, "\n" )
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( abind, verbose = FALSE, quietly = TRUE )
-
-# Lists to hold data
-mcData <- list()  # 3D Monte Carlo data
-Adata <- list()  # average data
-Sdata <- list()  # standard deviation data
-Mdata <- list()  # maximum data
-mdata <- list()  # minimum data
+library( parallel, verbose = FALSE, quietly = TRUE )
 
 # ---- Read data files ----
 
-for( k in 1 : nExp ){
-  # Experiment k
-
-  # Get file names
-  if( nExp > 1 )
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", k, "_[0-9]+.res" ),
+# Get first experiment file names
+if( nExp > 1 ) {
+  myFiles <- list.files( path = folder, pattern = paste0( baseName, "1", "_[0-9]+.res" ),
                            full.names = TRUE )
-  else
+} else {
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
                            full.names = TRUE )
-
-  cat( "\nData files: ", myFiles, "\n\n" )
+}
 
   # Determine the Monte Carlo sample size
   nSize  <- length( myFiles )
@@ -103,44 +93,80 @@ for( k in 1 : nExp ){
   nTsteps <- dimData$tSteps
   nVar <- dimData$nVars
 
-  cat( "Number of MC cases: ", nSize, "\n" )
-  cat( "Number of periods: ", nTsteps, "\n" )
+cat( "\nData details:\n" )
+cat( " Number of MC cases =", nSize, "\n" )
+cat( " Number of periods =", nTsteps, "\n" )
   nTsteps <- nTsteps - iniDrop
   if( nKeep != -1 )
     nTsteps <- min( nKeep, nTsteps )
-  cat( "Number of used periods: ", nTsteps, "\n" )
-  cat( "Number of variables: ", nVar, "\n\n" )
+cat( " Number of used periods =", nTsteps, "\n" )
+cat( " Number of variables =", nVar, "\n\n" )
 
-  cat( "Reading data from files...\n\n" )
+cat( "Reading data from files...\n" )
+
+# Function to read one experiment data (to be parallelized)
+readExp <- function( exper ) {
+  if( nExp > 1 ) {
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", exper, "_[0-9]+.res" ),
+                           full.names = TRUE )
+  } else {
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
+                           full.names = TRUE )
+  }
+  cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as a 3D array with labels
-  mcData[[ k ]] <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep )
-
-  cat( "Organizing and saving formatted data...\n" )
+  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
-  stats <- info.stats.lsd( mcData[[ k ]] )
+  stats <- info.stats.lsd( mc )
 
   # Insert a t column
   t <- as.integer( rownames( stats$avg ) )
-  Adata[[ k ]] <- as.data.frame( cbind( t, stats$avg ) )
-  Sdata[[ k ]] <- as.data.frame( cbind( t, stats$sd ) )
-  Mdata[[ k ]] <- as.data.frame( cbind( t, stats$max ) )
-  mdata[[ k ]] <- as.data.frame( cbind( t, stats$min ) )
+  A <- as.data.frame( cbind( t, stats$avg ) )
+  S <- as.data.frame( cbind( t, stats$sd ) )
+  M <- as.data.frame( cbind( t, stats$max ) )
+  m <- as.data.frame( cbind( t, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( Adata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_avg.csv" ),
+  write.csv( A, paste0( folder, "/", baseName, "", exper, "_aggr_avg.csv" ),
              row.names = FALSE )
-  write.csv( Sdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_sd.csv" ),
+  write.csv( S, paste0( folder, "/", baseName, "", exper, "_aggr_sd.csv" ),
              row.names = FALSE )
-  write.csv( Mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_max.csv" ),
+  write.csv( M, paste0( folder, "/", baseName, "", exper, "_aggr_max.csv" ),
              row.names = FALSE )
-  write.csv( mdata[[ k ]], paste0( folder, "/", baseName, "", k, "_aggr_min.csv" ),
+  write.csv( m, paste0( folder, "/", baseName, "", exper, "_aggr_min.csv" ),
              row.names = FALSE )
 
-  # Clean temp variables
-  rm( stats, t )
+  return( list( mc = mc, A = A, S = S, M = M, m = m ) )
 }
+
+# load each experiment in parallel
+cl <- makeCluster( detectCores( ) - 1 )     # initiate cluster for parallel loading
+clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop", "nKeep" ) )
+invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+data <- parLapplyLB( cl, 1 : nExp, readExp )
+
+# fill the lists to hold data
+mcData <- list()  # 3D Monte Carlo data
+Adata <- list()  # average data
+Sdata <- list()  # standard deviation data
+Mdata <- list()  # maximum data
+mdata <- list()  # minimum data
+
+for( k in 1 : nExp ) {                      # realocate data in separate lists
+  mcData[[ k ]] <- data[[ k ]]$mc
+  Adata[[ k ]] <- data[[ k ]]$A
+  Sdata[[ k ]] <- data[[ k ]]$S
+  Mdata[[ k ]] <- data[[ k ]]$M
+  mdata[[ k ]] <- data[[ k ]]$m
+}
+
+# free cluster & memory
+stopCluster( cl )
+rm( data )
+invisible( gc( verbose = FALSE ) )
+
 
 #******************************************************************
 #
@@ -449,6 +475,30 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ======= Average compound skills =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$sAvg[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$sAvg[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sAvg[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sAvg[ TmaskPlot ]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Average workers skills",
+              tit = "Workers skills",
+              subtit = paste( "MC runs =", nSize ) )
 
   #
   # ======= Productivity by firm type in sector 2 =======
@@ -1051,7 +1101,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 13 # number of statistics to run comparison
+  numStats <- 15 # number of statistics to run comparison
 
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
@@ -1228,6 +1278,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Workers skills"
+    units[[ stat ]] <- "Average workers skills"
+    temp <- mcData[[k]][ TmaskStat, "sAvg", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Wages Spread"
     units[[ stat ]] <- "Standard deviation wage (logs)"
     temp <- mcData[[k]][ TmaskStat, "wSD", ]
@@ -1278,6 +1341,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     n[ stat, k ] <- bPlotStats$n
     conf[ stat, , k ] <- bPlotStats$conf
     out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Entry"
+    units[[ stat ]] <- "Total entries in sector 2"
+    temp <- mcData[[k]][ TmaskStat, "nent2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
   }
 
   rm( temp, x )
@@ -1307,7 +1383,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                       out = outVal, group = outGrp, names = legends )
       title <- names[[ stat ]]
       subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ", .(nSize), " )" ) ) )
-      bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title, sub = subTitle )
+      bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
+           sub = subTitle, ylab = units[[ stat ]] )
     }
 
     # Create 2D stats table and performance comparison table
