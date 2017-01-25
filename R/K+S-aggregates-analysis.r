@@ -25,7 +25,8 @@ logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next2", "H1", "H2",
                                 "Mutot", "U", "V", "Lentry", "Lexit", "part",
-                                "tenure", "diff_w", "wGini", "wSD", "sAvg" ) )
+                                "tenure", "diff_w", "wGini", "wSD", "sTavg",
+                                "sVavg" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -477,28 +478,36 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Pre-change firms", "Post-change firms" ) )
 
   #
-  # ======= Average compound skills =======
+  # ======= Average tenure and vintage skills =======
   #
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] )
+    exps[[k]] <- list( Adata[[k]]$sTavg[ TmaskPlot ],
+                       Adata[[k]]$sVavg[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$sAvg[ TmaskPlot ] )
-    max[[k]] <- list( Mdata[[k]]$sAvg[ TmaskPlot ] )
+    min[[k]] <- list( mdata[[k]]$sTavg[ TmaskPlot ],
+                      mdata[[k]]$sVavg[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$sTavg[ TmaskPlot ],
+                      Mdata[[k]]$sVavg[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sAvg[ TmaskPlot ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$sAvg[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sAvg[ TmaskPlot ]  / sqrt( nSize ) )
+    lo[[k]] <- list( Adata[[k]]$sTavg[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sTavg[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$sVavg[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sVavg[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$sTavg[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sTavg[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$sVavg[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sVavg[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Average workers skills",
+              expCol = colors, xlab = "Time", ylab = "Average skills level",
               tit = "Workers skills",
-              subtit = paste( "MC runs =", nSize ) )
+              subtit = paste( "MC runs =", nSize ),
+              leg = c( "Tenure skills", "Vintage skills" ) )
 
   #
   # ======= Productivity by firm type in sector 2 =======
@@ -1101,7 +1110,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 15 # number of statistics to run comparison
+  numStats <- 16 # number of statistics to run comparison
 
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
@@ -1117,7 +1126,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     temp <- matrix(nrow = TmaxStat, ncol = nSize)
 
     stat <- stat + 1
-    names[[ stat ]] <- "GDP Growth"
+    names[[ stat ]] <- "GDP growth"
     units[[ stat ]] <- "Average GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
@@ -1138,7 +1147,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Volatility of GDP Growth Rate"
+    names[[ stat ]] <- "Volatility of GDP growth rate"
     units[[ stat ]] <- "Standard deviation of GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
@@ -1159,7 +1168,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Likelihood of Crises"
+    names[[ stat ]] <- "Likelihood of crises"
     units[[ stat ]] <- "Likelihood (probability) of crises in GDP"
     # Mark crises periods (= 1) when GDP growth is less than -3%
     for(j in 1 : nSize){
@@ -1187,7 +1196,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Productivity Growth"
+    names[[ stat ]] <- "Productivity growth"
     units[[ stat ]] <- "Average productivity growth rate"
     # Calculates periodic productivity growth rates for each MC series
     for(j in 1 : nSize)
@@ -1221,7 +1230,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Frequency of Full Employment"
+    names[[ stat ]] <- "Frequency of full employment"
     units[[ stat ]] <- "Frequency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
@@ -1265,7 +1274,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Tenure"
+    names[[ stat ]] <- "Workers tenure"
     units[[ stat ]] <- "Average employment time in same firm (periods)"
     temp <- mcData[[k]][ TmaskStat, "tenure", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -1278,9 +1287,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Workers skills"
-    units[[ stat ]] <- "Average workers skills"
-    temp <- mcData[[k]][ TmaskStat, "sAvg", ]
+    names[[ stat ]] <- "Workers tenure skills"
+    units[[ stat ]] <- "Average workers skills level"
+    temp <- mcData[[k]][ TmaskStat, "sTavg", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Workers vintage skills"
+    units[[ stat ]] <- "Average workers skills level"
+    temp <- mcData[[k]][ TmaskStat, "sVavg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -1304,7 +1326,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Income Concentration"
+    names[[ stat ]] <- "Income concentration"
     units[[ stat ]] <- "Workers' income Gini index"
     temp <- mcData[[k]][ TmaskStat, "wGini", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -1317,7 +1339,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Market Concentration"
+    names[[ stat ]] <- "Market concentration"
     units[[ stat ]] <- "Stadardized Herfindahl-Hirschman index in sector 2"
     temp <- mcData[[k]][ TmaskStat, "H2", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -1343,7 +1365,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Entry"
+    names[[ stat ]] <- "Entry of firms in the consumer-good market"
     units[[ stat ]] <- "Total entries in sector 2"
     temp <- mcData[[k]][ TmaskStat, "nent2", ]
     temp[ ! is.finite( temp ) ] <- NA

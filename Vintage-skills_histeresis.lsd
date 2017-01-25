@@ -922,8 +922,8 @@ Var: sTavg 1 s + n n	1
 Var: sTmax 0 n + n n
 Var: sTmin 1 n + n n	1
 Param: sTsd 0 s + n n	0
-Param: sVavg 0 n + n n	1
-Param: sVsd 0 n + n n	0
+Param: sVavg 0 s + n n	1
+Param: sVsd 0 s + n n	0
 Var: w 0 s + n n
 Var: diff_w 0 s + n n
 Var: dw 0 n + n n
@@ -2131,6 +2131,7 @@ END_DESCRIPTION
 
 Variable_nent1
 Number of entering firms in sector 1
+_INIT_
 
 END_DESCRIPTION
 
@@ -2954,6 +2955,7 @@ END_DESCRIPTION
 
 Variable_nent2
 Number of entering firms in sector 2
+_INIT_
 
 END_DESCRIPTION
 
