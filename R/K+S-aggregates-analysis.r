@@ -81,25 +81,25 @@ library( parallel, verbose = FALSE, quietly = TRUE )
 # Get first experiment file names
 if( nExp > 1 ) {
   myFiles <- list.files( path = folder, pattern = paste0( baseName, "1", "_[0-9]+.res" ),
-                           full.names = TRUE )
+                         full.names = TRUE )
 } else {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
-                           full.names = TRUE )
+  myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
+                         full.names = TRUE )
 }
 
-  # Determine the Monte Carlo sample size
-  nSize  <- length( myFiles )
-  # Get data set details from first file
-  dimData <- info.dimensions.lsd( myFiles[ 1 ] )
-  nTsteps <- dimData$tSteps
-  nVar <- dimData$nVars
+# Determine the Monte Carlo sample size
+nSize  <- length( myFiles )
+# Get data set details from first file
+dimData <- info.dimensions.lsd( myFiles[ 1 ] )
+nTsteps <- dimData$tSteps
+nVar <- dimData$nVars
 
 cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep != -1 )
-    nTsteps <- min( nKeep, nTsteps )
+nTsteps <- nTsteps - iniDrop
+if( nKeep != -1 )
+  nTsteps <- min( nKeep, nTsteps )
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", nVar, "\n\n" )
 
@@ -305,7 +305,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "GDP, Investment and Consumption",
+              tit = "GDP, investment and consumption",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "GDP", "Investment", "Consumption" ) )
 
@@ -315,23 +315,41 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
-  for( k in 1 : nExp ){
+  for( k in 1 : nExp ) {
 
+    # create the GDP @ 100% utilization series
+    Sgdp100 <- sqrt( Sdata[[k]]$GDP ^ 2 + Sdata[[k]]$Qu2e ^ 2 ) # very crude approximation
+    Agdp100 <- vector( "numeric", length = nTsteps )
+    for( i in 1 : nTsteps ) {
+      if( is.finite( Adata[[k]]$Qu2e[  i ] ) && Adata[[k]]$Qu2e[ i ] != 0 )
+        Agdp100[ i ] <- Adata[[k]]$GDP[ i ] / Adata[[k]]$Qu2e[ i ]
+      else
+        Agdp100[ i ] <- NA
+    }
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ) )
+    exps[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] ),
+                       log0( Agdp100[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ) )
+    min[[k]] <- list( log0( mdata[[k]]$GDP[ TmaskPlot ] ),
+                      log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$GDP[ TmaskPlot ] /
+                        min( Adata[[k]]$Qu2e[ TmaskPlot ], na.rm = TRUE ) ) )
     # MC confidence interval
     lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Agdp100[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sgdp100[ TmaskPlot ] / sqrt( nSize ) ) )
     hi[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ) )
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Agdp100[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sgdp100[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Logs",
-              tit = "GDP", subtit = paste( "MC runs =", nSize ) )
+              tit = "GDP", subtit = paste( "MC runs =", nSize ),
+              leg = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
   #
   # ======= Capacity utilization and labor market participation rates =======
@@ -361,7 +379,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Capacity Utilization and Participation Rates",
+              tit = "Capacity utilization and participation rates",
               subtit = paste( "capacity in sector 2 only / MC runs =", nSize ),
               leg = c( "Utilization", "Participation" ) )
 
@@ -393,7 +411,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Rate",
-              tit = "Unemployment and Vacancy Rates",
+              tit = "Unemployment and vacancy rates",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "Unemployment", "Vacancy" ) )
 
@@ -418,7 +436,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Wages in logs",
-              tit = "Real Wages Average",
+              tit = "Real wages average",
               subtit = paste( "MC runs =", nSize ) )
 
   #
@@ -442,7 +460,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Standard deviation of log wages",
-              tit = "Real Wages Dispersion",
+              tit = "Real wages dispersion",
               subtit = paste( "MC runs =", nSize ) )
 
   #
@@ -651,7 +669,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Weighted average mark-up rate",
-              tit = "Mark-up Average",
+              tit = "Mark-up average",
               subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ) )
 
   #
@@ -675,7 +693,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Workers' income Gini index",
-              tit = "Gini Index",
+              tit = "Gini index",
               subtit = paste( "MC runs =", nSize ) )
 
 
@@ -716,7 +734,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # === Bandpass filtered vacancy, unemployment and productivity ===
     #
 
-    title <- paste( "Shimer Puzzle (", legends[ k ], ")" )
+    title <- paste( "Shimer puzzle (", legends[ k ], ")" )
     subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
                        nSize, ")" )
 
@@ -1110,7 +1128,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 16 # number of statistics to run comparison
+  numStats <- 17 # number of statistics to run comparison
 
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
@@ -1187,6 +1205,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         }
       }
     }
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Capacity utilization"
+    units[[ stat ]] <- "Average capacity utilization rate in sector 2"
+    temp <- mcData[[k]][ TmaskStat, "Qu2e", ]
+    temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
     statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
@@ -1416,9 +1447,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       # Stats table
       table.stats <- cbind( table.stats, statsTb[ , , k ] )
       table.names <- cbind( table.names, c( paste0( "Avg[", k, "]" ),
-                                                          paste0( "SD[", k, "]" ),
-                                                          paste0( "Min[", k, "]" ),
-                                                          paste0( "Max[", k, "]" ) ) )
+                                            paste0( "SD[", k, "]" ),
+                                            paste0( "Min[", k, "]" ),
+                                            paste0( "Max[", k, "]" ) ) )
 
       # Performance comparison table
       perf.comp <- cbind( perf.comp, statsTb[ , 1, k ] / statsTb[ , 1, 1 ] )
@@ -1430,7 +1461,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       pval <- 2 * pt( - abs ( t ), df )
       perf.comp <- cbind( perf.comp, pval )
       perf.names <- cbind( perf.names, t( c( paste0( "Ratio[", k, "]" ),
-                                               paste0( "p-val[", k, "]" ) ) ) )
+                                             paste0( "p-val[", k, "]" ) ) ) )
     }
   }
 
