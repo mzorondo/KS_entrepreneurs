@@ -178,6 +178,7 @@ numParam  <- 5      # number of MC parameters to be estimated
 limOutl   <- 0.15   # quantile limits for graphs
 remOutl   <- TRUE   # remove outliers from graphs computations?
 crisisTh  <- -0.03  # crisis growth threshold
+crisisLen <- 3      # crisis minimum duration (periods)
 
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
@@ -258,8 +259,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                         "Phillips curve", "Okun curve" )
   shimer.param.mc <- array( dim = c( numParam, 4, nExp ) )
   param.mc.labels <- list( "b avg", "b se", "R2 avg", "R2 se" )
-  recovery.param <- array( dim = c( 2, nSize, nExp ) )
-  recovery.param.mc <- array( dim = c( 3, nExp ) )
+  recovery.param <- array( dim = c( 3, nSize, nExp ) )
+  recovery.param.mc <- array( dim = c( 6, nExp ) )
 
   # Calculate the data for each experiment and present it
 
@@ -361,23 +362,26 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       # Calculate average recovery times for unemployment time
       recovery <- FALSE
       recTime <- vector( mode = "numeric" )
-      lastTuAvg <- mcData[[ k ]][ 1, "TuAvg", j ]
-      lastCrisis <- 0
+      preCrisisTuAvg <- mcData[[ k ]][ warmUpStat, "TuAvg", j ]
+      lastCrisis <- warmUpStat
       for( i in ( warmUpStat + 1 ) : nTsteps ) {
-        if( recovery && mcData[[ k ]][ i, "TuAvg", j ] <= lastTuAvg ) {
+        if( recovery && mcData[[ k ]][ i, "TuAvg", j ] <= preCrisisTuAvg ) {
           recovery <- FALSE
+          if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
           recTime <- append( recTime, i - lastCrisis )
         }
         if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
-          lastTuAvg <- mcData[[ k ]][ i - 1, "TuAvg", j ]
+          preCrisisTuAvg <- mcData[[ k ]][ i - 1, "TuAvg", j ]
         }
       }
+
+      # prepare to consolidate MC results
       if( length( recTime ) > 0 )
-      recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ) )
+        recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ), length( recTime ) )
       else
-        recovery.param[ , j, k ] <- c( NA, NA )
+        recovery.param[ , j, k ] <- c( NA, NA, NA )
     }
 
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
@@ -533,8 +537,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     }
 
     # Calculate average recovery times for unemployment time
-    recovery.param.mc[ 1, k ] <- mean( recovery.param[ 1, , k ] )
-    recovery.param.mc[ 2, k ] <- mean( recovery.param[ 2, , k ] )
+    recovery.param.mc[ 1, k ] <- mean( recovery.param[ 1, , k ], na.rm = TRUE )
+    recovery.param.mc[ 2, k ] <- sd( recovery.param[ 1, , k ], na.rm = TRUE ) / sqrt( nSize )
+    recovery.param.mc[ 3, k ] <- mean( recovery.param[ 2, , k ], na.rm = TRUE )
+    recovery.param.mc[ 4, k ] <- sd( recovery.param[ 2, , k ], na.rm = TRUE ) / sqrt( nSize )
+    recovery.param.mc[ 5, k ] <- mean( recovery.param[ 3, , k ], na.rm = TRUE )
+    recovery.param.mc[ 6, k ] <- sd( recovery.param[ 3, , k ], na.rm = TRUE ) / sqrt( nSize )
   }
 
   rm( temp.series, temp.trends )
@@ -570,25 +578,27 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
 
   #
-  # ======= Recovery times table =======
+  # ======= Employment time recovery times table =======
   #
 
-  recovery <- matrix( c( mean( recovery.param[ 1, , 1 ], na.rm = TRUE ),
-                         mean( recovery.param[ 2, , 1 ], na.rm = TRUE ),
-                         sd( recovery.param[ 1, , 1 ], na.rm = TRUE ) / sqrt( nSize ) ) )
+  recovery <- matrix( c( recovery.param.mc[ 5, 1 ], recovery.param.mc[ 6, 1 ],
+                         recovery.param.mc[ 1, 1 ], recovery.param.mc[ 2, 1 ],
+                         recovery.param.mc[ 3, 1 ], recovery.param.mc[ 4, 1 ] ) )
   recovery.labels <- c( paste0( legends[ 1 ], "[1]" ) )
+
   if( nExp > 1 ){
     # Create 2D table
     for(k in 2 : nExp){
-      recovery <- cbind( recovery, c( mean( recovery.param[ 1, , k ], na.rm = TRUE ),
-                                      mean( recovery.param[ 2, , k ], na.rm = TRUE ),
-                                      sd( recovery.param[ 1, , k ], na.rm = TRUE ) / sqrt( nSize ) ) )
+      recovery <- cbind( recovery, c( recovery.param.mc[ 5, k ], recovery.param.mc[ 6, k ],
+                                      recovery.param.mc[ 1, k ], recovery.param.mc[ 2, k ],
+                                      recovery.param.mc[ 3, k ], recovery.param.mc[ 4, k ] ) )
       recovery.labels <- append( recovery.labels, paste0( legends[ k ], "[", k, "]" ) )
     }
   }
 
   colnames( recovery ) <- recovery.labels
-  rownames( recovery ) <- c( "Avg. recovery periods", "Std. dev. of recovery", "MC std. error" )
+  rownames( recovery ) <- c( "Avg. number of crisis", "(s.e.)", "Avg. recovery periods",
+                             "(s.e.)", "Std. dev. of recovery", "(s.e.)" )
 
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Unemployment time recovery after crisis ( all experiments )" )
@@ -596,7 +606,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( recovery, paste0( folder, "/", baseName, "", k, "_recovery.csv" ) )
+  write.csv( recovery, paste0( folder, "/", baseName, "", k, "_Tu_recovery.csv" ) )
 
 
   cat( "\nDone...\n" )

@@ -184,9 +184,12 @@ warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
+smoothing <- 1e5    # HP filter smoothing factor (lambda)
 lags      <- 4      # lags to analyze
 bPlotCoef <- 1.5    # boxplot whiskers extension from the box (0=extremes)
 bPlotNotc <- FALSE  # use boxplot notches
+crisisTh  <- -0.03  # crisis growth threshold
+crisisLen <- 3      # crisis minimum duration (periods)
 
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
@@ -1121,6 +1124,81 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # write to disk
     write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
   }
+
+  #
+  # ======= GDP long-term recovery times table =======
+  #
+
+  recovery.param <- array( dim = c( 3, nSize, nExp ) )
+  recovery.param.mc <- array( dim = c( 6, nExp ) )
+
+  for( k in 1 : nExp ) {      # for each experiment
+    for( j in 1 : nSize ) {   # for each MC case
+
+      # calculate long-term ex post growth rate trend
+      growthTrend <- hpfilter( mcData[[ k ]][ TmaskStat, "diff_GDP", j ], smoothing ) $ trend
+
+      # Calculate average recovery times for GDP to the pre-crisis trend
+      recovery <- FALSE
+      recTime <- vector( mode = "numeric" )
+      preCrisisGDP <- mcData[[ k ]][ warmUpStat, "GDP", j ]
+      lastCrisis <- warmUpStat
+      for( i in TmaskStat ) {
+        preCrisisGDP <- preCrisisGDP * ( 1 + growthTrend[ i - warmUpStat, 1 ] )
+        if( recovery && mcData[[ k ]][ i, "GDP", j ] >= preCrisisGDP ) {
+          recovery <- FALSE
+          if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
+            recTime <- append( recTime, i - lastCrisis )
+        }
+        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
+          recovery <- TRUE
+          lastCrisis <- i
+          preCrisisGDP <- mcData[[ k ]][ i - 1, "GDP", j ]
+        }
+      }
+
+      # prepare to consolidate MC results
+      if( length( recTime ) > 0 )
+        recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ), length( recTime ) )
+      else
+        recovery.param[ , j, k ] <- c( NA, NA, NA )
+    }
+
+    # Calculate average recovery times for the experiment
+    recovery.param.mc[ 1, k ] <- mean( recovery.param[ 1, , k ], na.rm = TRUE )
+    recovery.param.mc[ 2, k ] <- sd( recovery.param[ 1, , k ], na.rm = TRUE ) / sqrt( nSize )
+    recovery.param.mc[ 3, k ] <- mean( recovery.param[ 2, , k ], na.rm = TRUE )
+    recovery.param.mc[ 4, k ] <- sd( recovery.param[ 2, , k ], na.rm = TRUE ) / sqrt( nSize )
+    recovery.param.mc[ 5, k ] <- mean( recovery.param[ 3, , k ], na.rm = TRUE )
+    recovery.param.mc[ 6, k ] <- sd( recovery.param[ 3, , k ], na.rm = TRUE ) / sqrt( nSize )
+  }
+
+  recovery <- matrix( c( recovery.param.mc[ 5, 1 ], recovery.param.mc[ 6, 1 ],
+                         recovery.param.mc[ 1, 1 ], recovery.param.mc[ 2, 1 ],
+                         recovery.param.mc[ 3, 1 ], recovery.param.mc[ 4, 1 ] ) )
+  recovery.labels <- c( paste0( legends[ 1 ], "[1]" ) )
+
+  if( nExp > 1 ){
+    # Create 2D table
+    for(k in 2 : nExp){
+      recovery <- cbind( recovery, c( recovery.param.mc[ 5, k ], recovery.param.mc[ 6, k ],
+                                      recovery.param.mc[ 1, k ], recovery.param.mc[ 2, k ],
+                                      recovery.param.mc[ 3, k ], recovery.param.mc[ 4, k ] ) )
+      recovery.labels <- append( recovery.labels, paste0( legends[ k ], "[", k, "]" ) )
+    }
+  }
+
+  colnames( recovery ) <- recovery.labels
+  rownames( recovery ) <- c( "Avg. number of crisis", "(s.e.)", "Avg. recovery periods",
+                             "(s.e.)", "Std. dev. of recovery", "(s.e.)" )
+
+  textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
+  title <- paste( "GDP long-term trend recovery after crisis ( all experiments )" )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  title( main = title, sub = subTitle )
+
+  # Write table to the disk as CSV files for Excel
+  write.csv( recovery, paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
 
   #
   # ======= Comparison of experiments =======
