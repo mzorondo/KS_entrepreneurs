@@ -371,6 +371,10 @@ double Lexit2;					// labor exit rate in sector 2
 double Lvacan1;					// labor vacancy rate in sector 1
 double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
+double bankDeposits;			// Bank deposits
+double bankLoans;				// Bank loans (not defaulted)
+double bankLosses;				// Bank losses (defaulted loans)
+double bankLossesAcc;			// Bank accumulated losses
 double LSe;
 double d_cpi;
 double d_Am;
@@ -388,6 +392,8 @@ double dNtot;
 double dw;
 double GDP0;
 double GDP1;
+double cpi0;					// initial consumer price index
+double ppi0;					// initial producer price index
 double Am0;
 double TFP;
 double Debtot1;

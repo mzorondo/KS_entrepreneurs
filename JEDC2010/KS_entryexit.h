@@ -14,12 +14,14 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Kexp = 0;
 	cEntry = 0;
 	cExit = 0;
+	bankLosses = 0;									// bank losses in period
 	ColumnVector orders( F1max );					// count total orders in the last nexit1 periods
 	ColumnVector share( F2max );					// maximum market share in the last nexit2 periods
 	orders = 0;
 	share = 0;
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;	// exit statistics
 	int ent1, ent2, N2eff = F2(1);
+	double netLoss;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
@@ -32,7 +34,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		{
 			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
 			F1(1)--;								// update current number of firms in sector 1
-			cExit += Deb1(1, i) - NW1(1, i);		// account closing balances (likely losses)
+			netLoss = Deb1(1, i) - NW1(1, i);		// account closing balances
+			bankLosses += netLoss * Deb10ratio;		// bank burden
+			cExit += netLoss * ( 1 - Deb10ratio );	// shareholders burden
 
 			if ( ! ( orders( i ) >= exit1 ) )		// keep exit statistics
 				nexit1MS++;
@@ -59,10 +63,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 		ind_ee1( bestFirm ) = 0;					// "revive" best firm found
 		F1(1) = 1;									// update current number of firms in sector 1
-		NW1(1, bestFirm) = NW10*ppi(1);				// provide new capital and "forgive" debt
-		Deb1(1, bestFirm) = 0;
+		NW1(1, bestFirm) = NW10 * ppi(1);			// provide new capital
 		NW1m += NW1(1, bestFirm);
-		cEntry += NW1( 1, bestFirm );				// revival cost
+		Deb1(1, bestFirm) = NW1(1, bestFirm) * Deb10ratio;
+		cEntry += NW1( 1, bestFirm ) * ( 1 - Deb10ratio );	// revival equity
 	}
 	
 	NW1m /= F1(1);
@@ -83,7 +87,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			{
 				ind_ee2(j) = 1;						// Se impresa muore, ee2 = 1
 				F2(1)--;							// update current number of firms in sector 2
-				cExit += Deb2(1, j) - NW2(1, j);	// account closing balances (likely losses)
+				netLoss = Deb2(1, j) - NW2(1, j);	// account closing balances
+				bankLosses += netLoss * Deb20ratio;		// bank burden
+				cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
 				
 				if ( ! ( share( j ) >= exit2 ) )	// keep exit statistics
 					nexit2MS++;
@@ -113,7 +119,6 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		ind_ee2( bestFirm ) = 0;					// "revive" largest firm found
 		F2(1) = N2eff = 1;							// update current number of firms in sector 2
 		NW2( 1, bestFirm ) = NW20 * ppi( 1 );		// provide new capital and "forgive" debt
-		Deb2( 1, bestFirm ) = 0;
 		f2( 1, bestFirm ) = 1;						// firm takes all market
 		
 		double newKcost = 0;
@@ -133,7 +138,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		}
 		Km += K( bestFirm );
 		NW2m += NW2(1, bestFirm);
-		cEntry += NW2( 1, bestFirm ) + newKcost;	// revival cost
+		double totInv = NW2( 1, bestFirm ) + newKcost;
+		Deb2( 1, bestFirm ) = totInv * Deb20ratio;
+		cEntry += totInv * ( 1 - Deb20ratio );		// revival equity
 		N2eff++;
 	}
 	
@@ -316,7 +323,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				}
 			}
 			
-			cEntry += NW1(1, i);					// account entry cost
+			Deb1.Column( i ) = NW1(1, i) * Deb10ratio;	// borrow uncovered capital
+			cEntry += NW1(1, i) * ( 1 - Deb10ratio );	// account entry equity
 		}
 
 	if (next1 > nextmax1)
@@ -424,7 +432,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 							age[tt - 1][i - 1][j - 1] = 0;	// Eta macchine e zero
 						}
 				
-				cEntry += NW2( 1, j ) + n_mach( j ) * p1( 1, ( int ) fornit( jjj ) ) + Nm( 1, j );// entry cost
+			
+				double totInv = NW2( 1, j ) + n_mach( j ) * p1( 1, ( int ) fornit( jjj ) ) + Nm( 1, j );	// entry cost
+				Deb2.Column( j ) = totInv * Deb20ratio;	// borrow uncovered capital
+				cEntry += totInv * ( 1 - Deb20ratio );	// account entry equity
 			}
 			else									// Entra impresa medio piccola
 			{
@@ -447,7 +458,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 //				p2.Column(j) = cpi;
 				p2.Column(j) = pmin;
 				
-				cEntry += NW2( 1, j );				// entry cost
+				Deb2.Column( j ) = NW2( 1, j ) * Deb20ratio;// borrow uncovered capital
+				cEntry += NW2( 1, j ) * ( 1 - Deb20ratio );	// account entry equity
 			}
 			
 			F2(1)++;								// update number of firms

@@ -60,8 +60,8 @@ void INITIALIZE(void)
 	diff_w = 0;
 	wSD = 0;							// log wages standard deviation
 
-	cpi = ( 1 + mu20 ) * w0 / A0;		// Inizializzo cpi
-	ppi = ( 1 + mu1 ) * w0 / ( A0 * a );
+	cpi = cpi0 = ( 1 + mu20 ) * w0 / A0;// Inizializzo cpi
+	ppi = ppi0 = ( 1 + mu1 ) * w0 / ( A0 * a );
 	diff_cpi = 0;
 
 	mc1 = log( F10 * NW10 + 1 );		// initial market conditions indexes
@@ -159,6 +159,7 @@ void INITIALIZE(void)
 		A1( i ) = A0;
 		c1( i ) = w0 / ( A0 * a );
 		NW1.Column( i ) = NW10;
+		Deb1.Column( i ) = NW10 * Deb10ratio;	// borrow uncovered capital
 		p1.Column( i ) = ( 1 + mu1 ) * w0 / ( A0 * a );
 		f1.Column( i ) = 1.0 / F10;
 
@@ -214,7 +215,7 @@ void INITIALIZE(void)
 		c2.Column( j ) = w0 / A0;
 		p2.Column( j ) = ( 1 + mu20 ) * w0 / A0;
 		f2.Column( j ) = 1.0 / F20;		
-
+		
 		if (flagTC == 2 && flagTCGEN == 1)	// Con progresso tecnico deterministico inizializzo
 		{									// per scrappare tutte macchine ogni turno
 			SI.Column( j ) = K0;
@@ -257,6 +258,8 @@ void INITIALIZE(void)
 	else
 		D20 = LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
 
+	double totInv;
+	
 	for ( j = 1; j <= F20; ++j )		// initialize the remaining operating firms values
 	{
 		D2.Column( j ) = D20 / F20;
@@ -265,10 +268,15 @@ void INITIALIZE(void)
 		N.Column( j ) = iota * D20 / F20;
 		Nm.Column( j ) =  cpi( 1 ) * iota * D20 / F20;
 		S2.Column( j ) = cpi( 1 ) * D20 / F20;
+		totInv = NW20 + ppi( 1 ) * round( K0 / dim_mach ) + Nm( 1, 1 );
+		Deb2.Column( j ) = totInv * Deb20ratio;	// borrow uncovered capital
 	}
 	
-	cEntry =  F10 * NW10 + F20 * ( NW20 + ppi( 1 ) * K0 / dim_mach + Nm( 1, 1 ) ); // entry investment
+	cEntry =  F10 * NW10 * ( 1 - Deb10ratio ) + F20 * totInv * ( 1 - Deb20ratio ); // entry equity investment
 	cExit = 0;
+	bankLoans = F10 * NW10 * Deb10ratio + F20 * totInv * Deb20ratio;
+	bankDeposits = F10 * NW10 + F20 * NW20;
+	bankLossesAcc = bankLosses = 0;
 	
 	// check if existing savings can afford firms' initial costs
 	if ( cEntry > Sav0 )

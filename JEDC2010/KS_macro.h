@@ -154,6 +154,11 @@ void MACRO(void)									// Calcolo variabili macro
 		else 										// Dividere per LDprod per non conteggiare lavoratori R&D
 			Am(1) += 0.5 * A1(i) * f1( 1, i );		// "proxy" measure when labor market collapse
 	}
+	
+	// update bank balance sheet
+	bankDeposits = NWtot1 + NWtot2 + SavAcc;
+	bankLoans = Debtot1 + Debtot2;
+	bankLossesAcc += bankLosses;
 
 	if (flagFRONT == 1 && flagFRONTEX == 3)
 	{

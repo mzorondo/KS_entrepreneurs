@@ -25,6 +25,7 @@ Label Root
 
 			}
 
+			Param: Deb10ratio
 			Param: F10
 			Param: F1f
 			Param: F1max
@@ -158,6 +159,7 @@ Label Root
 
 			}
 
+			Param: Deb20ratio
 			Param: F20
 			Param: F2max
 			Param: F2min
@@ -468,6 +470,7 @@ Label Root
 		Param: tr
 		Param: trChg
 		Param: Lambda
+		Param: LambdaMin
 		Param: omicron
 		Var: Am
 		Var: d_Am
@@ -488,6 +491,7 @@ Label Root
 		Var: Sav
 		Var: SavAcc
 		Var: Tax
+		Var: bankLossesAcc
 		Var: cEntry
 		Var: cExit
 		Var: iNet
@@ -573,6 +577,7 @@ Param: rChg 0 n + n n	0.005
 Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: Lambda 0 n + n n	2
+Param: LambdaMin 0 n + n n	0
 Param: omicron 0 n + n n	0.5
 Var: Am 1 s + n n	1
 Var: d_Am 0 s + n n
@@ -593,12 +598,14 @@ Var: LD 0 s + n n
 Var: Sav 0 s + n n
 Var: SavAcc 0 s + n n
 Var: Tax 0 s + n n
+Var: bankLossesAcc 0 n + n n
 Var: cEntry 0 s + n n
 Var: cExit 0 s + n n
 Var: iNet 0 s + n n
 Var: regChg 0 n + n n
 
 Object: CapitalMkt C	1
+Param: Deb10ratio 0 n + n n	0
 Param: F10 0 n + n n	20
 Param: F1f 0 n + n n	50
 Param: F1max 0 n + n n	100
@@ -688,6 +695,7 @@ Var: _growth1 0 s + n n
 Var: _growthS1 0 n + n n
 
 Object: ConsumerMkt C	1
+Param: Deb20ratio 0 n + n n	0
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
@@ -1541,6 +1549,12 @@ _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
 
+Parameter_LambdaMin
+Credit absolute floor
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_omicron
 Parameter determining the sensitivity of entry to the liquid assets vs. debt ratio (0 <= omicron <= 1).
 _INIT_
@@ -1685,6 +1699,11 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_bankLossesAcc
+Bank accumulated losses (can be negative because of proceedings from healthy exiting firms)
+
+END_DESCRIPTION
+
 Variable_cEntry
 Entry investments in current period, can be deducted from accumulated consumer savings according to flagCN
 _INIT_
@@ -1713,6 +1732,12 @@ Object_CapitalMkt
 Contains the supply side of the capital goods market (sector 1 firms)
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_Deb10ratio
+Debt-to-equity initial ratio in sector 1 (0=only equity)
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_F10
@@ -2273,6 +2298,12 @@ Object_ConsumerMkt
 Contains the supply side of the consumer goods market (sector 2 firms)
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_Deb20ratio
+Debt-to-equity initial ratio in sector 2 (0=only equity)
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_F20

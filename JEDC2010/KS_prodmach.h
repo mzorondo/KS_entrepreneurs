@@ -15,6 +15,10 @@ void PRODMACH(void)								// Produzione imprese macchinari
 		Debmax1(i) = Lambda*S1(2, i);
 		if (Lambda*NW1(2, i) > Debmax1(i))
 			Debmax1(i) = Lambda*NW1(2, i);
+		
+		// define an absolute floor to maximum debt prudential limit
+		Debmax1( i ) = max( Debmax1( i ), LambdaMin * ppi( 1 ) / ppi0 );
+		
 		if (Debmax1(i) > Deb1(2, i))
 			debres1(i) = Debmax1(i) - Deb1(2, i);
 		else 

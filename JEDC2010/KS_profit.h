@@ -83,9 +83,10 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		else											// firm should not die because of financial reason
 			if (NW1(1, i) <= 0)							// so adjust NW1 and Deb1 if needed
 			{
-				cExit += - NW1(1, i) + 0.1 + Deb1(1, i);	// account losses
+				double totInv = - NW1(1, i) + 0.1 + Deb1(1, i);	// account losses
 				NW1(1, i) = 0.1;
-				Deb1(1, i) = 0;
+				Deb1(1, i) = totInv * Deb10ratio;
+				cExit += totInv * ( 1 - Deb10ratio );	// new equity
 			}
 
 		Pitot1 += Pi1(i);								// Profitti industria 1

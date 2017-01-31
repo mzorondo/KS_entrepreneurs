@@ -175,6 +175,9 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		if (Lambda*NW2(2, j) > Debmax2(j))
 			Debmax2(j) = Lambda*NW2(2, j);
 		
+		// define an absolute floor to maximum debt prudential limit
+		Debmax2( j ) = max( Debmax2( j ), LambdaMin * ppi( 1 ) / ppi0 );
+		
 		if (Debmax2(j) > Deb2(2, j))
 			debres2(j) = Debmax2(j) - Deb2(2, j);
 		else 
@@ -219,7 +222,8 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			if ( die( i ) > 0 )
 			{
 				S1(1, i) += die(i);  		// Ricevono pagamento imprese morte fine periodo precedente
-				cExit += die( i );
+				cExit += die( i ) * ( 1 - Deb20ratio );
+				bankLosses += die( i ) * Deb20ratio;
 			}
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only

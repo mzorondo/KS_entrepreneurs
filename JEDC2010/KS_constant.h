@@ -48,8 +48,9 @@ double Phi2;			// Perc. capitale max. imprese entranti settore 2
 double Phi1;			// Perc. capitale min. imprese entranti settore 2
 
 double Lambda;			// Regola credito massimo
+double LambdaMin;		// Credit floor
 
-double mu20;				// Mark-up industria 2 (0.18 - 0.3)
+double mu20;			// Mark-up industria 2 (0.18 - 0.3)
 double mu1;				// Mark-up industria 1
 double upsilon;			// Parametro variazione mark-up flessibile (0.075)
 
@@ -101,6 +102,8 @@ double A0;				// Inizializzazione produttività
 double LS0;				// Inizializzazione offerta lavoro iniziale
 double NW10;			// Inizializzazione ricchezza netta
 double NW20;
+double Deb10ratio;		// Debt-to-equity initial ratio
+double Deb20ratio;
 double Sav0;			// Initial consumer savings (to pay for firms entry)
 double w0;				// Inizializzazione salario
 double K0;				// Inizializzazione stock capitale iniziale

@@ -259,6 +259,7 @@ WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
 // set K+S country parameters
 WRITE_COUNTRY( T, max_step );
 WRITE_COUNTRY( Lambda, V( "Lambda" ) );
+WRITE_COUNTRY( LambdaMin, V( "LambdaMin" ) );
 WRITE_COUNTRY( Phi1, V( "Phi1" ) );
 WRITE_COUNTRY( Phi2, V( "Phi2" ) );
 WRITE_COUNTRY( Phi3, V( "Phi3" ) );
@@ -294,6 +295,8 @@ WRITE_COUNTRY( zeta1, V( "zeta1" ) );
 WRITE_COUNTRY( zeta2, V( "zeta2" ) );
 WRITE_COUNTRY( A0, V( "A0" ) );
 WRITE_COUNTRY( Crec, V( "Crec" ) );
+WRITE_COUNTRY( Deb10ratio, V( "Deb10ratio" ) );
+WRITE_COUNTRY( Deb20ratio, V( "Deb20ratio" ) );
 WRITE_COUNTRY( F10, V( "F10" ) );
 WRITE_COUNTRY( F20, V( "F20" ) );
 WRITE_COUNTRY( F1min, V( "F1min" ) );
@@ -499,6 +502,13 @@ Net interest expenses (the bank net operating costs & revenues balance,
 negative if bank is profitable).
 */
 RESULT( V_O_COUNTRY( iNet, 1 ) )
+
+EQUATION( "bankLossesAcc" )
+/*
+Bank accumulated losses (can be negative because of proceedings from
+healthy exiting firms).
+*/
+RESULT( V_COUNTRY( bankLossesAcc ) )
 
 EQUATION( "Sav" )
 /*
