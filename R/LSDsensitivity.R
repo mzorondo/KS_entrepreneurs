@@ -196,8 +196,8 @@ ww.test <- function( time.series, window.size ) {
 ergodicity.lsd <- function( data, vars, start.period = 0, signif = 0.05,
                             digits = 2, ad.method = "asymptotic" ) {
 
-  stats <- c( "avg ADF", "ADF rej", "avg PP", "PP rej",
-              "avg KPSS", "KPSS rej", "avg KS", "KS rej", "AD", "WW" )
+  stats <- c( "avg ADF", "rej ADF", "avg PP", "rej PP", "avg KPSS", "rej KPSS",
+              "avg BDS", "rej BDS", "avg KS", "rej KS", "AD", "WW" )
   statErgo <- data.frame( matrix( nrow = length( vars ), ncol = length( stats ),
                                   dimnames = list( vars, stats ) ) )
   nTsteps <- length( data[ , 1, 1 ] )
@@ -205,34 +205,52 @@ ergodicity.lsd <- function( data, vars, start.period = 0, signif = 0.05,
   if( start.period >= nTsteps )
     stop( "Invalid start period" )
 
-  # do stationarity and KS tests individually for each variable
+  # do tests individually for each variable
   for( j in vars ) {
     # extract each series as a matrix where time in is the rows
     # and MC instances in the columns
     series <- data[ start.period : nTsteps, j, ]
     series.list <- list( )
-    sumADF <- sumPP <- sumKPSS <- sumKS <-
-      rejADF <- rejPP <- rejKPSS <- rejKS <- 0
+    nADF <- nPP <- nKPSS <- nBDS <- nKS <-
+      sumADF <- sumPP <- sumKPSS <- sumBDS <- sumKS <-
+      rejADF <- rejPP <- rejKPSS <- rejBDS <- rejKS <- 0
     # test all instances for stationarity
     for( n in 1 : nSize ) {
       series.list[[ n ]] <- series[ , n ]
-      adf <- pp <- 1
-      kpss <- 0
+      adf <- pp <- kpss <- bds <- NA
       try( adf <- adf.test( series[ , n ] )$p.value, silent = TRUE )
+      if( is.finite( adf ) ) {
+        nADF <- nADF + 1
+        sumADF <- sumADF + adf
+        if( adf < signif ) rejADF <- rejADF + 1
+      }
       try( pp <- PP.test( series[ , n ] )$p.value, silent = TRUE )
+      if( is.finite( pp ) ) {
+        nPP <- nPP + 1
+        sumPP <- sumPP + pp
+        if( pp < signif ) rejPP <- rejPP + 1
+      }
       try( kpss <- kpss.test( series[ , n ] )$p.value, silent = TRUE )
-      sumADF <- sumADF + adf
-      sumPP <- sumPP + pp
-      sumKPSS <- sumKPSS + kpss
-      if( adf < signif ) rejADF <- rejADF + 1
-      if( pp < signif ) rejPP <- rejPP + 1
-      if( kpss < signif ) rejKPSS <- rejKPSS + 1
+      if( is.finite( kpss ) ) {
+        nKPSS <- nKPSS + 1
+        sumKPSS <- sumKPSS + kpss
+        if( kpss < signif ) rejKPSS <- rejKPSS + 1
+      }
+      try( bds <- mean( bds.test( series[ , n ] )$p.value, na.rm = TRUE ), silent = TRUE )
+      if( is.finite( bds ) ) {
+        nBDS <- nBDS + 1
+        sumBDS <- sumBDS + bds
+        if( bds < signif ) rejBDS <- rejBDS + 1
+      }
       if( n < nSize )
         for( m in ( n + 1 ) : nSize ) {
-          ks <- 0
+          ks <- NA
           try( ks <- ks.test( series[ , n ], series[ , m ] )$p.value, silent = TRUE )
-          sumKS <- sumKS + ks
-          if( ks < signif ) rejKS <- rejKS + 1
+          if( is.finite( ks ) ) {
+            nKS <- nKS + 1
+            sumKS <- sumKS + ks
+            if( ks < signif ) rejKS <- rejKS + 1
+          }
         }
     }
     # do Anderson-Darling for same distribution function
@@ -241,9 +259,30 @@ ergodicity.lsd <- function( data, vars, start.period = 0, signif = 0.05,
     ww <- ww.test( series.list,
                    floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
                           / nSize + 1 ) )$p.value
-    statErgo[ j, ] <- c( sumADF / nSize, rejADF / nSize, sumPP / nSize, rejPP / nSize,
-                         sumKPSS / nSize, rejKPSS / nSize, sumKS / ( nSize * ( nSize - 1 ) / 2 ),
-                         rejKS / ( nSize * ( nSize - 1 ) ), ad, ww )
+
+    avgADF <- rADF <- avgPP <- rPP <- avgKPSS <- rKPSS <- avgBDS <- rBDS <- avgKS <- rKS <- NA
+    if( nADF > 0 ) {
+      avgADF <- sumADF / nADF
+      rADF <- rejADF / nADF
+    }
+    if( nPP > 0 ) {
+      avgPP <- sumPP / nPP
+      rPP <- rejPP / nPP
+    }
+    if( nKPSS > 0 ) {
+      avgKPSS <- sumKPSS / nKPSS
+      rKPSS <- rejKPSS / nKPSS
+    }
+    if( nBDS > 0 ) {
+      avgBDS <- sumBDS / nBDS
+      rBDS <- rejBDS / nBDS
+    }
+    if( nKS > 0 ) {
+      avgKS <- sumKS / nKS
+      rKS <- rejKS / nKS
+    }
+    statErgo[ j, ] <- c( avgADF, rADF, avgPP, rPP, avgKPSS, rKPSS,
+                         avgBDS, rBDS, avgKS, rKS, ad, ww )
   }
 
   return( format( round( statErgo, digits = digits ), nsmall = digits ) )

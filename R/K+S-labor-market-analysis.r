@@ -406,9 +406,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     if( remOutl ) {
       subTitle <- paste0( "Outliers removed, included percentiles = ",
                           limOutl * 100, "-", ( 1 - limOutl ) * 100,
-                          " / MC case = ", mcCase )
+                          " / MC case = ", mcCase, " / period = ", warmUpStat, " - ", nTsteps )
     } else {
-      subTitle <- paste( "MC case =", mcCase )
+      subTitle <- paste( "MC case =", mcCase, "/ period =", warmUpStat, "-", nTsteps )
     }
 
     plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ],
@@ -525,7 +525,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     textplot( plot.results, cmar = 1, cex = 1.0 )
     title <- paste( "Summary Statistics (", legends[ k ], ")" )
     subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
-                       mcCase, ")" )
+                       mcCase, "/ period =", warmUpStat, "-", nTsteps, ")" )
     title( main = title, sub = subTitle )
 
     # Find MC results for curves parameters
@@ -570,7 +570,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( formatC( curves.param, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Curves Fitting ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
@@ -602,7 +603,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Unemployment time recovery after crisis ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel

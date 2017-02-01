@@ -190,6 +190,7 @@ bPlotCoef <- 1.5    # boxplot whiskers extension from the box (0=extremes)
 bPlotNotc <- FALSE  # use boxplot notches
 crisisTh  <- -0.03  # crisis growth threshold
 crisisLen <- 3      # crisis minimum duration (periods)
+crisisPre <- 4      # pre-crisis period to base trend start (>=1)
 
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
@@ -965,10 +966,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title <- paste( "Key statistics and unit roots tests for cycles (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .(lowP),
                                             "Q / high = ", .(highP), "Q / order = ", .(bpfK),
-                                            " / MC runs = ", .(nSize), " )" ) ) ),
+                                            " / MC runs = ", .(nSize), " / period = ",
+                                            .(warmUpStat), " - ", .(nTsteps), " )" ) ) ),
                        eval( bquote( paste0( "( ADF test H0: there are unit roots / non-stationary at ",
-                                             .( (1 - CI) * 100),"% level", " / period = ",
-                                             warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
+                                             .( (1 - CI) * 100),"% level", " )" ) ) ), sep ="\n" )
     title( main = title, sub = subTitle )
 
     #
@@ -1089,10 +1090,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title <- paste( "Correlation structure for GDP (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( non-rate/ratio series are Baxter-King bandpass-filtered, low = ",
                                              .(lowP), "Q / high = ", .(highP), "Q / order = ", .(bpfK),
-                                             " / MC runs = ", .(nSize), " )" ) ) ),
+                                             " / MC runs = ", .(nSize), " / period = ",
+                                             .(warmUpStat), " - ", .(nTsteps), " )" ) ) ),
                        eval( bquote ( paste0( "( test H0: lag coefficient is not significant at ",
-                                              .( (1 - CI) * 100),"% level", " / period = ",
-                                              warmUpStat, " - ", nTsteps, ")" ) ) ), sep ="\n" )
+                                              .( (1 - CI) * 100),"% level", " )" ) ) ), sep ="\n" )
 
     textplot( formatC( corr.struct.1, digits = sDigits, format = "g" ), cmar = 1 )
     title( main = title, sub = subTitle )
@@ -1117,9 +1118,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
-    title( main = paste( "Stationarity and ergodicity tests (", legends[ k ], ")" ),
-           sub = paste( "Average p-values for testing H0 and rate of rejection of H0\nADF/PP H0: non-stationary, KPSS H0: stationary, KS/AD/WW H0: ergodic\n( significance =",
-                        1 - CI, "/ period =", warmUpStat, "-", nTsteps, ")" ) )
+    title( main = paste( "Stationarity, i.i.d. and ergodicity tests (", legends[ k ], ")" ),
+           sub = paste( "( average p-values for testing H0 and rate of rejection of H0 / MC runs =", nSize, "/ period =", warmUpStat, "-", nTsteps, ")\n ( ADF/PP H0: non-stationary, KPSS H0: stationary, BDS H0: i.i.d., KS/AD/WW H0: ergodic )\n( significance =",
+                        1 - CI, ")" ) )
 
     # write to disk
     write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
@@ -1131,37 +1132,61 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   recovery.param <- array( dim = c( 3, nSize, nExp ) )
   recovery.param.mc <- array( dim = c( 6, nExp ) )
+  recovery.cases <- array( data = 0, dim = c( 2 , nExp ) )
+  recovery.starts <- recovery.times <- list( )
 
   for( k in 1 : nExp ) {      # for each experiment
     for( j in 1 : nSize ) {   # for each MC case
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( mcData[[ k ]][ TmaskStat, "diff_GDP", j ], smoothing ) $ trend
+      growthTrend <- hpfilter( mcData[[ k ]][ , "diff_GDP", j ], smoothing ) $ trend[ , 1 ]
 
       # Calculate average recovery times for GDP to the pre-crisis trend
       recovery <- FALSE
-      recTime <- vector( mode = "numeric" )
-      preCrisisGDP <- mcData[[ k ]][ warmUpStat, "GDP", j ]
+      recStart <- recTime <- vector( mode = "numeric" )
+      preCrisisGDP <- log( mean( mcData[[ k ]][ ( warmUpStat - crisisPre + 1 ) : warmUpStat, "GDP", j ] ) )
+      gTrend <- mean( growthTrend[ ( warmUpStat - crisisPre + 1 ) : warmUpStat ], na.rm = TRUE )
       lastCrisis <- warmUpStat
       for( i in TmaskStat ) {
-        preCrisisGDP <- preCrisisGDP * ( 1 + growthTrend[ i - warmUpStat, 1 ] )
-        if( recovery && mcData[[ k ]][ i, "GDP", j ] >= preCrisisGDP ) {
+        preCrisisGDP <- preCrisisGDP + gTrend
+        if( recovery && log( mcData[[ k ]][ i, "GDP", j ] ) >= preCrisisGDP ) {
           recovery <- FALSE
-          if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
+          if( i - lastCrisis > crisisLen ) {       # record only crisis lasting longer than x periods
+            recStart <- append( recStart, lastCrisis )
             recTime <- append( recTime, i - lastCrisis )
+        }
         }
         if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
-          preCrisisGDP <- mcData[[ k ]][ i - 1, "GDP", j ]
+          preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ), "GDP", j ] ) )
+          gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
         }
       }
 
+      # # end last crisis, if any
+      # if( recovery )
+      #   if( i - lastCrisis > crisisLen ) {
+      #     recStart <- append( recStart, lastCrisis )
+      #     recTime <- append( recTime, i - lastCrisis )
+      #   }
+
       # prepare to consolidate MC results
-      if( length( recTime ) > 0 )
+      if( length( recTime ) > 0 ) {
         recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ), length( recTime ) )
-      else
+
+        # record case with more/longer crisis
+        rankCr <- mean( recTime ) * length( recTime )
+        if( rankCr > recovery.cases[ 2, k ] ) {
+          recovery.cases[ 1, k ] <- j
+          recovery.cases[ 2, k ] <- rankCr
+          recovery.times[[ k ]] <- recTime
+          recovery.starts[[ k ]] <- recStart
+        }
+
+      } else {
         recovery.param[ , j, k ] <- c( NA, NA, NA )
+    }
     }
 
     # Calculate average recovery times for the experiment
@@ -1194,11 +1219,60 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "GDP long-term trend recovery after crisis ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")\n",
+                     "( crisis definition: GDP contraction larger than", abs( crisisTh ) * 100,
+                     "%, for more than", crisisLen, "periods )\n",
+                     "( pre-crisis trend estimated using an HP filter with smoothing parameter =",
+                     smoothing, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
+
+  #
+  # ======= GDP recovery sample run plot =======
+  #
+
+  for( k in 1 : nExp ) {      # for each experiment
+    j <- recovery.cases[ 1, k ]                         # selected MC run
+    if( j == 0 )                                        # no crisis?
+      next( )
+
+    y <- log( mcData[[ k ]][ TmaskStat, "GDP", j ] )    # log GDP series
+
+    # plot base chart
+    title <- paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" )
+    subTitle <- paste( "( dashed line: pre-crisis trend / gray boxes: trend recovey period / MC case =", j,
+                       "/ period =", warmUpStat, "-", nTsteps, ")" )
+    yMin = 0.99 * min( y, na.rm = TRUE )
+    yMax <- 1.01 * max( y, na.rm = TRUE )
+
+    plot( x = TmaskStat, y = y, ylim = c( yMin, yMax ), type = "l",
+          main = title, sub = subTitle, xlab = "Time", ylab = "Logs" )
+
+    growthTrend <- hpfilter( mcData[[ k ]][ , "diff_GDP", j ], smoothing ) $ trend[ , 1 ]
+
+    # mark crisis and plot trend lines
+    preCrisisTrend <- c( rep( NA , nTsteps ) )
+    for( i in 1 : length( recovery.starts[[ k ]] ) ) {
+      start <- recovery.starts[[ k ]][ i ]
+      end <- start + recovery.times[[ k ]][ i ]
+      polygon( x = c( start, start, end, end ), y = c( yMax, yMin, yMin, yMax ),
+               col = "gray90", border = NA )
+
+      preCrisisTrend[ start - 1 ] <- log( mean( mcData[[ k ]][ ( start - crisisPre ) : ( start - 1 ), "GDP", j ] ) )
+      gTrend <- mean( growthTrend[ ( start - crisisPre ) : ( start - 1 ) ], na.rm = TRUE )
+      for( t in start : end )
+        preCrisisTrend[ t ] <- preCrisisTrend[ t - 1 ] + gTrend
+
+      lines( x = start : end, y = preCrisisTrend[ start : end ],
+             type = "l", lty = "dotted" )
+    }
+
+    # replot GDP curve
+    lines( x = TmaskStat, y = y, ylim = c( yMin, yMax ), type = "l" )
+  }
 
   #
   # ======= Comparison of experiments =======
@@ -1513,7 +1587,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
                       out = outVal, group = outGrp, names = legends )
       title <- names[[ stat ]]
-      subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ", .(nSize), " )" ) ) )
+      subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
+                                              .(nSize), " / period = ", .(warmUpStat), " - ", .(nTsteps), " )" ) ) )
       bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
            sub = subTitle, ylab = units[[ stat ]] )
     }
@@ -1549,7 +1624,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( formatC( table.stats, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Monte Carlo Analysis ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =", nSize, ")" )
+  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
@@ -1566,7 +1642,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( perf.comp, digits = sDigits, format = "g" ), cmar = 1 )
     title <- paste( "Performance Comparison ( all experiments )" )
-    subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =", nSize, ")" )
+    subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =",
+                       nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV files for Excel
