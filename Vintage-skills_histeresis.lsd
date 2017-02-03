@@ -96,6 +96,7 @@ Label Root
 			Var: next1
 			Var: ppi
 			Var: quits1
+			Var: retires1
 			Var: sAvg1
 			Var: sTmin1
 			Var: wAvg1
@@ -130,6 +131,7 @@ Label Root
 				Var: _Qd2
 				Var: _Qf2
 				Var: _Qp2e
+				Var: _Qp2p
 				Var: _d_Qd2e
 				Var: _Qu2e
 				Var: _S2
@@ -155,6 +157,7 @@ Label Root
 				Var: _oldVint2
 				Var: _postChg2
 				Var: _quits2
+				Var: _retires2
 				Var: _size2
 
 			}
@@ -276,6 +279,8 @@ Label Root
 			Var: qMin2
 			Var: qNavg2
 			Var: quits2
+			Var: quits2exit
+			Var: retires2
 			Var: rwAvgPreChg2
 			Var: rwAvgPostChg2
 			Var: sAvg2
@@ -363,6 +368,8 @@ Label Root
 			Var: rw
 			Var: applAvg
 			Var: part
+			Var: quits
+			Var: retires
 			Var: searchProb
 			Var: tenure
 			Var: TeAvg
@@ -577,7 +584,7 @@ Param: rChg 0 n + n n	0.005
 Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: Lambda 0 n + n n	2
-Param: LambdaMin 0 n + n n	0
+Param: LambdaMin 0 n + n n	20000
 Param: omicron 0 n + n n	0.5
 Var: Am 1 s + n n	1
 Var: d_Am 0 s + n n
@@ -598,7 +605,7 @@ Var: LD 0 s + n n
 Var: Sav 0 s + n n
 Var: SavAcc 0 s + n n
 Var: Tax 0 s + n n
-Var: bankLossesAcc 0 n + n n
+Var: bankLossesAcc 0 s + n n
 Var: cEntry 0 s + n n
 Var: cExit 0 s + n n
 Var: iNet 0 s + n n
@@ -660,7 +667,7 @@ Var: JO1 0 n + n n
 Var: L1e 1 n + n n	0
 Var: LD1tot 0 s + n n
 Var: LD1dtot 0 s + n n
-Var: LD1rdtot 0 s + n n
+Var: LD1rdtot 0 n + n n
 Var: Lentry1e 0 n + n n
 Var: Lexit1e 0 n + n n
 Var: Lvacan1e 0 n + n n
@@ -676,6 +683,7 @@ Var: nent1 0 s + n n
 Var: next1 0 s + n n
 Var: ppi 0 s + n n
 Var: quits1 0 n + n n
+Var: retires1 0 n + n n
 Var: sAvg1 1 n + n n	1
 Var: sTmin1 1 n + n n	1
 Var: wAvg1 0 n + n n
@@ -700,7 +708,7 @@ Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
 Param: K0 0 n + n n	800
-Param: NW20 0 n + n n	2500
+Param: NW20 0 n + n n	5000
 Param: b 0 n + n n	3
 Param: d2 0 n + n n	0
 Param: e0 0 n + n n	1
@@ -754,7 +762,7 @@ Var: A2sd 0 s + n n
 Var: D2tot 0 n + n n
 Var: DF2 0 s + n n
 Var: EItot 0 s + n n
-Var: Eavg2 1 s + n n	0
+Var: Eavg2 1 n + n n	0
 Var: Em2 0 n + n n
 Var: F2 0 s + n n
 Var: H2 0 s + n n
@@ -812,6 +820,8 @@ Var: qMax2 0 n + n n
 Var: qMin2 0 n + n n
 Var: qNavg2 0 n + n n
 Var: quits2 0 n + n n
+Var: quits2exit 0 n + n n
+Var: retires2 0 n + n n
 Var: rwAvgPreChg2 0 s + n n
 Var: rwAvgPostChg2 0 s + n n
 Var: sAvg2 0 n + n n
@@ -845,7 +855,8 @@ Var: _Q2 0 n + n n
 Var: _Q2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Qd2 0 n + n n
 Var: _Qf2 0 n + n n
-Var: _Qp2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Qp2e 0 n + n n
+Var: _Qp2p 0 n + n n
 Var: _d_Qd2e 0 n + n n
 Var: _Qu2e 0 n + n n
 Var: _S2 0 n + n n
@@ -871,6 +882,7 @@ Var: _growthS2 0 n + n n
 Var: _oldVint2 0 n + n n
 Var: _postChg2 0 s + n n
 Var: _quits2 0 n + n n
+Var: _retires2 0 n + n n
 Var: _size2 0 s + n n
 
 Object: LaborMkt C	1
@@ -917,6 +929,8 @@ Var: wSD 0 s + n n
 Var: rw 0 s + n n
 Var: applAvg 0 n + n n
 Var: part 0 s + n n
+Var: quits 0 s + n n
+Var: retires 0 s + n n
 Var: searchProb 0 n + n n
 Var: tenure 0 s + n n
 Var: TeAvg 1 n + n n	0
@@ -1550,7 +1564,7 @@ END_DESCRIPTION
 Parameter_LambdaMin
 Credit absolute floor
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 20000.
 END_DESCRIPTION
 
 Parameter_omicron
@@ -1699,6 +1713,7 @@ END_DESCRIPTION
 
 Variable_bankLossesAcc
 Bank accumulated losses (can be negative because of proceedings from healthy exiting firms)
+_INIT_
 
 END_DESCRIPTION
 
@@ -2186,6 +2201,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_retires1
+Workers retiring (not fired) in sector 1
+_INIT_
+
+END_DESCRIPTION
+
 Variable_sAvg1
 Average workers compound skills in sector 1
 _INIT_
@@ -2331,7 +2352,7 @@ END_DESCRIPTION
 Parameter_NW20
 Inizializzazione ricchezza netta (2)
 _INIT_
-All 1 instances equal to 2500.
+All 1 instances equal to 5000.
 END_DESCRIPTION
 
 Parameter_b
@@ -3060,6 +3081,18 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_quits2exit
+Workers quitting in sector 2 from exiting firms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_retires2
+Workers retiring (not fired) in sector 2
+_INIT_
+
+END_DESCRIPTION
+
 Variable_rwAvgPreChg2
 Weighted average wage paid by pre-change firms in sector 2
 _INIT_
@@ -3275,9 +3308,15 @@ _INIT_
 END_DESCRIPTION
 
 Variable__Qp2e
-Potential production with existing workers for a firm in sector 2
+Effective potential production with the current workers for a firm in sector 2
 _INIT_
  All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Qp2p
+Expected potential production with existing workers for a firm in sector 2
+_INIT_
+
 END_DESCRIPTION
 
 Variable__d_Qd2e
@@ -3436,6 +3475,12 @@ for variable "hires2e" (aggregated hires) above, return -1 indicates error.
 '_quits2' appears in the equation for: hires2e, quits2.
 _INIT_
 All 200 instances equal to 0.
+END_DESCRIPTION
+
+Variable__retires2
+Number of workers retiring from jobs (not fired) in period for firm in sector 2
+_INIT_
+
 END_DESCRIPTION
 
 Variable__size2
@@ -3711,6 +3756,20 @@ END_DESCRIPTION
 
 Variable_part
 Participation rate of the work force (employed + looking for jobs)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_quits
+Process and accounts workers quits.
+Must be computed in the very beginning of each time step.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_retires
+Process and accounts workers retirement.
+Must be computed in the very beginning of each time step.
 _INIT_
 
 END_DESCRIPTION

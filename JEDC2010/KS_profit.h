@@ -295,7 +295,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		NWtot2 += NW2(1, j);							// Ricchezza industria 2
 	}
 
-	if (NWtot2 < 20000 || NWtot1 < 5000)
+	if (NWtot2 < 10000 || NWtot1 < 5000)
 		LOG( "\n Ricchezza netta in esaurimento (t=%d): NWtot1=%.0lf NWtot2=%.0lf", t, NWtot1, NWtot2 );
 }
 

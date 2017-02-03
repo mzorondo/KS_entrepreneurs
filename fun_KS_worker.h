@@ -214,7 +214,7 @@ New "born" worker goes immediately to the labor market under minimum skills.
 */
 
 i = VS( PARENT, "Tr" );							// retirement age
-if ( i == 0 || CURRENT <= i )					// lives until retirement if any
+if ( i == 0 || CURRENT < i )					// lives until retirement if any
 	v[0] = CURRENT + 1;							// simply gets older
 else
 	v[0] = 1;									// new age is 1 ("reborn")
@@ -257,9 +257,6 @@ at least fot one firm.
 */
 
 EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
-
-if ( V( "_age" ) >= VS( PARENT, "Tr" ) )		// don't apply if retiring
-	END_EQUATION( 0 );
 
 k = V( "_employed" );							// employment status
 
@@ -401,7 +398,10 @@ if ( ! h )										// unemployed?
 else
 {
 	if ( v[15] == 0 )							// no wage adjustment?
-		END_EQUATION( CURRENT );
+	{
+		v[0] = CURRENT;
+		goto end_wage;							// still check for minimum wage
+	}
 
 	if ( v[14] == 0 )							// homogeneous wages
 		END_EQUATION( VS( PARENT, "w" ) );		// use K+S generated value
@@ -470,7 +470,8 @@ if ( v[11] > 0 )
 			 t, ( int ) V( "ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }
-	
+
+end_wage:
 // under minimum wage?
 v[0] = max( v[0], VS( PARENT, "wMinPolicy" ) );	// adjust if necessary
 

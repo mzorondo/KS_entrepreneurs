@@ -15,7 +15,9 @@ EQUATION( "fires1e" )
 Apply the appropriate firing rule and count fires in sector 1 firms
 */
 
-h = VS( LABMKTL1, "Tr" );						// retiring age
+VS( LABMKTL1, "retires" );						// process retirements
+VS( LABMKTL1, "quits" );						// process quits
+
 k = VS( LABMKTL1, "laborScale" );				// labor scaling
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
 v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
@@ -35,23 +37,8 @@ j = floor( ( VL( "L1e", 1 ) - v[2] - v[3] ) / k );
 update_workers( workers );						// update workers attributes
 order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), workers );
 
-// first fire retiring workers in sector 1 pool
-for ( i = 0, it = workers->begin(); it != workers->end(); )
-{
-	object *worker = it->ptr;
-	it1 = it++;									// save current, points next
-	int age =  VS( worker, "_age" );
-
-	if ( h == 0 || age < h )					// not retiring?
-		continue;								// go next
-			
-	WRITES( worker, "_employed", 0 );			// register fire
-	workers->erase( it1 );						// remove from workers pool
-	++i;										// scaled equivalent fires
-}
-
 // then check firing worker by worker in sector 1 pool
-for ( it = workers->begin(); i < j && it != workers->end(); )
+for ( i = 0, it = workers->begin(); i < j && it != workers->end(); )
 {
 	object *worker = it->ptr;
 	it1 = it++;									// save current, points next
@@ -81,7 +68,6 @@ VS( CONSMKTL1, "woAvg2" );						// ensure firms have set offers
 
 k = VS( LABMKTL1, "laborScale" );						// labor scaling
 
-WRITE( "quits1", 0 );							// reset worker quits counter
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 set *candidates = & VS_P_COUNTRY( PARENT, firms1candidates );
 												// pointer to candidates pool
@@ -156,8 +142,6 @@ v[3] = V( "LD1dtot" );							// production labor in sector 1
 v[4] = VS( CONSMKTL1, "LD2dtot" );				// production labor in sector 2
 v[5] = VL( "L1e", 1 );							// existing workers in sector 1
 
-WRITE( "quits1", 0 );							// reset worker quits counter
-
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
@@ -169,11 +153,21 @@ RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
 EQUATION( "quits1" )
 /*
 Number of workers quitting jobs (not fired) in period in sector 1.
-Should never be called by LSD, as the variable is calculated in equation
-for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+The variable is usually calculated in equation for variable "quits" 
+(aggregated quits) or "hires1e".
 */
 
-RESULT( -1 )
+RESULT( 0 )
+
+
+EQUATION( "retires1" )
+/*
+Workers retiring (not fired) in sector 1.
+The variable is usually calculated in equation for variable "retires" 
+(aggregated retires).
+*/
+
+RESULT( 0 )
 
 
 EQUATION( "Lentry1e" )
@@ -193,7 +187,8 @@ Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
 
 v[1] = V( "L1e" );
 
-RESULT( ( v[1] > 0 ) ? ( V( "fires1e" ) + V( "quits1" ) ) / v[1] : 0 )
+RESULT( ( v[1] > 0 ) ? ( V( "fires1e" ) + V( "quits1" ) + V( "retires1" ) ) / 
+		v[1] : 0 )
 
 
 EQUATION( "Lvacan1e" )

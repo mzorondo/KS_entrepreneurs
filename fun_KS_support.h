@@ -110,7 +110,6 @@ void order_offers( int order, set *offers )
 
 // support functions for equations "fires1e" and "_fires2e"
 
-#define MODE_RETIR 0							// fire retiring workers
 #define MODE_ALL 1								// fire all workers
 #define MODE_ADJ 2								// fire only for adjustment
 #define MODE_PBACK 3							// fire negative paybacks
@@ -177,13 +176,11 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	set::iterator it, it1;						// iterators to list sets	
 	object *cur = firm->up->up;					// pointers to objects
 	object *cur3 = SEARCHS( cur, "LaborMkt" );
-	int i = 0, j = 0;							// fired/quit workers counter
+	int i = 0;									// fired workers counter
 	int k = VS( cur3, "laborScale" );			// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( cur3, "theta" );			// create slack (extra workers)
 	int Tp = VS( cur3, "Tp" );					// time for protected workers
-	int Tr = VS( cur3, "Tr" );					// retiring age
-	double unBenef = VS( cur3, "wUnemp" );		// unemployment benefit in t
 	
 	// order workers to fire according firm preference
 	int fOrder = VS( firm, "_postChg2" ) ? VS( cur, "flagFireOrder2Chg" ) : 
@@ -194,47 +191,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	update_workers( & PS_EXT( firm, extFirm2 ) -> workers );
 	order_workers( fOrder, & PS_EXT( firm, extFirm2 ) -> workers );
 	
-	// check firing worker by worker
-	// first round: retirement and quits
-	for ( it = EXECS_EXT( firm, extFirm2, workers, begin );
-		  it != EXECS_EXT( firm, extFirm2, workers, end ); )
-	{
-		bool fire = false;
-		object *worker = it->ptr;
-		it1 = it++;								// save current, points next
-		int Te = VLS( worker, "_Te", 1 ) + 1;
-		int age =  VS( worker, "_age" );
-
-		// check retirement
-		if ( Tr > 0 && age >= Tr )				// retiring?
-			fire = true;						// yes: mark for firing
-		else
-			// contract not finished and firm not exiting market?
-			if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
-				continue;						// go to next worker
-			
-		// wage under unemployment benefit? Worker quits
-		if ( VS( worker, "_w" ) < unBenef )
-		{
-			fire = true;
-			++j; 								// one more quit
-			INCRS( firm, "_quits2", k );		// account quitting
-		}
-			
-		if ( fire )								// if marked, process firing
-		{
-			WRITES( worker, "_employed", 0 );	// register fire
-			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
-			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
-			EXECS_EXT( firm, extFirm2, workers, erase, it1 );
-			++i;								// scaled equivalent fires
-		}
-	}
-	
-	if ( mode == MODE_RETIR )					// just retirements and quits?
-		return ( i - j ) * k;
-
-	// second round: firm desired adjustments
+	// check firing worker by worker: firm desired adjustments
 	for ( it = EXECS_EXT( firm, extFirm2, workers, begin );
 		  it != EXECS_EXT( firm, extFirm2, workers, end ); )
 	{
@@ -255,8 +212,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 				break;
 			case MODE_IPROT:					// fire only unprotected
 				if ( *redCap < xsCap )			// not enough fires?
+				{
 					if ( Te <= Tp )				// is worker yet unprotected
 						fire = true;
+				}
+				else
+					goto done;
 				break;
 			case MODE_PBACK:					// fire negative paybacks
 				// negative payback (attrib.) or required labor reduction
@@ -266,9 +227,11 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			case MODE_ADJ:						// fire only for adjustment
 				if ( *redCap < xsCap )			// not enough fires?
 					fire = true;
+				else
+					goto done;
 				break;
 			default:							// all other cases: do nothing
-				break;
+				goto done;
 		}
 
 		if ( fire )								// if marked, process firing
@@ -281,5 +244,6 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		}
 	}
 
-	return ( i - j ) * k;
+	done:
+	return i * k;
 }

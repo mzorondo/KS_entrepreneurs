@@ -172,15 +172,6 @@ RESULT( v[1] == 0 ? V( "sigmaA2" ) : v[0] / v[1] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "fires2exit" )
-/*
-Workers fired in sector 2 due to exiting firms.
-The value is calculated in 'adjFirms2' and not here.
-*/
-
-RESULT( 0 )
-
-
 EQUATION( "Ld2e" )
 /*
 Desired work force (labor) size by sector 2
@@ -224,15 +215,11 @@ RESULT( v[0] )
 EQUATION( "fires2e" )
 /*
 Workers fired in sector 2
-Also starts the counter for quits in sector 2 (to be updated in 'hire1'/'hire2')
 */
 
 i = 0;											// count the fires
 CYCLE( cur, "Firm2" )
-{
-	WRITES( cur, "_quits2", 0 );				// reset quits
 	i += VS( cur, "_fires2e" );
-}
 
 RESULT( i + V( "fires2exit" ) )					// sum ( fires )
 
@@ -245,8 +232,38 @@ Workers quitting (not fired) in sector 2
 i = 0;											// count the quits
 CYCLE( cur, "Firm2" )
 	i += VS( cur, "_quits2" );
+	
+WRITES( LABMKTL1, "quits", VS( CAPMKTL1, "quits1" ) + i );
 
-RESULT( i )										// sum ( quits )
+RESULT( i + V( "quits2exit" ) )					// sum ( quits )
+
+
+EQUATION( "retires2" )
+/*
+Workers retiring (not fired) in sector 2.
+The variable is usually calculated in equation for variable "retires" 
+(aggregated retires).
+*/
+
+RESULT( 0 )
+
+
+EQUATION( "fires2exit" )
+/*
+Workers fired in sector 2 due to exiting firms.
+The value is calculated in 'adjFirms2' and not here.
+*/
+
+RESULT( 0 )
+
+
+EQUATION( "quits2exit" )
+/*
+Workers quitting in sector 2 from exiting firms.
+The value is calculated in 'adjFirms2' and not here.
+*/
+
+RESULT( 0 )
 
 
 EQUATION( "Lentry2e" )
@@ -266,7 +283,8 @@ Exit rate of labor (fires+quits over labor employed) in sector 2 (effective)
 
 v[1] = V( "L2e" );
 
-RESULT( ( v[1] > 0 ) ? ( V( "fires2e" ) + V( "quits2" ) ) / v[1] : 0 )
+RESULT( ( v[1] > 0 ) ? ( V( "fires2e" ) + V( "quits2" ) + V( "retires2" ) ) / 
+		v[1] : 0 )
 
 
 EQUATION( "Lvacan2e" )
@@ -650,8 +668,9 @@ CYCLE( cur, "Firm2" )							// scan operating firms
 	opLsd[ id  ] = true;						// register operating in LSD
 	firmLsd[ id ] = cur;						// save pointer to it
 }
-	
-for ( v[0] = v[1] = 0, j = 1; j <= h; ++j )		// scan all potential firms
+
+// scan all potential firms
+for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 {
 	// remove firm object for non-existing or entering firm
 	if ( opLsd[ j ] && ( ! VS_O_COUNTRY( PARENT, ind_op2, j ) || 
@@ -659,6 +678,8 @@ for ( v[0] = v[1] = 0, j = 1; j <= h; ++j )		// scan all potential firms
 	{
 		// first fire all workers
 		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
+		// account also quits
+		v[2] += VS( firmLsd[ j ], "_quits2" );
 		DELETE( firmLsd[ j ] );
 		opLsd[ j ] = false;
 		v[0]--;
@@ -679,6 +700,7 @@ for ( v[0] = v[1] = 0, j = 1; j <= h; ++j )		// scan all potential firms
 V( "updFirms2ptr" );
 
 WRITE( "fires2exit", v[1] );					// register fires
+WRITE( "quits2exit", v[2] );					// register quits
 
 RESULT( v[0] )
 

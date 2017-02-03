@@ -97,20 +97,19 @@ RESULT( t )
 
 /*======================= K+S INITIALIZATION EQUATIONS =======================*/
 
-EQUATION("init")
+EQUATION( "init" )
 /*
 Initialize the model, allocating K+S objects for each "Country" object.
 */
 
-use_nan = true;									// allow "Not a Number" values
-def_res = NAN;									// default equation result
-ran_gen = 2;									// Mersenne Twister random #s
+USE_NAN;										// allow "Not a Number" values
+DEFAULT_RESULT( NAN );							// default equation result
 
 if ( cur_sim == 1 )								// first run only
-#ifdef FAST
-	fast = FAST;								// set user selected log mode
+#ifdef FASTMODE
+	fast = FASTMODE;							// set user selected log mode
 #else
-	fast = true;								// or disable verbose logging
+	FAST;										// or disable verbose logging
 #endif
 
 CYCLES( root, cur, "Country" )					// scan all country objects
@@ -257,7 +256,7 @@ WRITE_COUNTRY( flagFeedLaborMkt, V( "flagFeedLaborMkt" ) );
 WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
 
 // set K+S country parameters
-WRITE_COUNTRY( T, max_step );
+WRITE_COUNTRY( Tmax, max_step );
 WRITE_COUNTRY( Lambda, V( "Lambda" ) );
 WRITE_COUNTRY( LambdaMin, V( "LambdaMin" ) );
 WRITE_COUNTRY( Phi1, V( "Phi1" ) );

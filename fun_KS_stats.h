@@ -43,11 +43,12 @@ RESULT( ( VS( CAPMKTL1, "hires1e" ) + VS( CONSMKTL1, "hires2e" ) ) / V( "Le" ) )
 
 EQUATION( "Lexit" )
 /*
-Exit rate of labor (fires+quits over labor employed)
+Exit rate of labor (fires+quits+retires over labor employed)
 */
 
 v[1] = VS( CAPMKTL1, "fires1e" ) + VS( CAPMKTL1, "quits1" ) + 
-	   VS( CONSMKTL1, "fires2e" ) + VS( CONSMKTL1, "quits2" );
+	   VS( CAPMKTL1, "retires1" ) + VS( CONSMKTL1, "fires2e" ) +
+	   VS( CONSMKTL1, "quits2" ) + VS( CAPMKTL1, "retires2" );
 
 RESULT( v[1] / V( "Le" ) )
 

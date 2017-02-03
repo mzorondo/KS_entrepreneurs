@@ -127,7 +127,7 @@ void MACRO(void)									// Calcolo variabili macro
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
-		if (Qtot1 > 0)
+		if (Qtot1 >= 1)
 		{
 			f1(1, i) = Q1(i) / Qtot1;
 			ppi(1) += p1(1, i)*Q1(i) / Qtot1;
@@ -137,9 +137,9 @@ void MACRO(void)									// Calcolo variabili macro
 		else 
 		{
 			f1(1, i) = f1(2, i);
-			ppi(1) += p1(1, i);
-			Am1 += A1(i);
-			Am1bis += B(i);
+			ppi(1) += p1(1, i) * f1(2, i);
+			Am1 += A1(i) * f1(2, i);
+			Am1bis += B(i) * f1(2, i);
 		}
 		
 		H1 += f1(1, i)*f1(1, i);					// Herfindahl

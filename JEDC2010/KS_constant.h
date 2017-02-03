@@ -3,7 +3,7 @@ int F1max;				// Numero massimo imprese industria machine tools (sector 1)
 int F2max;				// Numero massimo imprese industria manufatturiera (sector 2)
 int F1min, F2min;		// Minimum number of firms in sectors 1 and 2
 int F1f;				// Numero imprese straniere
-int T;					// Numero cicli temporali
+int Tmax;				// Numero cicli temporali
 
 double nu;				// Parametro spesa R&D
 

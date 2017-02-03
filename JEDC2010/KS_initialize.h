@@ -185,7 +185,7 @@ void INITIALIZE(void)
 	for ( ; i <= F10 + F1f; ++i )		// complete the worldwide list with
 		op1w.push_back( i );			// the foreign sector 1 firms
 
-	for (tt = 1; tt <= T; tt++)			// initialize productivity & firm-level skills tables
+	for (tt = 1; tt <= Tmax; tt++)		// initialize productivity & firm-level skills tables
 		for ( i = 1; i <= F1max; ++i )	// run over technologies from firms operating or not  
 		{
 			for (j = 1; j <= F2max; j++)

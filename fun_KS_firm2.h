@@ -150,7 +150,7 @@ else
 	if ( V( "_ind_ee2" ) )						// is firm entering?
 		v[0] = v[1];							// start from zero
 	else
-		v[0] = v[1] - VL( "_Qp2e", 1 );			// estimate change
+		v[0] = v[1] - V( "_Qp2p" );				// estimate change
 
 RESULT( v[0] )
 
@@ -161,7 +161,7 @@ Effective production for a firm in sector 2
 */
 
 v[1] = V( "_Qd2" );								// desired production
-v[2] = V( "_Qp2e" );							// potential production
+v[2] = V( "_Qp2e" );							// effective potential production
 
 if ( V( "_Q2" ) < 1 )							// is firm exiting?
 	v[0] = 0;
@@ -214,7 +214,7 @@ if ( V( "_ind_ee2" ) )							// firm just entered?
 else
 {
 	v[0] = 0;									// workers to fire
-	v[1] = max( VL( "_Qp2e", 1 ) - V( "_Qd2" ), 0 );// expected extra capacity
+	v[1] = max( V( "_Qp2p" ) - V( "_Qd2" ), 0 );// expected extra capacity
 
 	// check if would fire too many workers because of scaling (# of "modules")
 	v[2] = VS( LABMKTL2, "laborScale" ) * VL( "_A2e", 1 );
@@ -229,22 +229,21 @@ else
 	{
 		case 0:									// never fire (exc. retirement)
 		case 1:									// never fire with sharing
-			// always fire retiring guys
-			v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
+			v[0] = 0;
 			break;
 		case 2:									// only fire if firm downsizing
 			// production being reduced and extra capacity is expected?
 			if ( V( "_d_Qd2e" ) < 0 && v[1] > 0 )// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
-			else								// just handle retirement
-				v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
+			else
+				v[0] = 0;
 			break;
 		case 3:									// only fire if firm at losses
 			// production being reduced and extra capacity is expected?
 			if ( VL( "_Pi2", 1 ) < 0 && v[1] > 0 )	// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
-			else								// just handle retirement
-				v[0] = fire_workers( p, MODE_RETIR, 0, &v[2] );
+			else
+				v[0] = 0;
 			break;
 		case 4:									// fire if payback is achieved
 			// fire negative payback workers
@@ -402,21 +401,31 @@ RESULT( v[0] )
 EQUATION( "_hires2e" )
 /*
 Effective number of workers hired in period for firm in sector 2.
-Should never be called by LSD, as the variable is calculated in equation
-for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+The variable is usually calculated in equation for variable "hires2e" 
+(aggregated hires)
 */
 
-RESULT( -1 )
+RESULT( 0 )
 
 
 EQUATION( "_quits2" )
 /*
 Number of workers quitting jobs (not fired) in period for firm in sector 2.
-Should never be called by LSD, as the variable is calculated in equation
-for variable "hires2e" (aggregated hires) above, return -1 indicates error.
+The variable is usually calculated in equation for variable "quits" 
+(aggregated quits) or "hires2e".
 */
 
-RESULT( -1 )
+RESULT( 0 )
+
+
+EQUATION( "_retires2" )
+/*
+Number of workers retiring from jobs (not fired) in period for firm in sector 2.
+The variable is usually calculated in equation for variable "retires" 
+(aggregated retires)
+*/
+
+RESULT( 0 )
 
 
 EQUATION( "_Ld2e" )
@@ -519,15 +528,28 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_Qp2e" )
+EQUATION( "_Qp2p" )
 /*
-Potential production with existing workers for a firm in sector 2
+Expected potential production with existing workers for a firm in sector 2
 */
 
 v[0] = 0;										// accumulator
 
 CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
-	v[0] += VS( it->ptr, "_Qp" );				// add worker potential
+	v[0] += VLS( it->ptr, "_Qp", 1 );			// add worker existing potential
+
+RESULT( v[0] )
+
+
+EQUATION( "_Qp2e" )
+/*
+Effective potential production with the current workers for a firm in sector 2
+*/
+
+v[0] = 0;										// accumulator
+
+CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
+	v[0] += VS( it->ptr, "_Qp" );				// add worker current potential
 
 RESULT( v[0] )
 
@@ -569,7 +591,7 @@ if ( t == 1 )									// handle initial condition
 	END_EQUATION( VS( GRANDPARENT, "A0" ) );
 
 v[1] = V( "_L2e" );								// effective number of workers
-v[2] = V( "_Qp2e" );							// potential capacity
+v[2] = V( "_Qp2e" );							// effective capacity
 
 if ( v[1] == 0 || v[2] == 0 )					// invalid data?
 	v[0] = V( "_A2p" );							// new workers productivity

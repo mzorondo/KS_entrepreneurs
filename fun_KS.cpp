@@ -10,8 +10,8 @@
  
  ******************************************************************************/
 
-// disable/enable full logging (FAST=true/false)
-#define FAST false								
+// disable/enable full logging (FASTMODE=true/false)
+#define FASTMODE false								
 
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/

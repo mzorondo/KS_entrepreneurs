@@ -60,7 +60,110 @@ Any change in the formula has to be matched in PROFIT (G and Cons calculation).
 RESULT( VL( "wAvgEmp", 1 ) * V( "phi" ) )		// a fraction of last t avg wage
 
 
+EQUATION( "quits" )
+/*
+Process and accounts workers quits.
+Must be computed in the very beginning of each time step.
+*/
+
+k = V( "laborScale" );							// labor scaling
+v[1] = V( "wUnemp" );							// unemployment benefit in t
+
+// first process sector 1 workers pool
+set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+for ( i = 0, it = workers->begin(); it != workers->end(); )
+{
+	object *worker = it->ptr;
+	it1 = it++;									// save current, points next
+
+	if ( VS( worker, "_w" ) <= v[1] )			// wage under unemp. benefit?
+	{
+		WRITES( worker, "_employed", 0 );		// register quit
+		workers->erase( it1 );					// remove from workers pool
+		++i;									// scaled equivalent fires
+	}
+}
+WRITES( CAPMKTL1, "quits1", i * k );			// account sector quitting
+
+// then process sector 2 workers firm by firm
+j = 0;
+CYCLES( CONSMKTL1, cur, "Firm2" )
+{
+	for ( h = 0, it = EXECS_EXT( cur, extFirm2, workers, begin );
+		  it != EXECS_EXT( cur, extFirm2, workers, end ); )
+	{
+		object *worker = it->ptr;
+		it1 = it++;								// save current, points next
+
+		if ( VS( worker, "_w" ) <= v[1] )		// wage under unemp. benefit?
+		{
+			WRITES( worker, "_employed", 0 );	// register quit
+			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
+			EXECS_EXT( cur, extFirm2, workers, erase, it1 );
+			++h;								// scaled equivalent fires
+		}
+	}
+	WRITES( cur, "_quits2", h * k );			// account firm quitting
+	j += h;
+}
+
+RESULT( ( i + j ) * k )
+
+
 /*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "retires" )
+/*
+Process and accounts workers retirement.
+Must be computed in the very beginning of each time step.
+*/
+
+if ( V( "Tr" ) == 0 )							// retirement disabled?
+	END_EQUATION( 0 )
+
+k = V( "laborScale" );							// labor scaling
+
+// first process sector 1 workers pool
+set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+for ( i = 0, it = workers->begin(); it != workers->end(); )
+{
+	object *worker = it->ptr;
+	it1 = it++;									// save current, points next
+
+	if ( VS( worker, "_age" ) == 1 )			// is a "reborn"?
+	{		
+		WRITES( worker, "_employed", 0 );		// register retirement
+		workers->erase( it1 );					// remove from workers pool
+		++i;									// scaled equivalent fires
+	}
+}
+WRITES( CAPMKTL1, "retires1", i * k );			// account sector retiring
+
+// then process sector 2 workers firm by firm
+j = 0;
+CYCLES( CONSMKTL1, cur, "Firm2" )
+{
+	for ( h = 0, it = EXECS_EXT( cur, extFirm2, workers, begin );
+		  it != EXECS_EXT( cur, extFirm2, workers, end ); )
+	{
+		object *worker = it->ptr;
+		it1 = it++;								// save current, points next
+
+		if ( VS( worker, "_age" ) == 1 )		// is a "reborn"?
+		{		
+			WRITES( worker, "_employed", 0 );	// register fire
+			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
+			EXECS_EXT( cur, extFirm2, workers, erase, it1 );
+			++h;								// scaled equivalent fires
+		}
+	}
+	WRITES( cur, "_retires2", h * k );			// account firm retiring
+	j += h;
+}
+WRITES( CONSMKTL1, "retires2", j * k );			// account sector retiring
+
+RESULT( ( i + j ) * k )
+
 
 EQUATION( "Le" )
 /*

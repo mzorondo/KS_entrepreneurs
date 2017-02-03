@@ -31,11 +31,11 @@ void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 			if (Bnew(i) > B(i))
 			{
 				B(i) = Bnew(i);					// Aggiorno produttivita macchinario impresa i
-				if ( t < T )					// Aggiorno matrice macchine esistenti
+				if ( t < Tmax )					// Aggiorno matrice macchine esistenti
 					A(t + 1, i) = Bnew(i);
 			}
 			else
-				if ( t < T )
+				if ( t < Tmax )
 					A(t + 1, i) = A(t, i);
 		}
 
@@ -391,7 +391,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 		}
 
-		if (t < T)
+		if (t < Tmax)
 			A(t + 1, i) = B(i);							// Aggiorno produttivita matrice macchine
 
 		if (flagPAT >= 1 && Pat(i) >= 1)

@@ -47,21 +47,21 @@ struct KScountry
 
 // Constructor
 KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
-		 T( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), F1f( lsdF1f )
+		 Tmax( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), F1f( lsdF1f )
 {
 	// LSD crash management
 	void error_hard( const char *logText, const char *boxTitle, const char *boxText = "" );
 	
 	// allocate dynamic space for arrays (allow for heterogeneous countries)
-	g = new double**[T];		// matrice 3D frequenze macchine
-	g_pb = new double**[T];		// matrice 3D per frequenze macchine pay_back
-	C_pb = new double**[T];		// matrice 3D per costi macchine pay_back
-	g_c = new double**[T];		// matrice 3D frequenze macchine per calcolo costo produzione
-	gtemp = new double**[T];	// matrice 3D frequenze macchine temporanea
-	s2A2 = new double**[T];		// 3D matrix learning-by-using skill of firm j operating each machine vintage
-	CQ2A2 = new double**[T];	// 3D matrix cumulative production of firm j on each machine vintage
-	age = new int**[T];			// matrice 3D età macchine
-	vintProd = new vintageElem *[ T ];// vintages productivity simple table
+	g = new double**[Tmax];		// matrice 3D frequenze macchine
+	g_pb = new double**[Tmax];	// matrice 3D per frequenze macchine pay_back
+	C_pb = new double**[Tmax];	// matrice 3D per costi macchine pay_back
+	g_c = new double**[Tmax];	// matrice 3D frequenze macchine per calcolo costo produzione
+	gtemp = new double**[Tmax];	// matrice 3D frequenze macchine temporanea
+	s2A2 = new double**[Tmax];	// 3D matrix learning-by-using skill of firm j operating each machine vintage
+	CQ2A2 = new double**[Tmax];	// 3D matrix cumulative production of firm j on each machine vintage
+	age = new int**[Tmax];		// matrice 3D età macchine
+	vintProd = new vintageElem *[ Tmax ];// vintages productivity simple table
 
 	firms2wgtd = new double [ F2max ];// table of market share cumulative weights
 	firms2ptr = new object *[ F2max ];// firms map table
@@ -74,7 +74,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 		error_hard( msg, "Out of memory" );
 	}
 
-	for(int i = 0; i < T; ++i)
+	for(int i = 0; i < Tmax; ++i)
 	{
 		g[i] = new double*[F1max];		
 		g_pb[i] = new double*[F1max];	
@@ -119,7 +119,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 ~KScountry(void)
 {
 	// de-allocate dynamic space for arrays
-	for(int i = 0; i < T; ++i)
+	for(int i = 0; i < Tmax; ++i)
 	{
 		for(int j = 0; j < F1max; ++j)
 		{
@@ -299,12 +299,12 @@ double ***s2A2;					// 3D matrix learning-by-using skill of firm j operating eac
 double ***CQ2A2;				// 3D matrix cumulative production of firm j on each machine vintage
 int ***age;						// matrice 3D età macchine
 
-Matrix A{T, F1max};				// Matrice che contiene produttivita macchine esistenti
+Matrix A{Tmax, F1max};			// Matrice che contiene produttivita macchine esistenti
 Matrix Match{F2max, F1max};		// Matrice matching tra fornitori/client
-Matrix mat2d{T, F1max};
-Matrix sp2A2{T, F1max};			// Matrix of public skill level operating each machine vintage
-Matrix sm2A2c{T, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (current)
-Matrix sm2A2l{T, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (last)
+Matrix mat2d{Tmax, F1max};
+Matrix sp2A2{Tmax, F1max};		// Matrix of public skill level operating each machine vintage
+Matrix sm2A2c{Tmax, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (current)
+Matrix sm2A2l{Tmax, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (last)
 
 ColumnVector Am{2};				// Produttività media
 ColumnVector cpi{2};			// Indice prezzi al consumo
