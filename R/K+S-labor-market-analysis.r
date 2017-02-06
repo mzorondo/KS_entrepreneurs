@@ -15,6 +15,7 @@ baseName <- "Sim"                     # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
 
 expVal <- c( "Competitive switch" )   # case parameter values
 
@@ -72,25 +73,25 @@ library( parallel, verbose = FALSE, quietly = TRUE )
 # Get first experiment file names
 if( nExp > 1 ) {
   myFiles <- list.files( path = folder, pattern = paste0( baseName, "1", "_[0-9]+.res" ),
-                           full.names = TRUE )
+                         full.names = TRUE )
 } else {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
-                           full.names = TRUE )
+  myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
+                         full.names = TRUE )
 }
 
-  # Determine the Monte Carlo sample size
-  nSize  <- length( myFiles )
-  # Get data set details from first file
-  dimData <- info.dimensions.lsd( myFiles[ 1 ] )
-  nTsteps <- dimData$tSteps
-  nVar <- dimData$nVars
+# Determine the Monte Carlo sample size
+nSize  <- length( myFiles )
+# Get data set details from first file
+dimData <- info.dimensions.lsd( myFiles[ 1 ] )
+nTsteps <- dimData$tSteps
+nVar <- dimData$nVars
 
 cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep != -1 )
-    nTsteps <- min( nKeep, nTsteps )
+nTsteps <- nTsteps - iniDrop
+if( nKeep != -1 )
+  nTsteps <- min( nKeep, nTsteps )
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", nVar, "\n\n" )
 
@@ -108,7 +109,7 @@ readExp <- function( exper ) {
   cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as a 3D array with labels
-  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep )
+  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep, nnodes = lsdCores )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
   stats <- info.stats.lsd( mc )
@@ -122,22 +123,45 @@ readExp <- function( exper ) {
 
   # Write to the disk as (European) CSV files for Excel
   write.csv( A, paste0( folder, "/", baseName, "", exper, "_aggr_avg.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( S, paste0( folder, "/", baseName, "", exper, "_aggr_sd.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( M, paste0( folder, "/", baseName, "", exper, "_aggr_max.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( m, paste0( folder, "/", baseName, "", exper, "_aggr_min.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
 
   return( list( mc = mc, A = A, S = S, M = M, m = m ) )
 }
 
-# load each experiment in parallel
-cl <- makeCluster( detectCores( ) - 1 )     # initiate cluster for parallel loading
-clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop", "nKeep" ) )
-invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
-data <- parLapplyLB( cl, 1 : nExp, readExp )
+# configure clusters for 2 level parallel loading
+if( cores == 0 )
+  cores <- detectCores( )
+cores <- min( cores, detectCores( ) )
+if( cores != 1 ) {
+  # fully allocate cores (round up to ensure 100% utilization)
+  if( cores > nExp ) {
+    lsdCores <- ceiling( cores / nExp )
+  } else {
+    lsdCores <- 1
+  }
+  # initiate cluster for parallel loading
+  cl <- makeCluster( min( nExp, cores ) )
+
+  # configure cluster: export required variables & packages
+  clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
+                        "nKeep", "lsdCores" ) )
+  invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+
+  # load each experiment in parallel
+  data <- parLapplyLB( cl, 1 : nExp, readExp )
+
+} else {
+
+  # load each experiment serially
+  data <- lapply( 1 : nExp, readExp )
+  cl <- NULL
+}
 
 # fill the lists to hold data
 mcData <- list()  # 3D Monte Carlo data
@@ -155,8 +179,9 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
 }
 
 # free cluster & memory
-stopCluster( cl )
-rm( data )
+if( ! is.null( cl ) )
+  stopCluster( cl )
+rm( data, cl )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -208,13 +233,17 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 
 # ==== Support stuff ====
 
-# Generate fancy labels
-legends <- vector()
-for(k in 1 : nExp){
-  if( is.na( expVal[k]) || expVal[k] == "" )
-    legends[k] <- paste( "Case", k )
+# Generate fancy labels & build labels list legend
+legends <- vector( )
+legendList <- "Experiments: "
+for( k in 1 : nExp ) {
+  if( is.na( expVal[ k ]) || expVal[ k ] == "" )
+    legends[ k ] <- paste( "Case", k )
   else
-    legends[k] <- expVal[k]
+    legends[ k ] <- expVal[ k ]
+  if( k != 1 )
+    legendList <- paste0( legendList, ",  " )
+  legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
 
 # Number of periods to show in graphics
@@ -368,7 +397,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         if( recovery && mcData[[ k ]][ i, "TuAvg", j ] <= preCrisisTuAvg ) {
           recovery <- FALSE
           if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
-          recTime <- append( recTime, i - lastCrisis )
+            recTime <- append( recTime, i - lastCrisis )
         }
         if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
@@ -573,9 +602,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
                      nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
+  mtext( legendList, side = 1, line = -3, outer = TRUE )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( curves.param, paste0( folder, "/", baseName, "", k, "_curve_fit.csv" ) )
+  write.csv( curves.param, quote = FALSE,
+             paste0( folder, "/", baseName, "", k, "_curve_fit.csv" ) )
 
 
   #
@@ -585,7 +616,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   recovery <- matrix( c( recovery.param.mc[ 5, 1 ], recovery.param.mc[ 6, 1 ],
                          recovery.param.mc[ 1, 1 ], recovery.param.mc[ 2, 1 ],
                          recovery.param.mc[ 3, 1 ], recovery.param.mc[ 4, 1 ] ) )
-  recovery.labels <- c( paste0( legends[ 1 ], "[1]" ) )
+  recovery.labels <- legends[ 1 ]
 
   if( nExp > 1 ){
     # Create 2D table
@@ -593,22 +624,23 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       recovery <- cbind( recovery, c( recovery.param.mc[ 5, k ], recovery.param.mc[ 6, k ],
                                       recovery.param.mc[ 1, k ], recovery.param.mc[ 2, k ],
                                       recovery.param.mc[ 3, k ], recovery.param.mc[ 4, k ] ) )
-      recovery.labels <- append( recovery.labels, paste0( legends[ k ], "[", k, "]" ) )
+      recovery.labels <- append( recovery.labels, legends[ k ] )
     }
   }
 
   colnames( recovery ) <- recovery.labels
   rownames( recovery ) <- c( "Avg. number of crisis", "(s.e.)", "Avg. recovery periods",
-                             "(s.e.)", "Std. dev. of recovery", "(s.e.)" )
+                             "(s.e.)", "Std. dev. rec. periods", "(s.e.)" )
 
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Unemployment time recovery after crisis ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+  subTitle <- paste( "( MC standard error in parentheses / MC runs =",
                      nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( recovery, paste0( folder, "/", baseName, "", k, "_Tu_recovery.csv" ) )
+  write.csv( recovery, quote = FALSE,
+             paste0( folder, "/", baseName, "", k, "_Tu_recovery.csv" ) )
 
 
   cat( "\nDone...\n" )

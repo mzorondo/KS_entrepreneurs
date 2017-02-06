@@ -661,8 +661,8 @@ Var: D1tot 0 n + n n
 Var: DF1 0 s + n n
 Var: F1 0 s + n n
 Var: H1 0 s + n n
-Var: Immtot2 0 n + n n
-Var: Inntot2 0 n + n n
+Var: Immtot2 0 s + n n
+Var: Inntot2 0 s + n n
 Var: JO1 0 n + n n
 Var: L1e 1 n + n n	0
 Var: LD1tot 0 s + n n

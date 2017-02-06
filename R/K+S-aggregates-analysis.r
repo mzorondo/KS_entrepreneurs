@@ -15,6 +15,7 @@ baseName <- "Sim"                     # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
 
 expVal <- c( "Competitive switch" )   # case parameter values
 
@@ -23,10 +24,10 @@ logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
-                                "F2", "nent1", "nent2", "next2", "H1", "H2",
-                                "Mutot", "U", "V", "Lentry", "Lexit", "part",
-                                "tenure", "diff_w", "wGini", "wSD", "sTavg",
-                                "sVavg" ) )
+                                "F2", "nent1", "nent2", "next1", "next2",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
+                                "U", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -117,7 +118,7 @@ readExp <- function( exper ) {
   cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as a 3D array with labels
-  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep )
+  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows = nKeep, nnodes = lsdCores )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
   stats <- info.stats.lsd( mc )
@@ -131,22 +132,45 @@ readExp <- function( exper ) {
 
   # Write to the disk as (European) CSV files for Excel
   write.csv( A, paste0( folder, "/", baseName, "", exper, "_aggr_avg.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( S, paste0( folder, "/", baseName, "", exper, "_aggr_sd.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( M, paste0( folder, "/", baseName, "", exper, "_aggr_max.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( m, paste0( folder, "/", baseName, "", exper, "_aggr_min.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
 
   return( list( mc = mc, A = A, S = S, M = M, m = m ) )
 }
 
-# load each experiment in parallel
-cl <- makeCluster( detectCores( ) - 1 )     # initiate cluster for parallel loading
-clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop", "nKeep" ) )
-invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
-data <- parLapplyLB( cl, 1 : nExp, readExp )
+# configure clusters for 2 level parallel loading
+if( cores == 0 )
+  cores <- detectCores( )
+cores <- min( cores, detectCores( ) )
+if( cores != 1 ) {
+  # fully allocate cores (round up to ensure 100% utilization)
+  if( cores > nExp ) {
+    lsdCores <- ceiling( cores / nExp )
+  } else {
+    lsdCores <- 1
+  }
+  # initiate cluster for parallel loading
+  cl <- makeCluster( min( nExp, cores ) )
+
+  # configure cluster: export required variables & packages
+  clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
+                        "nKeep", "lsdCores" ) )
+  invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+
+  # load each experiment in parallel
+  data <- parLapplyLB( cl, 1 : nExp, readExp )
+
+} else {
+
+  # load each experiment serially
+  data <- lapply( 1 : nExp, readExp )
+  cl <- NULL
+}
 
 # fill the lists to hold data
 mcData <- list()  # 3D Monte Carlo data
@@ -164,8 +188,9 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
 }
 
 # free cluster & memory
-stopCluster( cl )
-rm( data )
+if( ! is.null( cl ) )
+  stopCluster( cl )
+rm( data, cl )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -220,13 +245,17 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 
 # ==== Support stuff ====
 
-# Generate fancy labels
-legends <- vector()
-for(k in 1 : nExp){
-  if( is.na( expVal[k]) || expVal[k] == "" )
-    legends[k] <- paste( "Case", k )
+# Generate fancy labels & build labels list legend
+legends <- vector( )
+legendList <- "Experiments: "
+for( k in 1 : nExp ) {
+  if( is.na( expVal[ k ]) || expVal[ k ] == "" )
+    legends[ k ] <- paste( "Case", k )
   else
-    legends[k] <- expVal[k]
+    legends[ k ] <- expVal[ k ]
+  if( k != 1 )
+    legendList <- paste0( legendList, ",  " )
+  legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
 
 # Number of periods to show in graphics
@@ -351,7 +380,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Logs",
+              expCol = colors, xlab = "Time", ylab = "Log GDP",
               tit = "GDP", subtit = paste( "MC runs =", nSize ),
               leg = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
@@ -439,7 +468,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Wages in logs",
+              expCol = colors, xlab = "Time", ylab = "Log wages",
               tit = "Real wages average",
               subtit = paste( "MC runs =", nSize ) )
 
@@ -494,7 +523,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "log real wages",
+              expCol = colors, xlab = "Time", ylab = "Log real wages",
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg = c( "Pre-change firms", "Post-change firms" ) )
@@ -532,6 +561,38 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Tenure skills", "Vintage skills" ) )
 
   #
+  # ======= Innovation and imitation in sector 1 =======
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Inntot2[ TmaskPlot ],
+                       Adata[[k]]$Immtot2[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Inntot2[ TmaskPlot ],
+                      mdata[[k]]$Immtot2[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Inntot2[ TmaskPlot ],
+                      Mdata[[k]]$Immtot2[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Inntot2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Inntot2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Immtot2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Immtot2[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Inntot2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Inntot2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Immtot2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Immtot2[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
+              expCol = colors, xlab = "Time", ylab = "Share of innovating and imitating firms",
+              tit = "Innovation and imitation",
+              subtit = paste( "sector 1 only / MC runs =", nSize ),
+              leg = c( "Innovation", "Imitation" ) )
+
+  #
   # ======= Productivity by firm type in sector 2 =======
   #
 
@@ -550,7 +611,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     lo[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] -
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AagPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
     hi[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] +
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] +
@@ -558,7 +619,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "log productivity",
+              expCol = colors, xlab = "Time", ylab = "Log productivity",
               tit = "Productivity by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg = c( "Pre-change firms", "Post-change firms" ) )
@@ -596,34 +657,57 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
-  # ======= Firms entering the market =======
+  # ======= Firms net entry in the market =======
   #
 
+  netEntTrd1 <- netEntTrd2 <- list( )
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
-  for( k in 1 : nExp ){
+  for( k in 1 : nExp ) {
+
+    # calculate net entry rate trends per MC sample
+    netEntTrd1[[ k ]] <- netEntTrd2[[ k ]] <- matrix( nrow = 0, ncol = nTsteps )
+    for( j in 1 : nSize ) {   # for each MC case
+      netEntTrd1[[ k ]] <- rbind( netEntTrd1[[ k ]],
+                           hpfilter( mcData[[ k ]][ , "nent1", j ] - mcData[[ k ]][ , "next1", j ],
+                                     smoothing ) $ trend[ , 1 ] )
+      netEntTrd2[[ k ]] <- rbind( netEntTrd2[[ k ]],
+                           hpfilter( mcData[[ k ]][ , "nent2", j ] - mcData[[ k ]][ , "next2", j ],
+                                     smoothing ) $ trend[ , 1 ] )
+    }
+
+    # calculate MC results
+    AnetEntrTrd1 <- colMeans( netEntTrd1[[ k ]], na.rm = TRUE )
+    AnetEntrTrd2 <- colMeans( netEntTrd2[[ k ]], na.rm = TRUE )
+    SnetEntrTrd1 <- colSds( netEntTrd1[[ k ]], na.rm = TRUE )
+    SnetEntrTrd2 <- colSds( netEntTrd2[[ k ]], na.rm = TRUE )
+    mnetEntrTrd1 <- colMins( netEntTrd1[[ k ]], na.rm = TRUE )
+    mnetEntrTrd2 <- colMins( netEntTrd2[[ k ]], na.rm = TRUE )
+    MnetEntrTrd1 <- colMaxs( netEntTrd1[[ k ]], na.rm = TRUE )
+    MnetEntrTrd2 <- colMaxs( netEntTrd2[[ k ]], na.rm = TRUE )
+
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ],
-                       Adata[[k]]$nent1[ TmaskPlot ] )
+    exps[[k]] <- list( AnetEntrTrd2[ TmaskPlot ],
+                       AnetEntrTrd1[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$nent2[ TmaskPlot ],
-                      mdata[[k]]$nent1[ TmaskPlot ] )
-    max[[k]] <- list( Mdata[[k]]$nent2[ TmaskPlot ],
-                      Mdata[[k]]$nent1[ TmaskPlot ] )
+    min[[k]] <- list( mnetEntrTrd2[ TmaskPlot ],
+                      mnetEntrTrd1[ TmaskPlot ] )
+    max[[k]] <- list( MnetEntrTrd2[ TmaskPlot ],
+                      MnetEntrTrd1[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent2[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[k]]$nent1[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent1[ TmaskPlot ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$nent2[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent2[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[k]]$nent1[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$nent1[ TmaskPlot ]  / sqrt( nSize ) )
+    lo[[k]] <- list( AnetEntrTrd2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * SnetEntrTrd2[ TmaskPlot ] / sqrt( nSize ),
+                     AnetEntrTrd1[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * SnetEntrTrd1[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( AnetEntrTrd2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * SnetEntrTrd2[ TmaskPlot ] / sqrt( nSize ),
+                     AnetEntrTrd1[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * SnetEntrTrd1[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Number of firms",
-              tit = "Firms entering the market",
+              expCol = colors, xlab = "Time", ylab = "Number of net entrant firms (HP-filtered)",
+              tit = "Net entry of firms in the market",
               subtit = paste( "MC runs =", nSize ),
               leg = c( "Consumption-good sector", "Capital-good sector" ) )
 
@@ -649,8 +733,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time",
               ylab = "Standardized Herfindahl-Hirschman index",
-              tit = "Market Concentration",
-              subtit = paste( "HHI in sector 2 only / MC runs =", nSize ) )
+              tit = "Market concentration",
+              subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
   #
   # ======= Markup =======
@@ -674,7 +758,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
               expCol = colors, xlab = "Time", ylab = "Weighted average mark-up rate",
               tit = "Mark-up average",
-              subtit = paste( "Mark-up in sector 2 only / MC runs =", nSize ) )
+              subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
   #
   # ======= Gini index =======
@@ -1101,8 +1185,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write tables to the disk as CSV files for Excel
-    write.csv( key.stats, paste0(folder, "/", baseName, "", k, "_key_stats.csv") )
-    write.csv( rbind( corr.struct.1, corr.struct.2 ),
+    write.csv( key.stats, quote = FALSE,
+               paste0(folder, "/", baseName, "", k, "_key_stats.csv") )
+    write.csv( rbind( corr.struct.1, corr.struct.2 ), quote = FALSE,
                paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
   }
 
@@ -1123,119 +1208,127 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                         1 - CI, ")" ) )
 
     # write to disk
-    write.csv( statErgo, paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
+    write.csv( statErgo, quote = FALSE,
+               paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
   }
 
   #
   # ======= GDP long-term recovery times table =======
   #
 
-  recovery.param <- array( dim = c( 3, nSize, nExp ) )
-  recovery.param.mc <- array( dim = c( 6, nExp ) )
-  recovery.cases <- array( data = 0, dim = c( 2 , nExp ) )
-  recovery.starts <- recovery.times <- list( )
+  rec.stats <- array( dim = c( 5, nSize, nExp ) )
+  rec.stats.mc <- array( dim = c( 2 * dim( rec.stats )[ 1 ], nExp ) )
+  rec.cases <- array( data = 0, dim = c( 2 , nExp ) )
+  rec.starts <- rec.times <- list( )
 
   for( k in 1 : nExp ) {      # for each experiment
     for( j in 1 : nSize ) {   # for each MC case
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( mcData[[ k ]][ , "diff_GDP", j ], smoothing ) $ trend[ , 1 ]
+      growthTrend <- hpfilter( mcData[[ k ]][ , "diff_GDP", j ], smoothing )$trend[ , 1 ]
 
-      # Calculate average recovery times for GDP to the pre-crisis trend
+      # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
-      recStart <- recTime <- vector( mode = "numeric" )
+      recStart <- recTime <- recDepth <- recCost <- vector( mode = "numeric" )
       preCrisisGDP <- log( mean( mcData[[ k ]][ ( warmUpStat - crisisPre + 1 ) : warmUpStat, "GDP", j ] ) )
       gTrend <- mean( growthTrend[ ( warmUpStat - crisisPre + 1 ) : warmUpStat ], na.rm = TRUE )
-      lastCrisis <- warmUpStat
+      timeCrisis <- depthCrisis <- costCrisis <- NA
       for( i in TmaskStat ) {
-        preCrisisGDP <- preCrisisGDP + gTrend
-        if( recovery && log( mcData[[ k ]][ i, "GDP", j ] ) >= preCrisisGDP ) {
-          recovery <- FALSE
-          if( i - lastCrisis > crisisLen ) {       # record only crisis lasting longer than x periods
-            recStart <- append( recStart, lastCrisis )
-            recTime <- append( recTime, i - lastCrisis )
-        }
+        if( recovery ) {                                              # in a recovery?
+          preCrisisGDP <- preCrisisGDP + gTrend                       # update pre crisis trend
+          if( log( mcData[[ k ]][ i, "GDP", j ] ) >= preCrisisGDP ) { # recovery is over?
+            recovery <- FALSE
+            if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
+              recStart <- append( recStart, timeCrisis )
+              recTime <- append( recTime, i - timeCrisis )
+              recDepth <- append( recDepth, depthCrisis )
+              recCost <- append( recCost, costCrisis )
+            }
+          } else {                                                    # recovery not over
+            gap <- preCrisisGDP - log( mcData[[ k ]][ i, "GDP", j ] ) # update recovery statistics
+            depthCrisis <- max( depthCrisis, gap )
+            costCrisis <- costCrisis + gap
+          }
         }
         if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
-          lastCrisis <- i
+          timeCrisis <- i
           preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ), "GDP", j ] ) )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
+          depthCrisis <- costCrisis <- preCrisisGDP - log( mcData[[ k ]][ i, "GDP", j ] )
         }
       }
 
-      # # end last crisis, if any
-      # if( recovery )
-      #   if( i - lastCrisis > crisisLen ) {
-      #     recStart <- append( recStart, lastCrisis )
-      #     recTime <- append( recTime, i - lastCrisis )
-      #   }
-
       # prepare to consolidate MC results
       if( length( recTime ) > 0 ) {
-        recovery.param[ , j, k ] <- c( mean( recTime ), sd( recTime ), length( recTime ) )
+        rec.stats[ , j, k ] <- c( length( recTime ), mean( recTime ), sd( recTime ),
+                                  mean( recDepth ), mean( recCost ) )
 
-        # record case with more/longer crisis
-        rankCr <- mean( recTime ) * length( recTime )
-        if( rankCr > recovery.cases[ 2, k ] ) {
-          recovery.cases[ 1, k ] <- j
-          recovery.cases[ 2, k ] <- rankCr
-          recovery.times[[ k ]] <- recTime
-          recovery.starts[[ k ]] <- recStart
+        # record case with more average costs crises
+        rankCr <- mean( recCost )
+        if( rankCr > rec.cases[ 2, k ] ) {
+          rec.cases[ 1, k ] <- j
+          rec.cases[ 2, k ] <- rankCr
+          rec.times[[ k ]] <- recTime
+          rec.starts[[ k ]] <- recStart
         }
 
       } else {
-        recovery.param[ , j, k ] <- c( NA, NA, NA )
-    }
+        rec.stats[ , j, k ] <- c( rep( NA, dim( rec.stats )[ 1 ] ) )
+      }
     }
 
-    # Calculate average recovery times for the experiment
-    recovery.param.mc[ 1, k ] <- mean( recovery.param[ 1, , k ], na.rm = TRUE )
-    recovery.param.mc[ 2, k ] <- sd( recovery.param[ 1, , k ], na.rm = TRUE ) / sqrt( nSize )
-    recovery.param.mc[ 3, k ] <- mean( recovery.param[ 2, , k ], na.rm = TRUE )
-    recovery.param.mc[ 4, k ] <- sd( recovery.param[ 2, , k ], na.rm = TRUE ) / sqrt( nSize )
-    recovery.param.mc[ 5, k ] <- mean( recovery.param[ 3, , k ], na.rm = TRUE )
-    recovery.param.mc[ 6, k ] <- sd( recovery.param[ 3, , k ], na.rm = TRUE ) / sqrt( nSize )
+    # Calculate average recovery statistics for the experiment
+    for( i in 1 : ( dim( rec.stats )[ 1 ] ) ) {
+      rec.stats.mc[ 2 * i - 1, k ] <- mean( rec.stats[ i, , k ], na.rm = TRUE )
+      rec.stats.mc[ 2 * i, k ] <- sd( rec.stats[ i, , k ], na.rm = TRUE ) / sqrt( nSize )
+    }
   }
 
-  recovery <- matrix( c( recovery.param.mc[ 5, 1 ], recovery.param.mc[ 6, 1 ],
-                         recovery.param.mc[ 1, 1 ], recovery.param.mc[ 2, 1 ],
-                         recovery.param.mc[ 3, 1 ], recovery.param.mc[ 4, 1 ] ) )
-  recovery.labels <- c( paste0( legends[ 1 ], "[1]" ) )
+  recovery <- matrix( c( rec.stats.mc[ 1, 1 ], rec.stats.mc[ 2, 1 ],
+                         rec.stats.mc[ 3, 1 ], rec.stats.mc[ 4, 1 ],
+                         rec.stats.mc[ 5, 1 ], rec.stats.mc[ 6, 1 ],
+                         rec.stats.mc[ 7, 1 ], rec.stats.mc[ 8, 1 ],
+                         rec.stats.mc[ 9, 1 ], rec.stats.mc[ 10, 1 ] ) )
+  recovery.labels <- legends[ 1 ]
 
   if( nExp > 1 ){
     # Create 2D table
-    for(k in 2 : nExp){
-      recovery <- cbind( recovery, c( recovery.param.mc[ 5, k ], recovery.param.mc[ 6, k ],
-                                      recovery.param.mc[ 1, k ], recovery.param.mc[ 2, k ],
-                                      recovery.param.mc[ 3, k ], recovery.param.mc[ 4, k ] ) )
-      recovery.labels <- append( recovery.labels, paste0( legends[ k ], "[", k, "]" ) )
+    for( k in 2 : nExp ) {
+      recovery <- cbind( recovery, c( rec.stats.mc[ 1, k ], rec.stats.mc[ 2, k ],
+                                      rec.stats.mc[ 3, k ], rec.stats.mc[ 4, k ],
+                                      rec.stats.mc[ 5, k ], rec.stats.mc[ 6, k ],
+                                      rec.stats.mc[ 7, k ], rec.stats.mc[ 8, k ],
+                                      rec.stats.mc[ 9, k ], rec.stats.mc[ 10, k ]) )
+      recovery.labels <- append( recovery.labels, legends[ k ] )
     }
   }
 
   colnames( recovery ) <- recovery.labels
   rownames( recovery ) <- c( "Avg. number of crisis", "(s.e.)", "Avg. recovery periods",
-                             "(s.e.)", "Std. dev. of recovery", "(s.e.)" )
+                             "(s.e.)", "Std. dev. rec. periods", "(s.e.)",
+                             "Avg. crisis peak", "(s.e.)", "Avg. crisis loss", "(s.e.)" )
 
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "GDP long-term trend recovery after crisis ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
+  subTitle <- paste( "( MC standard error in parentheses / MC runs =",
                      nSize, "/ period =", warmUpStat, "-", nTsteps, ")\n",
                      "( crisis definition: GDP contraction larger than", abs( crisisTh ) * 100,
                      "%, for more than", crisisLen, "periods )\n",
                      "( pre-crisis trend estimated using an HP filter with smoothing parameter =",
-                     smoothing, ")" )
+                     smoothing, "averaged for", crisisPre, "periods )" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( recovery, paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
+  write.csv( recovery, quote = FALSE,
+             paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
 
   #
   # ======= GDP recovery sample run plot =======
   #
 
-  for( k in 1 : nExp ) {      # for each experiment
-    j <- recovery.cases[ 1, k ]                         # selected MC run
+  for( k in 1 : nExp ) {                                # for each experiment
+    j <- rec.cases[ 1, k ]                              # selected MC run
     if( j == 0 )                                        # no crisis?
       next( )
 
@@ -1244,20 +1337,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # plot base chart
     title <- paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" )
     subTitle <- paste( "( dashed line: pre-crisis trend / gray boxes: trend recovey period / MC case =", j,
-                       "/ period =", warmUpStat, "-", nTsteps, ")" )
+                       "/ period =", warmUpStat, "-", nTsteps, ")\n" )
     yMin = 0.99 * min( y, na.rm = TRUE )
     yMax <- 1.01 * max( y, na.rm = TRUE )
 
     plot( x = TmaskStat, y = y, ylim = c( yMin, yMax ), type = "l",
-          main = title, sub = subTitle, xlab = "Time", ylab = "Logs" )
+          main = title, sub = subTitle, xlab = "Time", ylab = "Log GDP" )
 
     growthTrend <- hpfilter( mcData[[ k ]][ , "diff_GDP", j ], smoothing ) $ trend[ , 1 ]
 
     # mark crisis and plot trend lines
     preCrisisTrend <- c( rep( NA , nTsteps ) )
-    for( i in 1 : length( recovery.starts[[ k ]] ) ) {
-      start <- recovery.starts[[ k ]][ i ]
-      end <- start + recovery.times[[ k ]][ i ]
+    for( i in 1 : length( rec.starts[[ k ]] ) ) {
+      start <- rec.starts[[ k ]][ i ]
+      end <- start + rec.times[[ k ]][ i ]
       polygon( x = c( start, start, end, end ), y = c( yMax, yMin, yMin, yMax ),
                col = "gray90", border = NA )
 
@@ -1280,7 +1373,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 17 # number of statistics to run comparison
+  numStats <- 21 # number of statistics to run comparison
 
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
@@ -1291,7 +1384,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Collect the data for each experiment
 
-  for(k in 1 : nExp){
+  for( k in 1 : nExp ) {
     stat <- 0
     temp <- matrix(nrow = TmaxStat, ncol = nSize)
 
@@ -1317,7 +1410,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Volatility of GDP growth rate"
+    names[[ stat ]] <- "Volatility of GDP growth"
     units[[ stat ]] <- "Standard deviation of GDP growth rate"
     # Calculates periodic GDP growth rates for each MC series
     for(j in 1 : nSize)
@@ -1338,8 +1431,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Likelihood of crises"
-    units[[ stat ]] <- "Likelihood (probability) of crises in GDP"
+    names[[ stat ]] <- "Likelihood of GDP crises"
+    units[[ stat ]] <- "Likelihood (probability) of GDP crises"
     # Mark crises periods (= 1) when GDP growth is less than -3%
     for(j in 1 : nSize){
       for(i in TmaskStat){
@@ -1358,6 +1451,28 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       }
     }
     x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Recovery from GDP crises "
+    units[[ stat ]] <- "Average GDP crises recovery period"
+    x <- na.remove( rec.stats[ 2, , k ] )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Losses from GDP crises"
+    units[[ stat ]] <- "Average GDP losses during crises recovery"
+    x <- na.remove( rec.stats[ 5, , k ] )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
     statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
     statsBp[ stat, , k ] <- bPlotStats$stats
@@ -1400,6 +1515,32 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Innovation"
+    units[[ stat ]] <- "Innovating firms share in sector 1"
+    temp <- mcData[[k]][ TmaskStat, "Inntot2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Imitation"
+    units[[ stat ]] <- "Imitating firms share in sector 1"
+    temp <- mcData[[k]][ TmaskStat, "Immtot2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Inflation"
     units[[ stat ]] <- "Consumer prices index growth rate"
     temp <- mcData[[k]][ TmaskStat, "diff_cpi", ]
@@ -1413,7 +1554,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Frequency of full employment"
+    names[[ stat ]] <- "Full employment frequency"
     units[[ stat ]] <- "Frequency (probability) of full employment"
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for(j in 1 : nSize)
@@ -1548,9 +1689,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Entry of firms in the consumer-good market"
-    units[[ stat ]] <- "Total entries in sector 2"
-    temp <- mcData[[k]][ TmaskStat, "nent2", ]
+    names[[ stat ]] <- "Net entry of firms"
+    units[[ stat ]] <- "Net entries in both markets"
+    temp <- mcData[[k]][ TmaskStat, "nent1", ] - mcData[[k]][ TmaskStat, "next1", ] +
+      mcData[[k]][ TmaskStat, "nent2", ] - mcData[[k]][ TmaskStat, "next2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -1623,13 +1765,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( table.stats ) <- names
 
   textplot( formatC( table.stats, digits = sDigits, format = "g" ), cmar = 1 )
-  title <- paste( "Monte Carlo Analysis ( all experiments )" )
+  title <- paste( "Monte Carlo analysis ( all experiments )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
                      nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
+  mtext( legendList, side = 1, line = -2, outer = TRUE )
 
   # Write table to the disk as CSV files for Excel
-  write.csv( table.stats, paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
+  write.csv( table.stats, quote = FALSE,
+             paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
 
   if( nExp > 1 ) {
 
@@ -1641,13 +1785,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     rownames( perf.comp ) <- names
 
     textplot( formatC( perf.comp, digits = sDigits, format = "g" ), cmar = 1 )
-    title <- paste( "Performance Comparison ( all experiments )" )
+    title <- paste( "Performance comparison ( all experiments )" )
     subTitle <- paste( "( numbers in brackets indicate the experiment number / H0: no difference with baseline / MC runs =",
                        nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
     title( main = title, sub = subTitle )
+    mtext( legendList, side = 1, line = -2, outer = TRUE )
 
     # Write table to the disk as CSV files for Excel
-    write.csv( perf.comp, paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
+    write.csv( perf.comp, quote = FALSE,
+               paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
   }
 
   cat( "\nDone...\n" )

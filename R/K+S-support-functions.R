@@ -10,6 +10,7 @@ useSubbotools <- TRUE          # use Subbotools (T) or normalp package (F)
 subboMaxSample <- 5000         # maximum sample size in Subbotin fits (speed control)
 subboMinSample <- 20           # minimum sample size in Subbotin fits (significance control)
 subboBlimit <- 5               # maximum limit for b to be considered valid (0=no limit)
+logNormMaxSample <- 10000      # maximum sample size in lognormal plots (pdf control)
 def.digits <- 4                # default number of digits after comma for printing
 
 
@@ -80,7 +81,13 @@ fmt <- function( x, digits = def.digits )
 #
 
 plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
-  xx <- sort( as.vector( x[!is.na( x )] ) )  # ascending order
+
+  xx <- as.vector( x[ ! is.na( x ) & x > 0 ] )
+  if( length( xx ) > logNormMaxSample )
+    xx <- sample( xx, logNormMaxSample )
+
+  # filter in ascending order
+  xx <- sort( xx )
 
   n <- length( xx )             # number of observations
 
@@ -89,7 +96,7 @@ plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
     return( )
   }
 
-  rank <- n - c( 1 : n )        # rank support for distribution
+  rank <- n - c( 1 : n ) + 1    # rank support for distribution
   mxx <- mean( log( xx ) )      # parameters of observed data
   sxx <- sd( log ( xx ) )
   fit <- n * ( 1 - plnorm( xx, meanlog = mxx, sdlog = sxx ) )
@@ -173,11 +180,12 @@ plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
   bins <- hist( xx, breaks = nBins, plot = F )
   mxx <- median( xx )           # parameters of observed data
   sxx <- sum( abs( xx - mxx ) ) / length( xx )
-  fit <- dlaplace( xx, m = mxx, s = sxx )  # compute theoretical distribution
-
   plot( bins$mids, bins$density, log = "y", type = "p", pch = 4,
         main = tit, sub = subtit, xlab = xlab, ylab = ylab )
-  lines( xx, fit, col = "gray" )
+  if( sxx != 0 ) {
+    fit <- dlaplace( xx, m = mxx, s = sxx )  # compute theoretical distribution
+    lines( xx, fit, col = "gray" )
+  }
   legend(x = "topleft", legend = c( "Model", "Laplace" ),
          inset = 0.03, cex = 0.8, lwd = 2.5,
          col = c( "black", "gray"), adj = 0.1)
@@ -482,8 +490,8 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
         if( length( CIhi[[k]][[j]] ) == length( exps[[k]][[j]] ) &&
             length( CIlo[[k]][[j]] ) == length( exps[[k]][[j]] ) )
           polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
-                   c( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ],
-                      rev( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ] ) ),
+                   c( pmin( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ], yMax, na.rm = TRUE ),
+                      rev( pmax( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ], yMin, na.rm = TRUE ) ) ),
                    col = "gray70", border = NA )
 
     # And finally plot the series lines, on top of all

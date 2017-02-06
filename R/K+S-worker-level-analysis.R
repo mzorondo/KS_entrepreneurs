@@ -15,6 +15,7 @@ baseName <- "Sim"                     # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
 
 expVal <- c( "Competitive switch" )   # case parameter values
 
@@ -112,7 +113,8 @@ readExp <- function( exper ) {
   cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as 4D array with labels
-  dataSet <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop, nrows= nKeep )
+  dataSet <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop,
+                          nrows= nKeep, nnodes = lsdCores )
   nWorkers <- dim( dataSet )[ 3 ]         # total number of workers (instances)
 
   cat( "Number of workers: ", nWorkers, "\n\n" )
@@ -205,23 +207,45 @@ readExp <- function( exper ) {
 
   # Write to the disk as (European) CSV files for Excel
   write.csv( A, paste0( folder, "/", baseName, "", exper, "_worker_avg.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( S, paste0( folder, "/", baseName, "", exper, "_worker_sd.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( M, paste0( folder, "/", baseName, "", exper, "_worker_max.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
   write.csv( m, paste0( folder, "/", baseName, "", exper, "_worker_min.csv" ),
-             row.names = FALSE )
+             row.names = FALSE, quote = FALSE )
 
   return( list( sens = dataSet, pool = pool, A = A, S = S, M = M, m = m, workers = nWorkers ) )
 }
 
-# load each experiment in parallel
-cl <- makeCluster( detectCores( ) - 1 )     # initiate cluster for parallel loading
-clusterExport( cl, c( "nExp", "folder", "baseName", "workerVar", "newWorkerVar", "nVar",
-                      "nTsteps", "nSize", "nWorkerVarNew", "iniDrop", "nKeep" ) )
-invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
-data <- parLapplyLB( cl, 1 : nExp, readExp )
+# configure clusters for 2 level parallel loading
+if( cores == 0 )
+  cores <- detectCores( )
+cores <- min( cores, detectCores( ) )
+if( cores != 1 ) {
+  # fully allocate cores (round up to ensure 100% utilization)
+  if( cores > nExp ) {
+    lsdCores <- ceiling( cores / nExp )
+  } else {
+    lsdCores <- 1
+  }
+  # initiate cluster for parallel loading
+  cl <- makeCluster( min( nExp, cores ) )
+
+  # configure cluster: export required variables & packages
+  clusterExport( cl, c( "nExp", "folder", "baseName", "workerVar", "newWorkerVar", "nVar",
+                        "nTsteps", "nSize", "nWorkerVarNew", "iniDrop", "nKeep", "lsdCores" ) )
+  invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+
+  # load each experiment in parallel
+  data <- parLapplyLB( cl, 1 : nExp, readExp )
+
+} else {
+
+  # load each experiment serially
+  data <- lapply( 1 : nExp, readExp )
+  cl <- NULL
+}
 
 # Lists to hold data
 sensData <- list()  # 4D Monte Carlo data
@@ -243,8 +267,9 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
 }
 
 # free memory
-stopCluster( cl )
-rm( data )
+if( ! is.null( cl ) )
+  stopCluster( cl )
+rm( data, cl )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -286,13 +311,17 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 
 # ====== Support stuff ======
 
-# Generate fancy labels
-legends <- vector()
-for(k in 1 : nExp){
-  if( is.na( expVal[k]) || expVal[k] == "" )
-    legends[k] <- paste( "Case", k )
+# Generate fancy labels & build labels list legend
+legends <- vector( )
+legendList <- "Experiments: "
+for( k in 1 : nExp ) {
+  if( is.na( expVal[ k ]) || expVal[ k ] == "" )
+    legends[ k ] <- paste( "Case", k )
   else
-    legends[k] <- expVal[k]
+    legends[ k ] <- expVal[ k ]
+  if( k != 1 )
+    legendList <- paste0( legendList, ",  " )
+  legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
 
 
@@ -319,8 +348,17 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "Processing cases and generating pooled reports...\n")
 
+  # find the maximum useful number of cores ( <= num. cores )
+  i <- 1
+  nStats <- 6
+  while( ceiling( nStats / i ) > cores )
+    i <- i + 1
+  nCores <- ceiling( nStats / i )
+  if( cores == 1 )
+    nCores <- 1
+
   # initiate cluster for parallel loading
-  cl <- makeCluster( detectCores( ) - 1 )
+  cl <- makeCluster( min( nStats, nCores ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
   # run over all experiments individually
@@ -418,7 +456,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_worker_pool.csv" ) )
+    write.csv( key.stats, quote = FALSE,
+               paste0( folder, "/", baseName, "", k, "_worker_pool.csv" ) )
 
     #
     # ------ Wages, skills & unemployment times distributions ( binned density x variable in log level )  ------
@@ -487,7 +526,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
-  cat( "\nProcessing cases and generating sensitivity reports...\n")
+  cat( "\nProcessing cases and generating MC reports...\n")
 
   for( k in 1 : nExp ){             # do for each experiment
 
@@ -606,7 +645,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
-    write.csv( key.stats, paste0( folder, "/", baseName, "", k, "_worker_sens.csv" ) )
+    write.csv( key.stats, quote = FALSE,
+               paste0( folder, "/", baseName, "", k, "_worker_MC.csv" ) )
   }
 
   stopCluster( cl )
