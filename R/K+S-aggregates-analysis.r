@@ -147,13 +147,12 @@ readExp <- function( exper ) {
 if( cores == 0 )
   cores <- detectCores( )
 cores <- min( cores, detectCores( ) )
+lsdCores <- 1
 if( cores != 1 ) {
   # fully allocate cores (round up to ensure 100% utilization)
-  if( cores > nExp ) {
+  if( cores > nExp )
     lsdCores <- ceiling( cores / nExp )
-  } else {
-    lsdCores <- 1
-  }
+
   # initiate cluster for parallel loading
   cl <- makeCluster( min( nExp, cores ) )
 

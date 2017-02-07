@@ -211,13 +211,12 @@ readExp <- function( exper ) {
 if( cores == 0 )
   cores <- detectCores( )
 cores <- min( cores, detectCores( ) )
+lsdCores <- 1
 if( cores != 1 ) {
   # fully allocate cores (round up to ensure 100% utilization)
-  if( cores > nExp ) {
+  if( cores > nExp )
     lsdCores <- ceiling( cores / nExp )
-  } else {
-    lsdCores <- 1
-  }
+
   # initiate cluster for parallel loading
   cl <- makeCluster( min( nExp, cores ) )
 
@@ -495,7 +494,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_firm1_sens_%d.png" ),
+    png( paste0( folder, "/", baseName, "_firm1_MC_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
