@@ -10,7 +10,7 @@ useSubbotools <- TRUE          # use Subbotools (T) or normalp package (F)
 subboMaxSample <- 5000         # maximum sample size in Subbotin fits (speed control)
 subboMinSample <- 20           # minimum sample size in Subbotin fits (significance control)
 subboBlimit <- 5               # maximum limit for b to be considered valid (0=no limit)
-logNormMaxSample <- 10000      # maximum sample size in lognormal plots (pdf control)
+maxSample <- 10000             # maximum sample size in plots (pdf control)
 def.digits <- 4                # default number of digits after comma for printing
 
 
@@ -82,13 +82,13 @@ fmt <- function( x, digits = def.digits )
 
 plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
 
+  # remove NAs and limit number of points to make pdf's lighter
   xx <- as.vector( x[ ! is.na( x ) & x > 0 ] )
-  if( length( xx ) > logNormMaxSample )
-    xx <- sample( xx, logNormMaxSample )
+  if( length( xx ) > maxSample )
+    xx <- sample( xx, maxSample )
 
   # filter in ascending order
   xx <- sort( xx )
-
   n <- length( xx )             # number of observations
 
   if( n == 0 ){
@@ -123,7 +123,14 @@ plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
 #
 
 plot_norm <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
-  xx <- sort( as.vector( x[!is.na( x )] ) )  # ascending order
+
+  # remove NAs and limit number of points to make pdf's lighter
+  xx <- as.vector( x[ ! is.na( x ) ] )
+  if( length( xx ) > maxSample )
+    xx <- sample( xx, maxSample )
+
+  # filter in ascending order
+  xx <- sort( xx )
   iniLen <- length( xx )
 
   if( outLim > 0 )
@@ -163,7 +170,14 @@ plot_norm <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
 #
 
 plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
-  xx <- sort( as.vector( x[!is.na( x )] ) )  # ascending order
+
+  # remove NAs and limit number of points to make pdf's lighter
+  xx <- as.vector( x[ ! is.na( x ) ] )
+  if( length( xx ) > maxSample )
+    xx <- sample( xx, maxSample )
+
+  # filter in ascending order
+  xx <- sort( xx )
   iniLen <- length( xx )
 
   if( outLim > 0 )
@@ -603,4 +617,58 @@ lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
   }
 
   return( lm( y ~ x ) )
+}
+
+#
+# ====== function [] = plot_recovery( gdp, gdpGrowth, Tmask, strt, dur, per, xlab, ylab, tit, subtit ) ======
+# Output:
+#  Time series plot of multiple experiments
+#
+# Input:
+#   gdp: GDP time series to plot (not in logs)
+#	  gdpGrowth: GDP growth rate time series (log GDP first difference)
+#   Tmask: vector with the time mask to plot
+#	  strt: vector of crises starts
+#	  dur: vector of crises durations
+#   per: pre-crisis period to base trend start (>=1)
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#
+
+plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
+                           xlab, ylab, tit, subtit ) {
+
+  y <- log( gdp[ Tmask ] )    # log GDP series
+
+  # plot base chart
+  yMin = 0.99 * min( y, na.rm = TRUE )
+  yMax <- 1.01 * max( y, na.rm = TRUE )
+
+  plot( x = Tmask, y = y, ylim = c( yMin, yMax ), type = "l",
+        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
+
+  if( is.na( strt ) || is.na( dur ) )
+    return( )
+
+  growthTrend <- hpfilter( gdpGrowth, smoothing ) $ trend[ , 1 ]
+
+  # mark crisis and plot trend lines
+  preCrisisTrend <- c( rep( NA , length( gdp ) ) )
+  for( i in 1 : length( strt ) ) {
+    start <- strt[ i ]
+    end <- start + dur[ i ]
+    polygon( x = c( start, start, end, end ), y = c( yMax, yMin, yMin, yMax ),
+             col = "gray90", border = NA )
+
+    preCrisisTrend[ start - 1 ] <- log( mean( gdp[ ( start - per ) : ( start - 1 ) ] ) )
+    gTrend <- mean( growthTrend[ ( start - per ) : ( start - 1 ) ], na.rm = TRUE )
+    for( t in start : end )
+      preCrisisTrend[ t ] <- preCrisisTrend[ t - 1 ] + gTrend
+
+    lines( x = start : end, y = preCrisisTrend[ start : end ],
+           type = "l", lty = "dotted" )
+  }
+
+  # replot GDP curve
+  lines( x = Tmask, y = y, ylim = c( yMin, yMax ), type = "l" )
 }

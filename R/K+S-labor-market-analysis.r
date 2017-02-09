@@ -16,6 +16,7 @@ nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
+savDat <- TRUE                        # save processed data files and re-use if available?
 
 expVal <- c( "Competitive switch" )   # case parameter values
 
@@ -53,12 +54,20 @@ if( length ( args ) > 3 ){  # fourth parameter has to be the initial time period
 if( length ( args ) > 4 ){  # fifth parameter has to be the end periods to remove ( -1 is all )
   nKeep <- as.integer( args [5] )
 }
+if( length ( args ) > 5 ){  # sixth parameter has to be the number of cores ( 0 is all )
+  cores <- as.integer( args [6] )
+}
+if( length ( args ) > 6 ){  # seventh parameter has to be the intermediate data saving flag
+  savDat <- as.logical( args [7] )
+}
 
 cat( " Folder =", folder, "\n" )
 cat( " Base name =", baseName, "\n" )
 cat( " Number of experiments =", nExp, "\n" )
 cat( " Initial time steps to drop =", iniDrop, "\n" )
 cat( " Time steps to keep =", nKeep, "\n" )
+cat( " Maximum cores to use =", cores, "\n" )
+cat( " Re-use data files =", savDat, "\n" )
 
 
 # ==== Process LSD result files ====
@@ -95,8 +104,6 @@ if( nKeep != -1 )
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", nVar, "\n\n" )
 
-cat( "Reading data from files...\n" )
-
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
   if( nExp > 1 ) {
@@ -122,17 +129,42 @@ readExp <- function( exper ) {
   m <- as.data.frame( cbind( t, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( A, paste0( folder, "/", baseName, "", exper, "_aggr_avg.csv" ),
+  write.csv( A, paste0( folder, "/", baseName, "", exper, "_labor_avg.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( S, paste0( folder, "/", baseName, "", exper, "_aggr_sd.csv" ),
+  write.csv( S, paste0( folder, "/", baseName, "", exper, "_labor_sd.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( M, paste0( folder, "/", baseName, "", exper, "_aggr_max.csv" ),
+  write.csv( M, paste0( folder, "/", baseName, "", exper, "_labor_max.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( m, paste0( folder, "/", baseName, "", exper, "_aggr_min.csv" ),
+  write.csv( m, paste0( folder, "/", baseName, "", exper, "_labor_min.csv" ),
              row.names = FALSE, quote = FALSE )
 
-  return( list( mc = mc, A = A, S = S, M = M, m = m ) )
+  # Save temporary results to disk to save memory
+  tmpFile <- paste0( folder, "/", baseName, "", exper, "_labor.dat" )
+  save( mc, A, S, M, m, file = tmpFile )
+
+  return( tmpFile )
 }
+
+# only reprocess results file if requested/needed
+if( savDat ) {
+
+  tmpFiles <- list( )
+  noDat <- FALSE
+
+    # check all .dat files exist
+  for( i in 1 : nExp ) {
+    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_labor.dat" )
+    if( ! file.exists( tmpFiles[[ i ]] ) )
+      noDat <- TRUE
+  }
+
+  if( ! noDat )
+    cat( "Re-using previously saved data...\n" )
+}
+
+if( ! savDat || noDat ) {
+
+  cat( "Reading data from files...\n" )
 
 # configure clusters for 2 level parallel loading
 if( cores == 0 )
@@ -153,13 +185,15 @@ if( cores != 1 ) {
   invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
 
   # load each experiment in parallel
-  data <- parLapplyLB( cl, 1 : nExp, readExp )
+    tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
+
+    stopCluster( cl )
 
 } else {
 
   # load each experiment serially
-  data <- lapply( 1 : nExp, readExp )
-  cl <- NULL
+    tmpFiles <- lapply( 1 : nExp, readExp )
+  }
 }
 
 # fill the lists to hold data
@@ -170,17 +204,21 @@ Mdata <- list()  # maximum data
 mdata <- list()  # minimum data
 
 for( k in 1 : nExp ) {                      # realocate data in separate lists
-  mcData[[ k ]] <- data[[ k ]]$mc
-  Adata[[ k ]] <- data[[ k ]]$A
-  Sdata[[ k ]] <- data[[ k ]]$S
-  Mdata[[ k ]] <- data[[ k ]]$M
-  mdata[[ k ]] <- data[[ k ]]$m
+
+  load( tmpFiles[[ k ]] )                   # pick data from disk
+  if( ! savDat )
+    file.remove( tmpFiles[[ k ]] )          # and delete temporary file, if needed
+
+  mcData[[ k ]] <- mc
+  rm( mc )
+  Adata[[ k ]] <- A
+  Sdata[[ k ]] <- S
+  Mdata[[ k ]] <- M
+  mdata[[ k ]] <- m
 }
 
-# free cluster & memory
-if( ! is.null( cl ) )
-  stopCluster( cl )
-rm( data, cl )
+# free memory
+rm( tmpFiles, A, S, M, m )
 invisible( gc( verbose = FALSE ) )
 
 
