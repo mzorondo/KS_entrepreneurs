@@ -20,7 +20,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	orders = 0;
 	share = 0;
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;	// exit statistics
-	int ent1, ent2;
+	int ent1, ent2, F2eff = 0;
 	double netLoss;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -78,8 +78,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		
 		if ( ( share( j ) >= exit2 && NW2(1, j) > 0 ) || Ke(j) > 0 )
 		{											// Exit condition or impresa e entrata nel turno precedente
+			if ( Ke(j) == 0 )						// account only opereting firms
+			{
 			Km += K(j);
 			NW2m += NW2(1, j);
+				F2eff++;
+			}
 		}
 		else
 		{
@@ -97,7 +101,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		}
 	}
 
-	if ( F2(1) <= 0 )								// prevent killing all firms (keep largest)
+	if ( F2eff <= 0 )								// prevent killing all firms (keep largest)
 	{
 		LOG( "\n One firm kept in sector 2 (t=%d)", t );
 		
@@ -113,7 +117,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			}
 			
 		ind_ee2( bestFirm ) = 0;					// "revive" largest firm found
-		F2(1) = 1;									// update current number of firms in sector 2
+		F2(1)++;		 							// update current number of firms in sector 2
+		F2eff = 1;
 		NW2( 1, bestFirm ) = NW20 * ppi( 1 );		// provide new capital and "forgive" debt
 		f2( 1, bestFirm ) = 1;						// firm takes all market
 		
@@ -139,8 +144,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		cEntry += totInv * ( 1 - Deb20ratio );		// revival equity
 	}
 	
-	NW2m /= F2(1);
-	Km /= F2(1);
+	NW2m /= F2eff;
+	Km /= F2eff;
 	
 	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.3 || 
 		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.15 )
@@ -178,7 +183,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 			if ( Ke(j) > 0 && ! ind_ee2(j) )		// chi entra al tempo t-1, dovra avere
 			{										// quota mercato e domanda attesa al tempo t+1
-				f2(1, j) = Ke(j) / ( Km * F2(1) );	// Per cui alla fine del tempo t, diamo
+				f2(1, j) = Ke(j) / ( Km * F2eff );	// Per cui alla fine del tempo t, diamo
 				if (f2(1, j) < exit2)				// quota di mercato proporzionale al K dei 
 					f2(1, j) = exit2;				// sopravvissuti e mettiamo un flag per fare
 				f2(2, j) = f2(1, j);				// che al tempo t+1 la domanda attesa coincida
