@@ -140,6 +140,8 @@ cur3 = SEARCH( "LaborMkt" );
 WRITES( cur1, "F1f", round( VS( cur1, "F1f" ) ) );
 WRITES( cur1, "F1max", round( VS( cur1, "F1max" ) ) );
 WRITES( cur2, "F2max", round( VS( cur2, "F2max" ) ) );
+WRITES( cur1, "F1min", round( VS( cur1, "F1max" ) ) );
+WRITES( cur2, "F2min", round( VS( cur2, "F2max" ) ) );
 WRITES( cur2, "eta", round( VS( cur2, "eta" ) ) );
 WRITES( cur3, "LS0", round( VS( cur3, "LS0" ) ) );
 
@@ -156,6 +158,9 @@ WRITES( cur2, "K0", j );
 
 i = round( VS( cur1, "F10" ) );					// required by the legacy K+S
 j = round( VS( cur2, "F20" ) );					// initialization code
+i = min( max( i, VS( cur1, "F1min" ) ), VS( cur1, "F1max" ) );
+j = min( max( j, VS( cur2, "F2min" ) ), VS( cur2, "F2max" ) );
+
 if ( j % i != 0 )								// F2 has to be a multiple of F1
 {
 	LOG( "\n Warning: F20 has to be a multiple of F10, adjusting F20!" );

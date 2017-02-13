@@ -246,10 +246,10 @@ warmUpStat<- 300    # warm-up runs to evaluate all statistics
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
-smoothing <- 1e5    # HP filter smoothing factor (lambda)
 lags      <- 4      # lags to analyze
 bPlotCoef <- 1.5    # boxplot whiskers extension from the box (0=extremes)
 bPlotNotc <- FALSE  # use boxplot notches
+smoothing <- 1e5    # HP filter smoothing factor (lambda)
 crisisTh  <- -0.03  # crisis growth threshold
 crisisLen <- 3      # crisis minimum duration (periods)
 crisisPre <- 4      # pre-crisis period to base trend start (>=1)
@@ -1270,9 +1270,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
       recStart <- recTime <- recDepth <- recCost <- vector( mode = "numeric" )
-      preCrisisGDP <- log( mean( mcData[[ k ]][ ( warmUpStat - crisisPre + 1 ) : warmUpStat, "GDP", j ] ) )
-      gTrend <- mean( growthTrend[ ( warmUpStat - crisisPre + 1 ) : warmUpStat ], na.rm = TRUE )
-      timeCrisis <- depthCrisis <- costCrisis <- NA
+      preCrisisGDP <- gTrend <- timeCrisis <- depthCrisis <- costCrisis <- NA
       for( i in TmaskStat ) {
         if( recovery ) {                                              # in a recovery?
           preCrisisGDP <- preCrisisGDP + gTrend                       # update pre crisis trend
@@ -1290,9 +1288,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
             costCrisis <- costCrisis + gap
           }
         }
-        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
+        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh && i > crisisPre ) {
           recovery <- TRUE
           timeCrisis <- i
+          depthCrisis <- costCrisis <- 0
           preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ), "GDP", j ] ) )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
           depthCrisis <- costCrisis <- preCrisisGDP - log( mcData[[ k ]][ i, "GDP", j ] )

@@ -339,7 +339,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
 		i++;									// count sent application
 	}
 	
-	if ( i > ( 2 * v[3] ) )						// probably too few firms?
+	if ( i > ( 2 * v[3] ) || weight[ 0 ] >= 1 )	// probably too few firms?
 		break;									// stop searching
 }
 
@@ -390,11 +390,14 @@ if ( i )										// use pre-change values
 }
 
 if ( ! h )										// unemployed?
-	// unemployment wage available (flagC == 2, 3, 6 or 7?
+{	// unemployment wage available (flagC == 2, 3, 6 or 7?
 	if ( ( int ) VS( GRANDPARENT, "flagC" ) % 4 > 1 )
 		v[0] = VS( PARENT, "wUnemp" );			// use benefit
 	else
-		v[0] = 0;
+		v[0] = VS( PARENT, "w_min" );			// minimum subsistence
+
+	END_EQUATION( v[0] );
+}
 else
 {
 	if ( v[15] == 0 )							// no wage adjustment?
@@ -466,7 +469,7 @@ if ( v[11] > 0 )
 	{
 		v[14] = v[0];
 		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
-		LOG( "\n Large wage change (t=%d/worker=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
+		LOG( "\n Large wage change (t=%d/worker=%d): w=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }
@@ -511,7 +514,9 @@ Requested/required wage to accept job offer
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 	END_EQUATION( VS( PARENT, "w" ) );
 
-if ( ! V( "_employed" ) )						// unemployed?
+h = V( "_employed" );							// employment situation
+
+if ( ! h )										// unemployed?
 	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
 else
 	v[0] = V( "_w" ) * ( 1 + VS( PARENT, "epsilon" ) );	// no: base on last wage
@@ -528,7 +533,7 @@ if ( CURRENT > 0 && v[1] > 0 )
 	{
 		v[4] = v[0];
 		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
-		LOG( "\n Large wage change (t=%d/worker=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
+		LOG( "\n Large wage change (t=%d/worker=%d): wr=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID" ), CURRENT, v[4], v[3], v[0] );
 	}
 }

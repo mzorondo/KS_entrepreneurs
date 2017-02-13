@@ -75,8 +75,9 @@ void order_offers( int order, set *offers )
 	{
 		offers->sort( ascend2 );				// sort by number of workers
 		// find first firm with employers
-		for ( i = 0, it = offers->begin(); it->attr2 == 0; ++i, ++it );
-		if ( i > 0 )							// at least one no worker firm?
+		for ( i = 0, it = offers->begin(); 
+			  it->attr2 == 0 && it != offers->end(); ++i, ++it );
+		if ( i > 0 && it != offers->end() )		// at least one no worker firm?
 			// move no worker firm(s) to separate list
 			noWorker.splice( noWorker.begin(), *offers, offers->begin(), it );
 	}

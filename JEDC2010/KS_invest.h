@@ -26,7 +26,7 @@ void INVEST(void)									// Investimenti
 				De( 1, j ) = u * K( j );			// De = u*K
 				if ( De( 1, j ) <= 0 )
 				{
-					PLOG( "\n ERRORE: Kexp == 1 & De == 0 (t=%d/firm2=%d): De=%.3g K=%.3g", t, j , De(1, j), K(j) );
+					LOG( "\n De <= 0 (t=%d/firm2=%d): De=%.3g", t, j , De(1, j) );
 					De( 1, j ) = u * I( 1, j );		// use ordered capital as proxy
 				}
 			}
@@ -69,6 +69,8 @@ void INVEST(void)									// Investimenti
 			}
 			else 
 				EId(j) = 0;
+			
+			EId(j) = max( EId(j), 0 );
 		}
 			
 		SCRAPPING();								// calcolo investimenti sostituzione
@@ -109,18 +111,6 @@ void INVEST(void)									// Investimenti
 	if ( capQ2 / F2(1) > 0.1 || capEI / F2(1) > 0.1 || capSI / F2(1) > 0.1 )
 		LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%%%, EI=%.0lf%%%%, SI=%.0lf%%%%",
 			 t, 100 * capQ2 / F2(1), 100 * capEI / F2(1), 100 * capSI / F2(1) );
-
-	Itot = 0;
-	ninv = 0;
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
-	{
-		Itot += I(1, j);
-		if (I(1, j) < 0 || EI(1, j) < 0 || SI(1, j) < 0)
-			PLOG( "\n ERRORE: I < 0 (t=%d/firm2=%d)!", t, j );
-		if (I(1, j) == 0)
-			ninv++;
-	}
-	Itot /= dim_mach;
 
 	if (agetop > eta + 5)
 		LOG( "\n Old machines not scrapped (t=%d): max_age=%l.0f", t, agetop);
@@ -251,8 +241,10 @@ void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
 				g_pb[tt - 1][i - 1][j - 1] = 0;								// Se macchina non deve essere
 				if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < B(indforn))	// sostituita (>b) g_pb rimane 0
 				{															// altrimenti memorizzo numero 
-					if ( w2(j) > 0 && A(tt, i) > 0 && B(indforn) > 0 )
-						payback = p1(1, indforn) / ( w2(j) / ( firmSkill * A(tt, i) ) - w2(j) / ( pubSkill * B(indforn) ) ) / dim_mach;
+					// if firm has no wage reference, use average market wage
+					double wage = ( w2(j) > 0 ) ? w2(j) : w(1);
+					if ( wage > 0 && A(tt, i) > 0 && B(indforn) > 0 )
+						payback = p1(1, indforn) / ( wage / ( firmSkill * A(tt, i) ) - wage / ( pubSkill * B(indforn) ) ) / dim_mach;
 					else 
 					{
 						PLOG( "\n ERRORE: payback divisione per zero (t=%d/firm2=%d)!", t, j );
@@ -283,6 +275,8 @@ void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
 													// Invest. sostituz. desiderati
 				}
 			}
+	
+	SId(j) = max( SId(j), 0 );
 	
 	if ( num_mach > 0 )
 		age_mach(j) /= num_mach;					// weighted average machine age
@@ -502,7 +496,9 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 			capSI++;
 		}
 	}
-
+	
+	EI(1, j) = max( EI(1, j), 0 );					// round up to make sure is positive
+	SI(1, j) = max( SI(1, j), 0 );
 	I(1, j) = EI(1, j) + SI(1, j);					// Investimenti domandati totali impresa
 	
 	if (flag != 2)

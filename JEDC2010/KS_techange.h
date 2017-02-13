@@ -120,14 +120,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		{												// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
 			if (nclient(1, i) < exit1)					// entrate al tempo t (perche c'e time-to-build)
-				PLOG( "\n ERRORE: nclient < min (t=%d/firm1=%d)!", t, i );
+				LOG( "\n nclient < exit1 (t=%d/firm1=%d)!", t, i );
 		}
 		if (w1(i)>0)
 			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
 		else 
 		{
-			PLOG( "\n Error: w1 == 0 (t=%d/firm1=%d)!", t, i );
-			Ld1rd(i) = 1;
+			LOG( "\n w1 == 0 (t=%d/firm1=%d)!", t, i );
+			Ld1rd(i) = RD(1, i) / w(1);
 		}
 		
 		LD1rdtot += Ld1rd( i );							// Domanda lavoro aggregata R&D
@@ -154,7 +154,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			RDin(i) = RD(1, i)*xi;
 			RDim(i) = RD(1, i)*(1 - xi);
 			if ( t == 1 )
-				LOG( "\n Innovation driven by sales (success rate -> 100%)" );
+				LOG( "\n Innovation driven by sales (success rate -> 100%%%%)" );
 		}
 		else											// R&D reale (utilizza lavoratori)
 		{
@@ -219,14 +219,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 
 			if (flagFRONT == 1 && flagFRONTEX < 3 && Binn(i) > Bfront(1))
 			{
-				PLOG( "\n ERRORE: oltre la frontiera (t=%d/firm1=%d): B=%.3g Bfront=%.3g", t, i, Binn(i), Bfront(1) );
+				LOG( "\n Oltre la frontiera (t=%d/firm1=%d): B=%.3g Bfront=%.3g", t, i, Binn(i), Bfront(1) );
 				Binn(i) = Bfront(1);
 				contfront++;
 			}
 
 			if (flagFRONT == 1 && flagFRONTEX < 3 && A1inn(i) > A1front(1))
 			{
-				PLOG( "\n ERRORE: oltre la frontiera (t=%d/firm1=%d): A1=%.3g A1front=%.3g", t, i, A1inn(i), A1front(1) );
+				LOG( "\n Oltre la frontiera (t=%d/firm1=%d): A1=%.3g A1front=%.3g", t, i, A1inn(i), A1front(1) );
 				A1inn(i) = A1front(1);
 				contfront2++;
 			}

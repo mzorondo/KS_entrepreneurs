@@ -20,7 +20,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	orders = 0;
 	share = 0;
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;	// exit statistics
-	int ent1, ent2, N2eff = F2(1);
+	int ent1, ent2;
 	double netLoss;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -76,32 +76,28 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		for ( int k = 1; k <= nexit2; ++k )
 			share( j ) += f2( k, j );				// compute accumulated market share in nexit2 periods
 		
-		if ( share( j ) >= exit2 && NW2(1, j) > 0 )
-		{
+		if ( ( share( j ) >= exit2 && NW2(1, j) > 0 ) || Ke(j) > 0 )
+		{											// Exit condition or impresa e entrata nel turno precedente
 			Km += K(j);
 			NW2m += NW2(1, j);
 		}
 		else
 		{
-			if (Ke(j) == 0)							// Impresa non e entrata nel turno precedente
-			{
-				ind_ee2(j) = 1;						// Se impresa muore, ee2 = 1
-				F2(1)--;							// update current number of firms in sector 2
-				netLoss = Deb2(1, j) - NW2(1, j);	// account closing balances
-				bankLosses += netLoss * Deb20ratio;		// bank burden
-				cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
-				
-				if ( ! ( share( j ) >= exit2 ) )	// keep exit statistics
-					nexit2MS++;
-				else
-					if ( ! ( NW2(1, j) > 0 ) )
-						nexit2W++;
-			}
-			N2eff--;
+			ind_ee2(j) = 1;							// Se impresa muore, ee2 = 1
+			F2(1)--;								// update current number of firms in sector 2
+			netLoss = Deb2(1, j) - NW2(1, j);		// account closing balances
+			bankLosses += netLoss * Deb20ratio;		// bank burden
+			cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
+			
+			if ( ! ( share( j ) >= exit2 ) )		// keep exit statistics
+				nexit2MS++;
+			else
+				if ( ! ( NW2(1, j) > 0 ) )
+					nexit2W++;
 		}
 	}
 
-	if ( N2eff <= 0 )								// prevent killing all firms (keep largest)
+	if ( F2(1) <= 0 )								// prevent killing all firms (keep largest)
 	{
 		LOG( "\n One firm kept in sector 2 (t=%d)", t );
 		
@@ -117,7 +113,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			}
 			
 		ind_ee2( bestFirm ) = 0;					// "revive" largest firm found
-		F2(1) = N2eff = 1;							// update current number of firms in sector 2
+		F2(1) = 1;									// update current number of firms in sector 2
 		NW2( 1, bestFirm ) = NW20 * ppi( 1 );		// provide new capital and "forgive" debt
 		f2( 1, bestFirm ) = 1;						// firm takes all market
 		
@@ -141,11 +137,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		double totInv = NW2( 1, bestFirm ) + newKcost;
 		Deb2( 1, bestFirm ) = totInv * Deb20ratio;
 		cEntry += totInv * ( 1 - Deb20ratio );		// revival equity
-		N2eff++;
 	}
 	
-	NW2m /= N2eff;
-	Km /= N2eff;
+	NW2m /= F2(1);
+	Km /= F2(1);
 	
 	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.3 || 
 		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.15 )
@@ -183,7 +178,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
 			if ( Ke(j) > 0 && ! ind_ee2(j) )		// chi entra al tempo t-1, dovra avere
 			{										// quota mercato e domanda attesa al tempo t+1
-				f2(1, j) = Ke(j) / (Km * N2eff);	// Per cui alla fine del tempo t, diamo
+				f2(1, j) = Ke(j) / ( Km * F2(1) );	// Per cui alla fine del tempo t, diamo
 				if (f2(1, j) < exit2)				// quota di mercato proporzionale al K dei 
 					f2(1, j) = exit2;				// sopravvissuti e mettiamo un flag per fare
 				f2(2, j) = f2(1, j);				// che al tempo t+1 la domanda attesa coincida
@@ -309,11 +304,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			F1(1)++;								// update number of firms
 			op1.push_back( i );						// add firm to the lists
 			op1w.push_front( i );
-			int clients = max( 1, F20 / F10 );		// fair client share (at least 1)
-			nclient.Column( i ) = clients;			// # clienti = F2(1)/F1(1)
-			S1.Column(i) = p1(1, i) * clients;		// Se progr. tecn e endogeno, S1 determina quanto R&D
-													// fa impresa appena entrata (1 machine/client)
-			while (clients > 0)						// Creazione lista clienti
+
+			// fair client share (at least 1 if possible)										
+			int clients = max( 1, F20 / F10 ), tclients = clients, tries = 2 * F2max;
+			while ( clients > 0 && tries > 0 )		// Creazione lista clienti
 			{
 				rni = DRAW_FIRM( 2, true );			// random draw operating firms
 				if ( Match( rni, i ) == 0 )
@@ -321,8 +315,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 					Match( rni, i ) = 1;
 					clients--;
 				}
+				tries--;
 			}
 			
+			nclient.Column( i ) = tclients - clients;	// # clienti = F2(1)/F1(1)
+			S1.Column(i) = p1(1, i) * ( tclients - clients );// Se progr. tecn e endogeno, S1 determina quanto R&D
+														// fa impresa appena entrata (1 machine/client)
 			Deb1.Column( i ) = NW1(1, i) * Deb10ratio;	// borrow uncovered capital
 			cEntry += NW1(1, i) * ( 1 - Deb10ratio );	// account entry equity
 		}
@@ -503,8 +501,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 		if (nclient(1, i) == 0)
 		{
-			int clients = max( 1, F20 / F10 );
-			while (clients > 0)						// Creazione lista clienti
+			int clients = max( 1, F20 / F10 ), tries = 2 * F2max;
+			while ( clients > 0 && tries > 0 )		// Creazione lista clienti
 			{
 				rni = DRAW_FIRM( 2, false );		// random draw operating firms
 				if (Match( rni, i ) == 0)
@@ -512,6 +510,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 					Match( rni, i ) = 1;
 					clients--;
 				}
+				tries--;
 			}
 		}
 

@@ -4,9 +4,9 @@
 #
 #	Several files are required to run:
 #		folder/basename_XX_YY.csv		  : DoE specification from LSD
-#		folder/basename_XX_YY_WWW.csv	  : DoE response from from R
+#		folder/basename_XX_YY_WWW.res	  : DoE response from LSD
 #		folder/basename.lsd				  : LSD configuration with default values
-#		folder/basename_sens.txt		  : factor sensitivity test ranges from LSD
+#		folder/basename.sa		  : factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 
@@ -27,9 +27,14 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 remOutl <- FALSE                      # remove outliers from DoE & validation samples?
 limOutl <- 10                         # limit deviation (number of standard deviations)
 conf <- 0.95                          # confidence level to use
-smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 p <- 4                                # number of levels of the design
 jump <- 2                             # number of levels jumps when calculating EE
+
+# Parameters for variables creation and results evaluation
+smoothing <- 1e5                      # HP filter smoothing factor (lambda)
+crisisTh  <- -0.03                    # crisis growth threshold
+crisisLen <- 3                        # crisis minimum duration (periods)
+crisisPre <- 4                        # pre-crisis period to base trend start (>=1)
 
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
@@ -104,10 +109,11 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 
 # ====== External support functions & definitions ======
 
-library( gplots, verbose = FALSE, quietly = TRUE )
+require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
+require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "Support-functions.R" )
+  source( "K+S-support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 
@@ -118,19 +124,16 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 
 # ==== Aggregated variables to use ====
 
-logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
-              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
-              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
-              "Def", "Deb", "Stot1", "Stot2" )
-aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
-                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
-                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
-                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
-                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
-                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
-                                "DF2" ) )
-newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh" )
+# Aggregated variables to use
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
+              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
+                                "F2", "nent1", "nent2", "next1", "next2",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
+                                "U", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
+newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh", "rec_num", "rec_dur", "rec_loss" )
 
 # ---- Make sure selected analysis variable is available ----
 
@@ -141,11 +144,13 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
 # ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
 
 eval.vars <- function( data, vars ) {
+
+  # ---- General variables ----
   tsteps <- nrow( data )
-  # nvars <- ncol( data )
+  nvars <- ncol( data )
   temp <- vector( "numeric" )
 
-  # ---- Compute values for new/existing variables ----
+  # ---- Reompute values for existing and create new variables ----
 
   for( var in vars ) {
 
@@ -199,8 +204,51 @@ eval.vars <- function( data, vars ) {
 
       data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
 
+    } else if( var == "rec_num" ) {   # add the total crisis recovery number, duration & losses
+
+      # calculate long-term ex post growth rate trend
+      growthTrend <- hpfilter( data[ , "diff_GDP" ], smoothing )$trend[ , 1 ]
+
+      # Calculate recovery statistics for GDP to the pre-crisis trend
+      recovery <- FALSE
+      recTime <- recCost <- vector( mode = "numeric" )
+      preCrisisGDP <- gTrend <- timeCrisis <- costCrisis <- NA
+      for( i in 2 : tsteps ) {
+        if( recovery ) {                                        # in a recovery?
+          preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
+          if( data[ i, "GDP" ] >= preCrisisGDP ) {              # recovery is over?
+            recovery <- FALSE
+            if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
+              recTime <- append( recTime, i - timeCrisis )
+              recCost <- append( recCost, costCrisis )
+            }
+          } else {                                              # recovery not over
+            gap <- preCrisisGDP - data[ i, "GDP" ]              # update recovery statistics
+            costCrisis <- costCrisis + gap
+          }
+        }
+        if( ! recovery && data[ i, "diff_GDP" ] < crisisTh && i > crisisPre ) {
+          recovery <- TRUE
+          timeCrisis <- i
+          costCrisis <- 0
+          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDP" ] )
+          gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
+        }
+      }
+
+      # consolidate results (same values for all time steps)
+      if( length( recTime ) > 0 ) {
+        data[ , "rec_num" ] <- length( recTime )
+        data[ , "rec_dur" ] <- mean( recTime )
+        data[ , "rec_loss" ] <- mean( recCost )
+      } else {
+        data[ , "rec_num" ] <- 0
+        data[ , "rec_dur" ] <- 0
+        data[ , "rec_loss" ] <- 0
+      }
     }
   }
+
   return( data )
 }
 
@@ -254,7 +302,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
          sub = "mu.star: overall effects / sigma: non-linear/non-additive effects" )
 
   if( surf3d ) {                                    # 3D GL model
-    library( rgl, verbose = FALSE, quietly = TRUE )
+    require( rgl, warn.conflicts = FALSE, quietly = TRUE )
     plot3d.morris( SA )
     readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
     if( raster ) {

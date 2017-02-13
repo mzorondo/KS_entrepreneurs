@@ -35,7 +35,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			Divtot(1) += div1(i);
 			
 			if (NW1(1, i) <= 0)
-				PLOG( "\n ERRORE: NW1 <= 0 (t=%d/firm1=%d): NW1=%.3g", t, i, NW1(1, i) );
+				LOG( "\n NW1 <= 0 (t=%d/firm1=%d): NW1=%.3g", t, i, NW1(1, i) );
 			
 			tax1 = tr*Pi1(i);
 			NW1(1, i) -= tax1;
@@ -95,13 +95,14 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	}
 
 	if ( flagC == 0 || flagC == 4 )
-		G(1) = 0;
+		G(1) = (LS - LD) * w_min;
 	else
 		if ( flagC == 1 || flagC == 5 )
 			G(1) = (1 + 0.005)*G(2);					// do fixed public spending
 		else
 			if ( LS > LD )
-				G(1) = (LS - LD) * w(2) * phi;			// pay unemployment benefit
+				G(1) = (LS - LD) * w(2) * min( phi, w_min );// pay unemployment benefit
+	
 		
 	// if government has an accumulated surplus, spend it 
 	if ( Deb < 0 && ( flagC == 3 || flagC == 7 ) )
@@ -201,8 +202,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		else
 			ueff(j) = Q2(1, j) / K(j);					// % utilizzo capacita produttiva
 		
-		if (Q2(1, j) > K(j))
-			PLOG( "\n ERRORE: Q2 > K (t=%d/firm2=%d)!", t, j );
+		if ( Q2(1, j) > 1.01 * K(j) )
+			PLOG( "\n ERRORE: Q2 > K (t=%d/firm2=%d): Q2=%.3g K=%.3g", 
+				  t, j, Q2(1, j), K(j) );
 
 		Qtot2 += Q2(1, j);
 		
@@ -257,8 +259,8 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 
 		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j);		// consider paid tax and planned wages
 
-		if (Deb2(1, j) < 0)
-			PLOG( "\n ERRORE: debito negativo (t=%d/firm2=%d)!", t, j );
+		if ( Deb2(1, j) < -1 )
+			PLOG( "\n ERRORE: debito negativo (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
 
 		if (CF(j) < 0)									// Cash Flow Negativo:
 		{
@@ -400,11 +402,11 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		LOG( "\n Unfilled demand (t=%d): Cpot=%.3g Q2tot=%.3g Ceff=%.3g (-%.0lf%%%%)", 
 			 t, Cini, Q2ini, Cini - Cres, 100 * Cres / Cini );
 	
-	if ( Cres >= 1 && Q2res >= 1 )
+	if ( Cres >= 0.01 * Cini && Q2res >= 0.01 * Cini )
 	{
 		double Q2lost = 0;
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 			Q2lost += Q2temp( j );
-		PLOG( "\n Error: lost production (t=%d): Cres=%.3g Q2res=%.3g Q2gap=%.3g", t, Cres, Q2res, Q2res - Q2lost );
+		LOG( "\n Lost production (t=%d): Cres=%.3g Q2res=%.3g Q2gap=%.3g", t, Cres, Q2res, Q2res - Q2lost );
 	}
 }

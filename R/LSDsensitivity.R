@@ -759,7 +759,7 @@ fit.kriging <- function( response, doe, resp.noise = NULL, trend.func = ~1,
 read.sens.lsd <- function( folder = NULL, baseName = NULL, fileName = NULL ) {
 
   if( is.null( fileName ) ) {
-    file <- paste0( folder, "/", baseName, "_sens.txt" )
+    file <- paste0( folder, "/", baseName, ".sa" )
   } else
     if( is.null( folder ) ) {
       file <- fileName
@@ -941,7 +941,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
 
         # Create simpler array, pooling all non-NA values from a single run
         if( k == 1 )                  # do just once
-          poolData <- array( list( ), dim= c( nExp, nVar, nSize ),
+          poolData <- array( list( ), dim = c( nExp, nVar, nSize ),
                              dimnames = list( NULL, newNameVar, NULL ) )
         nSampl <- 0
 
@@ -1154,7 +1154,8 @@ read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
                         addVars = addVars, eval.vars = eval.vars,
                         saveVars = saveVars )
   } else
-    cat( "Using existing validation response file...\n\n" )
+    if( does > 1 )
+      cat( "Using existing validation response file...\n\n" )
 
   # Read design of experiments definition & response
   doe <- read.csv( doeFile )

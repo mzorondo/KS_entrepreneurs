@@ -3,7 +3,6 @@ void PRODMACH(void)								// Produzione imprese macchinari
 	Q1 = 0;
 	D1 = 0;
 	flag = 0;
-	Itot = 0;
 	D1tot = 0;
 	double Q1tot = 0;
 
@@ -26,7 +25,6 @@ void PRODMACH(void)								// Produzione imprese macchinari
 
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 		{												// Calcolo domanda di ogni impresa
-			Itot += I(1, j);
 			if (Match(j, i) == 1)
 			{
 				D1(i) += I(1, j) / dim_mach;
@@ -120,8 +118,6 @@ void ADJMACH( void )						// adjust number of machines (capital stock)
 											// in sector 2 according to the labor adjusted
 											// investment and capital
 {
-	Itot /= dim_mach;
-
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{										// Aggiorno matrice temporanea frequenze macchine
 		if (SI(1, j) > 0)					// Cancellazione macchine scrappate

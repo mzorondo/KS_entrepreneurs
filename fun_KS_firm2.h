@@ -19,12 +19,14 @@ After t=TregChg, all entrant firms are of post-change type until the joint
 market share of post-change firms reach sCritChg, after that the probability
 of a entrant be of the post-change type in time t is equal to the joint share
 of post-change firms in time t-1.
+If TregChg is 0, there is no change.
 */
 
 if ( CURRENT == 1 )								// already of changed type?
 	END_EQUATION( 1 );							// keep
 	
-if ( t < VS( GRANDPARENT, "TregChg" ) )			// before regime change?
+i = VS( GRANDPARENT, "TregChg" );				// time for regime change
+if ( i == 0 || t < i )							// before regime change?
 {
 	END_EQUATION( 0 );							// it's pre-change type
 }
@@ -368,7 +370,7 @@ if ( ! h && v[13] > 0 )
 	{
 		v[16] = v[0];
 		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-		LOG( "\n Large wage change (t=%d/firm2=%d): %.2lf->%.2lf (%.1lfx) cap=%.2lf",
+		LOG( "\n Large wage change (t=%d/firm2=%d): wo2=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
 			 t, ( int ) V( "ID2" ), CURRENT, v[16], v[15], v[0] );
 	}
 }

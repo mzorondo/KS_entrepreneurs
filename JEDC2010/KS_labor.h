@@ -23,8 +23,8 @@ void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
 		LSe -= LD1rdtot;
 	else
 	{
-		PLOG( "\n ERRORE: LD1rdtot > 50% LS (t=%d): LD1rdtot=%.3g", t, LD1rdtot);
-		LD1rdtot = 0;
+		LOG( "\n LD1rdtot capped at 50%%%% LS (t=%d): LD1rdtot=%.3g", t, LD1rdtot);
+		LD1rdtot = LSe / 2;
 	}
 
 	if ( LD2dtot + LD1dtot > LSe )

@@ -178,16 +178,15 @@ CYCLE( cur, "Worker" )							// consider all workers
 		++i;
 	}
 
-v[6] = i > 0 ? v[1] / i : CURRENT;				// average of wages
-
-v[0] = VS( CONSMKTL1, "cpi" );					// consumer price index
-v[0] = t == 1 ? 1 : v[0];						// handle initial period
-
 // write results into parameters
 WRITE( "wMaxEmp", v[2] );						// max wage
 WRITE( "wMinEmp", v[3] );						// min wage
 
-RESULT( v[6] / v[0] )
+v[6] = ( i > 0 ) ? v[1] / i : CURRENT;			// average of wages
+v[7] = ( t == 1 ) ? 1 : VS( CONSMKTL1, "cpi" );	// handle initial period
+v[0] = ( v[7] > 0 ) ? v[6] / v[7] : CURRENT;	// handle invalid cpi
+
+RESULT( is_inf( v[0] ) ? CURRENT : v[0] )		// handle degenerate runs
 
 
 EQUATION( "part" )
