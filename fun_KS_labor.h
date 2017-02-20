@@ -33,7 +33,7 @@ Minimum wage set by government policy
 */
 
 v[4] = VS( PARENT, "flagIndexMinWage" );		// flag and weight for indexat.
-v[8] = V( "w_min" );							// absolute minimum
+v[8] = V( "w0min" );							// absolute minimum
 v[0] = ( t == 1 ) ? v[8] : CURRENT;				// previous period min wage
 
 if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed

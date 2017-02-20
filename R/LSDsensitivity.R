@@ -869,7 +869,7 @@ size.doe.lsd <- function( doeFile ) {
 # ==== Create DoE response file ====
 
 write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar = "",
-                                merge = TRUE, iniDrop = 0, nKeep = -1, na.rm = FALSE,
+                                pool = TRUE, iniDrop = 0, nKeep = -1, na.rm = FALSE,
                                 conf = 0.95, saveVars = c(  ), addVars = c(  ),
                                 eval.vars = NULL, eval.run = NULL, rm.temp = TRUE ) {
 
@@ -937,7 +937,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
 
       cat( "Reading data from files...\n\n" )
 
-      if( merge ) {
+      if( pool ) {
 
         # Create simpler array, pooling all non-NA values from a single run
         if( k == 1 )                  # do just once
@@ -965,7 +965,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
           for( i in 1 : nVar ) {
             x <- dataSet[ , make.names( newNameVar[ i ] ) ]
             if( na.rm ) {
-              poolData[[ k, i, j ]] <- x[ !is.na( x ) ]  # remove NAs
+              poolData[[ k, i, j ]] <- x[ ! is.na( x ) ]  # remove NAs
             } else
               poolData[[ k, i, j ]] <- x
 
@@ -973,7 +973,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
           }
         }
 
-        nInsts <- 1                     # single instanced after merge
+        nInsts <- 1                     # single instanced after pooling
 
       } else {
 
@@ -1009,7 +1009,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
           for( i in 1 : nVar ){
             x <- as.vector( dataSet[ , newNameVar[ i ], , j ] )
             if( na.rm ) {
-              poolData[[ k, i, j ]] <- x[ !is.na( x ) ]  # remove NAs
+              poolData[[ k, i, j ]] <- x[ ! is.na( x ) ]  # remove NAs
             } else
               poolData[[ k, i, j ]] <- x
 
@@ -1018,7 +1018,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
       }
 
       cat( " Number of variables selected: ", nVar, "\n" )
-      cat( " Number of merged samples: ", nSampl, "\n\n" )
+      cat( " Number of pooled samples: ", nSampl, "\n\n" )
 
       # Clean temp variables
       rm( dataSet, x )
@@ -1031,7 +1031,7 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
 
   # ---- Process data in each experiment (nSize points) ----
 
-  cat( "Processing cases and saving data...\n\n")
+  cat( "Design of Experiments response processing...\n\n" )
 
   if( length( outVar ) == 0 ) {         # no output var?
     outVar <- newNameVar[ 1 ]           # use first var
@@ -1041,8 +1041,6 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
       varIdx <- match( outVar, newNameVar )
     } else
       stop( "Invalid output variable selected" )
-
-  cat( "Design of Experiments response processing...\n\n" )
 
   # Process the DoE experiments
   respAvg <- respVar <- vector( "numeric" )
@@ -1056,16 +1054,18 @@ write.response.lsd <- function( folder, baseName, iniExp = 1, nExp = 1, outVar =
       resp <- eval.run( poolData, run = k, varIdx = varIdx, conf = conf  )
 
     } else {                            # default processing - just calculate
-                                        # the average of all runs
+                                        # the average of all runs and the MC SD
       mAc <- vAc <- obs <- 0
       for( i in 1 : nSize ) {
         data <- poolData[[ k, varIdx, i ]]
-        mAc <- mAc + mean( data, na.rm = TRUE )
-        vAc <- vAc + var( data, na.rm = TRUE )
+        m <- mean( data, na.rm = TRUE )
+        mAc <- mAc + m
+        vAc <- vAc + m ^ 2
         obs <- obs + length( data[ ! is.na( data ) ] )
       }
 
-      resp <- list( mAc / nSize, vAc / nSize, obs / nSize, 0 )
+      resp <- list( mAc / nSize, sqrt( vAc / nSize - ( mAc / nSize) ^ 2 ),
+                    obs / nSize, 0 )
       rm( data )
     }
 
@@ -1100,7 +1100,7 @@ read.doe.lsd <- function( folder, baseName, outVar, does = 1, doeFiles = NULL,
                           confFile = NULL, limFile = NULL,
                           iniDrop = 0, nKeep = -1, saveVars = c(  ),
                           addVars = c(  ), eval.vars = NULL, eval.run = NULL,
-                          merge = TRUE, rm.temp = TRUE, rm.outl = FALSE,
+                          pool = TRUE, rm.temp = TRUE, rm.outl = FALSE,
                           lim.outl = 10 ) {
 
   # ---- Process LSD result files ----
@@ -1781,7 +1781,7 @@ elementary.effects.lsd <- function( data, p = 4, jump = 2 ) {
 
 ########### SAMPLE CODE FOR ADDING A NEW VARIABLE TO LSD DATASET ###########
 
-# ---- 2D data array version (merge = TRUE) ----
+# ---- 2D data array version (pool = TRUE) ----
 
 eval.vars <- function( data, vars ) {
   tsteps <- nrow( data )
@@ -1817,7 +1817,7 @@ eval.vars <- function( data, vars ) {
   return( data )
 }
 
-# ---- 4D data frame version (when merge = FALSE) ----
+# ---- 4D data frame version (when pool = FALSE) ----
 
 eval.vars <- function( data, vars ) {
   tsteps <- length( data [ , 1, 1, 1 ] )

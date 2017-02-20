@@ -4,7 +4,7 @@
 #
 #	Several files are required to run:
 #		folder/basename_XX_YY.csv		  : DoE specification from LSD
-#		folder/basename_XX_YY_WWW.res	  : DoE response from LSD
+#		folder/basename_XX_YY_WWW.res	  : DoE response from R
 #		folder/basename.lsd				  : LSD configuration with default values
 #		folder/basename.sa		  : factor sensitivity test ranges from LSD
 #
@@ -26,6 +26,8 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 # Flags for removing outliers from DoE & validation samples (use with care!)
 remOutl <- FALSE                      # remove outliers from DoE & validation samples?
 limOutl <- 10                         # limit deviation (number of standard deviations)
+
+# General flags
 conf <- 0.95                          # confidence level to use
 p <- 4                                # number of levels of the design
 jump <- 2                             # number of levels jumps when calculating EE
@@ -133,7 +135,8 @@ aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot",
                                 "U", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
-newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh", "rec_num", "rec_dur", "rec_loss" )
+newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
+              "rec_num", "rec_dur", "rec_loss" )
 
 # ---- Make sure selected analysis variable is available ----
 
@@ -141,13 +144,13 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
   stop( "Invalid variable selected" )
 
 
-# ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
+# ====== Function to evaluate the selected variables to 2D dataset (pool = TRUE) ======
 
 eval.vars <- function( data, vars ) {
 
   # ---- General variables ----
   tsteps <- nrow( data )
-  nvars <- ncol( data )
+  #nvars <- ncol( data )
   temp <- vector( "numeric" )
 
   # ---- Reompute values for existing and create new variables ----

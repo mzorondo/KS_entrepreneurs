@@ -636,7 +636,7 @@ lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
 #
 
 plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
-                           xlab, ylab, tit, subtit ) {
+                           xlab, ylab, tit, subtit, warmUp = 0 ) {
 
   y <- log( gdp[ Tmask ] )    # log GDP series
 
@@ -644,7 +644,7 @@ plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
   yMin = 0.99 * min( y, na.rm = TRUE )
   yMax <- 1.01 * max( y, na.rm = TRUE )
 
-  plot( x = Tmask, y = y, ylim = c( yMin, yMax ), type = "l",
+  plot( x = Tmask - warmUp, y = y, ylim = c( yMin, yMax ), type = "l",
         main = tit, sub = subtit, xlab = xlab, ylab = ylab )
 
   if( is.na( strt ) || is.na( dur ) )
@@ -657,7 +657,7 @@ plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
   for( i in 1 : length( strt ) ) {
     start <- strt[ i ]
     end <- start + dur[ i ]
-    polygon( x = c( start, start, end, end ), y = c( yMax, yMin, yMin, yMax ),
+    polygon( x = c( start, start, end, end ) - warmUp, y = c( yMax, yMin, yMin, yMax ),
              col = "gray90", border = NA )
 
     preCrisisTrend[ start - 1 ] <- log( mean( gdp[ ( start - per ) : ( start - 1 ) ] ) )
@@ -665,10 +665,10 @@ plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
     for( t in start : end )
       preCrisisTrend[ t ] <- preCrisisTrend[ t - 1 ] + gTrend
 
-    lines( x = start : end, y = preCrisisTrend[ start : end ],
+    lines( x = c( start : end ) - warmUp, y = preCrisisTrend[ start : end ],
            type = "l", lty = "dotted" )
   }
 
   # replot GDP curve
-  lines( x = Tmask, y = y, ylim = c( yMin, yMax ), type = "l" )
+  lines( x = Tmask - warmUp, y = y, ylim = c( yMin, yMax ), type = "l" )
 }

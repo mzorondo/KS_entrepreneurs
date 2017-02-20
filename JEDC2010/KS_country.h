@@ -325,8 +325,8 @@ ColumnVector Btop{2};			// Produttività macchinari frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
 ColumnVector F1{2};				// Numero imprese industria 1
 ColumnVector F2{2};				// Numero imprese industria 2
-ColumnVector mc1{2};			// Market condition sector 1 (liquid assets vs. debt ratio)
-ColumnVector mc2{2};			// Market condition sector 2 (liquid assets vs. debt ratio)
+ColumnVector MC1{2};			// Market condition sector 1 (liquid assets vs. debt ratio)
+ColumnVector MC2{2};			// Market condition sector 2 (liquid assets vs. debt ratio)
 
 double Cons;					// Consumi
 double Sav;						// current consumers savings (unfulfilled consumption)

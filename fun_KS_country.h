@@ -114,7 +114,7 @@ Changed parameters:
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
-		nQemp -> nQempChg
+		omega -> omegaChg
 */
 
 if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
@@ -142,7 +142,7 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
 		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
-		WRITES( LABMKTL0, "nQemp", VS( LABMKTL0, "nQempChg" ) );
+		WRITES( LABMKTL0, "omega", VS( LABMKTL0, "omegaChg" ) );
 	}
 	
 	LOG( "\n ========================\n  Regime changed (t=%d)\n ========================", t );
@@ -165,9 +165,9 @@ if ( VS( PARENT, "flagFeedLaborMkt" ) == 0 )
 	LOG( "\n Warning: labor market feedback into K+S turned off!" );
 
 // round some labor market parameters to integer values
-WRITE( "nQemp", round( V( "nQemp" ) ) );
-WRITE( "nQempChg", round( V( "nQempChg" ) ) );
-WRITE( "nQunemp", round( V( "nQunemp" ) ) );
+WRITE( "omega", round( V( "omega" ) ) );
+WRITE( "omegaChg", round( V( "omegaChg" ) ) );
+WRITE( "omegaUn", round( V( "omegaUn" ) ) );
 WRITE( "Tr", round( V( "Tr" ) ) );
 WRITE( "Ts", round( V( "Ts" ) ) );
 

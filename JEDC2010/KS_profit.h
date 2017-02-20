@@ -95,13 +95,13 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	}
 
 	if ( flagC == 0 || flagC == 4 )
-		G(1) = (LS - LD) * w_min;
+		G(1) = (LS - LD) * w0min;
 	else
 		if ( flagC == 1 || flagC == 5 )
-			G(1) = (1 + 0.005)*G(2);					// do fixed public spending
+			G(1) = ( 1 + 0.005 ) * G(2);				// do fixed public spending
 		else
 			if ( LS > LD )
-				G(1) = (LS - LD) * w(2) * min( phi, w_min );// pay unemployment benefit
+				G(1) = ( LS - LD ) * w(2) * phi;		// pay unemployment benefit
 	
 		
 	// if government has an accumulated surplus, spend it 

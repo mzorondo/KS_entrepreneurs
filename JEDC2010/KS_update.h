@@ -33,8 +33,8 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	A1top(2) = A1top(1);
 	F1(2) = F1(1);
 	F2(2) = F2(1);
-	mc1(2) = mc1(1);
-	mc2(2) = mc2(1);
+	MC1(2) = MC1(1);
+	MC2(2) = MC2(1);
 	
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{

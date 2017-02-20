@@ -5,10 +5,10 @@
 #	Several files are required to run:
 #		folder/basename_XX_YY.csv		: DoE specification from LSD
 #		folder/basename_YY+1_ZZ.csv		: external validation from LSD (optional)
-#		folder/basename_XX_YY_WWW.csv	: DoE response from from R
+#		folder/basename_XX_YY_WWW.csv	: DoE response from R
 #		folder/basename_YY+1_ZZ_WWW.csv	: ext. validation response from R (optional)
 #		folder/basename.lsd				: LSD configuration with default values
-#		folder/basename_sens.txt		: factor sensitivity test ranges from LSD
+#		folder/basename.sa		: factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 
@@ -40,8 +40,13 @@ limOutl <- 10                         # limit deviation (number of standard devi
 # General flags
 extWgth <- 0.5                        # weight of external error measures on model selection (0-1)
 conf <- 0.95                          # confidence level to use
-smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 saSamples <- 1000                     # number of samples in sensitivity analysis
+
+# Parameters for variables creation and results evaluation
+smoothing <- 1e5                      # HP filter smoothing factor (lambda)
+crisisTh  <- -0.03                    # crisis growth threshold
+crisisLen <- 3                        # crisis minimum duration (periods)
+crisisPre <- 4                        # pre-crisis period to base trend start (>=1)
 
 # Force usage of specific factors in response surface graphs (0=auto)
 factor1 <- 0                          # first factor (# according to DoE factor order)
@@ -51,15 +56,15 @@ factor3 <- 0                          # third factor
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
-plotRows <- 2   					            # number of plots per row in a page
-plotCols <- 3  	 					            # number of plots per column in a page
+plotRows <- 1 #2   					            # number of plots per row in a page
+plotCols <- 1 #3  	 					            # number of plots per column in a page
 plotW <- 12      					            # plot window width
 plotH <- 8       					            # plot window height
 
 # 3D surfaces visualization control
 grid3d <- 25                          # density for 3D wireframe plots
 surf3d <- FALSE                       # ask the user to adjust a 3D perspective of response surface
-theta3d <- 40                         # horizontal view angle
+theta3d <- 330 #40                         # horizontal view angle
 phi3d <- 30                           # vertical view angle
 
 
@@ -118,10 +123,11 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 
 # ====== External support functions & definitions ======
 
-library( gplots, verbose = FALSE, quietly = TRUE )
+require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
+require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "Support-functions.R" )
+  source( "K+S-support-functions.R" )
 if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
   source( "LSDsensitivity.R" )
 
@@ -132,19 +138,17 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 
 # ==== Aggregated variables to use ====
 
-logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
-              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
-              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
-              "Def", "Deb", "Stot1", "Stot2" )
-aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
-                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
-                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
-                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
-                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
-                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
-                                "DF2" ) )
-newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh" )
+# Aggregated variables to use
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
+              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
+                                "F2", "nent1", "nent2", "next1", "next2",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
+                                "U", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
+newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
+              "rec_num", "rec_dur", "rec_loss" )
 
 # ---- Make sure selected analysis variable is available ----
 
@@ -152,14 +156,16 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
   stop( "Invalid variable selected" )
 
 
-# ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
+# ====== Function to evaluate the selected variables to 2D dataset (pool = TRUE) ======
 
 eval.vars <- function( data, vars ) {
+
+  # ---- General variables ----
   tsteps <- nrow( data )
-  # nvars <- ncol( data )
+  #nvars <- ncol( data )
   temp <- vector( "numeric" )
 
-  # ---- Compute values for new/existing variables ----
+  # ---- Reompute values for existing and create new variables ----
 
   for( var in vars ) {
 
@@ -184,9 +190,9 @@ eval.vars <- function( data, vars ) {
       # uvGap <- data[ , "V" ] - data[ , "U" ]
 
       # Calculates (detrended?) log unemployment and vacancies
-      u <- logNA( ( data[ , "U" ] + uvGap ) * laborForce + 1 )
+      u <- log( ( data[ , "U" ] + uvGap ) * laborForce + 1 )
       # u <- u - hpfilter( u, smoothing ) $ trend
-      v <- logNA( data[ , "V" ] * laborForce + 1 )
+      v <- log( data[ , "V" ] * laborForce + 1 )
       # v <- v - hpfilter( v, smoothing ) $ trend
 
       # Save the log ratio
@@ -213,8 +219,51 @@ eval.vars <- function( data, vars ) {
 
       data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
 
+    } else if( var == "rec_num" ) {   # add the total crisis recovery number, duration & losses
+
+      # calculate long-term ex post growth rate trend
+      growthTrend <- hpfilter( data[ , "diff_GDP" ], smoothing )$trend[ , 1 ]
+
+      # Calculate recovery statistics for GDP to the pre-crisis trend
+      recovery <- FALSE
+      recTime <- recCost <- vector( mode = "numeric" )
+      preCrisisGDP <- gTrend <- timeCrisis <- costCrisis <- NA
+      for( i in 2 : tsteps ) {
+        if( recovery ) {                                        # in a recovery?
+          preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
+          if( data[ i, "GDP" ] >= preCrisisGDP ) {              # recovery is over?
+            recovery <- FALSE
+            if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
+              recTime <- append( recTime, i - timeCrisis )
+              recCost <- append( recCost, costCrisis )
+            }
+          } else {                                              # recovery not over
+            gap <- preCrisisGDP - data[ i, "GDP" ]              # update recovery statistics
+            costCrisis <- costCrisis + gap
+          }
+        }
+        if( ! recovery && data[ i, "diff_GDP" ] < crisisTh && i > crisisPre ) {
+          recovery <- TRUE
+          timeCrisis <- i
+          costCrisis <- 0
+          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDP" ] )
+          gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
+        }
+      }
+
+      # consolidate results (same values for all time steps)
+      if( length( recTime ) > 0 ) {
+        data[ , "rec_num" ] <- length( recTime )
+        data[ , "rec_dur" ] <- mean( recTime )
+        data[ , "rec_loss" ] <- mean( recCost )
+      } else {
+        data[ , "rec_num" ] <- 0
+        data[ , "rec_dur" ] <- 0
+        data[ , "rec_loss" ] <- 0
+      }
     }
   }
+
   return( data )
 }
 
@@ -281,7 +330,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Open PDF plot file for output
     pdf( paste0( folder, "/", baseName, "_kriging_", varName, ".pdf" ),
          width = plotW, height = plotH )
-    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+    par( mfrow = c ( plotRows, plotCols ) )           # define plots per page
   }
   options( scipen = 5 )                               # max 5 digits
 

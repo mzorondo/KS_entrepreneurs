@@ -333,12 +333,9 @@ Label Root
 			Param: Ts
 			Param: TsChg
 			Param: laborScale
-			Param: nQemp
-			Param: nQempChg
-			Param: nQunemp
 			Param: ustar
 			Param: w0
-			Param: w_min
+			Param: w0min
 			Param: wcapx
 			Param: sticky
 			Param: delta
@@ -347,6 +344,9 @@ Label Root
 			Param: phiChg
 			Param: kappa
 			Param: lambda
+			Param: omega
+			Param: omegaChg
+			Param: omegaUn
 			Param: psi1
 			Param: psi2
 			Param: psi3
@@ -894,12 +894,9 @@ Param: Tr 0 n + n n	120
 Param: Ts 0 n + n n	0
 Param: TsChg 0 n + n n	4
 Param: laborScale 0 n + n n	1
-Param: nQemp 0 n + n n	0
-Param: nQempChg 0 n + n n	5
-Param: nQunemp 0 n + n n	10
 Param: ustar 0 n + n n	0.01
 Param: w0 0 n + n n	1
-Param: w_min 0 n + n n	0.5
+Param: w0min 0 n + n n	0.5
 Param: wcapx 0 n + n n	10
 Param: sticky 0 n + n n	0.9
 Param: delta 0 n + n n	0
@@ -908,6 +905,9 @@ Param: phi 0 n + n n	0.4
 Param: phiChg 0 n + n n	0.2
 Param: kappa 0 n + n n	1
 Param: lambda 0 n + n n	1
+Param: omega 0 n + n n	0
+Param: omegaChg 0 n + n n	5
+Param: omegaUn 0 n + n n	10
 Param: psi1 0 n + n n	0
 Param: psi2 0 n + n n	1
 Param: psi3 0 n + n n	0
@@ -3545,24 +3545,6 @@ _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_nQemp
-Maximum number of firms in sector 2 where an employed worker queues at when seaching for a job
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_nQempChg
-Regime change value for nQemp
-_INIT_
-All 1 instances equal to 5.
-END_DESCRIPTION
-
-Parameter_nQunemp
-number of firms where an unemployed worker queues at when seaching for a job
-_INIT_
-All 1 instances equal to 10.
-END_DESCRIPTION
-
 Parameter_ustar
 Disoccupazione naturale
 _INIT_
@@ -3575,7 +3557,7 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_w_min
+Parameter_w0min
 Salario sussistenza
 _INIT_
 All 1 instances equal to 0.5.
@@ -3627,6 +3609,24 @@ Parameter_lambda
 Parameter of the job search probability equation (individual) (>0)
 _INIT_
  All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_omega
+Maximum number of firms in sector 2 where an employed worker queues at when seaching for a job
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_omegaChg
+Regime change value for omega
+_INIT_
+All 1 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_omegaUn
+number of firms where an unemployed worker queues at when seaching for a job
+_INIT_
+All 1 instances equal to 10.
 END_DESCRIPTION
 
 Parameter_psi1

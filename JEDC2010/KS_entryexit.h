@@ -20,7 +20,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	orders = 0;
 	share = 0;
 	int nexit1MS = 0, nexit1W = 0, nexit2MS = 0, nexit2W = 0;	// exit statistics
-	int ent1, ent2, F2eff = 0;
+	int b1, b2, F2eff = 0;
 	double netLoss;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -80,8 +80,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		{											// Exit condition or impresa e entrata nel turno precedente
 			if ( Ke(j) == 0 )						// account only opereting firms
 			{
-			Km += K(j);
-			NW2m += NW2(1, j);
+				Km += K(j);
+				NW2m += NW2(1, j);
 				F2eff++;
 			}
 		}
@@ -157,27 +157,27 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	// compute the expected number of entrants and the probability of entry in both sectors
 	// there is a random uniformly distributed probability component [-1,1] plus a market conditions
 	// component [-1,1] (measured by the change of firms' liquid assets vs. debt ratio)
-	mc1(1) = log( NWtot1 + 1 ) - log( Debtot1 + 1 );	// update market conditions indexes
-	mc2(1) = log( NWtot2 + 1 ) - log( Debtot2 + 1 );
+	MC1(1) = log( NWtot1 + 1 ) - log( Debtot1 + 1 );	// update market conditions indexes
+	MC2(1) = log( NWtot2 + 1 ) - log( Debtot2 + 1 );
 
-	ent1 = ceil( F1(2) * ( ( 1 - omicron ) * ( x21inf + RND * ( x21sup - x21inf ) ) + 
-						   omicron * min( max( mc1(1) - mc1(2), x21inf ), x21sup ) ) );
-	ent2 = ceil( F2(2) * ( ( 1 - omicron ) * ( x22inf + RND * ( x22sup - x22inf ) ) + 
-						   omicron * min( max( mc2(1) - mc2(2), x22inf ), x22sup ) ) );
+	b1 = ceil( F1(2) * ( ( 1 - omicron ) * ( x21inf + RND * ( x21sup - x21inf ) ) + 
+						   omicron * min( max( MC1(1) - MC1(2), x21inf ), x21sup ) ) );
+	b2 = ceil( F2(2) * ( ( 1 - omicron ) * ( x22inf + RND * ( x22sup - x22inf ) ) + 
+						   omicron * min( max( MC2(1) - MC2(2), x22inf ), x22sup ) ) );
 							   
 	// apply the return-to-the-average stickness shocks to the number of firms
 	double stick1, stick2;
-	ent1 -= stick1 = ( F1( 1 ) / F10 - 1 ) * F10 * flagFxStick * RND;
-	ent2 -= stick2 = ( F2( 1 ) / F20 - 1 ) * F20 * flagFxStick * RND;
+	b1 -= stick1 = ( F1( 1 ) / F10 - 1 ) * F10 * flagFxStick * RND;
+	b2 -= stick2 = ( F2( 1 ) / F20 - 1 ) * F20 * flagFxStick * RND;
 	
-	if ( F1(1) + ent1 < F1min )						// ensure minimum floor is enforced
-		ent1 = F1min - F1(1);
-	if ( F2(1) + ent2 < F2min )
-		ent2 = F2min - F2(1);
+	if ( F1(1) + b1 < F1min )						// ensure minimum floor is enforced
+		b1 = F1min - F1(1);
+	if ( F2(1) + b2 < F2min )
+		b2 = F2min - F2(1);
 
-//	PLOG( "\n t=%d:  F1=%.0lf E1=%d mc1=%.2lf d_mc1=%.2lf st1=%.2lf   F2=%.0lf E2=%d mc2=%.2lf d_mc2=%.2lf st2=%.2lf", 
-//		  t, F1(1), ent1, mc1(1), min( max( mc1(1) - mc1(2), -1 ), 1 ), stick1,
-//		  F2(1), ent2, mc2(1), min( max( mc2(1) - mc2(2), -1 ), 1 ), stick2 );
+//	PLOG( "\n t=%d:  F1=%.0lf E1=%d MC1=%.2lf d_mc1=%.2lf st1=%.2lf   F2=%.0lf E2=%d MC2=%.2lf d_mc2=%.2lf st2=%.2lf", 
+//		  t, F1(1), b1, MC1(1), min( max( MC1(1) - MC1(2), -1 ), 1 ), stick1,
+//		  F2(1), b2, MC2(1), min( max( MC2(1) - MC2(2), -1 ), 1 ), stick2 );
 
 	if ( flagENTRY >= 2 )							// Se entry settore 2 non e random copy
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
@@ -251,10 +251,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 
 	// firms out of the market in sector 1 evaluate entering
 	for ( i = 1; i <= F1max; ++i )					// check out of market firms for entering next period  
-		if ( ind_op1( i ) == 0 && ent1 > 0 )		// if non operational and there's space to enter in t
+		if ( ind_op1( i ) == 0 && b1 > 0 )			// if non operational and there's space to enter in t
 		{
 			nent1++;
-			ent1--;									// adjust entrants missing
+			b1--;									// adjust entrants missing
 			ind_ee1( i ) = 1;						// firm is entering	
 			ind_op1( i ) = 1;						// and is now operating
 			
@@ -391,10 +391,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			
 	// firms out of the market in sector 2 evaluate entering
 	for ( j = 1; j <= F2max; ++j )					// check out of market firms for entering next period  
-		if ( ind_op2( j ) == 0 && ent2 > 0 )		// if non operational and there's space to enter in t
+		if ( ind_op2( j ) == 0 && b2 > 0 )			// if non operational and there's space to enter in t
 		{
 			nent2++;
-			ent2--;									// adjust entrants missing
+			b2--;									// adjust entrants missing
 			ind_ee2( j ) = 1;						// firm is entering	
 			ind_op2( j ) = 1;						// and is now operating
 			

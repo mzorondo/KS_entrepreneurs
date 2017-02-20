@@ -72,7 +72,7 @@ double exit1;			// Market share per uscita industria macchine
 double nexit1;			// Number of periods (1-10) for evaluating market share in sector 1
 double nexit2;			// Number of periods (1-5) for evaluating market share in sector 2
 
-double w_min;			// Salario sussistenza
+double w0min;			// Salario sussistenza
 double pmin;			// Limite inferiore prezzi imprese 0.01
 
 double mdw;				// Massima variazione salario

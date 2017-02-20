@@ -252,7 +252,7 @@ EQUATION( "_appl" )
 /*
 Number of job applications for firms in the period.
 Insert candidate in the corresponding sector 1 and 2 firms' queues.
-If 0 < nQemp/nWunemp < 1, use the value to draw the probability to apply
+If 0 < omega/omegaUn < 1, use the value to draw the probability to apply
 at least fot one firm.
 */
 
@@ -267,18 +267,18 @@ if ( k == 2 )									// employed in sector 2?
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
 	{
-		v[1] = VS( PARENT, "nQempChg" );		// # firms to queue for employed
+		v[1] = VS( PARENT, "omegaChg" );		// # firms to queue for employed
 		v[2] = VS( GRANDPARENT, "flagSearchModeChg" );	// worker search mode
 		i = 0;									// correct assumption
 	}
 }
 if ( i )										// use pre-change values
 {
-	v[1] = VS( PARENT, "nQemp" );				// # firms to queue for employed
+	v[1] = VS( PARENT, "omega" );				// # firms to queue for employed
 	v[2] = VS( GRANDPARENT, "flagSearchMode" );	// worker search mode
 }
 
-v[3] = k ? v[1] : VS( PARENT, "nQunemp");		// max num. of queues to apply
+v[3] = k ? v[1] : VS( PARENT, "omegaUn");		// max num. of queues to apply
 if ( v[3] == 0 )								// no applications to do?
 	END_EQUATION( 0 );							// just quit
 
@@ -394,7 +394,7 @@ if ( ! h )										// unemployed?
 	if ( ( int ) VS( GRANDPARENT, "flagC" ) % 4 > 1 )
 		v[0] = VS( PARENT, "wUnemp" );			// use benefit
 	else
-		v[0] = VS( PARENT, "w_min" );			// minimum subsistence
+		v[0] = VS( PARENT, "w0min" );			// minimum subsistence
 
 	END_EQUATION( v[0] );
 }

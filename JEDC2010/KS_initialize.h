@@ -64,8 +64,8 @@ void INITIALIZE(void)
 	ppi = ppi0 = ( 1 + mu1 ) * w0 / ( A0 * a );
 	diff_cpi = 0;
 
-	mc1 = log( F10 * NW10 + 1 );		// initial market conditions indexes
-	mc2 = log( F20 * NW20 + 1 );
+	MC1 = log( F10 * NW10 + 1 );		// initial market conditions indexes
+	MC2 = log( F20 * NW20 + 1 );
 
 	Am = Am1 = Am2 = A0;				// Inizializzo produttivita media
 	LS = LS0;

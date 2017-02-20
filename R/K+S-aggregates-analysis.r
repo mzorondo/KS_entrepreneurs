@@ -148,7 +148,7 @@ readExp <- function( exper ) {
              row.names = FALSE, quote = FALSE )
 
   # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, "", exper, "_aggr.dat" )
+  tmpFile <- paste0( folder, "/", baseName, "", exper, "_aggr.Rdata" )
   save( mc, A, S, M, m, file = tmpFile )
 
   return( tmpFile )
@@ -162,7 +162,7 @@ if( savDat ) {
 
     # check all .dat files exist
   for( i in 1 : nExp ) {
-    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_aggr.dat" )
+    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_aggr.Rdata" )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
   }
@@ -175,35 +175,37 @@ if( ! savDat || noDat ) {
 
   cat( "Reading data from files...\n" )
 
-# configure clusters for 2 level parallel loading
-if( cores == 0 )
-  cores <- detectCores( )
-cores <- min( cores, detectCores( ) )
-lsdCores <- 1
-if( cores != 1 ) {
-  # fully allocate cores (round up to ensure 100% utilization)
-  if( cores > nExp )
-    lsdCores <- ceiling( cores / nExp )
+  # configure clusters for 2 level parallel loading
+  if( cores == 0 )
+    cores <- detectCores( )
+  cores <- min( cores, detectCores( ) )
+  lsdCores <- 1
+  if( cores != 1 ) {
+    # fully allocate cores (round up to ensure 100% utilization)
+    if( cores > nExp )
+      lsdCores <- ceiling( cores / nExp )
 
-  # initiate cluster for parallel loading
-  cl <- makeCluster( min( nExp, cores ) )
+    # initiate cluster for parallel loading
+    cl <- makeCluster( min( nExp, cores ) )
 
-  # configure cluster: export required variables & packages
-  clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
-                        "nKeep", "lsdCores" ) )
-  invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+    # configure cluster: export required variables & packages
+    clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
+                          "nKeep", "lsdCores" ) )
+    invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
 
-  # load each experiment in parallel
+    # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
 
     stopCluster( cl )
 
-} else {
+  } else {
 
-  # load each experiment serially
+    # load each experiment serially
     tmpFiles <- lapply( 1 : nExp, readExp )
   }
 }
+
+# ---- Organize data read from files ----
 
 # fill the lists to hold data
 mcData <- list()  # 3D Monte Carlo data
@@ -311,22 +313,6 @@ critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
 
 # ==== Main code ====
 
-# Create vectors and lists to hold the Monte Carlo results
-gdp.growth <- cReal.growth <- iR.growth <- Am.growth <-
-  rw.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <-
-  rw.sd <- vector(mode = "numeric", length = nSize)
-gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <-
-  rw.gdp.pval <- totDeb.gdp.pval <- liqSale.gdp.pval <- bankrup.gdp.pval <-
-  EItot.gdp.pval <- dNtot.gdp.pval <- Mutot.gdp.pval <- U.gdp.pval <-
-  V.gdp.pval <- Lentry.gdp.pval <- Lexit.gdp.pval <-
-  vector(mode = "numeric", length = nExp)
-gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- rw.adf<-
-  gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <-
-  rw.bpf.adf<- gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <-
-  rw.gdp <- totDeb.gdp <- liqSale.gdp <- bankrup.gdp <- EItot.gdp <-
-  dNtot.gdp <- Mutot.gdp <- U.gdp <- V.gdp <- Lentry.gdp <-
-  Lexit.gdp <- list()
-
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
   # Select type of output
@@ -341,10 +327,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
+  #
+  # ====== MC PLOTS GENERATION ======
+  #
+
   cat( "\nProcessing experiments and generating reports...\n")
 
   #
-  # ======= GDP, consumption and investment Graphs =======
+  # ------ GDP, consumption and investment Graphs ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -383,7 +373,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "GDP", "Investment", "Consumption" ) )
 
   #
-  # ======= GDP Graphs =======
+  # ------ GDP Graphs ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -425,7 +415,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
   #
-  # ======= Capacity utilization and labor market participation rates =======
+  # ------ Capacity utilization and labor market participation rates ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -457,7 +447,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Utilization", "Participation" ) )
 
   #
-  # ======= Unemployment and vacancy rates =======
+  # ------ Unemployment and vacancy rates ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -489,7 +479,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Unemployment", "Vacancy" ) )
 
   #
-  # ======= Wages =======
+  # ------ Wages ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -513,7 +503,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               subtit = paste( "MC runs =", nSize ) )
 
   #
-  # ======= Wages dispersion =======
+  # ------ Wages dispersion ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -537,7 +527,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               subtit = paste( "MC runs =", nSize ) )
 
   #
-  # ======= Real wages by firm type in sector 2 =======
+  # ------ Real wages by firm type in sector 2 ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -569,7 +559,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Pre-change firms", "Post-change firms" ) )
 
   #
-  # ======= Average tenure and vintage skills =======
+  # ------ Average tenure and vintage skills ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -601,7 +591,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Tenure skills", "Vintage skills" ) )
 
   #
-  # ======= Innovation and imitation in sector 1 =======
+  # ------ Innovation and imitation in sector 1 ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -633,7 +623,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Innovation", "Imitation" ) )
 
   #
-  # ======= Productivity by firm type in sector 2 =======
+  # ------ Productivity by firm type in sector 2 ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -649,13 +639,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                       log0( Mdata[[k]]$AavgPostChg2[ TmaskPlot ] ) )
     # MC confidence interval
     lo[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] -
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
     hi[[k]] <- list( log0( Adata[[k]]$AavgPreChg2[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPreChg2[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[k]]$AavgPostChg2[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
@@ -665,7 +655,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Pre-change firms", "Post-change firms" ) )
 
   #
-  # ======= Firms in the market =======
+  # ------ Firms in the market ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -697,7 +687,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
-  # ======= Firms net entry in the market =======
+  # ------ Firms net entry in the market ------
   #
 
   netEntTrd1 <- netEntTrd2 <- list( )
@@ -752,7 +742,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
-  # ======= Concentration =======
+  # ------ Concentration ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -777,7 +767,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
   #
-  # ======= Markup =======
+  # ------ Markup ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -801,7 +791,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
   #
-  # ======= Gini index =======
+  # ------ Gini index ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -824,11 +814,30 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "Gini index",
               subtit = paste( "MC runs =", nSize ) )
 
+  #
+  # ====== STATISTICS GENERATION ======
+  #
+
+  # Create vectors and lists to hold the Monte Carlo results
+  gdp.growth <- cReal.growth <- iR.growth <- Am.growth <-
+    rw.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <-
+    rw.sd <- vector( mode = "numeric", length = nSize )
+  gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <-
+    rw.gdp.pval <- totDeb.gdp.pval <- liqSale.gdp.pval <- bankrup.gdp.pval <-
+    EItot.gdp.pval <- dNtot.gdp.pval <- Mutot.gdp.pval <- U.gdp.pval <-
+    V.gdp.pval <- Lentry.gdp.pval <- Lexit.gdp.pval <- netEntr.gdp.pval <-
+    netEntr2.gdp.pval <- vector( mode = "numeric", length = nExp )
+  gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- rw.adf<-
+    gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <-
+    rw.bpf.adf<- gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <-
+    rw.gdp <- totDeb.gdp <- liqSale.gdp <- bankrup.gdp <- EItot.gdp <-
+    dNtot.gdp <- Mutot.gdp <- U.gdp <- V.gdp <- Lentry.gdp <-
+    Lexit.gdp <- netEntr.gdp <- netEntr2.gdp <- list( )
 
   for(k in 1 : nExp){ # Experiment k
 
     #
-    # === Bandpass filtered GDP, consumption and investment cycles graphic ===
+    # ---- Bandpass filtered GDP, consumption and investment cycles graphic ----
     #
 
     title <- paste( "GDP cycles (", legends[ k ], ")" )
@@ -859,7 +868,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
             lty = 1, lwd = 2.5, col = c("black", "red", "blue", "green" ) )
 
     #
-    # === Bandpass filtered vacancy, unemployment and productivity ===
+    # ---- Bandpass filtered vacancy, unemployment and productivity ----
     #
 
     title <- paste( "Shimer puzzle (", legends[ k ], ")" )
@@ -884,7 +893,31 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
            lty = 1, lwd = 2.5, col = c("green", "blue", "red" ), inset = 0.03, cex = 0.8 )
 
     #
-    # === Statistics computation for tables ===
+    # ---- Bandpass filtered GDP and net entry ----
+    #
+
+    title <- paste( "Net entry dynamics and business cycle (", legends[ k ], ")" )
+    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
+                       nSize, ")" )
+
+    netEntr2.bpf <- bkfilter( Adata[[ k ]]$nent2 - Adata[[ k ]]$next2,
+                              pl = lowP, pu = highP, nfix = bpfK)
+
+    netEntr2.plot <- netEntr2.bpf$cycle[ TmaskPlot ][ !is.nan( netEntr2.bpf$cycle[ TmaskPlot ] ) ]
+    maxYplot <- max( abs( netEntr2.plot ), na.rm = TRUE )
+    scaleY <- 0.5 * maxYplot / max( abs( gdpPlot ), na.rm = TRUE )
+
+    plot( gdpPlot * scaleY, ylim = c( - maxYplot, maxYplot ), type = "l", col = "black",
+          main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output (rescaled)" )
+    lines( netEntr2.plot, type = "l", col = "blue" )
+    if( transMk > 0 )
+      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
+
+    legend( x = "topleft", legend = c( "GDP", "Net entry (sector 2)" ),
+            lty = 1, lwd = 2.5, col = c("black", "blue" ), inset = 0.03, cex = 0.8 )
+
+    #
+    # ==== Statistics computation for tables ====
     #
 
     for(j in 1 : nSize){  # Execute for every Monte Carlo run
@@ -919,8 +952,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       Mutot.bpf <- bkfilter(mcData[[k]][ TmaskStat,"Mutot",j], pl = lowP, pu = highP, nfix = bpfK)
       U.bpf <- bkfilter(mcData[[k]][ TmaskStat,"U",j], pl = lowP, pu = highP, nfix = bpfK)
       V.bpf <- bkfilter(mcData[[k]][ TmaskStat,"V",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lentry.bpf<- bkfilter(mcData[[k]][ TmaskStat,"Lentry",j], pl = lowP, pu = highP, nfix = bpfK)
-      Lexit.bpf<- bkfilter(mcData[[k]][ TmaskStat,"Lexit",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lentry.bpf <- bkfilter(mcData[[k]][ TmaskStat,"Lentry",j], pl = lowP, pu = highP, nfix = bpfK)
+      Lexit.bpf <- bkfilter(mcData[[k]][ TmaskStat,"Lexit",j], pl = lowP, pu = highP, nfix = bpfK)
+      netEntr.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "nent1", j ] - mcData[[ k ]][ TmaskStat, "next1", j ] +
+                                 mcData[[ k ]][ TmaskStat, "nent2", j ] - mcData[[ k ]][ TmaskStat, "next2", j ],
+                                pl = lowP, pu = highP, nfix = bpfK)
+      netEntr2.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "nent2", j ] - mcData[[ k ]][ TmaskStat, "next2", j ],
+                                pl = lowP, pu = highP, nfix = bpfK)
 
       # Augmented Dickey-Fuller tests for unit roots
       gdp.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"GDP",j]))
@@ -988,6 +1026,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       Lexit.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
                               Lexit.bpf$cycle[ TmaskBpf, 1 ],
                             lag.max = lags, plot = F)
+      netEntr.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                                  netEntr.bpf$cycle[ TmaskBpf, 1 ],
+                                  lag.max = lags, plot = F)
+      netEntr2.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                                  netEntr2.bpf$cycle[ TmaskBpf, 1 ],
+                                  lag.max = lags, plot = F)
     }
 
     # Applies t test to the mean lag results to test their significance (H0: lag < critCorr)
@@ -1008,10 +1052,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       V.gdp.pval[i] <- t.test0(abs(unname(sapply(V.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       Lentry.gdp.pval[i] <- t.test0(abs(unname(sapply(Lentry.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       Lexit.gdp.pval[i] <- t.test0(abs(unname(sapply(Lexit.gdp, `[[`, "acf"))[i,]), critCorr, CI)
+      netEntr.gdp.pval[i] <- t.test0( abs( unname( sapply( netEntr.gdp, `[[`, "acf" ) )[ i, ]),
+                                       critCorr, CI )
+      netEntr2.gdp.pval[i] <- t.test0( abs( unname( sapply( netEntr2.gdp, `[[`, "acf" ) )[ i, ]),
+                                       critCorr, CI )
     }
 
     #
-    # === Summary statistics table (averages and standard errors) ===
+    # ---- Summary statistics table (averages, standard errors and p-values) ----
     #
 
     key.stats <- matrix(c(mean(gdp.growth), mean(cReal.growth), mean(iR.growth),
@@ -1097,7 +1145,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     title( main = title, sub = subTitle )
 
     #
-    # === Correlation structure tables (lags and standard errors) ===
+    # ---- Correlation structure tables (lags, standard errors and p-values) ----
     #
 
     corr.struct.1 <- matrix(c(colMeans(t(unname(sapply(gdp.gdp, `[[`, "acf"))), na.rm = T),
@@ -1174,9 +1222,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                             colSds(t(unname(sapply(Am.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
                             Am.gdp.pval,
 
-                            colMeans(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T),
-                            colSds(t(unname(sapply(Mutot.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
-                            Mutot.gdp.pval,
+                            colMeans( t( unname( sapply( netEntr.gdp, `[[`, "acf"))), na.rm = T ),
+                            colSds( t( unname( sapply( netEntr.gdp, `[[`, "acf"))), na.rm = T ) /
+                              sqrt( nSize ),
+                            netEntr.gdp.pval,
+
+                            colMeans( t( unname( sapply( netEntr2.gdp, `[[`, "acf"))), na.rm = T ),
+                            colSds( t( unname( sapply( netEntr2.gdp, `[[`, "acf"))), na.rm = T ) /
+                              sqrt( nSize ),
+                            netEntr2.gdp.pval,
 
                             colMeans(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
@@ -1204,7 +1258,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Consumption", " (s.e.)", " (p-val.)",
                                   "Investment", " (s.e.)", " (p-val.)",
                                   "Productivity", " (s.e.)", " (p-val.)",
-                                  "Mark-up", " (s.e.)", " (p-val.)",
+                                  "Net entry", " (s.e.)", " (p-val.)",
+                                  "Net entry (sector 2)", " (s.e.)", " (p-val.)",
                                   "Wage", " (s.e.)", " (p-val.)",
                                   "Unemployment rate", " (s.e.)", " (p-val.)",
                                   "Vacancy rate", " (s.e.)", " (p-val.)",
@@ -1232,7 +1287,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ==== Aggregated variables stationarity and ergodicity tests ====
+  # ---- Aggregated variables stationarity and ergodicity tests ----
   #
 
   # select data to plot
@@ -1253,7 +1308,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ======= GDP long-term recovery times table =======
+  # ---- GDP long-term recovery times table ----
   #
 
   rec.stats <- array( dim = c( 5, nSize, nExp ) )
@@ -1365,7 +1420,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
              paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
 
   #
-  # ======= GDP recovery sample run plot =======
+  # ---- GDP recovery sample run plot ----
   #
 
   for( k in 1 : nExp ) {                                # for each experiment
@@ -1378,7 +1433,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       j <- 1                                            # pick first
 
     plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "diff_GDP", j ],
-                   Tmask = TmaskStat, strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
+                   Tmask = TmaskStat, warmUp = warmUpPlot,
+                   strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                    per = crisisPre, xlab = "Time", ylab = "Log GDP",
                    tit = paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" ),
                    subtit = paste( "( dashed line: pre-crisis trend / gray boxes: trend recovey period / MC case =",
@@ -1386,7 +1442,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ======= Comparison of experiments =======
+  # ======= COMPARISON OF EXPERIMENTS =======
   #
 
   cat( "\nRunning experiments comparison...\n")
@@ -1400,7 +1456,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   out <- array( list( ), dim = c( numStats, nExp ) )
   names <- units <- list( )
 
-  # Collect the data for each experiment
+  # ---- Collect the data for each experiment ----
 
   for( k in 1 : nExp ) {
     stat <- 0
@@ -1723,7 +1779,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   rm( temp, x )
 
-  # Build experiments statistics table and performance comparison table
+  # ---- Build experiments statistics table and performance comparison chart ----
 
   table.stats <- statsTb[ , , 1 ]
   table.names <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
@@ -1795,9 +1851,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   if( nExp > 1 ) {
 
-    #
-    # ======= Experiments performance comparison table =======
-    #
+    # Experiments performance comparison table
 
     colnames( perf.comp ) <- perf.names
     rownames( perf.comp ) <- names
@@ -1813,6 +1867,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     write.csv( perf.comp, quote = FALSE,
                paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
   }
+
+  #
+  # ---- Produce crisis recoveries report ----
+  #
 
   if( crisesPlt ) {
 
@@ -1834,14 +1892,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
     }
 
-    #
-    # ======= Plot all GDP recovery runs =======
-    #
+    # Plot all GDP recovery runs
 
     for( k in 1 : nExp )                                  # for each experiment
       for( j in 1 : nSize )                               # for each MC case
         plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "diff_GDP", j ],
-                       Tmask = TmaskStat, strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
+                       Tmask = TmaskStat, warmUp = warmUpPlot,
+                       strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                        per = crisisPre, xlab = "Time", ylab = "Log GDP",
                        tit = paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" ),
                        subtit = paste( "( dashed line: pre-crisis trend / gray boxes: trend recovey period / MC case =",

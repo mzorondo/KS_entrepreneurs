@@ -244,7 +244,7 @@ readExp <- function( exper ) {
              row.names = FALSE, quote = FALSE )
 
   # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, "", exper, "_firm2.dat" )
+  tmpFile <- paste0( folder, "/", baseName, "", exper, "_firm2.Rdata" )
   save( dataSet, pool, A, S, M, m, F, file = tmpFile )
 
   return( tmpFile )
@@ -258,7 +258,7 @@ if( savDat ) {
 
     # check all .dat files exist
   for( i in 1 : nExp ) {
-    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_firm2.dat" )
+    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_firm2.Rdata" )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
   }

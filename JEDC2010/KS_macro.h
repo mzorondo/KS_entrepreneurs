@@ -372,10 +372,10 @@ void MACRO(void)									// Calcolo variabili macro
 				w(1) = w(2);
 		}
 
-		if (w(1) < w_min - 0.001)
+		if (w(1) < w0min - 0.001)
 		{
 			PLOG( "\n ERRORE: salario inferiore a livello sussistenza (t=%d): w=%.3g", t, w(1) );
-			w(1) = w_min;							// Salario sussistenza
+			w(1) = w0min;							// Salario sussistenza
 		}
 	
 		// set next period firm level wages (all the same)

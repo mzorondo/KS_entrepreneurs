@@ -146,16 +146,16 @@ t = regime change in t by changing parameters:
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
-		nQemp -> nQempChg	(average number of firms employed workers queue for jobs)
+		omega -> omegaChg	(average number of firms employed workers queue for jobs)
 
 Other (new) relevant parameters
 -------------------------------
-nQemp/nQunemp = number of firms a worker (employed/unemployed) queues at when seaching for jobs
+omega/omegaUn = number of firms a worker (employed/unemployed) queues at when seaching for jobs
 Tc = contract period
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
 w0 = initial wage of employed workers
-w_min = initial minimum wage imposed on firms when hiring
+w0min = initial minimum wage imposed on firms when hiring
 psi = multiple of the average wage to calculate unemployment benefit (<1)
 tr = tax rate to pay for unemployment benefit
 epsilon = wage increment request
