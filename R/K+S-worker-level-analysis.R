@@ -322,7 +322,7 @@ invisible( gc( verbose = FALSE ) )
 
 CI     <- 0.95   # desired confidence interval
 nBins  <- 15     # number of bins to use in histograms
-outLim <- 1      # outlier limit for growth rates (absolute)
+outLim <- 0      # outlier limit for growth rates (absolute, 0=no limit)
 warmUp <- 300    # number of "warm-up" runs
 
 sDigits <- 4     # significant digits in tables
@@ -334,8 +334,16 @@ raster <- FALSE  # raster or vector plots
 res <- 600       # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
-#colors <- c("green", "blue", "black", "red")
+colors <- c( "black", "blue", "green", "red", "orange", "brown" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
+
+# Line types assigned to each experiment
+lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
+
+# Point types assigned to each experiment
+pTypes <- c( 4, 4, 4, 4, 4, 4 )
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ====== External support functions & definitions ======
@@ -388,6 +396,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cat( "Processing cases and generating pooled reports...\n")
 
   # find the maximum useful number of cores ( <= num. cores )
+  if( cores == 0 )
+    cores <- detectCores( )
+  cores <- min( cores, detectCores( ) )
   i <- 1
   nStats <- 6
   while( ceiling( nStats / i ) > cores )
@@ -400,6 +411,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cl <- makeCluster( min( nStats, nCores ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
+  wData <- sData <- tData <- nwData <- nsData <- ntData <-
+    nwgData <- nsgData <- ntgData <- list( )
+
   # run over all experiments individually
   for( k in 1 : nExp ){
 
@@ -407,26 +421,27 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create data & statistics vectors ------
     #
 
-    wData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"rw", ] ) )
-    sData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"s", ] ) )
-    tData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"Tu", ] ) )
-    nwData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normRW", ] ) )
-    nsData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normSK", ] ) )
-    ntData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normTU", ] ) )
-    nwgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normRWgrow", ] )
-    nsgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normSKgrow", ] )
-    ntgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normTUgrow", ] )
+    wData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"rw", ] ) )
+    sData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"s", ] ) )
+    tData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"Tu", ] )
+    nwData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normRW", ] ) )
+    nsData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normSK", ] ) )
+    ntData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normTU", ] ) )
+    nwgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normRWgrow", ] )
+    nsgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normSKgrow", ] )
+    ntgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normTUgrow", ] )
 
-    nwData <- nwData[ ! is.na( nwData ) ]
-    nsData <- nsData[ ! is.na( nsData ) ]
-    ntData <- ntData[ ! is.na( ntData ) ]
-    nwgData <- nwgData[ ! is.na( nwgData ) ]
-    nsgData <- nsgData[ ! is.na( nsgData ) ]
-    ntgData <- ntgData[ ! is.na( ntgData ) ]
+    nwData[[ k ]] <- nwData[[ k ]][ ! is.na( nwData[[ k ]] ) ]
+    nsData[[ k ]] <- nsData[[ k ]][ ! is.na( nsData[[ k ]] ) ]
+    ntData[[ k ]] <- ntData[[ k ]][ ! is.na( ntData[[ k ]] ) ]
+    nwgData[[ k ]] <- nwgData[[ k ]][ ! is.na( nwgData[[ k ]] ) ]
+    nsgData[[ k ]] <- nsgData[[ k ]][ ! is.na( nsgData[[ k ]] ) ]
+    ntgData[[ k ]] <- ntgData[[ k ]][ ! is.na( ntgData[[ k ]] ) ]
 
     # compute each variable statistics in parallel
-    stats <- parLapplyLB( cl, list( nwData, nsData, ntData, nwgData, nsgData,
-                                    ntgData ), comp_stats )
+    stats <- parLapplyLB( cl, list( nwData[[ k ]], nsData[[ k ]], ntData[[ k ]],
+                                    nwgData[[ k ]], nsgData[[ k ]], ntgData[[ k ]] ),
+                          comp_stats )
 
     nw <- stats[[ 1 ]]
     ns <- stats[[ 2 ]]
@@ -497,53 +512,61 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
                paste0( folder, "/", baseName, "", k, "_worker_pool.csv" ) )
+  }
 
     #
-    # ------ Wages, skills & unemployment times distributions ( binned density x variable in log level )  ------
+  # ====== Plot distributions ( overplots )  ======
     #
+
+  # ------ Wages, skills & unemployment times distributions ( binned density x variable in log level )  ------
 
     plot_norm( nwData, "log(normalized real wage)", "Binned density",
-               paste( "Pooled wages distribution (", legends[ k ], ")"), "", 0, nBins )
+             "Pooled wages distribution ( all experiments )",
+             "", 0, nBins, legends, colors, lTypes, pTypes )
 
     plot_norm( nsData, "log(normalized skills level)", "Binned density",
-               paste( "Pooled skills distribution (", legends[ k ], ")"), "", 0, nBins )
+             "Pooled skills distribution ( all experiments )",
+             "", 0, nBins, legends, colors, lTypes, pTypes )
 
     plot_norm( ntData, "log(normalized time unemployed)", "Binned density",
-               paste( "Pooled unemployment time distribution (", legends[ k ], ")"), "", 0, nBins )
+             "Pooled unemployment time distribution ( all experiments )",
+             "", 0, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( exp( tData ), "Time unemployed", "Binned density",
-               paste( "Pooled unemployment time distribution (", legends[ k ], ")"), "", 0, nBins )
+  plot_norm( tData, "Time unemployed", "Binned density",
+             "Pooled unemployment time distribution ( all experiments )",
+             "", 0, nBins, legends, colors, lTypes, pTypes )
 
-    #
     # ------ Wages, skills & unemployment times distributions distributions ( log variable x rank )  ------
-    #
 
-    plot_lognorm( exp( nwData ), "log(normalized real wage)", "Rank",
-                  paste( "Pooled wage distribution (", legends[ k ], ")"), "" )
+  plot_lognorm( lapply( nwData, exp ), "Normalized real wage", "Rank",
+                "Pooled wage distribution ( all experiments )",
+                "", 0, nBins, legends, colors, lTypes )
 
-    plot_lognorm( exp( nsData ), "log(normalized skills level)", "Rank",
-                  paste( "Pooled skills distribution (", legends[ k ], ")"), "" )
+  plot_lognorm( lapply( nsData, exp ), "Normalized skills level", "Rank",
+                "Pooled skills distribution ( all experiments )",
+                "", 0, nBins, legends, colors, lTypes )
 
-    plot_lognorm( exp( nsData ), "log(normalized time unemployed)", "Rank",
-                  paste( "Pooled unemployment time distribution (", legends[ k ], ")"), "" )
+  plot_lognorm( lapply( nsData, exp ), "Normalized time unemployed", "Rank",
+                "Pooled unemployment time distribution ( all experiments )",
+                "", 0, nBins, legends, colors, lTypes )
 
-    #
     # ------ Growth rate distributions ( binned density x log growth rate )  ------
-    #
 
     plot_laplace( nwgData, "Normalized real wage growth rate", "Binned density",
-                  paste( "Pooled wage growth distribution (", legends[ k ], ")"),
-                  "", outLim, nBins )
+                "Pooled wage growth distribution ( all experiments )",
+                "", outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( nsgData, "Normalized skills level growth rate", "Binned density",
-                  paste( "Pooled skills growth distribution (", legends[ k ], ")"),
-                  "", outLim, nBins )
+                "Pooled skills growth distribution ( all experiments )",
+                "", outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( ntgData, "Normalized time unemployed growth rate", "Binned density",
-                  paste( "Pooled unemployment time growth distribution (", legends[ k ], ")"),
-                  "", outLim, nBins )
+                "Pooled unemployment time growth distribution ( all experiments )",
+                "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-  }
+  # free memory
+  rm( poolData, wData, sData, tData, nwData, nsData, ntData, nwgData, nsgData, ntgData )
+  invisible( gc( verbose = FALSE ) )
 
   # Close plot file
   dev.off()

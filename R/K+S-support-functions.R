@@ -75,39 +75,99 @@ fmt <- function( x, digits = def.digits )
 #  rank-size plot against Lognormal distribution
 #
 # Input:
-#   x: vector of data (not in log!)
+#   x: list of vectors of data (not in log!)
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
+#   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
 #
 
-plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
+plot_lognorm <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
+                          leg = NULL, col = NULL, lty = NULL ) {
 
-  # remove NAs and limit number of points to make pdf's lighter
-  xx <- as.vector( x[ ! is.na( x ) & x > 0 ] )
-  if( length( xx ) > maxSample )
-    xx <- sample( xx, maxSample )
+  if( ! is.list( x ) )
+    x <- list( x )
 
-  # filter in ascending order
-  xx <- sort( xx )
-  n <- length( xx )             # number of observations
+  nExp <- length( x )
 
-  if( n == 0 ){
-    warning( paste( "No data to plot:", tit ) )
-    return( )
+  # fill default values
+  if( is.null( leg ) )
+    col <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- rank <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) & x[[ k ]] > 0 ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    # filter in ascending order
+    xx[[ k ]] <- sort( xx[[ k ]] )
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    rank[[ k ]] <- n - c( 1 : n ) + 1    # rank support for distribution
+    mxx <- mean( log( xx[[ k ]] ) )             # parameters of observed data
+    sxx <- sd( log( xx[[ k ]] ) )
+
+    # compute fitted theoretical distribution
+    fit[[ k ]] <- n * ( 1 - plnorm( xx[[ k ]], meanlog = mxx, sdlog = sxx ) )
+
+    # find y and x limits
+    yMax = max( yMax, rank[[ k ]] )
+    yMin = min( yMin, rank[[ k ]] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
   }
 
-  rank <- n - c( 1 : n ) + 1    # rank support for distribution
-  mxx <- mean( log( xx ) )      # parameters of observed data
-  sxx <- sd( log ( xx ) )
-  fit <- n * ( 1 - plnorm( xx, meanlog = mxx, sdlog = sxx ) )
-  # compute fitted theoretical distribution
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
 
-  plot( xx, rank, log = "xy", type = "p", pch = ".",
-        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
-  lines( xx, fit, col = "gray", lty = 2 )
-  legend(x = "bottomleft", legend = c( "Model", "Log-normal" ),
-         inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = 2.5,
-         col = c( "black", "gray"), adj = 0.1)
+    # plot histogram points
+    if( k == 1 )
+      plot( xx[[ k ]], rank[[ k ]], log = "xy", type = "p", pch = ".",
+            col = col[ k ], main = tit, sub = subtit, xlab = xlab, ylab = ylab,
+            xlim = c( xMin, xMax ), ylim = c( yMin, yMax ), cex = 2 )
+    else
+      points( xx[[ k ]], rank[[ k ]], type = "p", pch = ".",
+              col = col[ k ], cex = 2 )
+
+    # plot fitted distribution
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+  }
+
+  if( nExp > 1 )
+    legend( legend = c( leg, "Log-normal fits" ), x = "bottomleft",
+            inset = 0.03, adj = 0.1, cex = 0.8,
+            lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ),
+            pch = c( rep( 20, nExp ), NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( legend = c( "Model", "Log-normal fit" ), x = "bottomleft",
+            inset = 0.03, adj = 0.1, cex = 0.8,
+            lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( 20, NA ), col = "black" )
 }
 
 #
@@ -116,45 +176,98 @@ plot_lognorm <- function( x, xlab, ylab, tit, subtit ){
 #  binned densities plot against normal distribution
 #
 # Input:
-#   x: vector of data
+#   x: list of vectors of data
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
 #
 
-plot_norm <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
+plot_norm <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
+                       leg = NULL, col = NULL, lty = NULL, pty = NULL ) {
 
-  # remove NAs and limit number of points to make pdf's lighter
-  xx <- as.vector( x[ ! is.na( x ) ] )
-  if( length( xx ) > maxSample )
-    xx <- sample( xx, maxSample )
+  if( ! is.list( x ) )
+    x <- list( x )
 
-  # filter in ascending order
-  xx <- sort( xx )
-  iniLen <- length( xx )
+  nExp <- length( x )
 
-  if( outLim > 0 )
-    xx <- xx[abs( xx ) < outLim]  # remove outliers
-  if( length( xx ) == 0 ){
-    warning( paste( "No remaining data to plot:", tit ) )
-    return( )
+  # fill default values
+  if( is.null( leg ) )
+    col <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+  if( is.null( pty ) )
+    pty <- rep( ".", nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- hist <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
+    mxx <- mean( xx[[ k ]] )             # parameters of observed data
+    sxx <- sd( xx[[ k ]] )
+
+    # compute fitted theoretical distribution
+    fit[[ k ]] <- dnorm( xx[[ k ]], mean = mxx, sd = sxx )
+
+    # find y and x limits
+    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
   }
 
-  outPerc <- ( iniLen - length( xx ) ) / iniLen
-  if( outPerc > 0.01 )
-    warning("Too many outliers (more than 1%)")
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
 
-  bins <- hist( xx, breaks = nBins, plot = F )
-  mxx <- mean( xx )           # parameters of observed data
-  sxx <- sd( xx )
-  fit <- dnorm( xx, mean = mxx, sd = sxx )  # compute theoretical distribution
+    # plot histogram points
+    if( k == 1 )
+      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
+            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
+            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ),
+            ylim = c( yMin, yMax ) )
+    else
+      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+            pch = pty[ k ], col = col[ k ] )
 
-  plot( bins$mids, bins$density, log = "y", type = "p", pch = 4,
-        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
-  lines( xx, fit, col = "gray" )
-  legend(x = "topleft", legend = c( "Model", "Normal" ),
-         inset = 0.03, cex = 0.8, lwd = 2.5,
-         col = c( "black", "gray"), adj = 0.1)
+    # plot fitted distribution
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+  }
+
+  if( nExp > 1 )
+    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
+            legend = c( leg, "Normal fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( x = "topleft", legend = c( "Model", "Normal fit" ), inset = 0.03,
+            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( pty[ 1 ], NA ), col = "black" )
 }
 
 #
@@ -163,46 +276,102 @@ plot_norm <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
 #  binned densities plot against Laplace distribution
 #
 # Input:
-#   x: vector of data
+#   x: list of vectors of data
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
 #
 
-plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim, nBins ){
+plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
+                          leg = NULL, col = NULL, lty = NULL, pty = NULL ) {
 
-  # remove NAs and limit number of points to make pdf's lighter
-  xx <- as.vector( x[ ! is.na( x ) ] )
-  if( length( xx ) > maxSample )
-    xx <- sample( xx, maxSample )
+  if( ! is.list( x ) )
+    x <- list( x )
 
-  # filter in ascending order
-  xx <- sort( xx )
-  iniLen <- length( xx )
+  nExp <- length( x )
 
-  if( outLim > 0 )
-    xx <- xx[abs( xx ) < outLim]  # remove outliers
-  if( length( xx ) == 0 ){
-    warning( paste( "No remaining data to plot:", tit ) )
-    return( )
+  # fill default values
+  if( is.null( leg ) )
+    col <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+  if( is.null( pty ) )
+    pty <- rep( ".", nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- hist <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
+    mxx <- median( xx[[ k ]] )             # parameters of observed data
+    sxx <- sum( abs( xx[[ k ]] - mxx ) ) / n
+
+    # compute fitted theoretical distribution
+    if( sxx != 0 )
+      fit[[ k ]] <- dlaplace( xx[[ k ]], m = mxx, s = sxx )
+    else
+      fit[[ k ]] <- c( NA )
+
+    # find y and x limits
+    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
   }
 
-  outPerc <- ( iniLen - length( xx ) ) / iniLen
-  if( outPerc > 0.01 )
-    warning("Too many outliers (more than 1%)")
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
 
-  bins <- hist( xx, breaks = nBins, plot = F )
-  mxx <- median( xx )           # parameters of observed data
-  sxx <- sum( abs( xx - mxx ) ) / length( xx )
-  plot( bins$mids, bins$density, log = "y", type = "p", pch = 4,
-        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
-  if( sxx != 0 ) {
-    fit <- dlaplace( xx, m = mxx, s = sxx )  # compute theoretical distribution
-    lines( xx, fit, col = "gray" )
+    # plot histogram points
+    if( k == 1 )
+      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
+            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
+            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ),
+            ylim = c( yMin, yMax ) )
+    else
+      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+              pch = pty[ k ], col = col[ k ] )
+
+  # plot fitted distribution, if available
+	if( ! is.na( fit[[ k ]][ 1 ] ) )
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
   }
-  legend(x = "topleft", legend = c( "Model", "Laplace" ),
-         inset = 0.03, cex = 0.8, lwd = 2.5,
-         col = c( "black", "gray"), adj = 0.1)
+
+  if( nExp > 1 )
+    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
+            legend = c( leg, "Laplace fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( x = "topleft", legend = c( "Model", "Laplace fit" ), inset = 0.03,
+            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( pty[ 1 ], NA ), col = "black" )
 }
 
 #

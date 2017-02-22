@@ -342,7 +342,7 @@ invisible( gc( verbose = FALSE ) )
 
 CI     <- 0.95   # desired confidence interval
 nBins  <- 15     # number of bins to use in histograms
-outLim <- 1      # outlier limit for growth rates (absolute)
+outLim <- 1      # outlier limit for growth rates (absolute, 0=no limit)
 warmUp <- 300    # number of "warm-up" runs
 
 sDigits <- 4     # significant digits in tables
@@ -354,8 +354,16 @@ raster <- FALSE  # raster or vector plots
 res <- 600       # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c("blue", "green", "black", "yellow", "orange", "brown", "red")
-#colors <- c("green", "blue", "black", "red")
+colors <- c( "black", "blue", "green", "red", "orange", "brown" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
+
+# Line types assigned to each experiment
+lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
+
+# Point types assigned to each experiment
+pTypes <- c( 4, 4, 4, 4, 4, 4 )
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ====== External support functions & definitions ======
@@ -408,6 +416,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cat( "Processing cases and generating pooled reports...\n")
 
   # find the maximum useful number of cores ( <= num. cores )
+  if( cores == 0 )
+    cores <- detectCores( )
+  cores <- min( cores, detectCores( ) )
   i <- 1
   nStats <- 10
   while( ceiling( nStats / i ) > cores )
@@ -420,6 +431,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cl <- makeCluster( min( nStats, nCores ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
+  szData <- oData <- Adata <- AprData <- ApoData <- wData <- wPrData <- wPoData <-
+    sData <- gData <- ngData <- ngAdata <- nwgData <- nsgData <- exData <- list( )
+
   # run over all experiments individually
   for( k in 1 : nExp ){
 
@@ -427,33 +441,45 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create data & statistics vectors ------
     #
 
-    szData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normO2", ] ) )
-    Adata <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normA2", ] ) )
-    wData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normRW2", ] ) )
-    sData <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normSK2", ] ) )
-    gData <- as.vector( poolData[[k]][ warmUp : nTsteps,"growth2", ] )
-    ngData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normO2grow", ] )
-    ngAdata <- as.vector( poolData[[k]][ warmUp : nTsteps,"normA2grow", ] )
-    nwgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normRW2grow", ] )
-    nsgData <- as.vector( poolData[[k]][ warmUp : nTsteps,"normSK2grow", ] )
-    exData <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps,"growth2", ] ) ) )
+    szData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "size2", ] )
+    oData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normO2", ] ) )
+    Adata[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normA2", ] ) )
+    AprData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normApreChg2", ] ) )
+    ApoData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normApostChg2", ] ) )
+    wData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRW2", ] ) )
+    wPrData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRWpreChg2", ] ) )
+    wPoData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRWpostChg2", ] ) )
+    sData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normSK2", ] ) )
+    gData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "growth2", ] )
+    ngData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normO2grow", ] )
+    ngAdata[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normA2grow", ] )
+    nwgData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normRW2grow", ] )
+    nsgData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normSK2grow", ] )
+    exData[[ k ]] <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps, "growth2", ] ) ) )
 
-    szData <- szData[ ! is.na( szData ) ]
-    Adata <- Adata[ ! is.na( Adata ) ]
-    wData <- wData[ ! is.na( wData ) ]
-    sData <- sData[ ! is.na( sData ) ]
-    gData <- gData[ ! is.na( gData ) ]
-    ngData <- ngData[ ! is.na( ngData ) ]
-    ngAdata <- ngAdata[ ! is.na( ngAdata ) ]
-    nwgData <- nwgData[ ! is.na( nwgData ) ]
-    nsgData <- nsgData[ ! is.na( nsgData ) ]
-    exData <- exData[ ! is.na( exData ) ]
+    szData[[ k ]] <- szData[[ k ]][ ! is.na( szData[[ k ]] ) ]
+    oData[[ k ]] <- oData[[ k ]][ ! is.na( oData[[ k ]] ) ]
+    Adata[[ k ]] <- Adata[[ k ]][ ! is.na( Adata[[ k ]] ) ]
+    AprData[[ k ]] <- AprData[[ k ]][ ! is.na( AprData[[ k ]] ) ]
+    ApoData[[ k ]] <- ApoData[[ k ]][ ! is.na( ApoData[[ k ]] ) ]
+    wData[[ k ]] <- wData[[ k ]][ ! is.na( wData[[ k ]] ) ]
+    wPrData[[ k ]] <- wPrData[[ k ]][ ! is.na( wPrData[[ k ]] ) ]
+    wPoData[[ k ]] <- wPoData[[ k ]][ ! is.na( wPoData[[ k ]] ) ]
+    sData[[ k ]] <- sData[[ k ]][ ! is.na( sData[[ k ]] ) ]
+    gData[[ k ]] <- gData[[ k ]][ ! is.na( gData[[ k ]] ) ]
+    ngData[[ k ]] <- ngData[[ k ]][ ! is.na( ngData[[ k ]] ) ]
+    ngAdata[[ k ]] <- ngAdata[[ k ]][ ! is.na( ngAdata[[ k ]] ) ]
+    nwgData[[ k ]] <- nwgData[[ k ]][ ! is.na( nwgData[[ k ]] ) ]
+    nsgData[[ k ]] <- nsgData[[ k ]][ ! is.na( nsgData[[ k ]] ) ]
+    exData[[ k ]] <- exData[[ k ]][ ! is.na( exData[[ k ]] ) ]
 
     # compute each variable statistics in parallel
-    stats <- parLapplyLB( cl, list( szData, Adata, wData, sData, gData, ngData,
-                                    ngAdata, nwgData, nsgData, exData ), comp_stats )
+    stats <- parLapplyLB( cl, list( oData[[ k ]], Adata[[ k ]], wData[[ k ]],
+                                    sData[[ k ]], gData[[ k ]], ngData[[ k ]],
+                                    ngAdata[[ k ]], nwgData[[ k ]], nsgData[[ k ]],
+                                    exData[[ k ]] ), comp_stats )
 
-    sz <- stats[[ 1 ]]
+    o <- stats[[ 1 ]]
     A <- stats[[ 2 ]]
     w <- stats[[ 3 ]]
     s <- stats[[ 4 ]]
@@ -468,64 +494,64 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Build statistics table ------
     #
 
-    key.stats <- matrix( c( sz$avg, A$avg, w$avg, s$avg, g$avg,
+    key.stats <- matrix( c( o$avg, A$avg, w$avg, s$avg, g$avg,
                             ng$avg, ngA$avg, nwg$avg, nsg$avg, ex$avg,
 
-                            sz$sd / sqrt( nSize ), A$sd / sqrt( nSize ),
+                            o$sd / sqrt( nSize ), A$sd / sqrt( nSize ),
                             w$sd / sqrt( nSize ), s$sd / sqrt( nSize ),
                             g$sd / sqrt( nSize ), ng$sd / sqrt( nSize ),
                             ngA$sd / sqrt( nSize ), nwg$sd / sqrt( nSize ),
                             nsg$sd / sqrt( nSize ), ex$sd / sqrt( nSize ),
 
-                            sz$sd, A$sd, w$sd, s$sd, g$sd, ng$sd,
+                            o$sd, A$sd, w$sd, s$sd, g$sd, ng$sd,
                             ngA$sd, nwg$sd, nsg$sd, ex$sd,
 
-                            sz$subbo$b, A$subbo$b, w$subbo$b, s$subbo$b,
+                            o$subbo$b, A$subbo$b, w$subbo$b, s$subbo$b,
                             g$subbo$b, ng$subbo$b, ngA$subbo$b, nwg$subbo$b,
                             nsg$subbo$b, ex$subbo$b,
 
-                            sz$subbo$a, A$subbo$a, w$subbo$a, s$subbo$a,
+                            o$subbo$a, A$subbo$a, w$subbo$a, s$subbo$a,
                             g$subbo$a, ng$subbo$a, ngA$subbo$a, nwg$subbo$a,
                             nsg$subbo$a, ex$subbo$a,
 
-                            sz$subbo$m, A$subbo$m, w$subbo$m, s$subbo$m,
+                            o$subbo$m, A$subbo$m, w$subbo$m, s$subbo$m,
                             g$subbo$m, ng$subbo$m, ngA$subbo$m, nwg$subbo$m,
                             nsg$subbo$m, ex$subbo$m,
 
-                            sz$jb$statistic, A$jb$statistic, w$jb$statistic,
+                            o$jb$statistic, A$jb$statistic, w$jb$statistic,
                             s$jb$statistic, g$jb$statistic, ng$jb$statistic,
                             ngA$jb$statistic, nwg$jb$statistic, nsg$jb$statistic,
                             ex$jb$statistic,
 
-                            sz$jb$p.value, A$jb$p.value, w$jb$p.value,
+                            o$jb$p.value, A$jb$p.value, w$jb$p.value,
                             s$jb$p.value, g$jb$p.value, ng$jb$p.value,
                             ngA$jb$p.value, nwg$jb$p.value, nsg$jb$p.value,
                             ex$jb$p.value,
 
-                            sz$ll$statistic, A$ll$statistic, w$ll$statistic,
+                            o$ll$statistic, A$ll$statistic, w$ll$statistic,
                             s$ll$statistic, g$ll$statistic, ng$ll$statistic,
                             ngA$ll$statistic, nwg$ll$statistic, nsg$ll$statistic,
                             ex$ll$statistic,
 
-                            sz$ll$p.value, A$ll$p.value, w$ll$p.value,
+                            o$ll$p.value, A$ll$p.value, w$ll$p.value,
                             s$ll$p.value, g$ll$p.value, ng$ll$p.value,
                             ngA$ll$p.value, nwg$ll$p.value, nsg$ll$p.value,
                             ex$ll$p.value,
 
-                            sz$ad$statistic, A$ad$statistic, w$ad$statistic,
+                            o$ad$statistic, A$ad$statistic, w$ad$statistic,
                             s$ad$statistic, g$ad$statistic, ng$ad$statistic,
                             ngA$ad$statistic, nwg$ad$statistic, nsg$ad$statistic,
                             ex$ad$statistic,
 
-                            sz$ad$p.value, A$ad$p.value, w$ad$p.value,
+                            o$ad$p.value, A$ad$p.value, w$ad$p.value,
                             s$ad$p.value, g$ad$p.value, ng$ad$p.value,
                             ngA$ad$p.value, nwg$ad$p.value, nsg$ad$p.value,
                             ex$ad$p.value,
 
-                            sz$ac$t1, A$ac$t1, w$ac$t1, s$ac$t1, g$ac$t1,
+                            o$ac$t1, A$ac$t1, w$ac$t1, s$ac$t1, g$ac$t1,
                             ng$ac$t1, ngA$ac$t1, nwg$ac$t1, nsg$ac$t1, ex$ac$t1,
 
-                            sz$ac$t2, A$ac$t2, w$ac$t2, s$ac$t2, g$ac$t2,
+                            o$ac$t2, A$ac$t2, w$ac$t2, s$ac$t2, g$ac$t2,
                             ng$ac$t2, ngA$ac$t2, nwg$ac$t2, nsg$ac$t2, ex$ac$t2 ),
 
                          ncol = 10, byrow = TRUE )
@@ -546,80 +572,78 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
                paste0( folder, "/", baseName, "", k, "_firm2_pool.csv" ) )
+  }
 
     #
-    # ------ Size and productivity  distributions ( binned density x log variable in level )  ------
+  # ====== Plot distributions ( overplots )  ======
     #
 
-    plot_norm( szData, "log(normalized size)", "Binned density",
-               paste( "Pooled size (output) distribution (",
-                      legends[ k ], ")"), sector, 0, nBins )
+  # ------ Size and productivity  distributions ( binned density x log variable in level )  ------
+
+  plot_norm( oData, "log(normalized size)", "Binned density",
+             "Pooled size (output) distribution ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
     plot_norm( Adata, "log(normalized productivity)", "Binned density",
-               paste( "Pooled productivity distribution (",
-                      legends[ k ], ")"), sector, 0, nBins )
+             "Pooled productivity distribution ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normApreChg2", ] ),
-               "log(normalized productivity)", "Binned density",
-               paste( "Pooled productivity distribution (pre-change firms) (",
-                      legends[ k ], ")"), sector, 0, nBins )
+  plot_norm( AprData, "log(normalized productivity)", "Binned density",
+             "Pooled productivity distribution (pre-change firms) ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normApostChg2", ] ),
-               "log(normalized productivity)", "Binned density",
-               paste( "Pooled productivity distribution (post-change firms) (",
-                      legends[ k ], ")"), sector, 0, nBins )
+  plot_norm( ApoData, "log(normalized productivity)", "Binned density",
+             "Pooled productivity distribution (post-change firms) ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
     plot_norm( wData, "log(normalized average real wage)", "Binned density",
-               paste( "Pooled average wages distribution (",
-                      legends[ k ], ")"), sector, 0, nBins )
+             "Pooled average wages distribution ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normRWpreChg2", ] ),
-               "log(normalized average real wage)", "Binned density",
-               paste( "Pooled average wages distribution (pre-change firms) (",
-                      legends[ k ], ")"), sector, 0, nBins )
+  plot_norm( wPrData, "log(normalized average real wage)", "Binned density",
+             "Pooled average wages distribution (pre-change firms) ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( logNA( poolData[[k]][ warmUp : nTsteps,"normRWpostChg2", ] ),
-               "log(normalized average real wage)", "Binned density",
-               paste( "Pooled average wages distribution (post-change firms) (",
-                      legends[ k ], ")"), sector, 0, nBins )
+  plot_norm( wPoData, "log(normalized average real wage)", "Binned density",
+             "Pooled average wages distribution (post-change firms) ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
     plot_norm( sData, "log(normalized average skills level)", "Binned density",
-               paste( "Pooled average skills distribution (",
-                      legends[ k ], ")"), sector, 0, nBins )
+             "Pooled average skills distribution ( all experiments )",
+             sector, 0, nBins, legends, colors, lTypes, pTypes )
 
-    #
     # ------ Size distributions ( log size x rank )  ------
-    #
 
-    plot_lognorm( poolData[[k]][ warmUp : nTsteps,"size2", ],
-                  "log(size)", "Rank",
-                  paste( "Pooled size (output) distribution (",
-                         legends[ k ], ")"), sector)
+  plot_lognorm( szData, "Size", "Rank",
+                "Pooled size (output) distribution ( all experiments )",
+                sector, 0, nBins, legends, colors, lTypes )
 
-    #
     # ------ Growth rate distributions ( binned density x log growth rate )  ------
-    #
 
     plot_laplace( gData, "Size growth rate", "Binned density",
-                  paste( "Pooled size (output) growth rate distribution (",
-                         legends[ k ], ")"), sector, outLim, nBins )
+                "Pooled size (output) growth rate distribution ( all experiments )",
+                sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( ngData, "Normalized size growth rate", "Binned density",
-                  paste( "Pooled size (output) growth rate distribution (",
-                         legends[ k ], ")"), sector, outLim, nBins )
+                "Pooled size (output) growth rate distribution ( all experiments )",
+                sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( ngAdata, "Normalized productivity growth rate", "Binned density",
-                  paste( "Pooled productivity growth rate distribution (",
-                         legends[ k ], ")"), sector, outLim, nBins )
+                "Pooled productivity growth rate distribution ( all experiments )",
+                sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( nwgData, "Normalized average real wage growth rate", "Binned density",
-                  paste( "Pooled average wage growth distribution (",
-                         legends[ k ], ")"), sector, outLim, nBins )
+                "Pooled average wage growth distribution ( all experiments )",
+                sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
     plot_laplace( nsgData, "Normalized average skills level growth rate", "Binned density",
-                  paste( "Pooled average skills growth distribution (",
-                         legends[ k ], ")"), sector, outLim, nBins )
-  }
+                "Pooled average skills growth distribution ( all experiments )",
+                sector, outLim, nBins, legends, colors, lTypes, pTypes )
+
+  # free memory
+  rm( poolData, szData, oData, Adata, AprData, ApoData, wData, wPrData,
+      wPoData, sData, gData, ngData, ngAdata, nwgData, nsgData, exData )
+  invisible( gc( verbose = FALSE ) )
 
   # Close plot file
   dev.off()
@@ -649,7 +673,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create MC statistics table ------
     #
 
-    szMC <- AMC <- wMC <- sMC <- gMC <- ngMC <- ngAMC <-
+    oMC <- AMC <- wMC <- sMC <- gMC <- ngMC <- ngAMC <-
       nwgMC <- nsgMC <- exMC <- list( )
 
     for( l in 1 : nSize ){          # for each MC run
@@ -658,7 +682,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      szData <- logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] )
+      oData <- logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] )
       Adata <- logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] )
       wData <- logNA( sensData[[k]][ warmUp : nTsteps, "rwAvg2", , l ] )
       sData <- logNA( sensData[[k]][ warmUp : nTsteps, "sAvg2", , l ] )
@@ -670,10 +694,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       exData <- as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) )
 
       # compute each variable statistics in parallel
-      stats <- parLapplyLB( cl, list( szData, Adata, wData, sData, gData, ngData,
+      stats <- parLapplyLB( cl, list( oData, Adata, wData, sData, gData, ngData,
                                       ngAdata, nwgData, nsgData, exData ), comp_stats )
 
-      szMC[[l]] <- stats[[ 1 ]]
+      oMC[[l]] <- stats[[ 1 ]]
       AMC[[l]] <- stats[[ 2 ]]
       wMC[[l]] <- stats[[ 3 ]]
       sMC[[l]] <- stats[[ 4 ]]
@@ -688,10 +712,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Compute MC statistics vectors ------
 
     # compute each variable statistics in parallel
-    stats <- parLapplyLB( cl, list( szMC, AMC, wMC, sMC, gMC, ngMC, ngAMC, nsgMC,
+    stats <- parLapplyLB( cl, list( oMC, AMC, wMC, sMC, gMC, ngMC, ngAMC, nsgMC,
                                     nwgMC, exMC ), comp_MC_stats )
 
-    sz <- stats[[ 1 ]]
+    o <- stats[[ 1 ]]
     A <- stats[[ 2 ]]
     w <- stats[[ 3 ]]
     s <- stats[[ 4 ]]
@@ -704,92 +728,92 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Build statistics table ------
 
-    key.stats <- matrix( c( sz$avg$avg, A$avg$avg, w$avg$avg, s$avg$avg,
+    key.stats <- matrix( c( o$avg$avg, A$avg$avg, w$avg$avg, s$avg$avg,
                             g$avg$avg, ng$avg$avg,
                             ngA$avg$avg, nwg$avg$avg, nsg$avg$avg, ex$avg$avg,
 
-                            sz$se$avg, A$se$avg, w$se$avg, s$se$avg,
+                            o$se$avg, A$se$avg, w$se$avg, s$se$avg,
                             g$se$avg, ng$se$avg, ngA$se$avg,
                             nwg$se$avg, nsg$se$avg, ex$se$avg,
 
-                            sz$sd$avg, A$sd$avg, w$sd$avg, s$sd$avg,
+                            o$sd$avg, A$sd$avg, w$sd$avg, s$sd$avg,
                             g$sd$avg, ng$sd$avg, ngA$sd$avg,
                             nwg$sd$avg, nsg$sd$avg, ex$sd$avg,
 
-                            sz$avg$subbo$b, A$avg$subbo$b,
+                            o$avg$subbo$b, A$avg$subbo$b,
                             w$avg$subbo$b, s$avg$subbo$b, g$avg$subbo$b,
                             ng$avg$subbo$b,
                             ngA$avg$subbo$b, nwg$avg$subbo$b, nsg$avg$subbo$b,
                             ex$avg$subbo$b,
 
-                            sz$se$subbo$b, A$se$subbo$b, w$se$subbo$b,
+                            o$se$subbo$b, A$se$subbo$b, w$se$subbo$b,
                             s$se$subbo$b, g$se$subbo$b, ng$se$subbo$b,
                             ngA$se$subbo$b, nwg$se$subbo$b,
                             nsg$se$subbo$b, ex$se$subbo$b,
 
-                            sz$sd$subbo$b, A$sd$subbo$b, w$sd$subbo$b,
+                            o$sd$subbo$b, A$sd$subbo$b, w$sd$subbo$b,
                             s$sd$subbo$b, g$sd$subbo$b, ng$sd$subbo$b,
                             ngA$sd$subbo$b, nwg$sd$subbo$b,
                             nsg$sd$subbo$b, ex$sd$subbo$b,
 
-                            sz$avg$subbo$a, A$avg$subbo$a,
+                            o$avg$subbo$a, A$avg$subbo$a,
                             w$avg$subbo$a, s$avg$subbo$a, g$avg$subbo$a,
                             ng$avg$subbo$a,
                             ngA$avg$subbo$a, nwg$avg$subbo$a, nsg$avg$subbo$a,
                             ex$avg$subbo$a,
 
-                            sz$se$subbo$a, A$se$subbo$a, w$se$subbo$a,
+                            o$se$subbo$a, A$se$subbo$a, w$se$subbo$a,
                             s$se$subbo$a, g$se$subbo$a, ng$se$subbo$a,
                             ngA$se$subbo$a, nwg$se$subbo$a,
                             nsg$se$subbo$a, ex$se$subbo$a,
 
-                            sz$sd$subbo$a, A$sd$subbo$a, w$sd$subbo$a,
+                            o$sd$subbo$a, A$sd$subbo$a, w$sd$subbo$a,
                             s$sd$subbo$a, g$sd$subbo$a, ng$sd$subbo$a,
                             ngA$sd$subbo$a, nwg$sd$subbo$a,
                             nsg$sd$subbo$a, ex$sd$subbo$a,
 
-                            sz$avg$subbo$m, A$avg$subbo$m,
+                            o$avg$subbo$m, A$avg$subbo$m,
                             w$avg$subbo$m, s$avg$subbo$m, g$avg$subbo$m,
                             ng$avg$subbo$m,
                             ngA$avg$subbo$m, nwg$avg$subbo$m, nsg$avg$subbo$m,
                             ex$avg$subbo$m,
 
-                            sz$se$subbo$m, A$se$subbo$m, w$se$subbo$m,
+                            o$se$subbo$m, A$se$subbo$m, w$se$subbo$m,
                             s$se$subbo$m, g$se$subbo$m, ng$se$subbo$m,
                             ngA$se$subbo$m, nwg$se$subbo$m,
                             nsg$se$subbo$m, ex$se$subbo$m,
 
-                            sz$sd$subbo$m, A$sd$subbo$m, w$sd$subbo$m,
+                            o$sd$subbo$m, A$sd$subbo$m, w$sd$subbo$m,
                             s$sd$subbo$m, g$sd$subbo$m, ng$sd$subbo$m,
                             ngA$sd$subbo$m, nwg$sd$subbo$m,
                             nsg$sd$subbo$m, ex$sd$subbo$m,
 
-                            sz$avg$ac$t1, A$avg$ac$t1, w$avg$ac$t1,
+                            o$avg$ac$t1, A$avg$ac$t1, w$avg$ac$t1,
                             s$avg$ac$t1, g$avg$ac$t1, ng$avg$ac$t1,
                             ngA$avg$ac$t1, nwg$avg$ac$t1, nsg$avg$ac$t1,
                             ex$avg$ac$t1,
 
-                            sz$se$ac$t1, A$se$ac$t1, w$se$ac$t1,
+                            o$se$ac$t1, A$se$ac$t1, w$se$ac$t1,
                             s$se$ac$t1, g$se$ac$t1, ng$se$ac$t1,
                             ngA$se$ac$t1, nwg$se$ac$t1, nsg$se$ac$t1,
                             ex$se$ac$t1,
 
-                            sz$sd$ac$t1, A$sd$ac$t1, w$sd$ac$t1,
+                            o$sd$ac$t1, A$sd$ac$t1, w$sd$ac$t1,
                             s$sd$ac$t1, g$sd$ac$t1, ng$sd$ac$t1,
                             ngA$sd$ac$t1, nwg$sd$ac$t1, nsg$sd$ac$t1,
                             ex$sd$ac$t1,
 
-                            sz$avg$ac$t2, A$avg$ac$t2, w$avg$ac$t2,
+                            o$avg$ac$t2, A$avg$ac$t2, w$avg$ac$t2,
                             s$avg$ac$t2, g$avg$ac$t2, ng$avg$ac$t2,
                             ngA$avg$ac$t2, nwg$avg$ac$t2, nsg$avg$ac$t2,
                             ex$avg$ac$t2,
 
-                            sz$se$ac$t2, A$se$ac$t2, w$se$ac$t2,
+                            o$se$ac$t2, A$se$ac$t2, w$se$ac$t2,
                             s$se$ac$t2, g$se$ac$t2, ng$se$ac$t2,
                             ngA$se$ac$t2, nwg$se$ac$t2, nsg$se$ac$t2,
                             ex$se$ac$t2,
 
-                            sz$sd$ac$t2, A$sd$ac$t2, g$sd$ac$t2,
+                            o$sd$ac$t2, A$sd$ac$t2, g$sd$ac$t2,
                             w$sd$ac$t2, s$sd$ac$t2, ng$sd$ac$t2,
                             ngA$sd$ac$t2, nwg$sd$ac$t2, nsg$sd$ac$t2,
                             ex$sd$ac$t2 ),
