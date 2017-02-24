@@ -258,6 +258,7 @@ crisisPre <- 4      # pre-crisis period to base trend start (>=1)
 crisisRun <- 0      # the crisis case to be plotted (0=auto)
 crisesPlt <- TRUE   # plot all the crisis prots, in a separate pdf file?
 
+repName   <- ""     # report files base name (if "" same baseName)
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
@@ -268,7 +269,16 @@ raster    <- FALSE  # raster or vector plots
 res       <- 600    # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c( "black", "blue", "green", "red", "yellow", "orange", "brown" )
+colors <- c( "black", "blue", "green", "red", "orange", "brown" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
+
+# Line types assigned to each experiment
+lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
+
+# Point types assigned to each experiment
+pTypes <- c( 4, 4, 4, 4, 4, 4 )
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ====== External support functions & definitions ======
@@ -282,10 +292,13 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
 # !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl, ergodicity.lsd
-# !diagnostics suppress = plot_recovery
+# !diagnostics suppress = plot_recovery, plot_bpf, colMins, colMaxs
 
 
 # ==== Support stuff ====
+
+if( repName == "" )
+  repName <- baseName
 
 # Generate fancy labels & build labels list legend
 legends <- vector( )
@@ -318,12 +331,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_aggr_plots_%d.png" ),
+    png( paste0( folder, "/", repName, "_aggr_plots_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_aggr_plots.pdf" ), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", repName, "_aggr_plots.pdf" ), width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
@@ -366,11 +379,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Logs",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Logs",
               tit = "GDP, investment and consumption",
               subtit = paste( "MC runs =", nSize ),
-              leg = c( "GDP", "Investment", "Consumption" ) )
+              leg2 = c( "GDP", "Investment", "Consumption" ) )
 
   #
   # ------ GDP Graphs ------
@@ -409,10 +422,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sgdp100[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Log GDP",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Log GDP",
               tit = "GDP", subtit = paste( "MC runs =", nSize ),
-              leg = c( "Effective GDP", "GDP @ 100% utilization" ) )
+              leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
   #
   # ------ Capacity utilization and labor market participation rates ------
@@ -440,11 +453,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$part[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Rate",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Rate",
               tit = "Capacity utilization and participation rates",
               subtit = paste( "capacity in sector 2 only / MC runs =", nSize ),
-              leg = c( "Utilization", "Participation" ) )
+              leg2 = c( "Utilization", "Participation" ) )
 
   #
   # ------ Unemployment and vacancy rates ------
@@ -472,11 +485,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$V[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Rate",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Rate",
               tit = "Unemployment and vacancy rates",
               subtit = paste( "MC runs =", nSize ),
-              leg = c( "Unemployment", "Vacancy" ) )
+              leg2 = c( "Unemployment", "Vacancy" ) )
 
   #
   # ------ Wages ------
@@ -497,8 +510,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rw[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Log wages",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Log wages",
               tit = "Real wages average",
               subtit = paste( "MC runs =", nSize ) )
 
@@ -521,8 +534,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Standard deviation of log wages",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Standard deviation of log wages",
               tit = "Real wages dispersion",
               subtit = paste( "MC runs =", nSize ) )
 
@@ -552,11 +565,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$rwAvgPostChg2[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Log real wages",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Log real wages",
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = c( "Pre-change firms", "Post-change firms" ) )
 
   #
   # ------ Average tenure and vintage skills ------
@@ -584,11 +597,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$sVavg[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Average skills level",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Average skills level",
               tit = "Workers skills",
               subtit = paste( "MC runs =", nSize ),
-              leg = c( "Tenure skills", "Vintage skills" ) )
+              leg2 = c( "Tenure skills", "Vintage skills" ) )
 
   #
   # ------ Innovation and imitation in sector 1 ------
@@ -616,11 +629,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Immtot2[ TmaskPlot ] / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Share of innovating and imitating firms",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Share of innovating and imitating firms",
               tit = "Innovation and imitation",
               subtit = paste( "sector 1 only / MC runs =", nSize ),
-              leg = c( "Innovation", "Imitation" ) )
+              leg2 = c( "Innovation", "Imitation" ) )
 
   #
   # ------ Productivity by firm type in sector 2 ------
@@ -648,11 +661,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$AavgPostChg2[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Log productivity",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Log productivity",
               tit = "Productivity by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = c( "Pre-change firms", "Post-change firms" ) )
 
   #
   # ------ Firms in the market ------
@@ -680,11 +693,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$F1[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Number of firms",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Number of firms",
               tit = "Firms operating in the market",
               subtit = paste( "MC runs =", nSize ),
-              leg = c( "Consumption-good sector", "Capital-good sector" ) )
+              leg2 = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
   # ------ Firms net entry in the market ------
@@ -735,11 +748,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * SnetEntrTrd1[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Number of net entrant firms (HP-filtered)",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Number of net entrant firms (HP-filtered)",
               tit = "Net entry of firms in the market",
               subtit = paste( "MC runs =", nSize ),
-              leg = c( "Consumption-good sector", "Capital-good sector" ) )
+              leg2 = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
   # ------ Concentration ------
@@ -760,8 +773,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$H2[ TmaskPlot ] / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time",
               ylab = "Standardized Herfindahl-Hirschman index",
               tit = "Market concentration",
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
@@ -785,8 +798,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Mutot[ TmaskPlot ] / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Weighted average mark-up rate",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Weighted average mark-up rate",
               tit = "Mark-up average",
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
@@ -809,8 +822,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
-  plot_lists( exps, min, max, lo, hi, expNam = legends, vMark = transMk,
-              expCol = colors, xlab = "Time", ylab = "Workers' income Gini index",
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Workers' income Gini index",
               tit = "Gini index",
               subtit = paste( "MC runs =", nSize ) )
 
@@ -840,81 +853,41 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ---- Bandpass filtered GDP, consumption and investment cycles graphic ----
     #
 
-    title <- paste( "GDP cycles (", legends[ k ], ")" )
-    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
-                       nSize, ")" )
-
-    gdp.bpf <- bkfilter(log0(Adata[[k]]$GDP), pl = lowP, pu = highP, nfix = bpfK)
-    cReal.bpf <- bkfilter(log0(Adata[[k]]$Creal), pl = lowP, pu = highP, nfix = bpfK)
-    iR.bpf <- bkfilter(log0(Adata[[k]]$Ir), pl = lowP, pu = highP, nfix = bpfK)
-    Am.bpf <- bkfilter(log0(Adata[[k]]$Am), pl = lowP, pu = highP, nfix = bpfK)
-
-    gdpPlot <- gdp.bpf$cycle[ TmaskPlot ][!is.nan(gdp.bpf$cycle[ TmaskPlot ])]
-    cRealPlot <- cReal.bpf$cycle[ TmaskPlot ][!is.nan(cReal.bpf$cycle[ TmaskPlot ])]
-    iRPlot <- iR.bpf$cycle[ TmaskPlot ][!is.nan(iR.bpf$cycle[ TmaskPlot ])]
-    AmPlot <- Am.bpf$cycle[ TmaskPlot ][!is.nan(Am.bpf$cycle[ TmaskPlot ])]
-    maxYplot <- max( abs( gdpPlot ), abs( cRealPlot ), abs( iRPlot ), abs( AmPlot ), na.rm = TRUE )
-
-    plot( gdpPlot, ylim = c( - maxYplot, maxYplot ), type = "l", col = "black",
-         main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output" )
-    lines( cRealPlot, type = "l", col = "red" )
-    lines( iRPlot, type = "l", col = "blue" )
-    lines( AmPlot, type = "l", col = "green" )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
-
-    legend( x = "topleft", inset = 0.03, cex = 0.8,
-            legend = c("GDP", "Consumption", "Investment", "Productivity" ),
-            lty = 1, lwd = 2.5, col = c("black", "red", "blue", "green" ) )
+    plot_bpf( list( log0( Adata[[k]]$GDP ), log0( Adata[[k]]$Creal ),
+                    log0( Adata[[k]]$Ir ), log0( Adata[[k]]$Am ) ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              mrk = transMk, col = colors, lty = lTypes,
+              leg = c("GDP", "Consumption", "Investment", "Productivity" ),
+              xlab = "Time", ylab = "Filtered series",
+              tit = paste( "GDP cycles (", legends[ k ], ")" ),
+              subtit = paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
+                              nSize, ")" ) )
 
     #
     # ---- Bandpass filtered vacancy, unemployment and productivity ----
     #
 
-    title <- paste( "Shimer puzzle (", legends[ k ], ")" )
-    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
-                       nSize, ")" )
-
-    U.bpf <- bkfilter(Adata[[k]]$U, pl = lowP, pu = highP, nfix = bpfK)
-    V.bpf <- bkfilter(Adata[[k]]$V, pl = lowP, pu = highP, nfix = bpfK)
-
-    UPlot <- U.bpf$cycle[ TmaskPlot ][!is.nan(U.bpf$cycle[ TmaskPlot ])]
-    VPlot <- V.bpf$cycle[ TmaskPlot ][!is.nan(V.bpf$cycle[ TmaskPlot ])]
-    maxYplot <- max( abs( AmPlot ), abs( UPlot ), abs( VPlot ), na.rm = TRUE )
-
-    plot( AmPlot, ylim = c( - maxYplot, maxYplot ), type = "l", col = "green",
-          main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output" )
-    lines( UPlot, type = "l", col = "blue" )
-    lines( VPlot, type = "l", col = "red" )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
-
-    legend( x = "topleft", legend = c( "Productivity", "Unemployment", "Vacancy" ),
-           lty = 1, lwd = 2.5, col = c("green", "blue", "red" ), inset = 0.03, cex = 0.8 )
+    plot_bpf( list( Adata[[k]]$U, Adata[[k]]$V ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              mrk = transMk, col = colors, lty = lTypes,
+              leg = c( "Productivity", "Unemployment", "Vacancy" ),
+              xlab = "Time", ylab = "Filtered series",
+              tit = paste( "Shimer puzzle (", legends[ k ], ")" ),
+              subtit = paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
+                              nSize, ")" ) )
 
     #
     # ---- Bandpass filtered GDP and net entry ----
     #
 
-    title <- paste( "Net entry dynamics and business cycle (", legends[ k ], ")" )
-    subTitle <- paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
-                       nSize, ")" )
-
-    netEntr2.bpf <- bkfilter( Adata[[ k ]]$nent2 - Adata[[ k ]]$next2,
-                              pl = lowP, pu = highP, nfix = bpfK)
-
-    netEntr2.plot <- netEntr2.bpf$cycle[ TmaskPlot ][ !is.nan( netEntr2.bpf$cycle[ TmaskPlot ] ) ]
-    maxYplot <- max( abs( netEntr2.plot ), na.rm = TRUE )
-    scaleY <- 0.5 * maxYplot / max( abs( gdpPlot ), na.rm = TRUE )
-
-    plot( gdpPlot * scaleY, ylim = c( - maxYplot, maxYplot ), type = "l", col = "black",
-          main = title, sub = subTitle, xlab = "Time", ylab = "Filtered output (rescaled)" )
-    lines( netEntr2.plot, type = "l", col = "blue" )
-    if( transMk > 0 )
-      lines( x = c( transMk, transMk ), y = c( - maxYplot, maxYplot ), lty = 3, col = "black" )
-
-    legend( x = "topleft", legend = c( "GDP", "Net entry (sector 2)" ),
-            lty = 1, lwd = 2.5, col = c("black", "blue" ), inset = 0.03, cex = 0.8 )
+    plot_bpf( list( log0( Adata[[k]]$GDP ), Adata[[ k ]]$nent2 - Adata[[ k ]]$next2 ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              mrk = transMk, resc = c( 0.5, NA ), col = colors, lty = lTypes,
+              leg = c( "GDP", "Net entry (sector 2)" ),
+              xlab = "Time", ylab = "Filtered series (rescaled)",
+              tit = paste( "Net entry dynamics and business cycle (", legends[ k ], ")" ),
+              subtit = paste( "( Baxter-King bandpass-filtered, low = 6Q / high = 32Q / order = 12 / MC runs =",
+                              nSize, ")" ) )
 
     #
     # ==== Statistics computation for tables ====
@@ -995,7 +968,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       rw.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
                               rw.bpf$cycle[ TmaskBpf, 1 ],
                          lag.max = lags, plot = F)
-
       totDeb.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
                              totDeb.bpf$cycle[ TmaskBpf, 1 ],
                              lag.max = lags, plot = F)
@@ -1281,9 +1253,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write tables to the disk as CSV files for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0(folder, "/", baseName, "", k, "_key_stats.csv") )
+               paste0(folder, "/", repName, "", k, "_key_stats.csv") )
     write.csv( rbind( corr.struct.1, corr.struct.2 ), quote = FALSE,
-               paste0(folder, "/", baseName, "", k, "_corr_struct.csv"))
+               paste0(folder, "/", repName, "", k, "_corr_struct.csv"))
   }
 
   #
@@ -1304,7 +1276,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # write to disk
     write.csv( statErgo, quote = FALSE,
-               paste0(folder, "/", baseName, "", k, "_ergod_tests.csv" ) )
+               paste0(folder, "/", repName, "", k, "_ergod_tests.csv" ) )
   }
 
   #
@@ -1417,7 +1389,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, quote = FALSE,
-             paste0( folder, "/", baseName, "", k, "_GDP_recovery.csv" ) )
+             paste0( folder, "/", repName, "", k, "_GDP_recovery.csv" ) )
 
   #
   # ---- GDP recovery sample run plot ----
@@ -1433,7 +1405,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       j <- 1                                            # pick first
 
     plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "diff_GDP", j ],
-                   Tmask = TmaskStat, warmUp = warmUpPlot,
+                   mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                    strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                    per = crisisPre, xlab = "Time", ylab = "Log GDP",
                    tit = paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" ),
@@ -1847,7 +1819,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( table.stats, quote = FALSE,
-             paste0(folder, "/", baseName, "", k, "_exps_stats.csv"))
+             paste0(folder, "/", repName, "", k, "_exps_stats.csv"))
 
   if( nExp > 1 ) {
 
@@ -1865,7 +1837,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV files for Excel
     write.csv( perf.comp, quote = FALSE,
-               paste0(folder, "/", baseName, "", k, "_perf_comp.csv"))
+               paste0(folder, "/", repName, "", k, "_perf_comp.csv"))
   }
 
   #
@@ -1882,12 +1854,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Select type of output
     if( raster ){
       # Open PNG (bitmap) files for output
-      png( paste0( folder, "/", baseName, "_crisis_%d.png" ),
+      png( paste0( folder, "/", repName, "_crisis_%d.png" ),
            width = plotW, height = plotH, units = "in", res = res )
 
     } else {
       # Open PDF plot file for output
-      pdf(paste0( folder, "/", baseName, "_crisis.pdf" ),
+      pdf(paste0( folder, "/", repName, "_crisis.pdf" ),
           width = plotW, height = plotH )
       par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
     }
@@ -1897,7 +1869,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for( k in 1 : nExp )                                  # for each experiment
       for( j in 1 : nSize )                               # for each MC case
         plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "diff_GDP", j ],
-                       Tmask = TmaskStat, warmUp = warmUpPlot,
+                       mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                        strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                        per = crisisPre, xlab = "Time", ylab = "Log GDP",
                        tit = paste( "GDP long-term trend recovery after crisis sample (", legends[ k ], ")" ),

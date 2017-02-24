@@ -11,6 +11,8 @@ subboMaxSample <- 5000         # maximum sample size in Subbotin fits (speed con
 subboMinSample <- 20           # minimum sample size in Subbotin fits (significance control)
 subboBlimit <- 5               # maximum limit for b to be considered valid (0=no limit)
 maxSample <- 10000             # maximum sample size in plots (pdf control)
+topMargin <- 0.2               # top plot margin scaling factor
+botMargin <- 0.1               # bottom plot margin scaling factor
 def.digits <- 4                # default number of digits after comma for printing
 
 
@@ -31,6 +33,9 @@ if( tolower( .Platform$OS.type ) == "windows" ){
 } else{
   subbotoolsFolder <- ""
 }
+
+# remove warnings for support functions
+# !diagnostics suppress = paramp
 
 
 # ==== Basic functions ====
@@ -67,315 +72,29 @@ se <- function( x ){
 fmt <- function( x, digits = def.digits )
   format( round( x, digits = digits ), nsmall = digits )
 
+# Define plot window y limits
 
-
-#
-# ====== function [] = plot_lognorm(x,xlab,ylab,tit,subtit) ======
-# Output:
-#  rank-size plot against Lognormal distribution
-#
-# Input:
-#   x: list of vectors of data (not in log!)
-#   xlab, ylab: label of x and y axes
-#   tit, subtit: title/subtitle of the plot
-#   outLim: limit for outliers (0=nolimit)
-#	bins: number of bins to use in histogram
-#	leg: experiments legends
-#	col, lty, pty: colors, line and point types
-#
-
-plot_lognorm <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
-                          leg = NULL, col = NULL, lty = NULL ) {
-
-  if( ! is.list( x ) )
-    x <- list( x )
-
-  nExp <- length( x )
-
-  # fill default values
-  if( is.null( leg ) )
-    col <- 1 : nExp
-  if( is.null( col ) )
-    col <- rep( "black", nExp )
-  if( is.null( lty ) )
-    lty <- rep( "solid", nExp )
-
-  yMax <- xMax <- -Inf
-  yMin <- xMin <- Inf
-  xx <- rank <- fit <- list( )
-
-  # compute statistics and find the right plot scale
-  for( k in 1 : nExp ) {
-
-    # remove NAs and limit number of points to make pdf's lighter
-    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) & x[[ k ]] > 0 ] )
-    if( length( xx[[ k ]] ) > maxSample )
-      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
-
-    # filter in ascending order
-    xx[[ k ]] <- sort( xx[[ k ]] )
-    iniLen <- length( xx[[ k ]] )        # initial number of observations
-    if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
-    n <- length( xx[[ k ]] )             # final number of observations
-    if( n == 0 ){
-      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
-      return( )
-    }
-    outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
-
-    rank[[ k ]] <- n - c( 1 : n ) + 1    # rank support for distribution
-    mxx <- mean( log( xx[[ k ]] ) )             # parameters of observed data
-    sxx <- sd( log( xx[[ k ]] ) )
-
-    # compute fitted theoretical distribution
-    fit[[ k ]] <- n * ( 1 - plnorm( xx[[ k ]], meanlog = mxx, sdlog = sxx ) )
-
-    # find y and x limits
-    yMax = max( yMax, rank[[ k ]] )
-    yMin = min( yMin, rank[[ k ]] )
-    xMax = max( xMax, xx[[ k ]] )
-    xMin = min( xMin, xx[[ k ]] )
+findYlim <- function( yMin, yMax, zero = FALSE ) {
+  ylim <- c( yMin - botMargin * ( yMax - yMin ),
+             yMax + topMargin * ( yMax - yMin ) )
+  if( zero ) {
+    if( ylim[ 1 ] <= 0 )
+      ylim[ 1 ] <- yMin * ( 1 - botMargin )
+    if( ylim[ 2 ] <= ylim[ 1 ] )
+      ylim[ 2 ] <- yMax * ( 1 + topMargin )
   }
 
-  # now do the plots in the correct scale
-  for( k in 1 : nExp ) {
-
-    # plot histogram points
-    if( k == 1 )
-      plot( xx[[ k ]], rank[[ k ]], log = "xy", type = "p", pch = ".",
-            col = col[ k ], main = tit, sub = subtit, xlab = xlab, ylab = ylab,
-            xlim = c( xMin, xMax ), ylim = c( yMin, yMax ), cex = 2 )
-    else
-      points( xx[[ k ]], rank[[ k ]], type = "p", pch = ".",
-              col = col[ k ], cex = 2 )
-
-    # plot fitted distribution
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
-  }
-
-  if( nExp > 1 )
-    legend( legend = c( leg, "Log-normal fits" ), x = "bottomleft",
-            inset = 0.03, adj = 0.1, cex = 0.8,
-            lty = c( rep( NA, nExp ), lty[ 1 ] ),
-            lwd = c( rep( NA, nExp ), 1 ),
-            pch = c( rep( 20, nExp ), NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
-  else
-    legend( legend = c( "Model", "Log-normal fit" ), x = "bottomleft",
-            inset = 0.03, adj = 0.1, cex = 0.8,
-            lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( 20, NA ), col = "black" )
+  return( ylim )
 }
 
+
 #
-# ====== function [] = plot_norm(x,xlab,ylab,tit,subtit) ======
+# ====== function [] = fit_subbotin ======
 # Output:
-#  binned densities plot against normal distribution
+#  List with symmetric Subbotin distribution estimated parameters
 #
 # Input:
-#   x: list of vectors of data
-#   xlab, ylab: label of x and y axes
-#   tit, subtit: title/subtitle of the plot
-#   outLim: limit for outliers (0=nolimit)
-#	bins: number of bins to use in histogram
-#	leg: experiments legends
-#	col, lty, pty: colors, line and point types
-#
-
-plot_norm <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
-                       leg = NULL, col = NULL, lty = NULL, pty = NULL ) {
-
-  if( ! is.list( x ) )
-    x <- list( x )
-
-  nExp <- length( x )
-
-  # fill default values
-  if( is.null( leg ) )
-    col <- 1 : nExp
-  if( is.null( col ) )
-    col <- rep( "black", nExp )
-  if( is.null( lty ) )
-    lty <- rep( "solid", nExp )
-  if( is.null( pty ) )
-    pty <- rep( ".", nExp )
-
-  yMax <- xMax <- -Inf
-  yMin <- xMin <- Inf
-  xx <- hist <- fit <- list( )
-
-  # compute statistics and find the right plot scale
-  for( k in 1 : nExp ) {
-
-    # remove NAs and limit number of points to make pdf's lighter
-    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
-    if( length( xx[[ k ]] ) > maxSample )
-      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
-
-    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
-    iniLen <- length( xx[[ k ]] )        # initial number of observations
-    if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
-    n <- length( xx[[ k ]] )             # final number of observations
-    if( n == 0 ){
-      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
-      return( )
-    }
-    outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
-
-    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
-    mxx <- mean( xx[[ k ]] )             # parameters of observed data
-    sxx <- sd( xx[[ k ]] )
-
-    # compute fitted theoretical distribution
-    fit[[ k ]] <- dnorm( xx[[ k ]], mean = mxx, sd = sxx )
-
-    # find y and x limits
-    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
-    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
-    xMax = max( xMax, xx[[ k ]] )
-    xMin = min( xMin, xx[[ k ]] )
-  }
-
-  # now do the plots in the correct scale
-  for( k in 1 : nExp ) {
-
-    # plot histogram points
-    if( k == 1 )
-      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
-            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
-            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ),
-            ylim = c( yMin, yMax ) )
-    else
-      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
-            pch = pty[ k ], col = col[ k ] )
-
-    # plot fitted distribution
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
-  }
-
-  if( nExp > 1 )
-    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
-            legend = c( leg, "Normal fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
-            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
-  else
-    legend( x = "topleft", legend = c( "Model", "Normal fit" ), inset = 0.03,
-            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( pty[ 1 ], NA ), col = "black" )
-}
-
-#
-# ====== function [] = plot_laplace(x,xlab,ylab,tit,subtit) ======
-# Output:
-#  binned densities plot against Laplace distribution
-#
-# Input:
-#   x: list of vectors of data
-#   xlab, ylab: label of x and y axes
-#   tit, subtit: title/subtitle of the plot
-#   outLim: limit for outliers (0=nolimit)
-#	bins: number of bins to use in histogram
-#	leg: experiments legends
-#	col, lty, pty: colors, line and point types
-#
-
-plot_laplace <- function( x, xlab, ylab, tit, subtit, outLim = 0, bins = 15,
-                          leg = NULL, col = NULL, lty = NULL, pty = NULL ) {
-
-  if( ! is.list( x ) )
-    x <- list( x )
-
-  nExp <- length( x )
-
-  # fill default values
-  if( is.null( leg ) )
-    col <- 1 : nExp
-  if( is.null( col ) )
-    col <- rep( "black", nExp )
-  if( is.null( lty ) )
-    lty <- rep( "solid", nExp )
-  if( is.null( pty ) )
-    pty <- rep( ".", nExp )
-
-  yMax <- xMax <- -Inf
-  yMin <- xMin <- Inf
-  xx <- hist <- fit <- list( )
-
-  # compute statistics and find the right plot scale
-  for( k in 1 : nExp ) {
-
-    # remove NAs and limit number of points to make pdf's lighter
-    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
-    if( length( xx[[ k ]] ) > maxSample )
-      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
-
-    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
-    iniLen <- length( xx[[ k ]] )        # initial number of observations
-    if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
-    n <- length( xx[[ k ]] )             # final number of observations
-    if( n == 0 ){
-      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
-      return( )
-    }
-    outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
-
-    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
-    mxx <- median( xx[[ k ]] )             # parameters of observed data
-    sxx <- sum( abs( xx[[ k ]] - mxx ) ) / n
-
-    # compute fitted theoretical distribution
-    if( sxx != 0 )
-      fit[[ k ]] <- dlaplace( xx[[ k ]], m = mxx, s = sxx )
-    else
-      fit[[ k ]] <- c( NA )
-
-    # find y and x limits
-    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
-    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
-    xMax = max( xMax, xx[[ k ]] )
-    xMin = min( xMin, xx[[ k ]] )
-  }
-
-  # now do the plots in the correct scale
-  for( k in 1 : nExp ) {
-
-    # plot histogram points
-    if( k == 1 )
-      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
-            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
-            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ),
-            ylim = c( yMin, yMax ) )
-    else
-      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
-              pch = pty[ k ], col = col[ k ] )
-
-  # plot fitted distribution, if available
-	if( ! is.na( fit[[ k ]][ 1 ] ) )
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
-  }
-
-  if( nExp > 1 )
-    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
-            legend = c( leg, "Laplace fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
-            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
-  else
-    legend( x = "topleft", legend = c( "Model", "Laplace fit" ), inset = 0.03,
-            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( pty[ 1 ], NA ), col = "black" )
-}
-
-#
-# ------------ Fit parameters to symmetric Subbotin distribution ------------
+#   x: series
 #
 
 exec_subbofit <- function( x, type  = "symmetric" ) {
@@ -435,8 +154,70 @@ fit_subbotin <- function( x ){
   return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
 }
 
+
 #
-# ====== function [] = comp_stats( x, ... ) ======
+# ====== function [] = remove_outliers ======
+# Output:
+#  Series containing non-outlier values
+#
+# Input:
+#   x: series to remove outliers
+#	  quant: limit quantile (0-1)
+#	  na.rm: remove missing
+#
+
+remove_outliers <- function( x, quant = 0.25, na.rm = FALSE, ... ) {
+  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  H <- 1.5 * IQR( x, na.rm = na.rm )
+  y <- x
+  y[x < ( qnt[1] - H ) ] <- NA
+  y[x > ( qnt[2] + H ) ] <- NA
+  if( na.rm )
+    y <- y[ ! is.na( y ) ]
+  return( y )
+}
+
+#
+# ====== function [] = abs_max ======
+# Output:
+#  Series to find absolute maximum (excluding outliers)
+#
+# Input:
+#   x: series to analyze
+#	  quant: limit quantile (0-1)
+#	  na.rm: remove missing
+#
+
+abs_max <- function( x, quant = 0.25 ) {
+  y <- remove_outliers( x, quant = quant, na.rm = TRUE )
+  return( max( max( y ), - min( y ) ) )
+}
+
+
+#
+# ====== function [] = lm_outl( ======
+# Output:
+#  linear regression result, not considering outliers
+#
+# Input:
+#   x, y: series to regress
+#	  quant: limit quantile (0-1) to consider
+#   rm.outl: remove outliers regression
+#
+
+lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
+
+  if( rm.outl ){
+    x <- remove_outliers( x, quant = quant )
+    y <- remove_outliers( y, quant = quant )
+  }
+
+  return( lm( y ~ x ) )
+}
+
+
+#
+# ====== function [] = comp_stats ======
 # Output:
 #  several statistics obtained from x (in this order):
 #   mean, std. deviation, symmetric subbotin fit,
@@ -488,8 +269,9 @@ comp_stats <- function ( x ){
                 ac = list ( t1 = acfx[2], t2 = acfx[3] ) ) )
 }
 
+
 #
-# ====== function [] = comp_MC_stats( x, ... ) ======
+# ====== function [] = comp_MC_stats ======
 # Output:
 #  statistics obtained from a set of Monte
 #   Carlo runs:  mean, std. deviation, maximum,
@@ -508,7 +290,7 @@ comp_MC_stats <- function ( x ){
                      a = mean( simplify2array( sapply( x, '[[', "subbo" )[ "a", ] ), na.rm = TRUE ),
                      m = mean( simplify2array( sapply( x, '[[', "subbo" )[ "m", ] ), na.rm = TRUE ) )
   avg.jb <- list( statistic = mean( simplify2array( sapply( x, '[[', "jb" )[ "statistic", ] ), na.rm = TRUE ),
-                       p.value = mean( simplify2array( sapply( x, '[[', "jb" )[ "p.value", ] ), na.rm = TRUE ) )
+                  p.value = mean( simplify2array( sapply( x, '[[', "jb" )[ "p.value", ] ), na.rm = TRUE ) )
   avg.ll <- list( statistic = mean( simplify2array( sapply( x, '[[', "ll" )[ "statistic", ] ), na.rm = TRUE ),
                   p.value = mean( simplify2array( sapply( x, '[[', "ll" )[ "p.value", ] ), na.rm = TRUE ) )
   avg.ad <- list( statistic = mean( simplify2array( sapply( x, '[[', "ad" )[ "statistic", ] ), na.rm = TRUE ),
@@ -558,35 +340,362 @@ comp_MC_stats <- function ( x ){
   return( list( avg = avg.x, sd = sd.x, se =  se.x ) )
 }
 
+
 #
-# ====== function [] = plot_lists( exps, min, max, CIlo, CIhi, expNam, expCol, xlab, ylab, tit, subtit, leg ) ======
+# ====== function [] = plot_lognorm ======
+# Output:
+#  rank-size plot against Lognormal distribution
+#
+# Input:
+#   x: list of vectors of data (not in log!)
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
+#
+
+plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
+                          outLim = 0, bins = 15, leg = NULL,
+                          col = NULL, lty = NULL ) {
+
+  if( ! is.list( x ) )
+    x <- list( x )
+
+  nExp <- length( x )
+
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- rank <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) & x[[ k ]] > 0 ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    # filter in ascending order
+    xx[[ k ]] <- sort( xx[[ k ]] )
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    rank[[ k ]] <- n - c( 1 : n ) + 1    # rank support for distribution
+    mxx <- mean( log( xx[[ k ]] ) )      # parameters of observed data
+    sxx <- sd( log( xx[[ k ]] ) )
+
+    # compute fitted theoretical distribution
+    fit[[ k ]] <- n * ( 1 - plnorm( xx[[ k ]], meanlog = mxx, sdlog = sxx ) )
+
+    # find y and x limits
+    yMax = max( yMax, rank[[ k ]] )
+    yMin = min( yMin, rank[[ k ]] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
+  }
+
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax, zero = TRUE )
+
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
+
+    # plot histogram points
+    if( k == 1 )
+      plot( xx[[ k ]], rank[[ k ]], log = "xy", type = "p", pch = ".",
+            col = col[ k ], main = tit, sub = subtit, xlab = xlab, ylab = ylab,
+            xlim = c( xMin, xMax ), ylim = ylim, cex = 2 )
+    else
+      points( xx[[ k ]], rank[[ k ]], type = "p", pch = ".",
+              col = col[ k ], cex = 2 )
+
+    # plot fitted distribution
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+  }
+
+  if( nExp > 1 )
+    legend( legend = c( leg, "Log-normal fits" ), x = "bottomleft",
+            inset = 0.03, adj = 0.1, cex = 0.8,
+            lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ),
+            pch = c( rep( 20, nExp ), NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( legend = c( "Model", "Log-normal fit" ), x = "bottomleft",
+            inset = 0.03, adj = 0.1, cex = 0.8,
+            lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( 20, NA ), col = "black" )
+}
+
+#
+# ====== function [] = plot_norm ======
+# Output:
+#  binned densities plot against normal distribution
+#
+# Input:
+#   x: list of vectors of data
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
+#
+
+plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
+                       outLim = 0, bins = 15, leg = NULL,
+                       col = NULL, lty = NULL, pty = NULL ) {
+
+  if( ! is.list( x ) )
+    x <- list( x )
+
+  nExp <- length( x )
+
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+  if( is.null( pty ) )
+    pty <- rep( 4, nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- hist <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
+    mxx <- mean( xx[[ k ]] )             # parameters of observed data
+    sxx <- sd( xx[[ k ]] )
+
+    # compute fitted theoretical distribution
+    fit[[ k ]] <- dnorm( xx[[ k ]], mean = mxx, sd = sxx )
+
+    # find y and x limits
+    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
+  }
+
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax, zero = TRUE )
+
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
+
+    # plot histogram points
+    if( k == 1 )
+      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
+            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
+            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ), ylim = ylim )
+    else
+      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+            pch = pty[ k ], col = col[ k ] )
+
+    # plot fitted distribution
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+  }
+
+  if( nExp > 1 )
+    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
+            legend = c( leg, "Normal fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( x = "topleft", legend = c( "Model", "Normal fit" ), inset = 0.03,
+            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( pty[ 1 ], NA ), col = "black" )
+}
+
+#
+# ====== function [] = plot_laplace ======
+# Output:
+#  binned densities plot against Laplace distribution
+#
+# Input:
+#   x: list of vectors of data
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments legends
+#	col, lty, pty: colors, line and point types
+#
+
+plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
+                          outLim = 0, bins = 15, leg = NULL,
+                          col = NULL, lty = NULL, pty = NULL ) {
+
+  if( ! is.list( x ) )
+    x <- list( x )
+
+  nExp <- length( x )
+
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+  if( is.null( pty ) )
+    pty <- rep( 4, nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- hist <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 0.01 )
+      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+
+    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
+    mxx <- median( xx[[ k ]] )             # parameters of observed data
+    sxx <- sum( abs( xx[[ k ]] - mxx ) ) / n
+
+    # compute fitted theoretical distribution
+    if( sxx != 0 )
+      fit[[ k ]] <- dlaplace( xx[[ k ]], m = mxx, s = sxx )
+    else
+      fit[[ k ]] <- c( NA )
+
+    # find y and x limits
+    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
+  }
+
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax, zero = TRUE )
+
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
+
+    # plot histogram points
+    if( k == 1 )
+      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
+            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
+            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ), ylim = ylim )
+    else
+      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+              pch = pty[ k ], col = col[ k ] )
+
+  # plot fitted distribution, if available
+	if( ! is.na( fit[[ k ]][ 1 ] ) )
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+  }
+
+  if( nExp > 1 )
+    legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
+            legend = c( leg, "Laplace fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
+            col = c( col[ 1 : nExp ], "black" ) )
+  else
+    legend( x = "topleft", legend = c( "Model", "Laplace fit" ), inset = 0.03,
+            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( pty[ 1 ], NA ), col = "black" )
+}
+
+
+#
+# ====== function [] = plot_lists ======
 # Output:
 #  Time series plot of multiple experiments
 #
 # Input:
 #   exps: list of lists of experiments containing 1 or more series each to plot
 #	  min, max, CIlo, CIhi: lists of lists of experiments min, max and confidence limits (1:1 with exps)
-#   vMark: plot vertical dotted lin in timestep (only if >0)
-#	  expNam: vector of experiment names
-#	  expCol: vector of experiment colors
+#   mrk: plot vertical dotted lin in timestep (only if >0)
+#	  leg: vector of experiment names
+#	  col, lty: vectors of experiments colors and line types
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
-#	  leg: legends
+#	  leg2: legends fot type of plots
 #
 
 plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
-                        vMark = -1, expNam = c( "", "", "", "", "" ),
-                        expCol = c( 1 : 5 ), xlab = "", ylab = "", tit = "",
-                        subtit = "", leg = c( "" ) ){
+                        mrk = -1, xlab = "", ylab = "", tit = "", subtit = "",
+                        leg = NULL, leg2 = NULL, col = NULL, lty = NULL ){
 
   # All experiments in the same plot
   nExp <- length( exps )
   nPlots <- length( exps[[ 1 ]] )
 
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( leg2 ) )
+    leg2 <- rep( "", nExp )
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+
   # find y and x limits
   yMax <- xMax <- -Inf
   yMin <- xMin <- Inf
   xM <- xm <- yM <- ym <- array( dim = c( nExp, nPlots ) )
+
   for( k in 1 : nExp )
     for( j in 1 : length( exps[[k]] ) ){
       # find first and last valid times
@@ -603,42 +712,55 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
 
       yM[k,j] <- max( exps[[k]][[j]], na.rm = TRUE )
       ym[k,j] <- min( exps[[k]][[j]], na.rm = TRUE )
-      yM[k,j] = yM[k,j] + 0.2 * ( yM[k,j] - ym[k,j] )
-      ym[k,j] = ym[k,j] - 0.1 * ( yM[k,j] - ym[k,j] )
-
       yMax = max( yMax, yM[k,j] )
       yMin = min( yMin, ym[k,j] )
       xMax = max( xMax, xM[k,j] )
       xMin = min( xMin, xm[k,j] )
     }
 
-  title <- paste( tit, "( all experiments )" )
-  if( vMark > 0 )
-    sub <- paste( "( vertical dotted line: regime change /", subtit, ")" )
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax )
+
+  # Plot base frame
+
+  title <- paste( tit, " ( all experiments )" )
+  if( mrk > 0 )
+    sub <- paste( "vertical dotted line: regime change /", subtit )
   else
-    sub <- paste( "(", subtit, ")" )
-  plot( x = c( xMin : xMax ), y = exps[[1]][[1]][ xMin : xMax ], type = "l", main = title,
-        sub = sub, xlab = xlab, ylab = ylab, col = expCol[1], ylim = c( yMin, yMax ) )
+    sub <- subtit
+
+  plot( x = c( xMin : xMax ), y = exps[[1]][[1]][ xMin : xMax ], type = "l",
+        main = title, sub = paste( "(", sub, ")" ), xlab = xlab, ylab = ylab,
+        col = col[1], lty = lty[1], ylim = ylim )
 
   if( nExp > 1 )
     for( k in 2 : nExp )
       lines( x = c( xm[k,1] : xM[k,1] ), y = exps[[k]][[1]][ xm[k,1] : xM[k,1] ],
-             col = expCol[k] )
+             col = col[k], lty = lty[k] )
 
   if( nPlots > 1 )
     for( k in 1 : nExp )
-      for( j in 2 : length( exps[[k]] ) )
-        lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ],
-               col = expCol[k], lty = j )
+      for( j in 2 : nPlots )
+        if( lty[ 1 ] == lty[ length( lty ) ] )
+          lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ],
+                 col = col[k], lty = j )
+        else
+          lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ],
+                 col = col[k], lty = lty[k], lwd = j )
 
-  if( vMark > 0 )
-    lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )
+  # plot regime transition mark
+  if( mrk > 0 )
+    lines( x = c( mrk, mrk ), y = ylim, lty = 3, col = "black" )
 
-  legend( x = "topleft", legend = expNam, inset = 0.03, cex = 0.8,
-          lty = 1, lwd = 2.5, col = expCol )
+  legend( x = "topleft", legend = leg, inset = 0.03, cex = 0.8,
+          lty = lty, lwd = 2, col = col )
   if( nPlots > 1 )
-    legend( x = "topright", legend = leg, inset = 0.03,
-            cex = 0.8, lty = c( 1 : 5 ), lwd = 2.5 )
+    if( lty[ 1 ] == lty[ length( lty ) ] )
+      legend( x = "topright", legend = leg2, inset = 0.03,
+              cex = 0.8, lty = 1 : 6, lwd = 2 )
+    else
+      legend( x = "topright", legend = leg2, inset = 0.03,
+              cex = 0.8, lty = 1, lwd = 1 : nPlots )
 
   # Each experiment averages with confidence and max/min intervals
 
@@ -650,12 +772,15 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
     yMax <- max( yM[k, ] )
     yMin <- min( ym[k, ] )
 
-    title <- paste( tit, "(", expNam[k], ")" )
+    # adjust margins for legends
+    ylim <- findYlim( yMin, yMax )
+
+    title <- paste( tit, "(", leg[k], ")" )
     subTitle <- as.expression( bquote( paste( "( ", .(CI * 100),
                                               "% confidence band in gray, min/max values in light gray / ",
-                                              .(subtit), " )" ) ) )
+                                              .(sub), " )" ) ) )
     plot( x = c( xMin : xMax ), y = exps[[k]][[1]][ xMin : xMax ], type = "l",
-          main = title, sub = subTitle, xlab = xlab, ylab = ylab, ylim = c( yMin, yMax ) )
+          main = title, sub = subTitle, xlab = xlab, ylab = ylab, ylim = ylim )
 
     # Plot max/min area first for all series in experiment
     if( length( min ) == nExp && length( max ) == nExp )
@@ -663,8 +788,8 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
         if( length( min[[k]][[j]] ) == length( exps[[k]][[j]] ) &&
             length( max[[k]][[j]] ) == length( exps[[k]][[j]] ) )
           polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
-                   c( pmin( max[[k]][[j]][ xm[k,j] : xM[k,j] ], yMax, na.rm = TRUE ),
-                      rev( pmax( min[[k]][[j]][ xm[k,j] : xM[k,j] ], yMin, na.rm = TRUE ) ) ),
+                   c( pmin( max[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 2 ], na.rm = TRUE ),
+                      rev( pmax( min[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 1 ], na.rm = TRUE ) ) ),
                    col = "gray90", border = NA )
 
     # Then plot confidence interval area for all series
@@ -673,65 +798,100 @@ plot_lists <- function( exps, min = NA, max = NA, CIlo = NA, CIhi = NA,
         if( length( CIhi[[k]][[j]] ) == length( exps[[k]][[j]] ) &&
             length( CIlo[[k]][[j]] ) == length( exps[[k]][[j]] ) )
           polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
-                   c( pmin( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ], yMax, na.rm = TRUE ),
-                      rev( pmax( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ], yMin, na.rm = TRUE ) ) ),
+                   c( pmin( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 2 ], na.rm = TRUE ),
+                      rev( pmax( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 1 ], na.rm = TRUE ) ) ),
                    col = "gray70", border = NA )
 
     # And finally plot the series lines, on top of all
     for( j in 1 : length( exps[[k]] ) )
 		lines( x = c( xm[k,j] : xM[k,j] ), y = exps[[k]][[j]][ xm[k,j] : xM[k,j] ], lty = j )
 
-    if( vMark > 0 )
-      lines( x = c( vMark, vMark ), y = c( yMin, yMax ), lty = 3, col = "black" )
+    # plot regime transition mark
+    if( mrk > 0 )
+      lines( x = c( mrk, mrk ), y = ylim, lty = 3, col = "black" )
 
     if( nPlots > 1 )
-      legend( x = "topright", inset = 0.03, cex = 0.8, legend = leg,
-             lty = c( 1 : 5 ), lwd = 2.5, col = "black" )
+      legend( x = "topright", inset = 0.03, cex = 0.8, legend = leg2,
+             lty = c( 1 : 5 ), lwd = 2, col = "black" )
   }
 }
 
+
 #
-# ====== function [] = remove_outliers( x, quant, na.rm ) ======
+# ====== function [] = plot_bpf ======
 # Output:
-#  Series containing non-outlier values
+#   BK band-pass filtered time series plot of multiple experiments
 #
 # Input:
-#   x: series to remove outliers
-#	  quant: limit quantile (0-1)
-#	  na.rm: remove missing
+#   x: list of experiments containing 1 time series each
+#   resc: vextor indicating rescaling factors for experiments (NA=no rescale)
+#   pl, pu, nfix: BK band-pass filter parameters
+#   mask: vector with the time mask to plot
+#   mrk: plot vertical dotted lin in timestep (only if >0)
+#	  leg: vector of experiment names
+#	  col, lty: vectors of experiments colors and line types
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
 #
 
-remove_outliers <- function( x, quant = 0.25, na.rm = FALSE, ... ) {
-  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
-  H <- 1.5 * IQR( x, na.rm = na.rm )
-  y <- x
-  y[x < ( qnt[1] - H ) ] <- NA
-  y[x > ( qnt[2] + H ) ] <- NA
-  if( na.rm )
-    y <- y[ ! is.na( y ) ]
-  return( y )
+plot_bpf <- function( x, pl, pu, nfix, mask, resc = NA, mrk = -1,
+                      xlab = "", ylab = "", tit = "", subtit = "",
+                      leg = NULL, col = NULL, lty = NULL ) {
+
+  if( ! is.list( x ) )
+    x <- list( x )
+
+  nExp <- length( x )
+
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+
+  # produce bpf-filtered series & find max plot values
+  x.plot <- list()
+  maxX <- scaleY <- vector( "numeric" )
+  for( k in 1 : nExp ) {
+    bpf <- bkfilter( x[[ k ]], pl = pl, pu = pu, nfix = nfix )
+    x.plot[[ k ]] <- bpf$cycle[ mask ][ ! is.nan( bpf$cycle[ mask ] ) ]
+    maxX[ k ] <- max( abs( x.plot[[ k ]] ), na.rm = TRUE )
+  }
+  maxY <- max( maxX, na.rm = TRUE )
+  for( k in 1 : nExp )
+    if( is.na( resc[ k ] ) || resc[ k ] <= 0 )
+      scaleY[ k ] <- 1                  # no rescaling
+  else
+    scaleY[ k ] <- resc[ k ] * maxY / maxX[ k ]
+
+  # adjust margins for legends
+  ylim <- findYlim( - maxY, maxY )
+
+  # plot frame & first experiment
+  plot( x.plot[[ 1 ]] * scaleY[ 1 ], ylim = ylim, type = "l",
+        col = col[ 1 ], lty = lty[ 1 ], main = tit, sub = subtit,
+        xlab = xlab, ylab = ylab )
+
+  # plot the rest
+  if( nExp > 1 )
+    for( k in 2 : nExp )
+      lines( x.plot[[ k ]] * scaleY[ k ], col = col[ k ], lty = lty[ k ] )
+
+  # plot regime transition mark
+  if( mrk > 0 )
+    lines( x = c( mrk, mrk ), y = ylim, lty = 3, col = "black" )
+
+  legend( x = "topleft", inset = 0.03, cex = 0.8,
+          legend = leg, lty = lty, lwd = 2, col = col )
 }
 
-#
-# ====== function [] = abs_max( x, quant, na.rm ) ======
-# Output:
-#  Series to find absolute maximum (excluding outliers)
-#
-# Input:
-#   x: series to analyze
-#	  quant: limit quantile (0-1)
-#	  na.rm: remove missing
-#
-
-abs_max <- function( x, quant = 0.25 ) {
-  y <- remove_outliers( x, quant = quant, na.rm = TRUE )
-  return( max( max( y ), - min( y ) ) )
-}
 
 #
-# ====== function [] = plot_xy( x, y, quant, rm.outl, xlab, ylab, tit, subtit ) ======
+# ====== function [] = plot_xy ======
 # Output:
-#  X-Y plot of 2 series, trend line and outliers control
+#   X-Y plot of 2 series, trend line and outliers control
 #
 # Input:
 #   x, y: series to plot
@@ -752,7 +912,10 @@ plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
   mX <- abs_max( x, quant = quant )
   mY <- abs_max( y, quant = quant )
 
-  plot( x, y, xlim = c( -mX, mX ), ylim = c( -mY, mY ),
+  # adjust margins for legends
+  ylim <- findYlim( - mY, mY )
+
+  plot( x, y, xlim = c( -mX, mX ), ylim = ylim,
         main = tit, sub = paste( "(", subtit, ")" ),
         xlab = xlab, ylab = ylab )
 
@@ -767,77 +930,67 @@ plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
                                regLine $ coefficients[2] ) ) )
 }
 
+
 #
-# ====== function [] = lm_outl( y, x, quant, rm.outl ) ======
+# ====== function [] = plot_recovery ======
 # Output:
-#  linear regression result, not considering outliers
+#   Time series plot of marked crises
 #
 # Input:
-#   x, y: series to regress
-#	  quant: limit quantile (0-1) to consider
-#   rm.outl: remove outliers regression
-#
-
-lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
-
-  if( rm.outl ){
-    x <- remove_outliers( x, quant = quant )
-    y <- remove_outliers( y, quant = quant )
-  }
-
-  return( lm( y ~ x ) )
-}
-
-#
-# ====== function [] = plot_recovery( gdp, gdpGrowth, Tmask, strt, dur, per, xlab, ylab, tit, subtit ) ======
-# Output:
-#  Time series plot of multiple experiments
-#
-# Input:
-#   gdp: GDP time series to plot (not in logs)
-#	  gdpGrowth: GDP growth rate time series (log GDP first difference)
-#   Tmask: vector with the time mask to plot
+#   x: time series to plot (not in logs)
+#	  growth: time series growth rate (log first difference)
 #	  strt: vector of crises starts
 #	  dur: vector of crises durations
 #   per: pre-crisis period to base trend start (>=1)
+#   mask: vector with the time mask to plot
+#   warm: warm-up time (not to plot) (0=none)
+#   mrk: plot vertical dotted lin in timestep (only if >0)
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #
 
-plot_recovery <- function( gdp, gdpGrowth, Tmask, strt, dur, per,
-                           xlab, ylab, tit, subtit, warmUp = 0 ) {
+plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
+                           xlab = "", ylab = "", tit = "", subtit = "" ) {
 
-  y <- log( gdp[ Tmask ] )    # log GDP series
+  y <- log( x[ mask ] )    # log GDP series
+
+  yMin <- min( y, na.rm = TRUE )
+  yMax <- max( y, na.rm = TRUE )
+
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax )
 
   # plot base chart
-  yMin = 0.99 * min( y, na.rm = TRUE )
-  yMax <- 1.01 * max( y, na.rm = TRUE )
-
-  plot( x = Tmask - warmUp, y = y, ylim = c( yMin, yMax ), type = "l",
+  plot( x = mask - warm, y = y, ylim = ylim, type = "l",
         main = tit, sub = subtit, xlab = xlab, ylab = ylab )
 
   if( is.na( strt ) || is.na( dur ) )
     return( )
 
-  growthTrend <- hpfilter( gdpGrowth, smoothing ) $ trend[ , 1 ]
+  growthTrend <- hpfilter( growth, smoothing ) $ trend[ , 1 ]
 
   # mark crisis and plot trend lines
-  preCrisisTrend <- c( rep( NA , length( gdp ) ) )
+  preCrisisTrend <- c( rep( NA , length( x ) ) )
   for( i in 1 : length( strt ) ) {
     start <- strt[ i ]
     end <- start + dur[ i ]
-    polygon( x = c( start, start, end, end ) - warmUp, y = c( yMax, yMin, yMin, yMax ),
+    polygon( x = c( start, start, end, end ) - warm,
+             y = c( rev( ylim ), ylim ),
              col = "gray90", border = NA )
 
-    preCrisisTrend[ start - 1 ] <- log( mean( gdp[ ( start - per ) : ( start - 1 ) ] ) )
+    preCrisisTrend[ start - 1 ] <- log( mean( x[ ( start - per ) : ( start - 1 ) ] ) )
     gTrend <- mean( growthTrend[ ( start - per ) : ( start - 1 ) ], na.rm = TRUE )
     for( t in start : end )
       preCrisisTrend[ t ] <- preCrisisTrend[ t - 1 ] + gTrend
 
-    lines( x = c( start : end ) - warmUp, y = preCrisisTrend[ start : end ],
+    lines( x = c( start : end ) - warm, y = preCrisisTrend[ start : end ],
            type = "l", lty = "dotted" )
   }
 
   # replot GDP curve
-  lines( x = Tmask - warmUp, y = y, ylim = c( yMin, yMax ), type = "l" )
+  lines( x = mask - warm, y = y )
+
+  # plot regime transition mark
+  if( mrk > 0 )
+    lines( x = c( mrk, mrk ), y = ylim, lty = 3, col = "black" )
 }

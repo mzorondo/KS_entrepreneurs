@@ -166,32 +166,32 @@ if( ! savDat || noDat ) {
 
   cat( "Reading data from files...\n" )
 
-# configure clusters for 2 level parallel loading
-if( cores == 0 )
-  cores <- detectCores( )
-cores <- min( cores, detectCores( ) )
-lsdCores <- 1
-if( cores != 1 ) {
-  # fully allocate cores (round up to ensure 100% utilization)
-  if( cores > nExp )
-    lsdCores <- ceiling( cores / nExp )
+  # configure clusters for 2 level parallel loading
+  if( cores == 0 )
+    cores <- detectCores( )
+  cores <- min( cores, detectCores( ) )
+  lsdCores <- 1
+  if( cores != 1 ) {
+    # fully allocate cores (round up to ensure 100% utilization)
+    if( cores > nExp )
+      lsdCores <- ceiling( cores / nExp )
 
-  # initiate cluster for parallel loading
-  cl <- makeCluster( min( nExp, cores ) )
+    # initiate cluster for parallel loading
+    cl <- makeCluster( min( nExp, cores ) )
 
-  # configure cluster: export required variables & packages
-  clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
-                        "nKeep", "lsdCores" ) )
-  invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+    # configure cluster: export required variables & packages
+    clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
+                          "nKeep", "lsdCores" ) )
+    invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
 
-  # load each experiment in parallel
+    # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
 
     stopCluster( cl )
 
-} else {
+  } else {
 
-  # load each experiment serially
+    # load each experiment serially
     tmpFiles <- lapply( 1 : nExp, readExp )
   }
 }
@@ -242,6 +242,7 @@ remOutl   <- TRUE   # remove outliers from graphs computations?
 crisisTh  <- -0.03  # crisis growth threshold
 crisisLen <- 3      # crisis minimum duration (periods)
 
+repName   <- ""     # report files base name (if "" same baseName)
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
@@ -252,7 +253,16 @@ raster    <- FALSE  # raster or vector plots
 res       <- 600    # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c( "black", "blue", "green", "red", "yellow", "orange", "brown" )
+colors <- c( "black", "blue", "green", "red", "orange", "brown" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
+
+# Line types assigned to each experiment
+lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
+
+# Point types assigned to each experiment
+pTypes <- c( 4, 4, 4, 4, 4, 4 )
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ====== External support functions & definitions ======
@@ -269,6 +279,9 @@ if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
 
 
 # ==== Support stuff ====
+
+if( repName == "" )
+  repName <- baseName
 
 # Generate fancy labels & build labels list legend
 legends <- vector( )
@@ -300,12 +313,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_labor_plots_%d.png" ),
+    png( paste0( folder, "/", repName, "_labor_plots_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_labor_plots.pdf" ), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", repName, "_labor_plots.pdf" ), width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
@@ -477,72 +490,110 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       subTitle <- paste( "MC case =", mcCase, "/ period =", warmUpStat, "-", nTsteps )
     }
 
+    # ---- Beveridge curve ----
+
     plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ],
              quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Beveridge Curve (", legends[k], ")" ),
+             tit = paste( "Beveridge curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Vacancy rate" )
 
+    # ---- Matching function ----
+
     plot_xy( shimer.series[ 3, , k ], shimer.series[ 4, , k ],
              quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Matching Function (", legends[k], ")" ),
+             tit = paste( "Matching function (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
 
+    # ---- Wage curve ----
+
     plot_xy( shimer.series[ 1, , k ], shimer.series[ 7, , k ],
              quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Wage Curve (", legends[k], ")" ),
+             tit = paste( "Wage curve (", legends[k], ")" ),
              subtit = subTitle,
-             xlab = "Unemployment rate", ylab = "Real wage (logs)" )
+             xlab = "Unemployment rate", ylab = "Log real wage" )
+
+    # ---- Phillips curve ----
 
     plot_xy( shimer.series[ 1, , k ], shimer.series[ 8, , k ],
              quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Phillips Curve (", legends[k], ")" ),
+             tit = paste( "Phillips curve (", legends[k], ")" ),
              subtit = subTitle,
-             xlab = "Unemployment rate", ylab = "Nominal wage change (logs)" )
+             xlab = "Unemployment rate", ylab = "Log nominal wage change" )
+
+    # ---- Okun curve ----
 
     plot_xy( shimer.series[ 9, , k ], shimer.series[ 10, , k ],
              quant = limOutl, rm.outl = remOutl,
-             tit = paste( "Okun Curve (", legends[k], ")" ),
+             tit = paste( "Okun curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment change", ylab = "GDP growth" )
 
+    # ---- Periodic separation ----
+
     plot( TmaskStat, shimer.series[ 5, , k ] + shimer.trend.5, type = "l",
-          main = paste( "Periodic Separation (", legends[k], ")" ),
-          sub = paste( "( MC case =", mcCase, ")" ),
-          xlab = "Time", ylab = "Separation probability" )
-    lines( TmaskStat, shimer.trend.5, type = "l", lwd = 2 )
+          main = paste( "Periodic separation (", legends[k], ")" ),
+          sub = paste( "( HP-filtered trend, smoothing parameter =",
+                       smoothing, "/ MC case =", mcCase, ")" ),
+          xlab = "Time", ylab = "Separation probability",
+          col = colors[ 1 ], lty = lTypes[ 1 ] )
+
+    lines( TmaskStat, shimer.trend.5, type = "l", lwd = 2,
+           col = colors[ 1 ], lty = lTypes[ 1 ] )
+
     if( transMk > 0 )
       lines( x = c( transMk, transMk ),
              y = c( min( shimer.series[ 5, , k ] + shimer.trend.5 ),
                     max( shimer.series[ 5, , k ] + shimer.trend.5 ) ),
              lty = 3, col = "black" )
 
+    legend( x = "topleft", inset = 0.03, cex = 0.8,
+            legend = c( "Series", "Trend" ),
+            lwd = c( 1, 2 ), col = c( colors[ 1 ], colors[ 1 ] ) )
+
+    # ---- Labor productivity ----
+
     plot( TmaskStat, shimer.series[ 6, , k ] + shimer.trend.6, type = "l",
-          main = paste( "Labor Productivity (", legends[k], ")" ),
-          sub = paste( "( MC case =", mcCase, ")" ),
-          xlab = "Time", ylab = "Average labor productivity (logs)" )
-    lines( TmaskStat, shimer.trend.6, type = "l", lwd = 2 )
+          main = paste( "Labor productivity (", legends[k], ")" ),
+          sub = paste( "( HP-filtered trend, smoothing parameter =",
+                       smoothing, "/ MC case =", mcCase, ")" ),
+          xlab = "Time", ylab = "Average log labor productivity",
+          col = colors[ 1 ], lty = lTypes[ 1 ] )
+
+    lines( TmaskStat, shimer.trend.6, type = "l", lwd = 2,
+           col = colors[ 1 ], lty = lTypes[ 1 ] )
+
     if( transMk > 0 )
       lines( x = c( transMk, transMk ),
              y = c( min( shimer.series[ 6, , k ] + shimer.trend.6 ),
                     max( shimer.series[ 6, , k ] + shimer.trend.6 ) ),
              lty = 3, col = "black" )
 
+    legend( x = "topleft", inset = 0.03, cex = 0.8,
+            legend = c( "Series", "Trend" ),
+            lwd = c( 1, 2 ), col = c( colors[ 1 ], colors[ 1 ] ) )
+
+    # ---- Vacancy-unemployment & productivity ----
+
     mL <- abs_max( shimer.series[ 3, , k ], quant = 0 )
     mR <- abs_max( shimer.series[ 6, , k ], quant = 0 )
+
     twoord.plot( TmaskStat, shimer.series[ 3, , k ],
                  TmaskStat, shimer.series[ 6, , k ],
-                 main = paste( "Vacancy-Unemployment & Productivity (", legends[k], ")" ),
+                 main = paste( "Vacancy-unemployment & productivity (", legends[k], ")" ),
                  sub = paste( "( MC case =", mcCase, ")" ),
                  xlab = "Time", ylab = "Vacancy-unemployment rate",
-                 rylab = "Average labor productivity (logs)", rcol = "blue",
+                 rylab = "Average log labor productivity",
+                 lcol = colors[ 1 ], rcol = colors[ 2 ],
                  lylim = c( -mL, mL ), rylim = c( -mR, mR ), type = "l" )
+
     if( transMk > 0 )
       lines( x = c( transMk, transMk ), y = c( -mL, mL ), lty = 3, col = "black" )
+
     legend( x = "topleft", inset = 0.03, cex = 0.8,
-           legend = c("Vacancy-unemployment", "Productivity"),
-           lwd = 2.5, col = c( "black", "blue" ) )
+           legend = c( "Vacancy-unemployment", "Productivity" ),
+           lwd = 2, col = colors )
 
 
     #
@@ -643,7 +694,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( curves.param, quote = FALSE,
-             paste0( folder, "/", baseName, "", k, "_curve_fit.csv" ) )
+             paste0( folder, "/", repName, "", k, "_curve_fit.csv" ) )
 
 
   #
@@ -677,7 +728,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, quote = FALSE,
-             paste0( folder, "/", baseName, "", k, "_Tu_recovery.csv" ) )
+             paste0( folder, "/", repName, "", k, "_Tu_recovery.csv" ) )
 
 
   cat( "\nDone...\n" )

@@ -325,6 +325,7 @@ nBins  <- 15     # number of bins to use in histograms
 outLim <- 0      # outlier limit for growth rates (absolute, 0=no limit)
 warmUp <- 300    # number of "warm-up" runs
 
+repName <- ""    # report files base name (if "" same baseName)
 sDigits <- 4     # significant digits in tables
 plotRows <- 1    # number of plots per row in a page
 plotCols <- 1  	 # number of plots per column in a page
@@ -358,6 +359,9 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 
 # ====== Support stuff ======
 
+if( repName == "" )
+  repName <- baseName
+
 # Generate fancy labels & build labels list legend
 legends <- vector( )
 legendList <- "Experiments: "
@@ -383,12 +387,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_worker_pool_%d.png" ),
+    png( paste0( folder, "/", repName, "_worker_pool_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf(paste0( folder, "/", baseName, "_worker_pool.pdf" ),
+    pdf(paste0( folder, "/", repName, "_worker_pool.pdf" ),
         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
@@ -511,7 +515,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", baseName, "", k, "_worker_pool.csv" ) )
+               paste0( folder, "/", repName, "", k, "_worker_pool.csv" ) )
   }
 
     #
@@ -578,12 +582,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_worker_MC_%d.png" ),
+    png( paste0( folder, "/", repName, "_worker_MC_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf(paste0( folder, "/", baseName, "_worker_MC.pdf" ),
+    pdf(paste0( folder, "/", repName, "_worker_MC.pdf" ),
         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
@@ -708,7 +712,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", baseName, "", k, "_worker_MC.csv" ) )
+               paste0( folder, "/", repName, "", k, "_worker_MC.csv" ) )
   }
 
   stopCluster( cl )
