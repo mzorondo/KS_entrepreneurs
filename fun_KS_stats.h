@@ -55,21 +55,21 @@ RESULT( v[1] / V( "Le" ) )
 
 EQUATION( "wAvg" )
 /*
-Average wage received by workers (including unemployment benefits)
-Also updates several worker level wage statistics at once:
-	wAvgReal: real average wage (cpi adjusted)
-	wMax: highest wage
-	wMin: lowest wage
+Average income received by workers (including unemployment benefits)
+Also updates several worker level income statistics at once:
+	wAvgReal: real average income (cpi adjusted)
+	wMax: highest income
+	wMin: lowest income
 	wrAvg: average wage requested by workers
 	wrMax: highest wage requested by workers
 	wrMin: lowest wage requested by workers
 	wsAvg: average satisficing wage of workers
 	wsMax: highest satisficing wage of workers
 	wsMin: lowest satisficing wage of workers
-	wLogSD: wage dispersion measured by the standard deviation of wage log
+	wLogSD: income dispersion measured by the standard deviation of wage log
 	wrLogSD: log wage requested standard deviation
-	wsLogSD: satisficing log wage standard deviation
-	wGini: wage dispersion measured by the Gini index (Jasso-Deaton formula)
+	wsLogSD: log satisficing wage standard deviation
+	wGini: income dispersion measured by the Gini index (Jasso-Deaton formula)
 */
 
 i = 0;											// counter

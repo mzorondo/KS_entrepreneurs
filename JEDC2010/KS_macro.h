@@ -292,7 +292,7 @@ void MACRO(void)									// Calcolo variabili macro
 	if (U(1)<0)
 	{
 		if ( U(1) < -0.001 )
-			LOG( "\n U < 0 (t=%d): U=%.1lf%%%%", 100 * U(1) );
+			LOG( "\n U < 0 (t=%d): U=%.1lf%%%%", t, 100 * U(1) );
 		U(1) = 0;
 	}
 	

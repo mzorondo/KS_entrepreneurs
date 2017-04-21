@@ -311,7 +311,7 @@ VS( CONSMKTL2, "firms2wgtd" );					// make sure weights are updat.
 double *weight = VS_P_COUNTRY( GRANDPARENT, firms2wgtd );// firms weights vector
 i = 0; 											// number of iterations limiter
 j = VS( CONSMKTL2, "F2" );					// number of operating firms
-while ( EXEC_EXT( extWorker, targetFirms, size ) < h )
+while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 {
 	double acMS = RND;							// take a random number in [0,1]
 	

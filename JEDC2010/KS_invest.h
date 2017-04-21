@@ -113,7 +113,7 @@ void INVEST(void)									// Investimenti
 			 t, 100 * capQ2 / F2(1), 100 * capEI / F2(1), 100 * capSI / F2(1) );
 
 	if (agetop > eta + 5)
-		LOG( "\n Old machines not scrapped (t=%d): max_age=%l.0f", t, agetop);
+		LOG( "\n Old machines not scrapped (t=%d): max_age=%.0lf", t, agetop);
 }
 
 //------------------------------------------------------------------------------------------
@@ -167,7 +167,7 @@ void EXPECT(void)									// Aspettative domanda imprese industria 2
 
 void SCRAP_OLD( void )								// scrap unused old machines
 {
-	int maxScrap, toScrap, effScrap = 0;			// max and effective number of machines to scrap / scrapped
+	int toScrap, effScrap = 0;						// max and effective number of machines to scrap / scrapped
 	
 	if ( flagSCRAP == 0 )							// mode of old machine scrapping
 		return;										// 0: no scrapping w/o substitution
@@ -178,14 +178,15 @@ void SCRAP_OLD( void )								// scrap unused old machines
 			return;									// increase in capital required: abort
 		
 		// max number of machines that can be scrapped
-		maxScrap = toScrap = floor( ( K( j ) - Kd( j ) ) / dim_mach );
+		toScrap = floor( ( K( j ) - Kd( j ) ) / dim_mach );
 	}
 	else
-		maxScrap = toScrap = n_mach( j ) - 1;		// 2: scrap all old machines (except last one)
+		toScrap = n_mach( j ) - 1;					// 2: scrap all old machines (except last one)
 
 	for ( i = 1; i <= F1max && toScrap > 0; ++i )	// run over vintages from firms operating or not  
 		for ( tt = t0; tt <= t - eta && toScrap > 0; ++tt )	// scan all vintages
 			if ( g[tt - 1][i - 1][j - 1] > 0 )		// only if at least one machine is used
+			{
 				if ( g[tt - 1][i - 1][j - 1] >= toScrap )
 				{
 					effScrap += toScrap;
@@ -202,6 +203,7 @@ void SCRAP_OLD( void )								// scrap unused old machines
 					g_c[tt - 1][i - 1][j - 1] = 0;
 					gtemp[tt - 1][i - 1][j - 1] = 0;
 				}
+			}
 
 	if ( effScrap > 0 )
 	{

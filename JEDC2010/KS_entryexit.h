@@ -483,7 +483,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	}
 
 	if ( ftot(1) > 1.2 )
-		LOG( "\n Severe market share redistribution (>20%) (t=%d)", t );
+		LOG( "\n Severe market share redistribution (>20%%%%) (t=%d)", t );
 	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{

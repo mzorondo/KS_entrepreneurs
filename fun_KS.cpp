@@ -30,9 +30,6 @@
 
 using namespace std;							// libraries name space default
 
-// define global variables to use in equations
-set::iterator it, it1;							// iterators to list sets
-
 
 /*============================== LSD EQUATIONS ===============================*/
 
@@ -40,7 +37,10 @@ MODELBEGIN
 
 //DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
 
-// The equation files below contains all LSD equations, organized by the 
+// define variables to use in equations
+set::iterator it, it1;							// iterators to list sets
+
+// The equation files below contains all LSD equations, organized by the
 // container object. Objects with larger number of copies should be listed 
 // first to speed-up execution time.
 

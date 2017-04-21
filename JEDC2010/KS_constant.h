@@ -1,27 +1,27 @@
-﻿// Define Constant parameters
-int F1max;				// Numero massimo imprese industria machine tools (sector 1)
-int F2max;				// Numero massimo imprese industria manufatturiera (sector 2)
-int F1min, F2min;		// Minimum number of firms in sectors 1 and 2
-int F1f;				// Numero imprese straniere
+// Define Constant parameters
 int Tmax;				// Numero cicli temporali
+int F2max;				// Numero massimo imprese industria manufatturiera (sector 2)
+int F1max;				// Numero massimo imprese industria machine tools (sector 1)
+int F2min, F1min;		// Minimum number of firms in sectors 1 and 2
+int F1f;				// Numero imprese straniere
 
 double nu;				// Parametro spesa R&D
 
 double xi;				// Alloca spesa R&D tra innovazione e imitazione (=1 solo innovazione)
 
-double zeta1;			// Produttività spesa in R&D innovazione (0.3)
-double zeta2;			// Produttività spesa in R&D imitazione (0.3)
+double zeta1;			// Produttivita spesa in R&D innovazione (0.3)
+double zeta2;			// Produttivita spesa in R&D imitazione (0.3)
 
-double x1inf;			// Limite negativo variazione produttività macchinari
-double x1sup;			// Limite positivo variazione produttività macchinari
+double x1inf;			// Limite negativo variazione produttivita macchinari
+double x1sup;			// Limite positivo variazione produttivita macchinari
 
 double x21inf;			// Inferior support for the entry draw distribution in sector 1
 double x21sup;			// Superior support for the entry draw distribution in sector 1
 double x22inf;			// Inferior support for the entry draw distribution in sector 2
 double x22sup;			// Superior support for the entry draw distribution in sector 2
 
-double x3;				// Tasso di crescita frontiera esogena produttività macchinari
-double x4;				// Tasso di crescita frontiera esogena produttività processo
+double x3;				// Tasso di crescita frontiera esogena produttivita macchinari
+double x4;				// Tasso di crescita frontiera esogena produttivita processo
 
 double x5;				// Limite max supporto entry frontiera endogena
 
@@ -62,7 +62,7 @@ double omega1;			// Competitività prezzo manufactoring
 double omega2;			// Competitività domanda non soddisfatta manufactoring
 
 double psi1;			// Salario inflazione
-double psi2;			// Salario produttività
+double psi2;			// Salario produttivita
 double psi3;			// Salario disoccupazione
 
 double ustar;			// Disoccupazione naturale
@@ -78,7 +78,7 @@ double pmin;			// Limite inferiore prezzi imprese 0.01
 double mdw;				// Massima variazione salario
 
 double iota;			// Scorte attese
-double u;				// Utilizzo capacità produttiva
+double u;				// Utilizzo capacita produttiva
 
 double ktrig;			// Trigger investimenti
 double ktrigtop;
@@ -98,7 +98,7 @@ double tr;				// Aliquota imposta
 
 double a;				// Parametro scala
 
-double A0;				// Inizializzazione produttività
+double A0;				// Inizializzazione produttivita�
 double LS0;				// Inizializzazione offerta lavoro iniziale
 double NW10;			// Inizializzazione ricchezza netta
 double NW20;

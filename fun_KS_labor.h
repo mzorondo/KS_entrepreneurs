@@ -328,9 +328,6 @@ i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// min skills = 1
 	
-// pointer to workers pool (sector 1)
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
-
 v[0] = DBL_MAX;									// current minimum
 CYCLE( cur, "Worker" )
 {

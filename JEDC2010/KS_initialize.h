@@ -258,7 +258,7 @@ void INITIALIZE(void)
 	else
 		D20 = LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
 
-	double totInv;
+	double totInv = 0;
 	
 	for ( j = 1; j <= F20; ++j )		// initialize the remaining operating firms values
 	{
