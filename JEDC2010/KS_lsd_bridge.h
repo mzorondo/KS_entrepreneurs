@@ -140,8 +140,8 @@ cur3 = SEARCH( "LaborMkt" );
 WRITES( cur1, "F1f", round( VS( cur1, "F1f" ) ) );
 WRITES( cur1, "F1max", round( VS( cur1, "F1max" ) ) );
 WRITES( cur2, "F2max", round( VS( cur2, "F2max" ) ) );
-WRITES( cur1, "F1min", round( VS( cur1, "F1max" ) ) );
-WRITES( cur2, "F2min", round( VS( cur2, "F2max" ) ) );
+WRITES( cur1, "F1min", round( VS( cur1, "F1min" ) ) );
+WRITES( cur2, "F2min", round( VS( cur2, "F2min" ) ) );
 WRITES( cur2, "eta", round( VS( cur2, "eta" ) ) );
 WRITES( cur3, "LS0", round( VS( cur3, "LS0" ) ) );
 
