@@ -76,15 +76,21 @@ Income includes wages and bonuses.
 */
 
 int scale = V( "laborScale" );					// workers per object
-i = k = 0;										// counters
+h = i = j = k = 0;								// counters
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 v[11] = v[12] = v[13] = v[14] = 0;
 v[21] = v[22] = v[23] = v[24] = 0;
 v[5] = v[15] = v[25] = DBL_MAX;					// minimum register
 
-j = trunc( V( "Le" ) / scale );					// real number of worker objects
+CYCLE( cur, "Worker" )							// count scaled workers
+	++j;
+CYCLES( CAPMKTL1, cur, "Firm1" )				// count firms (after entry-exit)
+	++h;
+CYCLES( CONSMKTL1, cur, "Firm2" )
+	++h;
+h += j * scale;									// number of worker+firm objects
+	
 double *rank1 = new double[ j ];				// allocate space for rank
-h = j * scale + V( "F1" ) + V( "F2" );			// number of worker+firm objects
 double *rank2 = new double[ h ];				// allocate space for indiv. rank
 
 CYCLE( cur, "Worker" )							// consider all workers
@@ -115,9 +121,6 @@ CYCLE( cur, "Worker" )							// consider all workers
 	v[24] = max( v[0], v[24] );					// max requested wage
 	v[25] = min( v[0], v[25] );					// min requested wage
 }
-
-if ( k > j * scale )							// remove rounded workers
-	k = j * scale;
 
 CYCLES( CAPMKTL1, cur, "Firm1" )				// consider sector 1 firm owners
 	rank2[ k++ ] = max( VS( cur, "_NW1chg" ), 0 );// Positive net wealth change
@@ -177,7 +180,7 @@ WRITE( "wGini", v[10] );						// Gini index
 WRITES( PARENT, "Gini", v[20] );				// overall Gini index
 
 if ( j != i )
-	PLOG ( "\n Error: wrong number of Worker objects (t=%d)!", t );
+	PLOG ( "\n Error: wrong number of Worker objects  (t=%d)!", t );
 
 RESULT( v[6] )
 
