@@ -10,6 +10,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	Qtot2 = 0;
 	Stot2 = 0;
 	Divtot(1) = 0;
+	B2 = 0;
 	div1 = 0;
 	div2 = 0;
 	dNmtot = 0;
@@ -31,7 +32,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 
 		if (Pi1(i) > 0)
 		{
-			div1(i) = d1*Pi1(i);
+			div1( i ) = d1 * Pi1( i ) * ( 1 - tr );		// calculated over net profits
 			Divtot(1) += div1(i);
 			
 			if (NW1(1, i) <= 0)
@@ -124,9 +125,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		
 	// base consumption (purchase power created during the period)
 	if ( flagFeedLaborMkt == 1 )
-		Cons = Wtot1 + Wtot2 + Divtot(2) + G(1);		// use effective wages info
+		Cons = Wtot1 + Wtot2 + Divtot(2) + B2tot + G(1);// use effective wages info
 	else
-		Cons = w(2) * LD + Divtot(2) + G(1);
+		Cons = w(2) * LD + Divtot(2) + B2tot + G(1);
 
 	
 	// temporal and stock-and-flow (SFC) consistent accounting of savings and entry and exit expenses
@@ -189,9 +190,8 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	
 	ALLOC();											// Alloco consumi ad imprese
 
-	Ntot = 0;
-	dNtot = 0;
-	dNmtot = 0;
+	B2tot = 0;
+	Ntot = dNtot = dNmtot = 0;
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
@@ -222,26 +222,10 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			size2(1, j) = D2(1, j);
 		}
 
-		Stot2 += S2(1, j);								// updates total sales
-
 		if (Ke(j) > 0 && size2(1, j)>0)
 			PLOG( "\n ERRORE: Ke > 0 e Size > 0 (t=%d/firm2=%d)!", t, j );
 
-		if ( flagFeedLaborMkt == 1 )
-			mol( j ) = S2( 1, j ) - W2( j );			// use latest costs
-		else
-			mol( j ) = S2( 1, j ) - c2e( j ) * Q2( 1, j );
-
-		Pi2(j) = mol(j) - r*Deb2(2, j) + r*NW2(2, j);
-		iNet( 1 ) += r * NW2( 2, j ) - r * Deb2( 2, j );// net interest received
-
-		if (Pi2(j) > 0)
-		{
-			div2(j) = d2 * Pi2(j);
-			Divtot(1) += div2(j);
-			Tax( 1 ) += tr * Pi2 ( j );					// tasse
-			CF(j) -= tr * Pi2(j);
-		}
+		Stot2 += S2(1, j);								// updates total sales
 
 		N(1, j) = Q2(1, j) + N(2, j) - D2(1, j);		// Scorte impresa j
 		Nm(1, j) = N(1, j)*p2(1, j);
@@ -257,7 +241,27 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		dNtot += dN(j);
 		dNmtot += dNm(j);
 
-		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j);		// consider paid tax and planned wages
+		if ( flagFeedLaborMkt == 1 )
+			mol( j ) = S2( 1, j ) - W2( j );			// use latest costs
+		else
+			mol( j ) = S2( 1, j ) - c2e( j ) * Q2( 1, j );
+
+		Pi2(j) = mol(j) - r*Deb2(2, j) + r*NW2(2, j);
+		iNet( 1 ) += r * NW2( 2, j ) - r * Deb2( 2, j );// net interest received
+
+		if (Pi2(j) > 0)
+		{			
+			// check if above-average profits and pay bonus to workers
+			if ( K( j ) > 0 && Pi2( j ) / K( j ) > Pi2rateAvg )
+				B2tot += B2( j ) = w2BonusShr * Pi2( j ) * ( 1 - tr );
+			// limit dividents to net profits after bonus payments
+			div2( j ) = min( d2 * Pi2( j ) * ( 1 - tr ), Pi2( j ) * ( 1 - tr ) - B2( j ) );
+			Divtot(1) += div2(j);
+			Tax( 1 ) += tr * Pi2 ( j );					// tasse
+			CF(j) -= tr * Pi2(j);
+		}
+
+		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j) - B2( j );	// consider paid tax and planned wages
 
 		if ( Deb2(1, j) < -1 )
 			PLOG( "\n ERRORE: debito negativo (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );

@@ -29,6 +29,7 @@ void INITIALIZE(void)
 	d_cpi = d_Am = d_U = dw = A2sd = A2logm = 0;
 
 	LD = LD1tot = LD1rdtot = LD2tot = LD1dtot = LD2dtot = 0;
+	B2tot = 0;
 	fires1tot = fires2tot = hires1tot = hires2tot = 0;
 	Lentry2 = Lexit2 = Lvacan2 = 0;
 	EItot = SItot = 0;

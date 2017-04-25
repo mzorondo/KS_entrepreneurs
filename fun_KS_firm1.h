@@ -26,3 +26,10 @@ RESULT( v[0] * VS( PARENT, "wAvg1" ) )
 
 
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/
+
+EQUATION( "_NW1chg" )
+/*
+Change in net wealth for firm in sector 1
+*/
+
+RESULT( V( "_NW1" ) - VL( "_NW1", 1 ) )

@@ -1,6 +1,5 @@
 TARGET=lsd_gnu
 FUN=fun_KS
 FUN_EXTRA=fun_KS_labor.h fun_KS_capital.h fun_KS_consumer.h fun_KS_country.h fun_KS_firm1.h fun_KS_firm2.h fun_KS_stats.h fun_KS_support.h fun_KS_worker.h JEDC2010/KS_brochure.h JEDC2010/KS_class.h JEDC2010/KS_compet.h JEDC2010/KS_constant.h JEDC2010/KS_country.h JEDC2010/KS_entryexit.h JEDC2010/KS_flag.h JEDC2010/KS_initialize.h JEDC2010/KS_invest.h JEDC2010/KS_labor.h JEDC2010/KS_lsd_bridge.h JEDC2010/KS_mach.h JEDC2010/KS_macro.h JEDC2010/KS_prodmach.h JEDC2010/KS_profit.h JEDC2010/KS_techange.h JEDC2010/KS_update.h
-SWITCH_CC=-I./JEDC2010 -O3
+SWITCH_CC=-I./JEDC2010 -I./newmat11 -O3
 SWITCH_CC_LNK=-L./lib64ms -lksmat -lnewmat
-

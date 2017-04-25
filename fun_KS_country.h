@@ -59,6 +59,7 @@ WRITE_COUNTRY( Ushort, VS( LABMKTL0, "Us" ) );			// Short term (1 per.) unempl.
 WRITE_COUNTRY( wSD, VS( LABMKTL0, "wLogSDEmp" ) );		// Std. Dev. of log wages empl.
 WRITE_COUNTRY( Wtot1, VS( CAPMKTL0, "W1" ) );			// total wages in sector 1
 WRITE_COUNTRY( Wtot2, VS( CONSMKTL0, "W2" ) );			// total wages in sector 2
+WRITE_COUNTRY( Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );	// avg profit rate sector 2
 WRITE_O_COUNTRY( w, VS( LABMKTL0, "wAvgEmp" ), 1 );		// average wage for employed
 WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg2" ), 1 );	// average competitiveness
 
@@ -271,7 +272,7 @@ j = VS( CONSMKTL1, "F20" );						// starting firms number
 WRITES( CONSMKTL1, "f2critChg", 0 );			// critical threshold not met
 if ( ( int ) VS( PARENT, "TregChg" ) == 0 )		// only if change at t=0
 {
-	j *= 1 - VS( CONSMKTL1, "f2trdChg" );		// number of old type firms
+	j *= 1 - VS( CONSMKTL1, "ent2HldShr" );		// number of old type firms
 	WRITES( CONSMKTL1, "f2critChg", 1 );		// flag critical threshold met
 }
 

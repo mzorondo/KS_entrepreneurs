@@ -2,6 +2,7 @@ break.txt
 makefile
 makemessage.txt
 run_gdb.bat
+lsd_gnu*.*
 *.pdf
 *.png
 *.csv
@@ -11,6 +12,7 @@ run_gdb.bat
 makefileNW
 src/
 R/data/
+R/subbotools*/
 .Rproj.user
 R/run-EE.sh
 *.sh

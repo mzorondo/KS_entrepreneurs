@@ -44,16 +44,14 @@ else
 }
 
 if ( ! VLS( PARENT, "f2critChg", 1 ) )			// critical threshold not met?
-	v[0] = 1;									// firm of post-change type
+	// use fixed proportion of types
+	v[0] = RND < VS( PARENT, "ent2HldShr" ) ? 1 : 0;
 else
-	if ( VS( PARENT, "f2trdChg" ) > 0 )			// post-change threshold active?
-	{
-		// draw probability floor
-		v[1] = max( VLS( PARENT, "f2postChg", 1 ), VS( PARENT, "f2minPostChg" ) );
-		v[0] = RND < v[1] ? 1 : 0;				// draw type according distrib.
-	}
-	else
-		v[0] = 0;
+{
+	// draw probability floor
+	v[1] = max( VLS( PARENT, "f2postChg", 1 ), VS( PARENT, "f2minPostChg" ) );
+	v[0] = RND < v[1] ? 1 : 0;					// draw type according distrib.
+}
 
 RESULT( v[0] )
 
@@ -400,6 +398,16 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "_Pi2rate" )
+/*
+Profit rate of firm in sector 2 calculated as profits over capital
+*/
+
+v[1] = VL( "_K2", 1 );							// use contemporaneous version
+
+RESULT( v[1] > 0 ? V( "_Pi2" ) / v[1] : 0 )
+
+
 EQUATION( "_hires2e" )
 /*
 Effective number of workers hired in period for firm in sector 2.
@@ -685,6 +693,14 @@ RESULT( i )
 
 
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/
+
+EQUATION( "_NW2chg" )
+/*
+Change in net wealth for firm in sector 2
+*/
+
+RESULT( V( "_NW2" ) - VL( "_NW2", 1 ) )
+
 
 EQUATION( "_Ld2gap" )
 /*

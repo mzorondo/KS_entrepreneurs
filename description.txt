@@ -1,11 +1,23 @@
-K+S JEDC2010 + Detailed Labor Market + Product Quality (version 3)
+K+S JEDC2010 + Detailed Labor Market + Product Quality (version 4)
 ==================================================================
 
-Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
+Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of firm-level learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
 
-Including product quality defined by the average skills of workers in each firm. Firms have, then, a new dimension where relative competitiveness is measured (in addition to prices and unfilled demand).
+The model is fully stock-and-flow consistent now. Entrant firm's capital can be derived from bank debt or from (shareholder) workers income, according to the configuration. Bank balance sheet is not constrained. 
 
-The integration of the model in LSD is partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injectd from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
+The number of firms in both markets is not fixed anymore. From the configured initial number of firms in both sectors, the entry and exit dynamics is no longer bounded. Entry now is driven by the attractiveness of each sector (defined by the aggregated financial performance of the sector). Exit is driven by market share insignificance and bankruptcy, as before.
+
+The model supports an institutional change at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
+
+Workers are heterogeneous and may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity is derived from the skills of their workers. Skills may be also used in the labor market, for the operation of firms' hiring and firing rules.
+
+Consumer-good is now heterogeneous. Product quality is affected by the average tenure skills of workers in each firm. Quality is another dimension of firms' competitiveness (together with relative price and unfilled demand).
+
+Workers of firms presenting above-average profits receive a share of the firm's positive free cash flows as bonus in the next period, proportionally to their individual wages, if still employed. The remaining free cash flows are paid to a group of non-worker, firm-owner individuals, if workers are not shareholders, or kept available to be distributed as dividends to worker-shareholders, otherwise.
+
+The integration of the model in LSD is partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injected from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
+
+Details on the original model parameters are available in the files JEDC2010/KS_flag.h and JEDC2010/KS_constant.h.
 
 The labor market can be set up in some different dimensions/scenarios:
 
@@ -13,6 +25,12 @@ Feed labor market results back into main K+S (parameter flagFeedLaborMkt)
 --------------------------------------------
 0 - do not feed back (K+S is not affected by labor market)
 1 - feed back results (labor market influences main K+S)
+
+Distribute outstanding firm free cash flow (parameter flagFreeCash)
+------------------------------------------
+0 - do not distribute (firm accumulates it)
+1 - distribute dividends when appropriate (according to parameters d1/d2)
+2 - distribute to a single non-worker individual per firm
 
 Competitiveness equation format (flagCompetEq)
 -------------------------------
@@ -134,7 +152,7 @@ t = regime change in t by changing parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		r -> rChg					(interest rate)
+		r -> rChg				(interest rate)
 		tr -> trChg				(tax rate)
 		e0 -> e0Chg				("animal spirits" in [0,1])
 		phi -> phiChg			(unemployment benefit as fraction of average wage)
@@ -156,12 +174,14 @@ Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retir
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
 w0 = initial wage of employed workers
 w0min = initial minimum wage imposed on firms when hiring
+w2BonusShr = share of firm free cash flow paid as bonus to workers in very profitable firms
 psi = multiple of the average wage to calculate unemployment benefit (<1)
 tr = tax rate to pay for unemployment benefit
 epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
-f2trdChg = minimum market share threshold of "regime changed" type firms (0=all firms equal)
-f2minPostChg = absolute minimum probability (floor) of new post-change firms after t=TregChg
+ent2HldPer = periods after TregChg to hold a fixed proportion of pre/post-change entrants
+ent2HldShr = share of post-change entrants during the entHldPer period
+f2minPostChg = absolute minimum probability (floor) of new post-change firms after entHldPer
 delta = the multiplicative learning step rate (>0)
 sigmaT0 = the initial tenure skills of workers (>0)
 omega3 = the sensitivity of firm competitiveness to product quality

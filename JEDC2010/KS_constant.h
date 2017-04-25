@@ -98,7 +98,7 @@ double tr;				// Aliquota imposta
 
 double a;				// Parametro scala
 
-double A0;				// Inizializzazione produttivita 
+double A0;				// Inizializzazione produttivita
 double LS0;				// Inizializzazione offerta lavoro iniziale
 double NW10;			// Inizializzazione ricchezza netta
 double NW20;
@@ -144,3 +144,4 @@ double alpha1A2;		// level of opportunities of learning-by-using for firms
 double alpha2A2;		// parameter defining the minimum learning-by-owning level for firms
 double beta1A2;			// parameter controlling the appropriability of learning-by-using skills for firms
 
+double w2BonusShr;		// share of firm free cash flow paid as bonus to workers in very profitable firms

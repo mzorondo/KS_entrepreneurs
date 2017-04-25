@@ -339,6 +339,7 @@ WRITE_COUNTRY( usup, V( "usup" ) );
 WRITE_COUNTRY( ustar, V( "ustar" ) );
 WRITE_COUNTRY( w0, V( "w0" ) );
 WRITE_COUNTRY( w0min, V( "w0min" ) );
+WRITE_COUNTRY( w2BonusShr, V( "w2BonusShr" ) );
 WRITE_COUNTRY( x0, V( "x0" ) );
 WRITE_COUNTRY( x1inf, V( "x1inf" ) );
 WRITE_COUNTRY( x1sup, V( "x1sup" ) );
@@ -1154,6 +1155,30 @@ EQUATION( "_Pi2" )
 Profits of a firm in sector 2
 */
 RESULT( VS_O_COUNTRY( GRANDPARENT, Pi2, V( "ID2" ) ) )
+
+EQUATION( "_NW1" )
+/*
+Net wealth (free cash) of a firm in sector 1
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, NW1, 1, V( "ID2" ) ) )
+
+EQUATION( "_NW2" )
+/*
+Net wealth (free cash) of a firm in sector 2
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, NW2, 1, V( "ID2" ) ) )
+
+EQUATION( "_B2" )
+/*
+Total bonus paid by a firm in sector 2
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, B2, V( "ID2" ) ) )
+
+EQUATION( "_K2" )
+/*
+Capital employed by a firm in sector 2
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, K, V( "ID2" ) ) )
 
 EQUATION( "_Q2" )
 /*

@@ -2,9 +2,8 @@
 #include <float.h>
 #include <sstream>
 
-// Include Newmat Libraries
+// Include Newmat Library
 #include <newmat.h>
-#include <newmatio.h>
 
 // Include K+S special math routines
 #include "gasdev.h"		// Generator of a N(0,1) from Numerical Recipes
@@ -261,7 +260,8 @@ RowVector Ld2d{F2max};			// Domanda di lavoro desired (before shortage adjustmen
 RowVector fires2{F2max};		// number of fired workers in period
 RowVector hires2{F2max};		// number of hired workers in period
 RowVector w2{F2max};			// average wage paid in previous period
-RowVector W2{F2max};			// total wages paid in previous period
+RowVector W2{F2max};			// total wages paid in period
+RowVector B2{F2max};			// total bonus paid in period
 RowVector l2{F2max};			// Domanda non soddisfatta
 RowVector n_mach{F2max};		// Numero macchine impresa j
 RowVector age_mach{F2max};		// Weighted average age of macchine impresa j
@@ -341,9 +341,11 @@ double LD;						// Domanda totale lavoro
 double LDprod;					// Domanda totale lavoro - R&D
 double Wtot1;					// Total wages in sector 1
 double Wtot2;					// Total wages in sector 2
+double B2tot;					// Total bonuses in sector 2 in last period
 double Pitot1;					// Profitti totali industria 1
 double Pitot2;					// Profitti totali industria 2
 double Pitot;					// Profitti totali economia
+double Pi2rateAvg;				// average profit rate in sector 2
 double NWtot1;					// Net worth totale industria 1
 double NWtot2;					// Net worth totale industria 2
 double NWtot;					// Net worth totale 

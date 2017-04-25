@@ -543,6 +543,22 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "_b" )
+/*
+Bonus received in the period by worker
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0 );							// no bonus
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+v[1] = VS( cur, "_W2" );						// total wages paid by firm
+v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
+
+RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
+
+
 EQUATION( "_Te" )
 /*
 Number of periods of employment in current firm (0 if just hired)

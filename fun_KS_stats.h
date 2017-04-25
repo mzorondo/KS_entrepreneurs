@@ -55,31 +55,37 @@ RESULT( v[1] / V( "Le" ) )
 
 EQUATION( "wAvg" )
 /*
-Average income received by workers (including unemployment benefits)
-Also updates several worker level income statistics at once:
-	wAvgReal: real average income (cpi adjusted)
-	wMax: highest income
-	wMin: lowest income
+Average wages received by workers (including unemployment benefits)
+Also updates several worker level wage/income statistics at once:
+	wAvgReal: real average wage (cpi adjusted)
+	wMax: highest wage
+	wMin: lowest wage
 	wrAvg: average wage requested by workers
 	wrMax: highest wage requested by workers
 	wrMin: lowest wage requested by workers
 	wsAvg: average satisficing wage of workers
 	wsMax: highest satisficing wage of workers
 	wsMin: lowest satisficing wage of workers
-	wLogSD: income dispersion measured by the standard deviation of wage log
+	wLogSD: wage dispersion measured by the standard deviation of wage log
 	wrLogSD: log wage requested standard deviation
 	wsLogSD: log satisficing wage standard deviation
-	wGini: income dispersion measured by the Gini index (Jasso-Deaton formula)
+	wGini: wage dispersion measured by the Gini index (Jasso-Deaton formula)
+	Gini: Gini index including workers all income and firm owners net cash flows
+Wages include unemployment benefits (if available) but not bonuses.
+Income includes wages and bonuses.
 */
 
-i = 0;											// counter
+int scale = V( "laborScale" );					// workers per object
+i = k = 0;										// counters
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 v[11] = v[12] = v[13] = v[14] = 0;
 v[21] = v[22] = v[23] = v[24] = 0;
 v[5] = v[15] = v[25] = DBL_MAX;					// minimum register
 
-j = trunc( V( "Le" ) / V( "laborScale" ) );		// real number of worker objects
-double *rank = new double[ j ];					// allocate space for rank
+j = trunc( V( "Le" ) / scale );					// real number of worker objects
+double *rank1 = new double[ j ];				// allocate space for rank
+h = j * scale + V( "F1" ) + V( "F2" );			// number of worker+firm objects
+double *rank2 = new double[ h ];				// allocate space for indiv. rank
 
 CYCLE( cur, "Worker" )							// consider all workers
 {
@@ -90,7 +96,10 @@ CYCLE( cur, "Worker" )							// consider all workers
 	v[4] = max( v[0], v[4] );					// max wage
 	v[5] = min( v[0], v[5] );					// min wage
 	
-	rank[ i++ ] = v[0];							// insert wage int rank array
+	rank1[ i++ ] = v[0];						// insert wage in rank array
+	
+	for ( int worker = 0; worker < scale; ++worker )
+		rank2[ k++ ] = v[0] + VS( cur, "_b" );	// same for income (wage+bonus)
 	
 	v[0] = VS( cur, "_ws" );					// current satisfacing wage
 	v[11] += v[0];								// sum of satisfacing wages
@@ -107,6 +116,15 @@ CYCLE( cur, "Worker" )							// consider all workers
 	v[25] = min( v[0], v[25] );					// min requested wage
 }
 
+if ( k > j * scale )							// remove rounded workers
+	k = j * scale;
+
+CYCLES( CAPMKTL1, cur, "Firm1" )				// consider sector 1 firm owners
+	rank2[ k++ ] = max( VS( cur, "_NW1chg" ), 0 );// Positive net wealth change
+
+CYCLES( CONSMKTL1, cur, "Firm2" )				// consider sector 2 firm owners
+	rank2[ k++ ] = max( VS( cur, "_NW2chg" ), 0 );// Positive net wealth change
+
 // averages
 v[6] = v[1] / i;								// average of wages
 v[16] = v[11] / i;								// average of satisfacing wages
@@ -117,22 +135,30 @@ v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
 v[17] = sqrt( ( v[13] / i ) - pow( v[12] / i, 2 ) );// SD of log satisf. wages
 v[27] = sqrt( ( v[23] / i ) - pow( v[22] / i, 2 ) );// SD of log req. wages
 
-// sort rank in descending order
-sort( rank, rank + j, greater< double >() );
+// sort ranks in descending order
+sort( rank1, rank1 + j, greater< double >() );
+sort( rank2, rank2 + h, greater< double >() );
 
 for ( v[8] = v[9] = 0, k = 0; k < j; ++k )
 {
-	v[8] += ( k + 1 ) * rank[ k ];				// sum rank x wage
-	v[9] += rank[ k ];							// sum wage
+	v[8] += ( k + 1 ) * rank1[ k ];				// sum rank x wage
+	v[9] += rank1[ k ];							// sum wage
 }
 
-delete [] rank;
+for ( v[18] = v[19] = 0, k = 0; k < h; ++k )
+{
+	v[18] += ( k + 1 ) * rank2[ k ];			// sum rank x wage
+	v[19] += rank2[ k ];						// sum wage
+}
+
+delete [] rank1;
+delete [] rank2;
 
 // apply the Jasso-Deaton formula
 v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
+v[20] = ( double ) ( h + 1 ) / ( h - 1 ) - 2 * v[18] / ( ( h - 1 ) * v[19] );
 
-v[0] = V( "cpi" );								// consumer price index
-v[0] = t == 1 ? 1 : v[0];						// handle initial period
+v[0] = ( t == 1 ) ? 1 : V( "cpi" );				// handle initial period
 
 // write results into parameters
 WRITE( "wAvgReal", v[6] / v[0] );				// real wage
@@ -148,6 +174,7 @@ WRITE( "wMin", v[5] );							// min wage
 WRITE( "wsMin", v[15] );						// min satisficing wage
 WRITE( "wrMin", v[25] );						// min requested wage
 WRITE( "wGini", v[10] );						// Gini index
+WRITES( PARENT, "Gini", v[20] );				// overall Gini index
 
 if ( j != i )
 	PLOG ( "\n Error: wrong number of Worker objects (t=%d)!", t );
@@ -222,6 +249,34 @@ RESULT( ( i > 0 ) ? j / ( double ) i : 0 )
 
 
 /*========================= MARKET-LEVEL STATS ===============================*/
+
+EQUATION( "B2" )
+/*
+Total bonuses paid by firms in sector 2
+*/
+
+v[0] = 0;										// bonus accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_B2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "NW1chg" )
+/*
+Total change in net wealth in sector 1
+*/
+
+RESULT( V( "NWtot1" ) - VL( "NWtot1", 1 ) )
+
+
+EQUATION( "NW2chg" )
+/*
+Total change in net wealth in sector 2
+*/
+
+RESULT( V( "NWtot2" ) - VL( "NWtot2", 1 ) )
+
 
 EQUATION( "Q2e" )
 /*

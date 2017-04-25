@@ -435,7 +435,7 @@ EQUATION( "f2critChg" )
 Check if critical threshold for post-change firms was met
 */
 
-if ( V( "f2postChg" ) >= V( "f2trdChg" ) )
+if ( t >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) )
 {
 	v[0] = 1;									// threshold was met
 	PARAMETER;									// turn into parameter
@@ -443,6 +443,19 @@ if ( V( "f2postChg" ) >= V( "f2trdChg" ) )
 else
 	v[0] = 0;
 
+RESULT( v[0] )
+
+EQUATION( "Pi2rateAvg" )
+/*
+Average (weighted by market share) profit rate of firm in sector 2
+*/
+
+v[0] = 0;										// accumulator
+
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_ind_ee2" ) )				// consider only non-entrants
+		v[0] += VS( cur, "_Pi2rate" ) * VLS( cur, "_f2", 1 );
+												// compute weighted average
 RESULT( v[0] )
 
 
