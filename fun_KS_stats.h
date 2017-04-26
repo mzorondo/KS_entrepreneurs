@@ -265,6 +265,19 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] )
 
 
+EQUATION( "B2payers" )
+/*
+Number of bonus paying firms in sector 2
+*/
+
+i = 0;											// firm counter
+CYCLE( cur, "Firm2" )
+	if ( VS( cur, "_B2" ) > 0 )
+		++i;
+
+RESULT( i )
+
+
 EQUATION( "NW1chg" )
 /*
 Total change in net wealth in sector 1

@@ -181,6 +181,7 @@ epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
 ent2HldPer = periods after TregChg to hold a fixed proportion of pre/post-change entrants
 ent2HldShr = share of post-change entrants during the entHldPer period
+f2trdChg = minimum market share threshold of "regime changed" type firms (0=none)
 f2minPostChg = absolute minimum probability (floor) of new post-change firms after entHldPer
 delta = the multiplicative learning step rate (>0)
 sigmaT0 = the initial tenure skills of workers (>0)

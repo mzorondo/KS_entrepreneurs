@@ -189,6 +189,7 @@ Label Root
 			Param: e21
 			Param: e22
 			Param: f2minPostChg
+			Param: f2trdChg
 			Param: nexit2
 			Param: u
 			Param: w2BonusShr
@@ -229,6 +230,7 @@ Label Root
 			Var: Am2
 			Var: A2sd
 			Var: B2
+			Var: B2payers
 			Var: D2tot
 			Var: DF2
 			Var: EItot
@@ -743,6 +745,7 @@ Param: e11 0 n + n n	1
 Param: e21 0 n + n n	0.3
 Param: e22 0 n + n n	0.3
 Param: f2minPostChg 0 n + n n	0
+Param: f2trdChg 0 n + n n	0
 Param: nexit2 0 n + n n	1
 Param: u 0 n + n n	0.75
 Param: w2BonusShr 0 n + n n	0.2
@@ -783,6 +786,7 @@ Var: ageAvg2 0 s + n n
 Var: Am2 0 s + n n
 Var: A2sd 0 s + n n
 Var: B2 0 s + n n
+Var: B2payers 0 s + n n
 Var: D2tot 0 n + n n
 Var: DF2 0 s + n n
 Var: EItot 0 s + n n
@@ -1796,7 +1800,6 @@ END_DESCRIPTION
 
 Parameter_Deb10ratio
 Debt-to-equity initial ratio in sector 1 (0=only equity)
-
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -2387,7 +2390,6 @@ END_DESCRIPTION
 
 Parameter_Deb20ratio
 Debt-to-equity initial ratio in sector 2 (0=only equity)
-
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -2496,6 +2498,13 @@ END_DESCRIPTION
 
 Parameter_f2minPostChg
 Absolute minimum probability of a new firm being of the post change type (after TregChg only)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_f2trdChg
+Minimum market share of "regime changed" type firms (0=all firms equal)
+
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2744,6 +2753,12 @@ Variable_B2
 Total bonuses paid by firms in sector 2
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_B2payers
+Number of bonus paying firms in sector 2
+_INIT_
+
 END_DESCRIPTION
 
 Variable_D2tot

@@ -388,7 +388,7 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 	if (c2e(j)*Qd(j) <= NW2(1, j))					// Determina produzione
 	{
 		Q2(1, j) = Qd(j);
-		NW2(1, j) -= c2e(j)*Qd(j);
+		NW2(1, j) -= c2e(j)*Qd(j);					// pay planned wages in advance
 	}
 	else
 		if (c2e(j)*Qd(j) <= NW2(1, j) + debres2(j))

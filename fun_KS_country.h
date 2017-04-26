@@ -272,7 +272,7 @@ j = VS( CONSMKTL1, "F20" );						// starting firms number
 WRITES( CONSMKTL1, "f2critChg", 0 );			// critical threshold not met
 if ( ( int ) VS( PARENT, "TregChg" ) == 0 )		// only if change at t=0
 {
-	j *= 1 - VS( CONSMKTL1, "ent2HldShr" );		// number of old type firms
+	j *= 1 - VS( CONSMKTL1, "f2trdChg" );		// number of old type firms
 	WRITES( CONSMKTL1, "f2critChg", 1 );		// flag critical threshold met
 }
 

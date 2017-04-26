@@ -1160,7 +1160,7 @@ EQUATION( "_NW1" )
 /*
 Net wealth (free cash) of a firm in sector 1
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, NW1, 1, V( "ID2" ) ) )
+RESULT( VS_O_COUNTRY( GRANDPARENT, NW1, 1, V( "ID1" ) ) )
 
 EQUATION( "_NW2" )
 /*

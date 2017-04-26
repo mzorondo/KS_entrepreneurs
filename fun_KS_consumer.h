@@ -432,10 +432,13 @@ RESULT( v[0] )
 
 EQUATION( "f2critChg" )
 /*
-Check if critical threshold for post-change firms was met
+Check if critical threshold for post-change firms was met.
+Two criteria: 1. minimum entry holding period
+			  2. entrants jointly acquire a certain market share
 */
 
-if ( t >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) )
+if ( t >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) && 
+	 V( "f2postChg" ) >= V( "f2trdChg" ) )
 {
 	v[0] = 1;									// threshold was met
 	PARAMETER;									// turn into parameter

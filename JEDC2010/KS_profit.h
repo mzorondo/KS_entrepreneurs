@@ -19,7 +19,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	Tax( 1 ) = 0;
 	iNet( 1 ) = 0;
 	
-	double tax1 = 0;
+	double tax1;
 	
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{																		// Industria macchinari
@@ -255,13 +255,13 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			if ( K( j ) > 0 && Pi2( j ) / K( j ) > Pi2rateAvg )
 				B2tot += B2( j ) = w2BonusShr * Pi2( j ) * ( 1 - tr );
 			// limit dividents to net profits after bonus payments
-			div2( j ) = min( d2 * Pi2( j ) * ( 1 - tr ), Pi2( j ) * ( 1 - tr ) - B2( j ) );
-			Divtot(1) += div2(j);
+			Divtot( 1 ) += div2( j ) = min( d2 * Pi2( j ) * ( 1 - tr ), Pi2( j ) * ( 1 - tr ) - B2( j ) );
 			Tax( 1 ) += tr * Pi2 ( j );					// tasse
 			CF(j) -= tr * Pi2(j);
 		}
-
-		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j) - B2( j );	// consider paid tax and planned wages
+		
+		// consider paid tax and "paid" planned wages (payment advancement in PRODORD)
+		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j) - B2( j );
 
 		if ( Deb2(1, j) < -1 )
 			PLOG( "\n ERRORE: debito negativo (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
