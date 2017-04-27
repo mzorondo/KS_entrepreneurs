@@ -123,11 +123,11 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				LOG( "\n nclient < exit1 (t=%d/firm1=%d)!", t, i );
 		}
 		if (w1(i)>0)
-			Ld1rd(i) = RD(1, i) / w1(i);				// Domanda lavoratori R&D
+			Ld1rd(i) = round( RD(1, i) / w1(i) );		// Domanda lavoratori R&D
 		else 
 		{
 			LOG( "\n w1 == 0 (t=%d/firm1=%d)!", t, i );
-			Ld1rd(i) = RD(1, i) / w(1);
+			Ld1rd(i) = round( RD(1, i) / w(1) );
 		}
 		
 		LD1rdtot += Ld1rd( i );							// Domanda lavoro aggregata R&D

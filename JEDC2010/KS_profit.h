@@ -158,7 +158,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		case 2:											// same but ignoring entry/exit costs (NOT SFC!)
 			Sav += SavAcc;								// past savings not spent yet
 			
-			if ( labs( Sav ) <= ( Cons * Crec ) )		// fit in limit?
+			if ( fabs( Sav ) <= ( Cons * Crec ) )		// fit in limit?
 			{
 				SavAcc = 0;
 				Cons += Sav;							// yes: use all savings

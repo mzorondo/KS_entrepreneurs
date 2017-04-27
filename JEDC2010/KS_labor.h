@@ -17,18 +17,16 @@ void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
 	if (flagEXTRA == 1 && LD1rdtot + LD2dtot + LD1dtot>LS)
 		LS *= 1.02;
 
-	LSe = LS;
-
-	if (LD1rdtot < LSe / 2 )
-		LSe -= LD1rdtot;
-	else
-	{
-		LOG( "\n LD1rdtot capped at 50%%%% LS (t=%d): LD1rdtot=%.3g", t, LD1rdtot);
-		LD1rdtot = LSe / 2;
-	}
+	if (LD1rdtot > 0.2 * LSe )
+		LOG( "\n LD1rdtot > 10%%%% LS (t=%d): LD1rdtot=%.3gxLS", t, LD1rdtot / LS );
+	
+	LSe = LS - min( LD1rdtot, LS );
 
 	if ( LD2dtot + LD1dtot > LSe )
 	{
+		if ( LD2dtot > 2 * LS || LD1dtot > LS )
+			LOG( "\n Abnormal labor demand (t=%d): LD1dtot=%.2gxLS LD2dtot=%.2gxLS", t, LD1dtot / LS, LD2dtot / LS );
+		
 		contFE++;
 		
 		double short1, short2, shortTot;

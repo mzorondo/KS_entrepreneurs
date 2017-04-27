@@ -752,7 +752,7 @@ Param: w2BonusShr 0 n + n n	0.2
 Param: x22inf 0 n + n n	-0.15
 Param: x22sup 0 n + n n	0.15
 Param: dim_mach 0 n + n n	40
-Param: ent2HldPer 0 n + n n	40
+Param: ent2HldPer 0 n + n n	100
 Param: ent2HldShr 0 n + n n	0.5
 Param: exit2 0 n + n n	1e-005
 Param: ktrig 0 n + n n	0
@@ -2549,7 +2549,7 @@ END_DESCRIPTION
 Parameter_ent2HldPer
 Periods after TregChg to hold a fixed proportion of pre/post-change entrants
 _INIT_
-All 1 instances equal to 40.
+All 1 instances equal to 100.
 END_DESCRIPTION
 
 Parameter_ent2HldShr

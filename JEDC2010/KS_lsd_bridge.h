@@ -445,7 +445,7 @@ CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
 	WRITES( cur, "_f2e", VS_O_COUNTRY( PARENT, f2, 1, VS( cur, "ID2" ) ) );
 
 // average absolute error
-RESULT( ( labs( v[1] ) + labs( v[2] ) + labs( v[3] ) ) / 3 - 1 )
+RESULT( ( fabs( v[1] ) + fabs( v[2] ) + fabs( v[3] ) ) / 3 - 1 )
 
 
 /*=========== BRIDGES TO EXISTING VARIABLES IN K+S (MACRO LEVEL) =============*/

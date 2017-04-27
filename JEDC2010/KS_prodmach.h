@@ -98,7 +98,7 @@ void PRODMACH(void)								// Produzione imprese macchinari
 		}
 		
 		if (A1(i)>0)
-			Ld1(1, i) = Q1(i) / (A1(i)*a);				// Domanda lavoro
+			Ld1(1, i) = round( Q1( i ) / ( A1( i ) * a ) );	// Domanda lavoro
 		else 
 			PLOG("\n ERRORE: A1 == 0 (t=%d/firm1=%d)!", t, i );
 		
