@@ -3,7 +3,7 @@
 	K+S LSD COUNTRY TIME LINE AND BRIDGES
 	-------------------------------------
 	
-	VERSION: 3.0
+	VERSION: 4.0
 
 	This is the country time line code for the K+S coded in LSD.
 	All legacy K+S code is called/run from here. Also the general country-
@@ -406,39 +406,39 @@ Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
 consider non-operating firms
 */
 
-list < int >::iterator it;						// iterator to operating list
+list < int >::iterator it2;						// iterator to operating list
 k = VS( PARENT, "flagENTRY" );					// entry mode
 
 v[1] = v[2] = v[3] = 0;							// accumulators
 
-for ( it = VS_OS_COUNTRY( PARENT, op2, begin ); 
-	  it != VS_OS_COUNTRY( PARENT, op2, end ); ++it )
+for ( it2 = VS_OS_COUNTRY( PARENT, op2, begin ); 
+	  it2 != VS_OS_COUNTRY( PARENT, op2, end ); ++it2 )
 												// consider all operating firms
-	if ( k >= 2 && VS_O_COUNTRY( PARENT, Ke, *it ) > 0 )
+	if ( k >= 2 && VS_O_COUNTRY( PARENT, Ke, *it2 ) > 0 )
 	{
-		WRITES_O_COUNTRY( PARENT, f2, 0, 1, *it );
-		WRITES_O_COUNTRY( PARENT, f2, 0, 2, *it );
-		WRITES_O_COUNTRY( PARENT, f2, 0, 3, *it );
+		WRITES_O_COUNTRY( PARENT, f2, 0, 1, *it2 );
+		WRITES_O_COUNTRY( PARENT, f2, 0, 2, *it2 );
+		WRITES_O_COUNTRY( PARENT, f2, 0, 3, *it2 );
 	}
 	else										// zero entering firms m.s.
 	{
-		v[1] += VS_O_COUNTRY( PARENT, f2, 1, *it ); 
-		v[2] += VS_O_COUNTRY( PARENT, f2, 2, *it );
-		v[3] += VS_O_COUNTRY( PARENT, f2, 3, *it );
+		v[1] += VS_O_COUNTRY( PARENT, f2, 1, *it2 ); 
+		v[2] += VS_O_COUNTRY( PARENT, f2, 2, *it2 );
+		v[3] += VS_O_COUNTRY( PARENT, f2, 3, *it2 );
 	}
 
 if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
 	END_EQUATION( -1 );							// invalid market shares
 
-for ( it = VS_OS_COUNTRY( PARENT, op2, begin ); 
-	  it != VS_OS_COUNTRY( PARENT, op2, end ); ++it )
+for ( it2 = VS_OS_COUNTRY( PARENT, op2, begin ); 
+	  it2 != VS_OS_COUNTRY( PARENT, op2, end ); ++it2 )
 {												// consider all op. firms again
-	v[4] = VS_O_COUNTRY( PARENT, f2, 1, *it );
-	v[5] = VS_O_COUNTRY( PARENT, f2, 2, *it );
-	v[6] = VS_O_COUNTRY( PARENT, f2, 3, *it );
-	WRITES_O_COUNTRY( PARENT, f2, v[4] / v[1], 1, *it );
-	WRITES_O_COUNTRY( PARENT, f2, v[5] / v[2], 2, *it );
-	WRITES_O_COUNTRY( PARENT, f2, v[6] / v[3], 3, *it );
+	v[4] = VS_O_COUNTRY( PARENT, f2, 1, *it2 );
+	v[5] = VS_O_COUNTRY( PARENT, f2, 2, *it2 );
+	v[6] = VS_O_COUNTRY( PARENT, f2, 3, *it2 );
+	WRITES_O_COUNTRY( PARENT, f2, v[4] / v[1], 1, *it2 );
+	WRITES_O_COUNTRY( PARENT, f2, v[5] / v[2], 2, *it2 );
+	WRITES_O_COUNTRY( PARENT, f2, v[6] / v[3], 3, *it2 );
 }
 
 CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable

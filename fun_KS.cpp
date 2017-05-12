@@ -3,7 +3,7 @@
 	MAIN K+S LSD MODEL
 	------------------
 	
-	VERSION: 3.0 - Product differentiation
+	VERSION: 4.0 - Product differentiation
 
 	This is the topmost code file for the K+S coded in LSD. 
 	All remaining code files are loaded below.
@@ -20,29 +20,21 @@
 #include <algorithm>							// sort library
 #include <vector>								// vector container library
 
-// workaround for gcc bug in older versions in Linux
-// #define STLBUG
-
 // LSD and K+S macros and objects definition and support code
-#include "fun_head.h"							// LSD definitions
+#include "fun_head_fast.h"						// LSD definitions
 #include "JEDC2010/KS_country.h"				// K+S class definitions
 #include "fun_KS_support.h"						// K+S support C++ functions
-
-using namespace std;							// libraries name space default
 
 
 /*============================== LSD EQUATIONS ===============================*/
 
 MODELBEGIN
 
-//DEBUG_AT( 1 )									// enable debug mode (SLOW!!!)
-
 // define variables to use in equations
-set::iterator it, it1;							// iterators to list sets
+#define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
 
 // The equation files below contains all LSD equations, organized by the
-// container object. Objects with larger number of copies should be listed 
-// first to speed-up execution time.
+// container object.
 
 #include "fun_KS_worker.h"						// Worker objects equations
 #include "fun_KS_firm2.h"						// Firm2 objects equations
