@@ -115,7 +115,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 							A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 						}
 			
-			if ( c2(1, j) <= 0 || A2(j) <= 0 || isnan( c2(1, j) ) || isnan( A2(j) ) )
+			if ( c2(1, j) <= 0 || A2(j) <= 0 || is_nan( c2(1, j) ) || is_nan( A2(j) ) )
 			{
 				if ( n_mach(j) > 0 )
 					LOG( "\n Invalid c2 or A2 (t=%d/firm2=%d)", t, j );
@@ -154,7 +154,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{																		// Se impresa che produce beni di consumo non ha
-		if ( fornit(j) < 1 || fornit(j) > F1max || isnan( fornit( j ) ) )	// il fornitore, perche e morto nel turno precedente
+		if ( fornit(j) < 1 || fornit(j) > F1max || is_nan( fornit( j ) ) )	// il fornitore, perche e morto nel turno precedente
 		{																	// ne ottiene uno in maniera random
 			if ( fornit( j ) != 0 )						// not a trivial exit?	
 				LOG( "\n Invalid machine supplier (t=%d/firm2=%d): fornit=%.0lf", t, j, fornit( j ) );

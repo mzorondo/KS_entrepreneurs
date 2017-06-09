@@ -140,9 +140,21 @@ readExp <- function( exper ) {
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                   # for all MC samples (files)
     for( i in 1 : nTsteps ){              # all time steps
-      mean.rw <- mean( dataSet[ i, "rw", , m ], na.rm = TRUE )
-      mean.s <- mean( dataSet[ i, "s", , m ], na.rm = TRUE )
-      mean.Tu <- mean( dataSet[ i, "Tu", , m ], na.rm = TRUE )
+      rw <- as.vector( dataSet[ i, "rw", , m ] )
+      rw <- rw[ is.finite( rw ) ]
+      rw <- rw[ rw > 0 ]
+      mean.rw <- mean( rw, na.rm = TRUE )
+
+      s <- as.vector( dataSet[ i, "s", , m ] )
+      s <- s[ is.finite( s ) ]
+      s <- s[ s > 0 ]
+      mean.s <- mean( s, na.rm = TRUE )
+
+      Tu <- as.vector( dataSet[ i, "Tu", , m ] )
+      Tu <- Tu[ is.finite( Tu ) ]
+      Tu <- Tu[ Tu >= 0 ]
+      mean.Tu <- mean( Tu, na.rm = TRUE )
+
       if( ! is.finite( mean.rw ) ) mean.rw <- 0
       if( ! is.finite( mean.s ) ) mean.s <- 0
       if( ! is.finite( mean.Tu ) ) mean.Tu <- 0
@@ -150,11 +162,11 @@ readExp <- function( exper ) {
       for( j in 1 : nWorkers ){           # and all workers (instances)
 
         # Change zero values to NA to avoid atifacts in statistics
-        if( dataSet[ i, "rw", j, m ] == 0 )
+        if( dataSet[ i, "rw", j, m ] <= 0 )
           dataSet[ i, "rw", j, m ] <- NA
-        if( dataSet[ i, "s", j, m ] == 0 )
+        if( dataSet[ i, "s", j, m ] <= 0 )
           dataSet[ i, "s", j, m ] <- NA
-        if( dataSet[ i, "Tu", j, m ] == 0 )
+        if( dataSet[ i, "Tu", j, m ] < 0 )
           dataSet[ i, "Tu", j, m ] <- NA
 
         # Normalization of variables using the period average size
@@ -177,11 +189,11 @@ readExp <- function( exper ) {
             dataSet[ i, "normTUgrow", j, m ] <- log( dataSet[ i, "normTU", j, m ] ) -
                                                 log( dataSet[ i - 1, "normTU", j, m ] )
 
-          if( is.infinite( dataSet[ i, "normRWgrow", j, m ] ) )
+          if( ! is.finite( dataSet[ i, "normRWgrow", j, m ] ) )
             dataSet[ i, "normRWgrow", j, m ] <- NA
-          if( is.infinite( dataSet[ i, "normSKgrow", j, m ] ) )
+          if( ! is.finite( dataSet[ i, "normSKgrow", j, m ] ) )
             dataSet[ i, "normSKgrow", j, m ] <- NA
-          if( is.infinite( dataSet[ i, "normTUgrow", j, m ] ) )
+          if( ! is.finite( dataSet[ i, "normTUgrow", j, m ] ) )
             dataSet[ i, "normTUgrow", j, m ] <- NA
         }
       }
@@ -271,7 +283,7 @@ if( cores != 1 ) {
 
   # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
-  
+
     stopCluster( cl )
 
 } else {
@@ -322,7 +334,7 @@ invisible( gc( verbose = FALSE ) )
 
 CI     <- 0.95   # desired confidence interval
 nBins  <- 15     # number of bins to use in histograms
-outLim <- 0      # outlier limit for growth rates (absolute, 0=no limit)
+outLim <- 0.001  # outlier percentile (0=don't remove outliers)
 warmUp <- 300    # number of "warm-up" runs
 
 repName <- ""    # report files base name (if "" same baseName)
@@ -435,6 +447,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     nsgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normSKgrow", ] )
     ntgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normTUgrow", ] )
 
+    # remove NAs
     nwData[[ k ]] <- nwData[[ k ]][ ! is.na( nwData[[ k ]] ) ]
     nsData[[ k ]] <- nsData[[ k ]][ ! is.na( nsData[[ k ]] ) ]
     ntData[[ k ]] <- ntData[[ k ]][ ! is.na( ntData[[ k ]] ) ]
@@ -506,7 +519,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "autocorr. t-1", "autocorr. t-2" )
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.85 )
-    title <- paste( "Pooled worker-level statistics (", legends[k], ")" )
+    title <- paste( "Pooled worker-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers[[ k ]] * nSize ),
                                              " workers / Period = ", .( warmUp ), "-",
                                              .( nTsteps ), " )" ) ) ),
@@ -518,53 +531,53 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                paste0( folder, "/", repName, "", k, "_worker_pool.csv" ) )
   }
 
-    #
+  #
   # ====== Plot distributions ( overplots )  ======
-    #
+  #
 
   # ------ Wages, skills & unemployment times distributions ( binned density x variable in log level )  ------
 
-    plot_norm( nwData, "log(normalized real wage)", "Binned density",
+  plot_norm( nwData, "log(normalized real wage)", "Binned density",
              "Pooled wages distribution ( all experiments )",
-             "", 0, nBins, legends, colors, lTypes, pTypes )
+             "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( nsData, "log(normalized skills level)", "Binned density",
+  plot_norm( nsData, "log(normalized skills level)", "Binned density",
              "Pooled skills distribution ( all experiments )",
-             "", 0, nBins, legends, colors, lTypes, pTypes )
+             "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( ntData, "log(normalized time unemployed)", "Binned density",
+  plot_norm( ntData, "log(normalized time unemployed)", "Binned density",
              "Pooled unemployment time distribution ( all experiments )",
-             "", 0, nBins, legends, colors, lTypes, pTypes )
+             "", outLim, nBins, legends, colors, lTypes, pTypes )
 
   plot_norm( tData, "Time unemployed", "Binned density",
              "Pooled unemployment time distribution ( all experiments )",
-             "", 0, nBins, legends, colors, lTypes, pTypes )
+             "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-    # ------ Wages, skills & unemployment times distributions distributions ( log variable x rank )  ------
+  # ------ Wages, skills & unemployment times distributions distributions ( log variable x rank )  ------
 
   plot_lognorm( lapply( nwData, exp ), "Normalized real wage", "Rank",
                 "Pooled wage distribution ( all experiments )",
-                "", 0, nBins, legends, colors, lTypes )
+                "", outLim, nBins, legends, colors, lTypes )
 
   plot_lognorm( lapply( nsData, exp ), "Normalized skills level", "Rank",
                 "Pooled skills distribution ( all experiments )",
-                "", 0, nBins, legends, colors, lTypes )
+                "", outLim, nBins, legends, colors, lTypes )
 
   plot_lognorm( lapply( nsData, exp ), "Normalized time unemployed", "Rank",
                 "Pooled unemployment time distribution ( all experiments )",
-                "", 0, nBins, legends, colors, lTypes )
+                "", outLim, nBins, legends, colors, lTypes )
 
-    # ------ Growth rate distributions ( binned density x log growth rate )  ------
+  # ------ Growth rate distributions ( binned density x log growth rate )  ------
 
-    plot_laplace( nwgData, "Normalized real wage growth rate", "Binned density",
+  plot_laplace( nwgData, "Normalized real wage growth rate", "Binned density",
                 "Pooled wage growth distribution ( all experiments )",
                 "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_laplace( nsgData, "Normalized skills level growth rate", "Binned density",
+  plot_laplace( nsgData, "Normalized skills level growth rate", "Binned density",
                 "Pooled skills growth distribution ( all experiments )",
                 "", outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_laplace( ntgData, "Normalized time unemployed growth rate", "Binned density",
+  plot_laplace( ntgData, "Normalized time unemployed growth rate", "Binned density",
                 "Pooled unemployment time growth distribution ( all experiments )",
                 "", outLim, nBins, legends, colors, lTypes, pTypes )
 

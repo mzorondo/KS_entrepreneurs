@@ -22,7 +22,8 @@ expVal <- c( "Competitive switch" )   # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A1", "_size1", "_growth1" )
-addFirmVar <- c( "normO1", "normA1", "normO1grow", "normA1grow" )
+addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "normA1", "normO1grow",
+                 "lnormO1grow", "normA1grow" )
 sector <- "( Capital-goods sector )"
 
 
@@ -141,26 +142,39 @@ readExp <- function( exper ) {
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
-      mean.size1 <- mean( dataSet[ i, "size1", , m ], na.rm = TRUE )
-      mean.A1 <- mean( dataSet[ i, "A1", , m ], na.rm = TRUE )
+      size1 <- as.vector( dataSet[ i, "size1", , m ] )
+      size1 <- size1[ is.finite( size1 ) ]
+      size1 <- size1[ size1 >= 1 ]
+      mean.size1 <- mean( size1, na.rm = TRUE )
+      mean.lsize1 <- mean( log( size1 ), na.rm = TRUE )
+
+      A1 <- as.vector( dataSet[ i, "A1", , m ] )
+      A1 <- A1[ is.finite( A1 ) ]
+      A1 <- A1[ A1 >= 1 ]
+      mean.A1 <- mean( A1, na.rm = TRUE )
+
       if( ! is.finite( mean.size1 ) ) mean.size1 <- 0
+      if( ! is.finite( mean.lsize1 ) ) mean.lsize1 <- 0
       if( ! is.finite( mean.A1 ) ) mean.A1 <- 0
 
       for( j in 1 : nFirms ){           # and all firms (instances)
 
-        # Take care of entrants' first value to NA to avoid atifacts in statistics
-        if( is.na( dataSet[ i, "size1", j, m ] ) || dataSet[ i, "size1", j, m ] == 0 )
+        # Take care of entrants' first period and other data problems to avoid atifacts
+        if( is.na( dataSet[ i, "size1", j, m ] ) || dataSet[ i, "size1", j, m ] < 1 ||
+            is.na( dataSet[ i, "A1", j, m ] ) || dataSet[ i, "A1", j, m ] < 1 )
           dataSet[ i, , j, m ] <- rep( NA, nVar )
 
         # Normalization of key variables using the period average size
         if( mean.size1 != 0 )
           dataSet[ i, "normO1", j, m ] <- dataSet[ i,"size1", j, m ] / mean.size1
+        if( mean.lsize1 != 0 )
+          dataSet[ i, "lnormO1", j, m ] <- log( dataSet[ i, "size1", j, m ] ) - mean.lsize1
         if( mean.A1 != 0 )
           dataSet[ i, "normA1", j, m ] <- dataSet[ i, "A1", j, m ] / mean.A1
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
-        if( i > 1 )
-          if( ! is.na( dataSet[ i - 1, "size1", j, m ] ) ){
+        if( i > 1 ) {
+          if( is.finite( dataSet[ i - 1, "size1", j, m ] ) ){
 
             # Size, normalized sales and productivity growth
             dataSet[ i, "normO1grow", j, m ] <- log( dataSet[ i, "normO1", j, m ] ) -
@@ -168,11 +182,26 @@ readExp <- function( exper ) {
             dataSet[ i, "normA1grow", j, m ] <- log( dataSet[ i, "normA1", j, m ] ) -
                                                 log( dataSet[ i - 1, "normA1", j, m ] )
 
-            if( is.infinite( dataSet[ i, "normO1grow", j, m ] ) )
+            dataSet[ i, "lnormO1match", j, m ] <- dataSet[ i, "lnormO1", j, m ]
+
+            if( ! is.finite( dataSet[ i, "normO1grow", j, m ] ) )
               dataSet[ i, "normO1grow", j, m ] <- NA
-            if( is.infinite( dataSet[ i, "normA1grow", j, m ] ) )
+            if( ! is.finite( dataSet[ i, "normA1grow", j, m ] ) )
               dataSet[ i, "normA1grow", j, m ] <- NA
           }
+
+          if( is.finite( dataSet[ i, "lnormO1", j, m ] ) &&
+              is.finite( dataSet[ i - 1, "lnormO1", j, m ] ) ) {
+
+            dataSet[ i, "lnormO1grow", j, m ] <- dataSet[ i, "lnormO1", j, m ] -
+                                                 dataSet[ i - 1, "lnormO1", j, m ]
+
+            if( ! is.finite( dataSet[ i, "lnormO1grow", j, m ] ) ) {
+              dataSet[ i, "lnormO1grow", j, m ] <- NA
+              dataSet[ i, "lnormO1match", j, m ] <- NA
+            }
+          }
+        }
       }
     }
 
@@ -260,7 +289,7 @@ if( cores != 1 ) {
 
   # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
-  
+
     stopCluster( cl )
 
 } else {
@@ -311,7 +340,7 @@ invisible( gc( verbose = FALSE ) )
 
 CI     <- 0.95   # desired confidence interval
 nBins  <- 15     # number of bins to use in histograms
-outLim <- 0      # outlier limit for growth rates (absolute, 0=no limit)
+outLim <- 0.001  # outlier percentile (0=don't remove outliers)
 warmUp <- 300    # number of "warm-up" runs
 
 repName <- ""    # report files base name (if "" same baseName)
@@ -342,8 +371,8 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
-# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats
+# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, outliers
 
 
 # ====== Support stuff ======
@@ -404,7 +433,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cl <- makeCluster( min( nStats, nCores ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
-  szData <- oData <- Adata <- gData <- ngData <- ngAdata <- exData <- list( )
+  szData <- oData <- Adata <- gData <- ngData <- ngAdata <- exData <- svData <-
+    bins <- list( )
 
   # run over all experiments individually
   for( k in 1 : nExp ){
@@ -421,6 +451,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     ngAdata[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps, "normA1grow", ] )
     exData[[ k ]] <- as.vector( as.numeric( is.na( poolData[[ k ]][ warmUp : nTsteps, "growth1", ] ) ) )
 
+    # remove NAs
     szData[[ k ]] <- szData[[ k ]][ ! is.na( szData[[ k ]] ) ]
     oData[[ k ]] <- oData[[ k ]][ ! is.na( oData[[ k ]] ) ]
     Adata[[ k ]] <- Adata[[ k ]][ ! is.na( Adata[[ k ]] ) ]
@@ -440,6 +471,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     ng <- stats[[ 4 ]]
     ngA <- stats[[ 5 ]]
     ex <- stats[[ 6 ]]
+
+    # prepare data for Gibrat and scaling variance plots
+    bins[[ k ]] <- size_bins( as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO1match", ] ),
+                              as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO1grow", ] ),
+                              2 * nBins, outLim )
 
     #
     # ------ Build statistics table ------
@@ -496,7 +532,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "autocorr. t-1", "autocorr. t-2" )
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 1.0 )
-    title <- paste( "Pooled firm-level statistics (", legends[k], ")" )
+    title <- paste( "Pooled firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] * nSize ),
                                              " firms / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
                       sector, sep ="\n" )
@@ -505,44 +541,57 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
                paste0( folder, "/", repName, "", k, "_firm1_pool.csv" ) )
+
+
+    # ------ Gibrat law test plot ------
+
+    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gAvg, "log(normalized size of firms)",
+              "Growth rate", paste( "Gibrat law (", legends[ k ], ")" ), sector )
+
+
+    # ------ Scaling variance plot ------
+
+    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gSD, "log(normalized size of firms)",
+              "log(standard deviation of growth rate)",
+              paste( "Scaling of variance of firm size (", legends[ k ], ")" ), sector )
   }
 
-    #
+  #
   # ====== Plot distributions ( overplots )  ======
-    #
+  #
 
   # ------ Size and productivity  distributions ( binned density x log variable in level )  ------
 
   plot_norm( oData, "log(normalized size)", "Binned density",
              "Pooled size (output) distribution ( all experiments )",
-             sector, 0, nBins, legends, colors, lTypes, pTypes )
+             sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_norm( Adata, "log(normalized productivity)", "Binned density",
+  plot_norm( Adata, "log(normalized productivity)", "Binned density",
              "Pooled productivity distribution ( all experiments )",
-             sector, 0, nBins, legends, colors, lTypes, pTypes )
+             sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
-    # ------ Size distributions ( log size x rank )  ------
+  # ------ Size distributions ( log size x rank )  ------
 
   plot_lognorm( szData, "Size", "Rank",
                 "Pooled size (output) distribution ( all experiments )",
-                sector, 0, nBins, legends, colors, lTypes )
+                sector, outLim, nBins, legends, colors, lTypes )
 
-    # ------ Growth rate distributions ( binned density x growth rate )  ------
+  # ------ Growth rate distributions ( binned density x growth rate )  ------
 
-    plot_laplace( gData, "Size growth rate", "Binned density",
+  plot_laplace( gData, "Size growth rate", "Binned density",
                 "Pooled size (output) growth rate distribution ( all experiments )",
                 sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_laplace( ngData, "Normalized size growth rate", "Binned density",
+  plot_laplace( ngData, "Normalized size growth rate", "Binned density",
                 "Pooled size (output) growth rate distribution ( all experiments )",
                 sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
-    plot_laplace( ngAdata, "Normalized productivity growth rate", "Binned density",
+  plot_laplace( ngAdata, "Normalized productivity growth rate", "Binned density",
                 "Pooled productivity growth rate distribution ( all experiments )",
                 sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
   # free memory
-  rm( poolData, szData, oData, Adata, gData, ngData, ngAdata, exData )
+  rm( bins, poolData, szData, oData, Adata, gData, ngData, ngAdata, exData, svData )
   invisible( gc( verbose = FALSE ) )
 
   # Close plot file

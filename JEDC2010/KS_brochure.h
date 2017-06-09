@@ -83,7 +83,7 @@ int DRAW_FIRM( int sector, bool hard )
 		for ( int i = 0; i < 2 * n; ++i )			// try up to 2 times Nmax
 		{
 			rnd = int(RND * 10000) % n + 1;
-			rni = isnan( rnd ) ? *it : rnd;			// try to recover from some float point bugs
+			rni = is_nan( rnd ) ? *it : rnd;			// try to recover from some float point bugs
 			// draw an operating firm
 			if ( ( sector == 1 && ind_op1( rni ) == 1 && ind_ee1( rni ) == 0 ) ||
 				 ( sector == 2 && ind_op2( rni ) == 1 && ind_ee2( rni ) == 0) )
@@ -107,7 +107,7 @@ int DRAW_FIRM( int sector, bool hard )
 	
 	n = ( sector == 1 ) ? F1(1) : F2(1);			// pick effective number of firms
 	rnd = int(RND * 10000) % n;
-	rni = isnan( rnd ) ? 0 : rnd;					// try to recover from some float point bugs
+	rni = is_nan( rnd ) ? 0 : rnd;					// try to recover from some float point bugs
 	advance( it, rni );
 	return *it;
 }

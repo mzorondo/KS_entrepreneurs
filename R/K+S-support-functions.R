@@ -166,16 +166,43 @@ fit_subbotin <- function( x ){
 #	  na.rm: remove missing
 #
 
-remove_outliers <- function( x, quant = 0.25, na.rm = FALSE, ... ) {
+remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
   qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
-  H <- 1.5 * IQR( x, na.rm = na.rm )
+  H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
   y <- x
-  y[x < ( qnt[1] - H ) ] <- NA
-  y[x > ( qnt[2] + H ) ] <- NA
+  y[ x < ( qnt[1] - H ) ] <- NA
+  y[ x > ( qnt[2] + H ) ] <- NA
   if( na.rm )
     y <- y[ ! is.na( y ) ]
   return( y )
 }
+
+
+#
+# ====== function [] = outliers ======
+# Output:
+#  non-outlier positions in vector x
+#
+# Input:
+#   x: series to remove outliers
+#	  quant: limit quantile (0-1)
+#
+
+outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+  if( length( x ) == 0 )
+    return( c( ) )
+  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
+  y <- rep( TRUE, length( x ) )
+  y[ x < ( qnt[ 1 ] - H ) ] <- FALSE
+  y[ x > ( qnt[ 2 ] + H ) ] <- FALSE
+  z <- vector( )
+  for( i in 1 : length( y ) )
+    if( y[ i ] )
+      z <- append( z, i )
+  return( z )
+}
+
 
 #
 # ====== function [] = abs_max ======
@@ -389,14 +416,14 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
+    if( outPerc > 2 * outLim )
       warning( "Too many outliers:", outPerc * 100, "%, series:", k )
 
     rank[[ k ]] <- n - c( 1 : n ) + 1    # rank support for distribution
@@ -495,14 +522,14 @@ plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
+    if( outPerc > 2 * outLim )
       warning( "Too many outliers:", outPerc * 100, "%, series:", k )
 
     hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
@@ -598,14 +625,14 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ abs( xx[[ k ]] ) < outLim ]
+      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 0.01 )
+    if( outPerc > 2 * outLim )
       warning( "Too many outliers:", outPerc * 100, "%, series:", k )
 
     hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
@@ -993,4 +1020,103 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
   # plot regime transition mark
   if( mrk > 0 )
     lines( x = c( mrk, mrk ), y = ylim, lty = 3, col = "black" )
+}
+
+
+#
+# ====== function [] = plot_lin ======
+# Output:
+#  x-y scatter plot against linear model
+#
+# Input:
+#   x, y: vectors of data
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#
+
+plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "" ) {
+
+plot( x, y, type = "p", pch = 1,
+      main = tit, sub = subtit, xlab = xlab, ylab = ylab )
+
+# fit a line to linear model growth SD = alpha + beta * size
+y.lm <- lm( y ~ x, as.data.frame( cbind( x, y ) ) )
+abline( y.lm, col = "gray" )
+
+legend( x = "topright", legend = c( "Data", "Linear fit" ),
+        inset = 0.03, cex = 0.8, lty = c( 1, 1 ), lwd = 2.5,
+        col = c( "black", "gray"), adj = 0.1 )
+
+legend( x = "bottomleft", legend = c( sprintf( "beta = %.4f", coef( summary( y.lm ) )[ 2, 1 ] ),
+                                      sprintf( "std. err. = %.4f", coef( summary( y.lm ) )[ 2, 2 ] ),
+                                      sprintf( "p-val. = %.4f", coef( summary( y.lm ) )[ 2, 4 ] ) ,
+                                      sprintf( "adj. R2 = %.4f", summary( y.lm )$adj.r.squared ) ),
+        inset = 0.03, cex = 0.8, adj = 0.1 )
+}
+
+
+#
+# ====== function [] = size_bins ======
+# Output:
+#   Statistic bins grouped by firm size s
+#
+# Input:
+#   s: sizes of firms (in logs)
+#	  g: size growth rates (contemporaneous to s)
+#	  bins: number of bins to use
+#	  outLim: absolute outliers limit for growth rate (0=none)
+#
+
+size_bins <- function( s, g, bins = 30, outLim = 0 ) {
+
+  # build data analysis matrix, samples in rows
+  xx <- cbind( s, g )
+
+  # remove rows without growth and outliers
+  xx <- xx[ ! is.na( xx[ , 1 ] ), , drop = FALSE ]
+  xx <- xx[ ! is.na( xx[ , 2 ] ), , drop = FALSE ]
+  if( outLim > 0 ) {
+    iniLen <- nrow( xx )           # initial number of observations
+    xx <- xx[ outliers( xx[ , 1 ], outLim ), , drop = FALSE ]
+    xx <- xx[ outliers( xx[ , 2 ], outLim ), , drop = FALSE ]
+
+    outPerc <- ( iniLen - nrow( xx ) ) / iniLen
+    if( outPerc > 2 * outLim )
+      warning( "Too many outliers:", outPerc * 100, "%" )
+  }
+
+  # resample, reducing number of samples
+  if( nrow( xx ) > 10 * maxSample )
+    xx <- xx[ sample( nrow( xx ), 10 * maxSample ), ]
+
+  # sort by size
+  xx <- xx[ order( xx[ , 1 ] ), , drop = FALSE ]
+
+  # create a list of bins inside a list of cases
+  binsSet <- list( )
+  binsSAvg <- binsGAvg <- binsGSD <- vector( "numeric" )
+
+  # organize data set into bins
+  bins <- hist( xx[ , 1 ], breaks = bins, plot = F ) # define bins limits
+
+  j <- 1                                            # start reading first obs
+  for( i in 1 : ( length( bins$breaks ) - 1 ) ){    # for all bins
+
+    binsSet[[ i ]] <- matrix( nrow = 0, ncol = 2 ) # create empty matrix for bins
+
+    # scan till the end of dataset or for all members of bin
+    while( j <= nrow( xx ) && xx[ j, 1 ] < bins$breaks[ i + 1 ] ){
+      # add observation to the bin and move to next obs
+      binsSet[[ i ]] <- rbind( binsSet[[ i ]], xx[ j, ],
+                               deparse.level = 0, make.row.names = FALSE )
+      j <- j + 1
+    }
+
+    # calculate average of size and SD of growth for each bin
+    binsSAvg <- append( binsSAvg, mean( binsSet[[ i ]][ , 1 ] ) )
+    binsGAvg <- append( binsGAvg, mean( binsSet[[ i ]][ , 2 ] ) )
+    binsGSD <- append( binsGSD, log( sd( binsSet[[ i ]][ , 2 ] ) ) )
+  }
+
+  return( list( sAvg = binsSAvg, gAvg = binsGAvg, gSD = binsGSD ) )
 }

@@ -25,13 +25,13 @@
 #include "JEDC2010/KS_country.h"				// K+S class definitions
 #include "fun_KS_support.h"						// K+S support C++ functions
 
+// define variables to use in equations
+#define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
+
 
 /*============================== LSD EQUATIONS ===============================*/
 
 MODELBEGIN
-
-// define variables to use in equations
-#define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
 
 // The equation files below contains all LSD equations, organized by the
 // container object.
