@@ -18,14 +18,14 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
-expVal <- c( "Competitive switch" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2" )
-addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "normA2", "normRW2", "normSK2",
-                 "normO2grow", "lnormO2grow", "normA2grow", "normRW2grow",
-                 "normSK2grow", "normApreChg2", "normApostChg2", "normRWpreChg2",
-                 "normRWpostChg2" )
+addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
+                 "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
+                 "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
+                 "normRWpreChg2", "normRWpostChg2" )
 sector <- "( Consumption-goods sector )"
 
 
@@ -221,7 +221,6 @@ readExp <- function( exper ) {
                                                  log( dataSet[ i - 1, "normRW2", j, m ] )
             dataSet[ i, "normSK2grow", j, m ] <- log( dataSet[ i, "normSK2", j, m ] ) -
                                                  log( dataSet[ i - 1, "normSK2", j, m ] )
-            dataSet[ i, "lnormO2match", j, m ] <- dataSet[ i, "lnormO2", j, m ]
 
             if( ! is.finite( dataSet[ i, "normO2grow", j, m ] ) )
               dataSet[ i, "normO2grow", j, m ] <- NA
@@ -236,12 +235,15 @@ readExp <- function( exper ) {
           if( is.finite( dataSet[ i, "lnormO2", j, m ] ) &&
               is.finite( dataSet[ i - 1, "lnormO2", j, m ] ) ) {
 
+            dataSet[ i, "lnormO2match", j, m ] <- dataSet[ i, "lnormO2", j, m ]
+            dataSet[ i, "lnormO2matchLag", j, m ] <- dataSet[ i - 1, "lnormO2", j, m ]
             dataSet[ i, "lnormO2grow", j, m ] <- dataSet[ i, "lnormO2", j, m ] -
                                                  dataSet[ i - 1, "lnormO2", j, m ]
 
             if( ! is.finite( dataSet[ i, "lnormO2grow", j, m ] ) ) {
               dataSet[ i, "lnormO2grow", j, m ] <- NA
               dataSet[ i, "lnormO2match", j, m ] <- NA
+              dataSet[ i, "lnormO2matchLag", j, m ] <- NA
             }
           }
         }
@@ -539,6 +541,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # prepare data for Gibrat and scaling variance plots
     bins[[ k ]] <- size_bins( as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2match", ] ),
+                              as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2matchLag", ] ),
                               as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2grow", ] ),
                               2 * nBins, outLim )
 
@@ -628,15 +631,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Gibrat law test plot ------
 
-    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gAvg, "log(normalized size of firms)",
-              "Growth rate", paste( "Gibrat law (", legends[ k ], ")" ), sector )
+    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg,
+              "log(normalized size of firms in t-1)",
+              "log(normalized size of firms in t)",
+              paste( "Gibrat law (", legends[ k ], ")" ), sector )
 
 
     # ------ Scaling variance plot ------
 
-    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gSD, "log(normalized size of firms)",
+    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gSD,
+              "log(normalized size of firms)",
               "log(standard deviation of growth rate)",
-              paste( "Scaling of variance of firm size (", legends[ k ], ")" ), sector )
+              paste( "Scaling of variance of firm size (",
+                     legends[ k ], ")" ), sector )
   }
 
   #

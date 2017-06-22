@@ -1061,27 +1061,30 @@ legend( x = "bottomleft", legend = c( sprintf( "beta = %.4f", coef( summary( y.l
 #   Statistic bins grouped by firm size s
 #
 # Input:
-#   s: sizes of firms (in logs)
-#	  g: size growth rates (contemporaneous to s)
+#   s: sizes of firms in t (in logs)
+#   s: sizes of firms in t-1 (in logs)
+#	  g: size growth rates from t-1 to t
 #	  bins: number of bins to use
 #	  outLim: absolute outliers limit for growth rate (0=none)
 #
 
-size_bins <- function( s, g, bins = 30, outLim = 0 ) {
+size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
 
   # build data analysis matrix, samples in rows
-  xx <- cbind( s, g )
+  xx <- cbind( s, sLag, g )
 
   # remove rows without growth and outliers
   xx <- xx[ ! is.na( xx[ , 1 ] ), , drop = FALSE ]
   xx <- xx[ ! is.na( xx[ , 2 ] ), , drop = FALSE ]
+  xx <- xx[ ! is.na( xx[ , 3 ] ), , drop = FALSE ]
   if( outLim > 0 ) {
     iniLen <- nrow( xx )           # initial number of observations
     xx <- xx[ outliers( xx[ , 1 ], outLim ), , drop = FALSE ]
     xx <- xx[ outliers( xx[ , 2 ], outLim ), , drop = FALSE ]
+    xx <- xx[ outliers( xx[ , 3 ], outLim ), , drop = FALSE ]
 
     outPerc <- ( iniLen - nrow( xx ) ) / iniLen
-    if( outPerc > 2 * outLim )
+    if( outPerc > 2 * outLim && outPerc > 0.05 )
       warning( "Too many outliers:", outPerc * 100, "%" )
   }
 
@@ -1090,22 +1093,22 @@ size_bins <- function( s, g, bins = 30, outLim = 0 ) {
     xx <- xx[ sample( nrow( xx ), 10 * maxSample ), ]
 
   # sort by size
-  xx <- xx[ order( xx[ , 1 ] ), , drop = FALSE ]
+  xx <- xx[ order( xx[ , 2 ] ), , drop = FALSE ]
 
   # create a list of bins inside a list of cases
   binsSet <- list( )
   binsSAvg <- binsGAvg <- binsGSD <- vector( "numeric" )
 
   # organize data set into bins
-  bins <- hist( xx[ , 1 ], breaks = bins, plot = F ) # define bins limits
+  bins <- hist( xx[ , 2 ], breaks = bins, plot = F ) # define bins limits
 
   j <- 1                                            # start reading first obs
   for( i in 1 : ( length( bins$breaks ) - 1 ) ){    # for all bins
 
-    binsSet[[ i ]] <- matrix( nrow = 0, ncol = 2 ) # create empty matrix for bins
+    binsSet[[ i ]] <- matrix( nrow = 0, ncol = 3 ) # create empty matrix for bins
 
     # scan till the end of dataset or for all members of bin
-    while( j <= nrow( xx ) && xx[ j, 1 ] < bins$breaks[ i + 1 ] ){
+    while( j <= nrow( xx ) && xx[ j, 2 ] < bins$breaks[ i + 1 ] ){
       # add observation to the bin and move to next obs
       binsSet[[ i ]] <- rbind( binsSet[[ i ]], xx[ j, ],
                                deparse.level = 0, make.row.names = FALSE )
@@ -1114,9 +1117,10 @@ size_bins <- function( s, g, bins = 30, outLim = 0 ) {
 
     # calculate average of size and SD of growth for each bin
     binsSAvg <- append( binsSAvg, mean( binsSet[[ i ]][ , 1 ] ) )
-    binsGAvg <- append( binsGAvg, mean( binsSet[[ i ]][ , 2 ] ) )
-    binsGSD <- append( binsGSD, log( sd( binsSet[[ i ]][ , 2 ] ) ) )
+    binsSLagAvg <- append( binsSAvg, mean( binsSet[[ i ]][ , 2 ] ) )
+    binsGAvg <- append( binsGAvg, mean( binsSet[[ i ]][ , 3 ] ) )
+    binsGSD <- append( binsGSD, log( sd( binsSet[[ i ]][ , 3 ] ) ) )
   }
 
-  return( list( sAvg = binsSAvg, gAvg = binsGAvg, gSD = binsGSD ) )
+  return( list( sAvg = binsSAvg, sLagAvg = binsSLagAvg, gAvg = binsGAvg, gSD = binsGSD ) )
 }
