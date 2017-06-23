@@ -11,14 +11,14 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                     # data files base name (same as .lsd file)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
-expVal <- c( "Competitive switch" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
 logVars <- c( "GDP", "Am", "w", "rw" )
@@ -237,8 +237,7 @@ warmUpStat<- 300    # warm-up runs to evaluate all statistics
 smoothing <- 1e5    # HP filter smoothing factor (lambda)
 numSeries <- 10     # number of Shimer statistics to create
 numParam  <- 5      # number of MC parameters to be estimated
-limOutl   <- 0.15   # quantile limits for graphs
-remOutl   <- TRUE   # remove outliers from graphs computations?
+limOutl   <- 0.05   # quantile extreme limits for graphs (0=none)
 crisisTh  <- -0.03  # crisis growth threshold
 crisisLen <- 3      # crisis minimum duration (periods)
 
@@ -482,7 +481,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ==== Plot graphs ====
     #
 
-    if( remOutl ) {
+    if( limOutl > 0 ) {
       subTitle <- paste0( "Outliers removed, included percentiles = ",
                           limOutl * 100, "-", ( 1 - limOutl ) * 100,
                           " / MC case = ", mcCase, " / period = ", warmUpStat, " - ", nTsteps )
@@ -492,40 +491,35 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ---- Beveridge curve ----
 
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ],
-             quant = limOutl, rm.outl = remOutl,
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 2, , k ], quant = limOutl,
              tit = paste( "Beveridge curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Vacancy rate" )
 
     # ---- Matching function ----
 
-    plot_xy( shimer.series[ 3, , k ], shimer.series[ 4, , k ],
-             quant = limOutl, rm.outl = remOutl,
+    plot_xy( shimer.series[ 3, , k ], shimer.series[ 4, , k ], quant = limOutl,
              tit = paste( "Matching function (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Vacancies/unemployment ratio", ylab = "Job-finding rate" )
 
     # ---- Wage curve ----
 
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 7, , k ],
-             quant = limOutl, rm.outl = remOutl,
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 7, , k ], quant = limOutl,
              tit = paste( "Wage curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Log real wage" )
 
     # ---- Phillips curve ----
 
-    plot_xy( shimer.series[ 1, , k ], shimer.series[ 8, , k ],
-             quant = limOutl, rm.outl = remOutl,
+    plot_xy( shimer.series[ 1, , k ], shimer.series[ 8, , k ], quant = limOutl,
              tit = paste( "Phillips curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment rate", ylab = "Log nominal wage change" )
 
     # ---- Okun curve ----
 
-    plot_xy( shimer.series[ 9, , k ], shimer.series[ 10, , k ],
-             quant = limOutl, rm.outl = remOutl,
+    plot_xy( shimer.series[ 9, , k ], shimer.series[ 10, , k ], quant = limOutl,
              tit = paste( "Okun curve (", legends[k], ")" ),
              subtit = subTitle,
              xlab = "Unemployment change", ylab = "GDP growth" )

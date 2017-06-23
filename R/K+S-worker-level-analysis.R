@@ -11,14 +11,14 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                     # data files base name (same as .lsd file)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
-expVal <- c( "Competitive switch" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Worker-level variables to use
 workerVar <- c( "_rw", "_s", "_Tu" )
@@ -189,11 +189,11 @@ readExp <- function( exper ) {
             dataSet[ i, "normTUgrow", j, m ] <- log( dataSet[ i, "normTU", j, m ] ) -
                                                 log( dataSet[ i - 1, "normTU", j, m ] )
 
-          if( ! is.finite( dataSet[ i, "normRWgrow", j, m ] ) )
+          if( is.infinite( dataSet[ i, "normRWgrow", j, m ] ) )
             dataSet[ i, "normRWgrow", j, m ] <- NA
-          if( ! is.finite( dataSet[ i, "normSKgrow", j, m ] ) )
+          if( is.infinite( dataSet[ i, "normSKgrow", j, m ] ) )
             dataSet[ i, "normSKgrow", j, m ] <- NA
-          if( ! is.finite( dataSet[ i, "normTUgrow", j, m ] ) )
+          if( is.infinite( dataSet[ i, "normTUgrow", j, m ] ) )
             dataSet[ i, "normTUgrow", j, m ] <- NA
         }
       }

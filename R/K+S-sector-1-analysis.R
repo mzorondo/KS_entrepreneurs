@@ -11,19 +11,19 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                     # data files base name (same as .lsd file)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
-expVal <- c( "Competitive switch" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A1", "_size1", "_growth1" )
-addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "normA1", "normO1grow",
-                 "lnormO1grow", "normA1grow" )
+addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "lnormO1matchLag",
+                 "normA1", "normO1grow", "lnormO1grow", "normA1grow" )
 sector <- "( Capital-goods sector )"
 
 
@@ -174,7 +174,7 @@ readExp <- function( exper ) {
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
-          if( is.finite( dataSet[ i - 1, "size1", j, m ] ) ){
+          if( ! is.na( dataSet[ i - 1, "size1", j, m ] ) ){
 
             # Size, normalized sales and productivity growth
             dataSet[ i, "normO1grow", j, m ] <- log( dataSet[ i, "normO1", j, m ] ) -
@@ -182,23 +182,24 @@ readExp <- function( exper ) {
             dataSet[ i, "normA1grow", j, m ] <- log( dataSet[ i, "normA1", j, m ] ) -
                                                 log( dataSet[ i - 1, "normA1", j, m ] )
 
-            dataSet[ i, "lnormO1match", j, m ] <- dataSet[ i, "lnormO1", j, m ]
-
-            if( ! is.finite( dataSet[ i, "normO1grow", j, m ] ) )
+            if( is.infinite( dataSet[ i, "normO1grow", j, m ] ) )
               dataSet[ i, "normO1grow", j, m ] <- NA
-            if( ! is.finite( dataSet[ i, "normA1grow", j, m ] ) )
+            if( is.infinite( dataSet[ i, "normA1grow", j, m ] ) )
               dataSet[ i, "normA1grow", j, m ] <- NA
           }
 
           if( is.finite( dataSet[ i, "lnormO1", j, m ] ) &&
               is.finite( dataSet[ i - 1, "lnormO1", j, m ] ) ) {
 
+            dataSet[ i, "lnormO1match", j, m ] <- dataSet[ i, "lnormO1", j, m ]
+            dataSet[ i, "lnormO1matchLag", j, m ] <- dataSet[ i - 1, "lnormO1", j, m ]
             dataSet[ i, "lnormO1grow", j, m ] <- dataSet[ i, "lnormO1", j, m ] -
                                                  dataSet[ i - 1, "lnormO1", j, m ]
 
             if( ! is.finite( dataSet[ i, "lnormO1grow", j, m ] ) ) {
               dataSet[ i, "lnormO1grow", j, m ] <- NA
               dataSet[ i, "lnormO1match", j, m ] <- NA
+              dataSet[ i, "lnormO1matchLag", j, m ] <- NA
             }
           }
         }
@@ -372,7 +373,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, outliers
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
 
 
 # ====== Support stuff ======
@@ -474,8 +475,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # prepare data for Gibrat and scaling variance plots
     bins[[ k ]] <- size_bins( as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO1match", ] ),
+                              as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO1matchLag", ] ),
                               as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO1grow", ] ),
-                              2 * nBins, outLim )
+                              bins = 2 * nBins, outLim = outLim )
 
     #
     # ------ Build statistics table ------
@@ -545,15 +547,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Gibrat law test plot ------
 
-    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gAvg, "log(normalized size of firms)",
-              "Growth rate", paste( "Gibrat law (", legends[ k ], ")" ), sector )
-
+    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg1,
+              "log(normalized size of firms in t-1)",
+              "log(normalized size of firms in t)",
+              paste( "Gibrat law (", legends[ k ], ")" ), sector )
 
     # ------ Scaling variance plot ------
 
-    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gSD, "log(normalized size of firms)",
+    plot_lin( bins[[ k ]]$sAvg2, bins[[ k ]]$gSD,
+              "log(normalized size of firms)",
               "log(standard deviation of growth rate)",
-              paste( "Scaling of variance of firm size (", legends[ k ], ")" ), sector )
+              paste( "Scaling of variance of firm size (",
+                     legends[ k ], ")" ), sector )
   }
 
   #

@@ -156,9 +156,9 @@ fit_subbotin <- function( x ){
 
 
 #
-# ====== function [] = remove_outliers ======
+# ====== function [] = remove_extremes ======
 # Output:
-#  Series containing non-outlier values
+#  Series containing values outside defined quantiles
 #
 # Input:
 #   x: series to remove outliers
@@ -166,12 +166,13 @@ fit_subbotin <- function( x ){
 #	  na.rm: remove missing
 #
 
-remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+remove_extremes <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+  if( length( x ) == 0 )
+    return( c( ) )
   qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
-  H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
   y <- x
-  y[ x < ( qnt[1] - H ) ] <- NA
-  y[ x > ( qnt[2] + H ) ] <- NA
+  y[ x < qnt[1] ] <- NA
+  y[ x > qnt[2] ] <- NA
   if( na.rm )
     y <- y[ ! is.na( y ) ]
   return( y )
@@ -181,7 +182,7 @@ remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 #
 # ====== function [] = outliers ======
 # Output:
-#  non-outlier positions in vector x
+#  outlier positions in vector x
 #
 # Input:
 #   x: series to remove outliers
@@ -189,6 +190,32 @@ remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 #
 
 outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+  if( length( x ) == 0 )
+    return( c( ) )
+  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
+  y <- rep( FALSE, length( x ) )
+  y[ x < ( qnt[ 1 ] - H ) ] <- TRUE
+  y[ x > ( qnt[ 2 ] + H ) ] <- TRUE
+  z <- vector( )
+  for( i in 1 : length( y ) )
+    if( y[ i ] )
+      z <- append( z, i )
+  return( z )
+}
+
+
+#
+# ====== function [] = nOutliers ======
+# Output:
+#  non-outlier positions in vector x
+#
+# Input:
+#   x: series to remove outliers
+#	  quant: limit quantile (0-1)
+#
+
+nOutliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
   if( length( x ) == 0 )
     return( c( ) )
   qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
@@ -205,9 +232,74 @@ outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 
 
 #
+# ====== function [] = remove_outliers ======
+# Output:
+#  Series containing non-outlier values
+#
+# Input:
+#   x: series to remove outliers
+#	  quant: limit quantile (0-1)
+#	  na.rm: remove missing
+#
+
+remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
+  if( length( x ) == 0 )
+    return( c( ) )
+  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
+  y <- x
+  y[ x < ( qnt[1] - H ) ] <- NA
+  y[ x > ( qnt[2] + H ) ] <- NA
+  if( na.rm )
+    y <- y[ ! is.na( y ) ]
+  return( y )
+}
+
+
+#
+# ====== function [] = remove_outliers_table ======
+# Output:
+#  Table of series containing non-outlier values
+#  All lines containing NAs are removed
+#
+# Input:
+#   x: table of series (columns) to remove outliers
+#	  quant: limit quantile (0-1)
+#
+
+remove_outliers_table <- function( x, quant = 0.25, ... ) {
+
+  if( nrow( x ) == 0 )
+    return( c( ) )
+
+  iniLen <- nrow( x )        # initial number of observations
+  outList <- vector( "numeric" )
+
+  # remove NAs first
+  for( i in 1 : ncol( x ) )
+    x <- x[ ! is.na( x[ , i ] ), , drop = FALSE ]
+
+  # remove NAs and identify outliers for each series
+  for( i in 1 : ncol( x ) )
+    outList <- append( outList, outliers( x[ , i ], quant, na.rm = TRUE, ... ) )
+
+  # remove duplicates and sort list
+  outList <- sort( unique( outList ) )
+
+  # check abnormal number of outliers
+  outPerc <- length( outList ) / iniLen
+  if( outPerc > 2 * quant && outPerc > 0.05 )
+    warning( "Too many outliers:", outPerc * 100, "%" )
+
+  # remove outliers' lines from table
+  return( x[ - outList, , drop = FALSE ] )
+}
+
+
+#
 # ====== function [] = abs_max ======
 # Output:
-#  Series to find absolute maximum (excluding outliers)
+#  Series to find absolute maximum (excluding extremes)
 #
 # Input:
 #   x: series to analyze
@@ -216,7 +308,7 @@ outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 #
 
 abs_max <- function( x, quant = 0.25 ) {
-  y <- remove_outliers( x, quant = quant, na.rm = TRUE )
+  y <- remove_extremes( x, quant = quant, na.rm = TRUE )
   return( max( max( y ), - min( y ) ) )
 }
 
@@ -224,7 +316,7 @@ abs_max <- function( x, quant = 0.25 ) {
 #
 # ====== function [] = lm_outl( ======
 # Output:
-#  linear regression result, not considering outliers
+#  linear regression result, not considering extremes
 #
 # Input:
 #   x, y: series to regress
@@ -235,8 +327,8 @@ abs_max <- function( x, quant = 0.25 ) {
 lm_outl <- function( y, x, quant = 0.05, rm.outl = TRUE ){
 
   if( rm.outl ){
-    x <- remove_outliers( x, quant = quant )
-    y <- remove_outliers( y, quant = quant )
+    x <- remove_extremes( x, quant = quant, na.rm = FALSE )
+    y <- remove_extremes( y, quant = quant, na.rm = FALSE )
   }
 
   return( lm( y ~ x ) )
@@ -416,7 +508,7 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
+      xx[[ k ]] <- xx[[ k ]][ nOutliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
@@ -522,7 +614,7 @@ plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
+      xx[[ k ]] <- xx[[ k ]][ nOutliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
@@ -625,7 +717,7 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
     xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
     iniLen <- length( xx[[ k ]] )        # initial number of observations
     if( outLim > 0 )                     # remove outliers
-      xx[[ k ]] <- xx[[ k ]][ outliers( xx[[ k ]], outLim ) ]
+      xx[[ k ]] <- xx[[ k ]][ nOutliers( xx[[ k ]], outLim ) ]
     n <- length( xx[[ k ]] )             # final number of observations
     if( n == 0 ){
       warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
@@ -918,23 +1010,24 @@ plot_bpf <- function( x, pl, pu, nfix, mask, resc = NA, mrk = -1,
 #
 # ====== function [] = plot_xy ======
 # Output:
-#   X-Y plot of 2 series, trend line and outliers control
+#   X-Y plot of 2 series, trend line and extremes control
 #
 # Input:
 #   x, y: series to plot
-#	  quant: limit quantile (0-1) to show in plot
-#   rm.outl: remove outliers from plot (T/F)
+#   na.rm: remove NAs from plot
+#	  outLim: outliers quantile limit (0=none)
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #
 
-plot_xy <- function( x, y, quant = 0.0, rm.outl = FALSE, xlab = "",
+plot_xy <- function( x, y, quant = 0.25, xlab = "",
                      ylab = "", tit = "", subtit = "" ){
 
-  if( rm.outl ){
-    x <- remove_outliers( x, quant = quant )
-    y <- remove_outliers( y, quant = quant )
-  }
+  # build data analysis matrix, samples in rows
+  xy <- cbind( x, y )
+
+  x <- remove_extremes( x, quant = quant, na.rm = FALSE )
+  y <- remove_extremes( y, quant = quant, na.rm = FALSE )
 
   mX <- abs_max( x, quant = quant )
   mY <- abs_max( y, quant = quant )
@@ -1032,26 +1125,36 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
 #   x, y: vectors of data
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
+#   invleg: invert legends positions
 #
 
-plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "" ) {
+plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "",
+                      invleg = FALSE ) {
 
-plot( x, y, type = "p", pch = 1,
-      main = tit, sub = subtit, xlab = xlab, ylab = ylab )
+  plot( x, y, type = "p", pch = 1,
+        main = tit, sub = subtit, xlab = xlab, ylab = ylab )
 
-# fit a line to linear model growth SD = alpha + beta * size
-y.lm <- lm( y ~ x, as.data.frame( cbind( x, y ) ) )
-abline( y.lm, col = "gray" )
+  # fit a line to linear model growth SD = alpha + beta * size
+  y.lm <- lm( y ~ x, as.data.frame( cbind( x, y ) ) )
+  abline( y.lm, col = "gray" )
 
-legend( x = "topright", legend = c( "Data", "Linear fit" ),
-        inset = 0.03, cex = 0.8, lty = c( 1, 1 ), lwd = 2.5,
-        col = c( "black", "gray"), adj = 0.1 )
+  if( invleg ) {
+    l1 = "bottomright"
+    l2 = "topleft"
+  } else {
+    l1 = "topright"
+    l2 = "bottomleft"
+  }
 
-legend( x = "bottomleft", legend = c( sprintf( "beta = %.4f", coef( summary( y.lm ) )[ 2, 1 ] ),
-                                      sprintf( "std. err. = %.4f", coef( summary( y.lm ) )[ 2, 2 ] ),
-                                      sprintf( "p-val. = %.4f", coef( summary( y.lm ) )[ 2, 4 ] ) ,
-                                      sprintf( "adj. R2 = %.4f", summary( y.lm )$adj.r.squared ) ),
-        inset = 0.03, cex = 0.8, adj = 0.1 )
+  legend( x = l1, legend = c( "Data", "Linear fit" ),
+          inset = 0.03, cex = 0.8, lty = c( 1, 1 ), lwd = 2.5,
+          col = c( "black", "gray"), adj = 0.1 )
+
+  legend( x = l2, legend = c( sprintf( "beta = %.4f", coef( summary( y.lm ) )[ 2, 1 ] ),
+                              sprintf( "std. err. = %.4f", coef( summary( y.lm ) )[ 2, 2 ] ),
+                              sprintf( "p-val. = %.4f", coef( summary( y.lm ) )[ 2, 4 ] ) ,
+                              sprintf( "adj. R2 = %.4f", summary( y.lm )$adj.r.squared ) ),
+          inset = 0.03, cex = 0.8, adj = 0.1 )
 }
 
 
@@ -1073,54 +1176,60 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
   # build data analysis matrix, samples in rows
   xx <- cbind( s, sLag, g )
 
-  # remove rows without growth and outliers
-  xx <- xx[ ! is.na( xx[ , 1 ] ), , drop = FALSE ]
-  xx <- xx[ ! is.na( xx[ , 2 ] ), , drop = FALSE ]
-  xx <- xx[ ! is.na( xx[ , 3 ] ), , drop = FALSE ]
-  if( outLim > 0 ) {
-    iniLen <- nrow( xx )           # initial number of observations
-    xx <- xx[ outliers( xx[ , 1 ], outLim ), , drop = FALSE ]
-    xx <- xx[ outliers( xx[ , 2 ], outLim ), , drop = FALSE ]
-    xx <- xx[ outliers( xx[ , 3 ], outLim ), , drop = FALSE ]
-
-    outPerc <- ( iniLen - nrow( xx ) ) / iniLen
-    if( outPerc > 2 * outLim && outPerc > 0.05 )
-      warning( "Too many outliers:", outPerc * 100, "%" )
-  }
-
   # resample, reducing number of samples
   if( nrow( xx ) > 10 * maxSample )
     xx <- xx[ sample( nrow( xx ), 10 * maxSample ), ]
 
-  # sort by size
-  xx <- xx[ order( xx[ , 2 ] ), , drop = FALSE ]
+  # remove outliers
+  if( outLim > 0 )
+    xx <- remove_outliers_table( xx, quant = outLim )
 
-  # create a list of bins inside a list of cases
-  binsSet <- list( )
-  binsSAvg <- binsGAvg <- binsGSD <- vector( "numeric" )
+  # sort by size in t/t-1 (test scaling variance/Gibrat)
+  xx1 <- xx[ order( xx[ , 1 ] ), , drop = FALSE ]
+  xx2 <- xx[ order( xx[ , 2 ] ), , drop = FALSE ]
 
-  # organize data set into bins
-  bins <- hist( xx[ , 2 ], breaks = bins, plot = F ) # define bins limits
+  # organize data set into bins by size in t/t-1
+  bins1 <- hist( xx[ , 1 ], breaks = bins, plot = F ) # define bins limits
+  bins2 <- hist( xx[ , 2 ], breaks = bins, plot = F )
 
-  j <- 1                                            # start reading first obs
-  for( i in 1 : ( length( bins$breaks ) - 1 ) ){    # for all bins
+  sAvg1 <- sAvg2 <- sLagAvg <- gAvg <- gSD <- vector( "numeric" )
 
-    binsSet[[ i ]] <- matrix( nrow = 0, ncol = 3 ) # create empty matrix for bins
+  # do it first for Gibrat stats (reference is s(t-1))
+  j <- 1                                 # start reading first obs
+  for( i in 1 : length( bins1$mids ) ) { # for all bins
+    # create empty matrix for bins
+    set <- matrix( nrow = 0, ncol = 3 )
 
     # scan till the end of dataset or for all members of bin
-    while( j <= nrow( xx ) && xx[ j, 2 ] < bins$breaks[ i + 1 ] ){
+    while( j <= nrow( xx1 ) && xx1[ j, 1 ] < bins1$breaks[ i + 1 ] ) {
       # add observation to the bin and move to next obs
-      binsSet[[ i ]] <- rbind( binsSet[[ i ]], xx[ j, ],
-                               deparse.level = 0, make.row.names = FALSE )
+      set <- rbind( set, xx1[ j, ], deparse.level = 0, make.row.names = FALSE )
       j <- j + 1
     }
 
-    # calculate average of size and SD of growth for each bin
-    binsSAvg <- append( binsSAvg, mean( binsSet[[ i ]][ , 1 ] ) )
-    binsSLagAvg <- append( binsSAvg, mean( binsSet[[ i ]][ , 2 ] ) )
-    binsGAvg <- append( binsGAvg, mean( binsSet[[ i ]][ , 3 ] ) )
-    binsGSD <- append( binsGSD, log( sd( binsSet[[ i ]][ , 3 ] ) ) )
+    # calculate average of size (t/t-1), growth rate and SD of growth for each bin
+    sAvg1 <- append( sAvg1, mean( set[ , 1 ] ) )
+    sLagAvg <- append( sLagAvg, mean( set[ , 2 ] ) )
   }
 
-  return( list( sAvg = binsSAvg, sLagAvg = binsSLagAvg, gAvg = binsGAvg, gSD = binsGSD ) )
+  # then redo it for scaling variance stats (reference is s(t))
+  j <- 1                                 # start reading first obs
+  for( i in 1 : length( bins2$mids ) ) { # for all bins
+    # create empty matrix for bins
+    set <- matrix( nrow = 0, ncol = 3 )
+
+    # scan till the end of dataset or for all members of bin
+    while( j <= nrow( xx2 ) && xx2[ j, 2 ] < bins2$breaks[ i + 1 ] ) {
+      # add observation to the bin and move to next obs
+      set <- rbind( set, xx2[ j, ], deparse.level = 0, make.row.names = FALSE )
+      j <- j + 1
+    }
+
+    # calculate average of size (t/t-1), growth rate and SD of growth for each bin
+    sAvg2 <- append( sAvg2, mean( set[ , 1 ] ) )
+    gAvg <- append( gAvg, mean( set[ , 3 ] ) )
+    gSD <- append( gSD, log( sd( set[ , 3 ] ) ) )
+  }
+
+  return( list( sAvg1 = sAvg1, sAvg2 = sAvg2, sLagAvg = sLagAvg, gAvg = gAvg, gSD = gSD ) )
 }

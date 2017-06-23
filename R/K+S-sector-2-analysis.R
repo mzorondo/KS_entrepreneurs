@@ -11,7 +11,7 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                     # data files base name (same as .lsd file)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
@@ -144,6 +144,7 @@ readExp <- function( exper ) {
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
+      # clean size vector
       size2 <- as.vector( dataSet[ i, "size2", , m ] )
       size2 <- size2[ is.finite( size2 ) ]
       size2 <- size2[ size2 >= 1 ]
@@ -417,7 +418,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, outliers
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
 
 
 # ====== Support stuff ======
@@ -543,7 +544,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     bins[[ k ]] <- size_bins( as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2match", ] ),
                               as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2matchLag", ] ),
                               as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2grow", ] ),
-                              2 * nBins, outLim )
+                              bins = 2 * nBins, outLim = outLim )
 
     #
     # ------ Build statistics table ------
@@ -631,19 +632,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Gibrat law test plot ------
 
-    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg,
+    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg1,
               "log(normalized size of firms in t-1)",
               "log(normalized size of firms in t)",
-              paste( "Gibrat law (", legends[ k ], ")" ), sector )
+              tit = paste( "Gibrat law (", legends[ k ], ")" ),
+              subtit = sector, invleg = TRUE )
 
 
     # ------ Scaling variance plot ------
 
-    plot_lin( bins[[ k ]]$sAvg, bins[[ k ]]$gSD,
+    plot_lin( bins[[ k ]]$sAvg2, bins[[ k ]]$gSD,
               "log(normalized size of firms)",
               "log(standard deviation of growth rate)",
-              paste( "Scaling of variance of firm size (",
-                     legends[ k ], ")" ), sector )
+              tit = paste( "Scaling of variance of firm size (", legends[ k ], ")" ),
+              subtit = sector )
   }
 
   #

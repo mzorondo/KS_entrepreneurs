@@ -11,14 +11,14 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim"                     # data files base name (same as .lsd file)
+baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments (partially build)
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
-expVal <- c( "Competitive switch" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
@@ -953,57 +953,57 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       rw.sd[j] <- sd(rw.bpf$cycle[ TmaskBpf, 1 ])
 
       # Build the correlation structures
-      gdp.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                          gdp.bpf$cycle[ TmaskBpf, 1 ],
-                          lag.max = lags, plot = F)
-      cReal.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                            cReal.bpf$cycle[ TmaskBpf, 1 ],
-                            lag.max = lags, plot = F)
-      iR.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                         iR.bpf$cycle[ TmaskBpf, 1 ],
-                         lag.max = lags, plot = F)
-      Am.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                         Am.bpf$cycle[ TmaskBpf, 1 ],
-                         lag.max = lags, plot = F)
-      rw.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                              rw.bpf$cycle[ TmaskBpf, 1 ],
-                         lag.max = lags, plot = F)
-      totDeb.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                             totDeb.bpf$cycle[ TmaskBpf, 1 ],
-                             lag.max = lags, plot = F)
-      liqSale.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                              liqSale.bpf$cycle[ TmaskBpf, 1 ],
-                              lag.max = lags, plot = F)
-      bankrup.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                              bankrup.bpf$cycle[ TmaskBpf, 1 ],
-                              lag.max = lags, plot = F)
-      EItot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                            EItot.bpf$cycle[ TmaskBpf, 1 ],
-                            lag.max = lags, plot = F)
-      dNtot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                            dNtot.bpf$cycle[ TmaskBpf, 1 ],
-                            lag.max = lags, plot = F)
-      Mutot.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                            Mutot.bpf$cycle[ TmaskBpf, 1 ],
-                            lag.max = lags, plot = F)
-      U.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
+      gdp.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                           gdp.bpf$cycle[ TmaskBpf, 1 ],
+                           lag.max = lags, plot = FALSE, na.action = na.pass )
+      cReal.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             cReal.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = FALSE, na.action = na.pass )
+      iR.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                          iR.bpf$cycle[ TmaskBpf, 1 ],
+                          lag.max = lags, plot = FALSE, na.action = na.pass )
+      Am.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                          Am.bpf$cycle[ TmaskBpf, 1 ],
+                          lag.max = lags, plot = FALSE, na.action = na.pass )
+      rw.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                          rw.bpf$cycle[ TmaskBpf, 1 ],
+                          lag.max = lags, plot = FALSE, na.action = na.pass )
+      totDeb.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              totDeb.bpf$cycle[ TmaskBpf, 1 ],
+                              lag.max = lags, plot = FALSE, na.action = na.pass )
+      liqSale.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                               liqSale.bpf$cycle[ TmaskBpf, 1 ],
+                               lag.max = lags, plot = FALSE, na.action = na.pass )
+      bankrup.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                               bankrup.bpf$cycle[ TmaskBpf, 1 ],
+                               lag.max = lags, plot = FALSE, na.action = na.pass )
+      EItot.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             EItot.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = FALSE, na.action = na.pass )
+      dNtot.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             dNtot.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = FALSE, na.action = na.pass )
+      Mutot.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             Mutot.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = FALSE, na.action = na.pass )
+      U.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
                          U.bpf$cycle[ TmaskBpf, 1 ],
-                        lag.max = lags, plot = F)
-      V.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                               V.bpf$cycle[ TmaskBpf, 1 ],
-                        lag.max = lags, plot = F)
-      Lentry.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                               Lentry.bpf$cycle[ TmaskBpf, 1 ],
-                             lag.max = lags, plot = F)
-      Lexit.gdp[[j]] <- ccf(gdp.bpf$cycle[ TmaskBpf, 1 ],
-                              Lexit.bpf$cycle[ TmaskBpf, 1 ],
-                            lag.max = lags, plot = F)
+                         lag.max = lags, plot = FALSE, na.action = na.pass )
+      V.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                         V.bpf$cycle[ TmaskBpf, 1 ],
+                         lag.max = lags, plot = FALSE, na.action = na.pass )
+      Lentry.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                              Lentry.bpf$cycle[ TmaskBpf, 1 ],
+                              lag.max = lags, plot = FALSE, na.action = na.pass )
+      Lexit.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                             Lexit.bpf$cycle[ TmaskBpf, 1 ],
+                             lag.max = lags, plot = FALSE, na.action = na.pass )
       netEntr.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
-                                  netEntr.bpf$cycle[ TmaskBpf, 1 ],
-                                  lag.max = lags, plot = F)
+                                 netEntr.bpf$cycle[ TmaskBpf, 1 ],
+                                 lag.max = lags, plot = FALSE, na.action = na.pass )
       netEntr2.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
                                   netEntr2.bpf$cycle[ TmaskBpf, 1 ],
-                                  lag.max = lags, plot = F)
+                                  lag.max = lags, plot = FALSE, na.action = na.pass )
     }
 
     # Applies t test to the mean lag results to test their significance (H0: lag < critCorr)
