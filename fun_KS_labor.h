@@ -222,6 +222,28 @@ Effective unemployment rate
 RESULT( 1 - ( VS( CAPMKTL1, "L1e" ) + VS( CONSMKTL1, "L2e" ) ) / V( "Le" ) )
 
 
+EQUATION( "Ltrain" )
+/*
+Number of workers under government-supplied training
+*/
+
+// unemployed workers
+v[1] = V( "Le" ) - VS( CAPMKTL1, "L1e" ) - VS( CONSMKTL1, "L2e" );
+
+RESULT( v[1] * V( "Gamma" ) )					// workers under training
+
+
+EQUATION( "Gtrain" )
+/*
+Public expenditure on unemployed worker training
+*/
+
+// training cost per worker
+v[1] = V( "wAvgEmp" ) * V( "GammaCost" );
+
+RESULT( V( "Ltrain" ) * v[1] )
+
+
 EQUATION( "d_Ue" )
 /*
 Effective variation in the unemployment, SUBJECT TO LIMITS

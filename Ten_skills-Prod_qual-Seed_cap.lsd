@@ -354,6 +354,8 @@ Label Root
 			Param: w0min
 			Param: wcapx
 			Param: sticky
+			Param: Gamma
+			Param: GammaCost
 			Param: delta
 			Param: epsilon
 			Param: phi
@@ -371,12 +373,16 @@ Label Root
 			Param: rho
 			Param: sigma
 			Param: sigmaT0
-			Param: tau
+			Param: tauT
+			Param: tauG
+			Param: tauU
 			Param: theta
+			Var: Gtrain
 			Var: Le
 			Var: LS
 			Var: Lentry
 			Var: Lexit
+			Var: Ltrain
 			Var: U
 			Var: d_U
 			Var: Ushort
@@ -732,7 +738,7 @@ Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
 Param: K0 0 n + n n	800
 Param: NW20 0 n + n n	5000
-Param: b 0 n + n n	3
+Param: b 0 n + n n	9
 Param: d2 0 n + n n	0
 Param: e0 0 n + n n	1
 Param: e0Chg 0 n + n n	1
@@ -934,6 +940,8 @@ Param: w0 0 n + n n	1
 Param: w0min 0 n + n n	0.5
 Param: wcapx 0 n + n n	10
 Param: sticky 0 n + n n	0.9
+Param: Gamma 0 n + n n	0.5
+Param: GammaCost 0 n + n n	0.1
 Param: delta 0 n + n n	0
 Param: epsilon 0 n + n n	0.02
 Param: phi 0 n + n n	0.4
@@ -951,12 +959,16 @@ Param: psi5 0 n + n n	0
 Param: rho 0 n + n n	1
 Param: sigma 0 n + n n	0.5
 Param: sigmaT0 0 n + n n	1
-Param: tau 0 n + n n	0.01
+Param: tauT 0 n + n n	0.01
+Param: tauG 0 n + n n	0
+Param: tauU 0 n + n n	0.01
 Param: theta 0 n + n n	0
+Var: Gtrain 0 s + n n
 Var: Le 0 n + n n
 Var: LS 0 s + n n
 Var: Lentry 0 s + n n
 Var: Lexit 0 s + n n
+Var: Ltrain 0 s + n n
 Var: U 0 s + n p
 Var: d_U 0 n + n n
 Var: Ushort 0 n + n n
@@ -2428,7 +2440,7 @@ END_DESCRIPTION
 Parameter_b
 Pay-back (320)
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 9.
 END_DESCRIPTION
 
 Parameter_d2
@@ -3720,6 +3732,18 @@ _INIT_
  All 1 instances equal to 0.9.
 END_DESCRIPTION
 
+Parameter_Gamma
+Share of unemployed workers covered by government-supplied training (0=none)
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_GammaCost
+Share of the average wage cost per worker of government-supplied training (>=0)
+_INIT_
+All 1 instances equal to 0.1.
+END_DESCRIPTION
+
 Parameter_delta
 Crescita offerta lavoro
 _INIT_
@@ -3822,8 +3846,20 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_tau
-Tenure learning factor
+Parameter_tauT
+Tenure learning factor (employed workers)
+_INIT_
+All 1 instances equal to 0.01.
+END_DESCRIPTION
+
+Parameter_tauG
+Training learning factor (workers on government-supplied training)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_tauU
+Unemployment learning deterioration factor (unemployed workers)
 _INIT_
 All 1 instances equal to 0.01.
 END_DESCRIPTION
@@ -3832,6 +3868,12 @@ Parameter_theta
 Slack (extra capacity) when hiring labor (zeta>=0) as proportion of required labor
 _INIT_
  All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Gtrain
+Public expenditure on unemployed worker training
+_INIT_
+
 END_DESCRIPTION
 
 Variable_Le
@@ -3854,6 +3896,12 @@ END_DESCRIPTION
 
 Variable_Lexit
 Exit rate of labor (fires+quits over labor employed)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Ltrain
+Number of workers under government-supplied training
 _INIT_
 
 END_DESCRIPTION

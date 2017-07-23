@@ -95,15 +95,19 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		size1(1, i) = Q1(i);
 	}
 
-	if ( flagC == 0 || flagC == 4 )
-		G(1) = (LS - LD) * w0min;
+	if ( flagC == 0 || flagC == 4 )						// work-or-die with min income
+		// minimum income plus training costs
+		G(1) = ( LS - LD ) * ( w0min + w(2) * GammaCost * Gamma );	
 	else
-		if ( flagC == 1 || flagC == 5 )
-			G(1) = ( 1 + 0.005 ) * G(2);				// do fixed public spending
-		else
-			if ( LS > LD )
-				G(1) = ( LS - LD ) * w(2) * phi;		// pay unemployment benefit
-	
+		if ( flagC == 1 || flagC == 5 )					// growing public expenditure
+			// do fixed public spending or minimum to cover training
+			G(1) = max( ( 1 + 0.005 ) * G(2),			
+						( LS - LD ) * w(2) * GammaCost * Gamma );
+		else											// unemployment benefit
+			// pay unemployment benefit plus training costs
+			G(1) = ( LS - LD ) * w(2) * ( phi + GammaCost * Gamma );
+
+	G(1) = max( G(1), 0 );								// no negative gov spending
 		
 	// if government has an accumulated surplus, spend it 
 	if ( Deb < 0 && ( flagC == 3 || flagC == 7 ) )

@@ -170,12 +170,17 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 if ( V( "_age" ) == 1 )							// just "born"?
 	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
 
-v[1] = VS( PARENT, "tau" );						// tenure learning rate
+v[1] = VS( PARENT, "tauT" );					// tenure learning rate
+v[2] = VS( PARENT, "tauU" );					// unemployment de-learning rate
+v[3] = VS( PARENT, "tauG" );					// gov-training learning rate
 
 switch ( ( int ) V( "_employed" ) )				// employment status
 {
 	case 0:										// not employed
-		v[0] = CURRENT / ( 1 + v[1] );			// decrease skills
+		if ( VS( PARENT, "Gamma" ) > RND )		// under training this period?
+			v[0] = CURRENT * ( 1 + v[3] );		// training-increased skills
+		else
+			v[0] = CURRENT / ( 1 + v[2] );		// unemployment-decreased skills
 		break;
 	case 1:										// sector 1
 		switch ( ( int ) VS( GRANDPARENT, "flagLearnSect1" ) )
@@ -184,7 +189,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 				v[0] = CURRENT;					// keep skills
 				break;
 			case 1:
-				v[0] = CURRENT / ( 1 + v[1] );	// decrease skills as unemployed
+				v[0] = CURRENT / ( 1 + v[2] );	// decrease skills as unemployed
 				break;
 			case 2:
 				v[0] = CURRENT * ( 1 + v[1] );	// increase skills

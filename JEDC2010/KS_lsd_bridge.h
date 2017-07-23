@@ -262,6 +262,8 @@ WRITE_COUNTRY( flagHeterWage, V( "flagHeterWage" ) );
 
 // set K+S country parameters
 WRITE_COUNTRY( Tmax, max_step );
+WRITE_COUNTRY( Gamma, V( "Gamma" ) );
+WRITE_COUNTRY( GammaCost, V( "GammaCost" ) );
 WRITE_COUNTRY( Lambda, V( "Lambda" ) );
 WRITE_COUNTRY( LambdaMin, V( "LambdaMin" ) );
 WRITE_COUNTRY( Phi1, V( "Phi1" ) );

@@ -54,6 +54,9 @@ double mu20;			// Mark-up industria 2 (0.18 - 0.3)
 double mu1;				// Mark-up industria 1
 double upsilon;			// Parametro variazione mark-up flessibile (0.075)
 
+double Gamma;			// Share of unemployed workers covered by government training
+double GammaCost;		// Share of average wage cost per worker under training
+
 double gamma;			// Regola numero nuovi clienti contattati da imprese macchin
 double f1max;			// Tetto antitrust settore 1. Se f1max >=1 --> no antitrust
 double chi;				// Replicator dynamics industria consumption good

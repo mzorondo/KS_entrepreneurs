@@ -223,12 +223,12 @@ switch ( ( int ) VS( PARENT, "flagWorkerLBU" ) )// worker-level learning mode
 	case 2:										// tenure learning by doing
 		v[4] = 1;								// full vintage skills
 		v[5] = V( "sigmaT0" );					// initial tenure skills
-		v[6] = V( "tau" );						// learning rate
+		v[6] = V( "tauT" );						// tenure learning rate
 		break;
 	case 3:										// vintage & tenure learning
 		v[4] = VS( CONSMKTL1,"sigmaA2" );		// public vintage skills
 		v[5] = V( "sigmaT0" );					// initial tenure skills
-		v[6] = V( "tau" );						// learning rate
+		v[6] = V( "tauT" );						// tenure learning rate
 		break;
 }
 

@@ -23,9 +23,10 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
-              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
+              "G", "Gtrain", "Tax", "Deb" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
-                                "F2", "nent1", "nent2", "next1", "next2",
+                                "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot",
                                 "U", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
@@ -428,6 +429,51 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
   #
+  # ------ Tax, government expenditure and debt ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] ),
+                       log0( Adata[[k]]$G[ TmaskPlot ] ),
+                       log0( Adata[[k]]$Gtrain[ TmaskPlot ] ),
+                       log0( Adata[[k]]$Deb[ TmaskPlot ] ) )
+    # minimum and maximum MC runs
+    min[[k]] <- list( log0( mdata[[k]]$Tax[ TmaskPlot ] ),
+                      log0( mdata[[k]]$G[ TmaskPlot ] ),
+                      log0( mdata[[k]]$Gtrain[ TmaskPlot ] ),
+                      log0( mdata[[k]]$Deb[ TmaskPlot ] ) )
+    max[[k]] <- list( log0( Mdata[[k]]$Tax[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$G[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$Gtrain[ TmaskPlot ] ),
+                      log0( Mdata[[k]]$Deb[ TmaskPlot ] ) )
+    # MC confidence interval
+    lo[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$G[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Gtrain[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Deb[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] / sqrt( nSize ) ) )
+    hi[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$G[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Gtrain[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[k]]$Deb[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] / sqrt( nSize ) ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Log Government income, expenditure and debt",
+              tit = "Government tax income, expenditure and debt", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Tax income", "Total expenditure", "Training expenditure", "Public debt" ) )
+
+  #
   # ------ Capacity utilization and labor market participation rates ------
   #
 
@@ -668,6 +714,31 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg2 = c( "Pre-change firms", "Post-change firms" ) )
 
   #
+  # ------ Market share of post-change firms ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$f2postChg[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$f2postChg[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$f2postChg[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$f2postChg[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$f2postChg[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$f2postChg[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$f2postChg[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time",
+              ylab = "Market share of post-change firms",
+              tit = "Market share",
+              subtit = paste( "Sector 2 only / MC runs =", nSize ) )
+
+  #
   # ------ Firms in the market ------
   #
 
@@ -832,20 +903,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   #
 
   # Create vectors and lists to hold the Monte Carlo results
-  gdp.growth <- cReal.growth <- iR.growth <- Am.growth <-
-    rw.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <-
-    rw.sd <- vector( mode = "numeric", length = nSize )
+  gdp.growth <- cReal.growth <- iR.growth <- Am.growth <- rw.growth <-
+    sT.growth <- tenure.growth <- gdp.sd <- cReal.sd <- iR.sd <- Am.sd <-
+    rw.sd <- sT.sd <- tenure.sd <- vector( mode = "numeric", length = nSize )
+  gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- rw.adf <- sT.adf <- tenure.adf <-
+    gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <- rw.bpf.adf <-
+    sT.bpf.adf <- tenure.bpf.adf <- list( )
+
+  gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <- rw.gdp <- totDeb.gdp <-
+    liqSale.gdp <- bankrup.gdp <- EItot.gdp <- dNtot.gdp <- Mutot.gdp <-
+    U.gdp <- V.gdp <- Lentry.gdp <- Lexit.gdp <- netEntr.gdp <-
+    netEntr2.gdp <- list( )
   gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <-
     rw.gdp.pval <- totDeb.gdp.pval <- liqSale.gdp.pval <- bankrup.gdp.pval <-
     EItot.gdp.pval <- dNtot.gdp.pval <- Mutot.gdp.pval <- U.gdp.pval <-
     V.gdp.pval <- Lentry.gdp.pval <- Lexit.gdp.pval <- netEntr.gdp.pval <-
     netEntr2.gdp.pval <- vector( mode = "numeric", length = nExp )
-  gdp.adf <- cReal.adf <- iR.adf <- Am.adf <- rw.adf<-
-    gdp.bpf.adf <- cReal.bpf.adf <- iR.bpf.adf <- Am.bpf.adf <-
-    rw.bpf.adf<- gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <-
-    rw.gdp <- totDeb.gdp <- liqSale.gdp <- bankrup.gdp <- EItot.gdp <-
-    dNtot.gdp <- Mutot.gdp <- U.gdp <- V.gdp <- Lentry.gdp <-
-    Lexit.gdp <- netEntr.gdp <- netEntr2.gdp <- list( )
 
   for(k in 1 : nExp){ # Experiment k
 
@@ -906,6 +979,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                          log0(mcData[[k]][warmUpStat + 1,"Am",j])) / ( nTsteps - warmUpStat )
       rw.growth[j] <- (log0(mcData[[k]][nTsteps,"rw",j]) -
                          log0(mcData[[k]][warmUpStat + 1,"rw",j])) / ( nTsteps - warmUpStat )
+      sT.growth[j] <- (log0(mcData[[k]][nTsteps,"sTavg",j]) -
+                         log0(mcData[[k]][warmUpStat + 1,"sTavg",j])) / ( nTsteps - warmUpStat )
+      tenure.growth[j] <- (log0(mcData[[k]][nTsteps,"tenure",j]) -
+                         log0(mcData[[k]][warmUpStat + 1,"tenure",j])) / ( nTsteps - warmUpStat )
 
       # Apply Baxter-King filter to the series
       gdp.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"GDP",j]), pl = lowP, pu = highP, nfix = bpfK)
@@ -913,6 +990,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       iR.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Ir",j]), pl = lowP, pu = highP, nfix = bpfK)
       Am.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Am",j]), pl = lowP, pu = highP, nfix = bpfK)
       rw.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"rw",j]), pl = lowP, pu = highP, nfix = bpfK)
+      sT.bpf <- bkfilter(mcData[[k]][ TmaskStat,"sTavg",j], pl = lowP, pu = highP, nfix = bpfK)
+      tenure.bpf <- bkfilter(mcData[[k]][ TmaskStat,"tenure",j], pl = lowP, pu = highP, nfix = bpfK)
       totDeb.bpf <- bkfilter(log0(mcData[[k]][ TmaskStat,"Debtot1",j] + mcData[[k]][ TmaskStat,"Debtot2",j]),
                              pl = lowP, pu = highP, nfix = bpfK)
       liqSale.bpf <- bkfilter((mcData[[k]][ TmaskStat,"NWtot1",j] + mcData[[k]][ TmaskStat,"NWtot2",j]) /
@@ -944,6 +1023,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       Am.bpf.adf[[j]] <- adf.test(Am.bpf$cycle[ TmaskBpf, 1 ])
       rw.adf[[j]] <- adf.test(log0(mcData[[k]][ TmaskStat,"rw",j]))
       rw.bpf.adf[[j]] <- adf.test(rw.bpf$cycle[ TmaskBpf, 1 ])
+      sT.adf[[j]] <- adf.test(mcData[[k]][ TmaskStat,"sTavg",j])
+      sT.bpf.adf[[j]] <- adf.test(sT.bpf$cycle[ TmaskBpf, 1 ])
+      tenure.adf[[j]] <- adf.test(mcData[[k]][ TmaskStat,"tenure",j])
+      tenure.bpf.adf[[j]] <- adf.test(tenure.bpf$cycle[ TmaskBpf, 1 ])
 
       # Standard deviations of filtered series
       gdp.sd[j] <- sd(gdp.bpf$cycle[ TmaskBpf, 1 ])
@@ -951,6 +1034,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       iR.sd[j] <- sd(iR.bpf$cycle[ TmaskBpf, 1 ])
       Am.sd[j] <- sd(Am.bpf$cycle[ TmaskBpf, 1 ])
       rw.sd[j] <- sd(rw.bpf$cycle[ TmaskBpf, 1 ])
+      sT.sd[j] <- sd(sT.bpf$cycle[ TmaskBpf, 1 ])
+      tenure.sd[j] <- sd(tenure.bpf$cycle[ TmaskBpf, 1 ])
 
       # Build the correlation structures
       gdp.gdp[[j]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
@@ -1035,71 +1120,93 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     #
 
     key.stats <- matrix(c(mean(gdp.growth), mean(cReal.growth), mean(iR.growth),
-                          mean(Am.growth), mean(rw.growth),
+                          mean(Am.growth), mean(rw.growth), mean(sT.growth),
+                          mean(tenure.growth),
 
                           sd(gdp.growth) / sqrt(nSize), sd(cReal.growth) / sqrt(nSize),
                           sd(iR.growth) / sqrt(nSize), sd(Am.growth) / sqrt(nSize),
-                          sd(rw.growth)/ sqrt(nSize),
+                          sd(rw.growth)/ sqrt(nSize), sd(sT.growth)/ sqrt(nSize),
+                          sd(tenure.growth)/ sqrt(nSize),
 
                           mean(unname(sapply(gdp.adf, `[[`, "statistic"))),
                           mean(unname(sapply(cReal.adf, `[[`, "statistic"))),
                           mean(unname(sapply(iR.adf, `[[`, "statistic"))),
                           mean(unname(sapply(Am.adf, `[[`, "statistic"))),
                           mean(unname(sapply(rw.adf, `[[`, "statistic"))),
+                          mean(unname(sapply(sT.adf, `[[`, "statistic"))),
+                          mean(unname(sapply(tenure.adf, `[[`, "statistic"))),
 
                           sd(unname(sapply(gdp.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(iR.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(Am.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(rw.adf, `[[`, "statistic"))) / sqrt(nSize),
+                          sd(unname(sapply(sT.adf, `[[`, "statistic"))) / sqrt(nSize),
+                          sd(unname(sapply(tenure.adf, `[[`, "statistic"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.adf, `[[`, "p.value"))),
                           mean(unname(sapply(cReal.adf, `[[`, "p.value"))),
                           mean(unname(sapply(iR.adf, `[[`, "p.value"))),
                           mean(unname(sapply(Am.adf, `[[`, "p.value"))),
                           mean(unname(sapply(rw.adf, `[[`, "p.value"))),
+                          mean(unname(sapply(sT.adf, `[[`, "p.value"))),
+                          mean(unname(sapply(tenure.adf, `[[`, "p.value"))),
 
                           sd(unname(sapply(gdp.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(iR.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(Am.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(rw.adf, `[[`, "p.value"))) / sqrt(nSize),
+                          sd(unname(sapply(sT.adf, `[[`, "p.value"))) / sqrt(nSize),
+                          sd(unname(sapply(tenure.adf, `[[`, "p.value"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(cReal.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(iR.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(Am.bpf.adf, `[[`, "statistic"))),
                           mean(unname(sapply(rw.bpf.adf, `[[`, "statistic"))),
+                          mean(unname(sapply(sT.bpf.adf, `[[`, "statistic"))),
+                          mean(unname(sapply(tenure.bpf.adf, `[[`, "statistic"))),
 
                           sd(unname(sapply(gdp.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(iR.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(Am.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
                           sd(unname(sapply(rw.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
+                          sd(unname(sapply(sT.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
+                          sd(unname(sapply(tenure.bpf.adf, `[[`, "statistic"))) / sqrt(nSize),
 
                           mean(unname(sapply(gdp.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(cReal.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(iR.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(Am.bpf.adf, `[[`, "p.value"))),
                           mean(unname(sapply(rw.bpf.adf, `[[`, "p.value"))),
+                          mean(unname(sapply(sT.bpf.adf, `[[`, "p.value"))),
+                          mean(unname(sapply(tenure.bpf.adf, `[[`, "p.value"))),
 
                           sd(unname(sapply(gdp.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(cReal.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(iR.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(Am.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
                           sd(unname(sapply(rw.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
+                          sd(unname(sapply(sT.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
+                          sd(unname(sapply(tenure.bpf.adf, `[[`, "p.value"))) / sqrt(nSize),
 
-                          mean(gdp.sd), mean(cReal.sd), mean(iR.sd), mean(Am.sd), mean(rw.sd),
+                          mean(gdp.sd), mean(cReal.sd), mean(iR.sd), mean(Am.sd),
+                          mean(rw.sd), mean(sT.sd), mean(tenure.sd),
 
                           sd(gdp.sd) / sqrt(nSize), sd(cReal.sd) / sqrt(nSize),
                           sd(iR.sd) / sqrt(nSize), sd(Am.sd) / sqrt(nSize),
-                          sd(rw.sd) / sqrt(nSize),
+                          sd(rw.sd) / sqrt(nSize), sd(sT.sd) / sqrt(nSize),
+                          sd(tenure.sd) / sqrt(nSize),
 
                           1, mean(cReal.sd) / mean(gdp.sd), mean(iR.sd) / mean(gdp.sd),
-                          mean(Am.sd) / mean(gdp.sd), mean(rw.sd) / mean(gdp.sd) ),
+                          mean(Am.sd) / mean(gdp.sd), mean(rw.sd) / mean(gdp.sd),
+                          mean(sT.sd) / mean(gdp.sd), mean(tenure.sd) / mean(gdp.sd) ),
 
-                        ncol = 5, byrow = T)
-    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Product.", "Real wage")
+                        ncol = 7, byrow = T)
+    colnames( key.stats ) <- c( "GDP (output)", "Consumption", "Investment", "Product.",
+                                "Real wage", "Ten. skills", "Tenure" )
     rownames( key.stats ) <- c( "avg. growth rate", " (s.e.)",
                                 "ADF test (logs)", " (s.e.)", " (p-val.)", " (s.e.)",
                                 "ADF test (bpf)", " (s.e.)", " (p-val.)", " (s.e.)",
@@ -1811,7 +1918,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   rownames( table.stats ) <- names
 
   textplot( formatC( table.stats, digits = sDigits, format = "g" ), cmar = 1 )
-  title <- paste( "Monte Carlo analysis ( all experiments )" )
+  title <- paste( "Monte Carlo descriptive statistics ( all experiments )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
                      nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
   title( main = title, sub = subTitle )
