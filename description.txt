@@ -152,7 +152,7 @@ t = regime change in t by changing parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		r -> rChg				(interest rate)
+		rT -> rTchg				(target interest rate)
 		tr -> trChg				(tax rate)
 		e0 -> e0Chg				("animal spirits" in [0,1])
 		phi -> phiChg			(unemployment benefit as fraction of average wage)
@@ -193,4 +193,8 @@ omega3 = the sensitivity of firm competitiveness to product quality
 wcapx = wage change multiple cap (>1), set to 0 for no cap
 short1max = maximum shortage allowed in sector 1 (0-1)
 LD1max = maximum share of labor market for sector 1 (production workers) (0-1)
-
+rT = target interest rate by Central Bank's Taylor rule
+piT = target inflation rate by Central Bank's Taylor rule
+UT = target unemployment rate by Central Bank's Taylor rule
+gammaPi = Central Bank's Taylor rule sensitivity to deviation from target inflation
+gammaU = Central Bank's Taylor rule sensitivity to deviation from target unemployment

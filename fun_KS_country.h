@@ -10,6 +10,23 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "r" )
+/*
+Interest rate set by the central bank according to a Taylor rule
+*/
+
+v[1] = V( "rT" );										// target interest rate
+v[2] = V( "gammaPi" );									// inflation sensitivity
+v[3] = VL( "diff_cpi", 1 );								// inflation rate (cpi)
+v[4] = V( "piT" );										// inflation rate target
+v[5] = V( "gammaU" );									// unemployment sensitivity
+v[6] = VL( "Ue", 1 );									// unemployment rate
+v[7] = V( "UT" );										// unemployment target
+
+v[0] = v[1] + v[2] * ( v[3] - v[4] ) + v[5] * ( v[7] - v[6] );	//Taylor rule
+
+RESULT( max( v[0], 0 ) )								// no negative interest
+
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
@@ -60,6 +77,7 @@ WRITE_COUNTRY( wSD, VS( LABMKTL0, "wLogSDEmp" ) );		// Std. Dev. of log wages em
 WRITE_COUNTRY( Wtot1, VS( CAPMKTL0, "W1" ) );			// total wages in sector 1
 WRITE_COUNTRY( Wtot2, VS( CONSMKTL0, "W2" ) );			// total wages in sector 2
 WRITE_COUNTRY( Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );	// avg profit rate sector 2
+WRITE_COUNTRY( r, V( "r" ) );							// interest rate (Taylor rule)
 WRITE_O_COUNTRY( w, VS( LABMKTL0, "wAvgEmp" ), 1 );		// average wage for employed
 WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg2" ), 1 );	// average competitiveness
 
@@ -103,7 +121,7 @@ Changed parameters:
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		r -> rChg
+		rT -> rTChg
 		tr -> trChg
 		Ts -> TsChg
 		phi -> phiChg
@@ -124,13 +142,12 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
 	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
-	WRITE( "r", V( "rChg" ) );
+	WRITE( "rT", V( "rTchg" ) );
 	WRITE( "tr", V( "trChg" ) );
 	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
 	WRITES( LABMKTL0, "Ts", VS( LABMKTL0, "TsChg" ) );
 	WRITES( LABMKTL0, "phi", VS( LABMKTL0, "phiChg" ) );
 	
-	WRITE_COUNTRY( r, V( "rChg" ) );
 	WRITE_COUNTRY( tr, V( "trChg" ) );
 	WRITE_COUNTRY( e0, VS( CONSMKTL0, "e0Chg" ) );
 	WRITE_COUNTRY( phi, VS( LABMKTL0, "phiChg" ) );

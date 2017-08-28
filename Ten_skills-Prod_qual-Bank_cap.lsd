@@ -494,14 +494,18 @@ Label Root
 		Param: Crec
 		Param: Sav0
 		Param: TregChg
+		Param: UT
 		Param: mdw
-		Param: r
-		Param: rChg
+		Param: rT
+		Param: rTchg
 		Param: tr
 		Param: trChg
 		Param: Lambda
 		Param: LambdaMin
+		Param: gammaPi
+		Param: gammaU
 		Param: omicron
+		Param: piT
 		Var: Am
 		Var: d_Am
 		Var: Cons
@@ -526,6 +530,7 @@ Label Root
 		Var: cEntry
 		Var: cExit
 		Var: iNet
+		Var: r
 		Var: regChg
 
 	}
@@ -603,14 +608,18 @@ Param: A0 0 n + n n	1
 Param: Crec 0 n + n n	0.2
 Param: Sav0 0 n + n n	3e+006
 Param: TregChg 0 n + n n	200
+Param: UT 0 n + n n	0.05
 Param: mdw 0 n + n n	1
-Param: r 0 n + n n	0.01
-Param: rChg 0 n + n n	0.005
+Param: rT 0 n + n n	0.01
+Param: rTchg 0 n + n n	0.005
 Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: Lambda 0 n + n n	2
 Param: LambdaMin 0 n + n n	20000
+Param: gammaPi 0 n + n n	0
+Param: gammaU 0 n + n n	0
 Param: omicron 0 n + n n	0.5
+Param: piT 0 n + n n	0.005
 Var: Am 1 s + n n	1
 Var: d_Am 0 s + n n
 Var: Cons 0 n + n n
@@ -635,6 +644,7 @@ Var: bankLossesAcc 0 s + n n
 Var: cEntry 0 s + n n
 Var: cExit 0 s + n n
 Var: iNet 0 s + n n
+Var: r 0 s + n n
 Var: regChg 0 n + n n
 
 Object: CapitalMkt C	1
@@ -831,9 +841,9 @@ Var: W2 0 s + n n
 Var: Debtot2 0 s + n n
 Var: ageavg 0 n + n n
 Var: agetop 0 n + n n
-Var: cpi 0 s + n n
+Var: cpi 1 s + n n	1
 Var: d_cpi 0 n + n n
-Var: diff_cpi 0 s + n n
+Var: diff_cpi 1 s + n n	0
 Var: f2critChg 1 n + n n	0
 Var: f2postChg 1 s + n p	0
 Var: fires2e 0 n + n n
@@ -940,7 +950,7 @@ Param: w0 0 n + n n	1
 Param: w0min 0 n + n n	0.5
 Param: wcapx 0 n + n n	10
 Param: sticky 0 n + n n	0.9
-Param: Gamma 0 n + n n	0.5
+Param: Gamma 0 n + n n	0
 Param: GammaCost 0 n + n n	0.1
 Param: delta 0 n + n n	0
 Param: epsilon 0 n + n n	0.02
@@ -1582,20 +1592,28 @@ _INIT_
 All 1 instances equal to 200.
 END_DESCRIPTION
 
+Parameter_UT
+Target unemployment for Central Bank's Taylor rule
+_INIT_
+All 1 instances equal to 0.05.
+END_DESCRIPTION
+
 Parameter_mdw
 Massima variazione salario
 _INIT_
  All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_r
-Tasso esogeno
+Parameter_rT
+Target nominal interest rate (exogenous)
+
 _INIT_
 All 1 instances equal to 0.01.
 END_DESCRIPTION
 
-Parameter_rChg
-Regime change value for r
+Parameter_rTchg
+Regime change value for rT (nominal target interest rate)
+
 _INIT_
 All 1 instances equal to 0.005.
 END_DESCRIPTION
@@ -1624,10 +1642,28 @@ _INIT_
 All 1 instances equal to 20000.
 END_DESCRIPTION
 
+Parameter_gammaPi
+Central Bank's Taylor rule sensitivity for deviation from target inflation
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_gammaU
+Central Bank's Taylor rule sensitivity for deviation from target unemployment
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_omicron
 Parameter determining the sensitivity of entry to the liquid assets vs. debt ratio (0 <= omicron <= 1).
 _INIT_
 All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_piT
+Target inflation for Central Bank's Taylor rule
+_INIT_
+All 1 instances equal to 0.005.
 END_DESCRIPTION
 
 Variable_Am
@@ -1794,6 +1830,12 @@ END_DESCRIPTION
 
 Variable_iNet
 Net interest payments.
+_INIT_
+
+END_DESCRIPTION
+
+Variable_r
+Interest rate set by the central bank according to a Taylor rule
 _INIT_
 
 END_DESCRIPTION
@@ -3051,7 +3093,7 @@ Consumption Price Index.
 
 'cpi' appears in the equation for: (Never Used).
 _INIT_
- All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Variable_d_cpi
@@ -3065,7 +3107,7 @@ CPI first difference (in log).
 
 'diff_cpi' appears in the equation for: (Never Used).
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_f2critChg
@@ -3733,7 +3775,7 @@ END_DESCRIPTION
 Parameter_Gamma
 Share of unemployed workers covered by government-supplied training (0=none)
 _INIT_
-All 1 instances equal to 0.5.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_GammaCost

@@ -734,8 +734,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time",
-              ylab = "Market share of post-change firms",
-              tit = "Market share",
+              ylab = "Market share",
+              tit = "Market share of post-change firms",
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
   #
