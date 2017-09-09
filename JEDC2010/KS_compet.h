@@ -34,7 +34,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 			l2m /= N2eff;
 		}
 		else 
-			PLOG( "\n ERRORE: N2eff == 0 (t=%d)!", t );
+			PLOG( "\n ERROR: N2eff == 0 (t=%d)!", t );
 	}
 
 	ftot = 0;
@@ -57,13 +57,13 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 		}
 	else
 	{
-		PLOG( "\n ERRORE: f2 == 0 per tutte le imprese (t=%d)!", t );
+		PLOG( "\n ERROR: f2 == 0 per tutte le imprese (t=%d)!", t );
 		Em2(1) = Em2(2);
 	}
 
 	ftot = 0;
 	if (Em2(1) == 0)
-		PLOG( "\n ERRORE: Em2 == 0 (t=%d)!", t );
+		PLOG( "\n ERROR: Em2 == 0 (t=%d)!", t );
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
@@ -89,7 +89,7 @@ void COMPET2(void)				// Calcolo competitivita e market share industria manifatt
 	}
 
 	if (ftot(1) == 0 || ftot(2) == 0 || ftot(3) == 0)
-		PLOG( "\n ERRORE: ftot == 0 (t=%d)!", t );
+		PLOG( "\n ERROR: ftot == 0 (t=%d)!", t );
 	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{

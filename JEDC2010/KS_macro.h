@@ -37,6 +37,7 @@ void MACRO(void)									// Calcolo variabili macro
 	N2hI = 0;
 	N2lEI = 0;
 	N2hEI = 0;
+	DivB = 0;
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
@@ -155,10 +156,28 @@ void MACRO(void)									// Calcolo variabili macro
 			Am(1) += 0.5 * A1(i) * f1( 1, i );		// "proxy" measure when labor market collapse
 	}
 	
-	// update bank balance sheet
-	bankDeposits = NWtot1 + NWtot2 + SavAcc;
-	bankLoans = Debtot1 + Debtot2;
-	bankLossesAcc += bankLosses;
+	// update bank balance sheet (all deposits are kept as reserves in the CB)
+	Depo = NWtot1 + NWtot2 + SavAcc;
+	Loans = Debtot1 + Debtot2;
+	PiB = - iNet( 1 ) + rRes * Depo - BadDeb;		// bank profits on period
+	
+	if ( PiB > 0 )									// if there are profits
+	{
+		Divtot( 1 ) += DivB = dB * PiB * ( 1 - tr );// pay dividends
+		Tax( 1 ) += tr * PiB;						// pay tax on bank profits
+		NWb += ( 1 - tr ) * PiB - DivB;				// current equity after net profits
+	}
+	else
+		NWb += PiB;									// current equity after losses
+	
+	// government rescue bank when equity is below minimum
+	if ( flagC >= 4 && NWb < 0 )
+	{
+		LOG( "\n Bank bail-out (t=%d): NWb=%.2g  bail-out=%.2g", t, NWb, - NWb + tauB * Loans );
+		// cover negative equity and restore minimum equity + some margin
+		Gbailout += - NWb + NWb0 * ppi( 1 ) + tauB * Loans;
+		NWb = NWb0 * ppi( 1 ) + tauB * Loans;
+	}
 
 	if (flagFRONT == 1 && flagFRONTEX == 3)
 	{
@@ -215,45 +234,30 @@ void MACRO(void)									// Calcolo variabili macro
 	if (Am(1) <= 0)
 		Am(1) = Am(2);
 
+	// National accounts roundup
+
 	Ir = Qtot1;
 
-	//   for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Calcolo Herfindahl investimenti
-	//	 {
-	//		 if (Ke(j) == 0)
-	//		 {
-	//			 IxHI+=I(1,j);
-	//			 IxHIn+=EI(1,j);
-	//		 }
-	//		 HI+=((I(1,j)/dim_mach)/Ir)*((I(1,j)/dim_mach)/Ir);
-	//		 HIn+=((EI(1,j)/dim_mach)/EItot)*((EI(1,j)/dim_mach)/EItot);
-	//	 }
-	//	 for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Calcolo Herfindahl investimenti
-	//		 if (Ke(j) == 0)
-	//		 {
-	//			 HI+=(I(1,j)/IxHI)*(I(1,j)/IxHI);
-	//			 HIn+=(EI(1,j)/IxHIn)*(EI(1,j)/IxHIn);
-	//		 }
-	//
-	//	 if (Ir==0 || IxHI==0)
-	//		 HI=0;
-	//	 if (EItot==0 || IxHIn==0)
-	//		 HIn=0;
-
-	if (cpi(1) <= 0)
+	if ( cpi(1) <= 0 )
 	{
-		PLOG( "\n ERRORE: cpi == 0 (t=%d): cpi=%.3g", t, cpi(1) );
+		PLOG( "\n ERROR: cpi <= 0 (t=%d): cpi=%.3g", t, cpi(1) );
 		cpi(1) = 0.01;
 	}
 
 	d_cpi = (cpi(1) - cpi(2)) / cpi(2);
 	diff_cpi(1) = log(cpi(1)) - log(cpi(2));
-
-	Creal = Cons / cpi(1);
-	GDP(1) = Creal + Ir + dNtot;
-	if (GDP(1) < 0 && GDP(1) > -1)
-		GDP(1) = 0;
 	
-	if (LD>0)
+	Creal = Cons / cpi(1);
+	
+	GDP(1) = Creal + Ir + dNtot;
+	
+	if ( GDP(1) < 0 )
+	{
+		PLOG( "\n ERROR: GDP < 0 (t=%d): GDP=%.3g", t, GDP(1) );
+		GDP(1) = 0;
+	}
+	
+	if ( LD > 0 )
 		TFP = GDP(1) / LD;
 	else 
 		TFP = GDP(1);
@@ -261,22 +265,23 @@ void MACRO(void)									// Calcolo variabili macro
 	GDP1 = Qtot1 + Qtot2;
 	GDPm = Cmon + Imon + dNmtot;
 
-	if (flagGDP == 1)
+	if ( flagGDP == 1 )
 	{
-		GDP1 = Qtot1*Imon / GDPm + Qtot2*(Cmon + dNmtot) / GDPm;	// calcolo PIL reale alla GD, dando peso a I
-		Creal = Creal*Cmon / GDPm;
-		Ir = Ir*Imon / GDPm;
-		dNtot = dNtot*dNmtot / GDPm;
+		GDP1 = Qtot1 * Imon / GDPm + Qtot2 * ( Cmon + dNmtot ) / GDPm;	// calcolo PIL reale alla GD, dando peso a I
+		Creal = Creal * Cmon / GDPm;
+		Ir = Ir * Imon / GDPm;
+		dNtot = dNtot * dNmtot / GDPm;
 		GDP(1) = Creal + Ir + dNtot;
 	}
 
 	if ( flagC >= 4 )
-		// government budget includes net interest paid & shareholders (consumers) bailout
-		Def = G( 1 ) + iNet( 1 ) + bailout - Tax( 1 );
+		// government budget includes interest paid on bank reserves & shareholders (consumers) & bank bailouts
+		Def = G( 1 ) + rRes * Depo + Gbailout - Tax( 1 );
 	else
 		Def = G( 1 ) - Tax( 1 );
 		
 	Deb += Def;
+	
 	if ( Deb >= GDP( 1 ) )
 	{
 		if ( ++countDeb % 20 == 0 ) 
@@ -285,10 +290,11 @@ void MACRO(void)									// Calcolo variabili macro
 	else
 		countDeb = -1;
 	
-	Pitot = Pitot1 + Pitot2;						// Profitti totali
-	NWtot = NWtot1 + NWtot2;						// Ricchezza netta totale
+	Pitot = Pitot1 + Pitot2 + PiB;					// Profitti totali
+	NWtot = NWtot1 + NWtot2 + NWb;					// Ricchezza netta totale
 	
 	U(1) = (LS - LD) / LS;							// Disoccupazione 
+	
 	if (U(1)<0)
 	{
 		if ( U(1) < -0.001 )
@@ -299,26 +305,27 @@ void MACRO(void)									// Calcolo variabili macro
 	d_U = (U(1) - U(2)) / U(2);
 	Ushort = max( U( 1 ) - U( 2 ), 0 );				// proxy for short term unemployment
 	
-	if (U(2) < ustar)
+	if ( U(2) < ustar )
 		U(2) = ustar;
 	
-	if (t > 100)
+	if ( t > 100 )
 		Umean += U(1);
-	if (t == 1)
-		LOG( "\n Disoccupazione initiale: %.1lf%%%%", 100 * U(1) );
 	
-	if (c2tot>0)
+	if ( t == 1 )
+		LOG( "\n Initial unemployment: %.1lf%%%%", 100 * U(1) );
+	
+	if ( c2tot > 0 )
 		Mutot = (cpi(1) - c2tot) / c2tot;			// Mark-up globale
 	else 
-		PLOG( "\n ERRORE: c2tot == 0 (t=%d)!", t );
+		PLOG( "\n ERROR: c2tot <= 0 (t=%d)!", t );
 	
 	GDPonPi2 = Pitot2 / GDP(1);
 	GDPonPi1 = Pitot1 / GDP(1);
 	GDPonPi = Pitot / GDP(1);
 	dNonGDP = dNtot / GDP(1);
-	IonK = (Pitot2 - (Ir2*ppi(1))) / (Ir2*ppi(1));
+	IonK = ( Pitot2 - (Ir2 * ppi(1) ) ) / ( Ir2 * ppi(1) );
 	
-	if (GDPm>1)										// Rapporto tra GDP
+	if ( GDPm > 1 )									// Rapporto tra GDP
 	{												// nominale e deficit
 		DefonGDP = Def / GDPm;						// debito
 		DebonGDP = Deb / GDPm;
@@ -331,50 +338,44 @@ void MACRO(void)									// Calcolo variabili macro
 		GonGDP = Gtot;
 	}
 
-	if (Am(2) != 0)
+	if ( Am(2) > 0 )
 		d_Am = (Am(1) - Am(2)) / Am(2);
 	else 
-		PLOG( "\n ERRORE: Am == 0 (t=%d)!", t );
+		PLOG( "\n ERROR: Am <= 0 (t=%d)!", t );
 
-	if (d_cpi > cpi(2)*mdw)							// Limito variabilita componenti salario ed evito
-		d_cpi = cpi(2)*mdw;							// divisioni per zero!
-	if (d_Am > Am(2)*mdw)
-		d_Am = Am(2)*mdw;
-	if (d_U > U(2)*mdw)
-		d_U = U(2)*mdw;
-	if (d_cpi < -cpi(2)*mdw)
-		d_cpi = -cpi(2)*mdw;
-	if (d_Am < -Am(2)*mdw)
-		d_Am = -Am(2)*mdw;
-	if (d_U < -U(2)*mdw)
-		d_U = -U(2)*mdw;
+	if ( d_cpi > cpi(2) * mdw )						// Limito variabilita componenti salario ed evito
+		d_cpi = cpi(2) * mdw;						// divisioni per zero!
+	if ( d_Am > Am(2) * mdw )
+		d_Am = Am(2) * mdw;
+	if ( d_U > U(2) * mdw )
+		d_U = U(2) * mdw;
+	if ( d_cpi < - cpi(2) * mdw )
+		d_cpi = - cpi(2) * mdw;
+	if ( d_Am < - Am(2) * mdw )
+		d_Am = - Am(2) * mdw;
+	if ( d_U < - U(2) * mdw )
+		d_U = - U(2) * mdw;
 
-	dw = psi1*d_cpi + psi2*d_Am - psi3*d_U;			// Salario nominale
-	
-	//dw= psi1*d_cpi + psi2*d_Am - psi3*(U(1)-ustar);	// Salario nominale
-	//	 if (dw < -0.5)
-	//		 dw=-0.5;
-	//	 if (dw>0.5)
-	//		 dw=0.5;
+	dw = psi1 * d_cpi + psi2 * d_Am - psi3 * d_U;	// Salario nominale
 	
 	// if LSD labor market is generating heterogeneous wages, stop here
 	if ( flagFeedLaborMkt == 0 || flagHeterWage == 0 )
 	{
-		if (flagSticky == 0)
-			w(1) = w(2)*(1 + dw);
+		if ( flagSticky == 0 )
+			w(1) = w(2) * ( 1 + dw );
 		else
 		{
-			wstar(1) = wstar(2)*(1 + dw);
+			wstar(1) = wstar(2) * ( 1 + dw );
 			rnd = RND;
-			if (rnd > sticky)
+			if ( rnd > sticky )
 				w(1) = wstar(1);
 			else 
 				w(1) = w(2);
 		}
 
-		if (w(1) < w0min - 0.001)
+		if ( w(1) < w0min - 0.001 )
 		{
-			PLOG( "\n ERRORE: salario inferiore a livello sussistenza (t=%d): w=%.3g", t, w(1) );
+			PLOG( "\n ERROR: salario inferiore a livello sussistenza (t=%d): w=%.3g", t, w(1) );
 			w(1) = w0min;							// Salario sussistenza
 		}
 	
@@ -383,15 +384,8 @@ void MACRO(void)									// Calcolo variabili macro
 		w2 = w(1);
 	}
 	
-	diff_w(1) = log(w(1)) - log(w(2));
-	
-	if (cpi(1) > 0)
-		rw = w(1) / cpi(1);							// Salario reale
-	else
-	{
-		PLOG( "\n ERRORE: cpi == 0 (t=%d): cpi=%.3g", t, cpi(1) );
-		rw = w(1);
-	}
+	diff_w(1) = log( w(1) ) - log( w(2) );
+	rw = w(1) / cpi(1);								// Salario reale
 	
 	LS *= (1 + delta);								// Offerta lavoro
 }

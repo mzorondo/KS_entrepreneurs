@@ -10,24 +10,6 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
-EQUATION( "r" )
-/*
-Interest rate set by the central bank according to a Taylor rule
-*/
-
-v[1] = V( "rT" );										// target interest rate
-v[2] = V( "gammaPi" );									// inflation sensitivity
-v[3] = VL( "diff_cpi", 1 );								// inflation rate (cpi)
-v[4] = V( "piT" );										// inflation rate target
-v[5] = V( "gammaU" );									// unemployment sensitivity
-v[6] = VL( "Ue", 1 );									// unemployment rate
-v[7] = V( "UT" );										// unemployment target
-
-v[0] = v[1] + v[2] * ( v[3] - v[4] ) + v[5] * ( v[7] - v[6] );	//Taylor rule
-
-RESULT( max( v[0], 0 ) )								// no negative interest
-
-
 /*============================ SUPPORT EQUATIONS =============================*/
 
 EQUATION( "feedLaborMkt" )
@@ -77,7 +59,10 @@ WRITE_COUNTRY( wSD, VS( LABMKTL0, "wLogSDEmp" ) );		// Std. Dev. of log wages em
 WRITE_COUNTRY( Wtot1, VS( CAPMKTL0, "W1" ) );			// total wages in sector 1
 WRITE_COUNTRY( Wtot2, VS( CONSMKTL0, "W2" ) );			// total wages in sector 2
 WRITE_COUNTRY( Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );	// avg profit rate sector 2
-WRITE_COUNTRY( r, V( "r" ) );							// interest rate (Taylor rule)
+WRITE_COUNTRY( r, VS( FINMKTL0, "r" ) );				// interest rate (central bank)
+WRITE_COUNTRY( rDeb, VS( FINMKTL0, "rDeb" ) );			// interest rate (bank debt)
+WRITE_COUNTRY( rRes, VS( FINMKTL0, "rRes" ) );			// interest rate (bank reserves)
+WRITE_COUNTRY( phi, VS( FINMKTL0, "phi" ) );			// unemployment benefit rate
 WRITE_O_COUNTRY( w, VS( LABMKTL0, "wAvgEmp" ), 1 );		// average wage for employed
 WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg2" ), 1 );	// average competitiveness
 
@@ -117,50 +102,57 @@ Produces a labor market regime change at the time step defined in TregChg
 If TregChg is zero, there is no regime change
 Changed parameters:
 	Global:
+		flagSearchMode -> flagSearchModeChg
 		flagIndexMinWage -> flagIndexMinWageChg
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
-		rT -> rTChg
 		tr -> trChg
+		phiT -> phiTchg
+		Lambda -> LambdaChg
+		muRes -> muResChg
+		tauB -> tauBchg
+		rT -> rTchg
 		Ts -> TsChg
-		phi -> phiChg
+		omega -> omegaPostChg
 		e0 -> e0Chg
 	Firm-specific:
-		flagSearchMode -> flagSearchModeChg
 		flagHireOrder2 -> flagHireOrder2Chg
 		flagFireOrder2 -> flagFireOrder2Chg
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
-		omega -> omegaChg
 */
 
 if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
+	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
 	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
 	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
-	WRITE( "rT", V( "rTchg" ) );
 	WRITE( "tr", V( "trChg" ) );
-	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
+	WRITES( FINMKTL0, "phiT", VS( FINMKTL0, "phiTchg" ) );
+	WRITES( FINMKTL0, "Lambda", VS( FINMKTL0, "LambdaChg" ) );
+	WRITES( FINMKTL0, "muRes", VS( FINMKTL0, "muResChg" ) );
+	WRITES( FINMKTL0, "tauB", VS( FINMKTL0, "tauBchg" ) );
+	WRITES( FINMKTL0, "rT", VS( FINMKTL0, "rTchg" ) );
 	WRITES( LABMKTL0, "Ts", VS( LABMKTL0, "TsChg" ) );
-	WRITES( LABMKTL0, "phi", VS( LABMKTL0, "phiChg" ) );
+	WRITES( LABMKTL0, "omega", VS( LABMKTL0, "omegaPostChg" ) );
+	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
 	
 	WRITE_COUNTRY( tr, V( "trChg" ) );
+	WRITE_COUNTRY( Lambda, VS( FINMKTL0, "LambdaChg" ) );
+	WRITE_COUNTRY( tauB, VS( FINMKTL0, "tauBchg" ) );
 	WRITE_COUNTRY( e0, VS( CONSMKTL0, "e0Chg" ) );
-	WRITE_COUNTRY( phi, VS( LABMKTL0, "phiChg" ) );
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
-		WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 		WRITE( "flagHireOrder2", V( "flagHireOrder2Chg" ) );
 		WRITE( "flagFireOrder2", V( "flagFireOrder2Chg" ) );
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
 		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
-		WRITES( LABMKTL0, "omega", VS( LABMKTL0, "omegaChg" ) );
 	}
 	
 	LOG( "\n ========================\n  Regime changed (t=%d)\n ========================", t );
@@ -184,7 +176,8 @@ if ( VS( PARENT, "flagFeedLaborMkt" ) == 0 )
 
 // round some labor market parameters to integer values
 WRITE( "omega", round( V( "omega" ) ) );
-WRITE( "omegaChg", round( V( "omegaChg" ) ) );
+WRITE( "omegaPreChg", round( V( "omegaPreChg" ) ) );
+WRITE( "omegaPostChg", round( V( "omegaPostChg" ) ) );
 WRITE( "omegaUn", round( V( "omegaUn" ) ) );
 WRITE( "Tr", round( V( "Tr" ) ) );
 WRITE( "Ts", round( V( "Ts" ) ) );
@@ -223,12 +216,13 @@ else
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
 v[1] = V( "w0" );								// initial wage
-v[2] = v[1] * V( "phi" );						// unemployed wage (benefit)
+v[2] = v[1] * VS( FINMKTL1, "phiT" );			// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 
 switch ( ( int ) VS( PARENT, "flagWorkerLBU" ) )// worker-level learning mode
 {
 	case 0:										// no learning
+	default:
 		v[4] = v[5] = 1;						// full skills
 		v[6] = 0;								// no learning rate
 		break;
@@ -243,7 +237,7 @@ switch ( ( int ) VS( PARENT, "flagWorkerLBU" ) )// worker-level learning mode
 		v[6] = V( "tauT" );						// tenure learning rate
 		break;
 	case 3:										// vintage & tenure learning
-		v[4] = VS( CONSMKTL1,"sigmaA2" );		// public vintage skills
+		v[4] = VS( CONSMKTL1, "sigmaA2" );		// public vintage skills
 		v[5] = V( "sigmaT0" );					// initial tenure skills
 		v[6] = V( "tauT" );						// tenure learning rate
 		break;
@@ -276,6 +270,7 @@ WRITEL( "wAvgEmp", v[1], -1 );					// set initial wages
 WRITEL( "sTavg", v[7], -1 );					// initial tenure skills
 WRITEL( "sTmin", 1, -1 );
 WRITEL( "sAvg", v[4], -1 );						// initial compound skills
+WRITELS( FINMKTL1, "phi", VS( FINMKTL1, "phiT" ), -1 );
 WRITELS( CAPMKTL1, "sTmin1", 1, -1 );
 WRITELS( CAPMKTL1, "sAvg1", v[4], -1 );
 WRITELS( CONSMKTL1, "wAvg2", v[1], -1 );
@@ -338,3 +333,6 @@ V( "updFirms2ptr" );
 PARAMETER;										// execute only once
 
 RESULT( 1 )
+
+
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/

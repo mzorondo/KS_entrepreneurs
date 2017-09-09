@@ -59,11 +59,11 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 	gtemp = new double**[Tmax];	// matrice 3D frequenze macchine temporanea
 	s2A2 = new double**[Tmax];	// 3D matrix learning-by-using skill of firm j operating each machine vintage
 	CQ2A2 = new double**[Tmax];	// 3D matrix cumulative production of firm j on each machine vintage
-	age = new int**[Tmax];		// matrice 3D età macchine
+	age = new int**[Tmax];		// matrice 3D eta macchine
 	vintProd = new vintageElem *[ Tmax ];// vintages productivity simple table
 
-	firms2wgtd = new double [ F2max ];// table of market share cumulative weights
-	firms2ptr = new object *[ F2max ];// firms map table
+	firms2wgtd = new double [ F2max ];	// table of market share cumulative weights
+	firms2ptr = new object *[ F2max ];	// firms map table
 	
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
 		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || vintProd == NULL || 
@@ -73,7 +73,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 		error_hard( msg, "Out of memory" );
 	}
 
-	for(int i = 0; i < Tmax; ++i)
+	for ( int i = 0; i < Tmax; ++i )	// fill time-length bidimensional structures
 	{
 		g[i] = new double*[F1max];		
 		g_pb[i] = new double*[F1max];	
@@ -93,7 +93,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 			error_hard( msg, "Out of memory" );
 		}
 
-		for(int j = 0; j < F1max; ++j)
+		for ( int j = 0; j < F1max; ++j )	// fill supplier-length tridimensional structures
 		{
 			g[i][j] = new double[F2max];		
 			g_pb[i][j] = new double[F2max];	
@@ -118,9 +118,9 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 ~KScountry(void)
 {
 	// de-allocate dynamic space for arrays
-	for(int i = 0; i < Tmax; ++i)
+	for ( int i = 0; i < Tmax; ++i )
 	{
-		for(int j = 0; j < F1max; ++j)
+		for ( int j = 0; j < F1max; ++j )
 		{
 			delete [] g[i][j]; 
 			delete [] g_pb[i][j]; 
@@ -156,13 +156,16 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 	delete [] firms2ptr;
 }
 
-// pointers to speed-up the access to individual market containers
-object *capMkt, *consMkt, *labMkt;
+// pointers to speed-up the access to individual containers
+object *finMkt, *capMkt, *consMkt, *labMkt;
 
 // Define country level variables
-
 vintageElem **vintProd;			// global table of vintage
 								// productivities and skills
+vector< double > TCfree1;		// total free credit per bank for sector 1 (min)
+vector< double > TCfree2;		// total free credit per bank for sector 2 (max)
+vector< int > bank1;			// bank serving firm in sector 1
+vector< int > bank2;			// bank serving firm in sector 2
 								
 // Labor market country-wide data structures
 object **firms2ptr;				// pointers to firms in sec. 2
@@ -173,8 +176,8 @@ set firms1candidates;			// queue sector 1 job candidates
 
 // Imprese settore machine tools
 
-list <int> op1;					// list of operating firms in sector 1
-list <int> op1w;				// list of operating firms in sector 1 worldwide
+list< int > op1;				// list of operating firms in sector 1
+list< int > op1w;				// list of operating firms in sector 1 worldwide
 
 Matrix NW1{2, F1max};			// Ricchezza netta
 Matrix S1{2, F1max};			// Sales
@@ -189,13 +192,13 @@ Matrix nclient{10, F1max};		// Numero clienti (up to last ten periods)
 RowVector Q1{F1max};			// Produzione (after labor shortage & financial constraint)
 RowVector Qd1{F1max};			// Produzione desiderata (after financial constraint)
 RowVector D1{F1max};			// Domanda
-RowVector A1{F1max};			// Produttività
-RowVector A1inn{F1max};			// Produttività processo innovazione 
-RowVector A1imm{F1max};			// Produttività processo innovazione
-RowVector B{F1max};				// Produttività macchinario prodotto
-RowVector Bnew{F1max};			// Produttività nuovo macchinario
-RowVector Binn{F1max};			// Produttività macchinario innovazione
-RowVector Bimm{F1max};			// Produttività macchinario innovazione
+RowVector A1{F1max};			// Produttivita
+RowVector A1inn{F1max};			// Produttivita processo innovazione 
+RowVector A1imm{F1max};			// Produttivita processo innovazione
+RowVector B{F1max};				// Produttivita macchinario prodotto
+RowVector Bnew{F1max};			// Produttivita nuovo macchinario
+RowVector Binn{F1max};			// Produttivita macchinario innovazione
+RowVector Bimm{F1max};			// Produttivita macchinario innovazione
 RowVector Pi1{F1max};			// Profitti
 RowVector Ld1d{F1max};			// Domanda di lavoro desired (before shortage adjustment)
 RowVector Ld1rd{F1max};			// Domanda lavoro R&D
@@ -217,7 +220,7 @@ RowVector Imm{F1max};			// Vettore flag =1 se impresa imita
 RowVector Pat{F1max};			// Vettore anni durata residua patent
 RowVector A1f{F1max};			// Vettore tecnologia imprse straniere
 RowVector A1w{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
-RowVector Bf{F1max};			// Vettore produttività imprese straniere
+RowVector Bf{F1max};			// Vettore produttivita imprese straniere
 RowVector Bw{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
 RowVector Patw{F1max + F1f};	// Vettore durata residua Patent con imprese mondiali
 RowVector Td{F1max};			// Vettore distanza tecnologica
@@ -225,7 +228,7 @@ RowVector Tdw{F1max + F1f};		// Vettore distanza tecnologica mondiale
 
 // Imprese settore manifatturiero
 
-list <int> op2;					// list of operating firms in sector 2
+list< int > op2;				// list of operating firms in sector 2
 
 Matrix D2{5, F2max};			// Domanda (F2max = numero imprese, 5 = memoria tempo)
 Matrix D2pot{5, F2max};			// Potential demand effecyively faced by firms
@@ -273,7 +276,7 @@ RowVector Ktrig{F2max};			// Capitale trigger
 RowVector Ktop{F2max};			// Capitale max
 RowVector Ke{F2max};			// Capitale imprese entranti
 RowVector Pi2{F2max};			// Profitti
-RowVector ueff{F2max};			// Percentuale utilizzo capacità produttiva
+RowVector ueff{F2max};			// Percentuale utilizzo capacita produttiva
 RowVector ind_ee2{F2max};		// Vettore indici per entrata imprese
 RowVector ind_op2{F2max};		// Vector indicating operating firms
 RowVector dN{F2max};			// Variazione scorte
@@ -297,7 +300,7 @@ double ***g_c;					// matrice 3D frequenze macchine per calcolo costo produzione
 double ***gtemp;				// matrice 3D frequenze macchine temporanea
 double ***s2A2;					// 3D matrix learning-by-using skill of firm j operating each machine vintage
 double ***CQ2A2;				// 3D matrix cumulative production of firm j on each machine vintage
-int ***age;						// matrice 3D età macchine
+int ***age;						// matrice 3D eta macchine
 
 Matrix A{Tmax, F1max};			// Matrice che contiene produttivita macchine esistenti
 Matrix Match{F2max, F1max};		// Matrice matching tra fornitori/client
@@ -306,7 +309,7 @@ Matrix sp2A2{Tmax, F1max};		// Matrix of public skill level operating each machi
 Matrix sm2A2c{Tmax, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (current)
 Matrix sm2A2l{Tmax, F1max};		// Matrix of weighted average skill of firms operating each machine vintage (last)
 
-ColumnVector Am{2};				// Produttività media
+ColumnVector Am{2};				// Produttivita media
 ColumnVector cpi{2};			// Indice prezzi al consumo
 ColumnVector ppi{2};			// Indice prezzi produzione 
 ColumnVector U{2};				// Tasso di disoccupazione
@@ -318,10 +321,10 @@ ColumnVector diff_cpi{2};		// Diff. cpi
 ColumnVector GDP{3};			// GDP
 ColumnVector Divtot{2};			// Dividendi totali
 ColumnVector iNet{2};			// net interest payments
-ColumnVector A1front{2};		// Produttività processo frontiera esogena
-ColumnVector A1top{2};			// Produttività processo frontiera endogena
-ColumnVector Bfront{2};			// Produttività macchinari frontiera esogena
-ColumnVector Btop{2};			// Produttività macchinari frontiera endogena
+ColumnVector A1front{2};		// Produttivita processo frontiera esogena
+ColumnVector A1top{2};			// Produttivita processo frontiera endogena
+ColumnVector Bfront{2};			// Produttivita macchinari frontiera esogena
+ColumnVector Btop{2};			// Produttivita macchinari frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
 ColumnVector F1{2};				// Numero imprese industria 1
 ColumnVector F2{2};				// Numero imprese industria 2
@@ -373,16 +376,23 @@ double Lexit2;					// labor exit rate in sector 2
 double Lvacan1;					// labor vacancy rate in sector 1
 double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
-double bankDeposits;			// Bank deposits
-double bankLoans;				// Bank loans (not defaulted)
-double bankLosses;				// Bank losses (defaulted loans)
-double bankLossesAcc;			// Bank accumulated losses
-double LSe;
+double Depo;					// Banks deposits
+double Loans;					// Banks loans (not defaulted)
+double BadDeb;					// Banks losses (defaulted loans)
+double PiB;						// Banks profits (before tax)
+double DivB;					// Banks dividends paid
+double NWb;						// Banks net worth / equity
+double DebRestSup1;				// Supply debt restriction accumulator in sector 1
+double DebRestSup2;				// Supply debt restriction accumulator in sector 2
+double DebRestTot1;				// Total debt restriction accumulator in sector 1
+double DebRestTot2;				// Total debt restriction accumulator in sector 2
+double Gbailout;				// government bailout expenses
+double LSe;						// Effective labor supply
 double d_cpi;
 double d_Am;
 double d_U;
 double Umean;
-double Ushort;					// short term unemployment rate
+double Ushort;					// Short term unemployment rate
 double Qtot1;
 double Qtot2;
 double NW1m;
@@ -426,7 +436,7 @@ double ageavg;
 double dNmtot;
 double Cmon;
 double GDPm;
-double LD0; 					// Variabili in più rispetto a inv_GD
+double LD0; 					// Variabili in piu rispetto a inv_GD
 double Pi20;
 double avg_Pi2;
 double Pi10;
@@ -480,7 +490,6 @@ double Tdtot;
 double p1prova;
 double DebonGDPm1;
 double DebonGDPm2;
-double bailout;					// government bailout expenses
 double contSI;
 double contMONOP;
 double H1;
@@ -511,7 +520,8 @@ double Bfsd;
 double Bavg;
 
 int i;							// Indici per cicli
-int j;							
+int j;	
+int k;						
 int t;
 int ii;
 int jj;
@@ -537,7 +547,7 @@ int nent1;						// Numero entrate industria 1
 int nent2;						// Numero entrate industria 2
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
-int countDeb;				// number of periods with debt > 100%
+int countDeb;					// number of periods with debt > 100%
 
 list < int >::iterator it1, it2, it3;	// iterators to cycle through firms
 };

@@ -1,6 +1,6 @@
 int capQ2, capSI, capEI;							// production & investment cap counters
 
-void INVEST(void)									// Investimenti
+void INVEST( void )									// Investimenti
 {
 	EId = 0;
 	flag = 0;
@@ -25,10 +25,7 @@ void INVEST(void)									// Investimenti
 			{
 				De( 1, j ) = u * K( j );			// De = u*K
 				if ( De( 1, j ) <= 0 )
-				{
-					LOG( "\n De <= 0 (t=%d/firm2=%d): De=%.3g", t, j , De(1, j) );
-					De( 1, j ) = u * I( 1, j );		// use ordered capital as proxy
-				}
+					LOG( "\n Entrant without capital, supplier exited (t=%d/firm2=%d): K=%.3g", t, j , K( j ) );
 			}
 			else
 				EXPECT();
@@ -98,27 +95,47 @@ void INVEST(void)									// Investimenti
 		SIdsum += SId( j );							// total desired substitution investment
 		SIsum += SI( 1, j );						// total substitution investment
 	}
+	
+/*	if ( t >= 34 && t <= 36 )
+	{
+		double S2sum = 0, NW2sum = 0, Deb2sum = 0, debres2sum = 0;
+		LOG( "\n\n Qd (t=%d)", t );
+		for ( Qdsum = 0, Q2sum = 0, it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )
+		{
+			LOG( "\n  j=%d: Qd=%.0lf Q2=%.0lf S2=%.0lf NW2=%.0lf Deb2=%.0lf res2=%.0lf", j, Qd( j ), Q2( 1, j ), S2( 2, j ), NW2( 1, j ), Deb2( 1, j ), debres2( j ) );
+			Qdsum += Qd( j );
+			Q2sum += Q2( 1, j );
+			S2sum += S2( 2, j );
+			NW2sum += NW2( 1, j );
+			Deb2sum += Deb2( 1, j );
+			debres2sum += debres2( j );
+		}
+		LOG( "\n Qdsum=%.0lf Q2sum=%.0lf S2sum=%.0lf NW2sum=%.0lf Deb2sum=%.0lf res2sum=%.0lf\n", Qdsum, Q2sum, S2sum, NW2sum, Deb2sum, debres2sum );
+	}*/
 
 	double deltaQ = Q2sum / Qdsum - 1;
 	double deltaI = ( EIsum + SIsum ) / ( EIdsum + SIdsum ) - 1;
 	
-	if (flag == 1 && deltaI < -0.1)
-		LOG( "\n I < EId + SId because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%%%)",
-			 t, EIsum + SIsum, EIdsum + SIdsum, 100 * deltaI );
-	if (flag == 2 && deltaQ < -0.1)
-		LOG( "\n Q2 < Qd because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%%%)",
-			 t, Q2sum, Qdsum, 100 * deltaQ );
-	if ( capQ2 / F2(1) > 0.2 || capEI / F2(1) > 0.2 || capSI / F2(1) > 0.2 )
-		LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%%%, EI=%.0lf%%%%, SI=%.0lf%%%%",
-			 t, 100 * capQ2 / F2(1), 100 * capEI / F2(1), 100 * capSI / F2(1) );
-
-	if (agetop > eta + 5)
+	if ( flag > 0 )
+	{
+		if ( flag == 1 && deltaI < -0.2 )
+			LOG( "\n I < EId + SId because of NW2 (t=%d): %.3g instead of %.3g (%.1lf%%%%)",
+				 t, EIsum + SIsum, EIdsum + SIdsum, 100 * deltaI );
+		if ( flag >= 2 && deltaQ < -0.2 )
+			LOG( "\n Q2 < Qd because of %s (t=%d): Q2=%.3g Qd=%.3g (%.1lf%%%%)",
+				 flag == 2 ? "NW2" : "credit", t, Q2sum, Qdsum, 100 * deltaQ );
+	}
+	else
+		if ( capQ2 / F2(1) > 0.2 || capEI / F2(1) > 0.2 || capSI / F2(1) > 0.2 )
+			LOG( "\n Capped production or investment in sector 2 (t=%d): Q2=%.0lf%%%%, EI=%.0lf%%%%, SI=%.0lf%%%%",
+				 t, 100 * capQ2 / F2(1), 100 * capEI / F2(1), 100 * capSI / F2(1) );
+	if ( agetop > eta + 1 && ( int ) agetop % 10 == 0 )
 		LOG( "\n Old machines not scrapped (t=%d): max_age=%.0lf", t, agetop);
 }
 
 //------------------------------------------------------------------------------------------
 
-void EXPECT(void)									// Aspettative domanda imprese industria 2
+void EXPECT( void )									// Aspettative domanda imprese industria 2
 
 {
 	int lag;
@@ -215,7 +232,7 @@ void SCRAP_OLD( void )								// scrap unused old machines
 
 //------------------------------------------------------------------------------------------
 
-void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
+void SCRAPPING( void )								// Calcola investimenti di rimpiazzo desiderati
 
 {
 	SId(j) = 0;
@@ -249,7 +266,7 @@ void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
 						payback = p1(1, indforn) / ( wage / ( firmSkill * A(tt, i) ) - wage / ( pubSkill * B(indforn) ) ) / dim_mach;
 					else 
 					{
-						PLOG( "\n ERRORE: payback divisione per zero (t=%d/firm2=%d)!", t, j );
+						PLOG( "\n ERROR: payback divisione per zero (t=%d/firm2=%d)!", t, j );
 						payback = b + 1;			// disable scrapping
 					}
 
@@ -257,7 +274,7 @@ void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
 					{
 						npayback++;
 						if (contSI == 0)
-							LOG( "\n Primo Scrapping (t=%d)", t );
+							LOG( "\n First scrapping done (t=%d)", t );
 						contSI++;
 						g_pb[tt - 1][i - 1][j - 1] = g[tt - 1][i - 1][j - 1];
 						C_pb[tt - 1][i - 1][j - 1] = ( 1 / firmSkill ) * w2(j) / A(tt, i);
@@ -286,7 +303,7 @@ void SCRAPPING(void)								// Calcola investimenti di rimpiazzo desiderati
 
 //-------------------------------------------------------------------------------------------
 
-void COSTPROD(void)  			// Calcola costo unitario investimenti di rimpiazzo desiderati
+void COSTPROD( void )  			// Calcola costo unitario investimenti di rimpiazzo desiderati
 {
 	A2e(j) = 0;
 	c2e(j) = 0;
@@ -355,7 +372,7 @@ void COSTPROD(void)  			// Calcola costo unitario investimenti di rimpiazzo desi
 			}											// in modo che non sia scelta
 		}
 		else 
-			PLOG( "\n ERRORE: nmachprod == 0 (t=%d/firm2=%d)!", t, j );
+			PLOG( "\n ERROR: nmachprod == 0 (t=%d/firm2=%d)!", t, j );
 	}
 	
 	// if LSD labor market, use the productivity potential considering the labor market
@@ -376,50 +393,73 @@ void COSTPROD(void)  			// Calcola costo unitario investimenti di rimpiazzo desi
 
 //-------------------------------------------------------------------------------------------
 
-void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti				
+void PRODORD( void )					// Calcola produzione effettiva e ordini investimenti				
 {
-	EI(1, j) = 0;				// Nota: l'impresa ha uscite effettive per la produzione, mentre 					
-	SI(1, j) = 0;				// per gli investimenti effettua calcoli prudenziali				
+	double newRestTot = 0, newRestSup = 0, newDeb = 0;
+	
+	EI(1, j) = 0;						// Nota: l'impresa ha uscite effettive per la produzione, mentre 					
+	SI(1, j) = 0;						// per gli investimenti effettua calcoli prudenziali				
 	I(1, j) = 0;
 
-	if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
-		PLOG( "\n ERRORE: Deb > Debmax (t=%d/firm2=%d)!", t, j );
-
-	if (c2e(j)*Qd(j) <= NW2(1, j))					// Determina produzione
+	// limit credit to available money at the bank for sector 2
+	if ( debres2( j ) > TCfree2[ bank2[ j ] ] && TCfree2[ bank2[ j ] ] > -0.1 )
 	{
+		newRestSup = debres2( j ) - TCfree2[ bank2[ j ] ];
+		debres2( j ) = TCfree2[ bank2[ j ] ];
+	}
+			
+	if ( c2e(j) * Qd(j) <= NW2(1, j) )				// Determina produzione
+	{												// but no new debt required
 		Q2(1, j) = Qd(j);
-		NW2(1, j) -= c2e(j)*Qd(j);					// pay planned wages in advance
+		newRestSup = 0;								// credit supply restriction didn't affect
+		NW2(1, j) -= c2e(j) * Qd(j);				// pay planned wages in advance
 	}
 	else
-		if (c2e(j)*Qd(j) <= NW2(1, j) + debres2(j))
-		{
-			Deb2(1, j) += c2e(j)*Qd(j) - NW2(1, j);
-			debres2(j) -= c2e(j)*Qd(j) - NW2(1, j);
+	{
+		if ( c2e(j) * Qd(j) <= NW2(1, j) - 1 + debres2(j) )
+		{											// enough credit to desired production
 			Q2(1, j) = Qd(j);
+			newDeb = c2e(j) * Qd(j) - NW2(1, j) + 1;
+			newRestSup = 0;							// credit supply restriction didn't affect
 			NW2(1, j) = 1;
 		}
 		else
-		{
-			if (c2e(j) > 0)
-				Q2(1, j) = (NW2(1, j) + debres2(j)) / c2e(j);
+		{											// credit constrained
+			if ( c2e(j) > 0 )
+				// adjust production to available resources
+				Q2(1, j) = max( ( NW2(1, j) - 1 + debres2(j) ) / c2e(j), 0 );
 			else 
-				PLOG( "\n ERRORE: c2e == 0 (t=%d/firm2=%d)!", t, j );
-			
+			{
+				PLOG( "\n ERROR: c2e == 0 (t=%d/firm2=%d)!", t, j );
+				Q2(1, j) = 0;
+			}
+
+			newRestTot = ( Qd(j) - Q2(1, j) ) * c2e(j);	// total credit restriction
+			newRestSup = min( newRestSup, newRestTot );	// supply restriction component
 			NW2(1, j) = 1;
-			Deb2(1, j) += debres2(j);
-			debres2(j) = 0;
-			if (Q2(1, j) < 1)						// Se impresa non riesce a produrre, muore
+			newDeb = debres2(j);
+
+			if ( Q2(1, j) < 1 )						// Se impresa non riesce a produrre, muore
 				NW2(1, j) = 0;
 				
-			flag = 2;
-			if (I(2, j) > 0)  // conto quante imprese che hanno pagate macchine non riescono a produrre
+			flag = ( newRestSup > 0 ) ? 3 : 2;			// shortage reason
+			
+			if ( I(2, j) > 0 )  // conto quante imprese che hanno pagate macchine non riescono a produrre
 				contQI++;
 				
-			if (flagENTRY >= 2 && Kexp(j) == 1)
-				LOG( "\n Kexp == 1 e Debito x Prod. (t=%d/firm2=%d)", t, j );
+			if ( flagENTRY >= 2 && Kexp(j) == 1 )
+				LOG( "\n Firm exit in 1st period by credit constraint (t=%d/firm2=%d)", t, j );
 			
 			capQ2++;
 		}
+	}
+		
+	Deb2(1, j) += newDeb;							// adjust debt stock
+	debres2(j) -= newDeb;
+	if ( TCfree2[ bank2[ j ] ] > -0.1 )				// total credit limit active?
+		TCfree2[ bank2[ j ] ] -= newDeb;			// adjust bank credit
+	DebRestSup2 += newRestSup;						// global credit restriction accumulators
+	DebRestTot2 += newRestTot;
 	
 	if (flagENTRY >= 2 && Ke(j)>0)
 		Ld2(1, j) = 0;
@@ -428,7 +468,7 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 		if (A2e(j) > 0)
 			Ld2(1, j) = round( Q2(1, j) / A2e(j) );	// Domanda lavoro
 		else 
-			PLOG( "\n ERRORE: A2e == 0 (t=%d/firm2=%d)!", t, j );
+			PLOG( "\n ERROR: A2e == 0 (t=%d/firm2=%d)!", t, j );
 	}
 
 	NW = NW2(1, j);							// Calcoli teorici e prudenziali per determinare investimenti
@@ -469,7 +509,7 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 					f2(1, j) = 0;
 					f2(2, j) = 0;
 					f2(3, j) = 0;
-					LOG( "\n Imprese entrate non riescono ad investire (t=%d/firm2=%d)", t, j );
+					LOG( "\n Entrant fails to invest (t=%d/firm2=%d)", t, j );
 				}
 			}
 			prestmax = 0;
@@ -479,12 +519,12 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 	}
 
 	if (flagENTRY >= 2 && Ke(j)>0 && EI(1, j) <= 0)
-		PLOG( "\n ERRORE: imprese entrate non investono (t=%d/firm2=%d)!", t, j );
+		PLOG( "\n ERROR: imprese entrate non investono (t=%d/firm2=%d)!", t, j );
 
 	indforn = int(fornit(j));
 	p1prova = p1(1, indforn);						// Necessario altrimenti mi crea function p1!
 	if (p1prova <= 0)
-		PLOG( "\n ERRORE: p1 <= 0 (t=%d/firm1=%d)!", t, indforn );
+		PLOG( "\n ERROR: p1 <= 0 (t=%d/firm1=%d)!", t, indforn );
 	
 	if ((SId(j) / dim_mach)*p1prova < NW)
 		SI(1, j) = SId(j);
@@ -503,7 +543,7 @@ void PRODORD(void)						// Calcola produzione effettiva e ordini investimenti
 	SI(1, j) = max( SI(1, j), 0 );
 	I(1, j) = EI(1, j) + SI(1, j);					// Investimenti domandati totali impresa
 	
-	if (flag != 2)
+	if (flag < 2)
 		if (EI(1, j) < EId(j) || SI(1, j) < SId(j))
 			flag = 1;
 }

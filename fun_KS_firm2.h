@@ -229,6 +229,7 @@ else
 	{
 		case 0:									// never fire (exc. retirement)
 		case 1:									// never fire with sharing
+		default:
 			v[0] = 0;
 			break;
 		case 2:									// only fire if firm downsizing
@@ -293,6 +294,7 @@ else
 		switch ( ( int ) VS( GRANDPARENT, "flagWagePremium" ) )
 		{										// define wage premium type
 			case 0:								// no premium
+			default:
 				break;
 			
 			case 1:								// indexed premium (WP1)

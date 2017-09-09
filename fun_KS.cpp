@@ -26,6 +26,7 @@
 #include "fun_KS_support.h"						// K+S support C++ functions
 
 // define variables to use in equations
+#undef EQ_USER_VARS
 #define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
 
 
@@ -39,9 +40,11 @@ MODELBEGIN
 #include "fun_KS_worker.h"						// Worker objects equations
 #include "fun_KS_firm2.h"						// Firm2 objects equations
 #include "fun_KS_firm1.h"						// Firm1 objects equations
+#include "fun_KS_bank.h"						// Bank objects equations
 #include "fun_KS_labor.h"						// LaborMkt object equations
 #include "fun_KS_consumer.h"					// ConsumerMkt object equations
 #include "fun_KS_capital.h"						// CapitalMkt object equations
+#include "fun_KS_financial.h"					// FinancialMkt object equations
 #include "fun_KS_country.h"						// Country object equations
 #include "fun_KS_stats.h"						// statistics only equations
 #include "JEDC2010/KS_lsd_bridge.h"				// sync LSD variables with K+S

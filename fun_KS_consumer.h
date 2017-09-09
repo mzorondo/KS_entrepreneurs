@@ -191,7 +191,7 @@ Work force (labor) size employed by sector 2
 Result is scaled according to the defined scale
 */
 
-VS( LABMKTL1, "L1e" );										// make sure sector 1 is done
+VS( LABMKTL1, "L1e" );							// make sure sector 1 is done
 
 v[0] = 0;										// labor demand accumulator
 CYCLE( cur, "Firm2" )
@@ -674,6 +674,7 @@ in the legacy K+S code
 */
 
 h = V( "F2max" );								// max firms in sector 1
+k = V( "B" );									// number of banks
 
 vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
 vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
@@ -704,10 +705,14 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 	// add firm object for entering firm
 	if ( ! opLsd[ j ] && VS_O_COUNTRY( PARENT, ind_ee2, j ) )
 	{
+		i = rnd_integer( 1, k );				// draw bank
+	
 		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
 		ADDS_EXT( cur, extFirm2 );				// allocate extended data
 		WRITES( cur, "ID2", j );				// save legacy id
 		WRITES( cur, "_tEnt2", t );				// save time of entry
+		WRITES( cur, "_bank2", i );
+		WRITES_1A_COUNTRY( PARENT, bank2, j, i );
 		v[0]++;
 	}
 }

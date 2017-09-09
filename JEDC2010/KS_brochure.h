@@ -28,7 +28,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 	}
 	
 	if (flag == 1)
-		PLOG( "\n ERRORE: Numero clienti pari a zero (t=%d)!", t );
+		PLOG( "\n ERROR: Numero clienti pari a zero (t=%d)!", t );
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// Ogni impresa che produce beni di consumo sceglie
 	{																		// fornitore di fiducia
@@ -40,7 +40,7 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 					indforn = i;
 			}
 			else 
-				PLOG( "\n ERRORE: B == 0 (t=%d/firm1=%d)!", t, i );
+				PLOG( "\n ERROR: B == 0 (t=%d/firm1=%d)!", t, i );
 			
 		fornit(j) = indforn;
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only

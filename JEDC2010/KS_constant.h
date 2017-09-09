@@ -61,8 +61,8 @@ double gamma;			// Regola numero nuovi clienti contattati da imprese macchin
 double f1max;			// Tetto antitrust settore 1. Se f1max >=1 --> no antitrust
 double chi;				// Replicator dynamics industria consumption good
 
-double omega1;			// Competitività prezzo manufactoring
-double omega2;			// Competitività domanda non soddisfatta manufactoring
+double omega1;			// Competitivita prezzo manufactoring
+double omega2;			// Competitivita domanda non soddisfatta manufactoring
 
 double psi1;			// Salario inflazione
 double psi2;			// Salario produttivita
@@ -90,21 +90,28 @@ double b;				// Pay-back (3)
 
 double dim_mach;		// Dimensione macchinario
 
-double delta;				// Crescita offerta lavoro
-
-double r;				// Tasso esogeno
+double delta;			// Crescita offerta lavoro
 
 double eta;
 
 double phi;				// Salario disoccupazione (% of average wage)
+
+double r;				// Central bank interest rate
+double rD;				// Interest rate paid on bank deposits
+double rRes;			// Central bank interest rate on bank reserves
+double rDeb;			// Banks interest rate for debt
+
 double tr;				// Aliquota imposta
 
 double a;				// Parametro scala
+
+double tauB;			// Minimum bank capital adequacy rate 
 
 double A0;				// Inizializzazione produttivita
 double LS0;				// Inizializzazione offerta lavoro iniziale
 double NW10;			// Inizializzazione ricchezza netta
 double NW20;
+double NWb0;			// Bank initial equity
 double Deb10ratio;		// Debt-to-equity initial ratio
 double Deb20ratio;
 double Sav0;			// Initial consumer savings (to pay for firms entry)
@@ -118,6 +125,7 @@ double sticky;			// threshold sticky wages
 
 double d1;				// Aliquota dividendi
 double d2;
+double dB;				// bank dividends aliquota
 
 double x0;				// Tasso di crescita progresso tecnico esogeno costante
 double x6;				// Supporto uniforme innovazione processo esogena

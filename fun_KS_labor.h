@@ -22,7 +22,7 @@ if ( VS( PARENT, "flagSearchDisc" ) == 1 )		// global discouragement mode?
 	v[0] = v[1] * exp( - v[1] * v[2] );			// compute global prob.
 }
 else
-	v[0] = 1.0;									// no: always search 
+	v[0] = 1;									// no: always search 
 
 RESULT( v[0] )
 
@@ -57,7 +57,7 @@ Unemployment benefit ("wage") paid by government.
 Any change in the formula has to be matched in PROFIT (G and Cons calculation).
 */
 
-RESULT( VL( "wAvgEmp", 1 ) * V( "phi" ) )		// a fraction of last t avg wage
+RESULT( VL( "wAvgEmp", 1 ) * VS( FINMKTL1, "phi" ) )// a fraction of last t avg wage
 
 
 EQUATION( "quits" )
@@ -216,10 +216,18 @@ RESULT( h )
 
 EQUATION( "Ue" )
 /*
-Effective unemployment rate
+Effective unemployment rate, excluding discouraged workers
 */
 
-RESULT( 1 - ( VS( CAPMKTL1, "L1e" ) + VS( CONSMKTL1, "L2e" ) ) / V( "Le" ) )
+i = 0;											// count discouraged unemployed
+CYCLE( cur, "Worker" )
+	if ( ! VS( cur, "_employed" ) && VS( cur, "_discouraged" ) )
+		++i;
+
+// total working + discouraged workers
+v[1] = VS( CAPMKTL1, "L1e" ) + VS( CONSMKTL1, "L2e" ) + i * V( "laborScale" );
+	
+RESULT( 1 - v[1] / V( "Le" ) )					// unemployed share
 
 
 EQUATION( "Ltrain" )

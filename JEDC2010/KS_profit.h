@@ -15,33 +15,36 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	div2 = 0;
 	dNmtot = 0;
 	CF = 0;
-	bailout = 0;
+	Gbailout = 0;
 	Tax( 1 ) = 0;
 	iNet( 1 ) = 0;
+	Ntot = dNtot = 0;
 	
-	double tax1;
+	double tax1, newDeb, payDeb;
+	
+	// Sector 1 profits, losses and wealth management
 	
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{																		// Industria macchinari
 		if ( flagFeedLaborMkt == 1 )
-			Pi1(i) = S1(1, i) - W1(i) + r * NW1(2, i) - r * Deb1(2, i);
+			Pi1(i) = S1(1, i) - W1(i) + rD * NW1(2, i) - rDeb * Deb1(2, i);
 		else
-			Pi1(i) = S1(1, i) - c1(i) * Q1(i) - RD(2, i) + r * NW1(2, i) - r * Deb1(2, i);
+			Pi1(i) = S1(1, i) - c1(i) * Q1(i) - RD(2, i) + rD * NW1(2, i) - rDeb * Deb1(2, i);
 
-		iNet( 1 ) += r * NW1( 2, i ) - r * Deb1( 2, i );// net interest received
+		iNet( 1 ) += rD * NW1( 2, i ) - rDeb * Deb1( 2, i );// net interest received
 
-		if (Pi1(i) > 0)
+		if ( Pi1(i) > 0 )
 		{
 			div1( i ) = d1 * Pi1( i ) * ( 1 - tr );		// calculated over net profits
 			Divtot(1) += div1(i);
 			
-			if (NW1(1, i) <= 0)
-				LOG( "\n NW1 <= 0 (t=%d/firm1=%d): NW1=%.3g", t, i, NW1(1, i) );
+			if ( NW1(1, i) < 0 )
+				LOG( "\n NW1 < 0 (t=%d/firm1=%d): NW1=%.3g", t, i, NW1(1, i) );
 			
 			tax1 = tr*Pi1(i);
 			NW1(1, i) -= tax1;
 				
-			if (NW1(1, i) < 0 && flagdieW == 1)			// imprese non possono morire x motivi finanziari
+			if ( NW1(1, i) < 0 && flagdieW == 1 )		// imprese non possono morire x motivi finanziari
 			{
 				NW1(1, i) += tax1;
 				tax1 = 0;
@@ -52,48 +55,56 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		
 		NW1(1, i) += Pi1(i) - div1(i);					// consider revenue and op costs
 
-		if (NW1(1, i) >= 1 && NW1(1, i) > NW1(2, i) && Deb1(1, i) > 0)
+		if ( Q1(i) > 1 && Deb1(1, i) < -1 )
+			LOG( "\n Negative debt (t=%d/firm1=%d): Deb1=%.3g", t, i, Deb1(1, i) );
+
+		// repay debt only if net worth is growing 
+		if ( NW1(2, i) > 1 && NW1(1, i) > NW1(2, i) && Deb1(1, i) > 0 )
 		{
-			if (Deb1(1, i) < NW1(1, i) - NW1(2, i))
-			{
-				NW1(1, i) -= Deb1(1, i);
-				Deb1(1, i) = 0;
-			}
+			if ( Deb1(1, i) <= NW1(1, i) - NW1(2, i) )
+				payDeb = Deb1(1, i);
 			else
-			{
-				Deb1(1, i) = Deb1(1, i) - (NW1(1, i) - NW1(2, i));
-				NW1(1, i) = NW1(2, i);
-			}
+				payDeb = NW1(1, i) - NW1(2, i);
+			
+			NW1(1, i) -= payDeb;
+			Deb1(1, i) -= payDeb;						// adjust debt stock
+			if ( TCfree1[ bank1[ i ] ] > -0.1 )			// total credit limit active?
+				TCfree1[ bank1[ i ] ] += payDeb;		// adjust bank credit				
 		}
 
-		if (flagdieW == 0)  							// Se = 0, impresa puo morire per motivi finanziari
+		if ( NW1(1, i) <= 0 )
 		{
-			if (NW1(1, i) <= 0 && debres1(i) + NW1(1, i) >= 0)
+			if ( flagdieW == 0 )  						// Se impresa puo morire per motivi finanziari
 			{
-				Deb1(1, i) -= NW1(1, i) - 1;
-				debres1(i) = 0;
-				NW1(1, i) = 1;
+				if ( debres1(i) >= - NW1(1, i) + 1 )
+				{
+					newDeb = - NW1(1, i) + 1;
+					Deb1(1, i) += newDeb;
+					debres1(i) -= newDeb;
+					NW1(1, i) = 1;
+				}
+				else
+				{
+					Deb1(1, i) += debres1(i);
+					debres1(i) = 0;
+					NW1(1, i) = 0;
+				}
 			}
-			if (NW1(1, i) <= 0 && debres1(i) + NW1(1, i) < 0)
-			{
-				Deb1(1, i) -= NW1(1, i);
-				debres1(i) = 0;
-				NW1(1, i) = 0;
+			else										// firm should not die because of financial reason
+			{											// so adjust NW1 and Deb1 if needed
+				newDeb = - NW1(1, i) + 1 + Deb1(1, i);	// account losses
+				Deb1(1, i) = newDeb * Deb10ratio;
+				NW1(1, i) = 1;
+				cExit += newDeb * ( 1 - Deb10ratio );	// new equity required
 			}
 		}
-		else											// firm should not die because of financial reason
-			if (NW1(1, i) <= 0)							// so adjust NW1 and Deb1 if needed
-			{
-				double totInv = - NW1(1, i) + 0.1 + Deb1(1, i);	// account losses
-				NW1(1, i) = 0.1;
-				Deb1(1, i) = totInv * Deb10ratio;
-				cExit += totInv * ( 1 - Deb10ratio );	// new equity
-			}
 
 		Pitot1 += Pi1(i);								// Profitti industria 1
 		NWtot1 += NW1(1, i);							// Ricchezza industria 1
 		size1(1, i) = Q1(i);
 	}
+	
+	// Government spending
 
 	if ( flagC == 0 || flagC == 4 )						// work-or-die with min income
 		// minimum income plus training costs
@@ -126,17 +137,18 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	}
 			
 	Gtot += G(1);
+	
+	// Workers consumption
 		
-	// base consumption (purchase power created during the period)
+	// base nominal consumption (purchase power created during the period)
 	if ( flagFeedLaborMkt == 1 )
 		Cons = Wtot1 + Wtot2 + Divtot(2) + B2tot + G(1);// use effective wages info
 	else
 		Cons = w(2) * LD + Divtot(2) + B2tot + G(1);
-
 	
 	// temporal and stock-and-flow (SFC) consistent accounting of savings and entry and exit expenses
-	iNet( 1 ) += r * SavAcc;							// net interest received
-	SavAcc *= 1 + r;									// update unfilled demand from older periods (forced savings)
+	iNet( 1 ) += rD * SavAcc;							// net interest received
+	SavAcc *= 1 + rD;									// update unfilled demand from older periods (forced savings)
 
 	switch ( flagCN )
 	{
@@ -148,14 +160,13 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		case 4:
 			// slow spend of unfulfilled past consumption is necessary to avoid economy overheating
 			// so recover up to a limit of current consumption (SFC)
-			Sav -= cEntry + cExit;			// considering entry/exit costs
-														// plus bank operating net costs
+			Sav -= cEntry + cExit;						// considering entry/exit costs
 														
 			// if consumer savings would get negative, government assumes debt (bail-out)
 			if ( SavAcc + Sav < 0 )
 			{
 				LOG( "\n Consumers bail-out (t=%d): SavAcc+Sav=%.2g  cEntry+cExit=%.2g", t, SavAcc + Sav, cEntry + cExit );
-				bailout = - ( SavAcc + Sav );
+				Gbailout = - ( SavAcc + Sav );
 				SavAcc = Sav = 0;
 			}
 														
@@ -195,8 +206,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	ALLOC();											// Alloco consumi ad imprese
 
 	B2tot = 0;
-	Ntot = dNtot = dNmtot = 0;
 
+	// Sector 2 profits, losses and wealth management
+	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
 		c2tot += c2e(j)*f2(1, j);						// Costi totali
@@ -207,34 +219,36 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			ueff(j) = Q2(1, j) / K(j);					// % utilizzo capacita produttiva
 		
 		if ( Q2(1, j) > 1.01 * K(j) )
-			PLOG( "\n ERRORE: Q2 > K (t=%d/firm2=%d): Q2=%.3g K=%.3g", 
+			PLOG( "\n ERROR: Q2 > K (t=%d/firm2=%d): Q2=%.3g K=%.3g", 
 				  t, j, Q2(1, j), K(j) );
 
 		Qtot2 += Q2(1, j);
 		
-		if (p2(1, j) <= 0 && Ke(j) == 0)
-			PLOG( "\n ERRORE: p2 <= 0 (t=%d/firm2=%d)!", t, j );
+		if ( p2(1, j) <= 0 && Ke(j) == 0 )
+			PLOG( "\n ERROR: p2 <= 0 (t=%d/firm2=%d)!", t, j );
 
-		if (D2(1, j) >= Q2(1, j) + N(2, j))
+		if ( D2(1, j) >= Q2(1, j) + N(2, j) )
 		{
-			S2(1, j) = p2(1, j)*(Q2(1, j) + N(2, j));
+			S2(1, j) = p2(1, j) * (Q2(1, j) + N(2, j));
 			size2(1, j) = Q2(1, j) + N(2, j);
 		}
 		else
 		{
-			S2(1, j) = p2(1, j)*D2(1, j);
+			S2(1, j) = p2(1, j) * D2(1, j);
 			size2(1, j) = D2(1, j);
 		}
 
-		if (Ke(j) > 0 && size2(1, j)>0)
-			PLOG( "\n ERRORE: Ke > 0 e Size > 0 (t=%d/firm2=%d)!", t, j );
+		if ( Ke(j) > 0 && size2(1, j) > 0 )
+			PLOG( "\n ERROR: Ke > 0 e Size > 0 (t=%d/firm2=%d)!", t, j );
 
 		Stot2 += S2(1, j);								// updates total sales
 
 		N(1, j) = Q2(1, j) + N(2, j) - D2(1, j);		// Scorte impresa j
-		Nm(1, j) = N(1, j)*p2(1, j);
-		if (N(1, j)<0)
+		Nm(1, j) = N(1, j) * p2(1, j);
+		if ( N(1, j) < 0 )
 		{
+			if (  N(1, j) < -1 )
+				PLOG( "\n ERROR: negative inventories (t=%d/firm2=%d): N=%.3g", t, j, N(1, j) );
 			N(1, j) = 0;
 			Nm(1, j) = 0;
 		}
@@ -250,10 +264,10 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		else
 			mol( j ) = S2( 1, j ) - c2e( j ) * Q2( 1, j );
 
-		Pi2(j) = mol(j) - r*Deb2(2, j) + r*NW2(2, j);
-		iNet( 1 ) += r * NW2( 2, j ) - r * Deb2( 2, j );// net interest received
+		Pi2(j) = mol(j) - rDeb * Deb2( 2, j ) + rD * NW2( 2, j );
+		iNet( 1 ) += rD * NW2( 2, j ) - rDeb * Deb2( 2, j );// net interest received
 
-		if (Pi2(j) > 0)
+		if ( Pi2(j) > 0 )
 		{			
 			// check if above-average profits and pay bonus to workers
 			if ( K( j ) > 0 && Pi2( j ) / K( j ) > Pi2rateAvg )
@@ -268,17 +282,24 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j) - B2( j );
 
 		if ( Deb2(1, j) < -1 )
-			PLOG( "\n ERRORE: debito negativo (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
+			LOG( "\n Negative debt (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
 
-		if (CF(j) < 0)									// Cash Flow Negativo:
+		// limit credit to available money at the bank for sector 2
+		if ( debres2( j ) > TCfree2[ bank2[ j ] ] && TCfree2[ bank2[ j ] ] > -0.1 )
+			debres2( j ) = TCfree2[ bank2[ j ] ];
+		
+		if ( CF(j) < 0 )								// Cash Flow Negativo:
 		{
-			if (NW2(1, j) >= -CF(j))					// Riduco ricchezza
+			if ( NW2(1, j) > -CF(j) )					// Riduco ricchezza
 				NW2(1, j) += CF(j);
 			else
 			{
-				if (Debmax2(j) - Deb2(1, j) >= -CF(j) - NW2(1, j))	// Mi indebito
+				if ( debres2( j ) >= - CF(j) - NW2(1, j) + 1 )	// Mi indebito
 				{
-					Deb2(1, j) -= CF(j) + NW2(1, j) + 1;
+					newDeb = - CF(j) - NW2(1, j) + 1;
+					Deb2(1, j) += newDeb;				// adjust debt stock
+					if ( TCfree2[ bank2[ j ] ] > -0.1 )	// total credit limit active?
+						TCfree2[ bank2[ j ] ] -= newDeb;	// adjust bank credit
 					NW2(1, j) = 1;
 				}
 				else									// Muoio
@@ -287,26 +308,30 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		}
 		else
 		{
-			if (Deb2(1, j) == 0)
-				NW2(1, j) += CF(j);
-			else
+			if ( Deb2(1, j) > 0 )
 			{
-				if (CF(j) > Deb2(1, j))
+				if ( CF(j) > Deb2(1, j) )
 				{
-					NW2(1, j) += CF(j) - Deb2(1, j);
-					Deb2(1, j) = 0;
+					payDeb = Deb2(1, j);
+					NW2(1, j) += CF(j) - payDeb;
 				}
 				else
-					Deb2(1, j) -= CF(j);
+					payDeb = CF(j);
+				
+				Deb2(1, j) -= payDeb;					// adjust debt stock
+				if ( TCfree2[ bank2[ j ] ] > -0.1 )		// total credit limit active?
+					TCfree2[ bank2[ j ] ] += payDeb;		// adjust bank credit				
 			}
+			else
+				NW2(1, j) += CF(j);
 		}
 
 		Pitot2 += Pi2(j);								// Profitti industria 2
 		NWtot2 += NW2(1, j);							// Ricchezza industria 2
 	}
 
-	if (NWtot2 < 10000 || NWtot1 < 5000)
-		LOG( "\n Ricchezza netta in esaurimento (t=%d): NWtot1=%.0lf NWtot2=%.0lf", t, NWtot1, NWtot2 );
+	if ( NWtot2 + NWtot1 < 10000 )
+		LOG( "\n Net worth is very low (t=%d): NWtot1=%.0lf NWtot2=%.0lf", t, NWtot1, NWtot2 );
 }
 
 //--------------------------------------------------------------------------------------------
@@ -336,11 +361,11 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 			Q2ini += Q2temp( j ) = Q2( 1, j ) + N( 2, j );
 		}
 		if ( f2temp( j ) == 0 && Q2temp( j ) > 0 )
-			PLOG( "\n Error: operating firm with f2 == 0 (t=%d/firm2=%d): Q2=%.3lf E2=%.3lf", t, j, Q2( 1, j ), E2( 1, j ) );
+			PLOG( "\n ERROR: operating firm with f2 == 0 (t=%d/firm2=%d): Q2=%.3lf E2=%.3lf", t, j, Q2( 1, j ), E2( 1, j ) );
 		if ( f2temp( j ) < 0 )
-			PLOG( "\n Error: operating firm with f2 < 0 (t=%d/firm2=%d): f2=%.3lf", t, j, f2( 1, j ) );
+			PLOG( "\n ERROR: operating firm with f2 < 0 (t=%d/firm2=%d): f2=%.3lf", t, j, f2( 1, j ) );
 		if ( Q2temp( j ) < 0 )
-			PLOG( "\n Error: operating firm with Q2 < 0 (t=%d/firm2=%d): Q2=%.3lf", t, j, Q2( 1, j ) );
+			PLOG( "\n ERROR: operating firm with Q2 < 0 (t=%d/firm2=%d): Q2=%.3lf", t, j, Q2( 1, j ) );
 		
 		cpi( 1 ) += p2( 1, j ) * f2( 1, j );		// Consumer price index
 	}
@@ -356,7 +381,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		Cres = Cini = Cons / cpi( 1 );
 	else
 	{
-		PLOG( "\n ERRORE: cpi == 0 (t=%d): cpi=%.3g", t, cpi( 1 ) );
+		PLOG( "\n ERROR: cpi == 0 (t=%d): cpi=%.3g", t, cpi( 1 ) );
 		Cres = Cini = Cons / cpi( 2 );
 	}
 

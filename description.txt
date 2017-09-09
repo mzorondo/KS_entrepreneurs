@@ -1,25 +1,45 @@
-K+S JEDC2010 + Detailed Labor Market + Product Quality (version 4)
-==================================================================
+K+S Model (version 4)
+=====================
 
-Implements a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured. Outside the labor market equations and parameters, there are no changes to the original model, except for the implementation of firm-level learning-by-using (a la Chiaromonte et al. 1993) in some scenarios.
+In addition to the standard JEDC2010 "Keynes meets Schumpeter" model, this new version implements (i) a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured, (ii) profit-sharing bonus for workers, (iii) labor force training during unemployment periods, (iv) variable number of firms in both industrial sectors, (v) consumer-good differentiation, (vi) a more developed financial sector replicating the most important features of the JEDC2015 K+S version, and (vii) a policy transition during the simulation affecting the most important institutional parameters.
 
-The model is fully stock-and-flow consistent now. Entrant firm's capital can be derived from bank debt or from (shareholder) workers income, according to the configuration. Bank balance sheet is not constrained. 
-
-The number of firms in both markets is not fixed anymore. From the configured initial number of firms in both sectors, the entry and exit dynamics is no longer bounded. Entry now is driven by the attractiveness of each sector (defined by the aggregated financial performance of the sector). Exit is driven by market share insignificance and bankruptcy, as before.
-
-The model supports an institutional change at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
-
-Workers are heterogeneous and may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity is derived from the skills of their workers. Skills may be also used in the labor market, for the operation of firms' hiring and firing rules.
-
-Consumer-good is now heterogeneous. Product quality is affected by the average tenure skills of workers in each firm. Quality is another dimension of firms' competitiveness (together with relative price and unfilled demand).
+Workers are heterogeneous and may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity may be also affected by the skills of their workers. Skills may be also observed in the labor market, for the operation of firms' hiring and firing rules. 
 
 Workers of firms presenting above-average profits receive a share of the firm's positive free cash flows as bonus in the next period, proportionally to their individual wages, if still employed. The remaining free cash flows are paid to a group of non-worker, firm-owner individuals, if workers are not shareholders, or kept available to be distributed as dividends to worker-shareholders, otherwise.
 
-The integration of the model in LSD is partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injected from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
+Unemployed workers may get free training from government, to preserve or increase their skills. As skills can be used by firms to set wage offers, training helps preventing sharp wage and skills reductions during long recessions, attenuating hysteresis. Government training also generate additional public expenditure (trainers pay) and reinforce aggregate consumption.
 
-Details on the original model parameters are available in the files JEDC2010/KS_flag.h and JEDC2010/KS_constant.h.
+The number of firms in both markets is not fixed anymore. From the configured initial number of firms in both sectors, the entry and exit dynamics is no longer bounded. Entry now is driven by the attractiveness of each sector (defined by the aggregated financial performance of the sector). Exit is driven by market share insignificance and bankruptcy, as before.
 
-The labor market can be set up in some different dimensions/scenarios:
+Consumer-good is now heterogeneous. Product quality is affected by the average tenure skills of workers in each firm. Quality is another dimension of firms' competitiveness (together with relative price and unfilled demand) so firms with better products are, ceteris paribus, preferred.
+
+The model is fully stock-and-flow consistent now. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) workers income, according to the configuration. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. 
+
+There is a simplified financial market composed by the central bank and a fixed number of similar banks. Firms in both sectors hold a fixed relationship with a single bank. The central bank fixes the prime rate using a Taylor rule. All banks' deposits are hold by the central bank as compulsory reserves. There is an interest rate structure: rD (deposits) < rRes (reserves) < r (prime) < rDeb (debt). Total bank credit supply is limited by a Basilea-like rule for a minimum equity-to-loans ratio. When there is credit supply rationing, firms with higher liquid assets-to-sales ratios have precedence on credit allocation among customers of a given bank. Central bank bail-outs the banking system when total net worth is negative.
+
+The model supports an institutional change at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
+
+The integration of the model in LSD is still partial. The full C code implementing K+S 2010 (except input/output and runs management) was migrated into a single C++ object, that is activated once per time step. Parameters/configuration data is injected from LSD parameters with the same names. Output variables are exported to LSD variables with the same name.
+
+Details on the original model flags and real parameters are available in the files JEDC2010/KS_flag.h and JEDC2010/KS_constant.h.
+
+
+Available standard configurations
+=================================
+
+No-skills-Prod_hom-Min_fin-Seed_cap.lsd = no worker/firm skills, homogeneous consumer-good, minimal financial market (fixed interest rate, no bank credit limit, no fiscal policy), seed firms capital from workers equity
+
+No_skills-Prod_hom-Min_fin-Bank_cap.lsd = no worker/firm skills, homogeneous consumer-good, minimal financial market (fixed interest rate, no bank credit limit, no fiscal policy), firms capital from bank debt
+
+Ten_skills-Prod_qual-Min_fin-Bank_cap.lsd = workers tenure skills, heterogeneous quality consumer-good, minimal financial market (fixed interest rate, no bank credit limit, no fiscal policy), firms capital from bank debt
+
+Ten_skills-Prod_qual-Fin-Bank_cap.lsd = workers tenure skills, heterogeneous quality consumer-good, active financial market (interest structure, Taylor rule prime rate, Basel-like bank credit limit), firms capital from bank debt
+
+Ten_skills-Prod_qual-Full_fin-Bank_cap.lsd = workers tenure skills, heterogeneous quality consumer-good, fully active financial market (interest structure, Taylor rule prime rate, Basel-like bank credit limit and deficit/debt active fiscal policy), firms capital from bank debt
+
+
+New flags and parameters
+========================
 
 Feed labor market results back into main K+S (parameter flagFeedLaborMkt)
 --------------------------------------------
@@ -84,7 +104,7 @@ Sector 2 firing rule operation (parameter flagFireRule)
 5 - always fire when contract ends ("Brazilian mode")
 6 - regime 5 until t=T and then regime Y ("increasing protection")
 
-Wage indexation heteregeneity (parameter flagHeterWage)
+Wage indexation heterogeneity (parameter flagHeterWage)
 -----------------------------
 0 - firm and worker level homogeneous (economy productivity indexes wages) (K+S default)
 1 - firm-level heterogeneity only (firms productivity index wages)
@@ -103,7 +123,7 @@ Wage premium mode (parameter flagWagePremium)
 
 Wage indexation (parameter flagIndexWage)
 ---------------
-0 - no wage adustment during employment
+0 - no wage adjustment during employment
 1 - periodic wage adjustment (according to flagHeterWages)
 2 - current wage offer replication to existing workers (sector 2 only)
 
@@ -139,36 +159,62 @@ Worker-level learning in sector 1 (parameter flagLearnSect1)
 3 - learning with minimum skills in sector 1
 
 Sector 2 firm-specific regime change (parameter flagAllFirmsChg)
----------------------------
+------------------------------------
 0 - only a fraction of new firms at t=TregChg change
 1 - all firms change at t=TregChg
 
+Central bank prime interest rate rule (parameter flagPrimeRule)
+-------------------------------------
+0 - fixed interest rate
+1 - Taylor rule with inflation target only
+2 - Taylor rule with unemployment target only
+3 - Taylor rule with inflation and unemployment targets
+
+Government fiscal rule (parameter flagFiscalRule)
+----------------------
+0 - no fiscal rule (fixed unemployment benefit rate)
+1 - balanced budget rule with maximum deficit on GDP
+2 - soft balanced budget rule with maximum deficit on GDP (only if GDP growing)
+3 - balanced budget rule with maximum debt and deficit on GDP
+4 - soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
+
+Bank total credit supply rule (parameter flagCreditRule)
+-----------------------------
+0 - no bank-level credit limit (firm-level prudential limit still apply)
+1 - Basel-like bank capital adequacy rule
+
 Regime change control and parameters (parameter TregChg)
 ------------------------------------
-0 = no regime change during simulation
-t = regime change in t by changing parameters:
+0 - no regime change during simulation
+t - regime change in t by changing parameters:
 	Global:
+		flagSearchMode -> flagSearchModeChg
 		flagIndexMinWage -> flagIndexMinWageChg
 		flagHireSeq -> flagHireSeqChg
 		flagHireOrder1 -> flagHireOrder1Chg
 		flagFireOrder1 -> flagFireOrder1Chg
+		Lambda -> LambdaChg		(max credit multiple)
+		muRes -> muResChg		(markup for bank reserves interest)
+		tauB -> tauBchg			(bank max equity to loans ratio)
 		rT -> rTchg				(target interest rate)
-		tr -> trChg				(tax rate)
+		trT -> trTchg			(target tax rate)
 		e0 -> e0Chg				("animal spirits" in [0,1])
-		phi -> phiChg			(unemployment benefit as fraction of average wage)
+		omega -> omegaPreChg/omegaPostChg	(number of firms employed workers queue for jobs)
+		phiT -> phiTchg			(unemployment benefit target as fraction of average wage)
 		Ts -> TsChg				(wage memory in periods)
-	Firm-specific:
-		flagSearchMode -> flagSearchModeChg
+	Firm-specific (pre-change firms are not updated if flagAllFirmsChg=0):
 		flagHireOrder2 -> flagHireOrder2Chg
 		flagFireOrder2 -> flagFireOrder2Chg
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
-		omega -> omegaChg	(average number of firms employed workers queue for jobs)
 
-Other (new) relevant parameters
--------------------------------
-omega/omegaUn = number of firms a worker (employed/unemployed) queues at when seaching for jobs
+Labor market new/changed parameters
+-----------------------------------
+omega = max. number of firms an employed worker queues when seaching jobs (before regime change)
+omegaPreChg = max # of queues employed worker in pre-change firm apply (after regime change)
+omegaPostChg = max # of queues employed worker in post-change firm apply (after regime change)
+omegaUn = average number of firms a unemployed worker queues at when seaching for jobs
 Tc = contract period
 Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retirement)
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
@@ -193,8 +239,24 @@ omega3 = the sensitivity of firm competitiveness to product quality
 wcapx = wage change multiple cap (>1), set to 0 for no cap
 short1max = maximum shortage allowed in sector 1 (0-1)
 LD1max = maximum share of labor market for sector 1 (production workers) (0-1)
-rT = target interest rate by Central Bank's Taylor rule
+phiT/phiTchg = unemployment benefit target as a fraction of average wage (pre/post-change)
+
+Financial market new/changed parameters
+---------------------------------------
+Lambda/LambdaChg = multiple of net assets or sales for prudential credit limit
+rT/rTchg = target interest (prime) rate set by Central Bank (pre/post-change)
 piT = target inflation rate by Central Bank's Taylor rule
 UT = target unemployment rate by Central Bank's Taylor rule
 gammaPi = Central Bank's Taylor rule sensitivity to deviation from target inflation
 gammaU = Central Bank's Taylor rule sensitivity to deviation from target unemployment
+rD = Interest rate paid on bank deposits
+rAdj = Central Bank interest rate adjustment step (>0)
+muDeb = Bank spread (mark-up) on debt (over Central Bank rate r)
+muRes/muResChg = Central Bank spread (mark-up) on reserves (to central bank rate r)
+B = Number of homogeneous banks (branches)
+tauB/tauBchg = Minimum bank capital adequacy rate (0-1)
+betaB = Bank sensitivity to financial fragility (>0)
+rAdj = interest and unemployment benefit rates adjustment step (>0)
+defRule = maximum government deficit on GDP ratio to consider for fiscal rule
+debRule = maximum government debt on GDP ratio to consider for fiscal rule
+

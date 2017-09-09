@@ -12,7 +12,7 @@ int flagFRONTEX;				// Flag per frontiera esogena
 
 int flagPAT;					// Flag per patent (=0 off; =1 on =2 on + breadth)
 
-int flagENTRY;					// Flag per modalità entry
+int flagENTRY;					// Flag per modalita entry
 								// =0 random copy in entrambi i settori
 								// =1 random copy SOLO settore 2
 								// =2 random copy SOLO settore 1
@@ -47,7 +47,7 @@ int flagC;						// flag Consumo:
 								// =6 SFC sussidio disoccupazione (always)
 								// =7 SFC unemployment benefit (always) and public expending (if no public debt)
 
-int flagCN;						// flag contabilità nazionale:
+int flagCN;						// flag contabilita nazionale:
 								// =0 C = Q2+N (unfilled past demand is lost)
 								// =1 C >= Q2+N (unfilled past consumption recovered at once)
 								// =2 C >= Q2+N (recover past consumption with limit Crec)

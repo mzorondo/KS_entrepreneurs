@@ -24,10 +24,10 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gtrain", "Tax", "Deb" )
+              "G", "Gbailout", "Gtrain", "Tax", "Deb" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
-                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
                                 "U", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
 

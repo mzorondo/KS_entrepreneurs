@@ -110,6 +110,11 @@ how skills affect productivity (flagWorkerSkProd)
 // use correct skills affecting productivity
 switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
 {
+	case 0:										// skills don't affect product.
+	default:
+		v[0] = 1;
+		break;
+		
 	case 1:										// only vintage skills count
 		v[0] = V( "_sV" );
 		break;
@@ -121,10 +126,6 @@ switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
 	case 3:										// both skills count
 		v[0] = V( "_sV" ) * V( "_sT" ) / VS( PARENT, "sTavg" );
 		break;
-	
-	case 0:										// skills don't affect product.
-	default:
-		v[0] = 1;
 }
 
 RESULT( v[0] )
@@ -186,6 +187,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		switch ( ( int ) VS( GRANDPARENT, "flagLearnSect1" ) )
 		{
 			case 0:
+			default:
 				v[0] = CURRENT;					// keep skills
 				break;
 			case 1:
@@ -236,6 +238,7 @@ Probability of searching for job in period (individual)
 switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
 {
 	case 0:										// always search
+	default:
 		v[0] = 1;
 		break;
 
@@ -272,24 +275,25 @@ if ( k == 2 )									// employed in sector 2?
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
 	{
-		v[1] = VS( PARENT, "omegaChg" );		// # firms to queue for employed
-		v[2] = VS( GRANDPARENT, "flagSearchModeChg" );	// worker search mode
-		i = 0;									// correct assumption
+		v[1] = VS( PARENT, "omega" );			// # firms to queue for employed
+		i = 0;									// fix assumption
 	}
 }
-if ( i )										// use pre-change values
-{
-	v[1] = VS( PARENT, "omega" );				// # firms to queue for employed
-	v[2] = VS( GRANDPARENT, "flagSearchMode" );	// worker search mode
-}
+if ( i )										// use special pre-change value
+	v[1] = VS( PARENT, "omegaPreChg" );			// # firms to queue for employed
 
 v[3] = k ? v[1] : VS( PARENT, "omegaUn");		// max num. of queues to apply
 if ( v[3] == 0 )								// no applications to do?
+{
+	WRITE( "_discouraged", 0 );					// not discouraged
 	END_EQUATION( 0 );							// just quit
+}
 
-switch ( ( int ) v[2] )							// process specific search mode
+// process specific search mode
+switch ( ( int ) VS( GRANDPARENT, "flagSearchMode" ) )
 {
 	case 0:										// always search
+	default:
 		v[4] = V( "_searchProb" ) * v[3];		// effective queues to apply
 		break;
 	case 1:										// search only if unemployed
@@ -311,11 +315,16 @@ if ( v[4] > 0 && v[4] < 1 )						// handle "fractional" number
 else
 	h = floor( v[4] );
 
+if ( ! k && h <= 0 )							// unemployed and not searching?
+	WRITE( "_discouraged", 1 );					// discouraged
+else
+	WRITE( "_discouraged", 0 );					// not discouraged
+
 // apply to each queue, until all are done, skipping repeated firms
 VS( CONSMKTL2, "firms2wgtd" );					// make sure weights are updat. 
 double *weight = VS_P_COUNTRY( GRANDPARENT, firms2wgtd );// firms weights vector
 i = 0; 											// number of iterations limiter
-j = VS( CONSMKTL2, "F2" );					// number of operating firms
+j = VS( CONSMKTL2, "F2" );						// number of operating firms
 while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 {
 	double acMS = RND;							// take a random number in [0,1]

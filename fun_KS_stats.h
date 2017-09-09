@@ -10,14 +10,23 @@
 
 /*========================= COUNTRY-LEVEL STATS ==============================*/
 
-EQUATION( "GDPinc" )
+EQUATION( "BadDebAcc" )
 /*
-Gross Domestic Product (income approach).
+Bank accumulated losses from bad debt
 */
 
-RESULT( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + 
-		VS( CAPMKTL0, "Pitot1" ) + VS( CONSMKTL0, "Pitot2" ) + 
-		V( "iNet" ) + V( "G" ) - V( "Tax" ) )
+RESULT( CURRENT + V( "BadDeb" ) )
+
+
+EQUATION( "GDI" )
+/*
+Gross Domestic Income (real terms)
+*/
+
+RESULT( ( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) +
+		  VS( CAPMKTL0, "Pitot1" ) + VS( CONSMKTL0, "Pitot2" ) + 
+		  VS( FINMKTL0, "PiB" ) + ( V( "G" ) - V( "Tax" ) ) ) / 
+		VS( CONSMKTL0, "cpi" ) + VS( CONSMKTL0, "SItot" ) )
 
 
 EQUATION( "V" )
@@ -179,9 +188,6 @@ WRITE( "wrMin", v[25] );						// min requested wage
 WRITE( "wGini", v[10] );						// Gini index
 WRITES( PARENT, "Gini", v[20] );				// overall Gini index
 
-if ( j != i )
-	PLOG ( "\n Error: wrong number of Worker objects  (t=%d)!", t );
-
 RESULT( v[6] )
 
 
@@ -314,6 +320,18 @@ Total desired production of sector 2 (effective)
 v[0] = 0;										// production accumulator
 CYCLE( cur, "Firm2" )
 	v[0] += VS( cur, "_Qd2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "Qf2e" )
+/*
+Production volume before labor/financial constraint for a firm in sector 2
+*/
+
+v[0] = 0;										// production accumulator
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_Qf2" );
 
 RESULT( v[0] )
 

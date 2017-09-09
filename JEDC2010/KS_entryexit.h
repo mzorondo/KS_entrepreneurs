@@ -14,7 +14,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Kexp = 0;
 	cEntry = 0;
 	cExit = 0;
-	bankLosses = 0;									// bank losses in period
+	BadDeb = 0;										// bank losses in period
 	ColumnVector orders( F1max );					// count total orders in the last nexit1 periods
 	ColumnVector share( F2max );					// maximum market share in the last nexit2 periods
 	orders = 0;
@@ -35,7 +35,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
 			F1(1)--;								// update current number of firms in sector 1
 			netLoss = Deb1(1, i) - NW1(1, i);		// account closing balances
-			bankLosses += netLoss * Deb10ratio;		// bank burden
+			BadDeb += netLoss * Deb10ratio;		// bank burden
 			cExit += netLoss * ( 1 - Deb10ratio );	// shareholders burden
 
 			if ( ! ( orders( i ) >= exit1 ) )		// keep exit statistics
@@ -90,7 +90,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			ind_ee2(j) = 1;							// Se impresa muore, ee2 = 1
 			F2(1)--;								// update current number of firms in sector 2
 			netLoss = Deb2(1, j) - NW2(1, j);		// account closing balances
-			bankLosses += netLoss * Deb20ratio;		// bank burden
+			BadDeb += netLoss * Deb20ratio;			// bank burden
 			cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
 			
 			if ( ! ( share( j ) >= exit2 ) )		// keep exit statistics
@@ -148,7 +148,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Km /= F2eff;
 	
 	if ( ( double ) ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ) > 0.3 || 
-		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.15 )
+		 ( double ) ( nexit2MS + nexit2W ) / ( nexit2MS + nexit2W + F2(1) ) > 0.2 )
 		LOG( "\n Too many exits (t=%d): nexit1=%d/%.0lf%%%% (MS=%d NW=%d)  nexit2=%d/%.0lf%%%% (MS=%d NW=%d)",
 			 t, nexit1MS + nexit1W, 100 * ( nexit1MS + nexit1W ) / ( nexit1MS + nexit1W + F1(1) ), 
 			 nexit1MS, nexit1W, nexit2MS + nexit2W, 
@@ -245,6 +245,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			f1.Column(i) = 0;
 			size1.Column(i) = 0;
 			nclient.Column(i) = 0;
+			bank1[ i ] = 0;
 		}
 		else
 			it1++;
@@ -272,8 +273,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			}
 			else									// Entra impresa medio piccola
 			{
-				rnd = RND;
-				rnd = Phi3 + rnd * (Phi4 - Phi3);	// Estraggo da U(Phi3,Phi4)
+				rnd = Phi3 + RND * ( Phi4 - Phi3 );	// Estraggo da U(Phi3,Phi4)
 				NW1.Column(i) = rnd * NW1m;			// Impresa entra con frazione W media
 
 				if ( flagFRONT == 1 && ( flagFRONTEX == 0 || flagFRONTEX == 2 ) )
@@ -295,15 +295,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				if (A1(i) > 0)
 					c1(i) = w(2) / (A1(i) * a);
 				else 
-					PLOG( "\n ERRORE: A1 == 0 (t=%d/firm1=%d)!", t, i );
+					PLOG( "\n ERROR: A1 == 0 (t=%d/firm1=%d)!", t, i );
 				
 				p1.Column(i) = (1 + mu1) * c1(i);
 
 				if (B(i) > Bmax && A1(i) > A1max)
-				{
 					contBentry++;
-					LOG( "\n Produttivita entry > incumbent (t=%d/firm1=%d)", t, i );
-				}
 			}
 
 			F1(1)++;								// update number of firms
@@ -343,9 +340,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			it2 = op2.erase( it2 );					// remove from operating list
 
 			indforn = int( fornit(j) );				// Impresa macchinari perde cliente
-			if (indforn >= 1)
+			if ( indforn > 0 )
 			{
-				if (flagdie == 1)
+				if ( flagdie == 1 )
 					die(indforn) += p1(1, indforn) * I(1, j);
 				Match(j, indforn) = 0;	
 				fornit(j) = 0;
@@ -375,6 +372,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			mu2.Column(j) = 0;
 			f2.Column(j) = 0;
 			size2.Column(j) = 0;
+			bank2[ j ] = 0;
 				
 			for ( i = 1; i <= F1max; ++i )			// run over vintages from firms operating or not  
 				for ( tt = t0; tt <= t; ++tt )
@@ -443,15 +441,14 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			else									// Entra impresa medio piccola
 			{
 
-				rnd = RND;
-				rnd = Phi1 + rnd * (Phi2 - Phi1);	// Estraggo da U(Kinf,Ksup)
+				rnd = Phi1 + RND * ( Phi2 - Phi1 );	// Estraggo da U(Kinf,Ksup)
 				Ke(j) = rnd * Km;					// Impresa entra con frazione K medio
 				Ke(j) = floor(Ke(j) / dim_mach) * dim_mach;	// Arrotondo per difetto
 				if (Ke(j) <= 0)						// Impresa deve avere almeno 1 macchina
 					Ke(j) = dim_mach;
 					
 				if (B(rni) <= 0)
-					PLOG( " \n ERRORE: B == 0 (t=%d/firm1=%d)!", t, rni );
+					PLOG( " \n ERROR: B == 0 (t=%d/firm1=%d)!", t, rni );
 				// define entrant initial free cash (1 period opex or default minimum)
 				double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B( rni ), NW20 * ppi( 1 ) );
 				// NW2 deve permettere di finanziare K e produzione primi 2 periodi
@@ -546,7 +543,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 					contmach += g[tt - 1][i - 1][j - 1];
 				}
 
-		if ( machtemp != 0)
+		if ( machtemp != 0 )
 		{
 			LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.2lf", t, j, machtemp);
 			n_mach(j) = round( contmach );

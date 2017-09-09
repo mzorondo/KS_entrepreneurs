@@ -316,6 +316,7 @@ in the legacy K+S code
 */
 
 h = V( "F1max" );								// max firms in sector 1
+k = V( "B" );									// number of banks
 
 vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
 vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
@@ -341,9 +342,13 @@ for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
 	// add firm object for entering firm
 	if ( ! opLsd[ i ] && VS_O_COUNTRY( PARENT, ind_ee1, i ) )
 	{
+		j = rnd_integer( 1, k );				// draw bank
+	
 		cur = ADDOBJL( "Firm1", t - 1 );		// add object (recompute in t)
 		WRITES( cur, "ID1", i );				// save legacy id
 		WRITES( cur, "_tEnt1", t );				// save time of entry
+		WRITES( cur, "_bank1", j );
+		WRITES_1A_COUNTRY( PARENT, bank1, i, j );
 		v[0]++;
 	}
 }

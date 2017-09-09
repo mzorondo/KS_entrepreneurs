@@ -264,13 +264,13 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				}
 			}
 			if (A1inn(i) == 0 || Binn(i) == 0 || A1(i) == 0 || B(i) == 0)
-				PLOG( "\n ERRORE: B == 0 (t=%d/firm1=%d)!", t, i );
+				PLOG( "\n ERROR: B == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
 		if (Imm(i) == 1)								// Impresa imita
 		{
 			if (Imm(i) == 1 && xi == 1)
-				PLOG( "\n ERRORE: imitazione non richiesta (t=%d/firm1=%d)!", t, i );
+				PLOG( "\n ERROR: imitazione non richiesta (t=%d/firm1=%d)!", t, i );
 			Immtot1++;
 			Tdtot = 0;
 			if (flagFRONT == 1 && flagFRONTEX == 3)		// Imito imprese nazionali e imprese paese sviluppato
@@ -343,7 +343,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 						A1imm(i) = 0.00001;				// Non innovo
 					}
 				}
-				if (flagFRONT == 1 && flagFRONTEX == 3)	// Se c'è frontiera esogena stilizzata
+				if (flagFRONT == 1 && flagFRONTEX == 3)	// Se c'e frontiera esogena stilizzata
 				{										// non si possono copiare neanche quest'ultime
 					for (ii = 1; ii <= F1f; ii++)
 					{
@@ -362,7 +362,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 
 			if (A1imm(i) == 0 || Bimm(i) == 0 || A1(i) == 0 || B(i) == 0)
-				PLOG( "\n ERRORE: A1 == 0 o B == 0 (t=%d/firm1=%d)!", t, i );
+				PLOG( "\n ERROR: A1 == 0 o B == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
 		if ( 1 / ( A1imm(i) * Bimm(i) ) < 1 / ( A1(i) * B(i) ) )

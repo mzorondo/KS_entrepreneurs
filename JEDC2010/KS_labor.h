@@ -1,4 +1,4 @@
-void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
+void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 {
 	LD1dtot = LD2dtot = 0;
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -14,18 +14,18 @@ void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
 		Qd2( j ) = Q2( 1, j );
 	}
 	
-	if (flagEXTRA == 1 && LD1rdtot + LD2dtot + LD1dtot>LS)
+	if ( flagEXTRA == 1 && LD1rdtot + LD2dtot + LD1dtot>LS )
 		LS *= 1.02;
 
-	if (LD1rdtot > 0.2 * LSe )
-		LOG( "\n LD1rdtot > 10%%%% LS (t=%d): LD1rdtot=%.3gxLS", t, LD1rdtot / LS );
+	if ( LD1rdtot > 0.2 * LSe )
+		LOG( "\n LD1rdtot > 20%%%% LS (t=%d): LD1rdtot=%.3gxLS", t, LD1rdtot / LS );
 	
 	LSe = LS - min( LD1rdtot, LS );
 
 	if ( LD2dtot + LD1dtot > LSe )
 	{
-		if ( LD2dtot > 2 * LS || LD1dtot > LS )
-			LOG( "\n Abnormal labor demand (t=%d): LD1dtot=%.2gxLS LD2dtot=%.2gxLS", t, LD1dtot / LS, LD2dtot / LS );
+		if ( LD2dtot > 1.5 * LS || LD1dtot > 0.5 * LS )
+			LOG( "\n Severe labor shortage (t=%d): LD1dtot=%.2gxLS LD2dtot=%.2gxLS", t, LD1dtot / LS, LD2dtot / LS );
 		
 		contFE++;
 		
@@ -63,19 +63,22 @@ void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
 				Ld1(1, i) = ceil( Ld1(1, i) * short1 );		// Domanda lavoro
 				
 				for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
-					if (Match(j, i) == 1)
+					if ( Match(j, i) == 1 )
 					{
-						I(1, j) = floor((I(1, j) / dim_mach)*Q1(i) / Qd1(i))*dim_mach;
-						if (flagENTRY >= 2 && Ke(j)>0 && I(1, j) == 0)	// E' necessario per evitare che chi entra rimanga senza K
+						// adjust customer investment to labor shortage
+						I(1, j) = floor( ( I(1, j) / dim_mach ) * Q1(i) / Qd1(i) ) * dim_mach;
+						
+						// if machine supplier is not exiting, try to preserve entrant minimum order
+						if ( NW1(1, i) > 0 && flagENTRY >= 2 && Ke(j) > 0 && I(1, j) == 0 )
 						{
 							I(1, j) = dim_mach;
 							Q1(i)++;
 							Qd1(i)++;							
-							Ld1(1, i) += 1 / (A1(i)*a);		// aggiungo lavoratori per produrre macchina
-							LOG( "\n Nuova impresa senza K per arrotondamento, forzato K=1 (t=%d/firm2=%d)", t, j );
+							Ld1(1, i) += 1 / ( A1(i) * a );	// aggiungo lavoratori per produrre macchina
+							LOG( "\n Entrant with K == 1 because of labor shortage (t=%d/firm2=%d)", t, j );
 						}
 						
-						if (I(1, j)<EI(1, j))				// Dato razionamento, ripartizione investimenti
+						if ( I(1, j) < EI(1, j) )				// Dato razionamento, ripartizione investimenti
 							EI(1, j) = I(1, j);
 						SI(1, j) = I(1, j) - EI(1, j);
 					}
@@ -112,5 +115,5 @@ void LABOR(void)							// Calcola domanda di lavoro nei 2 settori
 	Lvacan2 = ( LD2tot > 0 ) ? LD2dtot / LD2tot - 1 : 0;
 	
 	if ( flagFeedLaborMkt == 0 && LD >= LS * ( 1 + 0.02 ) )
-		PLOG( "\n ERRORE: LD > LS dopo rescaling (t=%d): LD=%.3g LS=%.3g", t, LD, LS);
+		PLOG( "\n ERROR: LD > LS dopo rescaling (t=%d): LD=%.3g LS=%.3g", t, LD, LS);
 }

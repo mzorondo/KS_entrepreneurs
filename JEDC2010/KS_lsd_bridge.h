@@ -81,8 +81,9 @@ EXEC_COUNTRY( MACRO );
 // Entry & Exit in both sectors plus resync of firms' objects in LSD
 // entry is not automatic after exit, it depends on entry conditions
 EXEC_COUNTRY( ENTRYEXIT );	
-VS( CAPMKTL0, "adjFirms1" );
-VS( CONSMKTL0, "adjFirms2" );
+VS( CAPMKTL0, "adjFirms1" );					// adjust market shares to 1
+VS( CONSMKTL0, "adjFirms2" );					// in both sectors
+V( "adjBankRank" );								// adjust bank credit rankings
 
 // technical change in sector 1, including P&D and imitation routines if
 // endogenous technical change is enabled 
@@ -135,6 +136,7 @@ if ( V( "flagCN" ) < 3 )
 cur1 = SEARCH( "CapitalMkt" );
 cur2 = SEARCH( "ConsumerMkt" );
 cur3 = SEARCH( "LaborMkt" );
+cur4 = SEARCH( "FinancialMkt" );
 
 // round some parameters to integer values
 WRITES( cur1, "F1f", round( VS( cur1, "F1f" ) ) );
@@ -160,6 +162,7 @@ i = round( VS( cur1, "F10" ) );					// required by the legacy K+S
 j = round( VS( cur2, "F20" ) );					// initialization code
 i = min( max( i, VS( cur1, "F1min" ) ), VS( cur1, "F1max" ) );
 j = min( max( j, VS( cur2, "F2min" ) ), VS( cur2, "F2max" ) );
+k = max( 1, round( VS( cur4, "B" ) ) );
 
 if ( j % i != 0 )								// F2 has to be a multiple of F1
 {
@@ -168,13 +171,16 @@ if ( j % i != 0 )								// F2 has to be a multiple of F1
 }
 WRITES( cur1, "F10", i );
 WRITES( cur2, "F20", j );
+WRITES( cur4, "B", k );
 
-// count objects for firms in sectors 1 and 2
-v[0] = v[1] = 0;
+// count objects for firms in sectors 1 and 2 and banks
+v[0] = v[1] = v[2] = 0;
 CYCLES( cur1, cur, "Firm1" )
 	v[0]++;
 CYCLES( cur2, cur, "Firm2" )
 	v[1]++;
+CYCLES( cur4, cur, "Bank" )
+	v[2]++;
 
 if( i == 0 )
 	WRITES( cur1, "F1max", v[0] );
@@ -182,12 +188,12 @@ else
 	if ( i != v[0] )
 	{
 		LOG( "\n Warning: Firm1 object number being updated!");
-		k = 0;
+		h = 0;
 		if( i > v[0] )
 			ADDNOBJLS( cur1, "Firm1", i - v[0], 0 );
 		else
 			CYCLE_SAFES( cur1, cur, "Firm1" )
-				if ( ++k > i )
+				if ( ++h > i )
 					DELETE( cur );
 	}
 	
@@ -197,42 +203,94 @@ else
 	if ( j != v[1] )
 	{
 		LOG( "\n Warning: Firm2 object number being updated!");
-		k = 0;
+		h = 0;
 		if( j > v[1] )
 			ADDNOBJLS( cur2, "Firm2", j - v[1], 0 );
 		else
 			CYCLE_SAFES( cur2, cur, "Firm2" )
-				if ( ++k > j )
+				if ( ++h > j )
 					DELETE( cur );
 		
 	}
 
+if ( k != v[2] )
+{
+	LOG( "\n Warning: Bank object number being updated!");
+	h = 0;
+	if( k > v[2] )
+		ADDNOBJLS( cur4, "Bank", k - v[2], 0 );
+	else
+		CYCLE_SAFES( cur4, cur, "Bank" )
+			if ( ++h > k )
+				DELETE( cur );
+}
+	
+// create the new K+S country inside current object
+ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "F1f" ) );
+
 // give sequential number to firm objects and set initial conditions
-i = j = 1;
-v[4] = V( "A0" );
+i = j = k = 1;
+v[3] = V( "B" );								// number of banks
+v[4] = V( "A0" );								// initial productivity
 v[5] = 1 / V( "F20" );							// initial market share sector 2
 v[6] = ( 1 + V( "mu20" ) ) * V( "w0" ) / V( "A0" );	// initial price sector 2
 
+// initialize bank to firm association vector for each sector
+V_OS_COUNTRY( bank1, assign, ( int ) V( "F1max" ) + 1, 0 );	// allocate space for vectors
+V_OS_COUNTRY( bank2, assign, ( int ) V( "F2max" ) + 1, 0 );
+
 // set LSD special initial values and legacy lagged values
 CYCLES( cur1, cur, "Firm1" )
-	WRITES( cur, "ID1", i++ );
+{
+	h = rnd_integer( 1, v[3] );					// draw bank
+	
+	WRITES( cur, "ID1", i );
+	WRITES( cur, "_bank1", h );
+	WRITE_1A_COUNTRY( bank1, i, h );
+	++i;
+}
 
 CYCLES( cur2, cur, "Firm2" )
 {
-	WRITES( cur, "ID2", j++ );
+	h = rnd_integer( 1, v[3] );					// draw bank
+	
+	WRITES( cur, "ID2", j );
+	WRITES( cur, "_bank2", h );
 	WRITELS( cur, "_d_A2", 0, -1 );
 	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_f2", v[5], -1 );
 	WRITELS( cur, "_p2", v[6], -1 );
+	WRITE_1A_COUNTRY( bank2, j, h );
+	++j;
 }
 
-// create the new K+S country inside current object
-ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "F1f" ) );
+CYCLES( cur4, cur, "Bank" )
+{
+	WRITES( cur, "IDb", k );
+	++k;
+}
 
-// pointers to speed-up the access to individual market containers
+// initial credit allocation share between sectors by number of firms
+v[7] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );
+
+// initialize banks' credit limit vector for each sector
+V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// allocate space
+V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
+
+// initialize credit limit if applicable
+if ( V( "flagCreditRule" ) == 1 )
+{
+	fill( V_OS_COUNTRY( TCfree1, begin ) + 1, V_OS_COUNTRY( TCfree1, end ), 
+		  v[7] * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
+	fill( V_OS_COUNTRY( TCfree2, begin ) + 1, V_OS_COUNTRY( TCfree2, end ), 
+		  ( 1 - v[7] ) * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
+}
+
+// pointers to speed-up the access to individual containers
 WRITE_P_COUNTRY( capMkt, cur1 );
 WRITE_P_COUNTRY( consMkt, cur2 );
 WRITE_P_COUNTRY( labMkt, cur3 );
+WRITE_P_COUNTRY( finMkt, cur4 );
 
 // set K+S country flags
 WRITE_COUNTRY( flagFRONT, V( "flagFRONT" ) );
@@ -281,7 +339,7 @@ WRITE_COUNTRY( beta2, V( "beta2" ) );
 WRITE_COUNTRY( beta3, V( "beta3" ) );
 WRITE_COUNTRY( delta, V( "delta" ) );
 WRITE_COUNTRY( eta, V( "eta" ) );
-WRITE_COUNTRY( phi, V( "phi" ) );
+WRITE_COUNTRY( phi, V( "phiT" ) );
 WRITE_COUNTRY( gamma, V( "gamma" ) );
 WRITE_COUNTRY( iota, V( "iota" ) );
 WRITE_COUNTRY( mu1, V( "mu1" ) );
@@ -295,6 +353,7 @@ WRITE_COUNTRY( psi2, V( "psi2" ) );
 WRITE_COUNTRY( psi3, V( "psi3" ) );
 WRITE_COUNTRY( chi, V( "chi" ) );
 WRITE_COUNTRY( sigmaA2, V( "sigmaA2" ) );
+WRITE_COUNTRY( tauB, V( "tauB" ) );
 WRITE_COUNTRY( xi, V( "xi" ) );
 WRITE_COUNTRY( upsilon, V( "upsilon" ) );
 WRITE_COUNTRY( zeta1, V( "zeta1" ) );
@@ -312,11 +371,13 @@ WRITE_COUNTRY( LD1max, V( "LD1max" ) );
 WRITE_COUNTRY( LS0, V( "LS0" ) );
 WRITE_COUNTRY( NW10, V( "NW10" ) );
 WRITE_COUNTRY( NW20, V( "NW20" ) );
+WRITE_COUNTRY( NWb0, V( "NWb0" ) );
 WRITE_COUNTRY( Sav0, V( "Sav0" ) );
 WRITE_COUNTRY( a, V( "a" ) );
 WRITE_COUNTRY( b, V( "b" ) );
 WRITE_COUNTRY( d1, V( "d1" ) );
 WRITE_COUNTRY( d2, V( "d2" ) );
+WRITE_COUNTRY( dB, V( "dB" ) );
 WRITE_COUNTRY( e0, V( "e0" ) );
 WRITE_COUNTRY( e1, V( "e1" ) );
 WRITE_COUNTRY( e2, V( "e2" ) );
@@ -333,7 +394,8 @@ WRITE_COUNTRY( mdw, V( "mdw" ) );
 WRITE_COUNTRY( nexit1, V( "nexit1" ) );
 WRITE_COUNTRY( nexit2, V( "nexit2" ) );
 WRITE_COUNTRY( pmin, V( "pmin" ) );
-WRITE_COUNTRY( r, V( "r" ) );
+WRITE_COUNTRY( r, V( "rT" ) );
+WRITE_COUNTRY( rD, V( "rD" ) );
 WRITE_COUNTRY( tr, V( "tr" ) );
 WRITE_COUNTRY( u, V( "u" ) );
 WRITE_COUNTRY( uinf, V( "uinf" ) );
@@ -461,9 +523,8 @@ v[1] = V( "Creal" );
 v[2] = V( "Ir" );
 v[3] = VS( CONSMKTL0, "dNtot" );
 v[4] = V_COUNTRY( flagEXTRA );
-
 if ( round( v[0] ) != round( v[1] + v[2] + v[3] ) && v[4] != 1 )
-	PLOG( "\n Error: national accounting not consistent (t=%d)!", t );
+	PLOG( "\n ERROR: national accounting not consistent (t=%d)!", t );
 RESULT( v[0] )
 
 EQUATION( "diff_GDP" )
@@ -472,18 +533,17 @@ Gross Domestic Product growth (expenditure  approach).
 */
 v[0] = V_O_COUNTRY( GDP, 1 );
 v[1] = V_O_COUNTRY( GDP, 2 );
-
 if ( v[0] > 0 && v[1] > 0 )
 	v[0] = log( v[0] ) - log( v[1] );
 else
 	v[0] = 0.0;
 RESULT( v[0] )
 
-EQUATION( "GDPprod" )
+EQUATION( "GDPm" )
 /*
-Gross Domestic Product (production approach).
+Gross Domestic Product in monetary terms.
 */
-RESULT( V_COUNTRY( GDP1 ) )
+RESULT( V_COUNTRY( GDPm ) )
 
 EQUATION( "Cons" )
 /*
@@ -503,20 +563,6 @@ Real aggregated investment.
 */
 RESULT( V_COUNTRY( Ir ) )
 
-EQUATION( "iNet" )
-/*
-Net interest expenses (the bank net operating costs & revenues balance, 
-negative if bank is profitable).
-*/
-RESULT( V_O_COUNTRY( iNet, 1 ) )
-
-EQUATION( "bankLossesAcc" )
-/*
-Bank accumulated losses (can be negative because of proceedings from
-healthy exiting firms).
-*/
-RESULT( V_COUNTRY( bankLossesAcc ) )
-
 EQUATION( "Sav" )
 /*
 Current consumers savings (unfulfilled consumption).
@@ -535,6 +581,12 @@ EQUATION( "G" )
 Government expenditure (exogenous demand).
 */
 RESULT( V_O_COUNTRY( G, 1 ) )
+
+EQUATION( "Gbailout" )
+/*
+Government expenditure with bailouts (banks and consumers).
+*/
+RESULT( V_COUNTRY( Gbailout ) )
 
 EQUATION( "Tax" )
 /*
@@ -602,6 +654,44 @@ Exit costs in both sectors for the period.
 */
 RESULT( V_COUNTRY( cExit ) )
 
+EQUATION( "Depo" )
+/*
+Bank total deposits.
+*/
+RESULT( VS_COUNTRY( PARENT, Depo ) )
+
+EQUATION( "Loans" )
+/*
+Bank total loans (non-defaulted).
+*/
+RESULT( VS_COUNTRY( PARENT, Loans ) )
+
+EQUATION( "iNet" )
+/*
+Net interest expenses (the bank net operating costs & revenues balance, 
+negative if bank is profitable).
+*/
+RESULT( VS_O_COUNTRY( PARENT, iNet, 1 ) )
+
+EQUATION( "BadDeb" )
+/*
+Bank losses from bad debt (can be negative because of proceedings from
+healthy exiting firms).
+*/
+RESULT( VS_COUNTRY( PARENT, BadDeb ) )
+
+EQUATION( "PiB" )
+/*
+Profits of bank (before tax).
+*/
+RESULT( VS_COUNTRY( PARENT, PiB ) )
+
+EQUATION( "NWb" )
+/*
+Net equity of bank.
+*/
+RESULT( VS_COUNTRY( PARENT, NWb ) )
+
 EQUATION( "EItot" )
 /*
 Real total Expansion Investment.
@@ -661,6 +751,30 @@ EQUATION( "Debtot2" )
 Total Debt of sector 2.
 */
 RESULT( VS_COUNTRY( PARENT, Debtot2 ) )
+
+EQUATION( "DebRestSup1" )
+/*
+Debt restriction by bank credit supply motive in sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, DebRestSup1 ) )
+
+EQUATION( "DebRestSup2" )
+/*
+Debt restriction by bank credit supply motive in sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, DebRestSup2 ) )
+
+EQUATION( "DebRestTot1" )
+/*
+Debt restriction by all motives in sector 1.
+*/
+RESULT( VS_COUNTRY( PARENT, DebRestTot1 ) )
+
+EQUATION( "DebRestTot2" )
+/*
+Debt restriction by all motives in sector 2.
+*/
+RESULT( VS_COUNTRY( PARENT, DebRestTot2 ) )
 
 EQUATION( "Pitot1" )
 /*
@@ -1170,6 +1284,18 @@ Net wealth (free cash) of a firm in sector 2
 */
 RESULT( VS_O_COUNTRY( GRANDPARENT, NW2, 1, V( "ID2" ) ) )
 
+EQUATION( "_Deb1" )
+/*
+Stock of bank debt of a firm in sector 1
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, Deb1, 1, V( "ID1" ) ) )
+
+EQUATION( "_Deb2" )
+/*
+Stock of bank debt of a firm in sector 2
+*/
+RESULT( VS_O_COUNTRY( GRANDPARENT, Deb2, 1, V( "ID2" ) ) )
+
 EQUATION( "_B2" )
 /*
 Total bonus paid by a firm in sector 2
@@ -1198,7 +1324,7 @@ RESULT( VS_O_COUNTRY( GRANDPARENT, Qd2, V( "ID2" ) ) )
 
 EQUATION( "_Qf2" )
 /*
-Production volume restriction before financial constraint for a firm in sector 2
+Production volume before labor/financial constraint for a firm in sector 2
 */
 RESULT( VS_O_COUNTRY( GRANDPARENT, Qd, V( "ID2" ) ) )
 

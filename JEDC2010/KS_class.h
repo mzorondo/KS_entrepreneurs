@@ -128,15 +128,18 @@ set::iterator find_elem( set *blist, int tID )
 #define WRITE_1P_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] = T;
 #define WRITES_1P_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
 // pointers to speed-up the access to individual market containers (by caller equation levels)
-#define CAPMKTL0 VS_P_COUNTRY( p, capMkt )
+#define CAPMKTL0 V_P_COUNTRY( capMkt )
 #define CAPMKTL1 VS_P_COUNTRY( PARENT, capMkt )
 #define CAPMKTL2 VS_P_COUNTRY( GRANDPARENT, capMkt )
-#define CONSMKTL0 VS_P_COUNTRY( p, consMkt )
+#define CONSMKTL0 V_P_COUNTRY( consMkt )
 #define CONSMKTL1 VS_P_COUNTRY( PARENT, consMkt )
 #define CONSMKTL2 VS_P_COUNTRY( GRANDPARENT, consMkt )
-#define LABMKTL0 VS_P_COUNTRY( p, labMkt )
+#define LABMKTL0 V_P_COUNTRY( labMkt )
 #define LABMKTL1 VS_P_COUNTRY( PARENT, labMkt )
 #define LABMKTL2 VS_P_COUNTRY( GRANDPARENT, labMkt )
+#define FINMKTL0 V_P_COUNTRY( finMkt )
+#define FINMKTL1 VS_P_COUNTRY( PARENT, finMkt )
+#define FINMKTL2 VS_P_COUNTRY( GRANDPARENT, finMkt )
 
 
 /*============================ ADDITIONAL MACROS =============================*/

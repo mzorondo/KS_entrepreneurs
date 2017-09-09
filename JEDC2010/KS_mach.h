@@ -1,12 +1,15 @@
-void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
+void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
 
 {
+	DebRestTot2 = DebRestSup2 = 0;						// total and supply debt restriction accumulators
+	
 	double N2eff = F2(1);								// Numero imprese effettivo
 	double skill = 1;									// skill level (default is 1)
+	double newRestTot, newRestSup, newDeb;
 
  	if (flagTCGEN == 1 && flagTC == 2 && t == 2)		// con progr. tecn. det. bisogna modficare
 	{													// modello in modo che al tempo 2 la produttivita cresca
-		PLOG( "\n Error: flagTC=2 in Mach (t=%d)!", t );
+		PLOG( "\n ERROR: flagTC=2 in Mach (t=%d)!", t );
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 			A(1, i) = A0*(1 + x0);
 	}
@@ -14,15 +17,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{													// Ke puo essere > 0 solo se entry nel settore 2
 		if (Ke(j)>0 && flagENTRY<2)						// non e random
-			PLOG( "\n ERRORE: entry settore 2 Ke > 0 (t=%d/firm2=%d)!", t, j );
+			PLOG( "\n ERROR: entry settore 2 Ke > 0 (t=%d/firm2=%d)!", t, j );
 		if (Ke(j)>0)									// Se impresa e appena entrata non ha K e non e
 			N2eff--;									// calcolata nel numero imprese effettivo
 	}
 
-	if (N2eff == 0)
-	{
-		PLOG( "\n ERRORE: nessun sopravvissuto settore 2 (t=%d)!", t );
-	}
+	if ( N2eff == 0 )
+		PLOG( "\n ERROR: nessun sopravvissuto settore 2 (t=%d)!", t );
 
 	flag = 0;
 	p1m = 0;
@@ -33,19 +34,19 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{													// Costi unitari macchine esistenti
 		if (flagTCGEN != 2 && RD(2, i) != 0)
-			PLOG( "\n ERRORE: R&D > 0 (t=%d/firm1=%d)!", t, i );
+			PLOG( "\n ERROR: R&D > 0 (t=%d/firm1=%d)!", t, i );
 		S1(1, i) = 0;
 
 		if ( A( t, i ) == 0 || B( i ) == 0 )
 		{
 			A( t, i ) = Am2;
 			B( i ) = Am2;
-			PLOG( "\n ERRORE: A == 0 (t=%d/firm1=%d)!", t, i );
+			PLOG( "\n ERROR: A == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		if (A1(i) <= 0)
 		{
 			A1(i) = 0.01;
-			PLOG( "\n ERRORE: A1 == 0 (t=%d/firm1=%d)!", t, i );
+			PLOG( "\n ERROR: A1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		
 		c1(i) = w1(i) / (A1(i)*a);
@@ -82,13 +83,13 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 					if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / ( skill * A(tt, i) ) > p2(2, j) && flagPC == 1)
 					{
-						PLOG( "\n ERRORE: c > p2 (t=%d/firm2=%d)!", t, j );
+						PLOG( "\n ERROR: c > p2 (t=%d/firm2=%d)!", t, j );
 						K(j) -= g[tt - 1][i - 1][j - 1] * dim_mach;
 						g[tt - 1][i - 1][j - 1] = 0;
 						g_c[tt - 1][i - 1][j - 1] = 0;
 						gtemp[tt - 1][i - 1][j - 1] = 0;
 						if (K(j) <= 0 && Ke(j) <= 0)
-							PLOG( "\n ERRORE: K <= 0 (t=%d/firm2=%d)!", t, j );
+							PLOG( "\n ERROR: K <= 0 (t=%d/firm2=%d)!", t, j );
 					}
 				}
 	}
@@ -162,7 +163,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 			Match(j, rni) = 1;
 		}
 
-		indforn = int(fornit(j));						// Indice fornitore
+		indforn = ( int ) fornit(j);					// Indice fornitore
 		if (I(2, j) > 0)
 		{
 			Cmach(j) = p1(2, indforn)*I(2, j) / dim_mach;	// Costo totale macchine
@@ -171,59 +172,92 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 		else 
 			Cmach(j) = 0;
 		
-		Debmax2(j) = Lambda*S2(2, j);					// Limite debito imprese
-		if (Lambda*NW2(2, j) > Debmax2(j))
+		Debmax2(j) = Lambda * S2(2, j);					// Limite debito imprese
+		if ( Lambda * NW2(2, j) > Debmax2(j) )
 			Debmax2(j) = Lambda*NW2(2, j);
 		
 		// define an absolute floor to maximum debt prudential limit
 		Debmax2( j ) = max( Debmax2( j ), LambdaMin * ppi( 1 ) / ppi0 );
 		
-		if (Debmax2(j) > Deb2(2, j))
-			debres2(j) = Debmax2(j) - Deb2(2, j);
-		else 
-			debres2(j) = 0;
+		newRestTot = newRestSup = newDeb = 0;
 		
-		if (NW2(2, j) >= Cmach(j))						// Ricchezza >= costo macchine
+		if ( bank2[ j ] < 1 || bank2[ j ] >= TCfree2.size( ) )
+			PLOG( "\n ERROR: invalid bank (t=%d/firm2=%d): bank=%d", t, j, bank2[ j ] );
+
+		if ( Debmax2(j) > Deb2(2, j) )
 		{
+			debres2(j) = Debmax2(j) - Deb2(2, j);
+			// limit credit to available money at the bank for sector 2
+			if ( debres2( j ) > TCfree2[ bank2[ j ] ] && TCfree2[ bank2[ j ] ] > -0.1 )
+			{
+				newRestSup = debres2( j ) - TCfree2[ bank2[ j ] ];
+				debres2( j ) = TCfree2[ bank2[ j ] ];
+			}
+		}
+		else 
+		{
+			Debmax2(j) = Deb2(2, j);
+			debres2(j) = 0;
+		}
+		
+		if ( NW2(2, j) >= Cmach(j) )					// Ricchezza >= costo macchine
+		{
+			newRestSup = 0;								// credit supply restriction didn't affect
 			NW2(1, j) = NW2(2, j) - Cmach(j);
-			Deb2(1, j) = Deb2(2, j);
-			if (indforn > 0)
+			if ( indforn > 0 )
 				S1(1, indforn) += Cmach(j);
 		}
 		else											// Ricchezza < costo macchine
-			if (Cmach(j) <= NW2(2, j) + debres2(j))		// Nuovo debito permette pagare 	
+		{
+			if ( Cmach(j) <= NW2(2, j) - 1 + debres2(j) )	// Nuovo debito permette pagare 	
 			{											// macchine
-				Deb2(1, j) = Deb2(2, j) + Cmach(j) - NW2(2, j);
-				debres2(j) -= Cmach(j) - NW2(2, j);
+				newDeb = Cmach(j) - NW2(2, j) + 1;
+				Deb2(1, j) += newDeb;					// adjust debt stock
+				debres2(j) -= newDeb;
+				newRestSup = 0;							// credit supply restriction didn't affect
 				NW2(1, j) = 1;
 				if (indforn > 0)
 					S1(1, indforn) += Cmach(j);
 			}
 			else										// Debito non sufficiente a pagare
-			{
-				if (indforn > 0)						// macchine
+			{											// macchine
+				if ( indforn > 0 )
 				{
-					if (flagdie == 0)
-						S1(1, indforn) += NW2(2, j) + debres2(j);// Impresa beni capitali subisce perdite
-					else
-						S1(1, indforn) += Cmach(j);
+					// firm pay as much as possible
+					double pay = max( NW2(2, j) + debres2(j), 0 );
+					S1(1, indforn) += pay;
+					newRestTot = Cmach(j) - pay;		// total credit restriction
+					newRestSup = min( newRestSup, newRestTot );	// supply restriction component
+					newDeb = debres2(j);
+					Deb2(1, j) += newDeb;
+					
+					if ( flagdie == 1 )
+						die( indforn ) += Cmach(j) - pay;	// firm in sector 1 get fully paid
 				}
+				else
+					PLOG( "\n ERROR: No machine supplier assigned (t=%d/firm2=%d)!", t, j );
+				
 				NW2(1, j) = 0;							// Impresa manifatturiera muore
 				debres2(j) = 0;
-				Deb2(1, j) = Debmax2(j);
 			}
+		}
+			
+		if ( TCfree2[ bank2[ j ] ] > -0.1 )				// total credit limit active?
+			TCfree2[ bank2[ j ] ] -= newDeb;			// adjust bank credit
+		DebRestSup2 += newRestSup;						// global credit restriction accumulators
+		DebRestTot2 += newRestTot;
 
-		if (Deb2(1, j) > Debmax2(j) && Deb2(1, j) > Deb2(2, j))
-			PLOG( "\n ERRORE: Deb > Debmax (t=%d/firm2=%d)!", t, j );
+		if ( Deb2(1, j) > Debmax2(j) + 1 )
+			LOG( "\n Deb2 > Debmax2 (t=%d/firm2=%d): Deb2=%.0lf Debmax2=%.0lf", t, j, Deb2(1, j), Debmax2(j) );
 	}
 
-	if (flagdie == 1)
+	if ( flagdie == 1 )
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 			if ( die( i ) > 0 )
 			{
-				S1(1, i) += die(i);  		// Ricevono pagamento imprese morte fine periodo precedente
-				cExit += die( i ) * ( 1 - Deb20ratio );
-				bankLosses += die( i ) * Deb20ratio;
+				S1(1, i) += die( i );  					// Ricevono pagamento imprese morte
+				cExit += die( i ) * ( 1 - Deb20ratio );	// new equity requirement 
+				BadDeb += die( i ) * Deb20ratio;		// bank pays advancement 
 			}
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
@@ -240,7 +274,7 @@ void MACH(void)	// Imprese consumption-good ricevono macchine e aggiornano quant
 
 		if ( ( int ) machtemp != 0)
 		{
-			LOG( "\n K != g (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
+			LOG( "\n Adjusting K matrix (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
 			n_mach(j) = round( contmach );
 			K(j)=n_mach(j)*dim_mach;
 		}

@@ -21,10 +21,10 @@ void INITIALIZE(void)
 	contIMMnaz = 0;
 	contIMMfor = 0;
 
-	GDP = GDP1 = 0;						// initialize LSD bridge variables
+	GDP = GDPm = 0;						// initialize LSD bridge variables
 	Creal = Ir = 0;						// update whenever bridge changes
 	iNet = Sav = 0;
-	Gtot = GonGDP = 0;
+	Gtot = GonGDP = Gbailout = 0;
 	Tax = Def = Deb = DefonGDP = DebonGDP = countDeb = 0;
 	d_cpi = d_Am = d_U = dw = A2sd = A2logm = 0;
 
@@ -69,7 +69,7 @@ void INITIALIZE(void)
 	MC2 = log( F20 * NW20 + 1 );
 
 	Am = Am1 = Am2 = A0;				// Inizializzo produttivita media
-	LS = LS0;
+	LS = LSe = LS0;
 	F1 = F10;							// initial number of firms
 	F2 = F20;
 	Ir2 = 1;
@@ -102,6 +102,7 @@ void INITIALIZE(void)
 	I = 0;
 	Ld1 = 0;
 	Ld1d = 0;
+	Ld1rd = 0;
 	Ld2 = 0;
 	Ld2d = 0;
 	Pi1 = 0;
@@ -151,6 +152,8 @@ void INITIALIZE(void)
 	Match = 0;
 	fornit = 0;
 
+	Loans = Depo = 0;
+	
 	for (i = 1; i <= F10; i++)			// assign suppliers to sector 2 firms
 	{
 		op1.push_back( i );				// insert operating firms in sector 1 in flag list
@@ -159,8 +162,11 @@ void INITIALIZE(void)
 		A( 1, i ) = A0;					// Inizializzo produttivita macchinari
 		A1( i ) = A0;
 		c1( i ) = w0 / ( A0 * a );
-		NW1.Column( i ) = NW10;
-		Deb1.Column( i ) = NW10 * Deb10ratio;	// borrow uncovered capital
+		rnd = Phi3 + RND * ( Phi4 - Phi3 );	// Estraggo da U(Phi3,Phi4)
+		NW1.Column( i ) = rnd * NW10;
+		Deb1.Column( i ) = NW1( 1, i ) * Deb10ratio;// borrow uncovered capital
+		Loans += NW1( 1, i ) * Deb10ratio;
+		Depo += NW1( 1, i );
 		p1.Column( i ) = ( 1 + mu1 ) * w0 / ( A0 * a );
 		f1.Column( i ) = 1.0 / F10;
 
@@ -210,8 +216,11 @@ void INITIALIZE(void)
 		op2.push_back( j );				// insert operating firms in sector 2 in flag list
 		ind_op2( j ) = 1;				// flag firm as operating 
 		A2( j ) = A0;
-		K( j ) = K0;					// Inizializzo capitale impresa
-		NW2.Column( j ) = NW20;
+		// Inizializzo capitale impresa around average
+		rnd = Phi1 + RND * ( Phi2 - Phi1 );	// Estraggo da U(Kinf,Ksup)
+		K( j ) = floor( max( rnd * K0 / dim_mach, 1 ) ) * dim_mach;
+		NW2.Column( j ) = max( u * K( j ) * ( 1 + iota ) * w0 / A0, rnd * NW20 );
+		Depo += NW2( 1, j );
 		mu2.Column( j ) = mu20;
 		c2.Column( j ) = w0 / A0;
 		p2.Column( j ) = ( 1 + mu20 ) * w0 / A0;
@@ -219,8 +228,8 @@ void INITIALIZE(void)
 		
 		if (flagTC == 2 && flagTCGEN == 1)	// Con progresso tecnico deterministico inizializzo
 		{									// per scrappare tutte macchine ogni turno
-			SI.Column( j ) = K0;
-			I.Column( j ) = K0;
+			SI.Column( j ) = K( j );
+			I.Column( j ) = K( j );
 		}
 		else
 		{
@@ -254,10 +263,11 @@ void INITIALIZE(void)
 	}
 
 	// Inizializzazione D2(t-1) sotto full employment steady state uguale x tutte le imprese
+	rnd = Phi1 + 0.5 * ( Phi2 - Phi1 );
 	if ( flagTAX == 1 )
-		D20 = ( 1 - tr ) * LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
+		D20 = ( 1 - tr ) * LS0 * w0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / dim_mach;
 	else
-		D20 = LS0 * w0 / cpi( 1 ) + d2 * F20 * mu20 * K0 + d1 * F10 * mu1 * F20 * K0 / dim_mach;
+		D20 = LS0 * w0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / dim_mach;
 
 	double totInv = 0;
 	
@@ -267,21 +277,25 @@ void INITIALIZE(void)
 		D2pot.Column( j ) = D20 / F20;
 		De.Column( j ) = D20 / F20;		// Aspettative adattive miopi
 		N.Column( j ) = iota * D20 / F20;
-		Nm.Column( j ) =  cpi( 1 ) * iota * D20 / F20;
-		S2.Column( j ) = cpi( 1 ) * D20 / F20;
-		totInv = NW20 + ppi( 1 ) * round( K0 / dim_mach ) + Nm( 1, 1 );
+		Nm.Column( j ) =  cpi0 * iota * D20 / F20;
+		S2.Column( j ) = cpi0 * D20 / F20;
+		totInv = NW2( 1, j ) + ppi0 * K( j ) / dim_mach + Nm( 1, 1 );
 		Deb2.Column( j ) = totInv * Deb20ratio;	// borrow uncovered capital
+		Loans += totInv * Deb20ratio;
 	}
 	
-	cEntry =  F10 * NW10 * ( 1 - Deb10ratio ) + F20 * totInv * ( 1 - Deb20ratio ); // entry equity investment
+	// financial sector
+	rDeb = rRes = r;					// interest rate structure to be defined later
+	BadDeb = 0;
+	NWb = NWb0 + tauB * Loans;
+	
+	// initial national equity investment (in bank and firms)
+	cEntry =  NWb + F10 * NW10 * ( 1 - Deb10ratio ) + F20 * totInv * ( 1 - Deb20ratio );
 	cExit = 0;
-	bankLoans = F10 * NW10 * Deb10ratio + F20 * totInv * Deb20ratio;
-	bankDeposits = F10 * NW10 + F20 * NW20;
-	bankLossesAcc = bankLosses = 0;
 	
 	// check if existing savings can afford firms' initial costs
 	if ( cEntry > Sav0 )
-		LOG( "\n Initial savings less than firms initial costs: Sav0=%.0lf cEntry=%.0lf", Sav0, cEntry );
+		LOG( "\n Initial savings less than firms' initial equity: Sav0=%.0lf cEntry=%.0lf", Sav0, cEntry );
 
 	if (flagTCGEN == 2)					// Se progresso tecnico endogeno e inizio turno, devo lanciare innovazione
 	{
@@ -307,9 +321,5 @@ void INITIALIZE(void)
 		A1front(2) = A1front(1);
 	}
 	else 
-	{
-		RD = 0;							// Azzero R&D e domanda lavoro
-		Ld1rd = 0;
-		LD1rdtot = 0;
-	}
+		RD = 0;							// Azzero R&D
 }
