@@ -683,7 +683,7 @@ Var: Gtrain 0 s + n n
 Param: Gini 0 s + n n	0.5
 Var: GDI 0 s + n n
 Var: GDP 0 s + n n
-Var: diff_GDP 0 s + n n
+Var: diff_GDP 1 s + n n	0
 Var: GDPm 0 n + n n
 Var: Ir 0 s + n n
 Var: LD 0 s + n n
@@ -1845,7 +1845,7 @@ END_DESCRIPTION
 Variable_diff_GDP
 Gross Domestic Product growth (expenditure  approach)
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_GDPm
