@@ -694,6 +694,36 @@ for ( i = VLS( PARENT, "oldVint2", 1 ); i <= t; ++i )	// run across periods
 RESULT( i )
 
 
+EQUATION( "_lifeCycle2" )
+/*
+Firm stage in life cycle:
+0 = pre-operational entrant firm
+1 = operating entrant firm (first period producing)
+2 = incumbent firm
+3 = exiting firm
+*/
+
+if ( CURRENT < 2 )								// don't touch 2 and 3 status
+	switch( ( int ) CURRENT )
+	{
+		case 0:									// pre-operational entrant
+		default:
+			if ( V( "_Q2e" ) > 0 )				// is firm producing?
+				v[0] = 1;						// turn into operational entrant
+			else
+				v[0] = 0;						// keep as pre-op. entrant
+			break;
+			
+		case 1:									// operating entrant
+			v[0] = 2;							// turn into incumbent
+			break;
+	}
+else
+	v[0] = CURRENT;
+
+RESULT( v[0] )
+
+
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/
 
 EQUATION( "_NW2chg" )

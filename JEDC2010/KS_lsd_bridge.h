@@ -256,6 +256,7 @@ CYCLES( cur2, cur, "Firm2" )
 	
 	WRITES( cur, "ID2", j );
 	WRITES( cur, "_bank2", h );
+	WRITES( cur, "_lifeCycle2", 2 );			// incumbent firm
 	WRITELS( cur, "_d_A2", 0, -1 );
 	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_f2", v[5], -1 );
@@ -459,7 +460,7 @@ CYCLE( cur, "Firm2" )							// do first rescale round
 		j++;
 	}
 	else
-		WRITES( cur, "_f2e", 0 );				// make sure m.s. is zero)
+		WRITES( cur, "_f2e", 0 );				// make sure m.s. is zero
 
 RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
 
@@ -1212,18 +1213,6 @@ Indicates entry in market this period (=1) or not (=0) in sector 2
 */
 RESULT( VS_O_COUNTRY( GRANDPARENT, ind_ee2, V( "ID2" ) ) )
 
-EQUATION( "_ind_op1" )
-/*
-Indicates firm in operation this period (=1) or not (=0) in sector 1
-*/
-RESULT( VS_O_COUNTRY( GRANDPARENT, ind_op1, V( "ID1" ) ) )
-
-EQUATION( "_ind_op2" )
-/*
-Indicates firm in operation this period (=1) or not (=0) in sector 2
-*/
-RESULT( VS_O_COUNTRY( GRANDPARENT, ind_op2, V( "ID2" ) ) )
-
 EQUATION( "_Ld1d" )
 /*
 Total desired workers (production + R&D) in firm in sector 1
@@ -1247,12 +1236,6 @@ EQUATION( "_f2" )
 Market share of a firm in sector 2
 */
 RESULT( VS_O_COUNTRY( GRANDPARENT, f2, 1, V( "ID2" ) ) )
-
-EQUATION( "_E2" )
-/*
-Competitiveness of a firm in sector 2
-*/
-RESULT( VS_O_COUNTRY( GRANDPARENT, E2, 1, V( "ID2" ) ) )
 
 EQUATION( "_p2" )
 /*

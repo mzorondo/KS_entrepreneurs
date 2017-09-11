@@ -161,8 +161,10 @@ readExp <- function( exper ) {
 
         # Take care of entrants' first period and other data problems to avoid atifacts
         if( is.na( dataSet[ i, "size1", j, m ] ) || dataSet[ i, "size1", j, m ] < 1 ||
-            is.na( dataSet[ i, "A1", j, m ] ) || dataSet[ i, "A1", j, m ] < 1 )
+            is.na( dataSet[ i, "A1", j, m ] ) || dataSet[ i, "A1", j, m ] < 1 ) {
           dataSet[ i, , j, m ] <- rep( NA, nVar )
+          next
+        }
 
         # Normalization of key variables using the period average size
         if( mean.size1 != 0 )

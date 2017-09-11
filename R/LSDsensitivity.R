@@ -253,14 +253,18 @@ ergodicity.lsd <- function( data, vars, start.period = 0, signif = 0.05,
           }
         }
     }
+    # set all to NA for the case of errors
+    avgADF <- rADF <- avgPP <- rPP <- avgKPSS <- rKPSS <- avgBDS <- rBDS <-
+      avgKS <- rKS <- ad <- ww <- NA
     # do Anderson-Darling for same distribution function
-    ad <- kSamples::ad.test( series.list, method = ad.method )$ad[ 1, 3 ]
+    try( ad <- kSamples::ad.test( series.list, method = ad.method )$ad[ 1, 3 ],
+         silent = TRUE )
     # do Wald-Wolfowitz for ergodicity (Grazzini 2012)
-    ww <- ww.test( series.list,
-                   floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
-                          / nSize + 1 ) )$p.value
+    try( ww <- ww.test( series.list,
+                        floor( length( series.list[[ 1 ]][ ! is.na( series.list[[ 1 ]] ) ] )
+                               / nSize + 1 ) )$p.value,
+         silent = TRUE )
 
-    avgADF <- rADF <- avgPP <- rPP <- avgKPSS <- rKPSS <- avgBDS <- rBDS <- avgKS <- rKS <- NA
     if( nADF > 0 ) {
       avgADF <- sumADF / nADF
       rADF <- rejADF / nADF

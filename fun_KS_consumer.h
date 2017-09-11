@@ -695,8 +695,8 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 	{
 		// first fire all workers
 		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
-		// account also quits
-		v[2] += VS( firmLsd[ j ], "_quits2" );
+		v[2] += VS( firmLsd[ j ], "_quits2" );	// account quits
+		WRITES( firmLsd[ j ], "_lifeCycle2", 3 );	// mark as exiting firm
 		DELETE( firmLsd[ j ] );
 		opLsd[ j ] = false;
 		v[0]--;
@@ -711,6 +711,7 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 		ADDS_EXT( cur, extFirm2 );				// allocate extended data
 		WRITES( cur, "ID2", j );				// save legacy id
 		WRITES( cur, "_tEnt2", t );				// save time of entry
+		WRITES( cur, "_lifeCycle2", 0 );		// mark as pre-operational firm
 		WRITES( cur, "_bank2", i );
 		WRITES_1A_COUNTRY( PARENT, bank2, j, i );
 		v[0]++;

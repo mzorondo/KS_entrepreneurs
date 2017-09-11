@@ -257,7 +257,7 @@ crisisTh  <- -0.03  # crisis growth threshold
 crisisLen <- 3      # crisis minimum duration (periods)
 crisisPre <- 4      # pre-crisis period to base trend start (>=1)
 crisisRun <- 0      # the crisis case to be plotted (0=auto)
-crisesPlt <- TRUE   # plot all the crisis prots, in a separate pdf file?
+crisesPlt <- TRUE   # plot all the crisis plots in a separate pdf file?
 
 repName   <- ""     # report files base name (if "" same baseName)
 transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
@@ -1884,8 +1884,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       title <- names[[ stat ]]
       subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
                                               .(nSize), " / period = ", .(warmUpStat), " - ", .(nTsteps), " )" ) ) )
-      bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
-           sub = subTitle, ylab = units[[ stat ]] )
+      tryCatch( bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
+                     sub = subTitle, ylab = units[[ stat ]] ),
+                error = function( e ) {
+                  warning( "In boxplot (bxp): problem while plotting: ", title, "\n\n" )
+                  textplot( paste( "Plot for <", title, "> failed." ) )
+                } )
     }
 
     # Create 2D stats table and performance comparison table

@@ -81,11 +81,10 @@ Label Root
 				Var: _S1
 				Var: _W1
 				Var: _Deb1
-				Var: _ind_ee1
-				Var: _ind_op1
-				Var: _size1
 				Var: _growth1
 				Var: _growthS1
+				Var: _ind_ee1
+				Var: _size1
 
 			}
 
@@ -219,13 +218,13 @@ Label Root
 				Var: _wAvg2
 				Var: _mu2
 				Var: _Deb2
-				Var: _ind_ee2
-				Var: _ind_op2
 				Var: _fires2e
-				Var: _hires2e
 				Var: _fornit
 				Var: _growth2
 				Var: _growthS2
+				Var: _hires2e
+				Var: _ind_ee2
+				Var: _lifeCycle2
 				Var: _oldVint2
 				Var: _postChg2
 				Var: _quits2
@@ -837,11 +836,10 @@ Var: _NW1chg 0 n + n n
 Var: _S1 0 n + n n
 Var: _W1 0 n + n n
 Var: _Deb1 0 n + n n
-Var: _ind_ee1 0 n + n n
-Var: _ind_op1 0 n + n n
-Var: _size1 0 s + n n
 Var: _growth1 0 s + n n
 Var: _growthS1 0 n + n n
+Var: _ind_ee1 0 n + n n
+Var: _size1 0 s + n n
 
 Object: ConsumerMkt C	1
 Param: Deb20ratio 0 n + n n	1
@@ -995,7 +993,7 @@ Var: _B2 0 s + n n
 Var: _E2e 0 n + n n
 Var: _JO2 0 n + n n
 Var: _K2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _L2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _L2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Ld2e 0 n + n n
 Var: _Lgap2 0 n + n n
 Var: _d_Ld2e 0 n + n N
@@ -1007,7 +1005,7 @@ Var: _NW2chg 0 n + n n
 Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Pi2rate 0 n + n n
 Var: _Q2 0 n + n n
-Var: _Q2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Q2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Qd2 0 n + n n
 Var: _Qf2 0 n + n n
 Var: _Qp2e 0 n + n n
@@ -1028,13 +1026,13 @@ Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 Var: _wAvg2 0 n + n n
 Var: _mu2 0 n + n n
 Var: _Deb2 0 n + n n
-Var: _ind_ee2 0 n + n n
-Var: _ind_op2 0 n + n n
 Var: _fires2e 0 n + n n
-Var: _hires2e 0 n + n n
 Var: _fornit 0 n + n n
 Var: _growth2 0 s + n n
 Var: _growthS2 0 n + n n
+Var: _hires2e 0 n + n n
+Var: _ind_ee2 0 n + n n
+Var: _lifeCycle2 0 n + n n
 Var: _oldVint2 0 n + n N
 Var: _postChg2 0 s + n n
 Var: _quits2 0 n + n n
@@ -2002,7 +2000,6 @@ END_DESCRIPTION
 
 Parameter_muResChg
 Central bank spread (mark-up) on reserves (to central bank rate r) after regime change
-
 _INIT_
 All 1 instances equal to 0.7.
 END_DESCRIPTION
@@ -2779,26 +2776,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__ind_ee1
-Indicates entry in market this period (=1) or not (=0) in sector 1
-_INIT_
-
-END_DESCRIPTION
-
-Variable__ind_op1
-Indicates firm in operation this period (=1) or not (=0) in sector 1
-_INIT_
-
-END_DESCRIPTION
-
-Variable__size1
-Size of a firm in sector 1.
-
-'size1' appears in the equation for: (Never Used).
-_INIT_
-
-END_DESCRIPTION
-
 Variable__growth1
 Size growth of a firm in sector 1.
 
@@ -2809,6 +2786,20 @@ END_DESCRIPTION
 
 Variable__growthS1
 Growth of sales of a firm in sector 1.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_ee1
+Indicates entry in market this period (=1) or not (=0) in sector 1
+_INIT_
+
+END_DESCRIPTION
+
+Variable__size1
+Size of a firm in sector 1.
+
+'size1' appears in the equation for: (Never Used).
 _INIT_
 
 END_DESCRIPTION
@@ -4001,26 +3992,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__ind_ee2
-Indicates entry in market this period (=1) or not (=0)
-_INIT_
-
-END_DESCRIPTION
-
-Variable__ind_op2
-Indicates firm in operation this period (=1) or not (=0) in sector 2
-_INIT_
-
-END_DESCRIPTION
-
 Variable__fires2e
 Apply the appropriate firing rule and count fires for firms in sector 2
-_INIT_
-
-END_DESCRIPTION
-
-Variable__hires2e
-Number of workers hired in period for firm in sector 2
 _INIT_
 
 END_DESCRIPTION
@@ -4041,6 +4014,28 @@ END_DESCRIPTION
 
 Variable__growthS2
 Growth of sales of a firm in sector 2.
+_INIT_
+
+END_DESCRIPTION
+
+Variable__hires2e
+Number of workers hired in period for firm in sector 2
+_INIT_
+
+END_DESCRIPTION
+
+Variable__ind_ee2
+Indicates entry in market this period (=1) or not (=0)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__lifeCycle2
+Firm stage in life cycle:
+0 = pre-operational entrant firm
+1 = operating entrant firm (first period producing)
+2 = incumbent firm
+3 = exiting firm
 _INIT_
 
 END_DESCRIPTION
@@ -4873,13 +4868,12 @@ _sTmin2
 _wo2
 _wAvg2
 _mu2
-_ind_ee2
-_ind_op2
 _fires2e
-_hires2e
 _fornit
 _growth2
 _growthS2
+_hires2e
+_ind_ee2
 _oldVint2
 _postChg2
 _quits2

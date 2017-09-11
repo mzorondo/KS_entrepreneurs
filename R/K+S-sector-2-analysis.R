@@ -21,11 +21,12 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2" )
+firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2",
+              "_Q2e", "_L2e" )
 addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
                  "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
-                 "normRWpreChg2", "normRWpostChg2" )
+                 "normRWpreChg2", "normRWpostChg2", "f2", "lA2" )
 sector <- "( Consumption-goods sector )"
 
 
@@ -166,22 +167,30 @@ readExp <- function( exper ) {
       sAvg2 <- sAvg2[ sAvg2 > 0 ]
       mean.sAvg2 <- mean( sAvg2, na.rm = TRUE )
 
+      tot2 <- as.vector( dataSet[ i, "L2e", , m ] )
+      tot2 <- tot2[ is.finite( tot2 ) ]
+      tot2 <- tot2[ tot2 > 0 ]
+      sum.tot2 <- sum( tot2, na.rm = TRUE )
+
       if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
       if( ! is.finite( mean.lsize2 ) ) mean.lsize2 <- 0
       if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
       if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
       if( ! is.finite( mean.sAvg2 ) ) mean.sAvg2 <- 0
+      if( ! is.finite( sum.tot2 ) ) sum.tot2 <- 0
 
       for( j in 1 : nFirms ){            # and all firms (instances)
 
-        # Take care of entrants' first period and other data problems to avoid atifacts
+        # Take care of entrants' first period and other data problems to avoid artifacts
         if( is.na( dataSet[ i, "size2", j, m ] ) || dataSet[ i, "size2", j, m ] < 1 ||
             is.na( dataSet[ i, "A2", j, m ] ) || dataSet[ i, "A2", j, m ] < 1 ||
             is.na( dataSet[ i, "rwAvg2", j, m ] ) || dataSet[ i, "rwAvg2", j, m ] <= 0 ||
             is.na( dataSet[ i, "sAvg2", j, m ] ) || dataSet[ i, "sAvg2", j, m ] <= 0 ||
-            is.na( dataSet[ i, "postChg2", j, m ] ) ||
-            ( dataSet[ i, "postChg2", j, m ] != 0 && dataSet[ i, "postChg2", j, m ] != 1 ) )
+            is.na( dataSet[ i, "postChg2", j, m ] ) || is.na( dataSet[ i, "Q2e", j, m ] ) ||
+            is.na( dataSet[ i, "L2e", j, m ] ) || is.na( dataSet[ i, "postChg2", j, m ] ) ) {
           dataSet[ i, , j, m ] <- rep( NA, nVar )
+          next
+        }
 
         # Normalization of key variables using the period average size
         if( mean.size2 != 0 )
@@ -209,7 +218,15 @@ readExp <- function( exper ) {
         if( mean.sAvg2 != 0 )
           dataSet[ i, "normSK2", j, m ] <- dataSet[ i, "sAvg2", j, m ] / mean.sAvg2
 
-        # Growth rates are calculated only from 2nd period and for non-entrant firms
+        # FHK decomposition variables
+        if( dataSet[ i, "Q2e", j, m ] > 0 && dataSet[ i, "L2e", j, m ] > 0 ) {
+          dataSet[ i, "lA2", j, m ] <- log( dataSet[ i, "Q2e", j, m ] / dataSet[ i, "L2e", j, m ] )
+
+          if( sum.tot2 > 0 )
+            dataSet[ i, "f2", j, m ] <- dataSet[ i, "L2e", j, m ] / sum.tot2
+        }
+
+        # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
           if( is.finite( dataSet[ i - 1, "size2", j, m ] ) ) {
 
