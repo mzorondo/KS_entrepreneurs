@@ -1612,7 +1612,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Recovery from GDP crises "
+    names[[ stat ]] <- "Recovery from GDP crises"
     units[[ stat ]] <- "Average GDP crises recovery period"
     x <- na.remove( rec.stats[ 2, , k ] )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

@@ -40,6 +40,11 @@ if( tolower( .Platform$OS.type ) == "windows" ){
 
 # ==== Basic functions ====
 
+# test if all elements in a matrix/dataframe row are NA
+all.NA <- function( x ) {
+  apply( x, 1, function( x ) all( is.na( x ) ) )
+}
+
 # Redefine log with NA instead of -Inf
 logNA <- function(x){
   try( y <- log(x), silent = TRUE )
