@@ -26,7 +26,7 @@ Gross Domestic Income (real terms)
 RESULT( ( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) +
 		  VS( CAPMKTL0, "Pitot1" ) + VS( CONSMKTL0, "Pitot2" ) + 
 		  VS( FINMKTL0, "PiB" ) + ( V( "G" ) - V( "Tax" ) ) ) / 
-		VS( CONSMKTL0, "cpi" ) + VS( CONSMKTL0, "SItot" ) )
+		  VS( CONSMKTL0, "cpi" ) + VS( CONSMKTL0, "SItot" ) )
 
 
 EQUATION( "V" )
@@ -495,7 +495,7 @@ EQUATION( "woMin2" )
 Lowest wage offered by a firm in sector 2.
 */
 
-set *offers = & VS_P_COUNTRY( PARENT, firms2wo );	// wage offers list
+set *offers = & V_P_COUNTRYS( PARENT, firms2wo );	// wage offers list
 
 v[0] = DBL_MAX;									// current maximum
 for ( it = offers->begin(); it != offers->end(); ++it )
@@ -606,7 +606,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {
 	v[3] = VINTAGE( t, V( "_fornit" ) );		// current top vintage
-	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, 
+	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
 						  T0( v[3] ) - 1, FIRM1( v[3] ) - 1, sVp );
 }												// assume public skills
 else

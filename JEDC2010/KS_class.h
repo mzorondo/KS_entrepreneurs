@@ -62,84 +62,84 @@ set::iterator find_elem( set *blist, int tID )
 #define PARENT (p->up)
 #define GRANDPARENT (p->up->up)
 #define ADD_COUNTRY( X, Y, Z ) p->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
-#define ADDS_COUNTRY( O, X, Y, Z ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
+#define ADD_COUNTRYS( O, X, Y, Z ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
 #define DELETE_COUNTRY( X ) if ( X->hook != NULL ) { delete reinterpret_cast < KScountry * > ( X->hook ); X->hook = NULL; }
 // access to K+S C object methods without returning value
 #define EXEC_COUNTRY( X, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ );
-#define EXECS_COUNTRY( O, X, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ );
+#define EXEC_COUNTRYS( O, X, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ );
 // access to K+S C functions returning integers or doubles
 #define IFUNC_COUNTRY( X, ... ) ( p->hook != NULL ? ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) : 0 )
-#define IFUNCS_COUNTRY( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0 )
+#define IFUNC_COUNTRYS( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0 )
 #define DFUNC_COUNTRY( X, ... ) ( p->hook != NULL ? ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) : 0. )
-#define DFUNCS_COUNTRY( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0. )
+#define DFUNC_COUNTRYS( O, X, ... ) ( O->hook != NULL ? ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) : 0. )
 // access to K+S scalars
 #define V_COUNTRY( X ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X : 0. )
-#define VS_COUNTRY( O, X ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X : 0. )
+#define V_COUNTRYS( O, X ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X : 0. )
 #define WRITE_COUNTRY( X, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X = T;
-#define WRITES_COUNTRY( O, X, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X = T;
+#define WRITE_COUNTRYS( O, X, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X = T;
 // access to K+S 1D arrays
 #define V_1A_COUNTRY( X, Y ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] : 0. )
-#define VS_1A_COUNTRY( O, X, Y ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] : 0. )
+#define V_1A_COUNTRYS( O, X, Y ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] : 0. )
 #define WRITE_1A_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] = T;
-#define WRITES_1A_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
+#define WRITE_1A_COUNTRYS( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
 // access to K+S 2D arrays
 #define V_2A_COUNTRY( X, Y, W ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ] : 0. )
-#define VS_2A_COUNTRY( O, X, Y, W ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ] : 0. )
+#define V_2A_COUNTRYS( O, X, Y, W ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ] : 0. )
 #define WRITE_2A_COUNTRY( X, Y, W, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ] = T;
-#define WRITES_2A_COUNTRY( O, X, Y, W, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ] = T;
+#define WRITE_2A_COUNTRYS( O, X, Y, W, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ] = T;
 // access to K+S 3D arrays
 #define V_3A_COUNTRY( X, Y, W, Z ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ][ Z ] : 0. )
-#define VS_3A_COUNTRY( O, X, Y, W, Z ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ][ Z ] : 0. )
+#define V_3A_COUNTRYS( O, X, Y, W, Z ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ][ Z ] : 0. )
 #define WRITE_3A_COUNTRY( X, Y, W, Z, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ][ Z ] = T;
-#define WRITES_3A_COUNTRY( O, X, Y, W, Z, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ][ Z ] = T;
+#define WRITE_3A_COUNTRYS( O, X, Y, W, Z, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ][ Z ] = T;
 // access to K+S structures
 #define V_S_COUNTRY( X, Y ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X.Y : 0. )
-#define VS_S_COUNTRY( O, X, Y ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y : 0. )
+#define V_S_COUNTRYS( O, X, Y ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y : 0. )
 #define WRITE_S_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X.Y = T;
-#define WRITES_S_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y = T;
+#define WRITE_S_COUNTRYS( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y = T;
 // access to K+S 1D arrays of structures
 #define V_1S_COUNTRY( X, Y, W ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ].W : 0. )
-#define VS_1S_COUNTRY( O, X, Y, W ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ].W : 0. )
+#define V_1S_COUNTRYS( O, X, Y, W ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ].W : 0. )
 #define WRITE_1S_COUNTRY( X, Y, W, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ].W = T;
-#define WRITES_1S_COUNTRY( O, X, Y, W, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ].W = T;
+#define WRITE_1S_COUNTRYS( O, X, Y, W, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ].W = T;
 // access to K+S 2D arrays of structures
 #define V_2S_COUNTRY( X, Y, W, Z ) ( p->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ].Z : 0. )
-#define VS_2S_COUNTRY( O, X, Y, W, Z ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ].Z : 0. )
+#define V_2S_COUNTRYS( O, X, Y, W, Z ) ( O->hook != NULL ? (double) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ].Z : 0. )
 #define WRITE_2S_COUNTRY( X, Y, W, Z, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ][ W ].Z = T;
-#define WRITES_2S_COUNTRY( O, X, Y, W, Z, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ].Z = T;
+#define WRITE_2S_COUNTRYS( O, X, Y, W, Z, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ][ W ].Z = T;
 // access to K+S objects
 #define V_O_COUNTRY( X, ... ) ( ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) )
-#define VS_O_COUNTRY( O, X, ... ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) )
+#define V_O_COUNTRYS( O, X, ... ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) )
 #define WRITE_O_COUNTRY( X, T, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ ) = T;
-#define WRITES_O_COUNTRY( O, X, T, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) = T;
+#define WRITE_O_COUNTRYS( O, X, T, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X( __VA_ARGS__ ) = T;
 // access to K+S objects inside structures
 #define V_OS_COUNTRY( X, Y, ... ) ( ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X.Y( __VA_ARGS__ ) )
-#define VS_OS_COUNTRY( O, X, Y, ... ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y( __VA_ARGS__ ) )
+#define V_OS_COUNTRYS( O, X, Y, ... ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y( __VA_ARGS__ ) )
 #define WRITE_OS_COUNTRY( X, Y, T, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X.Y( __VA_ARGS__ ) = T;
-#define WRITES_OS_COUNTRY( O, X, Y, T, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y( __VA_ARGS__ ) = T;
+#define WRITE_OS_COUNTRYS( O, X, Y, T, ... ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X.Y( __VA_ARGS__ ) = T;
 // access to K+S pointers
 #define V_P_COUNTRY( X ) ( ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X )
-#define VS_P_COUNTRY( O, X ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X )
+#define V_P_COUNTRYS( O, X ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X )
 #define WRITE_P_COUNTRY( X, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X = T;
-#define WRITES_P_COUNTRY( O, X, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X = T;
+#define WRITE_P_COUNTRYS( O, X, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X = T;
 // access to K+S 1D array of pointers
 #define V_1P_COUNTRY( X, Y ) ( ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] )
-#define VS_1P_COUNTRY( O, X, Y ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] )
+#define V_1P_COUNTRYS( O, X, Y ) ( ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] )
 #define WRITE_1P_COUNTRY( X, Y, T ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X[ Y ] = T;
-#define WRITES_1P_COUNTRY( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
+#define WRITE_1P_COUNTRYS( O, X, Y, T ) if ( O->hook != NULL ) ( reinterpret_cast < KScountry * > ( O->hook ) ) -> X[ Y ] = T;
 // pointers to speed-up the access to individual market containers (by caller equation levels)
 #define CAPMKTL0 V_P_COUNTRY( capMkt )
-#define CAPMKTL1 VS_P_COUNTRY( PARENT, capMkt )
-#define CAPMKTL2 VS_P_COUNTRY( GRANDPARENT, capMkt )
+#define CAPMKTL1 V_P_COUNTRYS( PARENT, capMkt )
+#define CAPMKTL2 V_P_COUNTRYS( GRANDPARENT, capMkt )
 #define CONSMKTL0 V_P_COUNTRY( consMkt )
-#define CONSMKTL1 VS_P_COUNTRY( PARENT, consMkt )
-#define CONSMKTL2 VS_P_COUNTRY( GRANDPARENT, consMkt )
+#define CONSMKTL1 V_P_COUNTRYS( PARENT, consMkt )
+#define CONSMKTL2 V_P_COUNTRYS( GRANDPARENT, consMkt )
 #define LABMKTL0 V_P_COUNTRY( labMkt )
-#define LABMKTL1 VS_P_COUNTRY( PARENT, labMkt )
-#define LABMKTL2 VS_P_COUNTRY( GRANDPARENT, labMkt )
+#define LABMKTL1 V_P_COUNTRYS( PARENT, labMkt )
+#define LABMKTL2 V_P_COUNTRYS( GRANDPARENT, labMkt )
 #define FINMKTL0 V_P_COUNTRY( finMkt )
-#define FINMKTL1 VS_P_COUNTRY( PARENT, finMkt )
-#define FINMKTL2 VS_P_COUNTRY( GRANDPARENT, finMkt )
+#define FINMKTL1 V_P_COUNTRYS( PARENT, finMkt )
+#define FINMKTL2 V_P_COUNTRYS( GRANDPARENT, finMkt )
 
 
 /*============================ ADDITIONAL MACROS =============================*/

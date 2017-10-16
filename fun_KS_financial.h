@@ -207,11 +207,11 @@ rank1.sort( sort_rank );
 rank2.sort( sort_rank );
 
 // recreate firm order lists considering the rankings
-VS_OS_COUNTRY( PARENT, op1, clear );
-VS_OS_COUNTRY( PARENT, op2, clear );
+V_OS_COUNTRYS( PARENT, op1, clear );
+V_OS_COUNTRYS( PARENT, op2, clear );
 for ( auto itr = rank1.begin( ); itr != rank1.end( ); ++itr )
-	VS_OS_COUNTRY( PARENT, op1, push_back, itr->ID );
+	V_OS_COUNTRYS( PARENT, op1, push_back, itr->ID );
 for ( auto itr = rank2.begin( ); itr != rank2.end( ); ++itr )
-	VS_OS_COUNTRY( PARENT, op2, push_back, itr->ID );
+	V_OS_COUNTRYS( PARENT, op2, push_back, itr->ID );
 
 RESULT( t )

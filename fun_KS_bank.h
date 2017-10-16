@@ -32,7 +32,7 @@ if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 else
 	v[0] = -1;											// no limit
 	
-WRITES_1A_COUNTRY( GRANDPARENT, TCfree1, k, v[0] );
+WRITE_1A_COUNTRYS( GRANDPARENT, TCfree1, k, v[0] );
 
 RESULT( v[0] )
 
@@ -59,7 +59,7 @@ if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 else
 	v[0] = -1;											// no limit
 	
-WRITES_1A_COUNTRY( GRANDPARENT, TCfree2, k, v[0] );
+WRITE_1A_COUNTRYS( GRANDPARENT, TCfree2, k, v[0] );
 
 RESULT( v[0] )
 

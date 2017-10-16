@@ -44,7 +44,7 @@ if ( v[2] > 0 )									// valid vintage?
 	{	
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
 		k = VS( cur, "ID2" ) - 1;				// employer ID
-		v[1] = VS_3A_COUNTRY( GRANDPARENT, s2A2, i, j, k );
+		v[1] = V_3A_COUNTRYS( GRANDPARENT, s2A2, i, j, k );
 		if ( h > 1 )							// use normalized tenure skills?
 			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
 	}
@@ -55,14 +55,14 @@ else											// no vintage assigned
 {
 	if ( v[3] )									// if firm level learning is on
 	{
-		v[1] = VS_O_COUNTRY( GRANDPARENT, sp2A2, i + 1, j + 1 );
+		v[1] = V_O_COUNTRYS( GRANDPARENT, sp2A2, i + 1, j + 1 );
 		if ( h > 1 )							// use normalized tenure skills?
 			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
 	}
 	else										// public skills
 	{
 		if ( h == 1 || h == 3 )					// pub. skills at worker level?
-			v[1] = VS_2S_COUNTRY( GRANDPARENT, vintProd, i, j, sVp );
+			v[1] = V_2S_COUNTRYS( GRANDPARENT, vintProd, i, j, sVp );
 		else
 			v[1] = 1; 							// no vintage skills effect
 
@@ -72,7 +72,7 @@ else											// no vintage assigned
 }
 
 // worker effective productivity
-v[0] = v[1] * VS_O_COUNTRY( GRANDPARENT, A, i + 1, j + 1 );
+v[0] = v[1] * V_O_COUNTRYS( GRANDPARENT, A, i + 1, j + 1 );
 
 RESULT( v[0] * VS( PARENT, "laborScale" ) )		// Qp = Aeff * scale
 
@@ -148,7 +148,7 @@ if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
 v[2] = VL( "_CQ", 1 );
 
 if ( v[2] == 0 )								// no production yet
-	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, 
+	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
 						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sVp );
 												// start with public skills
 else
@@ -322,7 +322,7 @@ else
 
 // apply to each queue, until all are done, skipping repeated firms
 VS( CONSMKTL2, "firms2wgtd" );					// make sure weights are updat. 
-double *weight = VS_P_COUNTRY( GRANDPARENT, firms2wgtd );// firms weights vector
+double *weight = V_P_COUNTRYS( GRANDPARENT, firms2wgtd );// firms weights vector
 i = 0; 											// number of iterations limiter
 j = VS( CONSMKTL2, "F2" );						// number of operating firms
 while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
@@ -339,7 +339,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 		firm = j;
 	
 	// target firm pointer
-	cur1 = VS_1P_COUNTRY( GRANDPARENT, firms2ptr, firm - 1 );
+	cur1 = V_1P_COUNTRYS( GRANDPARENT, firms2ptr, firm - 1 );
 	
 	if ( k != 2 || cur1 != cur )				// don't submit to employer
 	{
@@ -367,10 +367,10 @@ const setElem applic = { .ID = ( int ) V( "ID" ), .ptr = p, .attr1 = v[5],
 // insert worker application in the selected firms' queues
 CYCLE_EXT( it, extWorker, targetFirms )
 	// add application to the job queue of corresponding firm in sector 2
-	EXECS_EXT( it->ptr, extFirm2, candidates, push_back, applic );
+	EXEC_EXTS( it->ptr, extFirm2, candidates, push_back, applic );
 
 if ( h > 0 && k != 1 )							// apply to setor 1 if not there
-	VS_OS_COUNTRY( GRANDPARENT, firms1candidates, push_back, applic );	
+	V_OS_COUNTRYS( GRANDPARENT, firms1candidates, push_back, applic );	
 												// sector 1 queue pool
 
 RESULT( EXEC_EXT( extWorker, targetFirms, size ) )

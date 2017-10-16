@@ -393,7 +393,7 @@ v[0] = max( v[0], max( VS( LABMKTL2, "wUnemp" ), VS( LABMKTL2, "wMinPolicy" ) ) 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, 
 				  .attr1 = v[0], .attr2 = VL( "_L2e", 1 ) };
-VS_OS_COUNTRY( GRANDPARENT, firms2wo, push_back, offer );
+V_OS_COUNTRYS( GRANDPARENT, firms2wo, push_back, offer );
 
 RESULT( v[0] )
 
@@ -584,12 +584,12 @@ New workers potential productivity for firm in sector 2
 VS( PARENT, "sVavg2" );							// make sure vintage table updt.
 
 j = V( "_fornit" );								// current machine supplier
-v[1] = VS_O_COUNTRY( GRANDPARENT, A, t, j );	// vintage max. productivity
+v[1] = V_O_COUNTRYS( GRANDPARENT, A, t, j );	// vintage max. productivity
 
 if ( VS( GRANDPARENT, "flagFirmLBU" ) )			// firm level learning-by-use?
-	v[0] = VS_O_COUNTRY( GRANDPARENT, sp2A2, t, j ) * v[1];
+	v[0] = V_O_COUNTRYS( GRANDPARENT, sp2A2, t, j ) * v[1];
 else
-	v[0] = VS_2S_COUNTRY( GRANDPARENT, vintProd, t - 1, j - 1, sVp ) * v[1];	
+	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, t - 1, j - 1, sVp ) * v[1];	
 												// expected prod. of new workers
 RESULT( v[0] )
 
@@ -685,7 +685,7 @@ for ( i = VLS( PARENT, "oldVint2", 1 ); i <= t; ++i )	// run across periods
 {
 	int totMach = 0;							// machine counter in period
 	for ( j = 1; j < h; ++j )					// run across suppliers
-		totMach += VS_3A_COUNTRY( GRANDPARENT, g, i - 1, j - 1, k - 1 );
+		totMach += V_3A_COUNTRYS( GRANDPARENT, g, i - 1, j - 1, k - 1 );
 	// stop when old machines in operation are found
 	if ( totMach > 0 )
 		break;

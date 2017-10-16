@@ -248,7 +248,7 @@ v[7] = v[5] * pow( 1 + v[6], ( V( "Tr" ) - 1 ) / 2 );// avg. tenure skills @ t=0
 CYCLE( cur, "Worker" )
 {
 	
-	v[8] = rnd_integer( 1, V( "Tr" ) );			// worker age in [1, Tr]
+	v[8] = uniform_int( 1, V( "Tr" ) );			// worker age in [1, Tr]
 	v[9] = v[5] * pow( 1 + v[6], v[8] - 1 );	// worker tenure skills at t = 0
 	
 	WRITES( cur, "ID", v[0]++ );
@@ -262,7 +262,7 @@ CYCLE( cur, "Worker" )
 	WRITELS( cur, "_sV", v[4], -1 );			// set vintage skills at t = 0
 	WRITELS( cur, "_sT", v[9], -1 );			// set tenure skills at t = 0
 	WRITELS( cur, "_s", v[4] * v[9] / v[7], -1 );// set compound skills
-	ADDS_EXT( cur, extWorker );					// add extended data
+	ADDEXTS( cur, extWorker );					// add extended data
 }
 
 // synchronize lagged aggregated variables initial values
@@ -300,7 +300,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 	WRITES( cur, "_wAvg2", v[1] );				// average wage
 	WRITELS( cur, "_wo2", v[1], -1 );			// last offered wage
 	WRITELS( cur, "_p2", ( 1 + V( "mu20" ) ) * v[1] / V( "A0" ), -1 );// price
-	ADDS_EXT( cur, extFirm2 );					// allocate extended data
+	ADDEXTS( cur, extFirm2 );					// allocate extended data
 	
 	if ( ++i <= j )
 		WRITES( cur, "_postChg2", 0 );			// pre change type firm
@@ -319,13 +319,13 @@ k = VS( CAPMKTL1, "F1max" );
 for ( i = 0; i < max_step; ++i )
 	for ( j = 0; j < k; ++j )
 	{
-		WRITES_2S_COUNTRY( PARENT, vintProd, i, j, sVp, v[4] );
-		WRITES_2S_COUNTRY( PARENT, vintProd, i, j, sVavg, v[4] );
+		WRITE_2S_COUNTRYS( PARENT, vintProd, i, j, sVp, v[4] );
+		WRITE_2S_COUNTRYS( PARENT, vintProd, i, j, sVavg, v[4] );
 	}
 
 // clear sector 1 worker pool and candidates queue
-VS_OS_COUNTRY( PARENT, firms1workers, clear );
-VS_OS_COUNTRY( PARENT, firms1candidates, clear );
+V_OS_COUNTRYS( PARENT, firms1workers, clear );
+V_OS_COUNTRYS( PARENT, firms1candidates, clear );
 	
 // update the firm ID to pointer map table
 V( "updFirms2ptr" );

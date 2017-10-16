@@ -24,7 +24,7 @@ v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
 v[3] = V( "LD1dtot" );							// production labor in sector 1
 v[4] = VS( CONSMKTL1, "LD2dtot" );				// production labor in sector 2
 // pointer to workers pool (s.1)
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
@@ -69,7 +69,7 @@ VS( CONSMKTL1, "woAvg2" );						// ensure firms have set offers
 k = VS( LABMKTL1, "laborScale" );						// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
-set *candidates = & VS_P_COUNTRY( PARENT, firms1candidates );
+set *candidates = & V_P_COUNTRYS( PARENT, firms1candidates );
 												// pointer to candidates pool
 
 // get current top wage offered
@@ -98,10 +98,10 @@ while ( j > 0 && candidates->size() > 0 )
 		// flag hiring and set employer and vintage to be used by worker
 		WRITES( cur, "_justHired", 1 );
 		WRITES( cur, "_employed", 1 );			// job in sector 1
-		WRITES_EXT( cur, extWorker, employer2, NULL );	// not applicable for
+		WRITE_EXTS( cur, extWorker, employer2, NULL );	// not applicable for
 		WRITES( cur, "_vintage", 0.0 );			// sector 1
 		// add worker to the sector 1 worker pool
-		VS_OS_COUNTRY( PARENT, firms1workers, push_back, candidate );
+		V_OS_COUNTRYS( PARENT, firms1workers, push_back, candidate );
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
@@ -213,12 +213,12 @@ EQUATION( "W1" )
 Total wages paid by all firms in sector 1
 */
 
-if ( VS_OS_COUNTRY( PARENT, firms1workers, size ) <= 0 )
+if ( V_OS_COUNTRYS( PARENT, firms1workers, size ) <= 0 )
 	END_EQUATION( 0 );							// no worker in firm
 
 v[0] = 0;										// wage accumulator
-for ( it = VS_OS_COUNTRY( PARENT, firms1workers, begin ); 
-	  it != VS_OS_COUNTRY( PARENT, firms1workers, end ); ++it )
+for ( it = V_OS_COUNTRYS( PARENT, firms1workers, begin ); 
+	  it != V_OS_COUNTRYS( PARENT, firms1workers, end ); ++it )
 	v[0] += VS( it->ptr, "_w" );
 
 RESULT( v[0] * VS( LABMKTL1, "laborScale" ) )	// consider labor scaling
@@ -237,8 +237,8 @@ if ( v[1] == 0 )
 	v[0] =  VS( CONSMKTL1, "wAvg2" );			// use sector 2 wage as proxy
 else
 {
-	for ( it = VS_OS_COUNTRY( PARENT, firms1workers, begin ); 
-		  it != VS_OS_COUNTRY( PARENT, firms1workers, end ); ++it )
+	for ( it = V_OS_COUNTRYS( PARENT, firms1workers, begin ); 
+		  it != V_OS_COUNTRYS( PARENT, firms1workers, end ); ++it )
 		v[0] += VS( it->ptr, "_w" );
 	
 	v[0] *= k / v[1];							// compute average
@@ -273,7 +273,7 @@ if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// skills = 1
 	
 // pointer to workers pool (sector 1)
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
 v[0] = DBL_MAX;									// current minimum
 for ( it = workers->begin( ); it != workers->end( ); ++it )
@@ -295,7 +295,7 @@ if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 	
 // pointer to workers pool (sector 1)
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
 v[0] = i = 0;									// accumulators
 for ( it = workers->begin( ); it != workers->end( ); ++it )
@@ -331,8 +331,8 @@ CYCLE( cur, "Firm1" )							// scan operating firms
 for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
 {
 	// remove firm object for non-existing or entering firm
-	if ( opLsd[ i ] && ( ! VS_O_COUNTRY( PARENT, ind_op1, i ) || 
-						 VS_O_COUNTRY( PARENT, ind_ee1, i ) ) )
+	if ( opLsd[ i ] && ( ! V_O_COUNTRYS( PARENT, ind_op1, i ) || 
+						 V_O_COUNTRYS( PARENT, ind_ee1, i ) ) )
 	{
 		DELETE( firmLsd[ i ] );
 		opLsd[ i ] = false;
@@ -340,15 +340,15 @@ for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
 	}
 	
 	// add firm object for entering firm
-	if ( ! opLsd[ i ] && VS_O_COUNTRY( PARENT, ind_ee1, i ) )
+	if ( ! opLsd[ i ] && V_O_COUNTRYS( PARENT, ind_ee1, i ) )
 	{
-		j = rnd_integer( 1, k );				// draw bank
+		j = uniform_int( 1, k );				// draw bank
 	
 		cur = ADDOBJL( "Firm1", t - 1 );		// add object (recompute in t)
 		WRITES( cur, "ID1", i );				// save legacy id
 		WRITES( cur, "_tEnt1", t );				// save time of entry
 		WRITES( cur, "_bank1", j );
-		WRITES_1A_COUNTRY( PARENT, bank1, i, j );
+		WRITE_1A_COUNTRYS( PARENT, bank1, i, j );
 		v[0]++;
 	}
 }

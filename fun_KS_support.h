@@ -35,7 +35,7 @@ void quit_worker( object *worker )
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
-		set *workers = & VS_P_COUNTRY( worker->up->up, firms1workers );	
+		set *workers = & V_P_COUNTRYS( worker->up->up, firms1workers );	
 		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
@@ -47,16 +47,16 @@ void quit_worker( object *worker )
 	else										// no: assume sector 2
 	{
 		// get pointer to current employer
-		object *firm = VS_EXT( worker, extWorker, employer2 );
+		object *firm = V_EXTS( worker, extWorker, employer2 );
 		// get pointer in current employer workers list
-		it = find_elem( &( PS_EXT( firm, extFirm2 )->workers ), 
+		it = find_elem( &( P_EXTS( firm, extFirm2 )->workers ), 
 						( int ) VS( worker, "ID" ) );
 		// remove from previous employer's workers list, if found
-		if ( it != EXECS_EXT( firm, extFirm2, workers, end ) )
+		if ( it != EXEC_EXTS( firm, extFirm2, workers, end ) )
 		{
-			object *cur = VS_EXT( worker, extWorker, employer2 );
+			object *cur = V_EXTS( worker, extWorker, employer2 );
 			INCRS( cur, "_quits2", k );
-			EXECS_EXT( firm, extFirm2, workers, erase, it );
+			EXEC_EXTS( firm, extFirm2, workers, erase, it );
 		}
 	}
 }
@@ -189,12 +189,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
 	// update workers attributes
-	update_workers( & PS_EXT( firm, extFirm2 ) -> workers );
-	order_workers( fOrder, & PS_EXT( firm, extFirm2 ) -> workers );
+	update_workers( & P_EXTS( firm, extFirm2 ) -> workers );
+	order_workers( fOrder, & P_EXTS( firm, extFirm2 ) -> workers );
 	
 	// check firing worker by worker: firm desired adjustments
-	for ( it = EXECS_EXT( firm, extFirm2, workers, begin );
-		  it != EXECS_EXT( firm, extFirm2, workers, end ); )
+	for ( it = EXEC_EXTS( firm, extFirm2, workers, begin );
+		  it != EXEC_EXTS( firm, extFirm2, workers, end ); )
 	{
 		bool fire = false;
 		object *worker = it->ptr;
@@ -240,7 +240,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			WRITES( worker, "_employed", 0 );	// register fire
 			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
 			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
-			EXECS_EXT( firm, extFirm2, workers, erase, it1 );
+			EXEC_EXTS( firm, extFirm2, workers, erase, it1 );
 			++i;								// scaled equivalent fires
 		}
 	}

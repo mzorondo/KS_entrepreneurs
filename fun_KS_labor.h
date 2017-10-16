@@ -70,7 +70,7 @@ k = V( "laborScale" );							// labor scaling
 v[1] = V( "wUnemp" );							// unemployment benefit in t
 
 // first process sector 1 workers pool
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 for ( i = 0, it = workers->begin(); it != workers->end(); )
 {
 	object *worker = it->ptr;
@@ -89,8 +89,8 @@ WRITES( CAPMKTL1, "quits1", i * k );			// account sector quitting
 j = 0;
 CYCLES( CONSMKTL1, cur, "Firm2" )
 {
-	for ( h = 0, it = EXECS_EXT( cur, extFirm2, workers, begin );
-		  it != EXECS_EXT( cur, extFirm2, workers, end ); )
+	for ( h = 0, it = EXEC_EXTS( cur, extFirm2, workers, begin );
+		  it != EXEC_EXTS( cur, extFirm2, workers, end ); )
 	{
 		object *worker = it->ptr;
 		it1 = it++;								// save current, points next
@@ -99,7 +99,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 		{
 			WRITES( worker, "_employed", 0 );	// register quit
 			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
-			EXECS_EXT( cur, extFirm2, workers, erase, it1 );
+			EXEC_EXTS( cur, extFirm2, workers, erase, it1 );
 			++h;								// scaled equivalent fires
 		}
 	}
@@ -124,7 +124,7 @@ if ( V( "Tr" ) == 0 )							// retirement disabled?
 k = V( "laborScale" );							// labor scaling
 
 // first process sector 1 workers pool
-set *workers = & VS_P_COUNTRY( PARENT, firms1workers );
+set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 for ( i = 0, it = workers->begin(); it != workers->end(); )
 {
 	object *worker = it->ptr;
@@ -143,8 +143,8 @@ WRITES( CAPMKTL1, "retires1", i * k );			// account sector retiring
 j = 0;
 CYCLES( CONSMKTL1, cur, "Firm2" )
 {
-	for ( h = 0, it = EXECS_EXT( cur, extFirm2, workers, begin );
-		  it != EXECS_EXT( cur, extFirm2, workers, end ); )
+	for ( h = 0, it = EXEC_EXTS( cur, extFirm2, workers, begin );
+		  it != EXEC_EXTS( cur, extFirm2, workers, end ); )
 	{
 		object *worker = it->ptr;
 		it1 = it++;								// save current, points next
@@ -153,7 +153,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 		{		
 			WRITES( worker, "_employed", 0 );	// register fire
 			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
-			EXECS_EXT( cur, extFirm2, workers, erase, it1 );
+			EXEC_EXTS( cur, extFirm2, workers, erase, it1 );
 			++h;								// scaled equivalent fires
 		}
 	}
@@ -208,7 +208,7 @@ for ( ; h < j ; h += k ) 						// add missing workers
 		WRITELS( cur, "_w", v[1], t - 1 );	
 	WRITES( cur, "_wR", v[1] );					// reservation wage
 	WRITES( cur, "_Tc", v[2] );					// set work contract term
-	ADDS_EXT( cur, extWorker );					// allocate extended data
+	ADDEXTS( cur, extWorker );					// allocate extended data
 }
 
 RESULT( h )

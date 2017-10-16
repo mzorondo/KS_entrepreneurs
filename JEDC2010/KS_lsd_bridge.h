@@ -245,7 +245,7 @@ V_OS_COUNTRY( bank2, assign, ( int ) V( "F2max" ) + 1, 0 );
 // set LSD special initial values and legacy lagged values
 CYCLES( cur1, cur, "Firm1" )
 {
-	h = rnd_integer( 1, v[3] );					// draw bank
+	h = uniform_int( 1, v[3] );					// draw bank
 	
 	WRITES( cur, "ID1", i );
 	WRITES( cur, "_bank1", h );
@@ -255,7 +255,7 @@ CYCLES( cur1, cur, "Firm1" )
 
 CYCLES( cur2, cur, "Firm2" )
 {
-	h = rnd_integer( 1, v[3] );					// draw bank
+	h = uniform_int( 1, v[3] );					// draw bank
 	
 	WRITES( cur, "ID2", j );
 	WRITES( cur, "_bank2", h );
@@ -479,38 +479,38 @@ k = VS( PARENT, "flagENTRY" );					// entry mode
 
 v[1] = v[2] = v[3] = 0;							// accumulators
 
-for ( it2 = VS_OS_COUNTRY( PARENT, op2, begin ); 
-	  it2 != VS_OS_COUNTRY( PARENT, op2, end ); ++it2 )
+for ( it2 = V_OS_COUNTRYS( PARENT, op2, begin ); 
+	  it2 != V_OS_COUNTRYS( PARENT, op2, end ); ++it2 )
 												// consider all operating firms
-	if ( k >= 2 && VS_O_COUNTRY( PARENT, Ke, *it2 ) > 0 )
+	if ( k >= 2 && V_O_COUNTRYS( PARENT, Ke, *it2 ) > 0 )
 	{
-		WRITES_O_COUNTRY( PARENT, f2, 0, 1, *it2 );
-		WRITES_O_COUNTRY( PARENT, f2, 0, 2, *it2 );
-		WRITES_O_COUNTRY( PARENT, f2, 0, 3, *it2 );
+		WRITE_O_COUNTRYS( PARENT, f2, 0, 1, *it2 );
+		WRITE_O_COUNTRYS( PARENT, f2, 0, 2, *it2 );
+		WRITE_O_COUNTRYS( PARENT, f2, 0, 3, *it2 );
 	}
 	else										// zero entering firms m.s.
 	{
-		v[1] += VS_O_COUNTRY( PARENT, f2, 1, *it2 ); 
-		v[2] += VS_O_COUNTRY( PARENT, f2, 2, *it2 );
-		v[3] += VS_O_COUNTRY( PARENT, f2, 3, *it2 );
+		v[1] += V_O_COUNTRYS( PARENT, f2, 1, *it2 ); 
+		v[2] += V_O_COUNTRYS( PARENT, f2, 2, *it2 );
+		v[3] += V_O_COUNTRYS( PARENT, f2, 3, *it2 );
 	}
 
 if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
 	END_EQUATION( -1 );							// invalid market shares
 
-for ( it2 = VS_OS_COUNTRY( PARENT, op2, begin ); 
-	  it2 != VS_OS_COUNTRY( PARENT, op2, end ); ++it2 )
+for ( it2 = V_OS_COUNTRYS( PARENT, op2, begin ); 
+	  it2 != V_OS_COUNTRYS( PARENT, op2, end ); ++it2 )
 {												// consider all op. firms again
-	v[4] = VS_O_COUNTRY( PARENT, f2, 1, *it2 );
-	v[5] = VS_O_COUNTRY( PARENT, f2, 2, *it2 );
-	v[6] = VS_O_COUNTRY( PARENT, f2, 3, *it2 );
-	WRITES_O_COUNTRY( PARENT, f2, v[4] / v[1], 1, *it2 );
-	WRITES_O_COUNTRY( PARENT, f2, v[5] / v[2], 2, *it2 );
-	WRITES_O_COUNTRY( PARENT, f2, v[6] / v[3], 3, *it2 );
+	v[4] = V_O_COUNTRYS( PARENT, f2, 1, *it2 );
+	v[5] = V_O_COUNTRYS( PARENT, f2, 2, *it2 );
+	v[6] = V_O_COUNTRYS( PARENT, f2, 3, *it2 );
+	WRITE_O_COUNTRYS( PARENT, f2, v[4] / v[1], 1, *it2 );
+	WRITE_O_COUNTRYS( PARENT, f2, v[5] / v[2], 2, *it2 );
+	WRITE_O_COUNTRYS( PARENT, f2, v[6] / v[3], 3, *it2 );
 }
 
 CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
-	WRITES( cur, "_f2e", VS_O_COUNTRY( PARENT, f2, 1, VS( cur, "ID2" ) ) );
+	WRITES( cur, "_f2e", V_O_COUNTRYS( PARENT, f2, 1, VS( cur, "ID2" ) ) );
 
 // average absolute error
 RESULT( ( fabs( v[1] ) + fabs( v[2] ) + fabs( v[3] ) ) / 3 - 1 )
@@ -662,418 +662,418 @@ EQUATION( "Depo" )
 /*
 Bank total deposits.
 */
-RESULT( VS_COUNTRY( PARENT, Depo ) )
+RESULT( V_COUNTRYS( PARENT, Depo ) )
 
 EQUATION( "Loans" )
 /*
 Bank total loans (non-defaulted).
 */
-RESULT( VS_COUNTRY( PARENT, Loans ) )
+RESULT( V_COUNTRYS( PARENT, Loans ) )
 
 EQUATION( "iNet" )
 /*
 Net interest expenses (the bank net operating costs & revenues balance, 
 negative if bank is profitable).
 */
-RESULT( VS_O_COUNTRY( PARENT, iNet, 1 ) )
+RESULT( V_O_COUNTRYS( PARENT, iNet, 1 ) )
 
 EQUATION( "BadDeb" )
 /*
 Bank losses from bad debt (can be negative because of proceedings from
 healthy exiting firms).
 */
-RESULT( VS_COUNTRY( PARENT, BadDeb ) )
+RESULT( V_COUNTRYS( PARENT, BadDeb ) )
 
 EQUATION( "PiB" )
 /*
 Profits of bank (before tax).
 */
-RESULT( VS_COUNTRY( PARENT, PiB ) )
+RESULT( V_COUNTRYS( PARENT, PiB ) )
 
 EQUATION( "NWb" )
 /*
 Net equity of bank.
 */
-RESULT( VS_COUNTRY( PARENT, NWb ) )
+RESULT( V_COUNTRYS( PARENT, NWb ) )
 
 EQUATION( "EItot" )
 /*
 Real total Expansion Investment.
 */
-RESULT( VS_COUNTRY( PARENT, EItot ) )
+RESULT( V_COUNTRYS( PARENT, EItot ) )
 
 EQUATION( "SItot" )
 /*
 Real total Substitution Investment.
 */
-RESULT( VS_COUNTRY( PARENT, SItot ) )
+RESULT( V_COUNTRYS( PARENT, SItot ) )
 
 EQUATION( "Ntot" )
 /*
 Total Inventories.
 */
-RESULT( VS_COUNTRY( PARENT, Ntot ) )
+RESULT( V_COUNTRYS( PARENT, Ntot ) )
 
 EQUATION( "dNtot" )
 /*
 Changes (delta) in Inventories.
 */
-RESULT( VS_COUNTRY( PARENT, dNtot ) )
+RESULT( V_COUNTRYS( PARENT, dNtot ) )
 
 EQUATION( "Qtot1" )
 /*
 Total Production of sector 1 (real).
 */
-RESULT( VS_COUNTRY( PARENT, Qtot1 ) )
+RESULT( V_COUNTRYS( PARENT, Qtot1 ) )
 
 EQUATION( "Qtot2" )
 /*
 Total Production of sector 2 (real).
 */
-RESULT( VS_COUNTRY( PARENT, Qtot2 ) )
+RESULT( V_COUNTRYS( PARENT, Qtot2 ) )
 
 EQUATION( "D1tot" )
 /*
 Total Demand for sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, D1tot ) )
+RESULT( V_COUNTRYS( PARENT, D1tot ) )
 
 EQUATION( "D2tot" )
 /*
 Total Demand for sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, D2tot ) )
+RESULT( V_COUNTRYS( PARENT, D2tot ) )
 
 EQUATION( "Debtot1" )
 /*
 Total Debt of sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, Debtot1 ) )
+RESULT( V_COUNTRYS( PARENT, Debtot1 ) )
 
 EQUATION( "Debtot2" )
 /*
 Total Debt of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, Debtot2 ) )
+RESULT( V_COUNTRYS( PARENT, Debtot2 ) )
 
 EQUATION( "DebRestSup1" )
 /*
 Debt restriction by bank credit supply motive in sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, DebRestSup1 ) )
+RESULT( V_COUNTRYS( PARENT, DebRestSup1 ) )
 
 EQUATION( "DebRestSup2" )
 /*
 Debt restriction by bank credit supply motive in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, DebRestSup2 ) )
+RESULT( V_COUNTRYS( PARENT, DebRestSup2 ) )
 
 EQUATION( "DebRestTot1" )
 /*
 Debt restriction by all motives in sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, DebRestTot1 ) )
+RESULT( V_COUNTRYS( PARENT, DebRestTot1 ) )
 
 EQUATION( "DebRestTot2" )
 /*
 Debt restriction by all motives in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, DebRestTot2 ) )
+RESULT( V_COUNTRYS( PARENT, DebRestTot2 ) )
 
 EQUATION( "Pitot1" )
 /*
 Total Profits of sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, Pitot1 ) )
+RESULT( V_COUNTRYS( PARENT, Pitot1 ) )
 
 EQUATION( "Pitot2" )
 /*
 Total Profits of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, Pitot2 ) )
+RESULT( V_COUNTRYS( PARENT, Pitot2 ) )
 
 EQUATION( "NWtot1" )
 /*
 Total net Worth of sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, NWtot1 ) )
+RESULT( V_COUNTRYS( PARENT, NWtot1 ) )
 
 EQUATION( "NWtot2" )
 /*
 Total net Worth of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, NWtot2 ) )
+RESULT( V_COUNTRYS( PARENT, NWtot2 ) )
 
 EQUATION( "Stot1" )
 /*
 Total sales of sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, Stot1 ) )
+RESULT( V_COUNTRYS( PARENT, Stot1 ) )
 
 EQUATION( "Stot2" )
 /*
 Total sales of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, Stot2 ) )
+RESULT( V_COUNTRYS( PARENT, Stot2 ) )
 
 EQUATION( "ppi" )
 /*
 Production Price Index.
 */
-RESULT( VS_O_COUNTRY( PARENT, ppi, 1 ) )
+RESULT( V_O_COUNTRYS( PARENT, ppi, 1 ) )
 
 EQUATION( "cpi" )
 /*
 Consumption Price Index.
 */
-RESULT( VS_O_COUNTRY( PARENT, cpi, 1 ) )
+RESULT( V_O_COUNTRYS( PARENT, cpi, 1 ) )
 
 EQUATION( "diff_cpi" )
 /*
 CPI first difference (in log).
 */
-RESULT( VS_O_COUNTRY( PARENT, diff_cpi, 1 ) )
+RESULT( V_O_COUNTRYS( PARENT, diff_cpi, 1 ) )
 
 EQUATION( "d_cpi" )
 /*
 Consumption Price Index rate of change (bounded)
 */
-RESULT( VS_COUNTRY( PARENT, d_cpi ) )
+RESULT( V_COUNTRYS( PARENT, d_cpi ) )
 
 EQUATION( "Inntot2" )
 /*
 Percentage of firms that succesfully innovate in sector 1
 */
-RESULT( VS_COUNTRY( PARENT, Inntot2 ) )
+RESULT( V_COUNTRYS( PARENT, Inntot2 ) )
 
 EQUATION( "Immtot2" )
 /*
 Percentage of firms that succesfully imitate in sector 1
 */
-RESULT( VS_COUNTRY( PARENT, Immtot2 ) )
+RESULT( V_COUNTRYS( PARENT, Immtot2 ) )
 
 EQUATION( "agetop" )
 /*
 Maximum age of a machine in use in sector 2
 */
-RESULT( VS_COUNTRY( PARENT, agetop ) )
+RESULT( V_COUNTRYS( PARENT, agetop ) )
 
 EQUATION( "ageavg" )
 /*
 Average age of machines in use in sector 2
 */
-RESULT( VS_COUNTRY( PARENT, ageavg ) )
+RESULT( V_COUNTRYS( PARENT, ageavg ) )
 
 EQUATION( "Am1" )
 /*
 Average productivity of sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, Am1 ) )
+RESULT( V_COUNTRYS( PARENT, Am1 ) )
 
 EQUATION( "Am2" )
 /*
 Average productivity of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, Am2 ) )
+RESULT( V_COUNTRYS( PARENT, Am2 ) )
 
 EQUATION( "A2sd" )
 /*
 Standard deviation of productivity in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, A2sd ) )
+RESULT( V_COUNTRYS( PARENT, A2sd ) )
 
 EQUATION( "F1" )
 /*
 Number of operating firms in sector 1.
 */
-RESULT( VS_O_COUNTRY( PARENT, F1, 2 ) )
+RESULT( V_O_COUNTRYS( PARENT, F1, 2 ) )
 
 EQUATION( "F2" )
 /*
 Number of operating firms in sector 2.
 */
-RESULT( VS_O_COUNTRY( PARENT, F2, 2 ) )
+RESULT( V_O_COUNTRYS( PARENT, F2, 2 ) )
 
 EQUATION( "nent1" )
 /*
 Number of entering firms in sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, nent1 ) )
+RESULT( V_COUNTRYS( PARENT, nent1 ) )
 
 EQUATION( "nent2" )
 /*
 Number of entering firms in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, nent2 ) )
+RESULT( V_COUNTRYS( PARENT, nent2 ) )
 
 EQUATION( "next1" )
 /*
 Number of exiting firms in sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, next1 ) )
+RESULT( V_COUNTRYS( PARENT, next1 ) )
 
 EQUATION( "next2" )
 /*
 Number of exiting firms in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, next2 ) )
+RESULT( V_COUNTRYS( PARENT, next2 ) )
 
 EQUATION( "Mutot" )
 /*
 Average Markup of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, Mutot ) )
+RESULT( V_COUNTRYS( PARENT, Mutot ) )
 
 EQUATION( "c2tot" )
 /*
 Average unit cost of sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, c2tot ) )
+RESULT( V_COUNTRYS( PARENT, c2tot ) )
 
 EQUATION( "Em2" )
 /*
 Average competitiveness of firms in sector 2.
 */
-RESULT( VS_O_COUNTRY( PARENT, Em2, 2 ) )
+RESULT( V_O_COUNTRYS( PARENT, Em2, 2 ) )
 
 EQUATION( "H1" )
 /*
 Herfindahl-Hirschman Index for sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, H1 ) )
+RESULT( V_COUNTRYS( PARENT, H1 ) )
 
 EQUATION( "H2" )
 /*
 Herfindahl-Hirschman Index for sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, H2 ) )
+RESULT( V_COUNTRYS( PARENT, H2 ) )
 
 EQUATION( "N2lI" )
 /*
 Number of low investing firms in sector 2 (I/K < 2%).
 */
-RESULT( VS_COUNTRY( PARENT, N2lI ) )
+RESULT( V_COUNTRYS( PARENT, N2lI ) )
 
 EQUATION( "N2hI" )
 /*
 Number of high investing firms in sector 2 (I/K > 35%).
 */
-RESULT( VS_COUNTRY( PARENT, N2hI ) )
+RESULT( V_COUNTRYS( PARENT, N2hI ) )
 
 EQUATION( "N2lEI" )
 /*
 Number of low expansion investing firms in sector 2 (EI/K < 2%).
 */
-RESULT( VS_COUNTRY( PARENT, N2lEI ) )
+RESULT( V_COUNTRYS( PARENT, N2lEI ) )
 
 EQUATION( "N2hEI" )
 /*
 Number of high expansion investing firms in sector 2 (EI/K > 35%).
 */
-RESULT( VS_COUNTRY( PARENT, N2hEI ) )
+RESULT( V_COUNTRYS( PARENT, N2hEI ) )
 
 EQUATION( "DF1" )
 /*
 Sum of Marke Share changes (delta) in sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, DF1 ) )
+RESULT( V_COUNTRYS( PARENT, DF1 ) )
 
 EQUATION( "DF2" )
 /*
 Sum of Marke Share changes (delta) in sector 2.
 */
-RESULT( VS_COUNTRY( PARENT, DF2 ) )
+RESULT( V_COUNTRYS( PARENT, DF2 ) )
 
 EQUATION( "LS" )
 /*
 Labor supply
 */
-RESULT( VS_COUNTRY( PARENT, LS ) )
+RESULT( V_COUNTRYS( PARENT, LS ) )
 
 EQUATION( "LD1tot" )
 /*
 Final labor demand for sector 1 (after shortages).
 Does not include demand for R&D labor.
 */
-RESULT( VS_COUNTRY( PARENT, LD1tot ) )
+RESULT( V_COUNTRYS( PARENT, LD1tot ) )
 
 EQUATION( "LD1rdtot" )
 /*
 Final R&D labor demand for sector 1.
 */
-RESULT( VS_COUNTRY( PARENT, LD1rdtot ) )
+RESULT( V_COUNTRYS( PARENT, LD1rdtot ) )
 
 EQUATION( "LD2tot" )
 /*
 Final labor demand for sector 2 (after shortages).
 */
-RESULT( VS_COUNTRY( PARENT, LD2tot ) )
+RESULT( V_COUNTRYS( PARENT, LD2tot ) )
 
 EQUATION( "LD1dtot" )
 /*
 Desired labor demand for sector 1 (before shortages).
 */
-RESULT( VS_COUNTRY( PARENT, LD1dtot ) )
+RESULT( V_COUNTRYS( PARENT, LD1dtot ) )
 
 EQUATION( "LD2dtot" )
 /*
 Desired labor demand for sector 2 (before shortages).
 */
-RESULT( VS_COUNTRY( PARENT, LD2dtot ) )
+RESULT( V_COUNTRYS( PARENT, LD2dtot ) )
 
 EQUATION( "U" )
 /*
 Unemployment rate.
 */
-RESULT( VS_O_COUNTRY( PARENT, U, 1 ) )
+RESULT( V_O_COUNTRYS( PARENT, U, 1 ) )
 
 EQUATION( "d_U" )
 /*
 Unemployment rate change rate (bounded)
 */
-RESULT( VS_COUNTRY( PARENT, d_U ) )
+RESULT( V_COUNTRYS( PARENT, d_U ) )
 
 EQUATION( "Ushort" )
 /*
 Short term (1 period) unemployment rate.
 */
-RESULT( VS_COUNTRY( PARENT, Ushort ) )
+RESULT( V_COUNTRYS( PARENT, Ushort ) )
 
 EQUATION( "w" )
 /*
 Average nominal wage.
 */
-RESULT( VS_O_COUNTRY( PARENT, w, 2 ) )
+RESULT( V_O_COUNTRYS( PARENT, w, 2 ) )
 
 EQUATION( "dw" )
 /*
 Nominal general wage increase in period.
 */
-RESULT( VS_COUNTRY( PARENT, dw ) )
+RESULT( V_COUNTRYS( PARENT, dw ) )
 
 EQUATION( "diff_w" )
 /*
 Average nominal wage first difference (in log).
 */
-RESULT( VS_O_COUNTRY( PARENT, diff_w, 2 ) )
+RESULT( V_O_COUNTRYS( PARENT, diff_w, 2 ) )
 
 EQUATION( "rw" )
 /*
 Average real wage.
 */
-RESULT( VS_COUNTRY( PARENT, rw ) )
+RESULT( V_COUNTRYS( PARENT, rw ) )
 
 EQUATION( "wSD" )
 /*
 Log wages standard deviation.
 */
-RESULT( VS_COUNTRY( PARENT, wSD ) )
+RESULT( V_COUNTRYS( PARENT, wSD ) )
 
 EQUATION( "tenure" )
 /*
 Average worker tenure in current job.
 */
-RESULT( VS_COUNTRY( PARENT, tenure ) )
+RESULT( V_COUNTRYS( PARENT, tenure ) )
 
 
 /*============ BRIDGES TO EXISTING VARIABLES IN K+S (FIRM LEVEL) =============*/
@@ -1082,7 +1082,7 @@ EQUATION( "_A1" )
 /*
 Productivity of a firm in sector 1.
 */
-v[0] = VS_O_COUNTRY( GRANDPARENT, A1, V( "ID1" ) );
+v[0] = V_O_COUNTRYS( GRANDPARENT, A1, V( "ID1" ) );
 RESULT( v[0] == 0 ? NAN : v[0] )
 
 EQUATION( "_A2" )
@@ -1090,8 +1090,8 @@ EQUATION( "_A2" )
 Productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-if ( VS_O_COUNTRY( GRANDPARENT, Ke, v[0] ) == 0 )
-	v[1] = VS_O_COUNTRY( GRANDPARENT, A2, v[0] );
+if ( V_O_COUNTRYS( GRANDPARENT, Ke, v[0] ) == 0 )
+	v[1] = V_O_COUNTRYS( GRANDPARENT, A2, v[0] );
 else
 	v[1] = 0;
 RESULT( v[1] == 0 ? NAN : v[1] )
@@ -1101,10 +1101,10 @@ EQUATION( "_A1scr" )
 Normalized productivity of a firm in sector 1.
 */
 v[0] = V( "ID1" );				// firm number
-v[1] = VS_O_COUNTRY( GRANDPARENT, nclient, 1, v[0] );
-v[2] = VS_O_COUNTRY( GRANDPARENT, NW1, 1, v[0] );
-v[3] = VS_O_COUNTRY( GRANDPARENT, A1, v[0] );
-v[4] = VS_COUNTRY( GRANDPARENT, A1logm );
+v[1] = V_O_COUNTRYS( GRANDPARENT, nclient, 1, v[0] );
+v[2] = V_O_COUNTRYS( GRANDPARENT, NW1, 1, v[0] );
+v[3] = V_O_COUNTRYS( GRANDPARENT, A1, v[0] );
+v[4] = V_COUNTRYS( GRANDPARENT, A1logm );
 if ( v[1] >= 1 && v[2] > 0 && v[3] > 0 && ! is_inf( v[4] ) )
 	v[5] = log( v[3] ) - v[4];
 else
@@ -1116,12 +1116,12 @@ EQUATION( "_A2scr" )
 Normalized productivity of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( GRANDPARENT, f2, 1, v[0] );
-v[2] = VS_COUNTRY( GRANDPARENT, exit2 );
-v[3] = VS_O_COUNTRY( GRANDPARENT, NW2, 1, v[0] );
-v[4] = VS_O_COUNTRY( GRANDPARENT, Ke, v[0] );
-v[5] = VS_O_COUNTRY( GRANDPARENT, A2, v[0] );
-v[6] = VS_COUNTRY( GRANDPARENT, A2logm );
+v[1] = V_O_COUNTRYS( GRANDPARENT, f2, 1, v[0] );
+v[2] = V_COUNTRYS( GRANDPARENT, exit2 );
+v[3] = V_O_COUNTRYS( GRANDPARENT, NW2, 1, v[0] );
+v[4] = V_O_COUNTRYS( GRANDPARENT, Ke, v[0] );
+v[5] = V_O_COUNTRYS( GRANDPARENT, A2, v[0] );
+v[6] = V_COUNTRYS( GRANDPARENT, A2logm );
 if ( v[1] >= v[2] && v[3] > 0 && v[4] == 0 && v[5] > 0 && ! is_inf( v[6] ) )
 	v[7] = log( v[5] ) - v[6];
 else
@@ -1132,33 +1132,33 @@ EQUATION( "_size1" )
 /*
 Size of a firm (output) in sector 1.
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, size1, 1, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, size1, 1, V( "ID1" ) ) )
 
 EQUATION( "_size2" )
 /*
 Size of a firm (output) in sector 2.
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, size2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, size2, 1, V( "ID2" ) ) )
 
 EQUATION( "_S1" )
 /*
 Sales of a firm in sector 1.
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, S1, 1, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, S1, 1, V( "ID1" ) ) )
 
 EQUATION( "_S2" )
 /*
 Sales of a firm in sector 2.
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, S2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, S2, 1, V( "ID2" ) ) )
 
 EQUATION( "_growth1" )
 /*
 Size growth (output) of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_O_COUNTRY( GRANDPARENT, size1, 2, v[0] );
-v[2] = VS_O_COUNTRY( GRANDPARENT, size1, 1, v[0] );
+v[1] = V_O_COUNTRYS( GRANDPARENT, size1, 2, v[0] );
+v[2] = V_O_COUNTRYS( GRANDPARENT, size1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1170,8 +1170,8 @@ EQUATION( "_growth2" )
 Size growth (output) of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( GRANDPARENT, size2, 2, v[0] );
-v[2] = VS_O_COUNTRY( GRANDPARENT, size2, 1, v[0] );
+v[1] = V_O_COUNTRYS( GRANDPARENT, size2, 2, v[0] );
+v[2] = V_O_COUNTRYS( GRANDPARENT, size2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1183,8 +1183,8 @@ EQUATION( "_growthS1" )
 Growth of sales of a firm in sector 1.
 */
 v[0] = V( "ID1" );
-v[1] = VS_O_COUNTRY( GRANDPARENT, S1, 2, v[0] );
-v[2] = VS_O_COUNTRY( GRANDPARENT, S1, 1, v[0] );
+v[1] = V_O_COUNTRYS( GRANDPARENT, S1, 2, v[0] );
+v[2] = V_O_COUNTRYS( GRANDPARENT, S1, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1196,8 +1196,8 @@ EQUATION( "_growthS2" )
 Growth of sales of a firm in sector 2.
 */
 v[0] = V( "ID2" );
-v[1] = VS_O_COUNTRY( GRANDPARENT, S2, 2, v[0] );
-v[2] = VS_O_COUNTRY( GRANDPARENT, S2, 1, v[0] );
+v[1] = V_O_COUNTRYS( GRANDPARENT, S2, 2, v[0] );
+v[2] = V_O_COUNTRYS( GRANDPARENT, S2, 1, v[0] );
 if ( v[1] > 0 && v[2] > 0 )
 	v[3] = log( v[2] ) - log( v[1] );
 else
@@ -1208,111 +1208,111 @@ EQUATION( "_ind_ee1" )
 /*
 Indicates entry in market this period (=1) or not (=0) in sector 1
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, ind_ee1, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, ind_ee1, V( "ID1" ) ) )
 
 EQUATION( "_ind_ee2" )
 /*
 Indicates entry in market this period (=1) or not (=0) in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, ind_ee2, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, ind_ee2, V( "ID2" ) ) )
 
 EQUATION( "_Ld1d" )
 /*
 Total desired workers (production + R&D) in firm in sector 1
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Ld1d, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Ld1d, V( "ID1" ) ) )
 
 EQUATION( "_Ld2d" )
 /*
 Total desired workers in firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Ld2d, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Ld2d, V( "ID2" ) ) )
 
 EQUATION( "_mu2" )
 /*
 Mark-up of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, mu2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, mu2, 1, V( "ID2" ) ) )
 
 EQUATION( "_f2" )
 /*
 Market share of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, f2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, f2, 1, V( "ID2" ) ) )
 
 EQUATION( "_p2" )
 /*
 Price of goods from a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, p2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, p2, 1, V( "ID2" ) ) )
 
 EQUATION( "_l2" )
 /*
 Unfilled demand for goods from a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, l2, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, l2, V( "ID2" ) ) )
 
 EQUATION( "_Pi2" )
 /*
 Profits of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Pi2, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Pi2, V( "ID2" ) ) )
 
 EQUATION( "_NW1" )
 /*
 Net wealth (free cash) of a firm in sector 1
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, NW1, 1, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, NW1, 1, V( "ID1" ) ) )
 
 EQUATION( "_NW2" )
 /*
 Net wealth (free cash) of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, NW2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, NW2, 1, V( "ID2" ) ) )
 
 EQUATION( "_Deb1" )
 /*
 Stock of bank debt of a firm in sector 1
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Deb1, 1, V( "ID1" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Deb1, 1, V( "ID1" ) ) )
 
 EQUATION( "_Deb2" )
 /*
 Stock of bank debt of a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Deb2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Deb2, 1, V( "ID2" ) ) )
 
 EQUATION( "_B2" )
 /*
 Total bonus paid by a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, B2, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, B2, V( "ID2" ) ) )
 
 EQUATION( "_K2" )
 /*
 Capital employed by a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, K, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, K, V( "ID2" ) ) )
 
 EQUATION( "_Q2" )
 /*
 Effective production volume for a firm in sector 2 (after financial, macro labor
 & market labor constraints)
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Q2, 1, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Q2, 1, V( "ID2" ) ) )
 
 EQUATION( "_Qd2" )
 /*
 Desired production volume for a firm in sector 2 (after financial & macro labor
 constraints)
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Qd2, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Qd2, V( "ID2" ) ) )
 
 EQUATION( "_Qf2" )
 /*
 Production volume before labor/financial constraint for a firm in sector 2
 */
-RESULT( VS_O_COUNTRY( GRANDPARENT, Qd, V( "ID2" ) ) )
+RESULT( V_O_COUNTRYS( GRANDPARENT, Qd, V( "ID2" ) ) )
 
 EQUATION( "_fornit" )
 /*
@@ -1320,11 +1320,11 @@ Machine supplier for a firm in sector 2 during the period
 If no supplier is defined yet, select a random one and update K+S
 */
 j = V( "ID2" );
-i = VS_O_COUNTRY( GRANDPARENT, fornit, j );
-if ( i < 1 || i > VS_COUNTRY( GRANDPARENT, F1max ) )
+i = V_O_COUNTRYS( GRANDPARENT, fornit, j );
+if ( i < 1 || i > V_COUNTRYS( GRANDPARENT, F1max ) )
 {	
-	i = IFUNCS_COUNTRY( GRANDPARENT, DRAW_FIRM, 1, false );
-	WRITES_O_COUNTRY( GRANDPARENT, fornit, i, j );
-	WRITES_O_COUNTRY( GRANDPARENT, Match, 1, j, i );
+	i = IFUNC_COUNTRYS( GRANDPARENT, DRAW_FIRM, 1, false );
+	WRITE_O_COUNTRYS( GRANDPARENT, fornit, i, j );
+	WRITE_O_COUNTRYS( GRANDPARENT, Match, 1, j, i );
 }
 RESULT( i )

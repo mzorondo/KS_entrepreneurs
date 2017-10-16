@@ -60,9 +60,9 @@ void close_sim( void )
 	CYCLES( root, cur, "Country" )				// scan all country objects
 	{
 		CYCLES( cur, cur1, "Firm2" )			// free Firm2 extensions
-			DELETES_EXT( cur1, extFirm2 );
+			DELETE_EXTS( cur1, extFirm2 );
 		CYCLES( cur, cur1, "Worker" )			// free Worker extensions
-			DELETES_EXT( cur1, extWorker );
+			DELETE_EXTS( cur1, extWorker );
 		DELETE_COUNTRY( cur );					// reclaim allocated memory
 	}
 }

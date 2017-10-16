@@ -33,7 +33,7 @@ As result, the variable contains the total number of hires.
 VS( CAPMKTL1, "hires1e" );						// make sure sector 1 is done
 
 k = VS( LABMKTL1, "laborScale" );				// labor scaling
-set *offers = & VS_P_COUNTRY( PARENT, firms2wo );// wage offers list
+set *offers = & V_P_COUNTRYS( PARENT, firms2wo );// wage offers list
 
 // define the firms order for hiring (random if homogeneous wages)
 h =  VS( PARENT, "flagHeterWage" ) == 0 ? 0 : VS( PARENT, "flagHireSeq" );
@@ -47,17 +47,17 @@ for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 	// sort firm's candidate list according to the defined strategy
 	int hOrder = VS( cur, "_postChg2" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
 										  VS( PARENT, "flagHireOrder2" );
-	order_workers( hOrder, & PS_EXT( cur, extFirm2 ) -> candidates );
+	order_workers( hOrder, & P_EXTS( cur, extFirm2 ) -> candidates );
 
 	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
 	v[1] = VS( cur, "_wo2" );					// current wage offer
 
 	// hire the ordered candidates until queue is exhausted
 	h = 0;										// firm hiring counter
-	while ( j > 0 && EXECS_EXT( cur, extFirm2, candidates, size ) > 0 )
+	while ( j > 0 && EXEC_EXTS( cur, extFirm2, candidates, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
-		setElem candidate = EXECS_EXT( cur, extFirm2, candidates, front );
+		setElem candidate = EXEC_EXTS( cur, extFirm2, candidates, front );
 		cur1 = candidate.ptr;					// pointer to current worker
 
 		// candidate not yet hired in this period and offered wage ok?
@@ -72,19 +72,19 @@ for ( i = 0, it = offers->begin(); it != offers->end(); ++it )
 			// flag hiring and set employer and vintage to be used by worker
 			WRITES( cur1, "_justHired", 1 );
 			WRITES( cur1, "_employed", 2 );		// job in sector 2
-			WRITES_EXT( cur1, extWorker, employer2, it->ptr );
+			WRITE_EXTS( cur1, extWorker, employer2, it->ptr );
 			WRITES( cur1, "_vintage", VINTAGE( t, VS( cur, "_fornit" ) ) );
 			// add worker to the firm's worker list
-			EXECS_EXT( cur, extFirm2, workers, push_back, candidate );
+			EXEC_EXTS( cur, extFirm2, workers, push_back, candidate );
 			++i;								// scaled count hire (total)
 			++h;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
 		}
 		// remove worker from candidate queue
-		EXECS_EXT( cur, extFirm2, candidates, pop_front );
+		EXEC_EXTS( cur, extFirm2, candidates, pop_front );
 	}
 	WRITES( cur, "_hires2e", h * k );			// update hires count for firm
-	EXECS_EXT( cur, extFirm2, candidates, clear );// clear job application queue
+	EXEC_EXTS( cur, extFirm2, candidates, clear );// clear job application queue
 }
 offers->clear();								// clear offers set
 
@@ -101,10 +101,10 @@ Number of workers is scaled according to the defined scale.
 k = VS( CAPMKTL1, "F1max" );					// copy as integer
 h = VL( "oldVint2", 1 );						// oldest vintage in last period
 v[0] = VINTAGE( 1, 1 );							// initial top vintage
-v[1] = VS_O_COUNTRY( PARENT, A, 1, 1 );	
+v[1] = V_O_COUNTRYS( PARENT, A, 1, 1 );	
 
 // pointer to global vintage table
-vintageElem **vint = VS_P_COUNTRY( PARENT, vintProd );
+vintageElem **vint = V_P_COUNTRYS( PARENT, vintProd );
 
 for ( i = h; i < t ; ++i )						// prepare for average calc.
 	for ( j = 0; j < k; ++j )
@@ -114,10 +114,10 @@ for ( i = h; i < t ; ++i )						// prepare for average calc.
 		vint[ i ][ j ].workers = 0;
 
 		// look fot top vintage
-		if ( VS_O_COUNTRY( PARENT, A, i + 1, j + 1 ) > v[1] )
+		if ( V_O_COUNTRYS( PARENT, A, i + 1, j + 1 ) > v[1] )
 		{
 			v[0] = VINTAGE( i + 1, j + 1 );		// save new top
-			v[1] = VS_O_COUNTRY( PARENT, A, i + 1, j + 1 );
+			v[1] = V_O_COUNTRYS( PARENT, A, i + 1, j + 1 );
 		}
 	}
 
@@ -321,7 +321,7 @@ EQUATION( "woMax2" )
 Highest wage offered by a firm in sector 2.
 */
 
-set *offers = & VS_P_COUNTRY( PARENT, firms2wo );	// wage offers list
+set *offers = & V_P_COUNTRYS( PARENT, firms2wo );	// wage offers list
 
 v[0] = 0;										// current maximum
 for ( it = offers->begin(); it != offers->end(); ++it )
@@ -393,14 +393,14 @@ v[0] = v[2] = 0;								// cumulative market share
 CYCLE( cur, "Firm2" )
 {
 	v[2] += v[3] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
-	WRITES_1A_COUNTRY( PARENT, firms2wgtd, i++, v[3] );
+	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, i++, v[3] );
 }
 
 // rescale the transformed shares to 1 and accumulate them
 for ( j = 0; j < i; ++j )
 {
-	v[0] += VS_1A_COUNTRY( PARENT, firms2wgtd, j ) / v[2];
-	WRITES_1A_COUNTRY( PARENT, firms2wgtd, j, v[0] );
+	v[0] += V_1A_COUNTRYS( PARENT, firms2wgtd, j ) / v[2];
+	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, j, v[0] );
 }
 
 RESULT( v[0] )
@@ -690,8 +690,8 @@ CYCLE( cur, "Firm2" )							// scan operating firms
 for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 {
 	// remove firm object for non-existing or entering firm
-	if ( opLsd[ j ] && ( ! VS_O_COUNTRY( PARENT, ind_op2, j ) || 
-						 VS_O_COUNTRY( PARENT, ind_ee2, j ) ) )
+	if ( opLsd[ j ] && ( ! V_O_COUNTRYS( PARENT, ind_op2, j ) || 
+						 V_O_COUNTRYS( PARENT, ind_ee2, j ) ) )
 	{
 		// first fire all workers
 		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
@@ -703,17 +703,17 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 	}
 	
 	// add firm object for entering firm
-	if ( ! opLsd[ j ] && VS_O_COUNTRY( PARENT, ind_ee2, j ) )
+	if ( ! opLsd[ j ] && V_O_COUNTRYS( PARENT, ind_ee2, j ) )
 	{
-		i = rnd_integer( 1, k );				// draw bank
+		i = uniform_int( 1, k );				// draw bank
 	
 		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
-		ADDS_EXT( cur, extFirm2 );				// allocate extended data
+		ADDEXTS( cur, extFirm2 );				// allocate extended data
 		WRITES( cur, "ID2", j );				// save legacy id
 		WRITES( cur, "_tEnt2", t );				// save time of entry
 		WRITES( cur, "_lifeCycle2", 0 );		// mark as pre-operational firm
 		WRITES( cur, "_bank2", i );
-		WRITES_1A_COUNTRY( PARENT, bank2, j, i );
+		WRITE_1A_COUNTRYS( PARENT, bank2, j, i );
 		v[0]++;
 	}
 }
@@ -736,6 +736,6 @@ repeated searches. It has to be called only if firm objects in sector
 
 i = 0;											// index to map (FirmID - 1)
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
-	WRITES_1A_COUNTRY( PARENT, firms2ptr, i++, cur );	// save pointer to firm
+	WRITE_1A_COUNTRYS( PARENT, firms2ptr, i++, cur );	// save pointer to firm
 
 RESULT( 1 )
