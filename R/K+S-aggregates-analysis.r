@@ -22,13 +22,13 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
-              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gbailout", "Gtrain", "Tax", "Deb" )
+              "G", "Gbailout", "Gtrain", "Tax", "Deb", "BadDeb", "TC" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
-                                "U", "V", "Lentry", "Lexit", "part", "tenure",
+                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
 
 # Variables to test for stationarity and ergodicity
@@ -1526,7 +1526,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 21 # number of statistics to run comparison
+  numStats <- 23 # number of statistics to run comparison
 
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
@@ -1739,7 +1739,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     stat <- stat + 1
     names[[ stat ]] <- "Vacancy"
-    units[[ stat ]] <- "Net vacancy rate"
+    units[[ stat ]] <- "Average net vacancy rate"
     temp <- mcData[[k]][ TmaskStat, "V", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
@@ -1846,6 +1846,32 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     units[[ stat ]] <- "Net entries in both markets"
     temp <- mcData[[k]][ TmaskStat, "nent1", ] - mcData[[k]][ TmaskStat, "next1", ] +
       mcData[[k]][ TmaskStat, "nent2", ] - mcData[[k]][ TmaskStat, "next2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Entry rate of labor"
+    units[[ stat ]] <- "Hires over total labor force"
+    temp <- mcData[[k]][ TmaskStat, "Lentry", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Unemployment excluding discouraged workers"
+    units[[ stat ]] <- "Average unemployment rate"
+    temp <- mcData[[k]][ TmaskStat, "Ue", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
