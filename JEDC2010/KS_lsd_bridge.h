@@ -108,10 +108,13 @@ DEFAULT_RESULT( NAN );							// default equation result
 
 if ( cur_sim == 1 )								// first run only
 #ifdef FASTMODE
-	if ( FASTMODE )								// set user selected log mode
+	if ( FASTMODE == 1 )						// set user selected log mode
 		FAST
 	else
-		OBSERVE
+		if ( FASTMODE == 2 )
+			FAST_FULL
+		else
+			OBSERVE
 #else
 	FAST;										// or disable verbose logging
 #endif
