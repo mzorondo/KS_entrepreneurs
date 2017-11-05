@@ -1714,7 +1714,7 @@ All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_TregChg
-Time to execute thr labor market regime change
+Time for regulatory change (new policies introduction)
 If set to zero, there is no regime change
 _INIT_
 All 1 instances equal to 200.
@@ -1727,27 +1727,25 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_tr
-Aliquota imposta
+Tax rate
 _INIT_
 All 1 instances equal to 0.15.
 END_DESCRIPTION
 
 Parameter_trChg
-Regime change value for tr
+Tax rate after regime change
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Variable_Am
-Average productivity.
-
-'Am' appears in the equation for: (Never Used).
+Average overall productivity
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
 Variable_d_Am
-Average productivity rate of change (bounded)
+Overall productivity rate of change
 _INIT_
  All 1 instances equal to 0.
 END_DESCRIPTION
@@ -1783,9 +1781,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Def
-Government deficit.
-
-'Def' appears in the equation for: (Never Used).
+Government budgetary deficit
 _INIT_
 
 END_DESCRIPTION
@@ -1819,7 +1815,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Gtrain
-Public expenditure on unemployed worker training
+Government expenses with unemployed workers training
 _INIT_
 
 END_DESCRIPTION
@@ -1837,13 +1833,13 @@ _INIT_
 END_DESCRIPTION
 
 Variable_GDP
-Gross Domestic Product (expenditure approach).
+Gross domestic product
 _INIT_
 
 END_DESCRIPTION
 
 Variable_diff_GDP
-Gross Domestic Product growth (expenditure  approach)
+Gross domestic product (log) growth rate
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -1855,17 +1851,13 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Ir
-Real aggregated investment.
-
-'Ir' appears in the equation for: (Never Used).
+Total real aggregated investment
 _INIT_
 
 END_DESCRIPTION
 
 Variable_LD
-Labor aggregated Demand.
-
-'LD' appears in the equation for: (Never Used).
+Labour aggregated demand
 _INIT_
 
 END_DESCRIPTION
@@ -1883,9 +1875,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Tax
-Government tax income.
-
-'Tax' appears in the equation for: (Never Used).
+Government tax income
 _INIT_
 
 END_DESCRIPTION
@@ -2155,7 +2145,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_phi
-Unemployment benefit rate (% of current average wage)
+Unemployment benefit as share of average wage
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2221,7 +2211,7 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_F10
-Initial number of firms in sector 1
+The initial number of firms in the capital-good sector
 _INIT_
 All 1 instances equal to 20.
 END_DESCRIPTION
@@ -2434,31 +2424,32 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_mu1
-Mark-up industria 1
+Mark-up adopted by firms in the capital-good sector
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_nu
-Parametro spesa R&D
+Share of revenue applied by firm in the capital-good sector in R&D
 _INIT_
  All 1 instances equal to 0.04.
 END_DESCRIPTION
 
 Parameter_xi
-Alloca spesa R&D tra innovazione e imitazione (=1 solo innovazione)
+Allocation of R&D expenses between innovation and imitation efforts
+(=1 solo innovazione)
 _INIT_
  All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_zeta1
-Produttività spesa in R&D innovazione (0.3)
+Average productivity of R&D expenses in innovation efforts
 _INIT_
  All 1 instances equal to 0.3.
 END_DESCRIPTION
 
 Parameter_zeta2
-Produttività spesa in R&D imitazione (0.3)
+Average productivity of R&D expenses in imitation efforts
 _INIT_
  All 1 instances equal to 0.3.
 END_DESCRIPTION
@@ -2548,7 +2539,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_LD1dtot
-Desired labor demand for sector 1 (before shortages).
+Desired labour demand for the capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2595,17 +2586,13 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Pitot1
-Total Profits of sector 1.
-
-'Pitot1' appears in the equation for: (Never Used).
+Total profits of capital-good sector
 _INIT_
 
 END_DESCRIPTION
 
 Variable_Qtot1
-Total Production of sector 1 (real).
-
-'Qtot1' appears in the equation for: (Never Used).
+Total real output of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2817,7 +2804,7 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_F20
-Initial number of firms in sector 2
+The initial number of firms in the consumer-good sector
 _INIT_
 All 1 instances equal to 200.
 END_DESCRIPTION
@@ -3053,7 +3040,7 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_mu20
-Mark-up industria 2 (0.18 - 0.3)
+Initial mark-up adopted by firms in the consumer-good sector
 _INIT_
 All 1 instances equal to 0.2.
 END_DESCRIPTION
@@ -3197,9 +3184,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_EItot
-Real total Expansion Investment.
-
-'EItot' appears in the equation for: (Never Used).
+Total real expansion investment
 _INIT_
 
 END_DESCRIPTION
@@ -3252,7 +3237,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_LD2dtot
-Desired labor demand for sector 2 (before shortages)
+Desired labour demand for the consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3376,9 +3361,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Pitot2
-Total Profits of sector 2.
-
-'Pitot2' appears in the equation for: (Never Used).
+Total profits of consumer-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3396,9 +3379,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Qtot2
-Total Production of sector 2 (real).
-
-'Qtot2' appears in the equation for: (Never Used).
+Total real output of consumer-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3589,7 +3570,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_qAvg2
-Average (weighted by effective production) product quality offered by firms in sector 2
+Average product quality in consumer-good sector (weighted by output)
 _INIT_
 
 END_DESCRIPTION
@@ -4089,7 +4070,7 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_LS0
-Inizializzazione offerta lavoro iniziale
+Number of workers in the labour market (labour supply)
 _INIT_
 All 1 instances equal to 250000.
 END_DESCRIPTION
@@ -4108,7 +4089,7 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_Tr
-Maximum number of periods a worker may stay in a firm (before "retiring")
+Number of periods a worker may stay in a firm before "retiring"
 _INIT_
  All 1 instances equal to 120.
 END_DESCRIPTION
@@ -4162,13 +4143,15 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_Gamma
-Share of unemployed workers covered by government-supplied training (0=none)
+Maximum share of labour force that may participate in government requalification training
+(0=none)
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_GammaCost
-Share of the average wage cost per worker of government-supplied training (>=0)
+Cost of government requalification training, per worker, in terms of a share of the current average wage
+(>=0)
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
@@ -4180,7 +4163,8 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_epsilon
-Minimum wage increment to change jobs ("menu cost") (fraction >0)
+Minimum wage increment to change jobs ("menu cost")
+(fraction >0)
 _INIT_
 All 1 instances equal to 0.02.
 END_DESCRIPTION
@@ -4198,25 +4182,25 @@ All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_omega
-Maximum number of firms in sector 2 where an employed worker queues at when seaching for a job
+Average number of firms where an employed worker applies for a job
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_omegaPreChg
-Regime change value for omega in pre-change type of firms
+Average number of old-type firms where an employed worker applies for a job after a regime change
 _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_omegaPostChg
-Regime change value for omega in pre-change type of firms
+Average number of new-type firms where an employed worker applies for a job after a regime change
 _INIT_
 All 1 instances equal to 5.
 END_DESCRIPTION
 
 Parameter_omegaUn
-number of firms where an unemployed worker queues at when seaching for a job
+Average number of firms where an unemployed worker applies for a job
 _INIT_
 All 1 instances equal to 10.
 END_DESCRIPTION
@@ -4228,7 +4212,7 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_psi2
-Wage to general productivity elasticity
+Elasticity of wages to general productivity growth
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -4240,7 +4224,8 @@ _INIT_
 END_DESCRIPTION
 
 Parameter_psi4
-Wage to firm productivity elasticity (only applicable when heterogeneous wages are enabled)
+Elasticity of wages to firm-specific productivity growth
+(only applicable when heterogeneous wages are enabled)
 _INIT_
 All 1 instances equal to 0.5.
 END_DESCRIPTION
@@ -4306,27 +4291,25 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Lentry
-Entry rate of labor (hires over total labor)
+Entry rate of labour (hires over total labour supply)
 _INIT_
 
 END_DESCRIPTION
 
 Variable_Lexit
-Exit rate of labor (fires+quits over labor employed)
+Exit rate of labour (fires plus quits over labour employed)
 _INIT_
 
 END_DESCRIPTION
 
 Variable_Ltrain
-Number of workers under government-supplied training
+Number of unemployed workers supported by government training
 _INIT_
 
 END_DESCRIPTION
 
 Variable_U
-Unemployment rate.
-
-'U' appears in the equation for: (Never Used).
+Unemployment rate
 _INIT_
  All 1 instances equal to 0.
 END_DESCRIPTION
@@ -4344,9 +4327,7 @@ _INIT_
 END_DESCRIPTION
 
 Variable_rw
-Average real wage.
-
-'rw' appears in the equation for: (Never Used).
+Average real wage
 _INIT_
 
 END_DESCRIPTION
@@ -4358,21 +4339,19 @@ _INIT_
 END_DESCRIPTION
 
 Variable_part
-Participation rate of the work force (employed + looking for jobs)
+Participation rate of the work force (employed plus looking for jobs)
 _INIT_
 
 END_DESCRIPTION
 
 Variable_quits
-Process and accounts workers quits.
-Must be computed in the very beginning of each time step.
+Number of workers quits from current job
 _INIT_
 
 END_DESCRIPTION
 
 Variable_retires
-Process and accounts workers retirement.
-Must be computed in the very beginning of each time step.
+Number of worker retirements
 _INIT_
 
 END_DESCRIPTION
@@ -4426,13 +4405,13 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_V
-Effective vacancy rate (unfilled positions over total labor supply)
+Vacancy rate (unfilled positions over total labour supply)
 _INIT_
 
 END_DESCRIPTION
 
 Variable_sAvg
-Average workers compound skills in all sectors
+Average overall workers skills
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -4477,17 +4456,13 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_w
-Average nominal wage.
-
-'w' appears in the equation for: (Never Used).
+Average nominal wage
 _INIT_
 
 END_DESCRIPTION
 
 Variable_diff_w
-Average nominal wage first difference (in log).
-
-'diff_w' appears in the equation for: (Never Used).
+Average nominal wage (log) growth rate
 _INIT_
 
 END_DESCRIPTION
@@ -4521,14 +4496,15 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_wMinPolicy
-Minimum wage imposed to hiring firms by government policy (>=0)
+Minimum wage imposed to hiring firms by government policy
+(>=0)
 Usually having at least a small value (like 0.1) is recommended for avoiding wages getting to zero and producing problems in the simulation (divisions by 0).
 _INIT_
 All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Variable_wSD
-Log wages standard deviation
+Log-wages standard deviation
 _INIT_
 
 END_DESCRIPTION
@@ -4548,10 +4524,7 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_wGini
-Wage dispersion measured by the Gini index using the Jasso-Deaton formula
-(this is a statistics result, not a model parameter)
-
-'wGini' appears in the equation for: wAvg.
+Workers income Gini index using the Jasso-Deaton formula
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -4609,19 +4582,14 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_wrAvg
-Average wage requested by workers
-(this is a statistics result, not a model parameter)
-
-'wrAvg' appears in the equation for: wAvg.
+Average nominal wage requested by workers
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_wrLogSD
-Requested log wage standard deviation
-(this is a statistics result, not a model parameter)
+Requested log-wages standard deviation
 
-'wrLogSD' appears in the equation for: wAvg.
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
