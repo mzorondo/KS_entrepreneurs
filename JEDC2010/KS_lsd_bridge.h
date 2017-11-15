@@ -107,6 +107,7 @@ USE_NAN;										// allow "Not a Number" values
 DEFAULT_RESULT( NAN );							// default equation result
 
 if ( cur_sim == 1 )								// first run only
+{
 #ifdef FASTMODE
 	if ( FASTMODE == 1 )						// set user selected log mode
 		FAST
@@ -118,6 +119,7 @@ if ( cur_sim == 1 )								// first run only
 #else
 	FAST;										// or disable verbose logging
 #endif
+}
 
 CYCLES( root, cur, "Country" )					// scan all country objects
 	VS( cur, "initCountry" );					// initialize country
