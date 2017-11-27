@@ -118,17 +118,14 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 
 # ====== External support functions & definitions ======
 
+require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
 library( gplots, verbose = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
   source( "Support-functions.R" )
-if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
-  source( "LSDsensitivity.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = textplot, fmt, log0, logNA
-# !diagnostics suppress = read.doe.lsd, polynomial.model.lsd, sensitivity.lsd
-# !diagnostics suppress = response.surface.lsd, max.min.lsd, optim.lsd, predict.lsd
 
 # ==== Aggregated variables to use ====
 
@@ -246,9 +243,7 @@ write.csv( model$estimation.std, paste0( folder, "/", baseName,
 
 cat( "Calculating sensitivity analysis...\n\n" )
 
-SA <- sensitivity.lsd( data, model, sa.samp = saSamples,
-                       factor1 = factor1, factor2 = factor2,
-                       factor3 = factor3 )
+SA <- sobol.decomposition.lsd( data, model, sa.samp = saSamples )
 write.csv( SA$sa, paste0( folder, "/", baseName, "_poly_SA_", varName, ".csv" ) )
 
 
@@ -258,13 +253,13 @@ cat( "Modeling response surface...\n\n" )
 
 defPos <- 2             # default settings position in plot set (1, 2 or 3)
 
-response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = defPos )
+response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = defPos,
+                                  factor1 = factor1, factor2 = factor2, factor3 = factor3 )
 
 
 # ===== Maximum and minimum responses for top factors =====
 
-maxMin <- max.min.lsd( data, model, factor1 = SA$topEffect[ 1 ],
-                       factor2 = SA$topEffect[ 2 ], factor3 = SA$topEffect[ 3 ] )
+maxMin <- model.limits.lsd( data, model, SA )
 write.csv( maxMin, paste0( folder, "/", baseName, "_poly_max-min_", varName, ".csv" ) )
 
 
@@ -439,15 +434,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     if( k ) label <- "minimizing" else label <- "maximizing"
 
-    opt <- optim.lsd( model, data$facLimLo, data$facLimUp,
-                      starting.values = data$facDef, minimize = k )
+    opt <- model.optim.lsd( model, data, minimize = k )
 
     if( is.na( opt[ 1 ] ) ) {
       textplot( paste( opt[1], "\n\nThe", label, "has failed!" ) )
       next
     }
 
-    predOpt <- predict.lsd( opt, model )
+    predOpt <- model.pred.lsd( opt, model )
 
     print <- fmt( t( opt ) )
     nRows <- length( print )
@@ -487,8 +481,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           center2[[ i ]] <- as.numeric( opt[ i ] )
     }
 
-    pred2 <- predict.lsd( expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
-                          model )$mean
+    pred2 <- model.pred.lsd( expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
+                             model )$mean
 
     zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
     #handle flat surfaces

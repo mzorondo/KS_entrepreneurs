@@ -284,15 +284,14 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 
 # ====== External support functions & definitions ======
 
+library( LSDsensitivity, verbose = FALSE, quietly = TRUE )
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-support-functions.R" )
-if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
-  source( "LSDsensitivity.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, plot_lists
-# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl, ergodicity.lsd
+# !diagnostics suppress = twoord.plot, abs_max, plot_xy, lm_outl
 # !diagnostics suppress = plot_recovery, plot_bpf, colMins, colMaxs
 
 
@@ -1372,7 +1371,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
 
-    statErgo <- ergodicity.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
+    statErgo <- ergod.test.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
                                   vars = statErgo.vars )
 
     # plot table

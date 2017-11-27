@@ -111,17 +111,15 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 
 # ====== External support functions & definitions ======
 
+require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
 require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
 require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
   source( "K+S-support-functions.R" )
-if( ! exists( "save.response.lsd", mode = "function" ) )     # already loaded?
-  source( "LSDsensitivity.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
-# !diagnostics suppress = read.doe.lsd, elementary.effects.lsd
 
 
 # ==== Aggregated variables to use ====
