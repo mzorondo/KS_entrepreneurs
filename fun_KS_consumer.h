@@ -384,12 +384,15 @@ workers when choosing where to queue for jobs (bigger firms get more applicants)
 market shares are rescaled based on the minimum market share and log transformed
 */
 
-V( "fAvg2" );									// ensure m.s. add to 1
+h = V( "F2max" );								// max firms in sector 2
 v[1] = VS( PARENT, "exit2" );					// market exit threshold
 
+for ( i = 0; i < h; ++i )						// clear vector
+	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, i, 1 );
+
+// transform market share
 i = 0;											// firm index in array
 v[0] = v[2] = 0;								// cumulative market share
-// transform market share
 CYCLE( cur, "Firm2" )
 {
 	v[2] += v[3] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
@@ -397,13 +400,18 @@ CYCLE( cur, "Firm2" )
 }
 
 // rescale the transformed shares to 1 and accumulate them
+v[3] = 1.0 / i;									// fair share
 for ( j = 0; j < i; ++j )
 {
-	v[0] += V_1A_COUNTRYS( PARENT, firms2wgtd, j ) / v[2];
-	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, j, v[0] );
+	if ( v[2] > 0 )								// active firms?
+		v[0] += V_1A_COUNTRYS( PARENT, firms2wgtd, j ) / v[2];
+	else										// distribute on existing firms
+		v[0] += v[3];							// with same probability 
+	
+	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, j, min( v[0], 1 ) );
 }
 
-RESULT( v[0] )
+RESULT( i )
 
 
 EQUATION( "oldVint2" )
@@ -673,7 +681,7 @@ Adjusts the objects representing the firms in sector 2 to reflect entry and exit
 in the legacy K+S code
 */
 
-h = V( "F2max" );								// max firms in sector 1
+h = V( "F2max" );								// max firms in sector 2
 k = V( "B" );									// number of banks
 
 vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
@@ -733,6 +741,11 @@ Updates the "static map" of firm ID to firm object pointers, to avoid
 repeated searches. It has to be called only if firm objects in sector 
 2 are created or destroyed
 */
+
+h = V( "F2max" );								// max firms in sector 2
+
+for ( i = 0; i < h; ++i )						// clear vector
+	WRITE_1A_COUNTRYS( PARENT, firms2ptr, i, NULL );
 
 i = 0;											// index to map (FirmID - 1)
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2

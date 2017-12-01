@@ -261,7 +261,7 @@ EQUATION( "_appl" )
 Number of job applications for firms in the period.
 Insert candidate in the corresponding sector 1 and 2 firms' queues.
 If 0 < omega/omegaUn < 1, use the value to draw the probability to apply
-at least fot one firm.
+at least for one firm.
 */
 
 EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
@@ -282,7 +282,7 @@ if ( k == 2 )									// employed in sector 2?
 if ( i )										// use special pre-change value
 	v[1] = VS( PARENT, "omegaPreChg" );			// # firms to queue for employed
 
-v[3] = k ? v[1] : VS( PARENT, "omegaUn");		// max num. of queues to apply
+v[3] = k ? v[1] : VS( PARENT, "omegaUn" );		// max num. of queues to apply
 if ( v[3] == 0 )								// no applications to do?
 {
 	WRITE( "_discouraged", 0 );					// not discouraged
@@ -321,10 +321,10 @@ else
 	WRITE( "_discouraged", 0 );					// not discouraged
 
 // apply to each queue, until all are done, skipping repeated firms
-VS( CONSMKTL2, "firms2wgtd" );					// make sure weights are updat. 
-double *weight = V_P_COUNTRYS( GRANDPARENT, firms2wgtd );// firms weights vector
 i = 0; 											// number of iterations limiter
-j = VS( CONSMKTL2, "F2" );						// number of operating firms
+j = VS( CONSMKTL2, "firms2wgtd" );				// number of operating firms and
+double *weight = V_P_COUNTRYS( GRANDPARENT, firms2wgtd );// firms weights vector
+h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
 while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 {
 	double acMS = RND;							// take a random number in [0,1]
@@ -335,13 +335,13 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 
 	// calculate position (index) in the array (same as firm ID - 1)
 	int firm = f - weight + 1;
-	if ( firm > j )								// work-around for errors
+	if ( firm > j || firm < 1 )					// work-around for errors
 		firm = j;
 	
 	// target firm pointer
 	cur1 = V_1P_COUNTRYS( GRANDPARENT, firms2ptr, firm - 1 );
 	
-	if ( k != 2 || cur1 != cur )				// don't submit to employer
+	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer
 	{
 		// add firm to targets list
 		const setElem target = { .ID = firm, .ptr = cur1, .attr1 = 0 };
@@ -349,11 +349,10 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 		
 		// but remove previous instance if firm is repeated
 		EXEC_EXT( extWorker, targetFirms, unique, sameID );
-	
-		i++;									// count sent application
 	}
 	
-	if ( i > ( 2 * v[3] ) || weight[ 0 ] >= 1 )	// probably too few firms?
+	++i;										// count iterations
+	if ( i > j || weight[ 0 ] >= 1 )			// probably too few firms?
 		break;									// stop searching
 }
 
@@ -364,16 +363,19 @@ const setElem applic = { .ID = ( int ) V( "ID" ), .ptr = p, .attr1 = v[5],
 						 .attr2 = v[6], .attr3 = v[5] / v[6],
 						 .attr4 = VL( "_Te", 1 ) };
 
-// insert worker application in the selected firms' queues
-CYCLE_EXT( it, extWorker, targetFirms )
-	// add application to the job queue of corresponding firm in sector 2
-	EXEC_EXTS( it->ptr, extFirm2, candidates, push_back, applic );
-
-if ( h > 0 && k != 1 )							// apply to setor 1 if not there
+// apply to setor 1 if not there			 
+if ( h > 0 && k != 1 )							
 	V_OS_COUNTRYS( GRANDPARENT, firms1candidates, push_back, applic );	
 												// sector 1 queue pool
 
-RESULT( EXEC_EXT( extWorker, targetFirms, size ) )
+// insert worker application in the selected firms' queues (if any)
+v[7] = EXEC_EXT( extWorker, targetFirms, size );// number of applications
+if ( v[7] > 0 )
+	CYCLE_EXT( it, extWorker, targetFirms )
+		// add application to the job queue of corresponding firm in sector 2
+		EXEC_EXTS( it->ptr, extFirm2, candidates, push_back, applic );
+
+RESULT( v[7] )
 
 
 EQUATION( "_w" )

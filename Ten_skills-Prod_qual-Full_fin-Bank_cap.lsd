@@ -722,7 +722,7 @@ Param: rD 0 n + n n	0
 Param: rT 0 n + n n	0.01
 Param: rTchg 0 n + n n	0.025
 Func: adjBankRank 0 n + n n
-Var: Bda 0 n + n n
+Var: Bda 0 s + n n
 Var: BadDeb 0 s + n n
 Var: BadDebAcc 0 n + n n
 Var: DebRestSup1 0 n + n n
@@ -730,7 +730,7 @@ Var: DebRestSup2 0 n + n n
 Var: DebRestTot1 0 s + n n
 Var: DebRestTot2 0 s + n n
 Var: Depo 0 s + n n
-Var: Loans 0 n + n n
+Var: Loans 0 s + n n
 Var: NWb 0 s + n n
 Var: PiB 0 s + n n
 Var: TC 0 s + n n
@@ -1058,7 +1058,7 @@ Param: GammaCost 0 n + n n	0.1
 Param: delta 0 n + n n	0
 Param: epsilon 0 n + n n	0.02
 Param: kappa 0 n + n n	1
-Param: lambda 0 n + n n	0.2
+Param: lambda 0 n + n n	0.1
 Param: omega 0 n + n n	0
 Param: omegaPreChg 0 n + n n	2
 Param: omegaPostChg 0 n + n n	5
@@ -4178,7 +4178,7 @@ END_DESCRIPTION
 Parameter_lambda
 Parameter of the job search probability equation (individual) (>0)
 _INIT_
-All 1 instances equal to 0.2.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_omega
@@ -4589,7 +4589,6 @@ END_DESCRIPTION
 
 Parameter_wrLogSD
 Requested log-wages standard deviation
-
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION

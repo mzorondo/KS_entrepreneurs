@@ -176,6 +176,7 @@ if ( j % i != 0 )								// F2 has to be a multiple of F1
 {
 	LOG( "\n Warning: F20 has to be a multiple of F10, adjusting F20!" );
 	j -= j % i;									// adjust downward
+	j = max( j, i );							// no lower than F10
 }
 WRITES( cur1, "F10", i );
 WRITES( cur2, "F20", j );

@@ -24,7 +24,8 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gbailout", "Gtrain", "Tax", "Deb", "BadDeb", "TC" )
+              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+              "Loans", "Bda" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
@@ -347,7 +348,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   cat( "\nProcessing experiments and generating reports...\n")
 
   #
-  # ------ GDP, consumption and investment Graphs ------
+  # ------ GDP, consumption and investment cases comparison charts ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -428,49 +429,168 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
   #
-  # ------ Tax, government expenditure and debt ------
+  # ------ Tax & government expenditures in GDP terms ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] ),
-                       log0( Adata[[k]]$G[ TmaskPlot ] ),
-                       log0( Adata[[k]]$Gtrain[ TmaskPlot ] ),
-                       log0( Adata[[k]]$Deb[ TmaskPlot ] ) )
+    exps[[k]] <- list( Adata[[k]]$Tax[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                       Adata[[k]]$G[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                       Adata[[k]]$Gtrain[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( log0( mdata[[k]]$Tax[ TmaskPlot ] ),
-                      log0( mdata[[k]]$G[ TmaskPlot ] ),
-                      log0( mdata[[k]]$Gtrain[ TmaskPlot ] ),
-                      log0( mdata[[k]]$Deb[ TmaskPlot ] ) )
-    max[[k]] <- list( log0( Mdata[[k]]$Tax[ TmaskPlot ] ),
-                      log0( Mdata[[k]]$G[ TmaskPlot ] ),
-                      log0( Mdata[[k]]$Gtrain[ TmaskPlot ] ),
-                      log0( Mdata[[k]]$Deb[ TmaskPlot ] ) )
+    min[[k]] <- list( mdata[[k]]$Tax[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      mdata[[k]]$G[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      mdata[[k]]$Gtrain[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Tax[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      Mdata[[k]]$G[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      Mdata[[k]]$Gtrain[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$G[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Gtrain[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Deb[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] / sqrt( nSize ) ) )
-    hi[[k]] <- list( log0( Adata[[k]]$Tax[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$G[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Gtrain[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[k]]$Deb[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] / sqrt( nSize ) ) )
+    lo[[k]] <- list( Adata[[k]]$Tax[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$G[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Gtrain[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Tax[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Tax[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$G[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$G[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Gtrain[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Gtrain[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Log Government income, expenditure and debt",
-              tit = "Government tax income, expenditure and debt", subtit = paste( "MC runs =", nSize ),
-              leg2 = c( "Tax income", "Total expenditure", "Training expenditure", "Public debt" ) )
+              lty = lTypes, xlab = "Time", ylab = "Log government tax income and expenditure over GDP",
+              tit = "Government income and expenditure on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Tax", "Total expenditure", "Training expenditure" ) )
+
+  #
+  # ------ Government deficit in GDP terms------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Def[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Def[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Def[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Def[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Def[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Def[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Def[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Government deficit over GDP",
+              tit = "Government deficit on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Deficit" ) )
+
+  #
+  # ------ Government debt and total credit supply in GDP terms ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$TC[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                       Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$TC[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      mdata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$TC[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      Mdata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$TC[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$TC[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$TC[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$TC[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Total credit supply and government debt over GDP",
+              tit = "Total credit supply and government debt on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Total credit", "Gov. debt" ) )
+
+  #
+  # ------ Total Credit, loans and bad debt in GDP terms ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Loans[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                       Adata[[k]]$BadDeb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Loans[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      mdata[[k]]$BadDeb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Loans[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ],
+                      Mdata[[k]]$BadDeb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Loans[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Loans[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$BadDeb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$BadDeb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Loans[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Loans[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$BadDeb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$BadDeb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Total banks loans and bad debt over GDP",
+              tit = "Total loans and bad debt on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Loans", "Bad debt" ) )
+
+  #
+  # ------ Banks fragility (Bda) ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Bda[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Bda[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Bda[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Bda[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Bda[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Bda[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Bda[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Accumulated banks bad debt over assets",
+              tit = "Financial fragility",
+              subtit = paste( "MC runs =", nSize ) )
 
   #
   # ------ Capacity utilization and labor market participation rates ------
@@ -615,6 +735,30 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg2 = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ------ Gini index ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$wGini[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$wGini[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Workers' income Gini index",
+              tit = "Gini index",
+              subtit = paste( "MC runs =", nSize ) )
 
   #
   # ------ Average tenure and vintage skills ------
@@ -770,7 +914,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg2 = c( "Consumption-good sector", "Capital-good sector" ) )
 
   #
-  # ------ Firms net entry in the market ------
+  # ------ Firms net entry trend in the market ------
   #
 
   netEntTrd1 <- netEntTrd2 <- list( )
@@ -820,7 +964,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time", ylab = "Number of net entrant firms (HP-filtered)",
-              tit = "Net entry of firms in the market",
+              tit = "Net entry of firms trend",
               subtit = paste( "MC runs =", nSize ),
               leg2 = c( "Consumption-good sector", "Capital-good sector" ) )
 
@@ -872,30 +1016,6 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               lty = lTypes, xlab = "Time", ylab = "Weighted average mark-up rate",
               tit = "Mark-up average",
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
-
-  #
-  # ------ Gini index ------
-  #
-
-  exps <- min <- max <- lo <- hi <- list( )
-  # select data to plot
-  for( k in 1 : nExp ){
-    # MC averages
-    exps[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] )
-    # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$wGini[ TmaskPlot ] )
-    max[[k]] <- list( Mdata[[k]]$wGini[ TmaskPlot ] )
-    # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$wGini[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$wGini[ TmaskPlot ]  / sqrt( nSize ) )
-  }
-
-  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Workers' income Gini index",
-              tit = "Gini index",
-              subtit = paste( "MC runs =", nSize ) )
 
   #
   # ====== STATISTICS GENERATION ======
@@ -1372,7 +1492,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ){
 
     statErgo <- ergod.test.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
-                                  vars = statErgo.vars )
+                                vars = statErgo.vars )
 
     # plot table
     textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
@@ -1525,8 +1645,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nRunning experiments comparison...\n")
 
-  numStats <- 23 # number of statistics to run comparison
-
+  numStats <- 99
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )
   n <- array( dim = c( numStats, nExp ) )
@@ -1633,69 +1752,139 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Inflation"
+    units[[ stat ]] <- "Consumer prices index average growth rate"
+    temp <- mcData[[k]][ TmaskStat, "diff_cpi", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Tax"
+    units[[ stat ]] <- "Government tax income over GDP"
+    temp <- mcData[[k]][ TmaskStat, "Tax", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Gov. total expenditure"
+    units[[ stat ]] <- "Total government expenditure over GDP"
+    temp <- mcData[[k]][ TmaskStat, "G", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Gov. training expenditure"
+    units[[ stat ]] <- "Government training expenditure over GDP"
+    temp <- mcData[[k]][ TmaskStat, "Gtrain", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Government deficit"
+    units[[ stat ]] <- "Government deficit over GDP"
+    temp <- mcData[[k]][ TmaskStat, "Def", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Government debt"
+    units[[ stat ]] <- "Government debt over GDP"
+    temp <- mcData[[k]][ TmaskStat, "Deb", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Credit supply"
+    units[[ stat ]] <- "Total banks credit supply over GDP"
+    temp <- mcData[[k]][ TmaskStat, "TC", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Loans"
+    units[[ stat ]] <- "Total banks loans over GDP"
+    temp <- mcData[[k]][ TmaskStat, "Loans", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Bad debt"
+    units[[ stat ]] <- "Total banks bad debt over GDP"
+    temp <- mcData[[k]][ TmaskStat, "BadDeb", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Financial fragility"
+    units[[ stat ]] <- "Accumulated banks bad debt over assets"
+    temp <- mcData[[k]][ TmaskStat, "Bda", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Capacity utilization"
     units[[ stat ]] <- "Average capacity utilization rate in sector 2"
     temp <- mcData[[k]][ TmaskStat, "Qu2e", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Productivity growth"
-    units[[ stat ]] <- "Average productivity growth rate"
-    # Calculates periodic productivity growth rates for each MC series
-    for(j in 1 : nSize)
-      for(i in TmaskStat)
-        if(i == 1) {
-          temp[i - warmUpStat,j] <- 0
-        } else
-          temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"Am",j]) -
-                                       log0(mcData[[k]][i - 1,"Am",j]))
-    # Remove +/-infinite values and replace by +/-1
-    temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)])
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Innovation"
-    units[[ stat ]] <- "Innovating firms share in sector 1"
-    temp <- mcData[[k]][ TmaskStat, "Inntot2", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Imitation"
-    units[[ stat ]] <- "Imitating firms share in sector 1"
-    temp <- mcData[[k]][ TmaskStat, "Immtot2", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Inflation"
-    units[[ stat ]] <- "Consumer prices index growth rate"
-    temp <- mcData[[k]][ TmaskStat, "diff_cpi", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -1737,9 +1926,35 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Unemployment excluding discouraged workers"
+    units[[ stat ]] <- "Average unemployment rate"
+    temp <- mcData[[k]][ TmaskStat, "Ue", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Vacancy"
     units[[ stat ]] <- "Average net vacancy rate"
     temp <- mcData[[k]][ TmaskStat, "V", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Entry rate of labor"
+    units[[ stat ]] <- "Hires over total labor force"
+    temp <- mcData[[k]][ TmaskStat, "Lentry", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -1815,6 +2030,53 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Productivity growth"
+    units[[ stat ]] <- "Average productivity growth rate"
+    # Calculates periodic productivity growth rates for each MC series
+    for(j in 1 : nSize)
+      for(i in TmaskStat)
+        if(i == 1) {
+          temp[i - warmUpStat,j] <- 0
+        } else
+          temp[i - warmUpStat,j] <- (log0(mcData[[k]][i,"Am",j]) -
+                                       log0(mcData[[k]][i - 1,"Am",j]))
+    # Remove +/-infinite values and replace by +/-1
+    temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)])
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Innovation"
+    units[[ stat ]] <- "Innovating firms share in sector 1"
+    temp <- mcData[[k]][ TmaskStat, "Inntot2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Imitation"
+    units[[ stat ]] <- "Imitating firms share in sector 1"
+    temp <- mcData[[k]][ TmaskStat, "Immtot2", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Market concentration"
     units[[ stat ]] <- "Stadardized Herfindahl-Hirschman index in sector 2"
     temp <- mcData[[k]][ TmaskStat, "H2", ]
@@ -1853,35 +2115,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     n[ stat, k ] <- bPlotStats$n
     conf[ stat, , k ] <- bPlotStats$conf
     out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Entry rate of labor"
-    units[[ stat ]] <- "Hires over total labor force"
-    temp <- mcData[[k]][ TmaskStat, "Lentry", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
-
-    stat <- stat + 1
-    names[[ stat ]] <- "Unemployment excluding discouraged workers"
-    units[[ stat ]] <- "Average unemployment rate"
-    temp <- mcData[[k]][ TmaskStat, "Ue", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    x <- colMeans( temp, na.rm = TRUE )
-    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
-    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
-    statsBp[ stat, , k ] <- bPlotStats$stats
-    n[ stat, k ] <- bPlotStats$n
-    conf[ stat, , k ] <- bPlotStats$conf
-    out[[ stat, k ]] <- bPlotStats$out
   }
 
+  # remove unused stats space
+  numStats <- stat
+  stat <- stat + 1
+  statsTb <- statsTb[ - ( stat : 99 ), , ]
+  statsBp <- statsBp[ - ( stat : 99 ), , ]
+  n <- n[ - ( stat : 99 ), ]
+  conf <- conf[ - ( stat : 99 ), , ]
+  out <- out[ - ( stat : 99 ), ]
   rm( temp, x )
+
 
   # ---- Build experiments statistics table and performance comparison chart ----
 
@@ -1890,32 +2135,53 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   perf.comp <- statsTb[ , 1, 1 ]
   perf.names <- c( "Baseline[1]" )
 
-  if( nExp > 1 ){
+  # Print whisker plots for each statistics
 
-    # Print graphics for each statistics
+  for( stat in 1 : numStats ) {
 
-    for( stat in 1 : numStats){
-
-      # build the outliers vectors
-      outVal <- outGrp <- vector( "numeric" )
-      for( k in 1 : nExp )
-        if( length( out[[ stat, k ]] ) > 0 ) {
-          outVal <- append( outVal, out[[ stat, k ]] )
-          outGrp <- append( outGrp, rep( k, length( out[[ stat, k ]] ) ) )
-        }
-
-      listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
-                      out = outVal, group = outGrp, names = legends )
-      title <- names[[ stat ]]
-      subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
-                                              .(nSize), " / period = ", .(warmUpStat), " - ", .(nTsteps), " )" ) ) )
-      tryCatch( bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
-                     sub = subTitle, ylab = units[[ stat ]] ),
-                error = function( e ) {
-                  warning( "In boxplot (bxp): problem while plotting: ", title, "\n\n" )
-                  textplot( paste( "Plot for <", title, "> failed." ) )
-                } )
+    # find max/mins for all experiments
+    LowLim <- Inf
+    upLim <- -Inf
+    for( k in 1 : nExp ) {
+      if( conf[ stat, 1, k ] < LowLim )
+        lowLim <- conf[ stat, 1, k ]
+      if( conf[ stat, 2, k ] > upLim )
+        upLim <- conf[ stat, 2, k ]
     }
+    upLim <- upLim + ( upLim - lowLim )
+    lowLim <- lowLim - ( upLim - lowLim )
+
+    # build the outliers vectors
+    outVal <- outGrp <- vector( "numeric" )
+    for( k in 1 : nExp ) {
+      if( length( out[[ stat, k ]] ) == 0 )
+        next
+      outliers <- vector( "numeric" )
+      for( i in 1 : length( out[[ stat, k ]] ) ) {
+        if( out[[ stat, k ]][ i ] < upLim &&
+            out[[ stat, k ]][ i ] > lowLim )
+          outliers <- append( outliers, out[[ stat, k ]][ i ] )
+      }
+      if( length( outliers ) > 0 ) {
+        outVal <- append( outVal, outliers )
+        outGrp <- append( outGrp, rep( k, length( outliers ) ) )
+      }
+    }
+
+    listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
+                    out = outVal, group = outGrp, names = legends )
+    title <- names[[ stat ]]
+    subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
+                                            .(nSize), " / period = ", .(warmUpStat), " - ", .(nTsteps), " )" ) ) )
+    tryCatch( bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
+                   sub = subTitle, ylab = units[[ stat ]] ),
+              error = function( e ) {
+                warning( "In boxplot (bxp): problem while plotting: ", title, "\n\n" )
+                textplot( paste( "Plot for <", title, "> failed." ) )
+              } )
+  }
+
+  if( nExp > 1 ){
 
     # Create 2D stats table and performance comparison table
 
