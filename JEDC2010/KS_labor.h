@@ -24,6 +24,9 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 
 	if ( LD2dtot + LD1dtot > LSe )
 	{
+		if ( LSe < 1 )
+			PLOG( "\n ERROR: LSe==0 (t=%d): LD1rdtot=%.2g", t, LD1rdtot );
+		
 		if ( LD2dtot > 1.5 * LS || LD1dtot > 0.5 * LS )
 			LOG( "\n Severe labor shortage (t=%d): LD1dtot=%.2gxLS LD2dtot=%.2gxLS", t, LD1dtot / LS, LD2dtot / LS );
 		

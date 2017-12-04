@@ -440,7 +440,6 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			}
 			else									// Entra impresa medio piccola
 			{
-
 				rnd = Phi1 + RND * ( Phi2 - Phi1 );	// Estraggo da U(Kinf,Ksup)
 				Ke(j) = rnd * Km;					// Impresa entra con frazione K medio
 				Ke(j) = floor(Ke(j) / dim_mach) * dim_mach;	// Arrotondo per difetto

@@ -134,34 +134,33 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	}
 	
 	double shortage = 1;								// no shortage scaling
-	#define RD_LIMIT 0.2
-	if ( LD1rdtot > RD_LIMIT * LS )						// hard limit in R&D (20% of total labor supply)
+	if ( LD1rdtot > LD1max * LS )						// hard limit in sector 1
 	{
-		shortage = RD_LIMIT * LS / LD1rdtot;			// shortage factor
+		shortage = LD1max * LS / LD1rdtot;				// shortage factor
 		LOG( "\n R&D labor shortage (t=%d): shortage=%.3lf", t, shortage );
 	}
 
 	LD1rdtot = 0;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
-	{
-		int laborShort = ( 1 - shortage ) * Ld1rd( i ); // adjust to labor shortage
+	{ 	// adjust to labor shortage
+		double laborShort = ceil( ( 1 - shortage ) * Ld1rd( i ) );
 		Ld1rd( i ) -= laborShort;						// adjust firm R&D labor
 		RD( 1, i ) -= laborShort * w1( i ); 			// adjust R&D expense
 		
-		if (flagRD == 0)								// R&D nominale (utilizza fatturato)
+		if ( flagRD == 0 )								// R&D nominale (utilizza fatturato)
 		{
-			RDin(i) = RD(1, i)*xi;
-			RDim(i) = RD(1, i)*(1 - xi);
+			RDin(i) = RD(1, i) * xi;
+			RDim(i) = RD(1, i) * ( 1 - xi );
 			if ( t == 1 )
 				LOG( "\n Innovation driven by sales (success rate -> 100%%%%)" );
 		}
 		else											// R&D reale (utilizza lavoratori)
 		{
-			double LSgrowth = ( LS - LS0 ) / LS0;			// labor supply historical growth
-			int adjustedLdRd = Ld1rd(i) / ( 1 + LSgrowth );	// normalized R&D labor demand
-			RDin(i) = adjustedLdRd*xi;						// use normalized R&D
-			RDim(i) = adjustedLdRd*(1 - xi);				// to avoid Inn/Imm -> 1
+			double LSgrowth = ( LS - LS0 ) / LS0;		// labor supply historical growth
+			double adjustedLdRd = round( Ld1rd(i) / ( 1 + LSgrowth ) );	// normalized R&D labor demand
+			RDin(i) = adjustedLdRd * xi;				// use normalized R&D
+			RDim(i) = adjustedLdRd * ( 1 - xi );		// to avoid Inn/Imm -> 1
 		}
 
 		LD1rdtot += Ld1rd( i );							// Domanda lavoro aggregata R&D

@@ -81,7 +81,12 @@ void INVEST( void )									// Investimenti
 			if ( flagFeedLaborMkt == 1 && ind_ee2(j) == 0 && t > 2 )
 				A2e(j) = A2p(j);
 			else
-				A2e(j) = A2(j);
+			{
+				if ( A2(j) > 0 )
+					A2e(j) = A2(j);
+				else
+					A2e(j) = Am2;
+			}
 			
 			c2e(j) = c2(1, j) / s2(j);				// adjust cost to labor skills
 		}
@@ -542,7 +547,7 @@ void PRODORD( void )					// Calcola produzione effettiva e ordini investimenti
 	EI(1, j) = max( EI(1, j), 0 );					// round up to make sure is positive
 	SI(1, j) = max( SI(1, j), 0 );
 	I(1, j) = EI(1, j) + SI(1, j);					// Investimenti domandati totali impresa
-	
+
 	if (flag < 2)
 		if (EI(1, j) < EId(j) || SI(1, j) < SId(j))
 			flag = 1;

@@ -140,8 +140,18 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 			else 
 				mu2( 1, j ) = mu2( 2, j );
 			
-			if ( ( mu2(1, j) <= 0 || mu2(1, j) >= 1 ) )
-				LOG( "\n Mark-up fuori range 0-1 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+			if ( ( mu2( 1, j ) <= 0 || mu2( 1, j ) >= 1 ) )
+			{
+				if ( mu2( 1, j ) < 10 )
+				{
+					LOG( "\n Mark-up out of 0-1 range (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+				}
+				else
+				{
+					LOG( "\n Mark-up over 10, limited to 10 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+					mu2( 1, j ) = 10;
+				}
+			}
 			
 			p2(1, j) = ( 1 + mu2(1, j) ) * c2(1, j) / s2(j);		// Nuovo prezzo (considering last period skills)
 			if (p2(1, j) < pmin)

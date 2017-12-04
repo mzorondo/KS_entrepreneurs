@@ -247,8 +247,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		Nm(1, j) = N(1, j) * p2(1, j);
 		if ( N(1, j) < 0 )
 		{
-			if (  N(1, j) < -1 )
-				PLOG( "\n ERROR: negative inventories (t=%d/firm2=%d): N=%.3g", t, j, N(1, j) );
+			// handle rounding errors when Q2/D2 are larger than 2^53
+			if (  ( D2(1, j) < 9e+015 && N(1, j) < -1 ) || - N(1, j) > 1e-010 * D2(1, j) )
+				PLOG( "\n ERROR: negative inventories (t=%d/firm2=%d): N=%.3g D2=%.3g", t, j, N(1, j), D2(1, j) );
 			N(1, j) = 0;
 			Nm(1, j) = 0;
 		}

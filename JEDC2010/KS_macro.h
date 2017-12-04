@@ -228,9 +228,14 @@ void MACRO(void)									// Calcolo variabili macro
 	if ( ppi(1) < 0.01 )
 		LOG( "\n ppi < 0.01 (t=%d): ppi=%.4lf", t, ppi(1) );
 
-	A1logm /= F1(1);
-	H1 = (H1 - 1 / F1(1)) / (1 - 1 / F1(1));		// Riscalo Herfindahl
-
+	if ( F1(1) <= 1 )
+		H1 = 1;											// monopoly
+	else
+		H1 = ( H1 - 1 / F1(1) ) / ( 1 - 1 / F1(1) );	// Riscalo Herfindahl
+	
+	if ( F1(1) > 0 )
+		A1logm /= F1(1);
+	
 	if (Am(1) <= 0)
 		Am(1) = Am(2);
 
