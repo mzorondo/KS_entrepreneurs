@@ -138,7 +138,7 @@ void MACRO(void)									// Calcolo variabili macro
 		else 
 		{
 			f1(1, i) = f1(2, i);
-			ppi(1) += p1(1, i) * f1(2, i);
+			ppi(1) = ppi(2);
 			Am1 += A1(i) * f1(2, i);
 			Am1bis += B(i) * f1(2, i);
 		}

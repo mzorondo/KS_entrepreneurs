@@ -1778,7 +1778,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Gov. total expenditure"
+    names[[ stat ]] <- "Government total expenditure"
     units[[ stat ]] <- "Total government expenditure over GDP"
     temp <- mcData[[k]][ TmaskStat, "G", ] / mcData[[k]][ TmaskStat, "GDP", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -1791,7 +1791,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Gov. training expenditure"
+    names[[ stat ]] <- "Government training expenditure"
     units[[ stat ]] <- "Government training expenditure over GDP"
     temp <- mcData[[k]][ TmaskStat, "Gtrain", ] / mcData[[k]][ TmaskStat, "GDP", ]
     temp[ ! is.finite( temp ) ] <- NA

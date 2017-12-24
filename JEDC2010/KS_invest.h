@@ -11,7 +11,6 @@ void INVEST( void )									// Investimenti
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
-		
 		if ( flagENTRY >= 2 && Ke( j ) > 0 )		// Se impresa e entrata periodo t-1
 		{											// si deve comprare il K
 			Ne( j ) = 0;
@@ -21,6 +20,12 @@ void INVEST( void )									// Investimenti
 		}
 		else
 		{
+			if ( ! ( K( j ) >= 0 ) )				// test for negative and NaN
+			{
+				PLOG( "\n ERROR: invalid K (t=%d/firm2=%d): K=%.3g", t, j , K( j ) );
+				K( j ) = 0;
+			}
+			
 			if ( Kexp( j ) == 1 && flagENTRY >= 2 )	// Se impresa entra periodo t-2
 			{
 				De( 1, j ) = u * K( j );			// De = u*K
@@ -227,10 +232,18 @@ void SCRAP_OLD( void )								// scrap unused old machines
 				}
 			}
 
+	effScrap = round( effScrap );
 	if ( effScrap > 0 )
 	{
 		// adjust current capital according to the effective scrapping done
-		n_mach( j ) -= round( effScrap );
+		if ( ! ( n_mach( j ) >= effScrap ) )		// test valid scrap and non-NaN
+		{
+			PLOG( "\n ERROR: invalid scrapping (t=%d/firm2=%d): effScrap=%.3g n_mach=%.3g", t, j , effScrap, n_mach( j ) );
+			n_mach( j ) = 0;
+		}
+		else
+			n_mach( j ) -= effScrap;
+		
 		K( j ) = n_mach( j ) * dim_mach;
 	}
 }
@@ -326,11 +339,21 @@ void COSTPROD( void )  			// Calcola costo unitario investimenti di rimpiazzo de
 				contmach += g_c[tt - 1][i - 1][j - 1];
 			}
 
-	if ( ( int ) machtemp != 0 || ( int ) K(j) == 0)
+	machtemp = floor( machtemp );
+	if ( machtemp != 0 )
 	{
-		LOG( "\n K != g (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp);
-		n_mach(j) = round( contmach );
-		K(j)=n_mach(j)*dim_mach;
+		LOG( "\n Adjusting K matrix (t=%d/firm2=%d): extra_mach=%d", t, j, ( int ) machtemp );
+		
+		contmach = round( contmach );
+		if ( ! ( contmach >= 0 ) )					// test for negative and NaN
+		{
+			PLOG( "\n ERROR: invalid machine count (t=%d/firm2=%d): contmach=%d n_mach=%d", t, j , ( int ) contmach, ( int ) n_mach(j) );
+		}
+		else
+		{
+			n_mach(j) = contmach;
+			K(j) = n_mach(j) * dim_mach;
+		}
 	}
 
 	while (nmp_temp > 0)							// Cicla finche non troviamo il mix di macchine

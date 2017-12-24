@@ -219,8 +219,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			ueff(j) = Q2(1, j) / K(j);					// % utilizzo capacita produttiva
 		
 		if ( Q2(1, j) > 1.01 * K(j) )
-			PLOG( "\n ERROR: Q2 > K (t=%d/firm2=%d): Q2=%.3g K=%.3g", 
-				  t, j, Q2(1, j), K(j) );
+			PLOG( "\n ERROR: Q2 > K (t=%d/firm2=%d): Q2=%.3g K=%.3g", t, j, Q2(1, j), K(j) );
 
 		Qtot2 += Q2(1, j);
 		

@@ -69,9 +69,12 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{				 									// Imprese ricevono macchine, 
-		K(j) += EI(2, j);								// aggiornano stock di capitale e
-														// scrappano macchine che hanno costo produzione superiore
-		for ( i = 1; i <= F1max; ++i )		  			// prezzo del periodo precedente
+		if ( K(j) >= 0 && EI(2, j) >= 0 )				// aggiornano stock di capitale e
+			K(j) += EI(2, j);							// scrappano macchine che hanno costo produzione
+		else											// superiore prezzo del periodo precedente
+			PLOG( "\n ERROR: invalid expansion investment (t=%d/firm2=%d): EI=%.3g K=%.3g", t, j , EI(2, j), K(j) );
+		
+		for ( i = 1; i <= F1max; ++i )
 			for ( tt = t0; tt <= t; ++tt )				// run over vintages from firms operating or not
 				if ( A( tt, i ) > 0 )					// only if vintage was actually produced
 				{
@@ -83,15 +86,16 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 
 					if (g[tt - 1][i - 1][j - 1] > 0 && w2(j) / ( skill * A(tt, i) ) > p2(2, j) && flagPC == 1)
 					{
-						PLOG( "\n ERROR: c > p2 (t=%d/firm2=%d)!", t, j );
+						PLOG( "\n ERROR: c > p2 (t=%d/firm2=%d): w2=%.3g p2=%.3g", t, j, w2(j), p2(2, j) );
 						K(j) -= g[tt - 1][i - 1][j - 1] * dim_mach;
 						g[tt - 1][i - 1][j - 1] = 0;
 						g_c[tt - 1][i - 1][j - 1] = 0;
 						gtemp[tt - 1][i - 1][j - 1] = 0;
-						if (K(j) <= 0 && Ke(j) <= 0)
-							PLOG( "\n ERROR: K <= 0 (t=%d/firm2=%d)!", t, j );
 					}
 				}
+				
+		if ( ! ( K(j) >= 0 ) )							// test for negative and NaN
+			PLOG( "\n ERROR: K < 0 (t=%d/firm2=%d): K=%.3g Ke=%.3g", t, j, K(j), Ke(j) );
 	}
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
@@ -116,7 +120,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 							A2(j) += skill * A(tt, i)*g[tt - 1][i - 1][j - 1] / n_mach(j);
 						}
 			
-			if ( c2(1, j) <= 0 || A2(j) <= 0 || is_nan( c2(1, j) ) || is_nan( A2(j) ) )
+			if ( ! ( c2(1, j) > 0 ) || ! ( A2(j) > 0 ) )// test for positive and non-NAN
 			{
 				if ( n_mach(j) > 0 )
 					LOG( "\n Invalid c2 or A2 (t=%d/firm2=%d)", t, j );
@@ -165,8 +169,8 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{																		// Se impresa che produce beni di consumo non ha
-		if ( fornit(j) < 1 || fornit(j) > F1max || is_nan( fornit( j ) ) )	// il fornitore, perche e morto nel turno precedente
-		{																	// ne ottiene uno in maniera random
+		if ( ! ( fornit(j) >= 1 ) || fornit(j) > F1max )// il fornitore, perche e morto nel turno precedente
+		{												// ne ottiene uno in maniera random
 			if ( fornit( j ) != 0 )						// not a trivial exit?	
 				LOG( "\n Invalid machine supplier (t=%d/firm2=%d): fornit=%.0lf", t, j, fornit( j ) );
 			fornit(j) = rni = DRAW_FIRM( 1, false );	// random draw operating firms
@@ -282,11 +286,21 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 					contmach += g[tt - 1][i - 1][j - 1];
 				}
 
-		if ( ( int ) machtemp != 0)
+		machtemp = floor( machtemp );
+		if ( machtemp != 0 )
 		{
-			LOG( "\n Adjusting K matrix (t=%d/firm2=%d): extra_mach=%.0lf", t, j, machtemp );
-			n_mach(j) = round( contmach );
-			K(j)=n_mach(j)*dim_mach;
+			LOG( "\n Adjusting K matrix (t=%d/firm2=%d): extra_mach=%d", t, j, ( int ) machtemp );
+			
+			contmach = round( contmach );
+			if ( ! ( contmach >= 0 ) )				// test for negative and NaN
+			{
+				PLOG( "\n ERROR: invalid machine count (t=%d/firm2=%d): contmach=%d n_mach=%d", t, j , ( int ) contmach, ( int ) n_mach(j) );
+			}
+			else
+			{
+				n_mach(j) = contmach;
+				K(j) = n_mach(j) * dim_mach;
+			}
 		}
 	}
 }

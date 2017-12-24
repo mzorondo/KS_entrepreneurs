@@ -125,8 +125,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		double newKcost = 0;
 		if ( K( bestFirm ) < K0 * ppi( 1 ) )		// if too few machines, provide new machines
 		{
-			int newMach = floor( K0 * ppi( 1 ) / dim_mach );
-			n_mach( bestFirm ) += newMach;
+			double newMach = floor( K0 * ppi( 1 ) / dim_mach );
+			n_mach( bestFirm ) += min( newMach, 1000 );
 			K( bestFirm ) = n_mach( bestFirm ) * dim_mach;
 			i = fornit( bestFirm ) = DRAW_FIRM( 1, true );
 			Match( bestFirm, i ) = 1;
@@ -542,11 +542,21 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 					contmach += g[tt - 1][i - 1][j - 1];
 				}
 
+		machtemp = floor( machtemp );
 		if ( machtemp != 0 )
 		{
-			LOG( "\n K != g[] (t=%d/firm2=%d): extra_mach=%.2lf", t, j, machtemp);
-			n_mach(j) = round( contmach );
-			K(j) = n_mach(j) * dim_mach;
+			LOG( "\n Adjusting K matrix (t=%d/firm2=%d): extra_mach=%d", t, j, ( int ) machtemp );
+			
+			contmach = round( contmach );
+			if ( ! ( contmach >= 0 ) )				// test for negative and NaN
+			{
+				PLOG( "\n ERROR: invalid machine count (t=%d/firm2=%d): contmach=%d n_mach=%d", t, j , ( int ) contmach, ( int ) n_mach(j) );
+			}
+			else
+			{
+				n_mach(j) = contmach;
+				K(j) = n_mach(j) * dim_mach;
+			}
 		}
 	}
 	
