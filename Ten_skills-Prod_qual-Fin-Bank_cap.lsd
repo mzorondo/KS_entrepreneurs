@@ -255,7 +255,7 @@ Label Root
 			Param: f2trdChg
 			Param: nexit2
 			Param: u
-			Param: w2BonusShr
+			Param: psi6
 			Param: x22inf
 			Param: x22sup
 			Param: dim_mach
@@ -864,7 +864,7 @@ Param: f2minPostChg 0 n + n n	0
 Param: f2trdChg 0 n + n n	0
 Param: nexit2 0 n + n n	1
 Param: u 0 n + n n	0.75
-Param: w2BonusShr 0 n + n n	0.2
+Param: psi6 0 n + n n	0.2
 Param: x22inf 0 n + n n	-0.15
 Param: x22sup 0 n + n n	0.15
 Param: dim_mach 0 n + n n	40
@@ -2929,7 +2929,7 @@ _INIT_
  All 1 instances equal to 0.75.
 END_DESCRIPTION
 
-Parameter_w2BonusShr
+Parameter_psi6
 Share of firm free cash flow paid as bonus to workers in very profitable firms in sector 2 (in [0, 1])
 _INIT_
 All 1 instances equal to 0.2.

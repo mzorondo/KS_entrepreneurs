@@ -155,4 +155,4 @@ double alpha1A2;		// level of opportunities of learning-by-using for firms
 double alpha2A2;		// parameter defining the minimum learning-by-owning level for firms
 double beta1A2;			// parameter controlling the appropriability of learning-by-using skills for firms
 
-double w2BonusShr;		// share of firm free cash flow paid as bonus to workers in very profitable firms
+double psi6;		// share of firm free cash flow paid as bonus to workers in very profitable firms

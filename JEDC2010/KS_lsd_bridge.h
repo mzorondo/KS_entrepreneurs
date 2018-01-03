@@ -413,7 +413,7 @@ WRITE_COUNTRY( usup, V( "usup" ) );
 WRITE_COUNTRY( ustar, V( "ustar" ) );
 WRITE_COUNTRY( w0, V( "w0" ) );
 WRITE_COUNTRY( w0min, V( "w0min" ) );
-WRITE_COUNTRY( w2BonusShr, V( "w2BonusShr" ) );
+WRITE_COUNTRY( psi6, V( "psi6" ) );
 WRITE_COUNTRY( x0, V( "x0" ) );
 WRITE_COUNTRY( x1inf, V( "x1inf" ) );
 WRITE_COUNTRY( x1sup, V( "x1sup" ) );

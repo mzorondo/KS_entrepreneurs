@@ -271,7 +271,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		{			
 			// check if above-average profits and pay bonus to workers
 			if ( K( j ) > 0 && Pi2( j ) / K( j ) > Pi2rateAvg )
-				B2tot += B2( j ) = w2BonusShr * Pi2( j ) * ( 1 - tr );
+				B2tot += B2( j ) = psi6 * Pi2( j ) * ( 1 - tr );
 			// limit dividents to net profits after bonus payments
 			Divtot( 1 ) += div2( j ) = min( d2 * Pi2( j ) * ( 1 - tr ), Pi2( j ) * ( 1 - tr ) - B2( j ) );
 			Tax( 1 ) += tr * Pi2 ( j );					// tasse

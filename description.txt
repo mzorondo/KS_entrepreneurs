@@ -220,7 +220,7 @@ Tr = maximum periods a worker may stay in a firm (before "retiring") (0=no retir
 Ts = number of memory periods for satisfying wage moving average (0-4, 0=no memory and ws=wR)
 w0 = initial wage of employed workers
 w0min = initial minimum wage imposed on firms when hiring
-w2BonusShr = share of firm free cash flow paid as bonus to workers in very profitable firms
+psi6 = share of firm free cash flow paid as bonus to workers in very profitable firms
 tr = tax rate to pay for unemployment benefit & training
 epsilon = wage increment request
 psi2/psi4 = global and firm-level wage indexation to productivity
