@@ -45,6 +45,11 @@ all.NA <- function( x ) {
   apply( x, 1, function( x ) all( is.na( x ) ) )
 }
 
+# expand is.nan to handle data frames
+is.nan.data.frame <- function( x ) {
+  do.call( cbind, lapply( x, is.nan ) )
+}
+
 # Redefine log with NA instead of -Inf
 logNA <- function(x){
   try( y <- log(x), silent = TRUE )
@@ -68,8 +73,13 @@ t.test0 <- function( x, mu = 0, conf.level = 0.95 ){
 }
 
 # Standard error for a sample
-se <- function( x ){
-  return( sd( x, na.rm = TRUE ) / sqrt( length( x[ ! is.na( x ) ] ) ) )
+se <- function( x, na.rm = TRUE ){
+  if( na.rm )
+    n <- length( x[ ! is.na( x ) ] )
+  else
+    n <- length( x )
+
+  return( sd( x, na.rm = na.rm ) / sqrt( n ) )
 }
 
 # Rounding and formatting numbers for tables

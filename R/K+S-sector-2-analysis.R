@@ -12,7 +12,7 @@
 
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
-nExp <- 1                             # number of experiments (partially build)
+nExp <- 1                             # number of experiments
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
@@ -22,11 +22,11 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2",
-              "_Q2e", "_L2e" )
+              "_Q2e", "_L2e", "_f2e" )
 addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
                  "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
-                 "normRWpreChg2", "normRWpostChg2", "f2", "lA2" )
+                 "normRWpreChg2", "normRWpostChg2", "f2", "lA2", "lrwAvg2" )
 sector <- "( Consumption-goods sector )"
 
 
@@ -77,7 +77,6 @@ cat( " Re-use data files =", savDat, "\n" )
 
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
-library( abind, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
 
 # ---- Read data files ----
@@ -116,7 +115,7 @@ cat( " Number of variables =", origNvar, "\n\n" )
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
   if( nExp > 1 ) {
-    myFiles <- list.files(path = folder, pattern = paste0( baseName, "", "1", "_[0-9]+.res"),
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", exper, "_[0-9]+.res"),
                           full.names = TRUE )
   } else {
     myFiles <- list.files(path = folder, pattern = paste0( baseName, "_[0-9]+.res"),
@@ -225,6 +224,10 @@ readExp <- function( exper ) {
           if( sum.tot2 > 0 )
             dataSet[ i, "f2", j, m ] <- dataSet[ i, "L2e", j, m ] / sum.tot2
         }
+
+        # wage x productivity regression extra variable
+        if( dataSet[ i, "rwAvg2", j, m ] > 0 )
+          dataSet[ i, "lrwAvg2", j, m ] <- log( dataSet[ i, "rwAvg2", j, m ] )
 
         # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
@@ -349,6 +352,7 @@ if( cores != 1 ) {
   clusterExport( cl, c( "nExp", "folder", "baseName", "firmVar", "newFirmVar", "nVar",
                         "nTsteps", "nSize", "nFirmVarNew", "iniDrop", "nKeep", "lsdCores" ) )
   invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+  invisible( clusterEvalQ( cl, library( abind ) ) )
 
   # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
@@ -404,7 +408,13 @@ invisible( gc( verbose = FALSE ) )
 CI     <- 0.95      # desired confidence interval
 nBins  <- 15        # number of bins to use in histograms
 outLim <- 0.001     # outlier percentile (0=don't remove outliers)
-warmUp <- 300       # number of "warm-up" runs
+warmUp <- 300       # number of "warm-up" time steps
+prdWnd <- 5         # productivity decomposition rolling window period
+fShare <- "f2e"     # share variable to use in decomposition ("f2"/"f2e")
+bwdth  <- 25        # nonparametric regression kernel bandwitdth
+csBeg  <- 400       # beginning step for cross-section regressions
+csEnd  <- 420       # last step for cross-section regressions
+csJump <- 4         # jump between multi-step cross-section regressions
 
 repName <- ""       # report files base name (if "" same baseName)
 sDigits <- 4        # significant digits in tables
@@ -430,12 +440,13 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 
 # ====== External support functions & definitions ======
 
+library( np, verbose = FALSE, quietly = TRUE )
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, all.NA
 
 
 # ====== Support stuff ======
@@ -765,7 +776,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     #
 
     oMC <- AMC <- wMC <- sMC <- gMC <- ngMC <- ngAMC <-
-      nwgMC <- nsgMC <- exMC <- list( )
+      nwgMC <- nsgMC <- exMC <- prdDec <- prdDecTot <- list( )
 
     for( l in 1 : nSize ){          # for each MC run
 
@@ -921,7 +932,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ), " firms / MC runs = ", nSize,
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+                                             " firms / MC runs = ", nSize,
                                           " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
@@ -930,6 +942,510 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     write.csv( key.stats, quote = FALSE,
                paste0( folder, "/", repName, "", k, "_firm2_MC.csv" ) )
 
+  }
+
+  #
+  # ------ Productivity decomposition ------
+  #
+
+  cat( "\nPerforming FHK productivity decomposition...\n")
+
+  prdLab <- c( "lA2.1", "lA2", "lA2.pre.1", "lA2.pre", "lA2.pos.1", "lA2.pos",
+               "lA2.ent", "lA2.ext.1", "lA2.inc.1", "lA2.inc", "lA2.inc.pre.1",
+               "lA2.inc.pre", "lA2.inc.pos.1", "lA2.inc.pos", "delta.lA2",
+               "delta.lA2.pre", "delta.lA2.pos", "delta.lA2.inc",
+               "delta.lA2.inc.pre", "delta.lA2.inc.pos", "B.pre", "B.pos",
+               "W.pre", "W.pos", "C.pre", "C.pos", "N.pre", "N.pos", "X.pre",
+               "X.pos", "sum.dec", "dec.err", "dec.err.pre", "dec.err.pos",
+               "nF", "nF.inc", "nF.pre", "nF.pos", "nF.inc.pre", "nF.inc.pos" )
+
+  bars.tot <- bars.pre <- bars.pos <- matrix( nrow = 5, ncol = 0 )
+
+  for( k in 1 : nExp ){             # do for each experiment
+
+    prdDec[[ k ]] <- list( )
+    prdDecTot[[ k ]] <- data.frame( matrix( nrow = nSize,
+                                            ncol = length( prdLab ) ) )
+    rownames( prdDecTot[[ k ]] ) <- 1 : nSize
+    colnames( prdDecTot[[ k ]] ) <- prdLab
+
+    # Calculate the decomposition period-by-period for all MC runs
+    for( l in 1 : nSize ) {                        # for all MC samples (files)
+
+      cat( " Experiment =", k, ", Monte Carlo run =", l, "\n")
+
+      # create the decomposition matrix for the experiment
+      nPer <- nTsteps - warmUp - prdWnd + 1
+      prdDec[[ k ]][[ l ]] <- data.frame( matrix( nrow = nPer,
+                                          ncol = length( prdLab ) ) )
+      rownames( prdDec[[ k ]][[ l ]] ) <- ( warmUp + prdWnd ) : nTsteps
+      colnames( prdDec[[ k ]][[ l ]] ) <- prdLab
+
+      for( i in ( 1 + prdWnd ) : ( nTsteps - warmUp + 1 ) ) {  # all time steps
+
+	      # concatenate data from t-k and t
+        cols <- c( fShare, "lA2", "postChg2" )
+	      fd <- t( sensData[[ k ]][ warmUp + i - 1, cols, , l ] )
+	      fd.1 <- t( sensData[[ k ]][ warmUp + i - 1 - prdWnd, cols, , l ] )
+	      cols[ 1 ] <- "f2"
+	      colnames( fd ) <- cols
+	      colnames( fd.1 ) <- cols
+	      fd <- data.frame( cbind( fd, fd.1 ) )
+
+	      # remove lines without data
+	      fd <- fd[ ! all.NA( fd ), , drop = FALSE ]
+
+	      # remove lines with incomplete data (incumbents with zero production)
+	      toRemove <- vector( "numeric" )
+	      for( j in 1 : nrow ( fd ) ) {
+	        # firms without data in both periods
+	        if( ( is.na( fd$f2[ j ] ) && is.na( fd$lA2[ j ] ) &&
+	            is.na( fd$f2.1[ j ] ) && is.na( fd$lA2.1[ j ] ) ) ||
+	            ( is.na( fd$lA2[ j ] ) && is.na( fd$lA2.1[ j ] ) ) )
+	          toRemove <- append( toRemove, j )
+	        # non-exiting firm with workers but no production
+	      }
+	      if( length( toRemove ) > 0 )
+          fd <- fd[ - toRemove, , drop = FALSE ]
+
+        # classify firms considering the one entering/exiting during the window
+        for( j in 1 : nrow( fd ) ) {
+          if( ( is.na( fd$postChg2[ j ] ) && is.na( fd$postChg2.1[ j ] ) ) ||
+              ( ( ! is.na( fd$postChg2[ j ] ) && ! is.na( fd$postChg2.1[ j ] ) )
+                && fd$postChg2[ j ] != fd$postChg2.1[ j ] ) ||
+              ( is.na( fd$f2[ j ] ) && is.na( fd$f2.1[ j ] ) ) )
+            stop( "Firm data matrix is inconsistent" )
+
+          if( ( is.na( fd$postChg2[ j ] ) ) )
+            fd$postChg2[ j ] <- fd$postChg2.1[ j ]
+
+          if( ! is.na( fd$f2[ j ] ) && ! is.na( fd$f2.1[ j ] ) )
+            fd$type[ j ] <- 2              # incumbent firm
+          if( is.na( fd$f2[ j ] ) )
+            fd$type[ j ] <- 3              # exiting firm
+          if( is.na( fd$f2.1[ j ] ) )
+            fd$type[ j ] <- 1              # entrant firm
+
+          # remove market share of non-producing firms
+          if( is.na( fd$lA2[ j ] ) )
+            fd$f2[ j ] <- NA
+          if( is.na( fd$lA2.1[ j ] ) )
+            fd$f2.1[ j ] <- NA
+        }
+	      fd <- fd[ , ! ( names( fd ) %in% c( "postChg2.1" ) ) ]
+
+        # recalculate market shares to add up to 1
+        sum.f2 <- sum( fd$f2, na.rm = TRUE )
+        fd$f2 <- fd$f2 / sum.f2
+        sum.f2.1 <- sum( fd$f2.1, na.rm = TRUE )
+        fd$f2.1 <- fd$f2.1 / sum.f2.1
+
+        # add delta data
+        fd$delta.f2 <- fd$f2 - fd$f2.1
+        fd$delta.lA2 <- fd$lA2 - fd$lA2.1
+
+        j <- i - prdWnd
+
+        # number of firms (divided by number of time steps to add-up to the average)
+        prdDec[[ k ]][[ l ]]$nF[ j ] <- count( ! is.na( fd$lA2 ) ) / nPer
+        prdDec[[ k ]][[ l ]]$nF.pre[ j ] <-
+          count( ! is.na( fd$lA2[ fd$postChg2 == 0 ] ) ) / nPer
+        prdDec[[ k ]][[ l ]]$nF.pos[ j ] <-
+          count( ! is.na( fd$lA2[ fd$postChg2 == 1 ] ) ) / nPer
+        prdDec[[ k ]][[ l ]]$nF.inc[ j ] <-
+          count( ! is.na( fd$lA2[ fd$type == 2 ] ) ) / nPer
+        prdDec[[ k ]][[ l ]]$nF.inc.pre[ j ] <-
+          count( ! is.na( fd$lA2[ fd$postChg2 == 0 & fd$type == 2 ] ) ) / nPer
+        prdDec[[ k ]][[ l ]]$nF.inc.pos[ j ] <-
+          count( ! is.na( fd$lA2[ fd$postChg2 == 1 & fd$type == 2 ] ) ) / nPer
+
+        # weighted average productivity and growth
+        prdDec[[ k ]][[ l ]]$lA2.1[ j ] <-
+          sum( fd$f2.1 * fd$lA2.1, na.rm = TRUE )     # in window start (t-k)
+        prdDec[[ k ]][[ l ]]$lA2[ j ] <-
+          sum( fd$f2 * fd$lA2, na.rm = TRUE )         # in window end (t)
+        prdDec[[ k ]][[ l ]]$delta.lA2[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2[ j ] - prdDec[[ k ]][[ l ]]$lA2.1[ j ]
+
+        prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] <-
+          sum( fd$f2.1[ fd$postChg2 == 0 ] * fd$lA2.1[ fd$postChg2 == 0 ],
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$lA2.pre[ j ] <-
+          sum( fd$f2[ fd$postChg2 == 0 ] * fd$lA2[ fd$postChg2 == 0 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$delta.lA2.pre[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2.pre[ j ] - prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ]
+
+        prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] <-
+          sum( fd$f2.1[ fd$postChg2 == 1 ] * fd$lA2.1[ fd$postChg2 == 1 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$lA2.pos[ j ] <-
+          sum( fd$f2[ fd$postChg2 == 1 ] * fd$lA2[ fd$postChg2 == 1 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$delta.lA2.pos[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2.pos[ j ] - prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ]
+
+        prdDec[[ k ]][[ l ]]$lA2.ent[ j ] <-
+          sum( fd$f2[ fd$type == 1 ] * fd$lA2[ fd$type == 1 ], na.rm = TRUE )
+
+        prdDec[[ k ]][[ l ]]$lA2.ext.1[ j ] <-
+          sum( fd$f2.1[ fd$type == 3 ] * fd$lA2.1[ fd$type == 3 ], na.rm = TRUE )
+
+        prdDec[[ k ]][[ l ]]$lA2.inc.1[ j ] <-
+          sum( fd$f2.1[ fd$type == 2 ] * fd$lA2.1[ fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$lA2.inc[ j ] <-
+          sum( fd$f2[ fd$type == 2 ] * fd$lA2[ fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$delta.lA2.inc[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2.inc[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.1[ j ]
+
+        prdDec[[ k ]][[ l ]]$lA2.inc.pre.1[ j ] <-
+          sum( fd$f2.1[ fd$postChg2 == 0 & fd$type == 2 ] *
+                 fd$lA2.1[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$lA2.inc.pre[ j ] <-
+          sum( fd$f2[ fd$postChg2 == 0 & fd$type == 2 ] *
+                 fd$lA2[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$delta.lA2.inc.pre[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2.inc.pre[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.pre.1[ j ]
+
+        prdDec[[ k ]][[ l ]]$lA2.inc.pos.1[ j ] <-
+          sum( fd$f2.1[ fd$postChg2 == 1 & fd$type == 2 ] *
+                 fd$lA2.1[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$lA2.inc.pos[ j ] <-
+          sum( fd$f2[ fd$postChg2 == 1 & fd$type == 2 ] *
+                 fd$lA2[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$delta.lA2.inc.pos[ j ] <-
+          prdDec[[ k ]][[ l ]]$lA2.inc.pos[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.pos.1[ j ]
+
+        # do the FHK decomposition of delta productivity
+        prdDec[[ k ]][[ l ]]$B.pre[ j ] <-
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ] *
+                 ( fd$lA2.1[ fd$type == 2 & fd$postChg2 == 0 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$B.pos[ j ] <-
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ] *
+                 ( fd$lA2.1[ fd$type == 2 & fd$postChg2 == 1 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$W.pre[ j ] <-
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 0 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 0 ] ,
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$W.pos[ j ] <-
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 1 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 1 ] ,
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$C.pre[ j ] <-
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 0 ] ,
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$C.pos[ j ] <-
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 1 ] ,
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$N.pre[ j ] <-
+          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 0 ] *
+                 ( fd$lA2[ fd$type == 1 & fd$postChg2 == 0 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$N.pos[ j ] <-
+          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 1 ] *
+                 ( fd$lA2[ fd$type == 1 & fd$postChg2 == 1 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$X.pre[ j ] <-
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 0 ] *
+                 ( fd$lA2.1[ fd$type == 3 & fd$postChg2 == 0 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
+               na.rm = TRUE )
+        prdDec[[ k ]][[ l ]]$X.pos[ j ] <-
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 1 ] *
+                 ( fd$lA2.1[ fd$type == 3 & fd$postChg2 == 1 ] -
+                     prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
+               na.rm = TRUE )
+
+        # calculate decomposition errors
+        prdDec[[ k ]][[ l ]]$sum.dec[ j ] <- prdDec[[ k ]][[ l ]]$B.pre[ j ] +
+	                                           prdDec[[ k ]][[ l ]]$B.pos[ j ] +
+                              	             prdDec[[ k ]][[ l ]]$W.pre[ j ] +
+	                                           prdDec[[ k ]][[ l ]]$W.pos[ j ] +
+                              	             prdDec[[ k ]][[ l ]]$C.pre[ j ] +
+	                                           prdDec[[ k ]][[ l ]]$C.pos[ j ] +
+                              	             prdDec[[ k ]][[ l ]]$N.pre[ j ] +
+	                                           prdDec[[ k ]][[ l ]]$N.pos[ j ] -
+                              	             prdDec[[ k ]][[ l ]]$X.pre[ j ] -
+	                                           prdDec[[ k ]][[ l ]]$X.pos[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err[ j ] <- prdDec[[ k ]][[ l ]]$sum.dec[ j ] -
+	                                           prdDec[[ k ]][[ l ]]$delta.lA2[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] <- prdDec[[ k ]][[ l ]]$B.pre[ j ] +
+                                        	       prdDec[[ k ]][[ l ]]$W.pre[ j ] +
+                                        	       prdDec[[ k ]][[ l ]]$C.pre[ j ] +
+                                        	       prdDec[[ k ]][[ l ]]$N.pre[ j ] -
+                                        	       prdDec[[ k ]][[ l ]]$X.pre[ j ] -
+                                        	       prdDec[[ k ]][[ l ]]$delta.lA2.pre[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] <- prdDec[[ k ]][[ l ]]$B.pos[ j ] +
+                                                 prdDec[[ k ]][[ l ]]$W.pos[ j ] +
+                                                 prdDec[[ k ]][[ l ]]$C.pos[ j ] +
+                                                 prdDec[[ k ]][[ l ]]$N.pos[ j ] -
+                                                 prdDec[[ k ]][[ l ]]$X.pos[ j ] -
+                                                 prdDec[[ k ]][[ l ]]$delta.lA2.pos[ j ]
+      }
+
+      prdDecTot[[ k ]][ l, ] <- colSums( prdDec[[ k ]][[ l ]], na.rm = TRUE )
+    }
+
+    # Productivity growth table
+
+    prdGrw.stats <- matrix( c( mean( prdDecTot[[ k ]]$nF, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2, na.rm = TRUE ),
+
+                               mean( prdDecTot[[ k ]]$nF.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2.pre, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.pre, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.pre, na.rm = TRUE ),
+
+                               mean( prdDecTot[[ k ]]$nF.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2.pos, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.pos, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.pos, na.rm = TRUE ),
+
+                               mean( prdDecTot[[ k ]]$nF.inc, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2.inc, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc, na.rm = TRUE ),
+
+                               mean( prdDecTot[[ k ]]$nF.inc.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2.inc.pre, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc.pre, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc.pre, na.rm = TRUE ),
+
+                               mean( prdDecTot[[ k ]]$nF.inc.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$lA2.inc.pos, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc.pos, na.rm = TRUE ) /
+                                 mean( prdDecTot[[ k ]]$nF.inc.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$delta.lA2.inc.pos, na.rm = TRUE ) ),
+                            ncol = 4, byrow = TRUE )
+    colnames( prdGrw.stats ) <- c( "Firm #", "Avg. prod.", "Avg. growth", "Total growth" )
+    rownames( prdGrw.stats ) <- c( "Overall", "Pre-change firms", "Post-change firms",
+                                   "Incumbents", "Pre-change incumbents",
+                                   "Post-change incumbents" )
+
+    # remove NaNs
+    prdGrw.stats[ is.nan( prdGrw.stats ) ] <- 0
+
+    textplot( formatC( prdGrw.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    title <- paste( "Productivity dynamics per firm type (", legends[ k ], ")" )
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+                                             " firms / Window = ", prdWnd,
+                                             " periods / MC runs = ", nSize,
+                                             " / Period = ", .( warmUp ), "-",
+                                             .( nTsteps ), " )" ) ) ),
+                       sector, sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    # write table to the disk as CSV file for Excel
+    write.csv( prdGrw.stats, quote = FALSE,
+               paste0( folder, "/", repName, "", k, "_firm2_prdGrw.csv" ) )
+
+    # Productivity decomposition table
+
+    prdDec.stats <- matrix( c( mean( prdDecTot[[ k ]]$delta.lA2, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$W.pre + prdDecTot[[ k ]]$W.pos,
+                                     na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$B.pre + prdDecTot[[ k ]]$B.pos,
+                                     na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$C.pre + prdDecTot[[ k ]]$C.pos,
+                                     na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$N.pre + prdDecTot[[ k ]]$N.pos,
+                                     na.rm = TRUE ),
+                               mean( - prdDecTot[[ k ]]$X.pre - prdDecTot[[ k ]]$X.pos,
+                                     na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$dec.err, na.rm = TRUE ),
+
+                               se( prdDecTot[[ k ]]$delta.lA2 ),
+                               se( prdDecTot[[ k ]]$W.pre + prdDecTot[[ k ]]$W.pos ),
+                               se( prdDecTot[[ k ]]$B.pre + prdDecTot[[ k ]]$B.pos ),
+                               se( prdDecTot[[ k ]]$C.pre + prdDecTot[[ k ]]$C.pos ),
+                               se( prdDecTot[[ k ]]$N.pre + prdDecTot[[ k ]]$N.pos ),
+                               se( prdDecTot[[ k ]]$X.pre + prdDecTot[[ k ]]$X.pos ),
+                               se( prdDecTot[[ k ]]$dec.err ),
+
+                               mean( prdDecTot[[ k ]]$delta.lA2.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$W.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$B.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$C.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$N.pre, na.rm = TRUE ),
+                               mean( - prdDecTot[[ k ]]$X.pre, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$dec.err.pre, na.rm = TRUE ),
+
+                               se( prdDecTot[[ k ]]$delta.lA2.pre ),
+                               se( prdDecTot[[ k ]]$W.pre ),
+                               se( prdDecTot[[ k ]]$B.pre ),
+                               se( prdDecTot[[ k ]]$C.pre ),
+                               se( prdDecTot[[ k ]]$N.pre ),
+                               se( prdDecTot[[ k ]]$X.pre ),
+                               se( prdDecTot[[ k ]]$dec.err.pre ),
+
+                               mean( prdDecTot[[ k ]]$delta.lA2.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$W.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$B.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$C.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$N.pos, na.rm = TRUE ),
+                               mean( - prdDecTot[[ k ]]$X.pos, na.rm = TRUE ),
+                               mean( prdDecTot[[ k ]]$dec.err.pos, na.rm = TRUE ),
+
+                               se( prdDecTot[[ k ]]$delta.lA2.pos ),
+                               se( prdDecTot[[ k ]]$W.pos ),
+                               se( prdDecTot[[ k ]]$B.pos ),
+                               se( prdDecTot[[ k ]]$C.pos ),
+                               se( prdDecTot[[ k ]]$N.pos ),
+                               se( prdDecTot[[ k ]]$X.pos ),
+                               se( prdDecTot[[ k ]]$dec.err.pos ) ),
+                            ncol = 7, byrow = TRUE )
+    colnames( prdDec.stats ) <- c( "Total", "Within", "Between",
+                                   "Cross", "Entry", "Exit", "Error" )
+    rownames( prdDec.stats ) <- c( "Overall", "(s.e.)", "Pre-change firms",
+                                   "(s.e.)", "Post-change firms", "(s.e.)" )
+
+    # remove NaNs
+    prdDec.stats[ is.nan( prdDec.stats ) ] <- 0
+
+    textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    title <- paste( "Decomposition of labor productivity growth (", legends[ k ], ")" )
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+                                             " firms / Window = ", prdWnd,
+                                             " periods / MC runs = ", nSize,
+                                             " / Period = ", .( warmUp ), "-",
+                                             .( nTsteps ), " )" ) ) ),
+                       sector, sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    # write table to the disk as CSV file for Excel
+    write.csv( prdDec.stats, quote = FALSE,
+               paste0( folder, "/", repName, "", k, "_firm2_prdDec.csv" ) )
+
+    # add data to global chart
+    bars.tot <- cbind( bars.tot, c( prdDec.stats[ 1, 2 : 6 ] ) )
+    bars.pre <- cbind( bars.pre, c( prdDec.stats[ 2, 2 : 6 ] ) )
+    bars.pos <- cbind( bars.pos, c( prdDec.stats[ 3, 2 : 6 ] ) )
+  }
+
+  # name the bar groups
+  colnames( bars.tot ) <- legends
+  colnames( bars.pre ) <- legends
+  colnames( bars.pos ) <- legends
+
+
+  # Plot the bar graphs
+
+  barplot( bars.tot, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
+           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+  title <- paste( "Decomposition of labor productivity growth (all firms)" )
+  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
+                                           " / Window = ", prdWnd,
+                                           " periods / Period = ", .( warmUp ), "-",
+                                           .( nTsteps ), " )" ) ) ),
+                     sector, sep ="\n" )
+  title( main = title, sub = subTitle )
+
+  barplot( bars.pre, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
+           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+  title <- paste( "Decomposition of labor productivity growth (pre-change firms)" )
+  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
+                                           " / Window = ", prdWnd,
+                                           " periods / Period = ", .( warmUp ), "-",
+                                           .( nTsteps ), " )" ) ) ),
+                     sector, sep ="\n" )
+  title( main = title, sub = subTitle )
+
+  barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
+           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+  title <- paste( "Decomposition of labor productivity growth (post-change firms)" )
+  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
+                                           " / Window = ", prdWnd,
+                                           " periods / Period = ", .( warmUp ), "-",
+                                           .( nTsteps ), " )" ) ) ),
+                     sector, sep ="\n" )
+  title( main = title, sub = subTitle )
+
+  #
+  # ------ Wage x productivity regressions ------
+  #
+
+  cat( "\nPerforming wage x productivity regressions...\n")
+
+  for( k in 1 : nExp ){             # do for each experiment
+
+    steps <- seq( max( csBeg, warmUp ), min( csEnd, nTsteps), csJump )
+    lrwAvg2 <- as.vector( sensData[[k]][ steps, "lrwAvg2", , ] )
+    lA2 <- as.vector( sensData[[k]][ steps, "lA2", , ] )
+    data <- as.data.frame( cbind( lrwAvg2, lA2 ) )
+    data <- data[ complete.cases( data ), ]      # remove incomplete data
+
+    # linear model
+    lFit <- lm( lrwAvg2 ~ lA2, data )
+
+    # nonlinear model
+    nlFit <- npreg( lrwAvg2 ~ lA2, data, bws = bwdth, regtype = "ll",
+                    ckertype = "epanechnikov" )
+
+    # plot base chart
+    nlPlot <- plot( nlFit, plot.behavior = "data", plot.errors.method = "bootstrap",
+                    plot.errors.quantiles = c( ( 1 - CI ) / 2, 1 - ( 1 - CI ) / 2 ),
+                    neval = 200 )
+    xVal <- as.vector( nlPlot$r1$eval[ , 1 ] )
+    yVal <- nlPlot$r1$mean
+    plot( xVal, yVal, type = "l", col = "white",
+          xlim = c( max( 0, min( xVal ) ), max( xVal ) ),
+          ylim = c( max( 0, min( yVal ) ), max( yVal ) ),
+          xlab = "Log productivity", ylab = "Log real average wage" )
+
+    # plot confidence interval area
+    m <- yVal + nlPlot$r1$merr[ , 1 ]
+    M <- yVal + nlPlot$r1$merr[ , 2 ]
+    polygon( c( xVal, rev( xVal ) ), c( m, rev( M ) ),
+             col = "gray80", border = NA )
+
+    # plot regression lines
+    lines( xVal, yVal, type = "l", lwd = 2 )
+    abline( lFit, col = "red", lty = 2 )
+
+    # plot regression info boxes and legends
+    legend( x = "topleft", legend = c( paste( "Non-parametric",
+                                              sprintf( "(R2 = %.2f)",
+                                                       nlFit$R2 ) ),
+                                       paste( "Parametric",
+                                              sprintf( "(R2 = %.2f)",
+                                                       summary( lFit )$r.squared ) ) ),
+            inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = c( 2, 1 ),
+            col = c( "black", "red" ), adj = 0.05 )
+
+    legend( x = "bottomright", legend = c( "Parametric fit:",
+                                           sprintf( "beta = %.4f",
+                                                    coef( summary( lFit ) )[ 2, 1 ] ),
+                                           sprintf( "(s.e.) = %.4f",
+                                                    coef( summary( lFit ) )[ 2, 2 ] ),
+                                           sprintf( "(p-value) = %.4f",
+                                                    coef( summary( lFit ) )[ 2, 4 ] ) ),
+            inset = 0.03, cex = 0.8, adj = 0.1 )
+    title <- paste( "Regression of wage on productivity (", legends[ k ], ")" )
+    subTitle <- eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+                                      " firms / Pooled MC runs = ", nSize,
+                                      " / Bandwidth = ", bwdth,
+                                      " / CI = ", CI,
+                                      " / Cross-section = ", min( steps ), "-",
+                                      max( steps ), " by ", csJump, " )" ) ) )
+    title( main = title, sub = subTitle )
   }
 
   stopCluster( cl )

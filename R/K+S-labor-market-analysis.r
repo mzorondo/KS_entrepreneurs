@@ -12,7 +12,7 @@
 
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
-nExp <- 1                             # number of experiments (partially build)
+nExp <- 1                             # number of experiments
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
@@ -74,7 +74,6 @@ cat( " Re-use data files =", savDat, "\n" )
 
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
-library( abind, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
 
 # ---- Read data files ----
@@ -183,6 +182,7 @@ if( ! savDat || noDat ) {
     clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
                           "nKeep", "lsdCores" ) )
     invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
+    invisible( clusterEvalQ( cl, library( abind ) ) )
 
     # load each experiment in parallel
     tmpFiles <- parLapplyLB( cl, 1 : nExp, readExp )
