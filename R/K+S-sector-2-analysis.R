@@ -373,7 +373,7 @@ Adata <- list()  # average data
 Sdata <- list()  # standard deviation data
 Mdata <- list()  # maximum data
 mdata <- list()  # minimum data
-nFirms <- list() # number of firms
+nFirms <- vector()  # number of firms
 
 for( k in 1 : nExp ) {                      # realocate data in separate lists
 
@@ -389,7 +389,7 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
   Sdata[[ k ]] <- S
   Mdata[[ k ]] <- M
   mdata[[ k ]] <- m
-  nFirms[[ k ]] <- F
+  nFirms[ k ] <- F
 }
 
 # free memory
@@ -407,14 +407,15 @@ invisible( gc( verbose = FALSE ) )
 
 CI     <- 0.95      # desired confidence interval
 nBins  <- 15        # number of bins to use in histograms
-outLim <- 0.001     # outlier percentile (0=don't remove outliers)
+outLim <- 0.10      # outlier percentile (0=don't remove outliers)
 warmUp <- 300       # number of "warm-up" time steps
+limOutl<- 0.10      # quantile extreme limits (0=none)
 prdWnd <- 5         # productivity decomposition rolling window period
 fShare <- "f2e"     # share variable to use in decomposition ("f2"/"f2e")
-bwdth  <- 25        # nonparametric regression kernel bandwitdth
 csBeg  <- 400       # beginning step for cross-section regressions
-csEnd  <- 420       # last step for cross-section regressions
+csEnd  <- 407       # last step for cross-section regressions
 csJump <- 4         # jump between multi-step cross-section regressions
+ekOrd  <- 4         # Epanechnikov kernel order on non-parametric regression
 
 repName <- ""       # report files base name (if "" same baseName)
 sDigits <- 4        # significant digits in tables
@@ -445,9 +446,9 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
   source( "K+S-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
-# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, all.NA
-
+# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
+# !diagnostics suppress = remove_outliers_table, all.NA, textplot
 
 # ====== Support stuff ======
 
@@ -646,10 +647,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " (p-val.)", "Lilliefors D", " (p-val.)", "Anderson-Darling A", " (p-val.)",
                                 "autocorr. t-1", "autocorr. t-2" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ),
+              cmar = 1.0, cex = 0.8 )
     title <- paste( "Pooled firm-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] * nSize ),
-                                             " firms / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", sum( nFirms ),
+                                             " firms / Period = ", warmUp, "-",
+                                             nTsteps, " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -751,7 +754,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   dev.off()
 
   #
-  # ===== Do sensitivity analysis =====
+  # ===== Do MC analysis =====
   #
 
   # Select type of output
@@ -776,7 +779,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     #
 
     oMC <- AMC <- wMC <- sMC <- gMC <- ngMC <- ngAMC <-
-      nwgMC <- nsgMC <- exMC <- prdDec <- prdDecTot <- list( )
+      nwgMC <- nsgMC <- exMC <- list( )
 
     for( l in 1 : nSize ){          # for each MC run
 
@@ -930,11 +933,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "autocorr. t-1", " (s.e.)",  " (s.d.)",
                                 "autocorr. t-2", " (s.e.)",  " (s.d.)" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ),
+              cmar = 1.0, cex = 0.8 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / MC runs = ", nSize,
-                                          " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+                                          " / Period = ", warmUp, "-",
+                                          nTsteps, " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -959,6 +964,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                "X.pos", "sum.dec", "dec.err", "dec.err.pre", "dec.err.pos",
                "nF", "nF.inc", "nF.pre", "nF.pos", "nF.inc.pre", "nF.inc.pos" )
 
+  prdDec <- prdDecTot <- list( )
   bars.tot <- bars.pre <- bars.pos <- matrix( nrow = 5, ncol = 0 )
 
   for( k in 1 : nExp ){             # do for each experiment
@@ -968,6 +974,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                             ncol = length( prdLab ) ) )
     rownames( prdDecTot[[ k ]] ) <- 1 : nSize
     colnames( prdDecTot[[ k ]] ) <- prdLab
+
+    nFirms[ k ] <- 0
 
     # Calculate the decomposition period-by-period for all MC runs
     for( l in 1 : nSize ) {                        # for all MC samples (files)
@@ -1033,6 +1041,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
             fd$f2.1[ j ] <- NA
         }
 	      fd <- fd[ , ! ( names( fd ) %in% c( "postChg2.1" ) ) ]
+
+        # number of firms considered
+        nFirms[ k ] <- nFirms[ k ] + nrow( fd )
 
         # recalculate market shares to add up to 1
         sum.f2 <- sum( fd$f2, na.rm = TRUE )
@@ -1243,13 +1254,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # remove NaNs
     prdGrw.stats[ is.nan( prdGrw.stats ) ] <- 0
 
-    textplot( formatC( prdGrw.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    textplot( formatC( prdGrw.stats, digits = sDigits, format = "g" ),
+              cmar = 1.0, cex = 0.8 )
     title <- paste( "Productivity dynamics per firm type (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / Window = ", prdWnd,
                                              " periods / MC runs = ", nSize,
-                                             " / Period = ", .( warmUp ), "-",
-                                             .( nTsteps ), " )" ) ) ),
+                                             " / Period = ", warmUp, "-",
+                                             nTsteps, " )" ) ) ),
                        sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -1322,11 +1334,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "Decomposition of labor productivity growth (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / Window = ", prdWnd,
                                              " periods / MC runs = ", nSize,
-                                             " / Period = ", .( warmUp ), "-",
-                                             .( nTsteps ), " )" ) ) ),
+                                             " / Period = ", warmUp, "-",
+                                             nTsteps, " )" ) ) ),
                        sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -1378,47 +1390,118 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 
+
   #
   # ------ Wage x productivity regressions ------
   #
 
   cat( "\nPerforming wage x productivity regressions...\n")
 
+  wAregs.cols <- c( "Intercept", "Beta", "Std. error", "p-value",
+                    "R2 (parametric)", "Bandwidth", "R2 (non-parametric)",
+                    "Firms" )
+
+  wAregs <- lFits <- nlFits <- list( )
+  wAregs.mc <- matrix( nrow = 2 * length( wAregs.cols ), ncol = nExp )
+  plot.exp <- rep( 1, nExp )
+  max.deltaR2 <- 0
+
+  # select time steps to perform analysis
+    steps <- seq( max( csBeg, warmUp ), min( csEnd, nTsteps), csJump )
+
   for( k in 1 : nExp ){             # do for each experiment
 
-    steps <- seq( max( csBeg, warmUp ), min( csEnd, nTsteps), csJump )
-    lrwAvg2 <- as.vector( sensData[[k]][ steps, "lrwAvg2", , ] )
-    lA2 <- as.vector( sensData[[k]][ steps, "lA2", , ] )
+    cat( " Experiment =", k, "\n")
+
+    # Perform MC regression analysis
+
+    lFits[[ k ]] <- nlFits[[ k ]] <- list( )
+    wAregs[[ k ]] <- matrix( nrow = nSize, ncol = length( wAregs.cols ) )
+    colnames( wAregs[[ k ]] ) <- wAregs.cols
+
+    nFirms[ k ] <- 0
+
+    for( l in 1 : nSize ) {                           # for all MC samples (files)
+
+      lrwAvg2 <- as.vector( sensData[[k]][ steps, "lrwAvg2", , l ] )
+      lA2 <- as.vector( sensData[[k]][ steps, "lA2", , l ] )
     data <- as.data.frame( cbind( lrwAvg2, lA2 ) )
     data <- data[ complete.cases( data ), ]      # remove incomplete data
+      data <- subset( data, lA2 > 0 & lrwAvg2 > 0 )   # remove error data
+      data <- remove_outliers_table( data, outLim )   # remove outliers
 
     # linear model
-    lFit <- lm( lrwAvg2 ~ lA2, data )
+      lFits[[ k ]][[ l ]] <- lm( lrwAvg2 ~ lA2, data )
+      wAregs[[ k ]][ l, "Intercept" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 1, 1 ]
+      wAregs[[ k ]][ l, "Beta" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 1 ]
+      wAregs[[ k ]][ l, "Std. error" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 2 ]
+      wAregs[[ k ]][ l, "p-value" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 4 ]
+      wAregs[[ k ]][ l, "R2 (parametric)" ] <- summary( lFits[[ k ]][[ l ]] )$r.squared
 
     # nonlinear model
-    nlFit <- npreg( lrwAvg2 ~ lA2, data, bws = bwdth, regtype = "ll",
+      nlFits[[ k ]][[ l ]] <- npreg( lrwAvg2 ~ lA2, data, ckerorder = ekOrd,
                     ckertype = "epanechnikov" )
+      wAregs[[ k ]][ l, "Bandwidth" ] <- signif( nlFits[[ k ]][[ l ]]$bw, 2 )
+      wAregs[[ k ]][ l, "R2 (non-parametric)" ] <- nlFits[[ k ]][[ l ]]$R2
+
+      # number of firms considered
+      nFirms[ k ] <- nFirms[ k ] + nrow( data )
+      wAregs[[ k ]][ l, "Firms" ] <- nrow( data )
+
+      # save less linear case for plotting
+      deltaR2 <- abs( wAregs[[ k ]][ l, "R2 (non-parametric)" ] -
+                        wAregs[[ k ]][ l, "R2 (parametric)" ] )
+      if( deltaR2 > max.deltaR2 ) {
+        max.deltaR2 <- deltaR2
+        plot.exp[ k ] <- l
+      }
+    }
+
+    # compute MC statistics
+    wAregs.rows <- vector( )
+    for( i in 1 : length( wAregs.cols ) ) {
+      wAregs.mc[ 2 * i - 1, k ] <- mean( wAregs[[ k ]][ , i ], na.rm = TRUE )
+      wAregs.mc[ 2 * i, k ] <- se( wAregs[[ k ]][ , i ], na.rm = TRUE )
+      wAregs.rows <- append( wAregs.rows, c( wAregs.cols[ i ], "(s.e.)" ) )
+    }
+    colnames( wAregs.mc ) <- legends
+    rownames( wAregs.mc ) <- wAregs.rows
+
+    # selected case to plot
+    lFit <- lFits[[ k ]][[ plot.exp[ k ] ]]
+    # nlFit <- nlFits[[ k ]][[ plot.exp[ k ] ]]
+    # redo the fitting because of a bug in np package
+    # npreg & npplot must be executed in sequence
+    nlFit <- npreg( lrwAvg2 ~ lA2, lFit$model,
+                    ckerorder = ekOrd, ckertype = "epanechnikov" )
+
+    # get non-parametric results and bootstrap standard errors
+    nlPlot <- plot( nlFit, plot.behavior = "data", plot.errors.method = "bootstrap",
+                    plot.errors.quantiles = c( ( 1 - CI ) / 2, 1 - ( 1 - CI ) / 2 ) )
+    xyVal <- data.frame( cbind( nlPlot$r1$eval[ , 1 ],
+                                nlPlot$r1$mean,
+                                nlPlot$r1$mean + nlPlot$r1$merr[ , 1 ],
+                                nlPlot$r1$mean + nlPlot$r1$merr[ , 2 ]) )
+    colnames( xyVal ) <- c( "x", "y", "ciLo", "ciHi" )
+    xyVal <- subset( xyVal, x > 0.01 & y > 0.01 & ciLo > 0.01 & ciHi > 0.01 )
 
     # plot base chart
-    nlPlot <- plot( nlFit, plot.behavior = "data", plot.errors.method = "bootstrap",
-                    plot.errors.quantiles = c( ( 1 - CI ) / 2, 1 - ( 1 - CI ) / 2 ),
-                    neval = 200 )
-    xVal <- as.vector( nlPlot$r1$eval[ , 1 ] )
-    yVal <- nlPlot$r1$mean
-    plot( xVal, yVal, type = "l", col = "white",
-          xlim = c( max( 0, min( xVal ) ), max( xVal ) ),
-          ylim = c( max( 0, min( yVal ) ), max( yVal ) ),
+    plot( xyVal$x, xyVal$y, type = "l", col = "white",
+          xlim = c( max( 0, min( xyVal$x ) ), max( xyVal$x ) ),
+          ylim = c( max( 0, min( xyVal$ciLo ) ), max( xyVal$ciHi ) ),
           xlab = "Log productivity", ylab = "Log real average wage" )
 
     # plot confidence interval area
-    m <- yVal + nlPlot$r1$merr[ , 1 ]
-    M <- yVal + nlPlot$r1$merr[ , 2 ]
-    polygon( c( xVal, rev( xVal ) ), c( m, rev( M ) ),
+    polygon( c( xyVal$x, rev( xyVal$x ) ),
+             c( xyVal$ciLo, rev( xyVal$ciHi ) ),
              col = "gray80", border = NA )
 
+    # plot data
+    # points( lFit$model, pch="." )
+
     # plot regression lines
-    lines( xVal, yVal, type = "l", lwd = 2 )
-    abline( lFit, col = "red", lty = 2 )
+    lines( xyVal[ , 1 : 2 ], type = "l", lwd = 2 )
+    abline( lFit, lty = 2 )
 
     # plot regression info boxes and legends
     legend( x = "topleft", legend = c( paste( "Non-parametric",
@@ -1427,8 +1510,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                        paste( "Parametric",
                                               sprintf( "(R2 = %.2f)",
                                                        summary( lFit )$r.squared ) ) ),
-            inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = c( 2, 1 ),
-            col = c( "black", "red" ), adj = 0.05 )
+            inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = c( 2, 1 ), adj = 0.05 )
 
     legend( x = "bottomright", legend = c( "Parametric fit:",
                                            sprintf( "beta = %.4f",
@@ -1439,14 +1521,34 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                                     coef( summary( lFit ) )[ 2, 4 ] ) ),
             inset = 0.03, cex = 0.8, adj = 0.1 )
     title <- paste( "Regression of wage on productivity (", legends[ k ], ")" )
-    subTitle <- eval( bquote( paste0( "( Sample size = ", .( nFirms[[ k ]] ),
-                                      " firms / Pooled MC runs = ", nSize,
-                                      " / Bandwidth = ", bwdth,
+    subTitle <- eval( bquote( paste0( "( Sample size = ",
+                                      wAregs[[ k ]][ plot.exp[ k ], "Firms" ],
+                                      " firms / MC run = ", plot.exp[ k ],
+                                      " / Bandwidth = ",
+                                      wAregs[[ k ]][ plot.exp[ k ], "Bandwidth" ],
                                       " / CI = ", CI,
                                       " / Cross-section = ", min( steps ), "-",
                                       max( steps ), " by ", csJump, " )" ) ) )
     title( main = title, sub = subTitle )
   }
+
+  # remove NaNs
+  wAregs.mc[ is.nan( wAregs.mc ) ] <- NA
+
+  # plot MC table
+  textplot( formatC( wAregs.mc, digits = sDigits, format = "g" ),
+            cmar = 1.0, cex = 0.8 )
+  title <- paste( "Monte Carlo regressions summary" )
+  subTitle <- eval( bquote( paste0( "( Sample size = ", sum( nFirms ),
+                                    " firms / MC runs = ", nSize,
+                                    " / Cross-section = ", min( steps ), "-",
+                                    max( steps ), " by ", csJump, " )" ) ) )
+  title( main = title, sub = subTitle )
+
+  # write table to the disk as CSV file for Excel
+  write.csv( wAregs.mc, quote = FALSE,
+             paste0( folder, "/", repName, "_firm2_wAregs.csv" ) )
+
 
   stopCluster( cl )
 
