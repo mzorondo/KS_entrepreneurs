@@ -1348,8 +1348,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # add data to global chart
     bars.tot <- cbind( bars.tot, c( prdDec.stats[ 1, 2 : 6 ] ) )
-    bars.pre <- cbind( bars.pre, c( prdDec.stats[ 2, 2 : 6 ] ) )
-    bars.pos <- cbind( bars.pos, c( prdDec.stats[ 3, 2 : 6 ] ) )
+    bars.pre <- cbind( bars.pre, c( prdDec.stats[ 3, 2 : 6 ] ) )
+    bars.pos <- cbind( bars.pos, c( prdDec.stats[ 5, 2 : 6 ] ) )
   }
 
   # name the bar groups
