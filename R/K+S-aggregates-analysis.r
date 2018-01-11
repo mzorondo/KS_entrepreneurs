@@ -30,7 +30,8 @@ aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
                                 "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
-                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
+                                "AsdPreChg2", "AsdPostChg2" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -161,11 +162,22 @@ if( savDat ) {
   tmpFiles <- list( )
   noDat <- FALSE
 
-    # check all .dat files exist
+  # check all .dat files exist and are newer than .res files
   for( i in 1 : nExp ) {
     tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_aggr.Rdata" )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
+    else {
+      myFiles <- list.files( path = folder, pattern = paste0( baseName, i, "_[0-9]+.res" ),
+                             full.names = TRUE )
+      # if any .res file is newer, redo everything
+      if( max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
+        if( ! noDat )
+          cat( "New data files detected, removing previously saved data...\n\n" )
+        unlink( tmpFiles[[ i ]] )
+        noDat <- TRUE
+      }
+    }
   }
 
   if( ! noDat )
@@ -328,15 +340,23 @@ critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "\nSaving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", repName, "_aggr_plots_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", repName, "_aggr_plots_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", repName, "_aggr_plots.pdf" ), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", outDir, "/", repName, "_aggr_plots.pdf" ),
+         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
@@ -852,6 +872,41 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time", ylab = "Log productivity",
               tit = "Productivity by firm type",
+              subtit = paste( "sector 2 only / MC runs =", nSize ),
+              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ------ Productivity SD by firm type in sector 2 ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$AsdPreChg2[ TmaskPlot ],
+                       Adata[[k]]$AsdPostChg2[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$AsdPreChg2[ TmaskPlot ],
+                      mdata[[k]]$AsdPostChg2[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$AsdPreChg2[ TmaskPlot ],
+                      Mdata[[k]]$AsdPostChg2[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$AsdPreChg2[ TmaskPlot ] -
+                             qnorm( 1 - ( 1 - CI ) / 2 ) *
+                             Sdata[[k]]$AsdPreChg2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$AsdPostChg2[ TmaskPlot ] -
+                             qnorm( 1 - ( 1 - CI ) / 2 ) *
+                             Sdata[[k]]$AsdPostChg2[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$AsdPreChg2[ TmaskPlot ] +
+                             qnorm( 1 - ( 1 - CI ) / 2 ) *
+                             Sdata[[k]]$AsdPreChg2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$AsdPostChg2[ TmaskPlot ] +
+                             qnorm( 1 - ( 1 - CI ) / 2 ) *
+                             Sdata[[k]]$AsdPostChg2[ TmaskPlot ] / sqrt( nSize ) )
+  }
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Standard deviation of log productivity",
+              tit = "Productivity standard deviation by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg2 = c( "Pre-change firms", "Post-change firms" ) )
 
@@ -1478,9 +1533,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write tables to the disk as CSV files for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0(folder, "/", repName, "", k, "_key_stats.csv") )
+               paste0( folder, "/", outDir, "/", repName, "", k, "_key_stats.csv") )
     write.csv( rbind( corr.struct.1, corr.struct.2 ), quote = FALSE,
-               paste0(folder, "/", repName, "", k, "_corr_struct.csv"))
+               paste0( folder, "/", outDir, "/", repName, "", k, "_corr_struct.csv") )
   }
 
   #
@@ -1501,7 +1556,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # write to disk
     write.csv( statErgo, quote = FALSE,
-               paste0(folder, "/", repName, "", k, "_ergod_tests.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, "", k, "_ergod_tests.csv" ) )
   }
 
   #
@@ -1614,7 +1669,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, quote = FALSE,
-             paste0( folder, "/", repName, "", k, "_GDP_recovery.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, "", k, "_GDP_recovery.csv" ) )
 
   #
   # ---- GDP recovery sample run plot ----
@@ -2220,7 +2275,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( table.stats, quote = FALSE,
-             paste0(folder, "/", repName, "", k, "_exps_stats.csv"))
+             paste0( folder, "/", outDir, "/", repName, "", k, "_exps_stats.csv") )
 
   if( nExp > 1 ) {
 
@@ -2238,7 +2293,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV files for Excel
     write.csv( perf.comp, quote = FALSE,
-               paste0(folder, "/", repName, "", k, "_perf_comp.csv"))
+               paste0( folder, "/", outDir, "/", repName, "", k, "_perf_comp.csv") )
   }
 
   #
@@ -2255,12 +2310,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # Select type of output
     if( raster ){
       # Open PNG (bitmap) files for output
-      png( paste0( folder, "/", repName, "_crisis_%d.png" ),
+      png( paste0( folder, "/", outDir, "/", repName, "_crisis_%d.png" ),
            width = plotW, height = plotH, units = "in", res = res )
 
     } else {
       # Open PDF plot file for output
-      pdf(paste0( folder, "/", repName, "_crisis.pdf" ),
+      pdf(paste0( folder, "/", outDir, "/", repName, "_crisis.pdf" ),
           width = plotW, height = plotH )
       par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
     }

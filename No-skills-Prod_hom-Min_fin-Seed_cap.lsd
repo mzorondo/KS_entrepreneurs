@@ -292,6 +292,8 @@ Label Root
 			Var: ageAvg2
 			Var: Am2
 			Var: A2sd
+			Var: AsdPreChg2
+			Var: AsdPostChg2
 			Var: B2
 			Var: B2payers
 			Var: D2tot
@@ -901,6 +903,8 @@ Var: AavgPostChg2 0 s + n n
 Var: ageAvg2 0 n + n n
 Var: Am2 0 n + n n
 Var: A2sd 0 n + n n
+Var: AsdPreChg2 0 s + n n
+Var: AsdPostChg2 0 s + n n
 Var: B2 0 s + n n
 Var: B2payers 0 s + n n
 Var: D2tot 0 n + n n
@@ -3154,6 +3158,16 @@ Standard deviation of productivity in sector 2.
 
 'A_sd' appears in the equation for: (Never Used).
 _INIT_
+
+END_DESCRIPTION
+
+Variable_AsdPreChg2
+Standard deviation of log productivity of pre-change firms in sector 2
+
+END_DESCRIPTION
+
+Variable_AsdPostChg2
+Standard deviation of log productivity of post-change firms in sector 2
 
 END_DESCRIPTION
 

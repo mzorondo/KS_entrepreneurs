@@ -365,7 +365,7 @@ CYCLE( cur, "Firm2" )
 	}
 }
 
-RESULT( v[0] / i )								// sum ( prod. ) / num. cases
+RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
 
 
 EQUATION( "AavgPreChg2" )
@@ -386,7 +386,7 @@ CYCLE( cur, "Firm2" )
 		}
 	}
 
-RESULT( ( i > 0 ) ? v[0] / i : NAN )			// sum ( prod. ) / num. cases
+RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
 
 
 EQUATION( "AavgPostChg2" )
@@ -407,7 +407,61 @@ CYCLE( cur, "Firm2" )
 		}
 	}
 
-RESULT( ( i > 0 ) ? v[0] / i : NAN )			// sum ( prod. ) / num. cases
+RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
+
+
+EQUATION( "AsdPreChg2" )
+/*
+Standard deviation of log productivity of pre-change firms in sector 2
+*/
+
+v[1] = V( "AavgPreChg2" );						// average productivity
+if ( v[1] <= 0 )
+	END_EQUATION( 0 );							// probably no firm left
+
+v[1] = log( v[1] );
+
+i = 0;											// valid cases count
+v[0] = 0;										// square difference accumulator
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	{
+		v[2] = VS( cur, "_A2e" );
+		if ( is_finite( v[2] ) && v[2] > 0 )
+		{
+			v[0] += pow( log( v[2] ) - v[1], 2 );
+			++i;
+		}
+	}
+
+RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
+
+
+EQUATION( "AsdPostChg2" )
+/*
+Standard deviation of log productivity of post-change firms in sector 2
+*/
+
+v[1] = V( "AavgPostChg2" );						// average productivity
+if ( v[1] <= 0 )
+	END_EQUATION( 0 );							// probably no firm left
+
+v[1] = log( v[1] );
+
+i = 0;											// valid cases count
+v[0] = 0;										// square difference accumulator
+CYCLE( cur, "Firm2" )
+	if ( VS( cur, "_postChg2" ) )				// post-change?
+	{
+		v[2] = VS( cur, "_A2e" );
+		if ( is_finite( v[2] ) && v[2] > 0 )
+		{
+			v[0] += pow( log( v[2] ) - v[1], 2 );
+			++i;
+		}
+	}
+
+RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
 
 
 EQUATION( "pNavg2" )

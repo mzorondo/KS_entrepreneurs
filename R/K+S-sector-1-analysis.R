@@ -256,11 +256,22 @@ if( savDat ) {
   tmpFiles <- list( )
   noDat <- FALSE
 
-    # check all .dat files exist
+  # check all .dat files exist and are newer than .res files
   for( i in 1 : nExp ) {
     tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_firm1.Rdata" )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
+    else {
+      myFiles <- list.files( path = folder, pattern = paste0( baseName, i, "_[0-9]+.res" ),
+                             full.names = TRUE )
+      # if any .res file is newer, redo everything
+      if( max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
+        if( ! noDat )
+          cat( "New data files detected, removing previously saved data...\n\n" )
+        unlink( tmpFiles[[ i ]] )
+        noDat <- TRUE
+      }
+    }
   }
 
   if( ! noDat )
@@ -401,6 +412,13 @@ for( k in 1 : nExp ) {
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "\nSaving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   #
   # ====== Do pooled analysis ======
   #
@@ -408,17 +426,17 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", repName, "_firm1_pool_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", repName, "_firm1_pool_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", repName, "_firm1_pool.pdf" ),
+    pdf( paste0( folder, "/", outDir, "/", repName, "_firm1_pool.pdf" ),
          width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
-  cat( "Processing cases and generating pooled reports...\n")
+  cat( "\nProcessing cases and generating pooled reports...\n")
 
   # find the maximum useful number of cores ( <= num. cores )
   if( cores == 0 )
@@ -544,7 +562,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", repName, "", k, "_firm1_pool.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, "", k, "_firm1_pool.csv" ) )
 
 
     # ------ Gibrat law test plot ------
@@ -611,12 +629,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", repName, "_firm1_MC_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", repName, "_firm1_MC_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf(paste0( folder, "/", repName, "_firm1_MC.pdf" ),
+    pdf(paste0( folder, "/", outDir, "/", repName, "_firm1_MC.pdf" ),
         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
@@ -743,7 +761,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", repName, "", k, "_firm1_MC.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, "", k, "_firm1_MC.csv" ) )
 
   }
 

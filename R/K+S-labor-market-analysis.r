@@ -150,11 +150,22 @@ if( savDat ) {
   tmpFiles <- list( )
   noDat <- FALSE
 
-    # check all .dat files exist
+  # check all .dat files exist and are newer than .res files
   for( i in 1 : nExp ) {
     tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_labor.Rdata" )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
+    else {
+      myFiles <- list.files( path = folder, pattern = paste0( baseName, i, "_[0-9]+.res" ),
+                             full.names = TRUE )
+      # if any .res file is newer, redo everything
+      if( max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
+        if( ! noDat )
+          cat( "New data files detected, removing previously saved data...\n\n" )
+        unlink( tmpFiles[[ i ]] )
+        noDat <- TRUE
+      }
+    }
   }
 
   if( ! noDat )
@@ -307,15 +318,23 @@ critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "\nSaving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", repName, "_labor_plots_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", repName, "_labor_plots_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", repName, "_labor_plots.pdf" ), width = plotW, height = plotH )
+    pdf( paste0( folder, "/", outDir, "/", repName, "_labor_plots.pdf" ),
+         width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
 
@@ -686,7 +705,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( curves.param, quote = FALSE,
-             paste0( folder, "/", repName, "", k, "_curve_fit.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, "", k, "_curve_fit.csv" ) )
 
 
   #
@@ -720,7 +739,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, quote = FALSE,
-             paste0( folder, "/", repName, "", k, "_Tu_recovery.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, "", k, "_Tu_recovery.csv" ) )
 
 
   cat( "\nDone...\n" )
