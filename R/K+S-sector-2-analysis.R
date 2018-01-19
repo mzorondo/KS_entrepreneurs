@@ -1364,10 +1364,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     write.csv( prdDec.stats, quote = FALSE,
                paste0( folder, "/", outDir, "/", repName, "", k, "_firm2_prdDec.csv" ) )
 
-    # add data to global chart
-    bars.tot <- cbind( bars.tot, c( prdDec.stats[ 1, 2 : 6 ] ) )
-    bars.pre <- cbind( bars.pre, c( prdDec.stats[ 3, 2 : 6 ] ) )
-    bars.pos <- cbind( bars.pos, c( prdDec.stats[ 5, 2 : 6 ] ) )
+    # add data to global chart (as % of total productivity growth)
+    bars.tot <- cbind( bars.tot, c( prdDec.stats[ 1, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
+    bars.pre <- cbind( bars.pre, c( prdDec.stats[ 3, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
+    bars.pos <- cbind( bars.pos, c( prdDec.stats[ 5, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
   }
 
   # name the bar groups
@@ -1379,7 +1379,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Plot the bar graphs
 
   barplot( bars.tot, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+           ylab = "Productivity growth share", ylim = round( range( bars.tot ) * 1.5, 2 ) )
   title <- paste( "Decomposition of labor productivity growth (all firms)" )
   subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
                                            " / Window = ", prdWnd,
@@ -1389,7 +1389,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   title( main = title, sub = subTitle )
 
   barplot( bars.pre, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+           ylab = "Productivity growth share", ylim = round( range( bars.pre ) * 1.5, 2 ) )
   title <- paste( "Decomposition of labor productivity growth (pre-change firms)" )
   subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
                                            " / Window = ", prdWnd,
@@ -1399,7 +1399,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   title( main = title, sub = subTitle )
 
   barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Log productivity growth", ylim = range( bars.tot ) * 1.5 )
+           ylab = "Productivity growth share", ylim = round( range( bars.pos ) * 1.5, 2 ) )
   title <- paste( "Decomposition of labor productivity growth (post-change firms)" )
   subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
                                            " / Window = ", prdWnd,
