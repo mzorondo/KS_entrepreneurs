@@ -1,5 +1,3 @@
-int capQ2, capSI, capEI;							// production & investment cap counters
-
 void INVEST( void )									// Investimenti
 {
 	EId = 0;
@@ -285,10 +283,10 @@ void SCRAPPING( void )								// Calcola investimenti di rimpiazzo desiderati
 					else 
 					{
 						PLOG( "\n ERROR: payback divisione per zero (t=%d/firm2=%d)!", t, j );
-						payback = b + 1;			// disable scrapping
+						payback = b( j ) + 1;		// disable scrapping
 					}
 
-					if (payback <= b)
+					if ( payback <= b( j ) )
 					{
 						npayback++;
 						if (contSI == 0)

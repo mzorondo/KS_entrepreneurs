@@ -154,7 +154,7 @@ void INITIALIZE(void)
 
 	Loans = Depo = 0;
 	
-	for (i = 1; i <= F10; i++)			// assign suppliers to sector 2 firms
+	for ( i = 1; i <= F10; ++i )		// assign suppliers to sector 2 firms
 	{
 		op1.push_back( i );				// insert operating firms in sector 1 in flag list
 		op1w.push_back( i );			// and also in the sector 1 worldwide list
@@ -192,10 +192,10 @@ void INITIALIZE(void)
 	for ( ; i <= F10 + F1f; ++i )		// complete the worldwide list with
 		op1w.push_back( i );			// the foreign sector 1 firms
 
-	for (tt = 1; tt <= Tmax; tt++)		// initialize productivity & firm-level skills tables
+	for ( tt = 1; tt <= Tmax; ++tt )	// initialize productivity & firm-level skills tables
 		for ( i = 1; i <= F1max; ++i )	// run over technologies from firms operating or not  
 		{
-			for (j = 1; j <= F2max; j++)
+			for ( j = 1; j <= F2max; ++j )
 			{
 				g[tt - 1][i - 1][j - 1] = 0;
 				gtemp[tt - 1][i - 1][j - 1] = 0;
@@ -211,7 +211,7 @@ void INITIALIZE(void)
 
 	n_mach = 0;
 	
-	for (i = 1, j = 1; j <= F20; j++)	// Inizializzo matrice 3d frequenze macchine
+	for ( i = 1, j = 1; j <= F20; ++j )	// Inizializzo matrice 3d frequenze macchine
 	{
 		op2.push_back( j );				// insert operating firms in sector 2 in flag list
 		ind_op2( j ) = 1;				// flag firm as operating 

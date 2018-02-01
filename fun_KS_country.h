@@ -78,6 +78,8 @@ CYCLES( CAPMKTL0, cur, "Firm1" )						// sector 1 firms
 
 VS( CONSMKTL0, "fAvg2" );								// make sure m.s. are rescaled
 
+v[8] = V( "b" );										// pre-change payback
+v[9] = V( "bChg" );										// post-change payback
 CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 {
 	j = VS( cur, "ID2" );								// firm ID
@@ -89,6 +91,15 @@ CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 	WRITE_O_COUNTRY( s2, VS( cur, "_sAvg2" ), j );		// avg. firm comp. skills
 	WRITE_O_COUNTRY( w2, VS( cur, "_wAvg2" ), j ); 		// firm avg. wage
 	WRITE_O_COUNTRY( W2, VS( cur, "_W2" ), j ); 		// total firm wages
+	
+	if ( VS( cur, "_postChg2" ) )
+	{
+		WRITE_O_COUNTRY( b, v[9], j );					// post-change payback
+	}
+	else
+	{
+		WRITE_O_COUNTRY( b, v[8], j );					// pre-change payback
+	}
 }
 
 VS( CONSMKTL0, "f2rescale" );							// rescale all m.s. legacy lags

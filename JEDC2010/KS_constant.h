@@ -86,8 +86,6 @@ double u;				// Utilizzo capacita produttiva
 double ktrig;			// Trigger investimenti
 double ktrigtop;
 
-double b;				// Pay-back (3)
-
 double dim_mach;		// Dimensione macchinario
 
 double delta;			// Crescita offerta lavoro

@@ -1201,20 +1201,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 	                                           prdDec[[ k ]][[ l ]]$N.pos[ j ] -
                               	             prdDec[[ k ]][[ l ]]$X.pre[ j ] -
 	                                           prdDec[[ k ]][[ l ]]$X.pos[ j ]
-	      prdDec[[ k ]][[ l ]]$dec.err[ j ] <- prdDec[[ k ]][[ l ]]$sum.dec[ j ] -
-	                                           prdDec[[ k ]][[ l ]]$delta.lA2[ j ]
-	      prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] <- prdDec[[ k ]][[ l ]]$B.pre[ j ] +
-                                        	       prdDec[[ k ]][[ l ]]$W.pre[ j ] +
-                                        	       prdDec[[ k ]][[ l ]]$C.pre[ j ] +
-                                        	       prdDec[[ k ]][[ l ]]$N.pre[ j ] -
-                                        	       prdDec[[ k ]][[ l ]]$X.pre[ j ] -
-                                        	       prdDec[[ k ]][[ l ]]$delta.lA2.pre[ j ]
-	      prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] <- prdDec[[ k ]][[ l ]]$B.pos[ j ] +
-                                                 prdDec[[ k ]][[ l ]]$W.pos[ j ] +
-                                                 prdDec[[ k ]][[ l ]]$C.pos[ j ] +
-                                                 prdDec[[ k ]][[ l ]]$N.pos[ j ] -
-                                                 prdDec[[ k ]][[ l ]]$X.pos[ j ] -
-                                                 prdDec[[ k ]][[ l ]]$delta.lA2.pos[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err[ j ] <- prdDec[[ k ]][[ l ]]$delta.lA2[ j ] -
+	                                           prdDec[[ k ]][[ l ]]$sum.dec[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] <- prdDec[[ k ]][[ l ]]$delta.lA2.pre[ j ] -
+	                                               prdDec[[ k ]][[ l ]]$B.pre[ j ] -
+                                        	       prdDec[[ k ]][[ l ]]$W.pre[ j ] -
+                                        	       prdDec[[ k ]][[ l ]]$C.pre[ j ] -
+                                        	       prdDec[[ k ]][[ l ]]$N.pre[ j ] +
+                                        	       prdDec[[ k ]][[ l ]]$X.pre[ j ]
+	      prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] <- prdDec[[ k ]][[ l ]]$delta.lA2.pos[ j ] -
+	                                               prdDec[[ k ]][[ l ]]$B.pos[ j ] -
+                                                 prdDec[[ k ]][[ l ]]$W.pos[ j ] -
+                                                 prdDec[[ k ]][[ l ]]$C.pos[ j ] -
+                                                 prdDec[[ k ]][[ l ]]$N.pos[ j ] +
+                                                 prdDec[[ k ]][[ l ]]$X.pos[ j ]
       }
 
       prdDecTot[[ k ]][ l, ] <- colSums( prdDec[[ k ]][[ l ]], na.rm = TRUE )
@@ -1350,6 +1350,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # remove NaNs
     prdDec.stats[ is.nan( prdDec.stats ) ] <- 0
 
+    # absolute productivity growth log values table
     textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "Decomposition of labor productivity growth (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
@@ -1368,6 +1369,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     bars.tot <- cbind( bars.tot, c( prdDec.stats[ 1, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
     bars.pre <- cbind( bars.pre, c( prdDec.stats[ 3, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
     bars.pos <- cbind( bars.pos, c( prdDec.stats[ 5, 2 : 6 ] ) / prdDec.stats[ 1, 1 ] )
+
+    # relative productivity growth log values table
+    prdDec.rel <- prdDec.stats[ c( 1, 3, 5 ), ] / prdDec.stats[ 1, 1 ]
+    textplot( formatC( prdDec.rel, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    title <- paste( "Decomposition of labor productivity growth shares (", legends[ k ], ")" )
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
+                                             " firms / Window = ", prdWnd,
+                                             " periods / MC runs = ", nSize,
+                                             " / Period = ", warmUp, "-",
+                                             nTsteps, " )" ) ) ),
+                       sector, sep ="\n" )
+    title( main = title, sub = subTitle )
   }
 
   # name the bar groups

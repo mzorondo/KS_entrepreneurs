@@ -290,6 +290,7 @@ RowVector mol{F2max};			// Margine operativo lordo
 RowVector CF{F2max};			// Cash Flow
 RowVector div2{F2max};
 RowVector Kexp{F2max};			// Vettore flag per aspettative con entry a K variabile settore 2
+RowVector b{ F2max };			// payback parameter for machine scrapping
 
 // Variabili Generali
 
@@ -548,6 +549,9 @@ int nent2;						// Numero entrate industria 2
 int next1;						// Numero uscite industria 1
 int next2;						// Numero uscite industria 2
 int countDeb;					// number of periods with debt > 100%
+int capQ2;						// production & investment cap counters
+int capSI;
+int capEI;
 
 list < int >::iterator it1, it2, it3;	// iterators to cycle through firms
 };

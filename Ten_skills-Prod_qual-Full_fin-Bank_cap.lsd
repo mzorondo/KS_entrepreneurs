@@ -240,6 +240,7 @@ Label Root
 			Param: K0
 			Param: NW20
 			Param: b
+			Param: bChg
 			Param: d2
 			Param: e0
 			Param: e0Chg
@@ -851,6 +852,7 @@ Param: F2min 0 n + n n	1
 Param: K0 0 n + n n	800
 Param: NW20 0 n + n n	5000
 Param: b 0 n + n n	9
+Param: bChg 0 n + n n	9
 Param: d2 0 n + n n	0
 Param: e0 0 n + n n	1
 Param: e0Chg 0 n + n n	1
@@ -2843,6 +2845,13 @@ _INIT_
 All 1 instances equal to 9.
 END_DESCRIPTION
 
+Parameter_bChg
+Regime change value for b
+
+_INIT_
+All 1 instances equal to 9.
+END_DESCRIPTION
+
 Parameter_d2
 Aliquota dividendi (2)
 _INIT_
@@ -3163,11 +3172,13 @@ END_DESCRIPTION
 
 Variable_AsdPreChg2
 Standard deviation of log productivity of pre-change firms in sector 2
+_INIT_
 
 END_DESCRIPTION
 
 Variable_AsdPostChg2
 Standard deviation of log productivity of post-change firms in sector 2
+_INIT_
 
 END_DESCRIPTION
 

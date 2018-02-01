@@ -243,6 +243,7 @@ v[3] = V( "B" );								// number of banks
 v[4] = V( "A0" );								// initial productivity
 v[5] = 1 / V( "F20" );							// initial market share sector 2
 v[6] = ( 1 + V( "mu20" ) ) * V( "w0" ) / V( "A0" );	// initial price sector 2
+v[7] = V( "b" );								// pre-change payback
 
 // initialize bank to firm association vector for each sector
 V_OS_COUNTRY( bank1, assign, ( int ) V( "F1max" ) + 1, 0 );	// allocate space for vectors
@@ -270,6 +271,7 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_f2", v[5], -1 );
 	WRITELS( cur, "_p2", v[6], -1 );
+	WRITE_O_COUNTRY( b, v[7], j );				// pre-change payback
 	WRITE_1A_COUNTRY( bank2, j, h );
 	++j;
 }
@@ -281,7 +283,7 @@ CYCLES( cur4, cur, "Bank" )
 }
 
 // initial credit allocation share between sectors by number of firms
-v[7] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );
+v[8] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );
 
 // initialize banks' credit limit vector for each sector
 V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// allocate space
@@ -291,9 +293,9 @@ V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
 if ( V( "flagCreditRule" ) == 1 )
 {
 	fill( V_OS_COUNTRY( TCfree1, begin ) + 1, V_OS_COUNTRY( TCfree1, end ), 
-		  v[7] * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
+		  v[8] * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
 	fill( V_OS_COUNTRY( TCfree2, begin ) + 1, V_OS_COUNTRY( TCfree2, end ), 
-		  ( 1 - v[7] ) * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
+		  ( 1 - v[8] ) * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
 }
 
 // pointers to speed-up the access to individual containers
@@ -384,7 +386,6 @@ WRITE_COUNTRY( NW20, V( "NW20" ) );
 WRITE_COUNTRY( NWb0, V( "NWb0" ) );
 WRITE_COUNTRY( Sav0, V( "Sav0" ) );
 WRITE_COUNTRY( a, V( "a" ) );
-WRITE_COUNTRY( b, V( "b" ) );
 WRITE_COUNTRY( d1, V( "d1" ) );
 WRITE_COUNTRY( d2, V( "d2" ) );
 WRITE_COUNTRY( dB, V( "dB" ) );

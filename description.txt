@@ -208,6 +208,7 @@ t - regime change in t by changing parameters:
 		flagFireRule -> flagFireRuleChg
 		flagWageOffer -> flagWageOfferChg
 		flagIndexWage -> flagIndexWageChg
+		b -> bChg
 
 Labor market new/changed parameters
 -----------------------------------
@@ -258,4 +259,8 @@ betaB = Bank sensitivity to financial fragility (>0)
 rAdj = interest and unemployment benefit rates adjustment step (>0)
 defRule = maximum government deficit on GDP ratio to consider for fiscal rule
 debRule = maximum government debt on GDP ratio to consider for fiscal rule
+
+Other
+-----
+b/bChg = payback period (minus 1) used when deciding about machine scrapping in sector 2
 
