@@ -107,8 +107,11 @@ cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
 nTsteps <- nTsteps - iniDrop
-if( nKeep != -1 )
+if( nKeep > 0 ){
   nTsteps <- min( nKeep, nTsteps )
+} else {
+  nKeep <- nTsteps
+}
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", origNvar, "\n\n" )
 
@@ -124,9 +127,9 @@ readExp <- function( exper ) {
   cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as 4D array with labels
-  dataSet <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop,
+  mc <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop,
                           nrows= nKeep, nnodes = lsdCores )
-  nFirms <- dim( dataSet )[ 3 ]         # total number of firms (instances)
+  nFirms <- dim( mc )[ 3 ]         # total number of firms (instances)
 
   cat( "Number of firms: ", nFirms, "\n\n" )
 
@@ -135,38 +138,38 @@ readExp <- function( exper ) {
   # ------ Add new variables to data set ------
 
   # Increase array size to allow for new variables
-  dataSet <- abind( dataSet, array( as.numeric( NA ),
+  mc <- abind( mc, array( as.numeric( NA ),
                                     dim = c( nTsteps, nFirmVarNew,
                                              nFirms, nSize ) ),
                     along = 2, use.first.dimnames = TRUE )
-  dimnames( dataSet )[[ 2 ]] <- newFirmVar
+  dimnames( mc )[[ 2 ]] <- newFirmVar
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
       # clean size vector
-      size2 <- as.vector( dataSet[ i, "size2", , m ] )
+      size2 <- as.vector( mc[ i, "size2", , m ] )
       size2 <- size2[ is.finite( size2 ) ]
       size2 <- size2[ size2 >= 1 ]
       mean.size2 <- mean( size2, na.rm = TRUE )
       mean.lsize2 <- mean( log( size2 ), na.rm = TRUE )
 
-      A2 <- as.vector( dataSet[ i, "A2", , m ] )
+      A2 <- as.vector( mc[ i, "A2", , m ] )
       A2 <- A2[ is.finite( A2 ) ]
       A2 <- A2[ A2 >= 1 ]
       mean.A2 <- mean( A2, na.rm = TRUE )
 
-      rwAvg2 <- as.vector( dataSet[ i, "rwAvg2", , m ] )
+      rwAvg2 <- as.vector( mc[ i, "rwAvg2", , m ] )
       rwAvg2 <- rwAvg2[ is.finite( rwAvg2 ) ]
       rwAvg2 <- rwAvg2[ rwAvg2 > 0 ]
       mean.rwAvg2 <- mean( rwAvg2, na.rm = TRUE )
 
-      sAvg2 <- as.vector( dataSet[ i, "sAvg2", , m ] )
+      sAvg2 <- as.vector( mc[ i, "sAvg2", , m ] )
       sAvg2 <- sAvg2[ is.finite( sAvg2 ) ]
       sAvg2 <- sAvg2[ sAvg2 > 0 ]
       mean.sAvg2 <- mean( sAvg2, na.rm = TRUE )
 
-      tot2 <- as.vector( dataSet[ i, "L2e", , m ] )
+      tot2 <- as.vector( mc[ i, "L2e", , m ] )
       tot2 <- tot2[ is.finite( tot2 ) ]
       tot2 <- tot2[ tot2 > 0 ]
       sum.tot2 <- sum( tot2, na.rm = TRUE )
@@ -181,90 +184,90 @@ readExp <- function( exper ) {
       for( j in 1 : nFirms ){            # and all firms (instances)
 
         # Take care of entrants' first period and other data problems to avoid artifacts
-        if( is.na( dataSet[ i, "size2", j, m ] ) || dataSet[ i, "size2", j, m ] < 1 ||
-            is.na( dataSet[ i, "A2", j, m ] ) || dataSet[ i, "A2", j, m ] < 1 ||
-            is.na( dataSet[ i, "rwAvg2", j, m ] ) || dataSet[ i, "rwAvg2", j, m ] <= 0 ||
-            is.na( dataSet[ i, "sAvg2", j, m ] ) || dataSet[ i, "sAvg2", j, m ] <= 0 ||
-            is.na( dataSet[ i, "postChg2", j, m ] ) || is.na( dataSet[ i, "Q2e", j, m ] ) ||
-            is.na( dataSet[ i, "L2e", j, m ] ) || is.na( dataSet[ i, "postChg2", j, m ] ) ) {
-          dataSet[ i, , j, m ] <- rep( NA, nVar )
+        if( is.na( mc[ i, "size2", j, m ] ) || mc[ i, "size2", j, m ] < 1 ||
+            is.na( mc[ i, "A2", j, m ] ) || mc[ i, "A2", j, m ] < 1 ||
+            is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "sAvg2", j, m ] ) || mc[ i, "sAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "Q2e", j, m ] ) ||
+            is.na( mc[ i, "L2e", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
+          mc[ i, , j, m ] <- rep( NA, nVar )
           next
         }
 
         # Normalization of key variables using the period average size
         if( mean.size2 != 0 )
-          dataSet[ i, "normO2", j, m ] <- dataSet[ i, "size2", j, m ] / mean.size2
+          mc[ i, "normO2", j, m ] <- mc[ i, "size2", j, m ] / mean.size2
         if( mean.lsize2 != 0 )
-          dataSet[ i, "lnormO2", j, m ] <- log( dataSet[ i, "size2", j, m ] ) - mean.lsize2
+          mc[ i, "lnormO2", j, m ] <- log( mc[ i, "size2", j, m ] ) - mean.lsize2
         if( mean.A2 != 0 ) {
-          dataSet[ i, "normA2", j, m ] <- dataSet[ i, "A2", j, m ] / mean.A2
+          mc[ i, "normA2", j, m ] <- mc[ i, "A2", j, m ] / mean.A2
           # handle separate firms groups
-          if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
-            if( dataSet[ i, "postChg2", j, m ] == 0 )
-              dataSet[ i, "normApreChg2", j, m ] = dataSet[ i, "normA2", j, m ]
+          if( ! is.na( mc[ i, "postChg2", j, m ] ) )
+            if( mc[ i, "postChg2", j, m ] == 0 )
+              mc[ i, "normApreChg2", j, m ] = mc[ i, "normA2", j, m ]
             else
-              dataSet[ i, "normApostChg2", j, m ] = dataSet[ i, "normA2", j, m ]
+              mc[ i, "normApostChg2", j, m ] = mc[ i, "normA2", j, m ]
         }
         if( mean.rwAvg2 != 0 ) {
-          dataSet[ i, "normRW2", j, m ] <- dataSet[ i, "rwAvg2", j, m ] / mean.rwAvg2
+          mc[ i, "normRW2", j, m ] <- mc[ i, "rwAvg2", j, m ] / mean.rwAvg2
           # handle separate firms groups
-          if( ! is.na( dataSet[ i, "postChg2", j, m ] ) )
-            if( dataSet[ i, "postChg2", j, m ] == 0 )
-              dataSet[ i, "normRWpreChg2", j, m ] = dataSet[ i, "normRW2", j, m ]
+          if( ! is.na( mc[ i, "postChg2", j, m ] ) )
+            if( mc[ i, "postChg2", j, m ] == 0 )
+              mc[ i, "normRWpreChg2", j, m ] = mc[ i, "normRW2", j, m ]
             else
-              dataSet[ i, "normRWpostChg2", j, m ] = dataSet[ i, "normRW2", j, m ]
+              mc[ i, "normRWpostChg2", j, m ] = mc[ i, "normRW2", j, m ]
          }
         if( mean.sAvg2 != 0 )
-          dataSet[ i, "normSK2", j, m ] <- dataSet[ i, "sAvg2", j, m ] / mean.sAvg2
+          mc[ i, "normSK2", j, m ] <- mc[ i, "sAvg2", j, m ] / mean.sAvg2
 
         # FHK decomposition variables
-        if( dataSet[ i, "Q2e", j, m ] > 0 && dataSet[ i, "L2e", j, m ] > 0 ) {
-          dataSet[ i, "lA2", j, m ] <- log( dataSet[ i, "Q2e", j, m ] / dataSet[ i, "L2e", j, m ] )
+        if( mc[ i, "Q2e", j, m ] > 0 && mc[ i, "L2e", j, m ] > 0 ) {
+          mc[ i, "lA2", j, m ] <- log( mc[ i, "Q2e", j, m ] / mc[ i, "L2e", j, m ] )
 
           if( sum.tot2 > 0 )
-            dataSet[ i, "f2", j, m ] <- dataSet[ i, "L2e", j, m ] / sum.tot2
+            mc[ i, "f2", j, m ] <- mc[ i, "L2e", j, m ] / sum.tot2
         }
 
         # wage x productivity regression extra variable
-        if( dataSet[ i, "rwAvg2", j, m ] > 0 )
-          dataSet[ i, "lrwAvg2", j, m ] <- log( dataSet[ i, "rwAvg2", j, m ] )
+        if( mc[ i, "rwAvg2", j, m ] > 0 )
+          mc[ i, "lrwAvg2", j, m ] <- log( mc[ i, "rwAvg2", j, m ] )
 
         # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
-          if( is.finite( dataSet[ i - 1, "size2", j, m ] ) ) {
+          if( is.finite( mc[ i - 1, "size2", j, m ] ) ) {
 
             # Size, normalized sales and productivity growth
-            dataSet[ i, "normO2grow", j, m ] <- log( dataSet[ i, "normO2", j, m ] ) -
-                                                log( dataSet[ i - 1, "normO2", j, m ] )
-            dataSet[ i, "normA2grow", j, m ] <- log( dataSet[ i, "normA2", j, m ] ) -
-                                                log( dataSet[ i - 1, "normA2", j, m ] )
-            dataSet[ i, "normRW2grow", j, m ] <- log( dataSet[ i, "normRW2", j, m ] ) -
-                                                 log( dataSet[ i - 1, "normRW2", j, m ] )
-            dataSet[ i, "normSK2grow", j, m ] <- log( dataSet[ i, "normSK2", j, m ] ) -
-                                                 log( dataSet[ i - 1, "normSK2", j, m ] )
+            mc[ i, "normO2grow", j, m ] <- log( mc[ i, "normO2", j, m ] ) -
+                                                log( mc[ i - 1, "normO2", j, m ] )
+            mc[ i, "normA2grow", j, m ] <- log( mc[ i, "normA2", j, m ] ) -
+                                                log( mc[ i - 1, "normA2", j, m ] )
+            mc[ i, "normRW2grow", j, m ] <- log( mc[ i, "normRW2", j, m ] ) -
+                                                 log( mc[ i - 1, "normRW2", j, m ] )
+            mc[ i, "normSK2grow", j, m ] <- log( mc[ i, "normSK2", j, m ] ) -
+                                                 log( mc[ i - 1, "normSK2", j, m ] )
 
-            if( ! is.finite( dataSet[ i, "normO2grow", j, m ] ) )
-              dataSet[ i, "normO2grow", j, m ] <- NA
-            if( ! is.finite( dataSet[ i, "normA2grow", j, m ] ) )
-              dataSet[ i, "normA2grow", j, m ] <- NA
-            if( ! is.finite( dataSet[ i, "normRW2grow", j, m ] ) )
-              dataSet[ i, "normRW2grow", j, m ] <- NA
-            if( ! is.finite( dataSet[ i, "normSK2grow", j, m ] ) )
-              dataSet[ i, "normSK2grow", j, m ] <- NA
+            if( ! is.finite( mc[ i, "normO2grow", j, m ] ) )
+              mc[ i, "normO2grow", j, m ] <- NA
+            if( ! is.finite( mc[ i, "normA2grow", j, m ] ) )
+              mc[ i, "normA2grow", j, m ] <- NA
+            if( ! is.finite( mc[ i, "normRW2grow", j, m ] ) )
+              mc[ i, "normRW2grow", j, m ] <- NA
+            if( ! is.finite( mc[ i, "normSK2grow", j, m ] ) )
+              mc[ i, "normSK2grow", j, m ] <- NA
           }
 
-          if( is.finite( dataSet[ i, "lnormO2", j, m ] ) &&
-              is.finite( dataSet[ i - 1, "lnormO2", j, m ] ) ) {
+          if( is.finite( mc[ i, "lnormO2", j, m ] ) &&
+              is.finite( mc[ i - 1, "lnormO2", j, m ] ) ) {
 
-            dataSet[ i, "lnormO2match", j, m ] <- dataSet[ i, "lnormO2", j, m ]
-            dataSet[ i, "lnormO2matchLag", j, m ] <- dataSet[ i - 1, "lnormO2", j, m ]
-            dataSet[ i, "lnormO2grow", j, m ] <- dataSet[ i, "lnormO2", j, m ] -
-                                                 dataSet[ i - 1, "lnormO2", j, m ]
+            mc[ i, "lnormO2match", j, m ] <- mc[ i, "lnormO2", j, m ]
+            mc[ i, "lnormO2matchLag", j, m ] <- mc[ i - 1, "lnormO2", j, m ]
+            mc[ i, "lnormO2grow", j, m ] <- mc[ i, "lnormO2", j, m ] -
+                                                 mc[ i - 1, "lnormO2", j, m ]
 
-            if( ! is.finite( dataSet[ i, "lnormO2grow", j, m ] ) ) {
-              dataSet[ i, "lnormO2grow", j, m ] <- NA
-              dataSet[ i, "lnormO2match", j, m ] <- NA
-              dataSet[ i, "lnormO2matchLag", j, m ] <- NA
+            if( ! is.finite( mc[ i, "lnormO2grow", j, m ] ) ) {
+              mc[ i, "lnormO2grow", j, m ] <- NA
+              mc[ i, "lnormO2match", j, m ] <- NA
+              mc[ i, "lnormO2matchLag", j, m ] <- NA
             }
           }
         }
@@ -282,7 +285,7 @@ readExp <- function( exper ) {
   for( m in 1 : nSize )                 # MC sample
     for( j in 1 : nVar )                # for all variables
       for( i in 1 : nFirms ){           # for all firms
-        pool[ , j, l[ j ]] <- dataSet[ , j, i, m ]
+        pool[ , j, l[ j ]] <- mc[ , j, i, m ]
         l[ j ] <- l[ j ] + 1
       }
 
@@ -295,7 +298,6 @@ readExp <- function( exper ) {
   S <- as.data.frame( cbind( firm, stats$sd ) )
   M <- as.data.frame( cbind( firm, stats$max ) )
   m <- as.data.frame( cbind( firm, stats$min ) )
-  F <- nFirms
 
   # Write to the disk as (European) CSV files for Excel
   write.csv( A, paste0( folder, "/", baseName, "", exper, "_firm2_avg.csv" ),
@@ -309,7 +311,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, "", exper, "_firm2.Rdata" )
-  save( dataSet, pool, A, S, M, m, F, file = tmpFile )
+  save( mc, pool, A, S, M, m, nFirms, file = tmpFile )
 
   return( tmpFile )
 }
@@ -377,34 +379,6 @@ if( cores != 1 ) {
   }
 }
 
-# Lists to hold data
-sensData <- list()  # 4D Monte Carlo data
-poolData <- list()  # 3D Monte Carlo data
-Adata <- list()  # average data
-Sdata <- list()  # standard deviation data
-Mdata <- list()  # maximum data
-mdata <- list()  # minimum data
-nFirms <- vector()  # number of firms
-
-for( k in 1 : nExp ) {                      # realocate data in separate lists
-
-  load( tmpFiles[[ k ]] )                   # pick data from disk
-  if( ! savDat )
-    file.remove( tmpFiles[[ k ]] )          # and delete temporary file, if needed
-
-  sensData[[ k ]] <- dataSet				# copy and remove to preserve memory
-  rm( dataSet )
-  poolData[[ k ]] <- pool
-  rm( pool )
-  Adata[[ k ]] <- A
-  Sdata[[ k ]] <- S
-  Mdata[[ k ]] <- M
-  mdata[[ k ]] <- m
-  nFirms[ k ] <- F
-}
-
-# free memory
-rm( tmpFiles, A, S, M, m, F )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -514,6 +488,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   if( cores == 0 )
     cores <- detectCores( )
   cores <- min( cores, detectCores( ) )
+  if ( is.na( cores ) )
+    cores <- 1
   i <- 1
   nStats <- 10
   while( ceiling( nStats / i ) > cores )
@@ -533,25 +509,29 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # run over all experiments individually
   for( k in 1 : nExp ){
 
+    # load pooled data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( mc, A, S, M, m )                   # erase unused variables
+
     #
     # ------ Create data & statistics vectors ------
     #
 
-    szData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "size2", ] )
-    oData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normO2", ] ) )
-    Adata[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normA2", ] ) )
-    AprData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normApreChg2", ] ) )
-    ApoData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normApostChg2", ] ) )
-    wData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRW2", ] ) )
-    wPrData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRWpreChg2", ] ) )
-    wPoData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps, "normRWpostChg2", ] ) )
-    sData[[ k ]] <- as.vector( logNA( poolData[[k]][ warmUp : nTsteps,"normSK2", ] ) )
-    gData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "growth2", ] )
-    ngData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normO2grow", ] )
-    ngAdata[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normA2grow", ] )
-    nwgData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normRW2grow", ] )
-    nsgData[[ k ]] <- as.vector( poolData[[k]][ warmUp : nTsteps, "normSK2grow", ] )
-    exData[[ k ]] <- as.vector( as.numeric( is.na( poolData[[k]][ warmUp : nTsteps, "growth2", ] ) ) )
+    szData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "size2", ] )
+    oData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normO2", ] ) )
+    Adata[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normA2", ] ) )
+    AprData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normApreChg2", ] ) )
+    ApoData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normApostChg2", ] ) )
+    wData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normRW2", ] ) )
+    wPrData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normRWpreChg2", ] ) )
+    wPoData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normRWpostChg2", ] ) )
+    sData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"normSK2", ] ) )
+    gData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "growth2", ] )
+    ngData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normO2grow", ] )
+    ngAdata[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normA2grow", ] )
+    nwgData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normRW2grow", ] )
+    nsgData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normSK2grow", ] )
+    exData[[ k ]] <- as.vector( as.numeric( is.na( pool[ warmUp : nTsteps, "growth2", ] ) ) )
 
     # remove NAs
     szData[[ k ]] <- szData[[ k ]][ ! is.na( szData[[ k ]] ) ]
@@ -588,9 +568,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     ex <- stats[[ 10 ]]
 
     # prepare data for Gibrat and scaling variance plots
-    bins[[ k ]] <- size_bins( as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2match", ] ),
-                              as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2matchLag", ] ),
-                              as.vector( poolData[[k]][ warmUp : nTsteps, "lnormO2grow", ] ),
+    bins[[ k ]] <- size_bins( as.vector( pool[ warmUp : nTsteps, "lnormO2match", ] ),
+                              as.vector( pool[ warmUp : nTsteps, "lnormO2matchLag", ] ),
+                              as.vector( pool[ warmUp : nTsteps, "lnormO2grow", ] ),
                               bins = 2 * nBins, outLim = outLim )
 
     #
@@ -764,7 +744,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                 sector, outLim, nBins, legends, colors, lTypes, pTypes )
 
   # free memory
-  rm( bins, poolData, szData, oData, Adata, AprData, ApoData, wData, wPrData,
+  rm( bins, pool, szData, oData, Adata, AprData, ApoData, wData, wPrData,
       wPoData, sData, gData, ngData, ngAdata, nwgData, nsgData, exData, svData )
   invisible( gc( verbose = FALSE ) )
 
@@ -792,6 +772,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){             # do for each experiment
 
+    # load MC data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( pool, A, S, M, m )          # erase unused variables
+
     #
     # ------ Create MC statistics table ------
     #
@@ -805,16 +789,16 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      oData <- logNA( sensData[[k]][ warmUp : nTsteps, "size2", , l ] )
-      Adata <- logNA( sensData[[k]][ warmUp : nTsteps, "A2", , l ] )
-      wData <- logNA( sensData[[k]][ warmUp : nTsteps, "rwAvg2", , l ] )
-      sData <- logNA( sensData[[k]][ warmUp : nTsteps, "sAvg2", , l ] )
-      gData <- sensData[[k]][ warmUp : nTsteps,"growth2", , l ]
-      ngData <- sensData[[k]][ warmUp : nTsteps, "normO2grow", , l ]
-      ngAdata <- sensData[[k]][ warmUp : nTsteps, "normA2grow", , l ]
-      nwgData <- sensData[[k]][ warmUp : nTsteps, "normRW2grow", , l ]
-      nsgData <- sensData[[k]][ warmUp : nTsteps, "normSK2grow", , l ]
-      exData <- as.numeric( is.na( sensData[[k]][ warmUp : nTsteps, "growth2", , l ] ) )
+      oData <- logNA( mc[ warmUp : nTsteps, "size2", , l ] )
+      Adata <- logNA( mc[ warmUp : nTsteps, "A2", , l ] )
+      wData <- logNA( mc[ warmUp : nTsteps, "rwAvg2", , l ] )
+      sData <- logNA( mc[ warmUp : nTsteps, "sAvg2", , l ] )
+      gData <- mc[ warmUp : nTsteps,"growth2", , l ]
+      ngData <- mc[ warmUp : nTsteps, "normO2grow", , l ]
+      ngAdata <- mc[ warmUp : nTsteps, "normA2grow", , l ]
+      nwgData <- mc[ warmUp : nTsteps, "normRW2grow", , l ]
+      nsgData <- mc[ warmUp : nTsteps, "normSK2grow", , l ]
+      exData <- as.numeric( is.na( mc[ warmUp : nTsteps, "growth2", , l ] ) )
 
       # compute each variable statistics in parallel
       stats <- parLapplyLB( cl, list( oData, Adata, wData, sData, gData, ngData,
@@ -987,6 +971,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){             # do for each experiment
 
+    # load MC data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( pool, A, S, M, m )          # erase unused variables
+
     prdDec[[ k ]] <- list( )
     prdDecTot[[ k ]] <- data.frame( matrix( nrow = nSize,
                                             ncol = length( prdLab ) ) )
@@ -1011,8 +999,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
 	      # concatenate data from t-k and t
         cols <- c( fShare, "lA2", "postChg2" )
-	      fd <- t( sensData[[ k ]][ warmUp + i - 1, cols, , l ] )
-	      fd.1 <- t( sensData[[ k ]][ warmUp + i - 1 - prdWnd, cols, , l ] )
+        fd <- t( mc[ warmUp + i - 1, cols, , l ] )
+        fd.1 <- t( mc[ warmUp + i - 1 - prdWnd, cols, , l ] )
 	      cols[ 1 ] <- "f2"
 	      colnames( fd ) <- cols
 	      colnames( fd.1 ) <- cols
@@ -1442,6 +1430,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){             # do for each experiment
 
+    # load MC data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( pool, A, S, M, m )          # erase unused variables
+
     cat( " Experiment =", k, "\n")
 
     # Perform MC regression analysis
@@ -1454,8 +1446,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     for( l in 1 : nSize ) {                           # for all MC samples (files)
 
-      lrwAvg2 <- as.vector( sensData[[k]][ steps, "lrwAvg2", , l ] )
-      lA2 <- as.vector( sensData[[k]][ steps, "lA2", , l ] )
+      lrwAvg2 <- as.vector( mc[ steps, "lrwAvg2", , l ] )
+      lA2 <- as.vector( mc[ steps, "lA2", , l ] )
     data <- as.data.frame( cbind( lrwAvg2, lA2 ) )
     data <- data[ complete.cases( data ), ]      # remove incomplete data
       data <- subset( data, lA2 > 0 & lrwAvg2 > 0 )   # remove error data
@@ -1582,6 +1574,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
 
   stopCluster( cl )
+
+  if( ! savDat )                      # delete temporary fils, if needed
+    file.remove( tmpFiles )
 
   cat( "\nDone...\n" )
 

@@ -98,8 +98,11 @@ cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
 nTsteps <- nTsteps - iniDrop
-if( nKeep != -1 )
+if( nKeep > 0 ){
   nTsteps <- min( nKeep, nTsteps )
+} else {
+  nKeep <- nTsteps
+}
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", nVar, "\n\n" )
 
@@ -207,29 +210,6 @@ if( ! savDat || noDat ) {
   }
 }
 
-# fill the lists to hold data
-mcData <- list()  # 3D Monte Carlo data
-Adata <- list()  # average data
-Sdata <- list()  # standard deviation data
-Mdata <- list()  # maximum data
-mdata <- list()  # minimum data
-
-for( k in 1 : nExp ) {                      # realocate data in separate lists
-
-  load( tmpFiles[[ k ]] )                   # pick data from disk
-  if( ! savDat )
-    file.remove( tmpFiles[[ k ]] )          # and delete temporary file, if needed
-
-  mcData[[ k ]] <- mc
-  rm( mc )
-  Adata[[ k ]] <- A
-  Sdata[[ k ]] <- S
-  Mdata[[ k ]] <- M
-  mdata[[ k ]] <- m
-}
-
-# free memory
-rm( tmpFiles, A, S, M, m )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -361,6 +341,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){
 
+    # load pooled data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( A, S, M, m )                   # erase unused variables
+
     #
     # ==== Compute statistics and find a nice case to present ====
     #
@@ -368,39 +352,39 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     R2.total <- -1
     for( j in 1 : nSize ){
 
-      laborForce <- mcData[[k]][ TmaskStat, "LS", j ]
+      laborForce <- mc[ TmaskStat, "LS", j ]
 
       # Find the gaps (in level) between unemployment, vacancy, entry and exit
       # This is used to force the average unemployment to be the same as
       # the average vacancy and so on, so the standard deviations of logs can be
       # compared (I guess this was the same trick Shimer used to have SDs compared)
       # For the following analysis, this have a scale effect only
-      uvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
-                     mcData[[k]][ TmaskStat, "U", j ] )
-      fvGap <- mean( mcData[[k]][ TmaskStat, "V", j ] -
-                       mcData[[k]][ TmaskStat, "Lentry", j ] )
+      uvGap <- mean( mc[ TmaskStat, "V", j ] -
+                     mc[ TmaskStat, "U", j ] )
+      fvGap <- mean( mc[ TmaskStat, "V", j ] -
+                       mc[ TmaskStat, "Lentry", j ] )
 
       # Calculates detrended unemployment for selected MC series
-      series <- log0( ( mcData[[k]][ TmaskStat, "U", j ] + uvGap ) * laborForce )
+      series <- log0( ( mc[ TmaskStat, "U", j ] + uvGap ) * laborForce )
       temp.series[ 1, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "V", j ] * laborForce )
+      series <- log0( mc[ TmaskStat, "V", j ] * laborForce )
       temp.series[ 2, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended job vacancies/unemployment ratio for selected MC series
       temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      series <- log0( ( mcData[[k]][ TmaskStat, "Lentry", j ] + fvGap ) * laborForce )
+      series <- log0( ( mc[ TmaskStat, "Lentry", j ] + fvGap ) * laborForce )
       temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended real log wage for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "rw", j ] )
+      series <- log0( mc[ TmaskStat, "rw", j ] )
       temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended nominal log wage change for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "w", j ] )
+      series <- log0( mc[ TmaskStat, "w", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 8, 1 ] <- 0
       for( i in 2 : TmaxStat )
@@ -412,7 +396,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
       # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mcData[[k]][ TmaskStat, "GDP", j ] )
+      series <- log0( mc[ TmaskStat, "GDP", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 10, 1 ] <- 0
       for( i in 2 : TmaxStat )
@@ -457,18 +441,18 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       # Calculate average recovery times for unemployment time
       recovery <- FALSE
       recTime <- vector( mode = "numeric" )
-      preCrisisTuAvg <- mcData[[ k ]][ warmUpStat, "TuAvg", j ]
+      preCrisisTuAvg <- mc[ warmUpStat, "TuAvg", j ]
       lastCrisis <- warmUpStat
       for( i in ( warmUpStat + 1 ) : nTsteps ) {
-        if( recovery && mcData[[ k ]][ i, "TuAvg", j ] <= preCrisisTuAvg ) {
+        if( recovery && mc[ i, "TuAvg", j ] <= preCrisisTuAvg ) {
           recovery <- FALSE
           if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
             recTime <- append( recTime, i - lastCrisis )
         }
-        if( ! recovery && mcData[[ k ]][ i, "diff_GDP", j ] < crisisTh ) {
+        if( ! recovery && mc[ i, "diff_GDP", j ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
-          preCrisisTuAvg <- mcData[[ k ]][ i - 1, "TuAvg", j ]
+          preCrisisTuAvg <- mc[ i - 1, "TuAvg", j ]
         }
       }
 
@@ -482,14 +466,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     cat( " Experiment", k, ": MC run #", mcCase, "selected\n" )
 
     # Calculates detrended separation rate for selected MC series
-    svGap <- mean( mcData[[k]][ TmaskStat, "V", mcCase ] -
-                   mcData[[k]][ TmaskStat, "Lexit", mcCase ] )
-    series <- log0( ( mcData[[k]][ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
+    svGap <- mean( mc[ TmaskStat, "V", mcCase ] -
+                   mc[ TmaskStat, "Lexit", mcCase ] )
+    series <- log0( ( mc[ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
     shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 
     # Calculates detrended per worker log production for selected MC series
-    series <- log0( mcData[[k]][ TmaskStat, "Am", mcCase ] )
+    series <- log0( mc[ TmaskStat, "Am", mcCase ] )
     shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 6, , k ] <- series - shimer.trend.6
 
@@ -741,6 +725,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   write.csv( recovery, quote = FALSE,
              paste0( folder, "/", outDir, "/", repName, "", k, "_Tu_recovery.csv" ) )
 
+
+  if( ! savDat )                      # delete temporary fils, if needed
+    file.remove( tmpFiles )
 
   cat( "\nDone...\n" )
 

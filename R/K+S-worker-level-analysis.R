@@ -102,8 +102,11 @@ cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
 nTsteps <- nTsteps - iniDrop
-if( nKeep != -1 )
+if( nKeep > 0 ){
   nTsteps <- min( nKeep, nTsteps )
+} else {
+  nKeep <- nTsteps
+}
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", origNvar, "\n\n" )
 
@@ -119,9 +122,9 @@ readExp <- function( exper ) {
   cat( "\nData files: ", myFiles, "\n\n" )
 
   # Read data from text files and format it as 4D array with labels
-  dataSet <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop,
+  mc <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop,
                           nrows= nKeep, nnodes = lsdCores )
-  nWorkers <- dim( dataSet )[ 3 ]         # total number of workers (instances)
+  nWorkers <- dim( mc )[ 3 ]         # total number of workers (instances)
 
   cat( "Number of workers: ", nWorkers, "\n\n" )
 
@@ -130,26 +133,26 @@ readExp <- function( exper ) {
   # ------ Add new variables to data set ------
 
   # Increase array size to allow for new variables
-  dataSet <- abind( dataSet, array( as.numeric(NA),
+  mc <- abind( mc, array( as.numeric(NA),
                                     dim = c( nTsteps, nWorkerVarNew,
                                              nWorkers, nSize ) ),
                     along = 2, use.first.dimnames = TRUE )
-  dimnames( dataSet )[[ 2 ]] <- newWorkerVar
+  dimnames( mc )[[ 2 ]] <- newWorkerVar
 
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                   # for all MC samples (files)
     for( i in 1 : nTsteps ){              # all time steps
-      rw <- as.vector( dataSet[ i, "rw", , m ] )
+      rw <- as.vector( mc[ i, "rw", , m ] )
       rw <- rw[ is.finite( rw ) ]
       rw <- rw[ rw > 0 ]
       mean.rw <- mean( rw, na.rm = TRUE )
 
-      s <- as.vector( dataSet[ i, "s", , m ] )
+      s <- as.vector( mc[ i, "s", , m ] )
       s <- s[ is.finite( s ) ]
       s <- s[ s > 0 ]
       mean.s <- mean( s, na.rm = TRUE )
 
-      Tu <- as.vector( dataSet[ i, "Tu", , m ] )
+      Tu <- as.vector( mc[ i, "Tu", , m ] )
       Tu <- Tu[ is.finite( Tu ) ]
       Tu <- Tu[ Tu >= 0 ]
       mean.Tu <- mean( Tu, na.rm = TRUE )
@@ -161,39 +164,39 @@ readExp <- function( exper ) {
       for( j in 1 : nWorkers ){           # and all workers (instances)
 
         # Change zero values to NA to avoid atifacts in statistics
-        if( dataSet[ i, "rw", j, m ] <= 0 )
-          dataSet[ i, "rw", j, m ] <- NA
-        if( dataSet[ i, "s", j, m ] <= 0 )
-          dataSet[ i, "s", j, m ] <- NA
-        if( dataSet[ i, "Tu", j, m ] < 0 )
-          dataSet[ i, "Tu", j, m ] <- NA
+        if( mc[ i, "rw", j, m ] <= 0 )
+          mc[ i, "rw", j, m ] <- NA
+        if( mc[ i, "s", j, m ] <= 0 )
+          mc[ i, "s", j, m ] <- NA
+        if( mc[ i, "Tu", j, m ] < 0 )
+          mc[ i, "Tu", j, m ] <- NA
 
         # Normalization of variables using the period average size
         if( mean.rw != 0 )
-          dataSet[ i, "normRW", j, m ] <- dataSet[ i,"rw", j, m ] / mean.rw
+          mc[ i, "normRW", j, m ] <- mc[ i,"rw", j, m ] / mean.rw
         if( mean.s != 0 )
-          dataSet[ i, "normSK", j, m ] <- dataSet[ i, "s", j, m ] / mean.s
+          mc[ i, "normSK", j, m ] <- mc[ i, "s", j, m ] / mean.s
         if( mean.Tu != 0 )
-          dataSet[ i, "normTU", j, m ] <- dataSet[ i, "Tu", j, m ] / mean.Tu
+          mc[ i, "normTU", j, m ] <- mc[ i, "Tu", j, m ] / mean.Tu
 
         # Growth rates are calculated only from 2nd period
         if( i > 1 ){
-          if( ! is.na( dataSet[ i - 1, "normRW", j, m ] ) && ! is.na( dataSet[ i, "normRW", j, m ] ) )
-            dataSet[ i, "normRWgrow", j, m ] <- log( dataSet[ i, "normRW", j, m ] ) -
-                                                log( dataSet[ i - 1, "normRW", j, m ] )
-          if( ! is.na( dataSet[ i - 1, "normSK", j, m ] ) && ! is.na( dataSet[ i, "normSK", j, m ] ) )
-            dataSet[ i, "normSKgrow", j, m ] <- log( dataSet[ i, "normSK", j, m ] ) -
-                                                log( dataSet[ i - 1, "normSK", j, m ] )
-          if( ! is.na( dataSet[ i - 1, "normTU", j, m ] ) && ! is.na( dataSet[ i, "normTU", j, m ] ) )
-            dataSet[ i, "normTUgrow", j, m ] <- log( dataSet[ i, "normTU", j, m ] ) -
-                                                log( dataSet[ i - 1, "normTU", j, m ] )
+          if( ! is.na( mc[ i - 1, "normRW", j, m ] ) && ! is.na( mc[ i, "normRW", j, m ] ) )
+            mc[ i, "normRWgrow", j, m ] <- log( mc[ i, "normRW", j, m ] ) -
+                                                log( mc[ i - 1, "normRW", j, m ] )
+          if( ! is.na( mc[ i - 1, "normSK", j, m ] ) && ! is.na( mc[ i, "normSK", j, m ] ) )
+            mc[ i, "normSKgrow", j, m ] <- log( mc[ i, "normSK", j, m ] ) -
+                                                log( mc[ i - 1, "normSK", j, m ] )
+          if( ! is.na( mc[ i - 1, "normTU", j, m ] ) && ! is.na( mc[ i, "normTU", j, m ] ) )
+            mc[ i, "normTUgrow", j, m ] <- log( mc[ i, "normTU", j, m ] ) -
+                                                log( mc[ i - 1, "normTU", j, m ] )
 
-          if( is.infinite( dataSet[ i, "normRWgrow", j, m ] ) )
-            dataSet[ i, "normRWgrow", j, m ] <- NA
-          if( is.infinite( dataSet[ i, "normSKgrow", j, m ] ) )
-            dataSet[ i, "normSKgrow", j, m ] <- NA
-          if( is.infinite( dataSet[ i, "normTUgrow", j, m ] ) )
-            dataSet[ i, "normTUgrow", j, m ] <- NA
+          if( is.infinite( mc[ i, "normRWgrow", j, m ] ) )
+            mc[ i, "normRWgrow", j, m ] <- NA
+          if( is.infinite( mc[ i, "normSKgrow", j, m ] ) )
+            mc[ i, "normSKgrow", j, m ] <- NA
+          if( is.infinite( mc[ i, "normTUgrow", j, m ] ) )
+            mc[ i, "normTUgrow", j, m ] <- NA
         }
       }
     }
@@ -209,7 +212,7 @@ readExp <- function( exper ) {
   for( m in 1 : nSize )                 # MC sample
     for( j in 1 : nVar )                # for all variables
       for( i in 1 : nWorkers ){           # for all workers
-        pool[ , j, l[ j ]] <- dataSet[ , j, i, m ]
+        pool[ , j, l[ j ]] <- mc[ , j, i, m ]
         l[ j ] <- l[ j ] + 1
       }
 
@@ -222,7 +225,6 @@ readExp <- function( exper ) {
   S <- as.data.frame( cbind( worker, stats$sd ) )
   M <- as.data.frame( cbind( worker, stats$max ) )
   m <- as.data.frame( cbind( worker, stats$min ) )
-  W <- nWorkers
 
   # Write to the disk as (European) CSV files for Excel
   write.csv( A, paste0( folder, "/", baseName, "", exper, "_worker_avg.csv" ),
@@ -236,7 +238,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, "", exper, "_worker.Rdata" )
-  save( dataSet, pool, A, S, M, m, W, file = tmpFile )
+  save( mc, pool, A, S, M, m, nWorkers, file = tmpFile )
 
   return( tmpFile )
 }
@@ -304,34 +306,6 @@ if( cores != 1 ) {
   }
 }
 
-# Lists to hold data
-sensData <- list()  # 4D Monte Carlo data
-poolData <- list()  # 3D Monte Carlo data
-Adata <- list()  # average data
-Sdata <- list()  # standard deviation data
-Mdata <- list()  # maximum data
-mdata <- list()  # minimum data
-nWorkers <- list() # number of firms
-
-for( k in 1 : nExp ) {                      # realocate data in separate lists
-
-  load( tmpFiles[[ k ]] )                   # pick data from disk
-  if( ! savDat )
-    file.remove( tmpFiles[[ k ]] )          # and delete temporary file, if needed
-
-  sensData[[ k ]] <- dataSet				# copy and remove to preserve memory
-  rm( dataSet )
-  poolData[[ k ]] <- pool
-  rm( pool )
-  Adata[[ k ]] <- A
-  Sdata[[ k ]] <- S
-  Mdata[[ k ]] <- M
-  mdata[[ k ]] <- m
-  nWorkers[[ k ]] <- W
-}
-
-# free memory
-rm( tmpFiles, A, S, M, m, W )
 invisible( gc( verbose = FALSE ) )
 
 
@@ -451,19 +425,23 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # run over all experiments individually
   for( k in 1 : nExp ){
 
+    # load pooled data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( mc, A, S, M, m )                   # erase unused variables
+
     #
     # ------ Create data & statistics vectors ------
     #
 
-    wData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"rw", ] ) )
-    sData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"s", ] ) )
-    tData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"Tu", ] )
-    nwData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normRW", ] ) )
-    nsData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normSK", ] ) )
-    ntData[[ k ]] <- as.vector( logNA( poolData[[ k ]][ warmUp : nTsteps,"normTU", ] ) )
-    nwgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normRWgrow", ] )
-    nsgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normSKgrow", ] )
-    ntgData[[ k ]] <- as.vector( poolData[[ k ]][ warmUp : nTsteps,"normTUgrow", ] )
+    wData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"rw", ] ) )
+    sData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"s", ] ) )
+    tData[[ k ]] <- as.vector( pool[ warmUp : nTsteps,"Tu", ] )
+    nwData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"normRW", ] ) )
+    nsData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"normSK", ] ) )
+    ntData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps,"normTU", ] ) )
+    nwgData[[ k ]] <- as.vector( pool[ warmUp : nTsteps,"normRWgrow", ] )
+    nsgData[[ k ]] <- as.vector( pool[ warmUp : nTsteps,"normSKgrow", ] )
+    ntgData[[ k ]] <- as.vector( pool[ warmUp : nTsteps,"normTUgrow", ] )
 
     # remove NAs
     nwData[[ k ]] <- nwData[[ k ]][ ! is.na( nwData[[ k ]] ) ]
@@ -538,7 +516,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.85 )
     title <- paste( "Pooled worker-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers[[ k ]] * nSize ),
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers * nSize ),
                                              " workers / Period = ", .( warmUp ), "-",
                                              .( nTsteps ), " )" ) ) ),
                        sep ="\n" )
@@ -600,7 +578,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                 "", outLim, nBins, legends, colors, lTypes, pTypes )
 
   # free memory
-  rm( poolData, wData, sData, tData, nwData, nsData, ntData, nwgData, nsgData, ntgData )
+  rm( pool, wData, sData, tData, nwData, nsData, ntData, nwgData, nsgData, ntgData )
   invisible( gc( verbose = FALSE ) )
 
   # Close plot file
@@ -627,6 +605,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){             # do for each experiment
 
+    # load MC data from temporary files
+    load( tmpFiles[[ k ]] )
+    rm( pool, A, S, M, m )          # erase unused variables
+
     #
     # ------ Create MC statistics table ------
     #
@@ -639,12 +621,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      wData <- logNA( sensData[[k]][ warmUp : nTsteps, "rw", , l ] )
-      sData <- logNA( sensData[[k]][ warmUp : nTsteps, "s", , l ] )
-      tData <- logNA( sensData[[k]][ warmUp : nTsteps, "Tu", , l ] )
-      nwgData <- sensData[[k]][ warmUp : nTsteps, "normRWgrow", , l ]
-      nsgData <- sensData[[k]][ warmUp : nTsteps, "normSKgrow", , l ]
-      ntgData <- sensData[[k]][ warmUp : nTsteps, "normTUgrow", , l ]
+      wData <- logNA( mc[ warmUp : nTsteps, "rw", , l ] )
+      sData <- logNA( mc[ warmUp : nTsteps, "s", , l ] )
+      tData <- logNA( mc[ warmUp : nTsteps, "Tu", , l ] )
+      nwgData <- mc[ warmUp : nTsteps, "normRWgrow", , l ]
+      nsgData <- mc[ warmUp : nTsteps, "normSKgrow", , l ]
+      ntgData <- mc[ warmUp : nTsteps, "normTUgrow", , l ]
 
       # compute each variable statistics in parallel
       stats <- parLapplyLB( cl, list( wData, sData, tData, nwgData, nsgData,
@@ -736,7 +718,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.85 )
     title <- paste( "Monte Carlo worker-level statistics (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers[[ k ]] ), " workers / MC runs = ", nSize,
+    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers ), " workers / MC runs = ", nSize,
                                           " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
                        sep ="\n" )
     title( main = title, sub = subTitle )
@@ -747,6 +729,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   stopCluster( cl )
+
+  if( ! savDat )                      # delete temporary fils, if needed
+    file.remove( tmpFiles )
 
   cat( "\nDone...\n" )
 

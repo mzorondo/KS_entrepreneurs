@@ -1,7 +1,7 @@
 K+S Model (version 4)
 =====================
 
-In addition to the standard JEDC2010 "Keynes meets Schumpeter" model, this new version implements (i) a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured, (ii) profit-sharing bonus for workers, (iii) labor force training during unemployment periods, (iv) variable number of firms in both industrial sectors, (v) consumer-good differentiation, (vi) a more developed financial sector replicating the most important features of the JEDC2015 K+S version, and (vii) a policy transition during the simulation affecting the most important institutional parameters.
+In addition to the standard JEDC2010 "Schumpeter meeting Keynes" model, this new version implements (i) a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured, (ii) profit-sharing bonus for workers, (iii) labor force training during unemployment periods, (iv) variable number of firms in both industrial sectors, (v) consumer-good differentiation, (vi) a more developed financial sector replicating the most important features of the JEDC2015 K+S version, and (vii) a policy transition during the simulation affecting the most important institutional parameters.
 
 Workers are heterogeneous and may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity may be also affected by the skills of their workers. Skills may be also observed in the labor market, for the operation of firms' hiring and firing rules. 
 

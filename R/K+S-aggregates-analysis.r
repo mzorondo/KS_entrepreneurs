@@ -110,8 +110,11 @@ cat( "\nData details:\n" )
 cat( " Number of MC cases =", nSize, "\n" )
 cat( " Number of periods =", nTsteps, "\n" )
 nTsteps <- nTsteps - iniDrop
-if( nKeep != -1 )
+if( nKeep > 0 ){
   nTsteps <- min( nKeep, nTsteps )
+} else {
+  nKeep <- nTsteps
+}
 cat( " Number of used periods =", nTsteps, "\n" )
 cat( " Number of variables =", nVar, "\n\n" )
 
