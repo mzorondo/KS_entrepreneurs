@@ -5,6 +5,7 @@ void MACRO(void)									// Calcolo variabili macro
 	
 	Debtot2 = 0;
 	Debtot1 = 0;
+	BadDebTot = 0;
 	Am(1) = 0;
 	EItot = 0;
 	SItot = 0;
@@ -123,24 +124,24 @@ void MACRO(void)									// Calcolo variabili macro
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 		Qtot1 += Q1( i );
 		
-	if (Qtot1 == 0)
+	if ( Qtot1 == 0 )
 		contQtot1++;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
-		if (Qtot1 >= 1)
+		if ( Qtot1 >= 1 )
 		{
 			f1(1, i) = Q1(i) / Qtot1;
 			ppi(1) += p1(1, i)*Q1(i) / Qtot1;
 			Am1 += A1(i)*Q1(i) / Qtot1;
-			Am1bis += B(i)*Q1(i) / Qtot1;
+			Am1bis += B1(i)*Q1(i) / Qtot1;
 		}
 		else 
 		{
 			f1(1, i) = f1(2, i);
 			ppi(1) = ppi(2);
 			Am1 += A1(i) * f1(2, i);
-			Am1bis += B(i) * f1(2, i);
+			Am1bis += B1(i) * f1(2, i);
 		}
 		
 		H1 += f1(1, i)*f1(1, i);					// Herfindahl
@@ -159,7 +160,10 @@ void MACRO(void)									// Calcolo variabili macro
 	// update bank balance sheet (all deposits are kept as reserves in the CB)
 	Depo = NWtot1 + NWtot2 + SavAcc;
 	Loans = Debtot1 + Debtot2;
-	PiB = - iNet( 1 ) + rRes * Depo - BadDeb;		// bank profits on period
+	for ( k = 1; k <= B; ++k )
+		BadDebTot += BadDeb[ k ];
+	
+	PiB = - iNet( 1 ) + rRes * Depo - BadDebTot;	// bank profits on period
 	
 	if ( PiB > 0 )									// if there are profits
 	{
@@ -171,57 +175,57 @@ void MACRO(void)									// Calcolo variabili macro
 		NWb += PiB;									// current equity after losses
 	
 	// government rescue bank when equity is below minimum
-	if ( flagC >= 4 && NWb < 0 )
+	if ( GbailB > 0 )
 	{
-		LOG( "\n Bank bail-out (t=%d): NWb=%.2g  bail-out=%.2g", t, NWb, - NWb + tauB * Loans );
+		LOG( "\n Bank bail-out (t=%d): NWb=%.2g  bail-out=%.2g", t, NWb, GbailB );
 		// cover negative equity and restore minimum equity + some margin
-		Gbailout += - NWb + NWb0 * ppi( 1 ) + tauB * Loans;
-		NWb = NWb0 * ppi( 1 ) + tauB * Loans;
+		Gbailout += GbailB;
+		NWb += GbailB;
 	}
 
-	if (flagFRONT == 1 && flagFRONTEX == 3)
+	if ( flagFRONT == 1 && flagFRONTEX == 3 )
 	{
-		Bavg = 0;
+		B1avg = 0;
 		A1avg = 0;
-		Bfavg = 0;
+		B1favg = 0;
 		A1favg = 0;
-		Bfmax = 0;
+		B1fmax = 0;
 		A1fmax = 0;
 		
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 		{
-			Bavg += B(i) / F1(1);
+			B1avg += B1(i) / F1(1);
 			A1avg += A1(i) / F1(1);
 		}
 		
 		for (i = 1; i <= F1f; i++)
 		{
-			if (Bf(i) > Bfmax)
-				Bfmax = Bf(i);
+			if (B1f(i) > B1fmax)
+				B1fmax = B1f(i);
 			if (A1f(i) > A1fmax)
 				A1fmax = A1f(i);
 			
-			Bfavg += Bf(i) / F1f;
+			B1favg += B1f(i) / F1f;
 			A1favg += A1f(i) / F1f;
 		}
 		
-		Bfmin = Bfmax;
+		B1fmin = B1fmax;
 		A1fmin = A1fmax;
-		Bfsd = 0;
+		B1fsd = 0;
 		A1fsd = 0;
 		
 		for (i = 1; i <= F1f; i++)
 		{
-			if (Bf(i) < Bfmin)
-				Bfmin = Bf(i);
+			if (B1f(i) < B1fmin)
+				B1fmin = B1f(i);
 			if (A1f(i) < A1fmin)
 				A1fmin = A1f(i);
 			
-			Bfsd += (Bf(i) - Bfavg)*(Bf(i) - Bfavg) / F1f;
+			B1fsd += (B1f(i) - B1favg)*(B1f(i) - B1favg) / F1f;
 			A1fsd += (A1f(i) - A1favg)*(A1f(i) - A1favg) / F1f;
 		}
 		
-		Bfsd = sqrt(Bfsd);
+		B1fsd = sqrt(B1fsd);
 		A1fsd = sqrt(A1fsd);
 	}
 

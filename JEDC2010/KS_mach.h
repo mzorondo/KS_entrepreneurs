@@ -37,10 +37,10 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 			PLOG( "\n ERROR: R&D > 0 (t=%d/firm1=%d)!", t, i );
 		S1(1, i) = 0;
 
-		if ( A( t, i ) == 0 || B( i ) == 0 )
+		if ( A( t, i ) == 0 || B1( i ) == 0 )
 		{
 			A( t, i ) = Am2;
-			B( i ) = Am2;
+			B1( i ) = Am2;
 			PLOG( "\n ERROR: A == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		if (A1(i) <= 0)
@@ -60,7 +60,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 		}
 		p1m += p1(2, i);
 		c1m += c1(i);
-		Bm += B( i );
+		Bm += B1( i );
 	}
 
 	c1m /= F1(1);
@@ -246,7 +246,11 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 					Deb2(1, j) += newDeb;
 					
 					if ( flagdie == 1 )
-						die( indforn ) += Cmach(j) - pay;	// firm in sector 1 get fully paid
+					{
+						die( indforn ) += Cmach( j ) - pay;// firm in sector 1 get fully paid
+						cExit += ( Cmach( j ) - pay ) * ( 1 - Deb20ratio );	// new equity requirement 
+						BadDeb[ bank2[ j ] ] += ( Cmach( j ) - pay ) * Deb20ratio;		// bank pays advancement 
+					}
 				}
 				else
 					PLOG( "\n ERROR: No machine supplier assigned (t=%d/firm2=%d)!", t, j );
@@ -268,11 +272,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 	if ( flagdie == 1 )
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 			if ( die( i ) > 0 )
-			{
 				S1(1, i) += die( i );  					// Ricevono pagamento imprese morte
-				cExit += die( i ) * ( 1 - Deb20ratio );	// new equity requirement 
-				BadDeb += die( i ) * Deb20ratio;		// bank pays advancement 
-			}
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{

@@ -14,7 +14,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Kexp = 0;
 	cEntry = 0;
 	cExit = 0;
-	BadDeb = 0;										// bank losses in period
+	BadDeb.assign( B + 1, 0 );							// bank losses in period
 	ColumnVector orders( F1max );					// count total orders in the last nexit1 periods
 	ColumnVector share( F2max );					// maximum market share in the last nexit2 periods
 	orders = 0;
@@ -35,7 +35,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
 			F1(1)--;								// update current number of firms in sector 1
 			netLoss = Deb1(1, i) - NW1(1, i);		// account closing balances
-			BadDeb += netLoss * Deb10ratio;		// bank burden
+			BadDeb[ bank1[ i ] ] += netLoss * Deb10ratio;	// bank burden
 			cExit += netLoss * ( 1 - Deb10ratio );	// shareholders burden
 
 			if ( ! ( orders( i ) >= exit1 ) )		// keep exit statistics
@@ -90,7 +90,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			ind_ee2(j) = 1;							// Se impresa muore, ee2 = 1
 			F2(1)--;								// update current number of firms in sector 2
 			netLoss = Deb2(1, j) - NW2(1, j);		// account closing balances
-			BadDeb += netLoss * Deb20ratio;			// bank burden
+			BadDeb[ bank2[ j ] ] += netLoss * Deb20ratio;	// bank burden
 			cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
 			
 			if ( ! ( share( j ) >= exit2 ) )		// keep exit statistics
@@ -236,7 +236,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 													// e la elimino dai fornitori delle imprese
 													// che producono beni di consumo
 			A(t, i) = 0;							// machines in this vintage are never delivered
-			B(i) = 0;
+			B1(i) = 0;
 			A1(i) = 0;
 			c1(i) = 0;
 			NW1.Column(i) = 0;
@@ -263,8 +263,8 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			{										// Entrata: copia di un'impresa esistente (if any)
 				iii = DRAW_FIRM( 1, true );			// Entrata: copia di un'impresa esistente (if any)
 				
-				A(t, i) = B(iii);
-				B(i) = B(iii);
+				A(t, i) = B1(iii);
+				B1(i) = B1(iii);
 				A1(i) = A1(iii);
 				c1(i) = c1(iii);
 				NW1.Column(i) = NW1.Column(iii);
@@ -279,19 +279,19 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				if ( flagFRONT == 1 && ( flagFRONTEX == 0 || flagFRONTEX == 2 ) )
 				{									// Frontiera Esogena
 					rnd = betadev(alpha2, beta2);	// Estraggo da Beta(b_a,b_b)
-					B(i) = rnd * Bfront(2);			// Impresa entra con frazione
+					B1(i) = rnd * B1front(2);			// Impresa entra con frazione
 					rnd = betadev(alpha2, beta2);	// produttivita frontiera
 					A1(i) = rnd * A1front(2);     
 				}
 				else								// Prod. agganciata a incumbent
 				{									// e frontiera endogena
 					rnd = betadev(alpha2, beta2);	// Estraggo da Beta(b_a,b_b)
-					B(i) = rnd * Btop(2) * (1 + x5);// Impresa entra con frazione
+					B1(i) = rnd * B1top(2) * (1 + x5);// Impresa entra con frazione
 					rnd = betadev(alpha2, beta2);	// produttivita data da
 					A1(i) = rnd * A1top(2) * (1 + x5);	// impresa miglore * (1+x5)
 				}
 
-				A(t, i) = B(i);
+				A(t, i) = B1(i);
 				if (A1(i) > 0)
 					c1(i) = w(2) / (A1(i) * a);
 				else 
@@ -299,7 +299,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				
 				p1.Column(i) = (1 + mu1) * c1(i);
 
-				if (B(i) > Bmax && A1(i) > A1max)
+				if (B1(i) > B1max && A1(i) > A1max)
 					contBentry++;
 			}
 
@@ -446,10 +446,10 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 				if (Ke(j) <= 0)						// Impresa deve avere almeno 1 macchina
 					Ke(j) = dim_mach;
 					
-				if (B(rni) <= 0)
-					PLOG( " \n ERROR: B == 0 (t=%d/firm1=%d)!", t, rni );
+				if (B1(rni) <= 0)
+					PLOG( " \n ERROR: B1 == 0 (t=%d/firm1=%d)!", t, rni );
 				// define entrant initial free cash (1 period opex or default minimum)
-				double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B( rni ), NW20 * ppi( 1 ) );
+				double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B1( rni ), NW20 * ppi( 1 ) );
 				// NW2 deve permettere di finanziare K e produzione primi 2 periodi
 				NW2.Column( j ) = Ke( j ) / dim_mach * p1( 1, rni ) + cash;
 //				mu2.Column(j) = Mutot;

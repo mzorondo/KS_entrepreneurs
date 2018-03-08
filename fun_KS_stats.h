@@ -10,14 +10,6 @@
 
 /*========================= COUNTRY-LEVEL STATS ==============================*/
 
-EQUATION( "BadDebAcc" )
-/*
-Bank accumulated losses from bad debt
-*/
-
-RESULT( CURRENT + V( "BadDeb" ) )
-
-
 EQUATION( "GDI" )
 /*
 Gross Domestic Income (real terms)
@@ -47,7 +39,7 @@ EQUATION( "Lentry" )
 Entry rate of labor (hires over total labor)
 */
 
-RESULT( ( VS( CAPMKTL1, "hires1e" ) + VS( CONSMKTL1, "hires2e" ) ) / V( "Le" ) )
+RESULT( ( VS( CAPMKTL1, "hires1" ) + VS( CONSMKTL1, "hires2" ) ) / V( "Le" ) )
 
 
 EQUATION( "Lexit" )
@@ -55,8 +47,8 @@ EQUATION( "Lexit" )
 Exit rate of labor (fires+quits+retires over labor employed)
 */
 
-v[1] = VS( CAPMKTL1, "fires1e" ) + VS( CAPMKTL1, "quits1" ) + 
-	   VS( CAPMKTL1, "retires1" ) + VS( CONSMKTL1, "fires2e" ) +
+v[1] = VS( CAPMKTL1, "fires1" ) + VS( CAPMKTL1, "quits1" ) + 
+	   VS( CAPMKTL1, "retires1" ) + VS( CONSMKTL1, "fires2" ) +
 	   VS( CONSMKTL1, "quits2" ) + VS( CAPMKTL1, "retires2" );
 
 RESULT( v[1] / V( "Le" ) )
@@ -264,11 +256,7 @@ EQUATION( "B2" )
 Total bonuses paid by firms in sector 2
 */
 
-v[0] = 0;										// bonus accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_B2" );
-
-RESULT( v[0] )
+RESULT( SUM( "_B2" ) )							// add up firms paid bonus
 
 
 EQUATION( "B2payers" )
@@ -300,55 +288,39 @@ Total change in net wealth in sector 2
 RESULT( V( "NWtot2" ) - VL( "NWtot2", 1 ) )
 
 
-EQUATION( "Q2e" )
+EQUATION( "Q2" )
 /*
 Total production of sector 2 (effective)
 */
 
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Q2e" );
-
-RESULT( v[0] )
+RESULT( SUM( "_Q2e" ) )							// add up firms production
 
 
-EQUATION( "Qd2e" )
+EQUATION( "Qd2" )
 /*
 Total desired production of sector 2 (effective)
 */
 
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qd2" );
-
-RESULT( v[0] )
+RESULT( SUM( "_Qd2" ) )							// add up firms desired production
 
 
-EQUATION( "Qf2e" )
+EQUATION( "Qf2" )
 /*
 Production volume before labor/financial constraint for a firm in sector 2
 */
 
-v[0] = 0;										// production accumulator
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qf2" );
-
-RESULT( v[0] )
+RESULT( SUM( "_Qf2" ) )							// add up firms unconstr. prod.
 
 
-EQUATION( "Qu2e" )
+EQUATION( "Qu2" )
 /*
 Average capacity utilization of sector 2
 */
 
-v[0] = 0;										// sum of utilizations
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Qu2e" );
-
-RESULT( v[0] / V( "F2" ) )
+RESULT( AVE( "_Qu2" ) )						// firm's average utilization
 
 
-EQUATION( "Aavg2e" )
+EQUATION( "Aavg2" )
 /*
 Average productivity of all firms in sector 2
 */
@@ -510,7 +482,7 @@ i = v[0] = 0;									// worker counter/wage average
 CYCLE( cur, "Firm2" )							// scan all firms
 	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
 	{
-		i += j = VS( cur, "_L2e" );
+		i += j = VS( cur, "_L2" );
 		v[0] +=  VS( cur, "_wAvg2" ) * j;
 	}
 
@@ -532,7 +504,7 @@ i = v[0] = 0;									// worker counter/wage average
 CYCLE( cur, "Firm2" )							// scan all firms
 	if ( VS( cur, "_postChg2" ) )				// post-change?
 	{
-		i += j = VS( cur, "_L2e" );
+		i += j = VS( cur, "_L2" );
 		v[0] +=  VS( cur, "_wAvg2" ) * j;
 	}
 
@@ -559,7 +531,7 @@ for ( it = offers->begin(); it != offers->end(); ++it )
 RESULT( v[0] )									// worse offer value
 
 
-EQUATION( "Luavg2e" )
+EQUATION( "Luavg2" )
 /*
 Average labor utilization in firms in sector 2
 Weighted by number of workers
@@ -567,9 +539,9 @@ Weighted by number of workers
 
 v[0] = 0;										// labor demand accumulator
 CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Lu2e" ) * VS( cur, "_L2e");
+	v[0] += VS( cur, "_Lu2" ) * VS( cur, "_L2");
 
-v[1] = V( "L2e" );
+v[1] = V( "L2" );
 
 RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
 
@@ -581,7 +553,7 @@ Share of operating firms with no worker hired in sector 2
 
 v[0] = v[1] = 0;								// no worker firm accumulator
 CYCLE( cur, "Firm2" )
-	if ( ! VS( cur, "_ind_ee2" ) && VS( cur, "_L2e" ) == 0 )
+	if ( ! VS( cur, "_ind_ee2" ) && VS( cur, "_L2" ) == 0 )
 	{
 		v[0]++;
 		v[1] += VS( cur, "_f2e" );
@@ -618,6 +590,111 @@ CYCLE( cur, "Firm2" )
 	v[0] += t - VS( cur, "_tEnt2" ) + 1;
 	
 RESULT( v[0] / V( "F2" ) )
+
+
+EQUATION( "Hb" )
+/*
+Herfindahl-Hirschman concentration index for the banking sector
+*/
+
+v[0] = 0;										// square of m.s. accumulator
+CYCLE( cur, "Bank" )
+	v[0] += pow( VS( cur, "_fB" ), 2 );
+	
+RESULT( v[0] )
+
+
+EQUATION( "TC" )
+/*
+Total credit supply provided by banks to firms.
+Negative value (-1) means unlimited credit.
+*/
+
+if ( VS( PARENT, "flagCreditRule" ) != 1 )
+	END_EQUATION( -1 );
+
+RESULT( SUM( "_TC" ) )							// sum-up banks credit supply
+
+
+EQUATION( "Bda" )
+/*
+Banks financial fragility defined as the ratio between accumulated bad debt (loans
+in default) and total bank assets (stock of loans)
+*/
+
+RESULT( SUM( "_Bda" ) )							// sum-up banks fragility
+
+
+EQUATION( "PiB" )
+/*
+Total banking sector profits (losses)
+*/
+
+RESULT( SUM( "_PiB" ) )							// sum-up banks profits
+
+
+EQUATION( "NWb" )
+/*
+Total banking sector net worth (liquid assets)
+*/
+
+RESULT( SUM( "_NWb" ) )							// sum-up banks net worth
+
+
+EQUATION( "Depo" )
+/*
+Total banking sector reserves (deposits on Central Bank)
+*/
+
+V( "NWb" );										// make sure it is updated
+
+RESULT( SUM( "_Depo" ) )						// sum-up banks deposits
+
+
+EQUATION( "Loans" )
+/*
+Total banking sector loans (non-defaulted)
+*/
+
+V( "NWb" );										// make sure it is updated
+
+RESULT( SUM( "_Loans" ) )						// sum-up banks loans
+
+
+EQUATION( "BadDeb" )
+/*
+Total banking sector bad debt (defaults) on the period
+*/
+
+RESULT( SUM( "_BadDeb" ) )						// sum-up banks loans
+
+
+EQUATION( "BadDebAcc" )
+/*
+Bank accumulated losses from bad debt
+*/
+
+RESULT( CURRENT + V( "BadDeb" ) )
+
+
+EQUATION( "DivB" )
+/*
+Total banking sector distributed dividends
+*/
+
+V( "NWb" );										// make sure it is updated
+
+RESULT( SUM( "_DivB" ) )						// sum-up banks dividends	
+
+
+EQUATION( "Cl" )
+/*
+Total number of firm clients (customers) of the banking sector
+*/
+
+V( "NWb" );										// make sure it is updated
+
+RESULT( SUM( "_Cl" ) )							// sum-up banks clients
 
 
 /*============================ FIRM-LEVEL STATS ==============================*/
@@ -674,4 +751,12 @@ EQUATION( "_Lgap2" )
 Gap in the number of desired vs. effective number of employed workers
 */
 
-RESULT( V( "_Ld2e" ) - V( "_L2e" ) )
+RESULT( V( "_Ld2" ) - V( "_L2" ) )
+
+
+EQUATION( "_fB" )
+/*
+Bank effective market share (in number of customers)
+*/
+
+RESULT( V( "_Cl" ) / VS( PARENT, "Cl" ) )				// market share

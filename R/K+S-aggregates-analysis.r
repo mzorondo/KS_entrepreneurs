@@ -26,7 +26,7 @@ logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
               "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
               "Loans", "Bda" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1",
                                 "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
                                 "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
@@ -417,11 +417,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   for( k in 1 : nExp ) {
 
     # create the GDP @ 100% utilization series
-    Sgdp100 <- sqrt( Sdata[[k]]$GDP ^ 2 + Sdata[[k]]$Qu2e ^ 2 ) # very crude approximation
+    Sgdp100 <- sqrt( Sdata[[k]]$GDP ^ 2 + Sdata[[k]]$Qu2 ^ 2 ) # very crude approximation
     Agdp100 <- vector( "numeric", length = nTsteps )
     for( i in 1 : nTsteps ) {
-      if( is.finite( Adata[[k]]$Qu2e[  i ] ) && Adata[[k]]$Qu2e[ i ] != 0 )
-        Agdp100[ i ] <- Adata[[k]]$GDP[ i ] / Adata[[k]]$Qu2e[ i ]
+      if( is.finite( Adata[[k]]$Qu2[  i ] ) && Adata[[k]]$Qu2[ i ] != 0 )
+        Agdp100[ i ] <- Adata[[k]]$GDP[ i ] / Adata[[k]]$Qu2[ i ]
       else
         Agdp100[ i ] <- NA
     }
@@ -433,7 +433,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                       log0( mdata[[k]]$GDP[ TmaskPlot ] ) )
     max[[k]] <- list( log0( Mdata[[k]]$GDP[ TmaskPlot ] ),
                       log0( Mdata[[k]]$GDP[ TmaskPlot ] /
-                        min( Adata[[k]]$Qu2e[ TmaskPlot ], na.rm = TRUE ) ) )
+                        min( Adata[[k]]$Qu2[ TmaskPlot ], na.rm = TRUE ) ) )
     # MC confidence interval
     lo[[k]] <- list( log0( Adata[[k]]$GDP[ TmaskPlot ] -
                              qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
@@ -622,20 +622,20 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ],
+    exps[[k]] <- list( Adata[[k]]$Qu2[ TmaskPlot ],
                        Adata[[k]]$part[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[k]] <- list( mdata[[k]]$Qu2e[ TmaskPlot ],
+    min[[k]] <- list( mdata[[k]]$Qu2[ TmaskPlot ],
                       mdata[[k]]$part[ TmaskPlot ] )
-    max[[k]] <- list( Mdata[[k]]$Qu2e[ TmaskPlot ],
+    max[[k]] <- list( Mdata[[k]]$Qu2[ TmaskPlot ],
                       Mdata[[k]]$part[ TmaskPlot ] )
     # MC confidence interval
-    lo[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2e[ TmaskPlot ] / sqrt( nSize ),
+    lo[[k]] <- list( Adata[[k]]$Qu2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2[ TmaskPlot ] / sqrt( nSize ),
                      Adata[[k]]$part[ TmaskPlot ] -
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$part[ TmaskPlot ]  / sqrt( nSize ) )
-    hi[[k]] <- list( Adata[[k]]$Qu2e[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2e[ TmaskPlot ] / sqrt( nSize ),
+    hi[[k]] <- list( Adata[[k]]$Qu2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Qu2[ TmaskPlot ] / sqrt( nSize ),
                      Adata[[k]]$part[ TmaskPlot ] +
                        qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$part[ TmaskPlot ]  / sqrt( nSize ) )
   }
@@ -1941,7 +1941,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     stat <- stat + 1
     names[[ stat ]] <- "Capacity utilization"
     units[[ stat ]] <- "Average capacity utilization rate in sector 2"
-    temp <- mcData[[k]][ TmaskStat, "Qu2e", ]
+    temp <- mcData[[k]][ TmaskStat, "Qu2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

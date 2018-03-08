@@ -22,7 +22,7 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
 firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2",
-              "_Q2e", "_L2e", "_f2e" )
+              "_Q2e", "_L2", "_f2e" )
 addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
                  "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
@@ -169,7 +169,7 @@ readExp <- function( exper ) {
       sAvg2 <- sAvg2[ sAvg2 > 0 ]
       mean.sAvg2 <- mean( sAvg2, na.rm = TRUE )
 
-      tot2 <- as.vector( mc[ i, "L2e", , m ] )
+      tot2 <- as.vector( mc[ i, "L2", , m ] )
       tot2 <- tot2[ is.finite( tot2 ) ]
       tot2 <- tot2[ tot2 > 0 ]
       sum.tot2 <- sum( tot2, na.rm = TRUE )
@@ -189,7 +189,7 @@ readExp <- function( exper ) {
             is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
             is.na( mc[ i, "sAvg2", j, m ] ) || mc[ i, "sAvg2", j, m ] <= 0 ||
             is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "Q2e", j, m ] ) ||
-            is.na( mc[ i, "L2e", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
+            is.na( mc[ i, "L2", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
           next
         }
@@ -221,11 +221,11 @@ readExp <- function( exper ) {
           mc[ i, "normSK2", j, m ] <- mc[ i, "sAvg2", j, m ] / mean.sAvg2
 
         # FHK decomposition variables
-        if( mc[ i, "Q2e", j, m ] > 0 && mc[ i, "L2e", j, m ] > 0 ) {
-          mc[ i, "lA2", j, m ] <- log( mc[ i, "Q2e", j, m ] / mc[ i, "L2e", j, m ] )
+        if( mc[ i, "Q2e", j, m ] > 0 && mc[ i, "L2", j, m ] > 0 ) {
+          mc[ i, "lA2", j, m ] <- log( mc[ i, "Q2e", j, m ] / mc[ i, "L2", j, m ] )
 
           if( sum.tot2 > 0 )
-            mc[ i, "f2", j, m ] <- mc[ i, "L2e", j, m ] / sum.tot2
+            mc[ i, "f2", j, m ] <- mc[ i, "L2", j, m ] / sum.tot2
         }
 
         # wage x productivity regression extra variable

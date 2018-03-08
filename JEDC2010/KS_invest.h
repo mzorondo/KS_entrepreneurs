@@ -274,12 +274,12 @@ void SCRAPPING( void )								// Calcola investimenti di rimpiazzo desiderati
 					agetop = age[tt - 1][i - 1][j - 1];
 				C_pb[tt - 1][i - 1][j - 1] = 0;
 				g_pb[tt - 1][i - 1][j - 1] = 0;								// Se macchina non deve essere
-				if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < B(indforn))	// sostituita (>b) g_pb rimane 0
+				if (g[tt - 1][i - 1][j - 1] > 0 && A(tt, i) < B1(indforn))	// sostituita (>b) g_pb rimane 0
 				{															// altrimenti memorizzo numero 
 					// if firm has no wage reference, use average market wage
 					double wage = ( w2(j) > 0 ) ? w2(j) : w(1);
-					if ( wage > 0 && A(tt, i) > 0 && B(indforn) > 0 )
-						payback = p1(1, indforn) / ( wage / ( firmSkill * A(tt, i) ) - wage / ( pubSkill * B(indforn) ) ) / dim_mach;
+					if ( wage > 0 && A(tt, i) > 0 && B1(indforn) > 0 )
+						payback = p1(1, indforn) / ( wage / ( firmSkill * A(tt, i) ) - wage / ( pubSkill * B1(indforn) ) ) / dim_mach;
 					else 
 					{
 						PLOG( "\n ERROR: payback divisione per zero (t=%d/firm2=%d)!", t, j );

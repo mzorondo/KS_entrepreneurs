@@ -70,14 +70,14 @@ v[1] = ( VS( GRANDPARENT, "flagCompetEq" ) == 2 ) ? VS( PARENT, "chi" ) :
 													- VS( PARENT, "chi" );
 // replicator equation					
 v[0] = VL( "_f2", 1 ) * ( 1 + v[1] * 
-						  ( V( "_E2e" ) / VS( PARENT, "Eavg2" ) - 1 ) );
+						  ( V( "_E2" ) / VS( PARENT, "Eavg2" ) - 1 ) );
 
 // limit to 1 (upper) and slightly below (multi-period) exit threshold
 // to ensure firm sells production before leaving the market
 RESULT( max( min( v[0], 1 ), 0.99 * V( "exit2" ) / V( "nexit2" ) ) )
 
 
-EQUATION( "_E2e" )
+EQUATION( "_E2" )
 /*
 Effective competitiveness of a firm in sector 2, considering the price, 
 unfilled demand and the quality of the product for the consumer
@@ -136,7 +136,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run through all employees
 RESULT( i > 0 ? v[0] / i : VS( LABMKTL2, "sTmin" ) )
 
 
-EQUATION( "_d_Qd2e" )
+EQUATION( "_d_Qd2" )
 /*
 Desired production change (absolute) for a firm in sector 2, 
 considering its previous potential as base
@@ -161,7 +161,7 @@ Effective production for a firm in sector 2
 */
 
 v[1] = V( "_Qd2" );								// desired production
-v[2] = V( "_Qp2e" );							// effective potential production
+v[2] = V( "_Qp2" );								// effective potential production
 
 if ( V( "_Q2" ) < 1 )							// is firm exiting?
 	v[0] = 0;
@@ -177,7 +177,7 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_d_Ld2e" )
+EQUATION( "_d_Ld2" )
 /*
 Expected incremental labor demand of firm in sector 2 for the period.
 Consider current technology productivity and public skills for expansion
@@ -187,7 +187,7 @@ detailed firing and hiring processes that consider individual skills of workers.
 */
 
 i = V( "_ind_ee2" );							// entrant firm state
-v[1] = V( "_d_Qd2e" );							// incremental production
+v[1] = V( "_d_Qd2" );							// incremental production
 
 if ( i || v[1] > 0 )							// entrant or growing/hiring?
 	v[0] = v[1] / V( "_A2p" );					// yes:use expected productivity
@@ -195,12 +195,12 @@ else
 	v[0] = v[1] / VL( "_A2e", 1 );				// no: use past productivity
 
 // fire all but not more
-v[0] = floor( max( v[0], i ? 0 : - VL( "_L2e", 1 ) ) );
+v[0] = floor( max( v[0], i ? 0 : - VL( "_L2", 1 ) ) );
 
 RESULT( v[0] )
 
 
-EQUATION( "_fires2e" )
+EQUATION( "_fires2" )
 /*
 Apply the appropriate firing rule and count fires in sector 2 firms.
 Firing is done using the information of the potential productivity of
@@ -234,7 +234,7 @@ else
 			break;
 		case 2:									// only fire if firm downsizing
 			// production being reduced and extra capacity is expected?
-			if ( V( "_d_Qd2e" ) < 0 && v[1] > 0 )// workers have to be fired?
+			if ( V( "_d_Qd2" ) < 0 && v[1] > 0 )// workers have to be fired?
 				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
 			else
 				v[0] = 0;
@@ -269,7 +269,7 @@ EQUATION( "_wo2" )
 Wage offer to workers in queue of firm in sector 2
 */
 
-if ( V( "_d_Ld2e" ) <= 0 )						// nobody to hire?
+if ( V( "_d_Ld2" ) <= 0 )						// nobody to hire?
 {
 	EXEC_EXT( extFirm2, candidates, clear );	// clear existing applic. queue
 	END_EQUATION( VLS( PARENT, "woAvg2", 1 ) );	// minimum pro-forma offer
@@ -311,7 +311,7 @@ else
 				// negative product. floor?
 				if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 )
 					v[8] = max( 0, v[8] );		// apply limit if enabled
-				v[12] = VL( "_Lvacan2e", 1 );	// previous vacancy rate
+				v[12] = VL( "_Lvacan2", 1 );	// previous vacancy rate
 				
 				// make sure total productivity effect is bounded to 1
 				if ( ( v[2] + v[4] ) > 1 )
@@ -336,7 +336,7 @@ else
 	{											// lowest wage mode
 		VS( LABMKTL2, "applAvg" );				// ensure applications are done
 		k = VS( LABMKTL2, "laborScale" );		// labor scaling
-		j = ceil( V( "_d_Ld2e" ) * ( 1 + VS( LABMKTL2, "theta" ) ) / k );
+		j = ceil( V( "_d_Ld2" ) * ( 1 + VS( LABMKTL2, "theta" ) ) / k );
 												// number of workers (scaled)
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = V( "_postChg2" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
@@ -392,7 +392,7 @@ v[0] = max( v[0], max( VS( LABMKTL2, "wUnemp" ), VS( LABMKTL2, "wMinPolicy" ) ) 
 
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "ID2" ), .ptr = p, 
-				  .attr1 = v[0], .attr2 = VL( "_L2e", 1 ) };
+				  .attr1 = v[0], .attr2 = VL( "_L2", 1 ) };
 V_OS_COUNTRYS( GRANDPARENT, firms2wo, push_back, offer );
 
 RESULT( v[0] )
@@ -410,10 +410,10 @@ v[1] = VL( "_K2", 1 );							// use contemporaneous version
 RESULT( v[1] > 0 ? V( "_Pi2" ) / v[1] : 0 )
 
 
-EQUATION( "_hires2e" )
+EQUATION( "_hires2" )
 /*
 Effective number of workers hired in period for firm in sector 2.
-The variable is usually calculated in equation for variable "hires2e" 
+The variable is usually calculated in equation for variable "hires2" 
 (aggregated hires)
 */
 
@@ -424,7 +424,7 @@ EQUATION( "_quits2" )
 /*
 Number of workers quitting jobs (not fired) in period for firm in sector 2.
 The variable is usually calculated in equation for variable "quits" 
-(aggregated quits) or "hires2e".
+(aggregated quits) or "hires2".
 */
 
 RESULT( 0 )
@@ -440,32 +440,32 @@ The variable is usually calculated in equation for variable "retires"
 RESULT( 0 )
 
 
-EQUATION( "_Ld2e" )
+EQUATION( "_Ld2" )
 /*
 Desired labor supply of firm in sector 2
 */
 
-RESULT( ( V( "_ind_ee2" ) ? 0 : VL( "_L2e", 1 ) ) + V( "_d_Ld2e" ) )
+RESULT( ( V( "_ind_ee2" ) ? 0 : VL( "_L2", 1 ) ) + V( "_d_Ld2" ) )
 
 
-EQUATION( "_L2e" )
+EQUATION( "_L2" )
 /*
 Effective number of workers for firm in sector 2 (absolute)
 Result is scaled according to the defined scale
 */
 
-VS( PARENT, "hires2e" );						// make sure hiring done
+VS( PARENT, "hires2" );						// make sure hiring done
 
 RESULT( EXEC_EXT( extFirm2, workers, size ) * VS( LABMKTL2, "laborScale" ) )
 
 
-EQUATION( "_Lu2e" )
+EQUATION( "_Lu2" )
 /*
 Labor utilization (demanded/employed) for firm in sector 2
 */
 
-v[1] = V( "_Ld2e" );							// employer total labor demand
-v[2] = V( "_L2e" );								// effective number of workers
+v[1] = V( "_Ld2" );							// employer total labor demand
+v[2] = V( "_L2" );								// effective number of workers
 
 if ( v[2] > v[1] && v[2] != 0 )					// adjust for excess workers?
 	v[0] = v[1] / v[2];
@@ -481,20 +481,20 @@ Open job positions for a firm in sector 2
 It doesn't consider quits (to be replaced) in current period
 */
 
-v[1] = V( "_d_Ld2e" );							// labor demand change
+v[1] = V( "_d_Ld2" );							// labor demand change
 v[2] = VS( LABMKTL2, "theta" );					// extra workers factor
 
 // firm current net demand for workers plus slack (s) scaled and rounded up
 RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) ) ) )
 
 
-EQUATION( "_Lvacan2e" )
+EQUATION( "_Lvacan2" )
 /*
 Net vacancy rate of labor (unfilled positions over labor employed) for firm
 in sector 2 (effective)
 */
 
-v[1] = V( "_L2e" );								// current number of workers
+v[1] = V( "_L2" );								// current number of workers
 v[2] = V( "_JO2" );								// current open positions
 
 if( v[1] == 0 )									// firm has no worker?
@@ -553,7 +553,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 RESULT( v[0] )
 
 
-EQUATION( "_Qp2e" )
+EQUATION( "_Qp2" )
 /*
 Effective potential production with the current workers for a firm in sector 2
 */
@@ -566,12 +566,12 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 RESULT( v[0] )
 
 
-EQUATION( "_Qu2e" )
+EQUATION( "_Qu2" )
 /*
 Capacity (capital+labor) utilization for a firm in sector 2
 */
 
-v[1] = V( "_Qp2e" );							// effective production
+v[1] = V( "_Qp2" );							// effective production
 
 RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// util = real / potential
 
@@ -602,8 +602,8 @@ Labor effective productivity for firm in sector 2
 if ( t == 1 )									// handle initial condition
 	END_EQUATION( VS( GRANDPARENT, "A0" ) );
 
-v[1] = V( "_L2e" );								// effective number of workers
-v[2] = V( "_Qp2e" );							// effective capacity
+v[1] = V( "_L2" );								// effective number of workers
+v[2] = V( "_Qp2" );							// effective capacity
 
 if ( v[1] == 0 || v[2] == 0 )					// invalid data?
 	v[0] = V( "_A2p" );							// new workers productivity
@@ -742,7 +742,7 @@ Gap between the desired number of workers and the effective one
 if ( V( "_ind_ee2" ) && VS( GRANDPARENT, "flagENTRY" ) >= 2 )
 	v[0] = 0;									// non-producing entrant
 else
-	v[0] = V( "_Ld2e") - V( "_L2e" );
+	v[0] = V( "_Ld2") - V( "_L2" );
 
 RESULT( v[0] )
 

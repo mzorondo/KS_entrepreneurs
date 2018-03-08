@@ -45,29 +45,30 @@ struct KScountry
 #include "KS_update.h"
 
 // Constructor
-KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
-		 Tmax( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), F1f( lsdF1f )
+KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f, int lsdB ):
+		 Tmax( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), F1f( lsdF1f ), B( lsdB )
 {
 	// LSD crash management
 	void error_hard( const char *logText, const char *boxTitle, const char *boxText = "" );
 	
 	// allocate dynamic space for arrays (allow for heterogeneous countries)
-	g = new double**[Tmax];		// matrice 3D frequenze macchine
-	g_pb = new double**[Tmax];	// matrice 3D per frequenze macchine pay_back
-	C_pb = new double**[Tmax];	// matrice 3D per costi macchine pay_back
-	g_c = new double**[Tmax];	// matrice 3D frequenze macchine per calcolo costo produzione
-	gtemp = new double**[Tmax];	// matrice 3D frequenze macchine temporanea
-	s2A2 = new double**[Tmax];	// 3D matrix learning-by-using skill of firm j operating each machine vintage
-	CQ2A2 = new double**[Tmax];	// 3D matrix cumulative production of firm j on each machine vintage
-	age = new int**[Tmax];		// matrice 3D eta macchine
+	g = new double**[ Tmax ];			// matrice 3D frequenze macchine
+	g_pb = new double**[ Tmax ];		// matrice 3D per frequenze macchine pay_back
+	C_pb = new double**[ Tmax ];		// matrice 3D per costi macchine pay_back
+	g_c = new double**[ Tmax ];			// matrice 3D frequenze macchine per calcolo costo produzione
+	gtemp = new double**[ Tmax ];		// matrice 3D frequenze macchine temporanea
+	s2A2 = new double**[ Tmax ];		// 3D matrix learning-by-using skill of firm j operating each machine vintage
+	CQ2A2 = new double**[ Tmax ];		// 3D matrix cumulative production of firm j on each machine vintage
+	age = new int**[ Tmax ];			// matrice 3D eta macchine
 	vintProd = new vintageElem *[ Tmax ];// vintages productivity simple table
 
+	banksWgtd = new double [ B ];		// table of market share cumulative weights
 	firms2wgtd = new double [ F2max ];	// table of market share cumulative weights
 	firms2ptr = new object *[ F2max ];	// firms map table
 	
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
 		 s2A2 == NULL || CQ2A2 == NULL || age == NULL || vintProd == NULL || 
-		 firms2wgtd == NULL || firms2ptr == NULL )
+		 banksWgtd == NULL || firms2wgtd == NULL || firms2ptr == NULL )
 	{
 		char msg[] = "out of memory allocating KS data structures";
 		error_hard( msg, "Out of memory" );
@@ -75,19 +76,19 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 
 	for ( int i = 0; i < Tmax; ++i )	// fill time-length bidimensional structures
 	{
-		g[i] = new double*[F1max];		
-		g_pb[i] = new double*[F1max];	
-		C_pb[i] = new double*[F1max];	
-		g_c[i] = new double*[F1max];	
-		gtemp[i] = new double*[F1max];	
-		s2A2[i] = new double*[F1max];	
-		CQ2A2[i] = new double*[F1max];	
-		age[i] = new int*[F1max];		
+		g[ i ] = new double*[ F1max ];		
+		g_pb[ i ] = new double*[ F1max ];	
+		C_pb[ i ] = new double*[ F1max ];	
+		g_c[ i ] = new double*[ F1max ];	
+		gtemp[ i ] = new double*[ F1max ];	
+		s2A2[ i ] = new double*[ F1max ];	
+		CQ2A2[ i ] = new double*[ F1max ];	
+		age[ i ] = new int*[ F1max ];		
 		vintProd[ i ] = new vintageElem [ F1max ];
 		
-		if( g[i] == NULL || g_pb[i] == NULL || C_pb[i] == NULL || g_c[i] == NULL || 
-			gtemp[i] == NULL || s2A2[i] == NULL || CQ2A2[i] == NULL || age[i] == NULL ||
-			vintProd[ i ] == NULL )
+		if( g[ i ] == NULL || g_pb[ i ] == NULL || C_pb[ i ] == NULL || 
+			g_c[ i ] == NULL || gtemp[ i ] == NULL || s2A2[ i ] == NULL || 
+			CQ2A2[ i ] == NULL || age[ i ] == NULL || vintProd[ i ] == NULL )
 		{
 			char msg[] = "out of memory allocating KS data structures";
 			error_hard( msg, "Out of memory" );
@@ -95,17 +96,18 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 
 		for ( int j = 0; j < F1max; ++j )	// fill supplier-length tridimensional structures
 		{
-			g[i][j] = new double[F2max];		
-			g_pb[i][j] = new double[F2max];	
-			C_pb[i][j] = new double[F2max];	
-			g_c[i][j] = new double[F2max];	
-			gtemp[i][j] = new double[F2max];	
-			s2A2[i][j] = new double[F2max];	
-			CQ2A2[i][j] = new double[F2max];	
-			age[i][j] = new int[F2max];		
+			g[ i ][ j ] = new double[ F2max ];		
+			g_pb[ i ][ j ] = new double[ F2max ];	
+			C_pb[ i ][ j ] = new double[ F2max ];	
+			g_c[ i ][ j ] = new double[ F2max ];	
+			gtemp[ i ][ j ] = new double[ F2max ];	
+			s2A2[ i ][ j ] = new double[ F2max ];	
+			CQ2A2[ i ][ j ] = new double[ F2max ];	
+			age[ i ][ j ] = new int[ F2max ];		
 
-			if( g[i][j] == NULL || g_pb[i][j] == NULL || C_pb[i][j] == NULL || g_c[i][j] == NULL || 
-				gtemp[i][j] == NULL || s2A2[i][j] == NULL || CQ2A2[i][j] == NULL || age[i][j] == NULL )
+			if( g[ i ][ j ] == NULL || g_pb[ i ][ j ] == NULL || C_pb[ i ][ j ] == NULL || 
+				g_c[ i ][ j ] == NULL || gtemp[ i ][ j ] == NULL || s2A2[ i ][ j ] == NULL || 
+				CQ2A2[ i ][ j ] == NULL || age[ i ][ j ] == NULL )
 			{
 				char msg[] = "out of memory allocating KS data structures";
 				error_hard( msg, "Out of memory" );
@@ -122,24 +124,24 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 	{
 		for ( int j = 0; j < F1max; ++j )
 		{
-			delete [] g[i][j]; 
-			delete [] g_pb[i][j]; 
-			delete [] C_pb[i][j]; 
-			delete [] g_c[i][j]; 
-			delete [] gtemp[i][j]; 
-			delete [] s2A2[i][j]; 
-			delete [] CQ2A2[i][j]; 
-			delete [] age[i][j];
+			delete [] g[ i ][ j ]; 
+			delete [] g_pb[ i ][ j ]; 
+			delete [] C_pb[ i ][ j ]; 
+			delete [] g_c[ i ][ j ]; 
+			delete [] gtemp[ i ][ j ]; 
+			delete [] s2A2[ i ][ j ]; 
+			delete [] CQ2A2[ i ][ j ]; 
+			delete [] age[ i ][ j ];
 		}
 					  
-		delete [] g[i]; 
-		delete [] g_pb[i]; 
-		delete [] C_pb[i]; 
-		delete [] g_c[i]; 
-		delete [] gtemp[i]; 
-		delete [] s2A2[i]; 
-		delete [] CQ2A2[i]; 
-		delete [] age[i];
+		delete [] g[ i ]; 
+		delete [] g_pb[ i ]; 
+		delete [] C_pb[ i ]; 
+		delete [] g_c[ i ]; 
+		delete [] gtemp[ i ]; 
+		delete [] s2A2[ i ]; 
+		delete [] CQ2A2[ i ]; 
+		delete [] age[ i ];
 		delete [] vintProd[ i ];
 	}
 	
@@ -152,6 +154,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdF1f ):
 	delete [] CQ2A2; 
 	delete [] age; 
 	delete [] vintProd;
+	delete [] banksWgtd;
 	delete [] firms2wgtd;
 	delete [] firms2ptr;
 }
@@ -162,10 +165,14 @@ object *finMkt, *capMkt, *consMkt, *labMkt;
 // Define country level variables
 vintageElem **vintProd;			// global table of vintage
 								// productivities and skills
+vector< double > BadDeb;		// Banks losses (defaulted loans)
 vector< double > TCfree1;		// total free credit per bank for sector 1 (min)
 vector< double > TCfree2;		// total free credit per bank for sector 2 (max)
 vector< int > bank1;			// bank serving firm in sector 1
 vector< int > bank2;			// bank serving firm in sector 2
+vector< int > qc1;				// credit class of firm in sector 1
+vector< int > qc2;				// credit class of firm in sector 2
+double *banksWgtd;				// m. share cumulative weights
 								
 // Labor market country-wide data structures
 object **firms2ptr;				// pointers to firms in sec. 2
@@ -195,10 +202,10 @@ RowVector D1{F1max};			// Domanda
 RowVector A1{F1max};			// Produttivita
 RowVector A1inn{F1max};			// Produttivita processo innovazione 
 RowVector A1imm{F1max};			// Produttivita processo innovazione
-RowVector B{F1max};				// Produttivita macchinario prodotto
-RowVector Bnew{F1max};			// Produttivita nuovo macchinario
-RowVector Binn{F1max};			// Produttivita macchinario innovazione
-RowVector Bimm{F1max};			// Produttivita macchinario innovazione
+RowVector B1{F1max};			// Produttivita macchinario prodotto
+RowVector B1new{F1max};			// Produttivita nuovo macchinario
+RowVector B1inn{F1max};			// Produttivita macchinario innovazione
+RowVector B1imm{F1max};			// Produttivita macchinario innovazione
 RowVector Pi1{F1max};			// Profitti
 RowVector Ld1d{F1max};			// Domanda di lavoro desired (before shortage adjustment)
 RowVector Ld1rd{F1max};			// Domanda lavoro R&D
@@ -220,8 +227,8 @@ RowVector Imm{F1max};			// Vettore flag =1 se impresa imita
 RowVector Pat{F1max};			// Vettore anni durata residua patent
 RowVector A1f{F1max};			// Vettore tecnologia imprse straniere
 RowVector A1w{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
-RowVector Bf{F1max};			// Vettore produttivita imprese straniere
-RowVector Bw{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
+RowVector B1f{F1max};			// Vettore produttivita imprese straniere
+RowVector B1w{F1max + F1f};		// Vettore tecnologia mondiale (frontiera esogena)
 RowVector Patw{F1max + F1f};	// Vettore durata residua Patent con imprese mondiali
 RowVector Td{F1max};			// Vettore distanza tecnologica
 RowVector Tdw{F1max + F1f};		// Vettore distanza tecnologica mondiale
@@ -324,8 +331,8 @@ ColumnVector Divtot{2};			// Dividendi totali
 ColumnVector iNet{2};			// net interest payments
 ColumnVector A1front{2};		// Produttivita processo frontiera esogena
 ColumnVector A1top{2};			// Produttivita processo frontiera endogena
-ColumnVector Bfront{2};			// Produttivita macchinari frontiera esogena
-ColumnVector Btop{2};			// Produttivita macchinari frontiera endogena
+ColumnVector B1front{2};		// Produttivita macchinari frontiera esogena
+ColumnVector B1top{2};			// Produttivita macchinari frontiera endogena
 ColumnVector wstar{2};			// optimal nominal wage
 ColumnVector F1{2};				// Numero imprese industria 1
 ColumnVector F2{2};				// Numero imprese industria 2
@@ -379,7 +386,7 @@ double Lvacan2;					// labor vacancy rate in sector 2
 double Ntot;					// Scorte totali
 double Depo;					// Banks deposits
 double Loans;					// Banks loans (not defaulted)
-double BadDeb;					// Banks losses (defaulted loans)
+double BadDebTot;				// Banks losses (defaulted loans)
 double PiB;						// Banks profits (before tax)
 double DivB;					// Banks dividends paid
 double NWb;						// Banks net worth / equity
@@ -387,7 +394,8 @@ double DebRestSup1;				// Supply debt restriction accumulator in sector 1
 double DebRestSup2;				// Supply debt restriction accumulator in sector 2
 double DebRestTot1;				// Total debt restriction accumulator in sector 1
 double DebRestTot2;				// Total debt restriction accumulator in sector 2
-double Gbailout;				// government bailout expenses
+double Gbailout;				// government total bailout expenses
+double GbailB;					// government bailout expenses with banks
 double LSe;						// Effective labor supply
 double d_cpi;
 double d_Am;
@@ -484,7 +492,7 @@ double parbermax;
 double parbermax1;
 double tbermax;
 double tbermax1;
-double Bmax;
+double B1max;
 double A1max;
 double Km;
 double Tdtot;
@@ -514,11 +522,11 @@ double A1fmin;
 double A1fsd;
 double A2logm;
 double A2sd;
-double Bfmax;
-double Bfmin;
-double Bfavg;
-double Bfsd;
-double Bavg;
+double B1fmax;
+double B1fmin;
+double B1favg;
+double B1fsd;
+double B1avg;
 
 int i;							// Indici per cicli
 int j;	

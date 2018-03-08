@@ -469,7 +469,7 @@ else
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_d_Qd2e" ) / 
+		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_d_Qd2" ) / 
 										  VLS( cur, "_Q2e", 1 );
 		v[0] = max( v[0], v[10] );
 	}
@@ -634,7 +634,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
-RESULT( V( "_Qp" ) * VS( cur, "_Lu2e" ) )		// Q = Qp * Lut
+RESULT( V( "_Qp" ) * VS( cur, "_Lu2" ) )		// Q = Qp * Lut
 
 
 EQUATION( "_CQ" )

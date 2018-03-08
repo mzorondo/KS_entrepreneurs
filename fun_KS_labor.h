@@ -225,7 +225,7 @@ CYCLE( cur, "Worker" )
 		++i;
 
 // total working + discouraged workers
-v[1] = VS( CAPMKTL1, "L1e" ) + VS( CONSMKTL1, "L2e" ) + i * V( "laborScale" );
+v[1] = VS( CAPMKTL1, "L1" ) + VS( CONSMKTL1, "L2" ) + i * V( "laborScale" );
 	
 RESULT( 1 - v[1] / V( "Le" ) )					// unemployed share
 
@@ -236,7 +236,7 @@ Number of workers under government-supplied training
 */
 
 // unemployed workers
-v[1] = V( "Le" ) - VS( CAPMKTL1, "L1e" ) - VS( CONSMKTL1, "L2e" );
+v[1] = V( "Le" ) - VS( CAPMKTL1, "L1" ) - VS( CONSMKTL1, "L2" );
 
 RESULT( v[1] * V( "Gamma" ) )					// workers under training
 
@@ -287,12 +287,8 @@ Number of worker applications for firms in sector 2
 Required to make sure all workers have applied for jobs (if applicable)
 */
 
-j = V( "Le" );									// updated labor supply
-i = 0;											// count the applications
-CYCLE( cur, "Worker" )
-	i += VS( cur, "_appl" );
-
-RESULT( i * V( "laborScale" ) / j )				// sum ( wr ) * scale / Le
+// sum ( applications ) * scale / labor supply
+RESULT( SUM( "_appl" ) * V( "laborScale" ) / V( "Le" ) )
 
 
 EQUATION( "TeAvg" )
@@ -433,11 +429,4 @@ Average workers compound skills in all sectors
 if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 
-v[0] = i = 0;									// accumulators
-CYCLE( cur, "Worker" )
-{
-	v[0] += VS( cur, "_s" );					// worker current compound skills
-	i++;				
-}
-
-RESULT( v[0] / i )
+RESULT( AVE( "_s" ) )							// average compound skills

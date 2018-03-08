@@ -25,7 +25,7 @@ void shuffle_list( set *list )
 }
 
 
-// support function for equation "hires1e" and "hires2e"
+// support function for equation "hires1" and "hires2"
 void quit_worker( object *worker )
 {
 	set::iterator it;
@@ -64,7 +64,7 @@ void quit_worker( object *worker )
 
 /*=================== FIRM2 LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
-// support function for equation "hires2e"
+// support function for equation "hires2"
 void order_offers( int order, set *offers )
 {
 	int i;
@@ -109,7 +109,7 @@ void order_offers( int order, set *offers )
 }
 
 
-// support functions for equations "fires1e" and "_fires2e"
+// support functions for equations "fires1" and "_fires2"
 
 #define MODE_ALL 1								// fire all workers
 #define MODE_ADJ 2								// fire only for adjustment

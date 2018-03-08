@@ -27,11 +27,11 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{																		// Industria macchinari
 		if ( flagFeedLaborMkt == 1 )
-			Pi1(i) = S1(1, i) - W1(i) + rD * NW1(2, i) - rDeb * Deb1(2, i);
+			Pi1(i) = S1(1, i) - W1(i) + rD * NW1(2, i) - rDeb * ( 1 + ( qc1[ i ] - 1 ) * kB ) * Deb1(2, i);
 		else
-			Pi1(i) = S1(1, i) - c1(i) * Q1(i) - RD(2, i) + rD * NW1(2, i) - rDeb * Deb1(2, i);
+			Pi1(i) = S1(1, i) - c1(i) * Q1(i) - RD(2, i) + rD * NW1(2, i) - rDeb * ( 1 + ( qc1[ i ] - 1 ) * kB ) * Deb1(2, i);
 
-		iNet( 1 ) += rD * NW1( 2, i ) - rDeb * Deb1( 2, i );// net interest received
+		iNet( 1 ) += rD * NW1( 2, i ) - rDeb * ( 1 + ( qc1[ i ] - 1 ) * kB ) * Deb1( 2, i );// net interest received
 
 		if ( Pi1(i) > 0 )
 		{
@@ -264,8 +264,8 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		else
 			mol( j ) = S2( 1, j ) - c2e( j ) * Q2( 1, j );
 
-		Pi2(j) = mol(j) - rDeb * Deb2( 2, j ) + rD * NW2( 2, j );
-		iNet( 1 ) += rD * NW2( 2, j ) - rDeb * Deb2( 2, j );// net interest received
+		Pi2(j) = mol(j) + rD * NW2( 2, j ) - rDeb * ( 1 + ( qc2[ j ] - 1 ) * kB ) * Deb2( 2, j );
+		iNet( 1 ) += rD * NW2( 2, j ) - rDeb * ( 1 + ( qc2[ j ] - 1 ) * kB ) * Deb2( 2, j );// net interest received
 
 		if ( Pi2(j) > 0 )
 		{			

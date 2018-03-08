@@ -34,13 +34,13 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 	{																		// fornitore di fiducia
 		indforn = int(fornit(j));
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
-			if (B(i) > 0)
+			if (B1(i) > 0)
 			{
-				if (Match(j, i) == 1 && p1(1, i) / B(i) < p1(1, indforn) / B(indforn) ) //Impresa sceglie fornitore con minore p*c
+				if (Match(j, i) == 1 && p1(1, i) / B1(i) < p1(1, indforn) / B1(indforn) ) //Impresa sceglie fornitore con minore p*c
 					indforn = i;
 			}
 			else 
-				PLOG( "\n ERROR: B == 0 (t=%d/firm1=%d)!", t, i );
+				PLOG( "\n ERROR: B1 == 0 (t=%d/firm1=%d)!", t, i );
 			
 		fornit(j) = indforn;
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only

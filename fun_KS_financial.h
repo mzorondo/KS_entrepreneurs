@@ -73,39 +73,6 @@ v[2] = V( "muRes" );									// central bank mark-up
 RESULT( v[1] / ( 1 + v[2] ) )
 
 
-EQUATION( "Bda" )
-/*
-Banks financial fragility defined as the ratio between accumulated bad debt (loans
-in default) and total bank assets (stock of loans)
-*/
-
-v[1] = V( "BadDeb" );									// losses with bad debt in t-1
-v[2] = V( "Loans" );									// stock of non-defaulted loans in t-1
-
-v[1] = max( v[1], 0 );									// discard negative losses (proceedings)
-
-RESULT( ( v[1] + v[2] ) > 0 ? v[1] / ( v[1] + v[2] ) : 0 )
-
-
-EQUATION( "TC" )
-/*
-Total credit supply provided by banks to firms.
-Negative value (-1) means unlimited credit.
-*/
-
-v[1] = V( "tauB" );										// capital adequacy rate
-v[2] = V( "betaB" );									// banks sensitivity to fragility	
-v[3] = V( "NWb" );										// banks net equity in t-1
-v[4] = V( "Bda" );										// banks financial fragility in t-1
-
-if ( VS( PARENT, "flagCreditRule" ) == 1 )
-	v[0] = v[3] / ( v[1] * ( 1 + v[2] * v[4] ) );		// Basel-like credit rule
-else
-	v[0] = -1;											// no-limit rule	
-
-RESULT( v[0] )	
-
-
 EQUATION( "phi" )
 /*
 Unemployment benefit rate on average wages applied by government 
@@ -170,17 +137,82 @@ RESULT( max( v[0], 0 ) )								// no negative rate
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "banksWgtd" )
+/*
+Updates the table of market share cumulative weights, used by firms when 
+choosing a bank
+*/
+
+h = V( "B" );									// number of banks
+
+for ( i = 0; i < h; ++i )						// clear vector
+	WRITE_1A_COUNTRYS( PARENT, banksWgtd, i, 1 );
+
+// add-up market share
+i = 0;											// bank index in array
+v[0] = v[1] = 0;								// cumulative market share
+CYCLE( cur, "Bank" )
+{
+	v[1] += v[2] = max( VS( cur, "_fd" ), 0 );
+	WRITE_1A_COUNTRYS( PARENT, banksWgtd, i++, v[2] );
+}
+
+// rescale the shares to 1 (just in case) and accumulate them
+for ( j = 0; j < i; ++j )
+{
+	v[0] += V_1A_COUNTRYS( PARENT, banksWgtd, j ) / v[1];
+	WRITE_1A_COUNTRYS( PARENT, banksWgtd, j, min( v[0], 1 ) );
+}
+
+PARAMETER;										// run just once (static banks)
+
+RESULT( i )
+
+
+EQUATION( "GbailB" )
+/*
+Total government bailout funds to banking sector
+*/
+
+V( "NWb" );										// make sure it is updated
+
+RESULT( SUM( "_GbailB" ) )						// sum-up banks bailouts
+
+
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+FUNCTION( "pickBank" )
+/*
+Pick a bank randomly with probability proportional to the desired market shares
+of banks
+*/
+
+j = V( "banksWgtd" );							// cumulative market share array
+double *weight = V_P_COUNTRYS( PARENT, banksWgtd );	// banks weights
+
+// see which bank is in the RND position for accumulated market share
+// in practice, it draws banks with probability proportional to m.s.
+double *bank = upper_bound( weight, weight + j, RND );
+
+// calculate position (index) in the array (same as bank ID - 1)
+i = bank - weight + 1;
+if ( i > j || i < 1 )							// work-around for errors
+	i = j;
+
+RESULT( i )
+
 
 FUNCTION( "adjBankRank" )
 /*
-Adjust the pecking order of firms according to the bank creditworthiness ranking
+Adjust the pecking order of firms according to the bank creditworthiness ranking.
+Also define the credit class for the firms.
 */
 
 struct rank												// rankings for firms
 {
 	int ID;
 	double NWtoS;
+	object *firm;
 };
 function< bool( rank, rank ) > sort_rank = [ ]( rank el1, rank el2 ) 
 										   { return el1.NWtoS > el2.NWtoS; };
@@ -188,18 +220,18 @@ list< rank > rank1, rank2;
 
 CYCLES( CAPMKTL1, cur, "Firm1" )						// build ranking for sector 1
 {
-	v[1] = VS( cur, "_NW1" );
-	v[2] = VS( cur, "_S1" );
+	v[1] = VS( cur, "_NW1" );							// net worth
+	v[2] = VS( cur, "_S1" );							// sales (from legacy)
 	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank1.push_back( { .ID = ( int ) VS( cur, "ID1" ), .NWtoS = v[3] } );
+	rank1.push_back( { .ID = ( int ) VS( cur, "ID1" ), .NWtoS = v[3], .firm = cur } );
 }
 
 CYCLES( CONSMKTL1, cur, "Firm2" )						// build ranking for sector 2
 {
-	v[1] = VS( cur, "_NW2" );
-	v[2] = VS( cur, "_S2" );
+	v[1] = VS( cur, "_NW2" );							// net worth
+	v[2] = VS( cur, "_S2" );							// sales (from legacy)
 	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank2.push_back( { .ID = ( int ) VS( cur, "ID2" ), .NWtoS = v[3] } );
+	rank2.push_back( { .ID = ( int ) VS( cur, "ID2" ), .NWtoS = v[3], .firm = cur } );
 }
 
 // order rankings in descending order
@@ -209,9 +241,29 @@ rank2.sort( sort_rank );
 // recreate firm order lists considering the rankings
 V_OS_COUNTRYS( PARENT, op1, clear );
 V_OS_COUNTRYS( PARENT, op2, clear );
-for ( auto itr = rank1.begin( ); itr != rank1.end( ); ++itr )
+
+i = rank1.size( );										// # of firms in sector 1
+j = 0; 													// firm counter
+for ( auto itr = rank1.begin( ); itr != rank1.end( ); ++j, ++itr )
+{
 	V_OS_COUNTRYS( PARENT, op1, push_back, itr->ID );
-for ( auto itr = rank2.begin( ); itr != rank2.end( ); ++itr )
+	
+	// find the credit class of firm
+	k = ( j < i * 0.25 ) ? 1 : ( j < i * 0.5 ) ? 2 : ( j < i * 0.75 ) ? 3 : 4; 
+	WRITES( itr->firm, "_qc1", k );						// save credit class
+	WRITE_1A_COUNTRYS( PARENT, qc1, itr->ID, k );
+}
+
+i = rank2.size( );										// # of firms in sector 2
+j = 0; 													// firm counter
+for ( auto itr = rank2.begin( ); itr != rank2.end( ); ++j, ++itr )
+{
 	V_OS_COUNTRYS( PARENT, op2, push_back, itr->ID );
+	
+	// find the credit class of firm
+	k = ( j < i * 0.25 ) ? 1 : ( j < i * 0.5 ) ? 2 : ( j < i * 0.75 ) ? 3 : 4; 
+	WRITES( itr->firm, "_qc2", k );						// save credit class
+	WRITE_1A_COUNTRYS( PARENT, qc2, itr->ID, k );
+}
 
 RESULT( t )

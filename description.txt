@@ -13,9 +13,9 @@ The number of firms in both markets is not fixed anymore. From the configured in
 
 Consumer-good is now heterogeneous. Product quality is affected by the average tenure skills of workers in each firm. Quality is another dimension of firms' competitiveness (together with relative price and unfilled demand) so firms with better products are, ceteris paribus, preferred.
 
-The model is fully stock-and-flow consistent now. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) workers income, according to the configuration. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. 
+The model is fully stock-and-flow consistent. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) workers income, according to the configuration. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. 
 
-There is a simplified financial market composed by the central bank and a fixed number of similar banks. Firms in both sectors hold a fixed relationship with a single bank. The central bank fixes the prime rate using a Taylor rule. All banks' deposits are hold by the central bank as compulsory reserves. There is an interest rate structure: rD (deposits) < rRes (reserves) < r (prime) < rDeb (debt). Total bank credit supply is limited by a Basilea-like rule for a minimum equity-to-loans ratio. When there is credit supply rationing, firms with higher liquid assets-to-sales ratios have precedence on credit allocation among customers of a given bank. Central bank bail-outs the banking system when total net worth is negative.
+There is a simplified financial market composed by the central bank and a fixed number of size-heterogeneous banks. Firms in both sectors hold a fixed relationship with a single bank. The central bank fixes the prime rate using a Taylor rule. All banks' deposits are hold by the central bank as compulsory reserves. There is an interest rate structure: rD (deposits) < rRes (reserves) < r (prime) < rDeb (debt). Firm debt interest rate (rDeb) is also modulated according to the firm credit class. Total bank credit supply is limited by a Basilea-like rule for a minimum equity-to-loans ratio. When there is credit supply rationing, firms with higher liquid assets-to-sales ratios have precedence on credit allocation among customers of a given bank. Central bank bail-outs a bank when net worth is negative.
 
 The model supports an institutional change at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
 
@@ -253,7 +253,9 @@ rD = Interest rate paid on bank deposits
 rAdj = Central Bank interest rate adjustment step (>0)
 muDeb = Bank spread (mark-up) on debt (over Central Bank rate r)
 muRes/muResChg = Central Bank spread (mark-up) on reserves (to central bank rate r)
-B = Number of homogeneous banks (branches)
+kB = Interest rate scaling parameter for firms debt according to credit class (>0)
+B = Number of (size) heterogeneous banks
+alphaB = Pareto distribution shape parameter defining bank size heterogeneity (>= 1)
 tauB/tauBchg = Minimum bank capital adequacy rate (0-1)
 betaB = Bank sensitivity to financial fragility (>0)
 rAdj = interest and unemployment benefit rates adjustment step (>0)

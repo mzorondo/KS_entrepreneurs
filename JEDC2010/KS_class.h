@@ -61,8 +61,8 @@ set::iterator find_elem( set *blist, int tID )
 // macros for interfacing with LSD
 #define PARENT (p->up)
 #define GRANDPARENT (p->up->up)
-#define ADD_COUNTRY( X, Y, Z ) p->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
-#define ADD_COUNTRYS( O, X, Y, Z ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, (int) X, (int) Y, (int) Z ) );
+#define ADD_COUNTRY( X, Y, Z, W ) p->hook = reinterpret_cast < object * > ( new KScountry( max_step, ( int ) X, ( int ) Y, ( int ) Z, ( int ) W ) );
+#define ADD_COUNTRYS( O, X, Y, Z, W ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, ( int ) X, ( int ) Y, ( int ) Z, ( int ) W ) );
 #define DELETE_COUNTRY( X ) if ( X->hook != NULL ) { delete reinterpret_cast < KScountry * > ( X->hook ); X->hook = NULL; }
 // access to K+S C object methods without returning value
 #define EXEC_COUNTRY( X, ... ) if ( p->hook != NULL ) ( reinterpret_cast < KScountry * > ( p->hook ) ) -> X( __VA_ARGS__ );

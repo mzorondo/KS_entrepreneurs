@@ -11,7 +11,7 @@ void TECHANGE( void )
 
 void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 {
-	Bnew = 0;
+	B1new = 0;
 	
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
@@ -24,15 +24,15 @@ void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 				epss = gasdev();
 		}
 		
-		Bnew(i) = B(i)*(1 + epss);				// Produttivita nuovo macchinario
+		B1new(i) = B1(i)*(1 + epss);			// Produttivita nuovo macchinario
 
 		if (flagTC == 1 || flagTC == 2)
 		{
-			if (Bnew(i) > B(i))
+			if (B1new(i) > B1(i))
 			{
-				B(i) = Bnew(i);					// Aggiorno produttivita macchinario impresa i
+				B1(i) = B1new(i);				// Aggiorno produttivita macchinario impresa i
 				if ( t < Tmax )					// Aggiorno matrice macchine esistenti
-					A(t + 1, i) = Bnew(i);
+					A(t + 1, i) = B1new(i);
 			}
 			else
 				if ( t < Tmax )
@@ -60,7 +60,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 {
 	if (flagFRONT == 1)
 	{
-		Bfront(1) = Bfront(2)*(1 + x3);
+		B1front(1) = B1front(2)*(1 + x3);
 		A1front(1) = A1front(2)*(1 + x4);
 	}
 	
@@ -68,7 +68,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	{													// formata da imprese stilizzate
 		for ( i = 1; i <= F1max; ++i )					// run over vintages from firms operating or not  
 		{
-			Bw(i) = B(i);
+			B1w(i) = B1(i);
 			A1w(i) = A1(i);
 		}
 		for (i = 1; i <= F1f; i++)
@@ -78,7 +78,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			rnd = uinf + rnd*(usup - uinf);				// Riscalo su supporto (uinf,usup)
 			if (rnd>0)
 			{
-				Bf(i) = Bf(i)*(1 + rnd);
+				B1f(i) = B1f(i)*(1 + rnd);
 				if (flagPAT >= 1)						// Se ci sono patent, inizializzo durata
 					Patw(F1max + i) = patdur + 1;
 			}
@@ -90,7 +90,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				if (flagPAT >= 1)						// Se ci sono patent, inizializzo durata
 					Patw(F1max + i) = patdur + 1;
 			}
-			Bw(F1max + i) = Bf(i);						// Creo unico vettore con imprese nazionaoi e straniere
+			B1w(F1max + i) = B1f(i);						// Creo unico vettore con imprese nazionaoi e straniere
 			A1w(F1max + i) = A1f(i);
 			if (flagPAT >= 1 && Pat( i ) >= 1)
 				Patw(F1max + i)--;
@@ -100,9 +100,9 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	LD1rdtot = 0;
 	Inn = 0;
 	Imm = 0;
-	Binn = 0.00001;										// Inizializzo in modo che se
+	B1inn = 0.00001;									// Inizializzo in modo che se
 	A1inn = 0.00001;									// non innovo o imito scelgo
-	Bimm = 0.00001;										// macchina corrente
+	B1imm = 0.00001;									// macchina corrente
 	A1imm = 0.00001;
 	Inntot1 = 0;
 	Inntot2 = 0;
@@ -110,7 +110,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	Immtot2 = 0;
 	parbertot = 0;
 	parbertot1 = 0;
-	Bmax = 0;
+	B1max = 0;
 	A1max = 0;
 
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -182,10 +182,10 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				{
 					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
 					rnd = x1inf + rnd*(x1sup - x1inf);	// Riscalo su supporto (x1inf,x1sup)
-					Binn(i) = B(i)*(1 + rnd);
-					if (Binn(i) > Bfront(1) && flagFRONTEX == 1)
+					B1inn(i) = B1(i)*(1 + rnd);
+					if (B1inn(i) > B1front(1) && flagFRONTEX == 1)
 					{
-						Binn(i) = Bfront(1);
+						B1inn(i) = B1front(1);
 						contfront++;
 					}
 					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
@@ -200,7 +200,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				if (flagFRONTEX == 1 || flagFRONTEX == 2)	// Innovazione agganciata frontiera
 				{
 					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
-					Binn(i) = rnd*Bfront(1);
+					B1inn(i) = rnd*B1front(1);
 					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
 					A1inn(i) = rnd*A1front(1);
 				}
@@ -210,16 +210,16 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{
 				rnd = betadev(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
 				rnd = x1inf + rnd*(x1sup - x1inf);		// Riscalo su supporto (x1inf,x1sup)
-				Binn(i) = B(i)*(1 + rnd);
+				B1inn(i) = B1(i)*(1 + rnd);
 				rnd = betadev(alpha1, beta1);			// Estraggo da Bet(alpha1,beta1);
 				rnd = x1inf + rnd*(x1sup - x1inf);		// Riscalo su supporto (x1inf,x1sup)	
 				A1inn(i) = A1(i)*(1 + rnd);
 			}
 
-			if (flagFRONT == 1 && flagFRONTEX < 3 && Binn(i) > Bfront(1))
+			if (flagFRONT == 1 && flagFRONTEX < 3 && B1inn(i) > B1front(1))
 			{
-				LOG( "\n Oltre la frontiera (t=%d/firm1=%d): B=%.3g Bfront=%.3g", t, i, Binn(i), Bfront(1) );
-				Binn(i) = Bfront(1);
+				LOG( "\n Oltre la frontiera (t=%d/firm1=%d): B1=%.3g B1front=%.3g", t, i, B1inn(i), B1front(1) );
+				B1inn(i) = B1front(1);
 				contfront++;
 			}
 
@@ -234,14 +234,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{
 				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 				{
-					if (Binn(i) >= B(ii)*(1 - patbre) && Binn(i) <= B(ii)*(1 + patbre))
+					if (B1inn(i) >= B1(ii)*(1 - patbre) && B1inn(i) <= B1(ii)*(1 + patbre))
 					{
-						Binn(i) = 0.00001;				// Non innovo
+						B1inn(i) = 0.00001;				// Non innovo
 						A1inn(i) = 0.00001;
 					}
 					if (A1inn(i) >= A1(ii)*(1 - patbre) && A1inn(i) <= A1(ii)*(1 + patbre))
 					{
-						Binn(i) = 0.00001;
+						B1inn(i) = 0.00001;
 						A1inn(i) = 0.00001;				// Non innovo
 					}
 				}
@@ -249,21 +249,21 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				{										// non si possono copiare neanche quest'ultime
 					for (ii = 1; ii <= F1f; ii++)
 					{
-						if (Binn(i) >= Bf(ii)*(1 - patbre) && Binn(i) <= Bf(ii)*(1 + patbre))
+						if (B1inn(i) >= B1f(ii)*(1 - patbre) && B1inn(i) <= B1f(ii)*(1 + patbre))
 						{
-							Binn(i) = 0.00001;			// Non innovo
+							B1inn(i) = 0.00001;			// Non innovo
 							A1inn(i) = 0.00001;
 						}
 						if (A1inn(i) >= A1f(ii)*(1 - patbre) && A1inn(i) <= A1f(ii)*(1 + patbre))
 						{
-							Binn(i) = 0.00001;
+							B1inn(i) = 0.00001;
 							A1inn(i) = 0.00001;			// Non innovo
 						}
 					}
 				}
 			}
-			if (A1inn(i) == 0 || Binn(i) == 0 || A1(i) == 0 || B(i) == 0)
-				PLOG( "\n ERROR: B == 0 (t=%d/firm1=%d)!", t, i );
+			if (A1inn(i) == 0 || B1inn(i) == 0 || A1(i) == 0 || B1(i) == 0)
+				PLOG( "\n ERROR: B1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
 		if (Imm(i) == 1)								// Impresa imita
@@ -276,7 +276,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{											// su frontiera esogena
 				for ( it3 = op1w.begin(), ii = *it3; it3 != op1w.end(); ++it3, ii = *it3 )
 				{										// Calcolo distanza tecnologica con imprese frontiera
-					Tdw(ii) = sqrt(((Bw(ii) - B(i))*(Bw(ii) - B(i))) + ((A1w(ii) - A1(i))*(A1w(ii) - A1(i))));
+					Tdw(ii) = sqrt(((B1w(ii) - B1(i))*(B1w(ii) - B1(i))) + ((A1w(ii) - A1(i))*(A1w(ii) - A1(i))));
 					if (Tdw(ii)>0)
 						Tdw(ii) = 1 / Tdw(ii);
 					else 
@@ -293,7 +293,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 														// Scelgo impresa da imitare
 					if (rnd <= Tdw(ii) && rnd > ( ( ii == 1 ) ? 0 : Tdw(ii - 1) ) && Patw(ii) == 0)
 					{
-						Bimm(i) = Bw(ii);
+						B1imm(i) = B1w(ii);
 						A1imm(i) = A1w(ii);
 						if (ii <= F1max)
 							contIMMnaz++;
@@ -305,7 +305,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{
 				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 				{										// Calcolo distanza tecnologica con altre imprese
-					Td(ii) = sqrt(((B(ii) - B(i))*(B(ii) - B(i))) + ((A1(ii) - A1(i))*(A1(ii) - A1(i))));
+					Td(ii) = sqrt(((B1(ii) - B1(i))*(B1(ii) - B1(i))) + ((A1(ii) - A1(i))*(A1(ii) - A1(i))));
 					if (Td(ii)>0)
 						Td(ii) = 1 / Td(ii);
 					else 
@@ -322,7 +322,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 														// Scelgo impresa da imitare
 					if (rnd <= Td(ii) && rnd > ( ( ii == 1 ) ? 0 : Td(ii - 1) ) && Pat(ii) == 0)
 					{
-						Bimm(i) = B(ii);
+						B1imm(i) = B1(ii);
 						A1imm(i) = A1(ii);
 					}
 			}
@@ -331,14 +331,14 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{
 				for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 				{
-					if (Bimm(i) >= B(ii)*(1 - patbre) && Bimm(i) <= B(ii)*(1 + patbre))
+					if (B1imm(i) >= B1(ii)*(1 - patbre) && B1imm(i) <= B1(ii)*(1 + patbre))
 					{
-						Bimm(i) = 0.00001;				// Non innovo
+						B1imm(i) = 0.00001;				// Non innovo
 						A1imm(i) = 0.00001;
 					}
 					if (A1imm(i) >= A1(ii)*(1 - patbre) && A1imm(i) <= A1(ii)*(1 + patbre))
 					{
-						Bimm(i) = 0.00001;
+						B1imm(i) = 0.00001;
 						A1imm(i) = 0.00001;				// Non innovo
 					}
 				}
@@ -346,27 +346,27 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				{										// non si possono copiare neanche quest'ultime
 					for (ii = 1; ii <= F1f; ii++)
 					{
-						if (Bimm(i) >= Bf(ii)*(1 - patbre) && Bimm(i) <= Bf(ii)*(1 + patbre))
+						if (B1imm(i) >= B1f(ii)*(1 - patbre) && B1imm(i) <= B1f(ii)*(1 + patbre))
 						{
-							Bimm(i) = 0.00001;			// Non innovo
+							B1imm(i) = 0.00001;			// Non innovo
 							A1imm(i) = 0.00001;
 						}
 						if (A1inn(i) >= A1f(ii)*(1 - patbre) && A1inn(i) <= A1f(ii)*(1 + patbre))
 						{
-							Bimm(i) = 0.00001;
+							B1imm(i) = 0.00001;
 							A1imm(i) = 0.00001;			// Non innovo
 						}
 					}
 				}
 			}
 
-			if (A1imm(i) == 0 || Bimm(i) == 0 || A1(i) == 0 || B(i) == 0)
-				PLOG( "\n ERROR: A1 == 0 o B == 0 (t=%d/firm1=%d)!", t, i );
+			if (A1imm(i) == 0 || B1imm(i) == 0 || A1(i) == 0 || B1(i) == 0)
+				PLOG( "\n ERROR: A1 == 0 o B1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
 
-		if ( 1 / ( A1imm(i) * Bimm(i) ) < 1 / ( A1(i) * B(i) ) )
+		if ( 1 / ( A1imm(i) * B1imm(i) ) < 1 / ( A1(i) * B1(i) ) )
 		{												// Scelgo macchina con minore c
-			B(i) = Bimm(i);								// Aggiorno produttivita macchinario impresa i
+			B1(i) = B1imm(i);							// Aggiorno produttivita macchinario impresa i
 			A1(i) = A1imm(i);							// Aggiorno produttivita processo impresa i
 			Immtot2++;
 			contIMM++;
@@ -377,9 +377,9 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			}
 		}
 
-		if ( 1 / ( A1inn(i) * Binn(i) ) < 1 / ( A1(i) * B(i) ) )
+		if ( 1 / ( A1inn(i) * B1inn(i) ) < 1 / ( A1(i) * B1(i) ) )
 		{												// Scelgo macchina con minore c				
-			B(i) = Binn(i);								// Aggiorno produttivita macchinario impresa i
+			B1(i) = B1inn(i);							// Aggiorno produttivita macchinario impresa i
 			A1(i) = A1inn(i);							// Aggiorno produttivita processo impresa i
 			Inntot2++;
 			contINN++;
@@ -391,7 +391,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		}
 
 		if (t < Tmax)
-			A(t + 1, i) = B(i);							// Aggiorno produttivita matrice macchine
+			A(t + 1, i) = B1(i);						// Aggiorno produttivita matrice macchine
 
 		if (flagPAT >= 1 && Pat(i) >= 1)
 		{
@@ -407,29 +407,29 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 	Immtot1 /= F1(1);									// Percentuale imprese imitano
 	Immtot2 /= F1(1);									// Percentuale imprese imitano macchina migliore
 
-	Btop(1) = 1;										// Calcolo top incumbent
+	B1top(1) = 1;										// Calcolo top incumbent
 	A1top(1) = 1;
 	for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
 	{
-		if (B(i) > Btop(1))
-			Btop(1) = B(i);
+		if (B1(i) > B1top(1))
+			B1top(1) = B1(i);
 		if (A1(i) > A1top(1))
 			A1top(1) = A1(i);
-		if (B(i)>Bmax)									// Calcolo max produttivita imprese esistenti
-			Bmax = B(i);
+		if (B1(i)>B1max)									// Calcolo max produttivita imprese esistenti
+			B1max = B1(i);
 		if (A1(i)>A1max)
 			A1max = A1(i);
 	}
-	if ( ( Btop(1) == 1 || A1top(1) == 1 ) && t > 2 )
-		LOG( "\n Btop or A1top == 1 (t=%d)", t );
+	if ( ( B1top(1) == 1 || A1top(1) == 1 ) && t > 2 )
+		LOG( "\n B1top or A1top == 1 (t=%d)", t );
 		
 	// record maximum Bernulli parameter (technical change process)
-	if ( parbertot > parbermax )				// innovation parameter
+	if ( parbertot > parbermax )						// innovation parameter
 	{
 		parbermax = parbertot;
 		tbermax = t;
 	}
-	if ( parbertot1 > parbermax1 )				// imitation parameter
+	if ( parbertot1 > parbermax1 )						// imitation parameter
 	{
 		parbermax1 = parbertot1;
 		tbermax1 = t;

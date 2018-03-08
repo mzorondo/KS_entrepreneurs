@@ -27,9 +27,9 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	Divtot(2) = Divtot(1);
 	iNet( 2 ) = iNet( 1 );
 	Ir2 = Ir;
-	Bfront(2) = Bfront(1);
+	B1front(2) = B1front(1);
 	A1front(2) = A1front(1);
-	Btop(2) = Btop(1);
+	B1top(2) = B1top(1);
 	A1top(2) = A1top(1);
 	F1(2) = F1(1);
 	F2(2) = F2(1);

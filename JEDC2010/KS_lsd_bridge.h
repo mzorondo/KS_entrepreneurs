@@ -155,6 +155,14 @@ WRITES( cur2, "F2min", round( VS( cur2, "F2min" ) ) );
 WRITES( cur2, "eta", round( VS( cur2, "eta" ) ) );
 WRITES( cur3, "LS0", round( VS( cur3, "LS0" ) ) );
 
+// count objects for firms in sectors 1 and 2 and banks
+i = STATS( cur1, "ID1" );
+j = STATS( cur2, "ID2" );
+k = STATS( cur4, "IDb" );
+v[0] = i;
+v[1] = j;
+v[2] = k;
+
 // ensure that values requiring exact multiples are ok
 i = round( VS( cur2, "dim_mach" ) );
 j = round( VS( cur2, "K0" ) );
@@ -181,15 +189,6 @@ if ( j % i != 0 )								// F2 has to be a multiple of F1
 WRITES( cur1, "F10", i );
 WRITES( cur2, "F20", j );
 WRITES( cur4, "B", k );
-
-// count objects for firms in sectors 1 and 2 and banks
-v[0] = v[1] = v[2] = 0;
-CYCLES( cur1, cur, "Firm1" )
-	v[0]++;
-CYCLES( cur2, cur, "Firm2" )
-	v[1]++;
-CYCLES( cur4, cur, "Bank" )
-	v[2]++;
 
 if( i == 0 )
 	WRITES( cur1, "F1max", v[0] );
@@ -234,68 +233,110 @@ if ( k != v[2] )
 				DELETE( cur );
 }
 	
-// create the new K+S country inside current object
-ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "F1f" ) );
-
 // give sequential number to firm objects and set initial conditions
-i = j = k = 1;
 v[3] = V( "B" );								// number of banks
 v[4] = V( "A0" );								// initial productivity
 v[5] = 1 / V( "F20" );							// initial market share sector 2
 v[6] = ( 1 + V( "mu20" ) ) * V( "w0" ) / V( "A0" );	// initial price sector 2
 v[7] = V( "b" );								// pre-change payback
+v[8] = V( "alphaB" );							// bank size distrib. parameter
+v[9] = V( "NWb0" );								// initial banks capital
+v[10] = V( "tauB" );							// capital adequacy rate
+v[11] = V( "Deb10ratio" );						// bank debt ratio in sector 1
+v[12] = V( "Deb20ratio" );						// bank debt ratio in sector 2
+v[13] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );	// sectoral credit allocation
 
-// initialize bank to firm association vector for each sector
-V_OS_COUNTRY( bank1, assign, ( int ) V( "F1max" ) + 1, 0 );	// allocate space for vectors
+// create the new K+S country inside current object
+ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "F1f" ), V( "B" ) );
+
+// initialize banking related vectors for each sector
+V_OS_COUNTRY( BadDeb, assign, ( int ) v[3] + 1, 0 );	// bank bad debt
+V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// bank free credit
+V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
+V_OS_COUNTRY( qc1, assign, ( int ) V( "F1max" ) + 1, 1 );	// firms credit class
+V_OS_COUNTRY( qc2, assign, ( int ) V( "F2max" ) + 1, 1 );	// assume best class
+V_OS_COUNTRY( bank1, assign, ( int ) V( "F1max" ) + 1, 0 );	// bank-firm association
 V_OS_COUNTRY( bank2, assign, ( int ) V( "F2max" ) + 1, 0 );
 
-// set LSD special initial values and legacy lagged values
-CYCLES( cur1, cur, "Firm1" )
+// initialize credit limit if applicable
+if ( V( "flagCreditRule" ) == 1 )
 {
-	h = uniform_int( 1, v[3] );					// draw bank
-	
-	WRITES( cur, "ID1", i );
-	WRITES( cur, "_bank1", h );
-	WRITE_1A_COUNTRY( bank1, i, h );
-	++i;
+	fill( V_OS_COUNTRY( TCfree1, begin ) + 1, V_OS_COUNTRY( TCfree1, end ), 
+		  v[13] * ( v[9] / v[10] ) / v[3] );
+	fill( V_OS_COUNTRY( TCfree2, begin ) + 1, V_OS_COUNTRY( TCfree2, end ), 
+		  ( 1 - v[13] ) * ( v[9] / v[10] ) / v[3] );
 }
 
+// draw banks expected number of clients
+k = 1;
+v[14] = 0;										// bank clients accumulator
+CYCLES( cur4, cur, "Bank" )
+{
+	v[14] += v[15] = pareto( 1, v[8] );			// draw the number of clients
+	WRITES( cur, "_fd", v[15] );
+	WRITES( cur, "IDb", k );					// set bank ID			
+	++k;
+}
+
+// set banks desired market shares
+CYCLES( cur4, cur, "Bank" )
+	WRITES( cur, "_fd", VS( cur, "_fd" ) / v[14] );	// desired market share
+
+// set LSD special initial values and legacy lagged values
+k = 1;
+CYCLES( cur1, cur, "Firm1" )
+{
+	h = V( "pickBank" );						// draw bank
+	WRITES( cur, "ID1", k );
+	WRITES( cur, "_bank1", h );
+	WRITE_1A_COUNTRY( bank1, k, h );
+	++k;
+}
+
+k = 1;
 CYCLES( cur2, cur, "Firm2" )
 {
-	h = uniform_int( 1, v[3] );					// draw bank
-	
-	WRITES( cur, "ID2", j );
+	h = V( "pickBank" );						// draw bank
+	WRITES( cur, "ID2", k );
 	WRITES( cur, "_bank2", h );
 	WRITES( cur, "_lifeCycle2", 2 );			// incumbent firm
 	WRITELS( cur, "_d_A2", 0, -1 );
 	WRITELS( cur, "_A2", v[4], -1 );
 	WRITELS( cur, "_f2", v[5], -1 );
 	WRITELS( cur, "_p2", v[6], -1 );
-	WRITE_O_COUNTRY( b, v[7], j );				// pre-change payback
-	WRITE_1A_COUNTRY( bank2, j, h );
-	++j;
-}
-
-CYCLES( cur4, cur, "Bank" )
-{
-	WRITES( cur, "IDb", k );
+	WRITE_O_COUNTRY( b, v[7], k );				// pre-change payback
+	WRITE_1A_COUNTRY( bank2, k, h );
 	++k;
 }
 
-// initial credit allocation share between sectors by number of firms
-v[8] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );
-
-// initialize banks' credit limit vector for each sector
-V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// allocate space
-V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
-
-// initialize credit limit if applicable
-if ( V( "flagCreditRule" ) == 1 )
+// set banks initial assets according to existing loans to firms
+CYCLES( cur4, cur, "Bank" )
 {
-	fill( V_OS_COUNTRY( TCfree1, begin ) + 1, V_OS_COUNTRY( TCfree1, end ), 
-		  v[8] * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
-	fill( V_OS_COUNTRY( TCfree2, begin ) + 1, V_OS_COUNTRY( TCfree2, end ), 
-		  ( 1 - v[8] ) * ( V( "NWb0" ) / V( "tauB" ) ) / v[3] );
+	h = VS( cur, "IDb" );						// bank ID
+	v[16] = VS( cur, "_fd" );					// desired market share
+	v[17] = v[18] = 0;							// loans and deposits accumulator
+	
+	k = 1;
+	CYCLES( cur1, cur5, "Firm1" )
+		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
+		{
+			v[17] += V_O_COUNTRY( Deb1, 1, k++ ) * v[11];	// firm debt
+			v[18] += V_O_COUNTRY( NW1, 1, k++ );			// firm net worth
+		}
+
+	k = 1;
+	CYCLES( cur2, cur5, "Firm2" )
+		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
+		{
+			v[17] += V_O_COUNTRY( Deb2, 1, k++ ) * v[12];	// firm debt
+			v[18] += V_O_COUNTRY( NW2, 1, k++ );			// firm net worth
+		}
+
+	WRITELS( cur, "_Loans",  v[17], -1 );		// bank loans
+	WRITELS( cur, "_Depo",  v[18], -1 );		// bank deposits
+	WRITELS( cur, "_BadDeb",  0, -1 );			// no bad debt
+	WRITELS( cur, "_Bda",  0, -1 );				// no fragility
+	WRITELS( cur, "_NWb", v[16] * v[9] + v[10] * v[17], -1 );// bank capital
 }
 
 // pointers to speed-up the access to individual containers
@@ -399,6 +440,7 @@ WRITE_COUNTRY( e11, V( "e11" ) );
 WRITE_COUNTRY( e21, V( "e21" ) );
 WRITE_COUNTRY( e22, V( "e22" ) );
 WRITE_COUNTRY( f1max, V( "f1max" ) );
+WRITE_COUNTRY( kB, V( "kB" ) );
 WRITE_COUNTRY( ktrig, V( "ktrig" ) );
 WRITE_COUNTRY( ktrigtop, V( "ktrigtop" ) );
 WRITE_COUNTRY( mdw, V( "mdw" ) );
@@ -664,44 +706,6 @@ EQUATION( "cExit" )
 Exit costs in both sectors for the period.
 */
 RESULT( V_COUNTRY( cExit ) )
-
-EQUATION( "Depo" )
-/*
-Bank total deposits.
-*/
-RESULT( V_COUNTRYS( PARENT, Depo ) )
-
-EQUATION( "Loans" )
-/*
-Bank total loans (non-defaulted).
-*/
-RESULT( V_COUNTRYS( PARENT, Loans ) )
-
-EQUATION( "iNet" )
-/*
-Net interest expenses (the bank net operating costs & revenues balance, 
-negative if bank is profitable).
-*/
-RESULT( V_O_COUNTRYS( PARENT, iNet, 1 ) )
-
-EQUATION( "BadDeb" )
-/*
-Bank losses from bad debt (can be negative because of proceedings from
-healthy exiting firms).
-*/
-RESULT( V_COUNTRYS( PARENT, BadDeb ) )
-
-EQUATION( "PiB" )
-/*
-Profits of bank (before tax).
-*/
-RESULT( V_COUNTRYS( PARENT, PiB ) )
-
-EQUATION( "NWb" )
-/*
-Net equity of bank.
-*/
-RESULT( V_COUNTRYS( PARENT, NWb ) )
 
 EQUATION( "EItot" )
 /*
@@ -1033,18 +1037,6 @@ EQUATION( "U" )
 Unemployment rate.
 */
 RESULT( V_O_COUNTRYS( PARENT, U, 1 ) )
-
-EQUATION( "d_U" )
-/*
-Unemployment rate change rate (bounded)
-*/
-RESULT( V_COUNTRYS( PARENT, d_U ) )
-
-EQUATION( "Ushort" )
-/*
-Short term (1 period) unemployment rate.
-*/
-RESULT( V_COUNTRYS( PARENT, Ushort ) )
 
 EQUATION( "w" )
 /*

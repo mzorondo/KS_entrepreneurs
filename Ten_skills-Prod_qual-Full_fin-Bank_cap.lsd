@@ -11,7 +11,19 @@ Label Root
 			Label Bank
 			{
 				Param: IDb
+				Param: _fd
+				Var: _fB
+				Var: _BadDeb
+				Var: _Bda
+				Var: _Cl
+				Var: _Depo
+				Var: _DivB
+				Var: _GbailB
 				Var: _Loans
+				Var: _NWb
+				Var: _PiB
+				Var: _TaxB
+				Var: _TC
 				Var: _TCfree1
 				Var: _TCfree2
 
@@ -24,6 +36,7 @@ Label Root
 			Param: Lambda
 			Param: LambdaChg
 			Param: LambdaMin
+			Param: alphaB
 			Param: betaB
 			Param: phiT
 			Param: phiTchg
@@ -37,6 +50,7 @@ Label Root
 			Param: tauB
 			Param: tauBchg
 			Param: dB
+			Param: kB
 			Param: rAdj
 			Param: debRule
 			Param: defRule
@@ -44,19 +58,23 @@ Label Root
 			Param: rT
 			Param: rTchg
 			Func: adjBankRank
-			Var: Bda
+			Func: pickBank
 			Var: BadDeb
 			Var: BadDebAcc
+			Var: Bda
+			Var: Cl
 			Var: DebRestSup1
 			Var: DebRestSup2
 			Var: DebRestTot1
 			Var: DebRestTot2
 			Var: Depo
+			Var: GbailB
+			Var: Hb
 			Var: Loans
 			Var: NWb
 			Var: PiB
 			Var: TC
-			Var: iNet
+			Var: banksWgtd
 			Var: phi
 			Var: r
 			Var: rDeb
@@ -71,6 +89,7 @@ Label Root
 			Label Firm1
 			{
 				Param: ID1
+				Param: _qc1
 				Param: _tEnt1
 				Param: _bank1
 				Var: _A1
@@ -140,13 +159,13 @@ Label Root
 			Var: Immtot2
 			Var: Inntot2
 			Var: JO1
-			Var: L1e
+			Var: L1
 			Var: LD1tot
 			Var: LD1dtot
 			Var: LD1rdtot
-			Var: Lentry1e
-			Var: Lexit1e
-			Var: Lvacan1e
+			Var: Lentry1
+			Var: Lexit1
+			Var: Lvacan1
 			Var: NWtot1
 			Var: NW1chg
 			Var: Pitot1
@@ -154,8 +173,8 @@ Label Root
 			Var: Stot1
 			Var: W1
 			Var: Debtot1
-			Var: fires1e
-			Var: hires1e
+			Var: fires1
+			Var: hires1
 			Var: nent1
 			Var: next1
 			Var: ppi
@@ -174,6 +193,7 @@ Label Root
 			Label Firm2
 			{
 				Param: ID2
+				Param: _qc2
 				Param: _tEnt2
 				Param: _bank2
 				Var: _A2
@@ -182,16 +202,16 @@ Label Root
 				Var: _A2p
 				Var: _A2scr
 				Var: _B2
-				Var: _E2e
+				Var: _E2
 				Var: _JO2
 				Var: _K2
-				Var: _L2e
-				Var: _Ld2e
+				Var: _L2
+				Var: _Ld2
 				Var: _Lgap2
-				Var: _d_Ld2e
+				Var: _d_Ld2
 				Var: _Ld2gap
-				Var: _Lu2e
-				Var: _Lvacan2e
+				Var: _Lu2
+				Var: _Lvacan2
 				Var: _NW2
 				Var: _NW2chg
 				Var: _Pi2
@@ -200,10 +220,10 @@ Label Root
 				Var: _Q2e
 				Var: _Qd2
 				Var: _Qf2
-				Var: _Qp2e
+				Var: _Qp2
 				Var: _Qp2p
-				Var: _d_Qd2e
-				Var: _Qu2e
+				Var: _d_Qd2
+				Var: _Qu2
 				Var: _S2
 				Var: _W2
 				Var: _f2
@@ -218,11 +238,11 @@ Label Root
 				Var: _wAvg2
 				Var: _mu2
 				Var: _Deb2
-				Var: _fires2e
+				Var: _fires2
 				Var: _fornit
 				Var: _growth2
 				Var: _growthS2
-				Var: _hires2e
+				Var: _hires2
 				Var: _ind_ee2
 				Var: _lifeCycle2
 				Var: _oldVint2
@@ -287,7 +307,7 @@ Label Root
 			Func: f2rescale
 			Func: updFirms2ptr
 			Var: firms2wgtd
-			Var: Aavg2e
+			Var: Aavg2
 			Var: AavgPreChg2
 			Var: AavgPostChg2
 			Var: ageAvg2
@@ -304,15 +324,15 @@ Label Root
 			Var: Em2
 			Var: F2
 			Var: H2
-			Var: L2e
+			Var: L2
 			Var: LD2tot
-			Var: Ld2e
+			Var: Ld2
 			Var: LD2dtot
-			Var: Lentry2e
-			Var: Lexit2e
+			Var: Lentry2
+			Var: Lexit2
 			Param: Llarg2
-			Var: Lvacan2e
-			Var: Luavg2e
+			Var: Lvacan2
+			Var: Luavg2
 			Var: JO2
 			Var: Mutot
 			Var: Ntot
@@ -325,11 +345,11 @@ Label Root
 			Var: NW2chg
 			Var: Pitot2
 			Var: Pi2rateAvg
-			Var: Q2e
+			Var: Q2
 			Var: Qtot2
-			Var: Qd2e
-			Var: Qf2e
-			Var: Qu2e
+			Var: Qd2
+			Var: Qf2
+			Var: Qu2
 			Var: Stot2
 			Var: SItot
 			Var: W2
@@ -341,9 +361,9 @@ Label Root
 			Var: diff_cpi
 			Var: f2critChg
 			Var: f2postChg
-			Var: fires2e
+			Var: fires2
 			Var: fires2exit
-			Var: hires2e
+			Var: hires2
 			Var: lAvg2
 			Var: lMax2
 			Var: lMin2
@@ -450,8 +470,6 @@ Label Root
 			Var: Lexit
 			Var: Ltrain
 			Var: U
-			Var: d_U
-			Var: Ushort
 			Var: rw
 			Var: applAvg
 			Var: part
@@ -691,7 +709,7 @@ Var: GDPm 0 n + n n
 Var: Ir 0 s + n n
 Var: LD 0 s + n n
 Var: Sav 0 s + n n
-Var: SavAcc 0 s + n n
+Var: SavAcc 1 s + n n	0
 Var: Tax 0 s + n n
 Var: cEntry 0 s + n n
 Var: cExit 0 s + n n
@@ -705,6 +723,7 @@ Param: UT 0 n + n n	0.05
 Param: Lambda 0 n + n n	2
 Param: LambdaChg 0 n + n n	3
 Param: LambdaMin 0 n + n n	20000
+Param: alphaB 0 n + n n	1.08
 Param: betaB 0 n + n n	1
 Param: phiT 0 n + n n	0.4
 Param: phiTchg 0 n + n n	0.2
@@ -718,6 +737,7 @@ Param: piT 0 n + n n	0.02
 Param: tauB 0 n + n n	0.13
 Param: tauBchg 0 n + n n	0.08
 Param: dB 0 n + n n	0
+Param: kB 0 n + n n	0.1
 Param: rAdj 0 n + n n	0.005
 Param: debRule 0 n + n n	0.6
 Param: defRule 0 n + n n	0.03
@@ -725,19 +745,23 @@ Param: rD 0 n + n n	0
 Param: rT 0 n + n n	0.01
 Param: rTchg 0 n + n n	0.025
 Func: adjBankRank 0 n + n n
-Var: Bda 0 s + n n
+Func: pickBank 0 n + n n
 Var: BadDeb 0 s + n n
 Var: BadDebAcc 0 n + n n
+Var: Bda 0 s + n n
+Var: Cl 0 n + n n
 Var: DebRestSup1 0 n + n n
 Var: DebRestSup2 0 n + n n
 Var: DebRestTot1 0 s + n n
 Var: DebRestTot2 0 s + n n
 Var: Depo 0 s + n n
+Var: GbailB 1 n + n n	0
+Var: Hb 0 s + n n
 Var: Loans 0 s + n n
 Var: NWb 0 s + n n
 Var: PiB 0 s + n n
 Var: TC 0 s + n n
-Var: iNet 0 n + n n
+Var: banksWgtd 0 n + n n
 Var: phi 1 s + n n	0
 Var: r 0 s + n n
 Var: rDeb 0 n + n n
@@ -745,7 +769,19 @@ Var: rRes 0 n + n n
 
 Object: Bank C	10
 Param: IDb 0 n + n n	0	0	0	0	0	0	0	0	0	0
-Var: _Loans 0 n + n n
+Param: _fd 0 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _fB 0 n + n n
+Var: _BadDeb 1 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _Bda 1 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _Cl 0 n + n n
+Var: _Depo 1 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _DivB 0 n + n n
+Var: _GbailB 0 n + n n
+Var: _Loans 1 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _NWb 1 n + n n	0	0	0	0	0	0	0	0	0	0
+Var: _PiB 0 n + n N
+Var: _TaxB 0 n + n n
+Var: _TC 0 n + n n
 Var: _TCfree1 0 n + n n
 Var: _TCfree2 0 n + n n
 
@@ -802,13 +838,13 @@ Var: H1 0 s + n n
 Var: Immtot2 0 s + n n
 Var: Inntot2 0 s + n n
 Var: JO1 0 n + n n
-Var: L1e 1 n + n n	0
+Var: L1 1 n + n n	0
 Var: LD1tot 0 s + n n
 Var: LD1dtot 0 s + n n
 Var: LD1rdtot 0 n + n n
-Var: Lentry1e 0 n + n n
-Var: Lexit1e 0 n + n n
-Var: Lvacan1e 0 n + n n
+Var: Lentry1 0 n + n n
+Var: Lexit1 0 n + n n
+Var: Lvacan1 0 n + n n
 Var: NWtot1 1 s + n n	0
 Var: NW1chg 0 n + n n
 Var: Pitot1 0 s + n n
@@ -816,11 +852,11 @@ Var: Qtot1 0 s + n n
 Var: Stot1 0 s + n n
 Var: W1 0 s + n n
 Var: Debtot1 0 s + n n
-Var: fires1e 0 n + n n
-Var: hires1e 0 n + n n
+Var: fires1 0 n + n n
+Var: hires1 0 n + n n
 Var: nent1 0 s + n n
 Var: next1 0 s + n n
-Var: ppi 0 s + n n
+Var: ppi 1 s + n n	1
 Var: quits1 0 n + n n
 Var: retires1 0 n + n n
 Var: sAvg1 1 n + n n	1
@@ -829,6 +865,7 @@ Var: wAvg1 0 n + n n
 
 Object: Firm1 C	20
 Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _qc1 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _tEnt1 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _bank1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A1 0 s + n n
@@ -838,7 +875,7 @@ Var: _NW1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW1chg 0 n + n n
 Var: _S1 0 n + n n
 Var: _W1 0 n + n n
-Var: _Deb1 0 n + n n
+Var: _Deb1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _growth1 0 s + n n
 Var: _growthS1 0 n + n n
 Var: _ind_ee1 0 n + n n
@@ -899,7 +936,7 @@ Func: fAvg2 0 n + n n
 Func: f2rescale 0 n + n n
 Func: updFirms2ptr 0 n + n n
 Var: firms2wgtd 0 n + n n
-Var: Aavg2e 1 n + n n	0
+Var: Aavg2 0 n + n n
 Var: AavgPreChg2 0 s + n n
 Var: AavgPostChg2 0 s + n n
 Var: ageAvg2 0 n + n n
@@ -916,15 +953,15 @@ Var: Eavg2 1 n + n n	0
 Var: Em2 0 n + n n
 Var: F2 0 s + n n
 Var: H2 0 s + n n
-Var: L2e 0 n + n n
-Var: LD2tot 0 s + n n
-Var: Ld2e 0 n + n n
-Var: LD2dtot 0 s + n n
-Var: Lentry2e 0 n + n n
-Var: Lexit2e 0 n + n n
+Var: L2 0 s + n n
+Var: LD2tot 0 n + n n
+Var: Ld2 0 s + n n
+Var: LD2dtot 0 n + n n
+Var: Lentry2 0 n + n n
+Var: Lexit2 0 n + n n
 Param: Llarg2 0 n + n n	0
-Var: Lvacan2e 0 n + n n
-Var: Luavg2e 0 n + n n
+Var: Lvacan2 0 n + n n
+Var: Luavg2 0 n + n n
 Var: JO2 0 n + n n
 Var: Mutot 0 s + n p
 Var: Ntot 0 s + n n
@@ -937,11 +974,11 @@ Var: NWtot2 1 s + n n	0
 Var: NW2chg 0 n + n n
 Var: Pitot2 0 s + n n
 Var: Pi2rateAvg 1 n + n n	0
-Var: Q2e 0 n + n n
-Var: Qtot2 0 s + n n
-Var: Qd2e 0 s + n n
-Var: Qf2e 0 n + n n
-Var: Qu2e 0 s + n n
+Var: Q2 0 s + n n
+Var: Qtot2 0 n + n n
+Var: Qd2 0 s + n n
+Var: Qf2 0 n + n n
+Var: Qu2 0 s + n n
 Var: Stot2 0 s + n n
 Var: SItot 0 s + n n
 Var: W2 0 s + n n
@@ -953,9 +990,9 @@ Var: d_cpi 0 n + n n
 Var: diff_cpi 1 s + n n	0
 Var: f2critChg 1 n + n n	0
 Var: f2postChg 1 s + n p	0
-Var: fires2e 0 n + n n
+Var: fires2 0 n + n n
 Var: fires2exit 0 n + n n
-Var: hires2e 0 n + n n
+Var: hires2 0 n + n n
 Var: lAvg2 0 s + n n
 Var: lMax2 0 n + n n
 Var: lMin2 0 n + n n
@@ -988,6 +1025,7 @@ Var: woMin2 0 n + n n
 
 Object: Firm2 C	200
 Param: ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _qc2 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _tEnt2 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _bank2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -995,17 +1033,17 @@ Var: _d_A2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _A2p 0 n + n n
 Var: _A2scr 0 n + n n
-Var: _B2 0 s + n n
-Var: _E2e 0 n + n n
+Var: _B2 0 n + n n
+Var: _E2 0 n + n n
 Var: _JO2 0 n + n n
 Var: _K2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _L2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _Ld2e 0 n + n n
+Var: _L2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Ld2 0 n + n n
 Var: _Lgap2 0 n + n n
-Var: _d_Ld2e 0 n + n N
+Var: _d_Ld2 0 n + n N
 Var: _Ld2gap 0 n + n n
-Var: _Lu2e 0 n + n n
-Var: _Lvacan2e 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Lu2 0 n + n n
+Var: _Lvacan2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW2chg 0 n + n n
 Var: _Pi2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1014,10 +1052,10 @@ Var: _Q2 0 n + n n
 Var: _Q2e 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Qd2 0 n + n n
 Var: _Qf2 0 n + n n
-Var: _Qp2e 0 n + n n
+Var: _Qp2 0 n + n n
 Var: _Qp2p 0 n + n n
-Var: _d_Qd2e 0 n + n n
-Var: _Qu2e 0 n + n n
+Var: _d_Qd2 0 n + n n
+Var: _Qu2 0 n + n n
 Var: _S2 0 n + n n
 Var: _W2 0 n + n n
 Var: _f2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1031,12 +1069,12 @@ Var: _sTmin2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wo2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _wAvg2 0 n + n n
 Var: _mu2 0 n + n n
-Var: _Deb2 0 n + n n
-Var: _fires2e 0 n + n n
+Var: _Deb2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _fires2 0 n + n n
 Var: _fornit 0 n + n n
 Var: _growth2 0 s + n n
 Var: _growthS2 0 n + n n
-Var: _hires2e 0 n + n n
+Var: _hires2 0 n + n n
 Var: _ind_ee2 0 n + n n
 Var: _lifeCycle2 0 n + n n
 Var: _oldVint2 0 n + n N
@@ -1086,9 +1124,7 @@ Var: LS 0 s + n n
 Var: Lentry 0 s + n n
 Var: Lexit 0 s + n n
 Var: Ltrain 0 s + n n
-Var: U 0 s + n p
-Var: d_U 0 n + n n
-Var: Ushort 0 n + n n
+Var: U 1 s + n p	0
 Var: rw 0 s + n n
 Var: applAvg 0 n + n n
 Var: part 0 s + n n
@@ -1877,7 +1913,7 @@ END_DESCRIPTION
 Variable_SavAcc
 Accumulated consumers savings (unfulfilled consumption)
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Tax
@@ -1950,6 +1986,13 @@ Parameter_LambdaMin
 Credit absolute floor
 _INIT_
 All 1 instances equal to 20000.
+END_DESCRIPTION
+
+Parameter_alphaB
+Pareto distribution shape parameter (>= 1)
+The 80/20 pareto rule is achieved by alphaB = 1.161
+_INIT_
+All 1 instances equal to 1.08.
 END_DESCRIPTION
 
 Parameter_betaB
@@ -2030,6 +2073,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_kB
+Interest rate scaling parameter for firms debt according to credit class
+_INIT_
+All 1 instances equal to 0.1.
+END_DESCRIPTION
+
 Parameter_rAdj
 Central bank interest rate adjustment step (>0)
 _INIT_
@@ -2072,8 +2121,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Bda
-Bank financial fragility defined as the ratio between accumulated bad debt (loans in default) and total bank assets (stock of loans)
+Function_pickBank
+Select a bank randomly with probability proportional to the desired market shares of banks
 _INIT_
 
 END_DESCRIPTION
@@ -2086,6 +2135,18 @@ END_DESCRIPTION
 
 Variable_BadDebAcc
 Bank accumulated losses (can be negative because of proceedings from healthy exiting firms)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Bda
+Bank financial fragility defined as the ratio between accumulated bad debt (loans in default) and total bank assets (stock of loans)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Cl
+Total number of firm clients (customers) of the banking sector
 _INIT_
 
 END_DESCRIPTION
@@ -2115,19 +2176,31 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Depo
-Bank total deposits
+Total banking sector reserves (deposits on Central Bank)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_GbailB
+Total government bailout funds to banking sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Hb
+Herfindahl-Hirschman concentration index for the banking sector
 _INIT_
 
 END_DESCRIPTION
 
 Variable_Loans
-Bank total loans (non-defaulted)
+Total banking sector loans (non-defaulted)
 _INIT_
 
 END_DESCRIPTION
 
 Variable_NWb
-Bank losses from bad debt (can be negative because of proceedings from healthy exiting firms)
+Total banking sector net worth (liquid assets)
 _INIT_
 
 END_DESCRIPTION
@@ -2144,8 +2217,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_iNet
-Net interest payments.
+Variable_banksWgtd
+Updates the table of market share cumulative weights, used by firms when choosing a bank
 _INIT_
 
 END_DESCRIPTION
@@ -2186,8 +2259,80 @@ _INIT_
 All 10 instances equal to 0.
 END_DESCRIPTION
 
+Parameter__fd
+Desired market share for bank
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__fB
+Bank effective market share (in number of customers)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__BadDeb
+Bank bad debt on the period
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Bda
+Bank financial fragility defined as the ratio between accumulated bad debt (loans in default) and total bank assets (stock of loans)
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Cl
+Number of bank clients
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Depo
+Bank reserves (deposits on Central Bank)
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__DivB
+Bank distributed dividends
+_INIT_
+
+END_DESCRIPTION
+
+Variable__GbailB
+Government bailout funds to bank
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
 Variable__Loans
-(no description available)
+Bank loans (non-defaulted)
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__NWb
+Bank net worth (liquid assets)
+_INIT_
+All 10 instances equal to 0.
+END_DESCRIPTION
+
+Variable__PiB
+Bank profits (losses)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__TaxB
+Bank tax paid
+_INIT_
+
+END_DESCRIPTION
+
+Variable__TC
+Total credit supply provided by bank to firms
 _INIT_
 
 END_DESCRIPTION
@@ -2532,7 +2677,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L1e
+Variable_L1
 Total workers employed in firms in sector 1
 _INIT_
  All 1 instances equal to 0.
@@ -2558,19 +2703,19 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Lentry1e
+Variable_Lentry1
 Entry rate of labor (hires over labor employed) in sector 1 (effective)
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Lexit1e
+Variable_Lexit1
 Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Lvacan1e
+Variable_Lvacan1
 Vacancy rate of labor (unfilled positions over labor employed) in sector 1
  (effective)
 _INIT_
@@ -2623,13 +2768,13 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_fires1e
+Variable_fires1
 Total fires in sector 1 firms
 _INIT_
 
 END_DESCRIPTION
 
-Variable_hires1e
+Variable_hires1
 Number of workers hired by firms in sector 1
 _INIT_
 
@@ -2654,7 +2799,7 @@ Production Price Index.
 
 'ppi' appears in the equation for: (Never Used).
 _INIT_
-
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Variable_quits1
@@ -2703,6 +2848,12 @@ Parameter_ID1
 Firm sequential ID (from 1)
 _INIT_
  All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__qc1
+Credit class of firm in sector 1 (auto-calculated) (=1,2,3,4)
+_INIT_
+All 20 instances equal to 1.
 END_DESCRIPTION
 
 Parameter__tEnt1
@@ -2766,7 +2917,7 @@ END_DESCRIPTION
 Variable__Deb1
 Stock of bank debt of a firm in sector 1
 _INIT_
-
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Variable__growth1
@@ -3130,7 +3281,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Aavg2e
+Variable_Aavg2
 Average productivity of firms in sector 2
 _INIT_
 All 1 instances equal to 0.
@@ -3240,7 +3391,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L2e
+Variable_L2
 Effective work force (labor) size employed by sector 2
 _INIT_
 
@@ -3252,7 +3403,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Ld2e
+Variable_Ld2
 Desired work force (labor) size by sector 2
 Result is scaled according to the defined scale
 
@@ -3267,7 +3418,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Lentry2e
+Variable_Lentry2
 Entry rate of labor (hires over labor employed) in sector 2 (effective)
 
 'Lentry2e' appears in the equation for: (never used).
@@ -3275,7 +3426,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Lexit2e
+Variable_Lexit2
 Exit rate of labor (fires over labor employed) in sector 2 (effective)
 
 'Lexit2e' appears in the equation for: (never used).
@@ -3292,7 +3443,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_Lvacan2e
+Variable_Lvacan2
 Vacancy rate of labor (unfilled positions over labor employed) in sector 2 (effective)
 
 'Lvacan2e' appears in the equation for: (never used).
@@ -3300,7 +3451,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Luavg2e
+Variable_Luavg2
 Average labor utilization in firms in sector 2
 Weighted by number of workers
 
@@ -3397,7 +3548,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_Q2e
+Variable_Q2
 Total Production of sector 2 (real)
 _INIT_
 
@@ -3409,19 +3560,19 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Qd2e
+Variable_Qd2
 Total desired production of sector 2 (real)
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Qf2e
+Variable_Qf2
 Production volume before labor/financial constraint for a firm in sector 2
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Qu2e
+Variable_Qu2
 Average capacity utilization of sector 2
 _INIT_
 
@@ -3502,7 +3653,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_fires2e
+Variable_fires2
 Total workers fired in sector 2
 _INIT_
 
@@ -3514,7 +3665,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_hires2e
+Variable_hires2
 Number of workers hired by firms in sector 2
 _INIT_
 
@@ -3722,6 +3873,12 @@ _INIT_
  All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter__qc2
+Credit class of firm in sector 2 (auto-calculated) (=1,2,3,4)
+_INIT_
+All 200 instances equal to 1.
+END_DESCRIPTION
+
 Parameter__tEnt2
 Period of firm entry in the market in sector 2
 _INIT_
@@ -3776,7 +3933,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__E2e
+Variable__E2
 Effective competitiveness of a firm in sector 2, considering the price, unfilled demand and the quality of the product for the consumer
 _INIT_
 
@@ -3795,13 +3952,13 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
-Variable__L2e
+Variable__L2
 Effective labor available for firm in sector 2
 _INIT_
  All 200 instances equal to 0.
 END_DESCRIPTION
 
-Variable__Ld2e
+Variable__Ld2
 Labor demand of firm in sector 2
 _INIT_
 
@@ -3813,7 +3970,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__d_Ld2e
+Variable__d_Ld2
 Expected incremental labor demand of firm in sector 2 for the period
 _INIT_
 
@@ -3825,13 +3982,13 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__Lu2e
+Variable__Lu2
 Labor utilization (demanded/employed) for firm in sector 2
 _INIT_
 
 END_DESCRIPTION
 
-Variable__Lvacan2e
+Variable__Lvacan2
 Vacancy rate of labor (unfilled positions over labor employed) for firm
 in sector 2 (effective)
 
@@ -3888,7 +4045,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__Qp2e
+Variable__Qp2
 Effective potential production with the current workers for a firm in sector 2
 _INIT_
  All 200 instances equal to 0.
@@ -3900,13 +4057,13 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__d_Qd2e
+Variable__d_Qd2
 Desired production change (absolute)
 _INIT_
 
 END_DESCRIPTION
 
-Variable__Qu2e
+Variable__Qu2
 Capacity (capital+labor) utilization for a firm in sector 2
 _INIT_
 
@@ -3995,10 +4152,10 @@ END_DESCRIPTION
 Variable__Deb2
 Stock of bank debt of a firm in sector 2
 _INIT_
-
+All 200 instances equal to 0.
 END_DESCRIPTION
 
-Variable__fires2e
+Variable__fires2
 Apply the appropriate firing rule and count fires for firms in sector 2
 _INIT_
 
@@ -4024,7 +4181,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__hires2e
+Variable__hires2
 Number of workers hired in period for firm in sector 2
 _INIT_
 
@@ -4336,19 +4493,7 @@ END_DESCRIPTION
 Variable_U
 Unemployment rate
 _INIT_
- All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_d_U
-Unemployment rate change rate (bounded)
-_INIT_
- All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_Ushort
-Short term (1 period) unemployment rate
-_INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_rw
@@ -4824,29 +4969,30 @@ END_DESCRIPTION
 
 
 DOCUOBSERVE
+Root
 _A2
 _d_A2
 _A2e
 _A2p
 _A2scr
-_E2e
+_E2
 _JO2
-_L2e
-_Ld2e
+_L2
+_Ld2
 _Lgap2
-_d_Ld2e
+_d_Ld2
 _Ld2gap
-_Lu2e
-_Lvacan2e
+_Lu2
+_Lvacan2
 _Pi2
 _Q2
 _Q2e
 _Qd2
 _Qf2
-_Qp2e
+_Qp2
 _Qp2p
-_d_Qd2e
-_Qu2e
+_d_Qd2
+_Qu2
 _S2
 _W2
 _f2
@@ -4860,11 +5006,11 @@ _sTmin2
 _wo2
 _wAvg2
 _mu2
-_fires2e
+_fires2
 _fornit
 _growth2
 _growthS2
-_hires2e
+_hires2
 _ind_ee2
 _oldVint2
 _postChg2

@@ -87,7 +87,7 @@ void INITIALIZE(void)
 	// Initialize matrices and vectors
 	
 	A = 0;
-	B = 0;
+	B1 = 0;
 	A1 = 0;
 	A2 = 0;
 	K = 0;
@@ -170,19 +170,19 @@ void INITIALIZE(void)
 		p1.Column( i ) = ( 1 + mu1 ) * w0 / ( A0 * a );
 		f1.Column( i ) = 1.0 / F10;
 
-		if (flagTC == 2 && flagTCGEN == 1)	// Con progresso tecnico deterministico inizializzo
+		if ( flagTC == 2 && flagTCGEN == 1 )// Con progresso tecnico deterministico inizializzo
 		{									// per scrappare tutte macchine ogni turno
-			B( i ) = A0 * ( 1 + x0 );
+			B1( i ) = A0 * ( 1 + x0 );
 			S1.Column( i ) = ( ( ( K0 / dim_mach ) * F20 ) / F10 ) * p1(1, 1);
 		}
 		else
 		{
-			B( i ) = A0;					// Inizializzo produttivita imprese macchinari
+			B1( i ) = A0;					// Inizializzo produttivita imprese macchinari
 			S1.Column( i ) = ( F20 / F10 ) * p1(1, 1);
 		}
 		
 		cont += F20 / F10;
-		for (j = 0; j < F20 / F10; j++)
+		for ( j = 0; j < F20 / F10; ++j )
 		{
 			Match(cont - j, i) = 1;
 			fornit(cont - j) = i;
@@ -286,7 +286,7 @@ void INITIALIZE(void)
 	
 	// financial sector
 	rDeb = rRes = r;					// interest rate structure to be defined later
-	BadDeb = 0;
+	BadDebTot = 0;
 	NWb = NWb0 + tauB * Loans;
 	
 	// initial national equity investment (in bank and firms)
@@ -299,11 +299,11 @@ void INITIALIZE(void)
 
 	if (flagTCGEN == 2)					// Se progresso tecnico endogeno e inizio turno, devo lanciare innovazione
 	{
-		Btop = A0;						// Inizializzo frontiera endogena
+		B1top = A0;						// Inizializzo frontiera endogena
 		A1top = A0;
-		Bfront = A0;					// Inizializzo frontiera esogena
+		B1front = A0;					// Inizializzo frontiera esogena
 		A1front = A0;
-		Bf = A0;
+		B1f = A0;
 		A1f = A0;
 		
 		for ( i = 1; i <= F10; ++i )	// Inizializzo R&D.
@@ -315,9 +315,9 @@ void INITIALIZE(void)
 		for ( i = 1; i <= F10; ++i )
 			S1.Column( i ) = ppi( 1 ) * ( ( I( 2, 1 ) / dim_mach ) * F20 ) / F10;
 		
-		Btop(2) = Btop(1);
+		B1top(2) = B1top(1);
 		A1top(2) = A1top(1);
-		Bfront(2) = Bfront(1);
+		B1front(2) = B1front(1);
 		A1front(2) = A1front(1);
 	}
 	else 
