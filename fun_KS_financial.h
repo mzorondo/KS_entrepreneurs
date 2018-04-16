@@ -181,7 +181,7 @@ RESULT( SUM( "_GbailB" ) )						// sum-up banks bailouts
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-FUNCTION( "pickBank" )
+EQUATION( "pickBank" )
 /*
 Pick a bank randomly with probability proportional to the desired market shares
 of banks
@@ -202,7 +202,7 @@ if ( i > j || i < 1 )							// work-around for errors
 RESULT( i )
 
 
-FUNCTION( "adjBankRank" )
+EQUATION( "adjBankRank" )
 /*
 Adjust the pecking order of firms according to the bank creditworthiness ranking.
 Also define the credit class for the firms.

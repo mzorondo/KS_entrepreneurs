@@ -644,7 +644,7 @@ RESULT( v[0] > 0 ? v[0] : VS( LABMKTL1, "sAvg" ) )
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-FUNCTION( "adjFirms2" )
+EQUATION( "adjFirms2" )
 /*
 Adjusts the objects representing the firms in sector 2 to reflect entry and exit
 in the legacy K+S code
@@ -702,7 +702,7 @@ WRITE( "quits2exit", v[2] );					// register quits
 RESULT( v[0] )
 
 
-FUNCTION( "updFirms2ptr" )
+EQUATION( "updFirms2ptr" )
 /*
 Updates the "static map" of firm ID to firm object pointers, to avoid
 repeated searches. It has to be called only if firm objects in sector 

@@ -490,7 +490,7 @@ RESULT( 1 )
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-FUNCTION( "fAvg2" )
+EQUATION( "fAvg2" )
 /*
 Average market share of firms in sector 2.
 Rescale market shares to ensure adding to 1.
@@ -517,7 +517,7 @@ CYCLE( cur, "Firm2" )							// do first rescale round
 RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
 
 
-FUNCTION( "f2rescale" )
+EQUATION( "f2rescale" )
 /*
 Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
 consider non-operating firms

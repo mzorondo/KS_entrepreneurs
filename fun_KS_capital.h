@@ -309,7 +309,7 @@ RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-FUNCTION( "adjFirms1" )
+EQUATION( "adjFirms1" )
 /*
 Adjusts the objects representing the firms in sector 1 to reflect entry and exit
 in the legacy K+S code
