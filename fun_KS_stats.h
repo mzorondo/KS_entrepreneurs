@@ -472,6 +472,42 @@ v[2] = V( "qMax2" );
 RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
+EQUATION( "qAvgPreChg2" )
+/*
+Average product quality in consumer-good sector (weighted by output) 
+of pre-change firms
+*/
+
+v[0] = v[1] = 0;								// quality/production acumulators
+
+CYCLE( cur, "Firm2" )							// scan all firms
+	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	{
+		v[1] += v[2] = VS( cur, "_Q2e" );
+		v[0] += VS( cur, "_q2" ) * v[2];
+	}
+
+RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
+
+
+EQUATION( "qAvgPostChg2" )
+/*
+Average product quality in consumer-good sector (weighted by output) 
+of post-change firms
+*/
+
+v[0] = v[1] = 0;								// quality/production acumulators
+
+CYCLE( cur, "Firm2" )							// scan all firms
+	if ( VS( cur, "_postChg2" ) )				// post-change?
+	{
+		v[1] += v[2] = VS( cur, "_Q2e" );
+		v[0] += VS( cur, "_q2" ) * v[2];
+	}
+
+RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
+
+
 EQUATION( "rwAvgPreChg2" )
 /*
 Weighted average real wage paid by pre-change firms in sector 2

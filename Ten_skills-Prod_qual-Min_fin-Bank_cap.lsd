@@ -377,6 +377,8 @@ Label Root
 			Var: pMin2
 			Var: pNavg2
 			Var: qAvg2
+			Var: qAvgPreChg2
+			Var: qAvgPostChg2
 			Var: qMax2
 			Var: qMin2
 			Var: qNavg2
@@ -1006,6 +1008,8 @@ Var: pMax2 0 n + n n
 Var: pMin2 0 n + n n
 Var: pNavg2 0 n + n n
 Var: qAvg2 0 s + n n
+Var: qAvgPreChg2 0 s + n n
+Var: qAvgPostChg2 0 s + n n
 Var: qMax2 0 n + n n
 Var: qMin2 0 n + n n
 Var: qNavg2 0 n + n n
@@ -3749,6 +3753,16 @@ END_DESCRIPTION
 Variable_qAvg2
 Average product quality in consumer-good sector (weighted by output)
 _INIT_
+
+END_DESCRIPTION
+
+Variable_qAvgPreChg2
+Average product quality in consumer-good sector (weighted by output) of pre-change firms
+
+END_DESCRIPTION
+
+Variable_qAvgPostChg2
+Average product quality in consumer-good sector (weighted by output) of post-change firms
 
 END_DESCRIPTION
 

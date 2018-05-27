@@ -236,7 +236,7 @@ void SCRAP_OLD( void )								// scrap unused old machines
 		// adjust current capital according to the effective scrapping done
 		if ( ! ( n_mach( j ) >= effScrap ) )		// test valid scrap and non-NaN
 		{
-			PLOG( "\n ERROR: invalid scrapping (t=%d/firm2=%d): effScrap=%.3g n_mach=%.3g", t, j , effScrap, n_mach( j ) );
+			PLOG( "\n ERROR: invalid scrapping (t=%d/firm2=%d): effScrap=%d n_mach=%.3g", t, j , effScrap, n_mach( j ) );
 			n_mach( j ) = 0;
 		}
 		else

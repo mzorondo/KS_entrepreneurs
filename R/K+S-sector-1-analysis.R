@@ -75,6 +75,7 @@ cat( " Re-use data files =", savDat, "\n" )
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
+library( abind, verbose = FALSE, quietly = TRUE )
 
 # ---- Read data files ----
 

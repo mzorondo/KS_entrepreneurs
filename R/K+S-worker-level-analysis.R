@@ -73,6 +73,7 @@ cat( " Re-use data files =", savDat, "\n" )
 # Package with LSD interface functions
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
+library( abind, verbose = FALSE, quietly = TRUE )
 
 # ---- Read data files ----
 
@@ -238,7 +239,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, "", exper, "_worker.Rdata" )
-  save( mc, pool, A, S, M, m, nWorkers, file = tmpFile )
+  save( mc, pool, nWorkers, file = tmpFile )
 
   return( tmpFile )
 }
@@ -427,7 +428,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # load pooled data from temporary files
     load( tmpFiles[[ k ]] )
-    rm( mc, A, S, M, m )                   # erase unused variables
+    rm( mc )                   # erase unused variables
 
     #
     # ------ Create data & statistics vectors ------
@@ -607,7 +608,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # load MC data from temporary files
     load( tmpFiles[[ k ]] )
-    rm( pool, A, S, M, m )          # erase unused variables
+    rm( pool )          # erase unused variables
 
     #
     # ------ Create MC statistics table ------

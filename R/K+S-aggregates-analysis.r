@@ -25,13 +25,14 @@ logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
               "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
-              "Loans", "Bda" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1",
-                                "F2", "nent1", "nent2", "next1", "next2", "f2postChg",
+              "Loans", "Bda", "W1", "W2", "B2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
+                                "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
                                 "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg",
-                                "AsdPreChg2", "AsdPostChg2" ) )
+                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
+                                "qAvgPreChg2", "qAvgPostChg2" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -679,7 +680,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               leg2 = c( "Unemployment", "Vacancy" ) )
 
   #
-  # ------ Wages ------
+  # ------ Real wages ------
   #
 
   exps <- min <- max <- lo <- hi <- list( )
@@ -757,6 +758,82 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg2 = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ------ Real wages share in GDP terms ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    SWreal <- sqrt( Sdata[[k]]$W1 ^ 2 + Sdata[[k]]$W2 ^ 2 ) / Adata[[k]]$cpi # very crude approximation
+    AWreal <- MWreal <- mWreal <- vector( "numeric", length = nTsteps )
+    for( i in 1 : nTsteps ) {
+      if( is.finite( Adata[[k]]$cpi[ i ] ) && Adata[[k]]$cpi[ i ] != 0 ) {
+        AWreal[ i ] <- ( Adata[[k]]$W1[ i ] + Adata[[k]]$W2[ i ] ) / Adata[[k]]$cpi[ i ]
+        MWreal[ i ] <- ( Mdata[[k]]$W1[ i ] + Mdata[[k]]$W2[ i ] ) / Adata[[k]]$cpi[ i ]
+        mWreal[ i ] <- ( mdata[[k]]$W1[ i ] + mdata[[k]]$W2[ i ] ) / Adata[[k]]$cpi[ i ]
+      } else {
+        AWreal[ i ] <- NA
+        MWreal[ i ] <- NA
+        mWreal[ i ] <- NA
+      }
+    }
+    # MC averages
+    exps[[k]] <- list( AWreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mWreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( MWreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( AWreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * SWreal[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( AWreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * SWreal[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Total real wages on GDP",
+              tit = "Wage share", subtit = paste( "MC runs =", nSize ) )
+
+  #
+  # ------ Real bonuses share in GDP terms ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    SBreal <- Sdata[[k]]$B2 / Adata[[k]]$cpi
+    ABreal <- MBreal <- mBreal <- vector( "numeric", length = nTsteps )
+    for( i in 1 : nTsteps ) {
+      if( is.finite( Adata[[k]]$cpi[ i ] ) && Adata[[k]]$cpi[ i ] != 0 ) {
+        ABreal[ i ] <- Adata[[k]]$B2[ i ] / Adata[[k]]$cpi[ i ]
+        MBreal[ i ] <- Mdata[[k]]$B2[ i ] / Adata[[k]]$cpi[ i ]
+        mBreal[ i ] <- mdata[[k]]$B2[ i ] / Adata[[k]]$cpi[ i ]
+      } else {
+        ABreal[ i ] <- NA
+        MBreal[ i ] <- NA
+        mBreal[ i ] <- NA
+      }
+    }
+    # MC averages
+    exps[[k]] <- list( ABreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mBreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( MBreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( ABreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * SBreal[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( ABreal[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * SBreal[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Total real bonuses on GDP",
+              tit = "Bonus share", subtit = paste( "MC runs =", nSize ) )
 
   #
   # ------ Gini index ------
@@ -910,6 +987,41 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time", ylab = "Standard deviation of log productivity",
               tit = "Productivity standard deviation by firm type",
+              subtit = paste( "sector 2 only / MC runs =", nSize ),
+              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+
+  #
+  # ------ Quality by firm type in sector 2 ------
+  #
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$qAvgPreChg2[ TmaskPlot ],
+                       Adata[[k]]$qAvgPostChg2[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$qAvgPreChg2[ TmaskPlot ],
+                      mdata[[k]]$qAvgPostChg2[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$qAvgPreChg2[ TmaskPlot ],
+                      Mdata[[k]]$qAvgPostChg2[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$qAvgPreChg2[ TmaskPlot ] -
+                       qnorm( 1 - ( 1 - CI ) / 2 ) *
+                       Sdata[[k]]$qAvgPreChg2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$qAvgPostChg2[ TmaskPlot ] -
+                       qnorm( 1 - ( 1 - CI ) / 2 ) *
+                       Sdata[[k]]$qAvgPostChg2[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$qAvgPreChg2[ TmaskPlot ] +
+                       qnorm( 1 - ( 1 - CI ) / 2 ) *
+                       Sdata[[k]]$qAvgPreChg2[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[k]]$qAvgPostChg2[ TmaskPlot ] +
+                       qnorm( 1 - ( 1 - CI ) / 2 ) *
+                       Sdata[[k]]$qAvgPostChg2[ TmaskPlot ] / sqrt( nSize ) )
+  }
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Consumer-good quality index",
+              tit = "Product quality by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
               leg2 = c( "Pre-change firms", "Post-change firms" ) )
 
@@ -1089,12 +1201,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   gdp.gdp <- cReal.gdp <- iR.gdp <- Am.gdp <- rw.gdp <- totDeb.gdp <-
     liqSale.gdp <- bankrup.gdp <- EItot.gdp <- dNtot.gdp <- Mutot.gdp <-
     U.gdp <- V.gdp <- Lentry.gdp <- Lexit.gdp <- netEntr.gdp <-
-    netEntr2.gdp <- list( )
+    entry.gdp <- list( )
   gdp.gdp.pval <- cReal.gdp.pval <- iR.gdp.pval <- Am.gdp.pval <-
     rw.gdp.pval <- totDeb.gdp.pval <- liqSale.gdp.pval <- bankrup.gdp.pval <-
     EItot.gdp.pval <- dNtot.gdp.pval <- Mutot.gdp.pval <- U.gdp.pval <-
     V.gdp.pval <- Lentry.gdp.pval <- Lexit.gdp.pval <- netEntr.gdp.pval <-
-    netEntr2.gdp.pval <- vector( mode = "numeric", length = nExp )
+    entry.gdp.pval <- vector( mode = "numeric", length = nExp )
 
   for(k in 1 : nExp){ # Experiment k
 
@@ -1185,7 +1297,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       netEntr.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "nent1", j ] - mcData[[ k ]][ TmaskStat, "next1", j ] +
                                  mcData[[ k ]][ TmaskStat, "nent2", j ] - mcData[[ k ]][ TmaskStat, "next2", j ],
                                 pl = lowP, pu = highP, nfix = bpfK)
-      netEntr2.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "nent2", j ] - mcData[[ k ]][ TmaskStat, "next2", j ],
+      entry.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "nent1", j ] + mcData[[ k ]][ TmaskStat, "nent2", j ],
                                 pl = lowP, pu = highP, nfix = bpfK)
 
       # Augmented Dickey-Fuller tests for unit roots
@@ -1262,8 +1374,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       netEntr.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
                                  netEntr.bpf$cycle[ TmaskBpf, 1 ],
                                  lag.max = lags, plot = FALSE, na.action = na.pass )
-      netEntr2.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
-                                  netEntr2.bpf$cycle[ TmaskBpf, 1 ],
+      entry.gdp[[ j ]] <- ccf( gdp.bpf$cycle[ TmaskBpf, 1 ],
+                                  entry.bpf$cycle[ TmaskBpf, 1 ],
                                   lag.max = lags, plot = FALSE, na.action = na.pass )
     }
 
@@ -1287,7 +1399,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       Lexit.gdp.pval[i] <- t.test0(abs(unname(sapply(Lexit.gdp, `[[`, "acf"))[i,]), critCorr, CI)
       netEntr.gdp.pval[i] <- t.test0( abs( unname( sapply( netEntr.gdp, `[[`, "acf" ) )[ i, ]),
                                        critCorr, CI )
-      netEntr2.gdp.pval[i] <- t.test0( abs( unname( sapply( netEntr2.gdp, `[[`, "acf" ) )[ i, ]),
+      entry.gdp.pval[i] <- t.test0( abs( unname( sapply( entry.gdp, `[[`, "acf" ) )[ i, ]),
                                        critCorr, CI )
     }
 
@@ -1482,10 +1594,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                               sqrt( nSize ),
                             netEntr.gdp.pval,
 
-                            colMeans( t( unname( sapply( netEntr2.gdp, `[[`, "acf"))), na.rm = T ),
-                            colSds( t( unname( sapply( netEntr2.gdp, `[[`, "acf"))), na.rm = T ) /
+                            colMeans( t( unname( sapply( entry.gdp, `[[`, "acf"))), na.rm = T ),
+                            colSds( t( unname( sapply( entry.gdp, `[[`, "acf"))), na.rm = T ) /
                               sqrt( nSize ),
-                            netEntr2.gdp.pval,
+                            entry.gdp.pval,
 
                             colMeans(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T),
                             colSds(t(unname(sapply(rw.gdp, `[[`, "acf"))), na.rm = T) / sqrt(nSize),
@@ -1514,7 +1626,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                   "Investment", " (s.e.)", " (p-val.)",
                                   "Productivity", " (s.e.)", " (p-val.)",
                                   "Net entry", " (s.e.)", " (p-val.)",
-                                  "Net entry (sector 2)", " (s.e.)", " (p-val.)",
+                                  "Entry", " (s.e.)", " (p-val.)",
                                   "Wage", " (s.e.)", " (p-val.)",
                                   "Unemployment rate", " (s.e.)", " (p-val.)",
                                   "Vacancy rate", " (s.e.)", " (p-val.)",
@@ -2061,9 +2173,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Wages Spread"
+    names[[ stat ]] <- "Wages spread"
     units[[ stat ]] <- "Standard deviation wage (logs)"
     temp <- mcData[[k]][ TmaskStat, "wSD", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Bonus to wage ratio"
+    units[[ stat ]] <- "Average bonuses over wages in sector 2"
+    temp <- mcData[[k]][ TmaskStat, "B2", ] / mcData[[k]][ TmaskStat, "W2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
