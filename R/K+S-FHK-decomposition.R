@@ -4,8 +4,15 @@
 #
 #******************************************************************
 
-FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
-                        tmpFiles, sDigits, legends, sector ) {
+# remove warnings for support functions
+# !diagnostics suppress = all.NA
+
+
+FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
+                        fShare, tmpFiles, sDigits, legends, sector, folder,
+                        outDir, repName ) {
+
+  errThr <- 1e-10             # rounding error threshold
 
   prdLab <- c( "lA2.1", "lA2", "lA2.pre.1", "lA2.pre", "lA2.pos.1", "lA2.pos",
                "lA2.ent", "lA2.ext.1", "lA2.inc.1", "lA2.inc", "lA2.inc.pre.1",
@@ -15,6 +22,11 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
                "W.pre", "W.pos", "C.pre", "C.pos", "N.pre", "N.pos", "X.pre",
                "X.pos", "sum.dec", "dec.err", "dec.err.pre", "dec.err.pos",
                "nF", "nF.inc", "nF.pre", "nF.pos", "nF.inc.pre", "nF.inc.pos" )
+
+  if( fShare == "f2e" )
+    shType = "output"
+  else
+    shType = "labor"
 
   prdDec <- prdDecTot <- list( )
   bars.tot <- bars.pre <- bars.pos <- matrix( nrow = 5, ncol = 0 )
@@ -38,13 +50,13 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
       cat( " Experiment =", k, ", Monte Carlo run =", l, "\n")
 
       # create the decomposition matrix for the experiment
-      nPer <- nTsteps - warmUp - prdWnd + 1
+      nPer <- nTstat - warmUp - prdWnd + 1
       prdDec[[ k ]][[ l ]] <- data.frame( matrix( nrow = nPer,
                                                   ncol = length( prdLab ) ) )
-      rownames( prdDec[[ k ]][[ l ]] ) <- ( warmUp + prdWnd ) : nTsteps
+      rownames( prdDec[[ k ]][[ l ]] ) <- ( warmUp + prdWnd ) : nTstat
       colnames( prdDec[[ k ]][[ l ]] ) <- prdLab
 
-      for( i in ( 1 + prdWnd ) : ( nTsteps - warmUp + 1 ) ) {  # all time steps
+      for( i in ( 1 + prdWnd ) : ( nTstat - warmUp + 1 ) ) {  # all time steps
 
         # concatenate data from t-k and t
         cols <- c( fShare, "lA2", "postChg2" )
@@ -252,6 +264,14 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
                                                  prdDec[[ k ]][[ l ]]$C.pos[ j ] -
                                                  prdDec[[ k ]][[ l ]]$N.pos[ j ] +
                                                  prdDec[[ k ]][[ l ]]$X.pos[ j ]
+
+        # discard rounding errors
+        if( prdDec[[ k ]][[ l ]]$dec.err[ j ] < errThr )
+          prdDec[[ k ]][[ l ]]$dec.err[ j ] <- 0
+        if( prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] < errThr )
+          prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] <- 0
+        if( prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] < errThr )
+          prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] <- 0
       }
 
       prdDecTot[[ k ]][ l, ] <- colSums( prdDec[[ k ]][[ l ]], na.rm = TRUE )
@@ -315,8 +335,8 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / Window = ", prdWnd,
                                              " periods / MC runs = ", nSize,
-                                             " / Period = ", warmUp, "-",
-                                             nTsteps, " )" ) ) ),
+                                             " / Period = ", warmUp + 1, "-",
+                                             nTstat, " )" ) ) ),
                        sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -390,11 +410,11 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
     # absolute productivity growth log values table
     textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "FHK decomposition of labor productivity growth (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
-                                             " firms / Window = ", prdWnd,
+    subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / sample size = ",
+                                             nFirms[ k ], " firms / Window = ", prdWnd,
                                              " periods / MC runs = ", nSize,
-                                             " / Period = ", warmUp, "-",
-                                             nTsteps, " )" ) ) ),
+                                             " / Period = ", warmUp + 1, "-",
+                                             nTstat, " )" ) ) ),
                        sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
@@ -419,30 +439,27 @@ FHK_decomp <- function( nExp, nSize, nTsteps, warmUp, prdWnd, fShare,
   barplot( bars.tot, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
            ylab = "Labor productivity growth", ylim = round( range( bars.tot ) * 1.5, 2 ) )
   title <- paste( "FHK decomposition of productivity growth ( all firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Window = ", prdWnd,
-                                           " periods / Period = ", .( warmUp ), "-",
-                                           .( nTsteps ), " )" ) ) ),
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ", nSize,
+                                           " / Window = ", prdWnd, " periods / Period = ",
+                                           .( warmUp + 1 ), "-", .( nTstat ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 
   barplot( bars.pre, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
            ylab = "Labor productivity growth", ylim = round( range( bars.pre ) * 1.5, 2 ) )
   title <- paste( "FHK decomposition of productivity growth ( pre-change firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Window = ", prdWnd,
-                                           " periods / Period = ", .( warmUp ), "-",
-                                           .( nTsteps ), " )" ) ) ),
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ", nSize,
+                                           " / Window = ", prdWnd, " periods / Period = ",
+                                           .( warmUp + 1 ), "-", .( nTstat ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 
   barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
            ylab = "Labor productivity growth", ylim = round( range( bars.pos ) * 1.5, 2 ) )
   title <- paste( "FHK decomposition of productivity growth ( post-change firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Window = ", prdWnd,
-                                           " periods / Period = ", .( warmUp ), "-",
-                                           .( nTsteps ), " )" ) ) ),
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ", nSize,
+                                           " / Window = ", prdWnd, " periods / Period = ",
+                                           .( warmUp + 1 ), "-", .( nTstat ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 

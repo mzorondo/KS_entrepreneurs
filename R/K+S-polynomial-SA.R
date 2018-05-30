@@ -22,7 +22,7 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
 varName <- "U"                        # analysis variable name
-iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
+iniDrop <- 300                        # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 onlyCross <- FALSE                    # use only cross validation to select model
 
@@ -126,6 +126,8 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 
 # remove warnings for support functions
 # !diagnostics suppress = textplot, fmt, log0, logNA
+# !diagnostics suppress = persp3d, rgl.snapshot, rgl.close
+
 
 # ==== Aggregated variables to use ====
 
@@ -167,17 +169,15 @@ eval.vars <- function( data, vars ) {
     } else if( var == "vu" ) {   # add the v/u (log detrended) variable to data set
 
       # require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
-      # if( ! exists( "smoothing" ) )
-      #   smoothing <- 1e5    # HP filter smoothing factor (lambda)
 
       laborForce <- data[ , "LS" ]
-      uvGap <- 0
 
       # Find the gaps (in level) between unemployment and vacancy
       # This is used to force the average unemployment to be the same as
       # the average vacancy and so on, so the standard deviations of logs can be
       # compared (I guess this was the same trick Shimer used to have SDs compared)
       # For the analysis, this have a scale effect only
+      uvGap <- 0
       # uvGap <- data[ , "V" ] - data[ , "U" ]
 
       # Calculates (detrended?) log unemployment and vacancies
@@ -300,9 +300,10 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   title( main = "Polynomial meta-model estimation (standardized)",
          sub = paste0( "All variables rescaled to [ 0, 1 ] / Average 95% CI = +/- ",
                        round( response$avgCIdev, digits = 2 ), "\nPredicted output at defaults: ",
-                       varName, " = ", round( response$default$mean, digits = 2 ), " / 95% CI = [",
+                       varName, " = ", round( response$default$mean, digits = 2 ), ", 95% CI = [",
                        round( response$default$lower, digits = 2 ), ",",
-                       round( response$default$upper, digits = 2 ), "]" ) )
+                       round( response$default$upper, digits = 2 ),
+                       "], time = [", iniDrop + 1, ",", nKeep, "]" ) )
 
   # ------ Sobol sensitivity analysis chart ------
 

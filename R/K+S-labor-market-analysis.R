@@ -25,6 +25,9 @@ logVars <- c( "GDP", "Am", "w", "rw" )
 aggrVars <- append( logVars, c( "diff_GDP", "LS", "U", "V", "Lentry", "Lexit",
                                 "TuAvg" ) )
 
+# Temporary data file suffix
+datFilSfx <- "_labor.Rdata"
+
 
 # ==== Log start mark ====
 
@@ -67,7 +70,7 @@ cat( " Number of experiments =", nExp, "\n" )
 cat( " Initial time steps to drop =", iniDrop, "\n" )
 cat( " Time steps to keep =", nKeep, "\n" )
 cat( " Maximum cores to use =", cores, "\n" )
-cat( " Re-use data files =", savDat, "\n" )
+cat( " Re-use data files =", savDat, "\n\n" )
 
 
 # ==== Process LSD result files ====
@@ -76,49 +79,46 @@ cat( " Re-use data files =", savDat, "\n" )
 library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
 
+# remove warnings for saved data
+# !diagnostics suppress = lsdCores, mc, pool, nSize, nTsteps
+
 # ---- Read data files ----
-
-# Get first experiment file names
-if( nExp > 1 ) {
-  myFiles <- list.files( path = folder, pattern = paste0( baseName, "1", "_[0-9]+.res" ),
-                         full.names = TRUE )
-} else {
-  myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
-                         full.names = TRUE )
-}
-
-# Determine the Monte Carlo sample size
-nSize  <- length( myFiles )
-# Get data set details from first file
-dimData <- info.dimensions.lsd( myFiles[ 1 ] )
-nTsteps <- dimData$tSteps
-nVar <- dimData$nVars
-
-cat( "\nData details:\n" )
-cat( " Number of MC cases =", nSize, "\n" )
-cat( " Number of periods =", nTsteps, "\n" )
-nTsteps <- nTsteps - iniDrop
-if( nKeep > 0 ){
-  nTsteps <- min( nKeep, nTsteps )
-} else {
-  nKeep <- nTsteps
-}
-cat( " Number of used periods =", nTsteps, "\n" )
-cat( " Number of variables =", nVar, "\n\n" )
 
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
   if( nExp > 1 ) {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", exper, "_[0-9]+.res" ),
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, exper, "_[0-9]+.res" ),
                            full.names = TRUE )
   } else {
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
                            full.names = TRUE )
   }
-  cat( "\nData files: ", myFiles, "\n\n" )
+
+  if( length( myFiles ) < 1 )
+    stop( "Data files not found. Check 'folder', 'baseName' and 'nExp' parameters." )
+
+  cat( "\nData files: ", myFiles, "\n" )
 
   # Read data from text files and format it as a 3D array with labels
   mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows= nKeep, nnodes = lsdCores )
+
+  # Get dimensions information
+  nTsteps <- dim( mc )[ 1 ]              # number of time steps
+  nVar <- dim( mc )[ 2 ]                 # number of variables
+  nSize  <- dim( mc )[ 3 ]               # Monte Carlo sample size
+
+  cat( "\nData details:\n" )
+  cat( " Number of MC cases =", nSize, "\n" )
+  cat( " Number of variables =", nVar, "\n" )
+  cat( " Number of periods =", nTsteps, "\n" )
+
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep > 0 )
+    nTsteps <- min( nKeep, nTsteps )
+  else
+    nKeep <- nTsteps
+
+  cat( " Number of used periods =", nTsteps, "\n\n" )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
   stats <- info.stats.lsd( mc )
@@ -131,18 +131,18 @@ readExp <- function( exper ) {
   m <- as.data.frame( cbind( t, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( A, paste0( folder, "/", baseName, "", exper, "_labor_avg.csv" ),
+  write.csv( A, paste0( folder, "/", baseName, exper, "_labor_avg.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( S, paste0( folder, "/", baseName, "", exper, "_labor_sd.csv" ),
+  write.csv( S, paste0( folder, "/", baseName, exper, "_labor_sd.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( M, paste0( folder, "/", baseName, "", exper, "_labor_max.csv" ),
+  write.csv( M, paste0( folder, "/", baseName, exper, "_labor_max.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( m, paste0( folder, "/", baseName, "", exper, "_labor_min.csv" ),
+  write.csv( m, paste0( folder, "/", baseName, exper, "_labor_min.csv" ),
              row.names = FALSE, quote = FALSE )
 
   # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, "", exper, "_labor.Rdata" )
-  save( mc, A, S, M, m, file = tmpFile )
+  tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
+  save( mc, nTsteps, nKeep, nVar, nSize, file = tmpFile )
 
   return( tmpFile )
 }
@@ -155,14 +155,15 @@ if( savDat ) {
 
   # check all .dat files exist and are newer than .res files
   for( i in 1 : nExp ) {
-    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_labor.Rdata" )
+    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, i, datFilSfx )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
     else {
       myFiles <- list.files( path = folder, pattern = paste0( baseName, i, "_[0-9]+.res" ),
                              full.names = TRUE )
       # if any .res file is newer, redo everything
-      if( max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
+      if( length( myFiles ) > 0 &&
+          max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
         if( ! noDat )
           cat( "New data files detected, removing previously saved data...\n\n" )
         unlink( tmpFiles[[ i ]] )
@@ -194,7 +195,7 @@ if( ! savDat || noDat ) {
 
     # configure cluster: export required variables & packages
     clusterExport( cl, c( "nExp", "folder", "baseName", "aggrVars", "iniDrop",
-                          "nKeep", "lsdCores" ) )
+                          "nKeep", "datFilSfx", "lsdCores" ) )
     invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
     invisible( clusterEvalQ( cl, library( abind ) ) )
 
@@ -225,6 +226,7 @@ bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
 warmUpPlot<- 100    # number of "warm-up" runs for plots
 warmUpStat<- 300    # warm-up runs to evaluate all statistics
+nTstat    <- -1     # last period to consider for statistics (-1=all)
 smoothing <- 1e5    # HP filter smoothing factor (lambda)
 numSeries <- 10     # number of Shimer statistics to create
 numParam  <- 5      # number of MC parameters to be estimated
@@ -284,14 +286,17 @@ for( k in 1 : nExp ) {
   legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
 
-# Number of periods to show in graphics
-TmaxPlot <- nTsteps - warmUpPlot
-TmaxStat <- nTsteps - warmUpStat
-TmaskPlot <- ( warmUpPlot + 1 ) : nTsteps
-TmaskStat <- ( warmUpStat + 1 ) : nTsteps
+# load data from first experiment
+load( tmpFiles[[ 1 ]] )
+
+# Number of periods to show in graphics and use in statistics
+if( nTstat < 1 || nTstat > nTsteps || nTstat <= warmUpStat )
+  nTstat <- nTsteps
+TmaxStat <- nTstat - warmUpStat
+TmaskStat <- ( warmUpStat + 1 ) : nTstat
 
 # Calculates the critical correlation limit for significance (under heroic assumptions!)
-critCorr <- qnorm(1-(1-CI)/2) / sqrt(nTsteps)
+critCorr <- qnorm( 1 - ( 1 - CI ) / 2 ) / sqrt( nTstat )
 
 
 # ==== Main code ====
@@ -341,9 +346,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   for( k in 1 : nExp ){
 
-    # load pooled data from temporary files
-    load( tmpFiles[[ k ]] )
-    rm( A, S, M, m )                   # erase unused variables
+    # load pooled data from temporary files (first already loaded)
+    if( k > 1 )
+      load( tmpFiles[[ k ]] )
 
     #
     # ==== Compute statistics and find a nice case to present ====
@@ -443,7 +448,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       recTime <- vector( mode = "numeric" )
       preCrisisTuAvg <- mc[ warmUpStat, "TuAvg", j ]
       lastCrisis <- warmUpStat
-      for( i in ( warmUpStat + 1 ) : nTsteps ) {
+      for( i in ( warmUpStat + 1 ) : nTstat ) {
         if( recovery && mc[ i, "TuAvg", j ] <= preCrisisTuAvg ) {
           recovery <- FALSE
           if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
@@ -485,9 +490,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     if( limOutl > 0 ) {
       subTitle <- paste0( "Outliers removed, included percentiles = ",
                           limOutl * 100, "-", ( 1 - limOutl ) * 100,
-                          " / MC case = ", mcCase, " / period = ", warmUpStat, " - ", nTsteps )
+                          " / MC case = ", mcCase, " / period = ", warmUpStat + 1,
+                          " - ", nTstat )
     } else {
-      subTitle <- paste( "MC case =", mcCase, "/ period =", warmUpStat, "-", nTsteps )
+      subTitle <- paste( "MC case =", mcCase, "/ period =", warmUpStat + 1,
+                         "-", nTstat )
     }
 
     # ---- Beveridge curve ----
@@ -637,7 +644,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     textplot( plot.results, cmar = 1, cex = 1.0 )
     title <- paste( "Summary Statistics (", legends[ k ], ")" )
     subTitle <- paste( "( correlation matrix: unemployment, vacancy, vacancy/unemployment, job-finding, separation, productivity / MC case =",
-                       mcCase, "/ period =", warmUpStat, "-", nTsteps, ")" )
+                       mcCase, "/ period =", warmUpStat + 1, "-", nTstat, ")" )
     title( main = title, sub = subTitle )
 
     # Find MC results for curves parameters
@@ -683,13 +690,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   textplot( formatC( curves.param, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Curves Fitting ( all experiments )" )
   subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
-                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
+                     nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")" )
   title( main = title, sub = subTitle )
   mtext( legendList, side = 1, line = -3, outer = TRUE )
 
   # Write table to the disk as CSV files for Excel
   write.csv( curves.param, quote = FALSE,
-             paste0( folder, "/", outDir, "/", repName, "", k, "_curve_fit.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, k, "_curve_fit.csv" ) )
 
 
   #
@@ -718,12 +725,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   textplot( formatC( recovery, digits = sDigits, format = "g" ), cmar = 1 )
   title <- paste( "Unemployment time recovery after crisis ( all experiments )" )
   subTitle <- paste( "( MC standard error in parentheses / MC runs =",
-                     nSize, "/ period =", warmUpStat, "-", nTsteps, ")" )
+                     nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")" )
   title( main = title, sub = subTitle )
 
   # Write table to the disk as CSV files for Excel
   write.csv( recovery, quote = FALSE,
-             paste0( folder, "/", outDir, "/", repName, "", k, "_Tu_recovery.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, k, "_Tu_recovery.csv" ) )
 
 
   if( ! savDat )                      # delete temporary fils, if needed
@@ -737,19 +744,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 #
 #******************************************************************
 
-}, interrupt = function(ex) {
-  cat("An interrupt was detected.\n")
-  print(ex)
-  textplot("Report incomplete due to interrupt.")
+}, interrupt = function( ex ) {
+  cat( "An interrupt was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to interrupt." )
 }, error = function(ex) {
-  cat("An error was detected.\n")
-  print(ex)
-  textplot("Report incomplete due to processing error.")
+  cat( "An error was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to processing error." )
 }, finally = {
   options( warn = 0 )
   cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
   totalTime <- proc.time( ) - startTime
   print( totalTime )
   # Close PDF plot file
-  dev.off()
-})
+  dev.off( )
+} )

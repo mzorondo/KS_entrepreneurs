@@ -4,8 +4,15 @@
 #
 #******************************************************************
 
-DN_decomp <- function( nExp, nSize, csBeg, csEnd, fShare,
-                        tmpFiles, sDigits, legends, sector ) {
+# remove warnings for support functions
+# !diagnostics suppress = all.NA
+
+
+DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
+                       tmpFiles, sDigits, legends, sector, folder,
+                       outDir, repName ) {
+
+  errThr <- 1e-10             # rounding error threshold
 
   prdLab <- c( "A2.1", "A2", "A2.pre.1", "A2.pre", "A2.pos.1", "A2.pos",
                "A2.ent", "A2.ext.1", "A2.inc.1", "A2.inc", "A2.inc.pre.1",
@@ -14,6 +21,11 @@ DN_decomp <- function( nExp, nSize, csBeg, csEnd, fShare,
                "delta.A2.inc.pre", "delta.A2.inc.pos", "B.pre", "B.pos",
                "W.pre", "W.pos", "C.pre", "C.pos", "N.pre", "N.pos", "X.pre",
                "X.pos", "sum.dec", "dec.err", "dec.err.pre", "dec.err.pos" )
+
+  if( fShare == "f2e" )
+    shType = "output"
+  else
+    shType = "labor"
 
   prdDec <- prdDecTot <- list( )
   bars.tot <- bars.pre <- bars.pos <- matrix( nrow = 4, ncol = 0 )
@@ -247,12 +259,12 @@ DN_decomp <- function( nExp, nSize, csBeg, csEnd, fShare,
                                                  prdDec[[ k ]][[ l ]]$N.pos[ j ] +
                                                  prdDec[[ k ]][[ l ]]$X.pos[ j ]
 
-        # remove rounding errors
-        if ( prdDec[[ k ]][[ l ]]$dec.err[ j ] < 1e-15 )
+        # discard rounding errors
+        if( prdDec[[ k ]][[ l ]]$dec.err[ j ] < errThr )
           prdDec[[ k ]][[ l ]]$dec.err[ j ] <- 0
-        if ( prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] < 1e-15 )
+        if( prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] < errThr )
           prdDec[[ k ]][[ l ]]$dec.err.pre[ j ] <- 0
-        if ( prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] < 1e-15 )
+        if( prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] < errThr )
           prdDec[[ k ]][[ l ]]$dec.err.pos[ j ] <- 0
       }
 
@@ -322,9 +334,9 @@ DN_decomp <- function( nExp, nSize, csBeg, csEnd, fShare,
     # absolute productivity growth log values table
     textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
     title <- paste( "DN decomposition of labor productivity growth (", legends[ k ], ")" )
-    subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
-                                             " firms / MC runs = ", nSize,
-                                             " / Period = ", csBeg, "-",
+    subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / sample size = ",
+                                             nFirms[ k ], " firms / MC runs = ", nSize,
+                                             " / Period = ", csBeg + 1, "-",
                                              csEnd + 1, " )" ) ) ),
                        sector, sep ="\n" )
     title( main = title, sub = subTitle )
@@ -348,28 +360,28 @@ DN_decomp <- function( nExp, nSize, csBeg, csEnd, fShare,
   # Plot the bar graphs
 
   barplot( bars.tot, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Labor productivity growth", ylim = round( range( bars.tot ) * 1.5, 2 ) )
+           ylab = "Labor productivity growth rate", ylim = round( range( bars.tot ) * 1.5, 2 ) )
   title <- paste( "DN decomposition of productivity growth ( all firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Period = ", .( csBeg ), "-",
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ",
+                                           nSize, " / Period = ", .( csBeg + 1 ), "-",
                                            .( csEnd + 1 ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 
   barplot( bars.pre, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Labor productivity growth", ylim = round( range( bars.pre ) * 1.5, 2 ) )
+           ylab = "Labor productivity growth rate", ylim = round( range( bars.pre ) * 1.5, 2 ) )
   title <- paste( "DN decomposition of productivity growth ( pre-change firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Period = ", .( csBeg ), "-",
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ",
+                                           nSize, " / Period = ", .( csBeg + 1 ), "-",
                                            .( csEnd + 1 ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )
 
   barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
-           ylab = "Labor productivity growth", ylim = round( range( bars.pos ) * 1.5, 2 ) )
+           ylab = "Labor productivity growth rate", ylim = round( range( bars.pos ) * 1.5, 2 ) )
   title <- paste( "DN decomposition of productivity growth ( post-change firms )" )
-  subTitle <- paste( eval( bquote( paste0( "( MC runs = ", nSize,
-                                           " / Period = ", .( csBeg ), "-",
+  subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ",
+                                           nSize, " / Period = ", .( csBeg + 1 ), "-",
                                            .( csEnd + 1 ), " )" ) ) ),
                      sector, sep ="\n" )
   title( main = title, sub = subTitle )

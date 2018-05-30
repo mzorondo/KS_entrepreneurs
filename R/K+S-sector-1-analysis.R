@@ -26,6 +26,9 @@ addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "lnormO1matchLag",
                  "normA1", "normO1grow", "lnormO1grow", "normA1grow" )
 sector <- "( Capital-goods sector )"
 
+# Temporary data file suffix
+datFilSfx <- "_firm1.Rdata"
+
 
 # ==== Log start mark ====
 
@@ -67,7 +70,7 @@ cat( " Number of experiments =", nExp, "\n" )
 cat( " Initial time steps to drop =", iniDrop, "\n" )
 cat( " Time steps to keep =", nKeep, "\n" )
 cat( " Maximum cores to use =", cores, "\n" )
-cat( " Re-use data files =", savDat, "\n" )
+cat( " Re-use data files =", savDat, "\n\n" )
 
 
 # ==== Process LSD result files ====
@@ -77,69 +80,65 @@ library( LSDinterface, verbose = FALSE, quietly = TRUE )
 library( parallel, verbose = FALSE, quietly = TRUE )
 library( abind, verbose = FALSE, quietly = TRUE )
 
+# remove warnings for saved data
+# !diagnostics suppress = lsdCores, mc, pool, nSize, nTsteps
+
 # ---- Read data files ----
-
-# Get first experiment file names
-if( nExp > 1 ) {
-  myFiles <- list.files( path = folder, pattern = paste0( baseName, "", "1", "_[0-9]+.res" ),
-                         full.names = TRUE )
-} else {
-  myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
-                         full.names = TRUE )
-}
-
-# Determine the Monte Carlo sample size
-nSize  <- length( myFiles )
-# Get data set details from first file
-dimData <- info.dimensions.lsd( myFiles[ 1 ] )
-nTsteps <- dimData$tSteps
-origNvar <- dimData$nVars
-labVar <- dimData$varNames
-# Add new variables (not in LSD files) names
-nFirmVarOrig <- length( firmVar )     # original number of variables
-nFirmVarNew <- length( addFirmVar )   # number of new variables to add
-newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
-nVar <- length( newFirmVar )          # number of variables (firm-level)
-
-cat( "\nData details:\n" )
-cat( " Number of MC cases =", nSize, "\n" )
-cat( " Number of periods =", nTsteps, "\n" )
-nTsteps <- nTsteps - iniDrop
-if( nKeep > 0 ){
-  nTsteps <- min( nKeep, nTsteps )
-} else {
-  nKeep <- nTsteps
-}
-cat( " Number of used periods =", nTsteps, "\n" )
-cat( " Number of variables =", origNvar, "\n\n" )
 
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
   if( nExp > 1 ) {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "", exper, "_[0-9]+.res" ),
+    myFiles <- list.files( path = folder, pattern = paste0( baseName, exper, "_[0-9]+.res" ),
                            full.names = TRUE )
   } else {
     myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
                            full.names = TRUE )
   }
-  cat( "\nData files: ", myFiles, "\n\n" )
+
+  if( length( myFiles ) < 1 )
+    stop( "Data files not found. Check 'folder', 'baseName' and 'nExp' parameters." )
+
+  cat( "\nData files: ", myFiles, "\n" )
 
   # Read data from text files and format it as 4D array with labels
   mc <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop,
-                          nrows= nKeep, nnodes = lsdCores )
-  nFirms <- dim( mc )[ 3 ]         # total number of firms (instances)
+                     nrows= nKeep, nnodes = lsdCores )
 
-  cat( "Number of firms: ", nFirms, "\n\n" )
+  # Get dimensions information
+  nTsteps <- dim( mc )[ 1 ]              # number of time steps
+  origNvar <- dim( mc )[ 2 ]             # number of variables (original)
+  nFirms <- dim( mc )[ 3 ]               # number of firms (instances)
+  nSize  <- dim( mc )[ 4 ]               # Monte Carlo sample size
 
-  cat( "Organizing and saving formatted data...\n\n" )
+  # Add new variables names (not in LSD files)
+  nFirmVarNew <- length( addFirmVar )   # number of new variables to add
+  newFirmVar <- append( name.nice.lsd( firmVar ), addFirmVar ) # new label set
+  nVar <- length( newFirmVar )          # number of variables (firm-level)
+
+  cat( "\nData details:\n" )
+  cat( " Number of MC cases =", nSize, "\n" )
+  cat( " Number of original variables =", origNvar, "\n" )
+  cat( " Number of total variables =", nVar, "\n" )
+  cat( " Number of firms =", nFirms, "\n" )
+  cat( " Number of periods =", nTsteps, "\n" )
+
+  nTsteps <- nTsteps - iniDrop
+  if( nKeep > 0 )
+    nTsteps <- min( nKeep, nTsteps )
+  else
+    nKeep <- nTsteps
+
+  cat( " Number of used periods =", nTsteps, "\n\n" )
+
+  cat( "Organizing and saving formatted data...\n" )
 
   # ------ Add new variables to data set ------
 
   # Increase array size to allow for new variables
   mc <- abind( mc, array( as.numeric( NA ),
-                                    dim = c( nTsteps, nFirmVarNew,
-                                             nFirms, nSize ) ),
-                    along = 2, use.first.dimnames = TRUE )
+                          dim = c( nTsteps, nFirmVarNew,
+                                   nFirms, nSize ) ),
+               along = 2, use.first.dimnames = TRUE )
   dimnames( mc )[[ 2 ]] <- newFirmVar
 
   # Compute values for new variables, preventing infinite values
@@ -237,18 +236,18 @@ readExp <- function( exper ) {
   m <- as.data.frame( cbind( firm, stats$min ) )
 
   # Write to the disk as (European) CSV files for Excel
-  write.csv( A, paste0( folder, "/", baseName, "", exper, "_firm1_avg.csv" ),
+  write.csv( A, paste0( folder, "/", baseName, exper, "_firm1_avg.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( S, paste0( folder, "/", baseName, "", exper, "_firm1_sd.csv" ),
+  write.csv( S, paste0( folder, "/", baseName, exper, "_firm1_sd.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( M, paste0( folder, "/", baseName, "", exper, "_firm1_max.csv" ),
+  write.csv( M, paste0( folder, "/", baseName, exper, "_firm1_max.csv" ),
              row.names = FALSE, quote = FALSE )
-  write.csv( m, paste0( folder, "/", baseName, "", exper, "_firm1_min.csv" ),
+  write.csv( m, paste0( folder, "/", baseName, exper, "_firm1_min.csv" ),
              row.names = FALSE, quote = FALSE )
 
   # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, "", exper, "_firm1.Rdata" )
-  save( mc, pool, A, S, M, m, nFirms, file = tmpFile )
+  tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
+  save( mc, pool, nTsteps, nKeep, nVar, nSize, nFirms, file = tmpFile )
 
   return( tmpFile )
 }
@@ -261,14 +260,15 @@ if( savDat ) {
 
   # check all .dat files exist and are newer than .res files
   for( i in 1 : nExp ) {
-    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, "", i, "_firm1.Rdata" )
+    tmpFiles[[ i ]] <- paste0( folder, "/", baseName, i, datFilSfx )
     if( ! file.exists( tmpFiles[[ i ]] ) )
       noDat <- TRUE
     else {
       myFiles <- list.files( path = folder, pattern = paste0( baseName, i, "_[0-9]+.res" ),
                              full.names = TRUE )
       # if any .res file is newer, redo everything
-      if( max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
+      if( length( myFiles ) > 0 &&
+          max( file.mtime( myFiles ) ) > file.mtime( tmpFiles[[ i ]] ) ) {
         if( ! noDat )
           cat( "New data files detected, removing previously saved data...\n\n" )
         unlink( tmpFiles[[ i ]] )
@@ -299,8 +299,8 @@ if( cores != 1 ) {
   cl <- makeCluster( min( nExp, cores ) )
 
   # configure cluster: export required variables & packages
-  clusterExport( cl, c( "nExp", "folder", "baseName", "firmVar", "newFirmVar", "nVar",
-                        "nTsteps", "nSize", "nFirmVarNew", "iniDrop", "nKeep", "lsdCores" ) )
+  clusterExport( cl, c( "nExp", "folder", "baseName", "firmVar", "addFirmVar",
+                        "iniDrop", "nKeep", "datFilSfx", "lsdCores" ) )
   invisible( clusterEvalQ( cl, library( LSDinterface ) ) )
   invisible( clusterEvalQ( cl, library( abind ) ) )
 
@@ -331,6 +331,7 @@ CI     <- 0.95   # desired confidence interval
 nBins  <- 15     # number of bins to use in histograms
 outLim <- 0.001  # outlier percentile (0=don't remove outliers)
 warmUp <- 300    # number of "warm-up" runs
+nTstat <- -1     # last period to consider for statistics (-1=all)
 
 repName <- ""    # report files base name (if "" same baseName)
 sDigits <- 4     # significant digits in tables
@@ -381,6 +382,14 @@ for( k in 1 : nExp ) {
     legendList <- paste0( legendList, ",  " )
   legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
+
+# load data from first experiment
+load( tmpFiles[[ 1 ]] )
+
+# Number of periods to show in graphics and use in statistics
+if( nTstat < 1 || nTstat > nTsteps || nTstat <= warmUp )
+  nTstat <- nTsteps
+TmaskStat <- ( warmUp + 1 ) : nTstat
 
 
 # ====== Main code ======
@@ -435,21 +444,22 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # run over all experiments individually
   for( k in 1 : nExp ){
 
-    # load pooled data from temporary files
-    load( tmpFiles[[ k ]] )
-    rm( mc, A, S, M, m )                   # erase unused variables
+    # load pooled data from temporary files (first already loaded)
+    if( k > 1 )
+      load( tmpFiles[[ k ]] )
+    rm( mc )                   # erase unused variables
 
     #
     # ------ Create data & statistics vectors ------
     #
 
-    szData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "size1", ] )
-    oData[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normO1", ] ) )
-    Adata[[ k ]] <- as.vector( logNA( pool[ warmUp : nTsteps, "normA1", ] ) )
-    gData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "growth1", ] )
-    ngData[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normO1grow", ] )
-    ngAdata[[ k ]] <- as.vector( pool[ warmUp : nTsteps, "normA1grow", ] )
-    exData[[ k ]] <- as.vector( as.numeric( is.na( pool[ warmUp : nTsteps, "growth1", ] ) ) )
+    szData[[ k ]] <- as.vector( pool[ TmaskStat, "size1", ] )
+    oData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normO1", ] ) )
+    Adata[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normA1", ] ) )
+    gData[[ k ]] <- as.vector( pool[ TmaskStat, "growth1", ] )
+    ngData[[ k ]] <- as.vector( pool[ TmaskStat, "normO1grow", ] )
+    ngAdata[[ k ]] <- as.vector( pool[ TmaskStat, "normA1grow", ] )
+    exData[[ k ]] <- as.vector( as.numeric( is.na( pool[ TmaskStat, "growth1", ] ) ) )
 
     # remove NAs
     szData[[ k ]] <- szData[[ k ]][ ! is.na( szData[[ k ]] ) ]
@@ -473,9 +483,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     ex <- stats[[ 6 ]]
 
     # prepare data for Gibrat and scaling variance plots
-    bins[[ k ]] <- size_bins( as.vector( pool[ warmUp : nTsteps, "lnormO1match", ] ),
-                              as.vector( pool[ warmUp : nTsteps, "lnormO1matchLag", ] ),
-                              as.vector( pool[ warmUp : nTsteps, "lnormO1grow", ] ),
+    bins[[ k ]] <- size_bins( as.vector( pool[ TmaskStat, "lnormO1match", ] ),
+                              as.vector( pool[ TmaskStat, "lnormO1matchLag", ] ),
+                              as.vector( pool[ TmaskStat, "lnormO1grow", ] ),
                               bins = 2 * nBins, outLim = outLim )
 
     #
@@ -535,13 +545,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 1.0 )
     title <- paste( "Pooled firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms * nSize ),
-                                             " firms / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+                                             " firms / Period = ", .( warmUp + 1 ),
+                                             "-", .( nTstat ), " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", outDir, "/", repName, "", k, "_firm1_pool.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, k, "_firm1_pool.csv" ) )
 
 
     # ------ Gibrat law test plot ------
@@ -624,7 +635,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # load MC data from temporary files
     load( tmpFiles[[ k ]] )
-    rm( pool, A, S, M, m )          # erase unused variables
+    rm( pool )          # erase unused variables
 
     #
     # ------ Create MC statistics table ------
@@ -638,12 +649,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      oData <- logNA( mc[ warmUp : nTsteps, "size1", , l ] )
-      Adata <- logNA( mc[ warmUp : nTsteps, "A1", , l ] )
-      gData <- mc[ warmUp : nTsteps,"growth1", , l ]
-      ngData <- mc[ warmUp : nTsteps,"normO1grow", , l ]
-      ngAdata <- mc[ warmUp : nTsteps,"normA1grow", , l ]
-      exData <- as.numeric( is.na( mc[ warmUp : nTsteps, "growth1", , l ] ) )
+      oData <- logNA( mc[ TmaskStat, "size1", , l ] )
+      Adata <- logNA( mc[ TmaskStat, "A1", , l ] )
+      gData <- mc[ TmaskStat,"growth1", , l ]
+      ngData <- mc[ TmaskStat,"normO1grow", , l ]
+      ngAdata <- mc[ TmaskStat,"normA1grow", , l ]
+      exData <- as.numeric( is.na( mc[ TmaskStat, "growth1", , l ] ) )
 
       # compute each variable statistics in parallel
       stats <- parLapplyLB( cl, list( oData, Adata, gData, ngData, ngAdata, exData ),
@@ -738,13 +749,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 1.0 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms ), " firms / MC runs = ", nSize,
-                                          " / Period = ", .( warmUp ), "-", .( nTsteps ), " )" ) ) ),
+                                          " / Period = ", .( warmUp + 1 ), "-",
+                                          .( nTstat ), " )" ) ) ),
                       sector, sep ="\n" )
     title( main = title, sub = subTitle )
 
     # Write table to the disk as CSV file for Excel
     write.csv( key.stats, quote = FALSE,
-               paste0( folder, "/", outDir, "/", repName, "", k, "_firm1_MC.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, k, "_firm1_MC.csv" ) )
 
   }
 
@@ -761,18 +773,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 #
 #******************************************************************
 
-}, interrupt = function(ex) {
-  cat("An interrupt was detected.\n")
-  print(ex)
-  textplot("Report incomplete due to interrupt.")
+}, interrupt = function( ex ) {
+  cat( "An interrupt was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to interrupt." )
 }, error = function(ex) {
-  cat("An error was detected.\n")
-  print(ex)
-  textplot("Report incomplete due to processing error.")
+  cat( "An error was detected.\n" )
+  print( ex )
+  textplot( "Report incomplete due to processing error." )
 }, finally = {
+  options( warn = 0 )
   cat( "\n", as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
   totalTime <- proc.time( ) - startTime
   print( totalTime )
   # Close PDF plot file
-  dev.off()
-})
+  dev.off( )
+} )

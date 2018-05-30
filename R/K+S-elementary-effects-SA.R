@@ -20,7 +20,7 @@ if( exists( "folder" ) )				        # check for previous run (interactive mode)
 folder   <- "data"                    # data files folder
 baseName <- "Sim1"                    # data files base name (same as .lsd file)
 varName <- "U"					              # analysis variable name
-iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
+iniDrop <- 300                        # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 
 # Flags for removing outliers from DoE & validation samples (use with care!)
@@ -120,6 +120,7 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
+# !diagnostics suppress = plot3d.morris, rgl.snapshot, rgl.close
 
 
 # ==== Aggregated variables to use ====
@@ -162,17 +163,15 @@ eval.vars <- function( data, vars ) {
     } else if( var == "vu" ) {   # add the v/u (log detrended) variable to data set
 
       # require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
-      # if( ! exists( "smoothing" ) )
-      #   smoothing <- 1e5    # HP filter smoothing factor (lambda)
 
       laborForce <- data[ , "LS" ]
-      uvGap <- 0
 
       # Find the gaps (in level) between unemployment and vacancy
       # This is used to force the average unemployment to be the same as
       # the average vacancy and so on, so the standard deviations of logs can be
       # compared (I guess this was the same trick Shimer used to have SDs compared)
       # For the analysis, this have a scale effect only
+      uvGap <- 0
       # uvGap <- data[ , "V" ] - data[ , "U" ]
 
       # Calculates (detrended?) log unemployment and vacancies
@@ -293,10 +292,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( fmt( SA$table, 3 ), cex = 1.0 )
   title( main = paste0( "Elementary effects distributions statistics ( ", varName, " )" ),
-         sub = paste0( "All variables rescaled to [ 0, 1 ] / H0: mu.star = 0\nLevels (p) = ", p,
+         sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0\nLevels (p) = ", p,
                        ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
                        ", trajectories (r) = ", SA$r,
-                       ", samples = ", SA$samples ) )
+                       ", samples = ", SA$samples,
+                       ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
 
   try( plot( SA ) )
   title( main = paste0( "Elementary effects composition ( ", varName, " )" ),
@@ -307,9 +307,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     plot3d.morris( SA )
     readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
     if( raster ) {
-      rgl.snapshot( paste0( folder, "/", baseName, "_kriging_%d.png" ) )
+      rgl.snapshot( paste0( folder, "/", baseName, "_ee_%d.png" ) )
     } else {
-      rgl.snapshot( paste0( folder, "/", baseName, "_kriging_3d.png" ) )
+      rgl.snapshot( paste0( folder, "/", baseName, "_ee_3d.png" ) )
     }
     rgl.close( )
   }
