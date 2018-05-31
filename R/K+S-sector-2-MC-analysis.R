@@ -402,8 +402,8 @@ if( nTstat < 1 || nTstat > nTsteps || nTstat <= warmUp )
 TmaskStat <- ( warmUp + 1 ) : nTstat
 if( csBeg < 1 || csBeg >= nTsteps || csBeg < warmUp )
   csBeg <- warmUp
-if( csEnd < 1 || csEnd > nTsteps || csEnd <= warmUp || csEnd >= csBeg )
-  csEnd <- nTsteps
+if( csEnd < 1 || csEnd >= nTsteps || csEnd <= warmUp || csEnd <= csBeg )
+  csEnd <- nTsteps - 1
 
 
 # ====== Main code ======
