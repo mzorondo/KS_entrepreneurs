@@ -56,7 +56,10 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		NW1(1, i) += Pi1(i) - div1(i);					// consider revenue and op costs
 
 		if ( Q1(i) > 1 && Deb1(1, i) < -1 )
+		{
 			LOG( "\n Negative debt (t=%d/firm1=%d): Deb1=%.3g", t, i, Deb1(1, i) );
+			Deb1(1, i) = 0;
+		}
 
 		// repay debt only if net worth is growing 
 		if ( NW1(2, i) > 1 && NW1(1, i) > NW1(2, i) && Deb1(1, i) > 0 )
@@ -99,6 +102,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			}
 		}
 
+		if ( is_inf( Deb1(1, i) ) || is_nan( Deb1(1, i) ) || Deb1(1, i) < -1 )
+			PLOG( "\n ERROR: invalid debt (t=%d/firm1=%d): Deb1=%.3g", t, i, Deb1(1, i) );
+		
 		Pitot1 += Pi1(i);								// Profitti industria 1
 		NWtot1 += NW1(1, i);							// Ricchezza industria 1
 		size1(1, i) = Q1(i);
@@ -282,7 +288,10 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		CF(j) += Pi2(j) + c2e(j)*Qd(j) - div2(j) - B2( j );
 
 		if ( Deb2(1, j) < -1 )
+		{
 			LOG( "\n Negative debt (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
+			Deb2(1, j) = 0;
+		}
 
 		// limit credit to available money at the bank for sector 2
 		if ( debres2( j ) > TCfree2[ bank2[ j ] ] && TCfree2[ bank2[ j ] ] > -0.1 )
@@ -330,6 +339,9 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 		NWtot2 += NW2(1, j);							// Ricchezza industria 2
 	}
 
+	if ( is_inf( Deb2(1, j) ) || is_nan( Deb2(1, j) ) || Deb2(1, j) < -1 )
+		PLOG( "\n ERROR: invalid debt (t=%d/firm2=%d): Deb2=%.3g", t, j, Deb2(1, j) );
+		
 	if ( NWtot2 + NWtot1 < 10000 )
 		LOG( "\n Net worth is very low (t=%d): NWtot1=%.0lf NWtot2=%.0lf", t, NWtot1, NWtot2 );
 }

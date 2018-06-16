@@ -22,6 +22,8 @@ baseName <- "Sim1"                    # data files base name (same as .lsd file)
 varName <- "U"					              # analysis variable name
 iniDrop <- 300                        # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
+savDat <- TRUE                        # save processed data files and re-use if available?
 
 # Flags for removing outliers from DoE & validation samples (use with care!)
 remOutl <- FALSE                      # remove outliers from DoE & validation samples?
@@ -42,7 +44,7 @@ crisisPre <- 4                        # pre-crisis period to base trend start (>
 raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
 plotRows <- 1   					            # number of plots per row in a page
-plotCols <- 2  	 					            # number of plots per column in a page
+plotCols <- 1  	 					            # number of plots per column in a page
 plotW <- 12      					            # plot window width
 plotH <- 8       					            # plot window height
 
@@ -127,13 +129,17 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
-              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
-              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
-                                "F2", "nent1", "nent2", "next1", "next2",
-                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
-                                "U", "V", "Lentry", "Lexit", "part", "tenure",
-                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
+              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
+              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+              "Loans", "Bda", "W1", "W2", "B2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
+                                "nent1", "nent2", "next1", "next2", "f2postChg",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
+                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
+                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
+                                "qAvgPreChg2", "qAvgPostChg2" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
               "rec_num", "rec_dur", "rec_loss" )
 
@@ -257,30 +263,44 @@ eval.vars <- function( data, vars ) {
 
 data <- read.doe.lsd( folder, baseName, varName, iniDrop = iniDrop,
                       nKeep = nKeep, saveVars = aggrVars, addVars = newVars,
-                      eval.vars = eval.vars, rm.temp = FALSE,
-                      rm.outl = remOutl, lim.outl = limOutl )
+                      eval.vars = eval.vars, rm.temp = ! savDat,
+                      nnodes = cores, rm.outl = remOutl, lim.outl = limOutl )
 
 
 # ====== Do Elementary Effects analysis ======
 
-cat( "\nEstimating Elementary Effects...\n\n")
+cat( "Estimating Elementary Effects...\n\n")
 
 SA <- elementary.effects.lsd( data, p = p, jump = jump )
+
+
+# ====== Sobol sensitivity analysis on experimental data ======
+
+cat( "\nCalculating Sobol indexes...\n\n")
+
+sSA <- sobol.decomposition.lsd( data )
 
 
 # ====== Report generation start ======
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "Saving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   # Select type of output
   if( raster ) {
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_EE_", varName, "_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", baseName, "_EE_", varName, "_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_EE_", varName, ".pdf" ),
+    pdf( paste0( folder, "/", outDir, "/", baseName, "_EE_", varName, ".pdf" ),
          width = plotW, height = plotH )
     par( mfrow = c( plotRows, plotCols ) )             # define plots per page
   }
@@ -290,13 +310,15 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # ------ Present sensitivity analysis for the EE model ------
 
-  textplot( fmt( SA$table, 3 ), cex = 1.0 )
+  textplot( fmt( SA$table, 3 ) )
   title( main = paste0( "Elementary effects distributions statistics ( ", varName, " )" ),
          sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0\nLevels (p) = ", p,
                        ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
                        ", trajectories (r) = ", SA$r,
                        ", samples = ", SA$samples,
                        ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
+  # ------ EE SA plots ------
 
   try( plot( SA ) )
   title( main = paste0( "Elementary effects composition ( ", varName, " )" ),
@@ -307,24 +329,54 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     plot3d.morris( SA )
     readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
     if( raster ) {
-      rgl.snapshot( paste0( folder, "/", baseName, "_ee_%d.png" ) )
+      rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_ee_%d.png" ) )
     } else {
-      rgl.snapshot( paste0( folder, "/", baseName, "_ee_3d.png" ) )
+      rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_ee_3d.png" ) )
     }
     rgl.close( )
   }
 
-  # Save results to file
-  write.csv( SA$table, paste0( folder, "/", baseName, "_EE_", varName, ".csv" ) )
+  # ------ Save EE SA results to disk ------
+
+  write.csv( SA$table, paste0( folder, "/", outDir, "/", baseName, "_EE_SA_", varName, ".csv" ) )
+
+
+  # ------ Sobol sensitivity analysis table ------
+
+  textplot( signif( sSA$sa, 3 ) )
+
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0 / ",
+                       "interaction effects are linear approximations\n",
+                       "Levels (p) = ", p, ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
+                       ", trajectories (r) = ", SA$r, ", samples = ", SA$samples,
+                       ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
+  # ------ Sobol sensitivity analysis chart ------
+
+  barplot( t( sSA$sa ), col = c( "white", "gray" ), las = 2, ylim = c( 0, 1 ),
+           legend.text = c( "main effects", "interactions" ) )
+
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0 / ",
+                       "interaction effects are linear approximations\n",
+                       "Levels (p) = ", p, ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
+                       ", trajectories (r) = ", SA$r, ", samples = ", SA$samples,
+                       ", time = [", iniDrop + 1, ",", nKeep, "]" ),
+         ylab = "Sobol Index")
+
+  # ------ Save Sobol SA results to disk ------
+
+  write.csv( sSA$sa, paste0( folder, "/", outDir, "/", baseName, "_EE_Sobol_", varName, ".csv" ) )
 
 
   cat( "\nDone...\n" )
 
-  #******************************************************************
-  #
-  # ------------- Exception handling code (tryCatch) -------------
-  #
-  #******************************************************************
+#******************************************************************
+#
+# ------------- Exception handling code (tryCatch) -------------
+#
+#******************************************************************
 
 }, interrupt = function( ex ) {
   cat( "An interrupt was detected.\n" )

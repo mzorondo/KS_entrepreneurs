@@ -24,6 +24,8 @@ baseName <- "Sim1"                    # data files base name (same as .lsd file)
 varName <- "U"                        # analysis variable name
 iniDrop <- 300                        # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
+savDat <- TRUE                        # save processed data files and re-use if available?
 onlyCross <- FALSE                    # use only cross validation to select model
 
 # Force selection of specific model (0=auto)
@@ -42,6 +44,12 @@ extWgth <- 0.5                        # weight of external error measures on mod
 conf <- 0.95                          # confidence level to use
 smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 saSamples <- 1000                     # number of samples in sensitivity analysis
+
+# Parameters for variables creation and results evaluation
+smoothing <- 1e5                      # HP filter smoothing factor (lambda)
+crisisTh  <- -0.03                    # crisis growth threshold
+crisisLen <- 3                        # crisis minimum duration (periods)
+crisisPre <- 4                        # pre-crisis period to base trend start (>=1)
 
 # Force usage of specific factors in response surface graphs (0=auto)
 factor1 <- 0                          # first factor (# according to DoE factor order)
@@ -122,28 +130,28 @@ require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
 library( gplots, verbose = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "Support-functions.R" )
+  source( "K+S-support-functions.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = textplot, fmt, log0, logNA
 # !diagnostics suppress = persp3d, rgl.snapshot, rgl.close
 
 
-# ==== Aggregated variables to use ====
-
-logVars <- c( "GDP", "EItot", "SItot", "Ntot", "dNtot", "Qtot1", "Qtot2",
-              "Creal", "Ir", "Debtot1", "Debtot2", "Pitot1", "Pitot2",
-              "Wtot1", "Wtot2","w", "rw", "wMaxEmp", "wMinEmp", "wMinPolicy",
-              "woAvg2", "wrAvg", "wsAvg", "Am", "Am1", "Am2", "G", "Tax",
-              "Def", "Deb", "Stot1", "Stot2" )
-aggrVars <- append( logVars, c( "diff_GDP", "LD", "LS", "LD1tot", "LD2tot", "LD1dtot",
-                                "LD2dtot", "V", "Lentry", "Lexit", "tenure",
-                                "U", "Ushort", "wGini", "wSD", "diff_w", "ppi",
-                                "cpi", "diff_cpi", "d_Am", "A_sd", "next1",
-                                "next2", "Mutot", "DefonGDP", "DebonGDP", "H1",
-                                "H2", "N2lI", "N2hI", "N2lEI", "N2hEI", "DF1",
-                                "DF2" ) )
-newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh" )
+# Aggregated variables to use
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
+              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
+              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+              "Loans", "Bda", "W1", "W2", "B2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
+                                "nent1", "nent2", "next1", "next2", "f2postChg",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
+                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
+                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
+                                "qAvgPreChg2", "qAvgPostChg2" ) )
+newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
+              "rec_num", "rec_dur", "rec_loss" )
 
 # ---- Make sure selected analysis variable is available ----
 
@@ -154,11 +162,13 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
 # ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
 
 eval.vars <- function( data, vars ) {
+
+  # ---- General variables ----
   tsteps <- nrow( data )
-  # nvars <- ncol( data )
+  #nvars <- ncol( data )
   temp <- vector( "numeric" )
 
-  # ---- Compute values for new/existing variables ----
+  # ---- Reompute values for existing and create new variables ----
 
   for( var in vars ) {
 
@@ -181,9 +191,9 @@ eval.vars <- function( data, vars ) {
       # uvGap <- data[ , "V" ] - data[ , "U" ]
 
       # Calculates (detrended?) log unemployment and vacancies
-      u <- logNA( ( data[ , "U" ] + uvGap ) * laborForce + 1 )
+      u <- log( ( data[ , "U" ] + uvGap ) * laborForce + 1 )
       # u <- u - hpfilter( u, smoothing ) $ trend
-      v <- logNA( data[ , "V" ] * laborForce + 1 )
+      v <- log( data[ , "V" ] * laborForce + 1 )
       # v <- v - hpfilter( v, smoothing ) $ trend
 
       # Save the log ratio
@@ -210,8 +220,51 @@ eval.vars <- function( data, vars ) {
 
       data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
 
+    } else if( var == "rec_num" ) {   # add the total crisis recovery number, duration & losses
+
+      # calculate long-term ex post growth rate trend
+      growthTrend <- hpfilter( data[ , "diff_GDP" ], smoothing )$trend[ , 1 ]
+
+      # Calculate recovery statistics for GDP to the pre-crisis trend
+      recovery <- FALSE
+      recTime <- recCost <- vector( mode = "numeric" )
+      preCrisisGDP <- gTrend <- timeCrisis <- costCrisis <- NA
+      for( i in 2 : tsteps ) {
+        if( recovery ) {                                        # in a recovery?
+          preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
+          if( data[ i, "GDP" ] >= preCrisisGDP ) {              # recovery is over?
+            recovery <- FALSE
+            if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
+              recTime <- append( recTime, i - timeCrisis )
+              recCost <- append( recCost, costCrisis )
+            }
+          } else {                                              # recovery not over
+            gap <- preCrisisGDP - data[ i, "GDP" ]              # update recovery statistics
+            costCrisis <- costCrisis + gap
+          }
+        }
+        if( ! recovery && data[ i, "diff_GDP" ] < crisisTh && i > crisisPre ) {
+          recovery <- TRUE
+          timeCrisis <- i
+          costCrisis <- 0
+          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDP" ] )
+          gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
+        }
+      }
+
+      # consolidate results (same values for all time steps)
+      if( length( recTime ) > 0 ) {
+        data[ , "rec_num" ] <- length( recTime )
+        data[ , "rec_dur" ] <- mean( recTime )
+        data[ , "rec_loss" ] <- mean( recCost )
+      } else {
+        data[ , "rec_num" ] <- 0
+        data[ , "rec_dur" ] <- 0
+        data[ , "rec_loss" ] <- 0
+      }
     }
   }
+
   return( data )
 }
 
@@ -223,20 +276,17 @@ if( onlyCross ) doeNum <- 1 else doeNum <- 2
 data <- read.doe.lsd( folder, baseName, varName, does = doeNum,
                       iniDrop = iniDrop, nKeep = nKeep, saveVars = aggrVars,
                       addVars = newVars, eval.vars = eval.vars,
-                      rm.temp = FALSE, rm.outl = remOutl, lim.outl = limOutl )
+                      rm.temp = ! savDat, nnodes = cores, rm.outl = remOutl,
+                      lim.outl = limOutl )
 
 
 # ====== Select the best Kriging model ======
 
-cat( "\nEstimating polynomial models...\n\n")
+cat( "Estimating polynomial models...\n")
 
 model <- polynomial.model.lsd( data, ext.wgth = extWgth, ols.sig = olsSignif,
                                orderModel = orderModel,
                                interactModel = interactModel, digits = 3 )
-write.csv( model$comparison, paste0( folder, "/", baseName,
-                                     "_poly_models_", varName, ".csv" ) )
-write.csv( model$estimation.std, paste0( folder, "/", baseName,
-                                         "_poly_estimation_", varName, ".csv" ) )
 
 
 # ====== Sensitivity analysis for best model ======
@@ -244,7 +294,6 @@ write.csv( model$estimation.std, paste0( folder, "/", baseName,
 cat( "Calculating sensitivity analysis...\n\n" )
 
 SA <- sobol.decomposition.lsd( data, model, sa.samp = saSamples )
-write.csv( SA$sa, paste0( folder, "/", baseName, "_poly_SA_", varName, ".csv" ) )
 
 
 # ====== Generate response surface 3D data for plotting ======
@@ -260,22 +309,28 @@ response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = def
 # ===== Maximum and minimum responses for top factors =====
 
 maxMin <- model.limits.lsd( data, model, SA )
-write.csv( maxMin, paste0( folder, "/", baseName, "_poly_max-min_", varName, ".csv" ) )
 
 
 # ====== Report generation start ======
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "Saving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_poly_", varName, "_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, "_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_poly_", varName, ".pdf" ),
+    pdf( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, ".pdf" ),
          width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
@@ -298,19 +353,42 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   textplot( model$estimation.std, cmar = 2, rmar = 1 )
   title( main = "Polynomial meta-model estimation (standardized)",
-         sub = paste0( "All variables rescaled to [ 0, 1 ] / Average 95% CI = +/- ",
+         sub = paste0( "All variables rescaled to [0,1] / Average 95% CI = +/- ",
                        round( response$avgCIdev, digits = 2 ), "\nPredicted output at defaults: ",
                        varName, " = ", round( response$default$mean, digits = 2 ), ", 95% CI = [",
                        round( response$default$lower, digits = 2 ), ",",
                        round( response$default$upper, digits = 2 ),
                        "], time = [", iniDrop + 1, ",", nKeep, "]" ) )
 
+  # ------ Save model estimation to disk ------
+
+  write.csv( model$comparison, paste0( folder, "/", outDir, "/", baseName,
+                                       "_poly_models_", varName, ".csv" ) )
+  write.csv( model$estimation.std, paste0( folder, "/", outDir, "/", baseName,
+                                           "_poly_estimation_", varName, ".csv" ) )
+
+  # ------ Sobol sensitivity analysis table ------
+
+  textplot( fmt( SA$sa, 3 ) )
+
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( " Samples = ", length( SA$metamodel$s ),
+                       " / time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
   # ------ Sobol sensitivity analysis chart ------
 
   barplot( t( SA$sa ), col = c( "white", "gray" ), las = 2, ylim = c( 0, 1 ),
            legend.text = c( "main effects", "interactions" ) )
 
-  title( main = "Sobol decomposition sensitivity analysis", ylab = "Sobol Index" )
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( " Samples = ", length( SA$metamodel$s ),
+                       " / time = [", iniDrop + 1, ",", nKeep, "]" ),
+         ylab = "Sobol Index" )
+
+  # ------ Save Sobol SA results to disk ------
+
+  write.csv( SA$sa, paste0( folder, "/", outDir, "/", baseName,
+                            "_poly_Sobol_", varName, ".csv" ) )
 
   # ------ 2D response surface ------
 
@@ -385,9 +463,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                  ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName )
         readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
         if( raster )
-          rgl.snapshot( paste0( folder, "/", baseName, "_poly_", varName, "_%d.png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, "_%d.png" ) )
         else
-          rgl.snapshot( paste0( folder, "/", baseName, "_poly_3d_", varName, ".png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_poly_3d_", varName, ".png" ) )
         rgl.close( )
       }
     }
@@ -459,7 +537,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       print <- cbind( print, col2.label, col2.value )
     }
 
-    textplot( print, show.colnames = FALSE, cex = 1 )
+    textplot( print, show.colnames = FALSE )
     title( main = paste( "Settings for", label, "polynomial meta-model" ),
            sub = paste( "Predicted output at optimal setting:",
                         varName, "=", round( predOpt$mean, digits = 2 ) ) )
@@ -517,14 +595,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
            ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
   }
 
+  # ------ Save optimization results to disk ------
+
+  write.csv( maxMin, paste0( folder, "/", outDir, "/", baseName,
+                             "_poly_max-min_", varName, ".csv" ) )
+
 
   cat( "\nDone...\n" )
 
-  #******************************************************************
-  #
-  # ------------- Exception handling code (tryCatch) -------------
-  #
-  #******************************************************************
+#******************************************************************
+#
+# ------------- Exception handling code (tryCatch) -------------
+#
+#******************************************************************
 
 }, interrupt = function( ex ) {
   cat( "An interrupt was detected.\n" )

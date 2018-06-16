@@ -318,19 +318,25 @@ CYCLES( cur4, cur, "Bank" )
 	
 	k = 1;
 	CYCLES( cur1, cur5, "Firm1" )
+	{
 		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
 		{
-			v[17] += V_O_COUNTRY( Deb1, 1, k++ ) * v[11];	// firm debt
-			v[18] += V_O_COUNTRY( NW1, 1, k++ );			// firm net worth
+			v[17] += V_O_COUNTRY( Deb1, 1, k );	// firm debt
+			v[18] += V_O_COUNTRY( NW1, 1, k );	// firm net worth
 		}
+		++k;
+	}
 
 	k = 1;
 	CYCLES( cur2, cur5, "Firm2" )
+	{
 		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
 		{
-			v[17] += V_O_COUNTRY( Deb2, 1, k++ ) * v[12];	// firm debt
-			v[18] += V_O_COUNTRY( NW2, 1, k++ );			// firm net worth
+			v[17] += V_O_COUNTRY( Deb2, 1, k );	// firm debt
+			v[18] += V_O_COUNTRY( NW2, 1, k );	// firm net worth
 		}
+		++k;
+	}
 
 	WRITELS( cur, "_Loans",  v[17], -1 );		// bank loans
 	WRITELS( cur, "_Depo",  v[18], -1 );		// bank deposits

@@ -24,6 +24,8 @@ baseName <- "Sim1"                    # data files base name (same as .lsd file)
 varName <- "U"                        # analysis variable name
 iniDrop <- 300                        # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
+cores <- 0                            # maximum number of cores to allocate (0=all)
+savDat <- TRUE                        # save processed data files and re-use if available?
 onlyCross <- FALSE                    # use only cross validation to select model
 
 # Force selection of specific trend model and correlation function (0=auto)
@@ -139,13 +141,17 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
-              "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
-              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2e", "d_Am", "F1",
-                                "F2", "nent1", "nent2", "next1", "next2",
-                                "H1", "H2", "Immtot2", "Inntot2", "Mutot",
-                                "U", "V", "Lentry", "Lexit", "part", "tenure",
-                                "diff_w", "wGini", "wSD", "sTavg", "sVavg" ) )
+              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
+              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
+              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+              "Loans", "Bda", "W1", "W2", "B2" )
+aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
+                                "nent1", "nent2", "next1", "next2", "f2postChg",
+                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
+                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
+                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
+                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
+                                "qAvgPreChg2", "qAvgPostChg2" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
               "rec_num", "rec_dur", "rec_loss" )
 
@@ -272,19 +278,16 @@ if( onlyCross ) doeNum <- 1 else doeNum <- 2
 data <- read.doe.lsd( folder, baseName, varName, does = doeNum,
                       iniDrop = iniDrop, nKeep = nKeep, saveVars = aggrVars,
                       addVars = newVars, eval.vars = eval.vars,
-                      rm.temp = FALSE, rm.outl = remOutl, lim.outl = limOutl )
+                      rm.temp = ! savDat, nnodes = cores, rm.outl = remOutl,
+                      lim.outl = limOutl )
 
 
 # ====== Select the best Kriging model ======
 
-cat( "\nEstimating Kriging models...\n\n")
+cat( "Estimating Kriging models...\n")
 
 model <- kriging.model.lsd( data, ext.wgth = extWgth, trendModel = trendModel,
                             covModel = covModel, digits = 3 )
-write.csv( model$comparison, paste0( folder, "/", baseName,
-                                     "_kriging_models_", varName, ".csv" ) )
-write.csv( model$estimation.std, paste0( folder, "/", baseName,
-                                       "_kriging_estimation_", varName, ".csv" ) )
 
 
 # ====== Sensitivity analysis for best model ======
@@ -293,7 +296,6 @@ cat( "Calculating sensitivity analysis...\n\n" )
 
 SA <- sobol.decomposition.lsd( data, model, krig.sa = krigingSA,
                                sa.samp = saSamples )
-write.csv( SA$sa, paste0( folder, "/", baseName, "_kriging_SA_", varName, ".csv" ) )
 
 
 # ====== Generate response surface 3D data for plotting ======
@@ -309,22 +311,28 @@ response <- response.surface.lsd( data, model, SA, gridSz = grid3d, defPos = def
 # ===== Maximum and minimum responses for top factors =====
 
 maxMin <- model.limits.lsd( data, model, SA )
-write.csv( maxMin, paste0( folder, "/", baseName, "_kriging_max-min_", varName, ".csv" ) )
 
 
 # ====== Report generation start ======
 
 tryCatch({    # enter error handling mode so PDF can be closed in case of error/interruption
 
+  # create a daily output directory
+  outDir <- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  cat( paste( "Saving results and data to:", paste0( folder, "/", outDir ), "\n" ) )
+
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", baseName, "_kriging_", varName, "_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName, "_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", baseName, "_kriging_", varName, ".pdf" ),
+    pdf( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName, ".pdf" ),
          width = plotW, height = plotH )
     par( mfrow = c ( plotRows, plotCols ) )           # define plots per page
   }
@@ -354,12 +362,35 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                        round( response$default$upper, digits = 2 ),
                        "], time = [", iniDrop + 1, ",", nKeep, "]" ) )
 
+  # ------ Save model estimation to disk ------
+
+  write.csv( model$comparison, paste0( folder, "/", outDir, "/", baseName,
+                                       "_kriging_models_", varName, ".csv" ) )
+  write.csv( model$estimation.std, paste0( folder, "/", outDir, "/", baseName,
+                                           "_kriging_estimation_", varName, ".csv" ) )
+
+  # ------ Sobol sensitivity analysis table ------
+
+  textplot( fmt( SA$sa, 3 ) )
+
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( " Samples = ", length( SA$metamodel$s ),
+                       " / time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
   # ------ Sobol sensitivity analysis chart ------
 
   barplot( t( SA$sa ), col = c( "white", "gray" ), las = 2, ylim = c( 0, 1 ),
            legend.text = c( "main effects", "interactions" ) )
 
-  title( main = "Sobol decomposition sensitivity analysis", ylab = "Sobol Index" )
+  title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+         sub = paste0( " Samples = ", length( SA$metamodel$s ),
+                       " / time = [", iniDrop + 1, ",", nKeep, "]" ),
+         ylab = "Sobol Index" )
+
+  # ------ Save Sobol SA results to disk ------
+
+  write.csv( SA$sa, paste0( folder, "/", outDir, "/", baseName,
+                            "_kriging_Sobol_", varName, ".csv" ) )
 
   # ------ 2D response surface ------
 
@@ -434,9 +465,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                  ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName )
         readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
         if( raster )
-          rgl.snapshot( paste0( folder, "/", baseName, "_kriging_", varName,"_%d.png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName,"_%d.png" ) )
         else
-          rgl.snapshot( paste0( folder, "/", baseName, "_kriging_3d_", varName, ".png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_kriging_3d_", varName, ".png" ) )
         rgl.close( )
       }
     }
@@ -508,7 +539,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       print <- cbind( print, col2.label, col2.value )
     }
 
-    textplot( print, show.colnames = FALSE, cex = 1 )
+    textplot( print, show.colnames = FALSE )
     title( main = paste( "Settings for", label, "kriging meta-model" ),
            sub = paste( "Predicted output at optimal setting:",
                         varName, "=", round( predOpt$mean, digits = 2 ) ) )
@@ -566,14 +597,19 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
            ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
   }
 
+  # ------ Save optimization results to disk ------
+
+  write.csv( maxMin, paste0( folder, "/", outDir, "/", baseName,
+                             "_kriging_max-min_", varName, ".csv" ) )
+
 
   cat( "\nDone...\n" )
 
-  #******************************************************************
-  #
-  # ------------- Exception handling code (tryCatch) -------------
-  #
-  #******************************************************************
+#******************************************************************
+#
+# ------------- Exception handling code (tryCatch) -------------
+#
+#******************************************************************
 
 }, interrupt = function( ex ) {
   cat( "An interrupt was detected.\n" )
