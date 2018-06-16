@@ -1,7 +1,9 @@
 break.txt
 makefile
-makemessage.txt
+makefileNW
+makemessage*.*
 run_gdb.bat
+lsd_gnu*
 lsd_gnu*.*
 *.pdf
 *.png
@@ -9,7 +11,7 @@ lsd_gnu*.*
 *.res
 *.tot
 *.gz
-makefileNW
+*.exe
 src/
 R/data/
 R/subbotools*/
