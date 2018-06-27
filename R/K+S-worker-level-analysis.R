@@ -104,7 +104,7 @@ readExp <- function( exper ) {
 
   # Read data from text files and format it as 4D array with labels
   mc <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop,
-                          nrows= nKeep, nnodes = lsdCores )
+                          nrows = nKeep, nnodes = lsdCores )
 
   # Get dimensions information
   nTsteps <- dim( mc )[ 1 ]              # number of time steps
@@ -122,14 +122,6 @@ readExp <- function( exper ) {
   cat( " Number of original variables =", origNvar, "\n" )
   cat( " Number of total variables =", nVar, "\n" )
   cat( " Number of workers =", nWorkers, "\n" )
-  cat( " Number of periods =", nTsteps, "\n" )
-
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep > 0 )
-    nTsteps <- min( nKeep, nTsteps )
-  else
-    nKeep <- nTsteps
-
   cat( " Number of used periods =", nTsteps, "\n\n" )
 
   cat( "Organizing and saving formatted data...\n" )
@@ -242,7 +234,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
-  save( mc, pool, nTsteps, nKeep, nVar, nSize, nWorkers, file = tmpFile )
+  save( mc, pool, nTsteps, nVar, nSize, nWorkers, file = tmpFile )
 
   return( tmpFile )
 }

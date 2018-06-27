@@ -103,7 +103,7 @@ readExp <- function( exper ) {
 
   # Read data from text files and format it as 4D array with labels
   mc <- read.4d.lsd( myFiles, col.names = firmVar, skip = iniDrop,
-                     nrows= nKeep, nnodes = lsdCores )
+                     nrows = nKeep, nnodes = lsdCores )
 
   # Get dimensions information
   nTsteps <- dim( mc )[ 1 ]              # number of time steps
@@ -121,14 +121,6 @@ readExp <- function( exper ) {
   cat( " Number of original variables =", origNvar, "\n" )
   cat( " Number of total variables =", nVar, "\n" )
   cat( " Number of firms =", nFirms, "\n" )
-  cat( " Number of periods =", nTsteps, "\n" )
-
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep > 0 )
-    nTsteps <- min( nKeep, nTsteps )
-  else
-    nKeep <- nTsteps
-
   cat( " Number of used periods =", nTsteps, "\n\n" )
 
   cat( "Organizing and saving formatted data...\n" )
@@ -244,7 +236,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
-  save( mc, nTsteps, nKeep, nVar, nSize, nFirms, file = tmpFile )
+  save( mc, nTsteps, nVar, nSize, nFirms, file = tmpFile )
 
   return( tmpFile )
 }
@@ -691,11 +683,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # linear model
       lFits[[ k ]][[ l ]] <- lm( lrwAvg2 ~ lA2, data )
-      wAregs[[ k ]][ l, "Intercept" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 1, 1 ]
-      wAregs[[ k ]][ l, "Beta" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 1 ]
-      wAregs[[ k ]][ l, "Std. error" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 2 ]
-      wAregs[[ k ]][ l, "p-value" ] <- coef( summary( lFits[[ k ]][[ l ]] ) )[ 2, 4 ]
-      wAregs[[ k ]][ l, "R2 (parametric)" ] <- summary( lFits[[ k ]][[ l ]] )$r.squared
+      fit <- summary( lFits[[ k ]][[ l ]] )
+      wAregs[[ k ]][ l, "Intercept" ] <- fit$coefficients[ 1, 1 ]
+      wAregs[[ k ]][ l, "Beta" ] <- fit$coefficients[ 2, 1 ]
+      wAregs[[ k ]][ l, "Std. error" ] <- fit$coefficients[ 2, 2 ]
+      wAregs[[ k ]][ l, "p-value" ] <- fit$coefficients[ 2, 4 ]
+      wAregs[[ k ]][ l, "R2 (parametric)" ] <- fit$r.squared
 
       # nonlinear model
       nlFits[[ k ]][[ l ]] <- npreg( lrwAvg2 ~ lA2, data, ckerorder = ekOrd,
@@ -710,7 +703,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       # save less linear case for plotting
       deltaR2 <- abs( wAregs[[ k ]][ l, "R2 (non-parametric)" ] -
                         wAregs[[ k ]][ l, "R2 (parametric)" ] )
-      if( deltaR2 > max.deltaR2 ) {
+      if( is.finite( deltaR2 ) && deltaR2 > max.deltaR2 ) {
         max.deltaR2 <- deltaR2
         plot.exp[ k ] <- l
       }

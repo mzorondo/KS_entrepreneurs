@@ -60,7 +60,7 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
         # concatenate data from t-k and t
         cols <- c( fShare, "A2d", "postChg2" )
         fd <- t( mc[ i, cols, , l ] )
-        fd.1 <- t( mc[ i - 1, cols, , l ] )
+        fd.1 <- t( mc[ max( i - 1, 1 ), cols, , l ] )
         cols <- c( "f2", "A2", "postChg2" )
         colnames( fd ) <- cols
         colnames( fd.1 ) <- cols

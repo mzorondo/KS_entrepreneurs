@@ -120,14 +120,6 @@ readExp <- function( exper ) {
   cat( " Number of original variables =", origNvar, "\n" )
   cat( " Number of total variables =", nVar, "\n" )
   cat( " Number of firms =", nFirms, "\n" )
-  cat( " Number of periods =", nTsteps, "\n" )
-
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep > 0 )
-    nTsteps <- min( nKeep, nTsteps )
-  else
-    nKeep <- nTsteps
-
   cat( " Number of used periods =", nTsteps, "\n\n" )
 
   cat( "Organizing and saving formatted data...\n" )
@@ -247,7 +239,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
-  save( mc, pool, nTsteps, nKeep, nVar, nSize, nFirms, file = tmpFile )
+  save( mc, pool, nTsteps, nVar, nSize, nFirms, file = tmpFile )
 
   return( tmpFile )
 }

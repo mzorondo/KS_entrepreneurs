@@ -110,14 +110,6 @@ readExp <- function( exper ) {
   cat( "\nData details:\n" )
   cat( " Number of MC cases =", nSize, "\n" )
   cat( " Number of variables =", nVar, "\n" )
-  cat( " Number of periods =", nTsteps, "\n" )
-
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep > 0 )
-    nTsteps <- min( nKeep, nTsteps )
-  else
-    nKeep <- nTsteps
-
   cat( " Number of used periods =", nTsteps, "\n\n" )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
@@ -142,7 +134,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
-  save( mc, nTsteps, nKeep, nVar, nSize, file = tmpFile )
+  save( mc, nTsteps, nVar, nSize, file = tmpFile )
 
   return( tmpFile )
 }

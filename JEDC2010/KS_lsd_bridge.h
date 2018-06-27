@@ -309,42 +309,6 @@ CYCLES( cur2, cur, "Firm2" )
 	++k;
 }
 
-// set banks initial assets according to existing loans to firms
-CYCLES( cur4, cur, "Bank" )
-{
-	h = VS( cur, "IDb" );						// bank ID
-	v[16] = VS( cur, "_fd" );					// desired market share
-	v[17] = v[18] = 0;							// loans and deposits accumulator
-	
-	k = 1;
-	CYCLES( cur1, cur5, "Firm1" )
-	{
-		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
-		{
-			v[17] += V_O_COUNTRY( Deb1, 1, k );	// firm debt
-			v[18] += V_O_COUNTRY( NW1, 1, k );	// firm net worth
-		}
-		++k;
-	}
-
-	k = 1;
-	CYCLES( cur2, cur5, "Firm2" )
-	{
-		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
-		{
-			v[17] += V_O_COUNTRY( Deb2, 1, k );	// firm debt
-			v[18] += V_O_COUNTRY( NW2, 1, k );	// firm net worth
-		}
-		++k;
-	}
-
-	WRITELS( cur, "_Loans",  v[17], -1 );		// bank loans
-	WRITELS( cur, "_Depo",  v[18], -1 );		// bank deposits
-	WRITELS( cur, "_BadDeb",  0, -1 );			// no bad debt
-	WRITELS( cur, "_Bda",  0, -1 );				// no fragility
-	WRITELS( cur, "_NWb", v[16] * v[9] + v[10] * v[17], -1 );// bank capital
-}
-
 // pointers to speed-up the access to individual containers
 WRITE_P_COUNTRY( capMkt, cur1 );
 WRITE_P_COUNTRY( consMkt, cur2 );
@@ -485,6 +449,42 @@ WRITE_COUNTRY( sticky, V( "sticky" ) );
 
 // initialize derived variables and seed random number generator
 EXEC_COUNTRY( INITIALIZE );
+
+// set banks initial assets according to existing loans to firms
+CYCLES( cur4, cur, "Bank" )
+{
+	h = VS( cur, "IDb" );						// bank ID
+	v[16] = VS( cur, "_fd" );					// desired market share
+	v[17] = v[18] = 0;							// loans and deposits accumulator
+	
+	k = 1;
+	CYCLES( cur1, cur5, "Firm1" )
+	{
+		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
+		{
+			v[17] += V_O_COUNTRY( Deb1, 1, k );	// firm debt
+			v[18] += V_O_COUNTRY( NW1, 1, k );	// firm net worth
+		}
+		++k;
+	}
+
+	k = 1;
+	CYCLES( cur2, cur5, "Firm2" )
+	{
+		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
+		{
+			v[17] += V_O_COUNTRY( Deb2, 1, k );	// firm debt
+			v[18] += V_O_COUNTRY( NW2, 1, k );	// firm net worth
+		}
+		++k;
+	}
+
+	WRITELS( cur, "_Loans",  v[17], -1 );		// bank loans
+	WRITELS( cur, "_Depo",  v[18], -1 );		// bank deposits
+	WRITELS( cur, "_BadDeb",  0, -1 );			// no bad debt
+	WRITELS( cur, "_Bda",  0, -1 );				// no fragility
+	WRITELS( cur, "_NWb", v[16] * v[9] + v[10] * v[17], -1 );// bank capital
+}
 
 // initialize LSD labor market
 V( "initLaborMkt" );

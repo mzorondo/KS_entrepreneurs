@@ -58,8 +58,8 @@ factor3 <- 0                          # third factor
 # Report output configuration
 raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
-plotRows <- 1 #2   					            # number of plots per row in a page
-plotCols <- 1 #3  	 					            # number of plots per column in a page
+plotRows <- 1   					            # number of plots per row in a page
+plotCols <- 1  	 					            # number of plots per column in a page
 plotW <- 12      					            # plot window width
 plotH <- 8       					            # plot window height
 

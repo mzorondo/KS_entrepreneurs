@@ -14,8 +14,6 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
 
   # ======= COMPARISON OF EXPERIMENTS =======
 
-  cat( "\nRunning experiments comparison...\n" )
-
   numStats <- 99
   statsTb <- array( dim = c( numStats, 4, nExp ) )
   statsBp <- array( dim = c( numStats, 5, nExp ) )

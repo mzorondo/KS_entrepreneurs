@@ -306,7 +306,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
   options( scipen = 5 )                               # max 5 digits
 
-  cat( "\nGenerating reports...\n\n")
+  cat( "\nGenerating reports...\n")
 
   # ------ Present sensitivity analysis for the EE model ------
 
@@ -340,6 +340,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   write.csv( SA$table, paste0( folder, "/", outDir, "/", baseName, "_EE_SA_", varName, ".csv" ) )
 
+  if( ! is.null( sSA ) ) {
 
   # ------ Sobol sensitivity analysis table ------
 
@@ -368,6 +369,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ------ Save Sobol SA results to disk ------
 
   write.csv( sSA$sa, paste0( folder, "/", outDir, "/", baseName, "_EE_Sobol_", varName, ".csv" ) )
+
+  } else
+    textplot( "The B-spline modeling failed.\nSobol SA results are unavailable." )
 
 
   cat( "\nDone...\n" )

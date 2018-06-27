@@ -61,7 +61,7 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
         # concatenate data from t-k and t
         cols <- c( fShare, "lA2", "postChg2" )
         fd <- t( mc[ warmUp + i - 1, cols, , l ] )
-        fd.1 <- t( mc[ warmUp + i - 1 - prdWnd, cols, , l ] )
+        fd.1 <- t( mc[ max( warmUp + i - 1 - prdWnd, 1 ), cols, , l ] )
         cols[ 1 ] <- "f2"
         colnames( fd ) <- cols
         colnames( fd.1 ) <- cols

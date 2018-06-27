@@ -123,14 +123,6 @@ readExp <- function( exper ) {
   cat( "\nData details:\n" )
   cat( " Number of MC cases =", nSize, "\n" )
   cat( " Number of variables =", nVar, "\n" )
-  cat( " Number of periods =", nTsteps, "\n" )
-
-  nTsteps <- nTsteps - iniDrop
-  if( nKeep > 0 )
-    nTsteps <- min( nKeep, nTsteps )
-  else
-    nKeep <- nTsteps
-
   cat( " Number of used periods =", nTsteps, "\n\n" )
 
   # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
@@ -155,7 +147,7 @@ readExp <- function( exper ) {
 
   # Save temporary results to disk to save memory
   tmpFile <- paste0( folder, "/", baseName, exper, datFilSfx )
-  save( mc, A, S, M, m, nTsteps, nKeep, nVar, nSize, file = tmpFile )
+  save( mc, A, S, M, m, nTsteps, nVar, nSize, file = tmpFile )
 
   return( tmpFile )
 }
@@ -310,7 +302,9 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 # ====== External support functions & definitions ======
 
 library( LSDsensitivity, verbose = FALSE, quietly = TRUE )
-if( ! exists( "log0", mode = "function" ) ) {    # already loaded?
+if( ! exists( "log0", mode = "function" ) ||
+    ! exists( "time_plots", mode = "function" ) ||
+    ! exists( "box_plots", mode = "function" ) ) {    # already loaded?
   source( "K+S-support-functions.R" )
   source( "K+S-time-plots.R" )
   source( "K+S-box-plots.R" )
