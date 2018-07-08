@@ -60,8 +60,8 @@ raster <- FALSE  					            # raster or vector plots
 res <- 600       					            # resolution of raster mode (in dpi)
 plotRows <- 1   					            # number of plots per row in a page
 plotCols <- 1  	 					            # number of plots per column in a page
-plotW <- 12      					            # plot window width
-plotH <- 8       					            # plot window height
+plotW <- 10      					            # plot window width
+plotH <- 7       					            # plot window height
 
 # 3D surfaces visualization control
 grid3d <- 25                          # density for 3D wireframe plots

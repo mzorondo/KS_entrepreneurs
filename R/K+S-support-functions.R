@@ -30,7 +30,7 @@ require( extrafont, warn.conflicts = FALSE, quietly = TRUE )
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){
-  subbotoolsFolder <- "subbotools-1.2.1-win64\\"
+  subbotoolsFolder <- "subbotools-1.3.0-cygwin64\\"
 } else{
   subbotoolsFolder <- ""
 }

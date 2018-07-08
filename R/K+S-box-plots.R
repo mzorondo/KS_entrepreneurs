@@ -173,6 +173,19 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
+    names[[ stat ]] <- "Government bank bail-out expenditure"
+    units[[ stat ]] <- "Government costs to bail-out banks over GDP"
+    temp <- mcData[[k]][ TmaskStat, "GbailB", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
     names[[ stat ]] <- "Government deficit"
     units[[ stat ]] <- "Government deficit over GDP"
     temp <- mcData[[ k ]][ TmaskStat, "Def", ] / mcData[[ k ]][ TmaskStat, "GDP", ]
@@ -238,9 +251,22 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Financial fragility"
+    names[[ stat ]] <- "Firms financial fragility"
     units[[ stat ]] <- "Accumulated banks bad debt over assets"
-    temp <- mcData[[ k ]][ TmaskStat, "Bda", ] / mcData[[ k ]][ TmaskStat, "GDP", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Bda", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    x <- colMeans( temp, na.rm = TRUE )
+    bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
+    statsTb[ stat, , k ] <- c( mean( x ), sd( x ), min( x ), max( x ) )
+    statsBp[ stat, , k ] <- bPlotStats$stats
+    n[ stat, k ] <- bPlotStats$n
+    conf[ stat, , k ] <- bPlotStats$conf
+    out[[ stat, k ]] <- bPlotStats$out
+
+    stat <- stat + 1
+    names[[ stat ]] <- "Banks fragility"
+    units[[ stat ]] <- "Average bank failures per period"
+    temp <- mcData[[k]][ TmaskStat, "Bfail", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

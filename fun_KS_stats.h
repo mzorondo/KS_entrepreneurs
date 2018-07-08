@@ -654,7 +654,7 @@ RESULT( SUM( "_TC" ) )							// sum-up banks credit supply
 
 EQUATION( "Bda" )
 /*
-Banks financial fragility defined as the ratio between accumulated bad debt (loans
+Firms financial fragility defined as the ratio between accumulated bad debt (loans
 in default) and total bank assets (stock of loans)
 */
 
@@ -711,6 +711,22 @@ Bank accumulated losses from bad debt
 */
 
 RESULT( CURRENT + V( "BadDeb" ) )
+
+
+EQUATION( "Bfail" )
+/*
+Number of failing banks
+*/
+
+V( "NWb" );										// make sure it is updated
+
+// add-up failed banks
+i = 0;											// bank fail counter
+CYCLE( cur, "Bank" )
+	if ( VS( cur, "_GbailB" ) > 0 )
+		++i;
+
+RESULT( i )
 
 
 EQUATION( "DivB" )

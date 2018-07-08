@@ -1,0 +1,1 @@
+This compilation of SubboTools require Cygwin64 installed and in the PATH environment variable.

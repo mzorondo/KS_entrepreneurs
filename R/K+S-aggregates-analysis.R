@@ -24,15 +24,15 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
               "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
-              "Loans", "Bda", "W1", "W2", "B2" )
+              "G", "Gbailout", "GbailB", "Gtrain", "Tax", "Deb", "Def", "BadDeb",
+              "TC", "Loans", "W1", "W2", "B2" )
 aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
                                 "nent1", "nent2", "next1", "next2", "f2postChg",
                                 "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
                                 "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
                                 "diff_w", "wGini", "wSD", "sTavg", "sVavg",
                                 "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
-                                "qAvgPreChg2", "qAvgPostChg2" ) )
+                                "qAvgPreChg2", "qAvgPostChg2", "Bda", "Bfail" ) )
 
 # Variables to test for stationarity and ergodicity
 statErgo.vars <- c( "diff_GDP", "d_Am", "diff_w", "wSD", "V", "U",
@@ -281,8 +281,8 @@ transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
 plotCols  <- 1  	  # number of plots per column in a page
-plotW     <- 12     # plot window width
-plotH     <- 8      # plot window height
+plotW     <- 10     # plot window width
+plotH     <- 7      # plot window height
 raster    <- FALSE  # raster or vector plots
 res       <- 600    # resolution of raster mode (in dpi)
 

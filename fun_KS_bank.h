@@ -12,8 +12,8 @@
 
 EQUATION( "_Bda" )
 /*
-Bank financial fragility defined as the ratio between accumulated bad debt (loans
-in default) and total bank assets (stock of loans)
+Customer firms financial fragility defined as the ratio between accumulated 
+bad debt (loans in default) and total bank assets (stock of loans)
 */
 
 v[1] = max( V( "_BadDeb" ), 0 );			// losses with bad debt, discarding

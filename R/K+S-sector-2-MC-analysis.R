@@ -332,8 +332,8 @@ repName <- ""       # report files base name (if "" same baseName)
 sDigits <- 4        # significant digits in tables
 plotRows <- 1       # number of plots per row in a page
 plotCols <- 1  	    # number of plots per column in a page
-plotW <- 12         # plot window width
-plotH <- 8          # plot window height
+plotW <- 10         # plot window width
+plotH <- 7          # plot window height
 raster <- FALSE     # raster or vector plots
 res <- 600          # resolution of raster mode (in dpi)
 
