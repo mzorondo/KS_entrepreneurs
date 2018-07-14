@@ -158,66 +158,91 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
               leg2 = c( "Deficit" ) )
 
 
-  # ------ Government debt and total credit supply in GDP terms ------
+  # ------ Government debt in GDP terms ------
+
+  exps <- min <- max <- lo <- hi <- list( )
+  # select data to plot
+  for( k in 1 : nExp ){
+    # MC averages
+    exps[[k]] <- list( Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # minimum and maximum MC runs
+    min[[k]] <- list( mdata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    max[[k]] <- list( Mdata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] )
+    # MC confidence interval
+    lo[[k]] <- list( Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[k]] <- list( Adata[[k]]$Deb[ TmaskPlot ] / Adata[[k]]$GDP[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI) / 2) * Sdata[[k]]$Deb[ TmaskPlot ] /
+                       Adata[[k]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+  }
+
+  plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Government debt over GDP",
+              tit = "Government debt on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Gov. debt" ) )
+
+
+  # ------ Total credit supply and loans in GDP terms ------
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
     exps[[ k ]] <- list( Adata[[ k ]]$TC[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                       Adata[[ k ]]$Deb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                         Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     # minimum and maximum MC runs
     min[[ k ]] <- list( mdata[[ k ]]$TC[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                      mdata[[ k ]]$Deb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                        mdata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     max[[ k ]] <- list( Mdata[[ k ]]$TC[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                      Mdata[[ k ]]$Deb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                        Mdata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     # MC confidence interval
     lo[[ k ]] <- list( Adata[[ k ]]$TC[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$TC[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$Deb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Deb[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$TC[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                       Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
     hi[[ k ]] <- list( Adata[[ k ]]$TC[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$TC[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$Deb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Deb[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$TC[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                       Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Total credit supply and government debt over GDP",
-              tit = "Total credit supply and government debt on GDP", subtit = paste( "MC runs =", nSize ),
-              leg2 = c( "Total credit", "Gov. debt" ) )
+              lty = lTypes, xlab = "Time", ylab = "Total banks credit supply and firms loans debt over GDP",
+              tit = "Total credit supply and loans on GDP", subtit = paste( "MC runs =", nSize ),
+              leg2 = c( "Total credit", "Loans" ) )
 
 
-  # ------ Total Credit, loans and bad debt in GDP terms ------
+  # ------ Loans and bad debt in GDP terms ------
 
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
     exps[[ k ]] <- list( Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                       Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                         Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     # minimum and maximum MC runs
     min[[ k ]] <- list( mdata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                      mdata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                        mdata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     max[[ k ]] <- list( Mdata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ],
-                      Mdata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
+                        Mdata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] )
     # MC confidence interval
     lo[[ k ]] <- list( Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$BadDeb[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                       Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] -
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$BadDeb[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
     hi[[ k ]] <- list( Adata[[ k ]]$Loans[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$BadDeb[ TmaskPlot ] /
-                       Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Loans[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ),
+                       Adata[[ k ]]$BadDeb[ TmaskPlot ] / Adata[[ k ]]$GDP[ TmaskPlot ] +
+                         qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$BadDeb[ TmaskPlot ] /
+                         Adata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,

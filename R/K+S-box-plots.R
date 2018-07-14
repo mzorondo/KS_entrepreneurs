@@ -251,7 +251,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Firms financial fragility"
+    names[[ stat ]] <- "Financial fragility"
     units[[ stat ]] <- "Accumulated banks bad debt over assets"
     temp <- mcData[[ k ]][ TmaskStat, "Bda", ]
     temp[ ! is.finite( temp ) ] <- NA
