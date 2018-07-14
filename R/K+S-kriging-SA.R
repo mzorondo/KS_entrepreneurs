@@ -406,13 +406,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     lines( response$grid[[ i ]], response$factor[[ i ]]$lower, col = "black", lty = 2 )
     lines( response$grid[[ i ]], response$factor[[ i ]]$upper, col = "black", lty = 2 )
     points( as.numeric( data$facDef[ SA$topEffect[ i ] ] ), response$default$mean,
-            col = "red", pch = 19, cex = 1.5 )
+            col = "red", pch = 19, cex = 2 )
     points( maxMin[ SA$topEffect[ i ], ( i * 2 ) - 1 ],
             maxMin[ "response", ( i * 2 ) - 1 ],
-            col = "green", pch = 18, cex = 1.5 )
+            col = "orange", pch = 18, cex = 2 )
     points( maxMin[ SA$topEffect[ i ], i * 2 ],
             maxMin[ "response", i * 2 ],
-            col = "blue", pch = 18, cex = 1.5 )
+            col = "blue", pch = 18, cex = 2 )
   }
 
   # ------ 3D response surface (wireframe) ------
@@ -443,13 +443,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
       points( trans3d( as.numeric( data$facDef[ SA$topEffect[ 1 ] ] ),
                        as.numeric( data$facDef[ SA$topEffect[ 2 ] ] ),
-                       response$default$mean, vt ), col = "red", pch = 19, cex = 1.0 )
+                       response$default$mean, vt ), col = "red", pch = 19, cex = 3 )
       points( trans3d( maxMin[ SA$topEffect[ 1 ], 7 ],
                        maxMin[ SA$topEffect[ 2 ], 7 ],
-                       maxMin[ "response", 7 ], vt ), col = "green", pch = 18, cex = 1.0 )
+                       maxMin[ "response", 7 ], vt ), col = "orange", pch = 18, cex = 3 )
       points( trans3d( maxMin[ SA$topEffect[ 1 ], 8 ],
                        maxMin[ SA$topEffect[ 2 ], 8 ],
-                       maxMin[ "response", 8 ], vt ), col = "blue", pch = 18, cex = 1.0 )
+                       maxMin[ "response", 8 ], vt ), col = "blue", pch = 18, cex = 3 )
       subTitle <- paste0( "95% confidence interval: ", varName, " = [",
                           round( response$default$lower, 2 ),
                           ",", round( response$default$upper, 2 ),
@@ -488,13 +488,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     if( length( response$grid[[ 4 ]] ) == 1 ||
         ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
       points( data$facDef[ SA$topEffect[ 1 ] ], data$facDef[ SA$topEffect[ 2 ] ],
-              col = "red", pch = 19, cex = 1.5 )
+              col = "red", pch = 19, cex = 2 )
       points( maxMin[ SA$topEffect[ 1 ], 7 ],
               maxMin[ SA$topEffect[ 2 ], 7 ],
-              col = "green", pch = 18, cex = 1.5 )
+              col = "orange", pch = 18, cex = 2 )
       points( maxMin[ SA$topEffect[ 1 ], 8 ],
               maxMin[ SA$topEffect[ 2 ], 8 ],
-              col = "blue", pch = 18, cex = 1.5 )
+              col = "blue", pch = 18, cex = 2 )
       subTitle <- paste0( "95% confidence interval: ", varName, " = [",
                           round( response$default$lower, 2 ),
                           ",", round( response$default$upper, 2 ),

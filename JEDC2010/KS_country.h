@@ -5,12 +5,6 @@
 // Include Newmat Library
 #include <newmat.h>
 
-// Include K+S special math routines
-#include "gasdev.h"		// Generator of a N(0,1) from Numerical Recipes
-#include "bnldev.h"		// Generator of a Bin(n,p) from Numerical Recipes
-#include "betadev.h"	// Generator of a Beta(alfa,beta)
-#include "gammln.h"		// Logarithm of the Gamma function
-
 // Include definitions for K+S classes and macros
 #include "KS_class.h"
 

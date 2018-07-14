@@ -287,7 +287,7 @@ raster    <- FALSE  # raster or vector plots
 res       <- 600    # resolution of raster mode (in dpi)
 
 # Colors assigned to each experiment's lines in graphics
-colors <- c( "black", "blue", "green", "red", "orange", "brown" )
+colors <- c( "black", "blue", "red", "orange", "green", "brown" )
 #colors <- c( "black", "black", "black", "black", "black", "black" )
 
 # Line types assigned to each experiment

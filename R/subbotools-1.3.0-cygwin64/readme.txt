@@ -1,1 +1,1 @@
-This compilation of SubboTools require Cygwin64 installed and in the PATH environment variable.
+This compilation of SubboTools require Cygwin64 installed with the GSL library and the Cygwin64\bin directory in the PATH environment variable.

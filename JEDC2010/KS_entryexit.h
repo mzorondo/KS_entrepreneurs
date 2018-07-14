@@ -278,16 +278,16 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 
 				if ( flagFRONT == 1 && ( flagFRONTEX == 0 || flagFRONTEX == 2 ) )
 				{									// Frontiera Esogena
-					rnd = betadev(alpha2, beta2);	// Estraggo da Beta(b_a,b_b)
-					B1(i) = rnd * B1front(2);			// Impresa entra con frazione
-					rnd = betadev(alpha2, beta2);	// produttivita frontiera
+					rnd = beta(alpha2, beta2);		// Estraggo da Beta(b_a,b_b)
+					B1(i) = rnd * B1front(2);		// Impresa entra con frazione
+					rnd = beta(alpha2, beta2);		// produttivita frontiera
 					A1(i) = rnd * A1front(2);     
 				}
 				else								// Prod. agganciata a incumbent
 				{									// e frontiera endogena
-					rnd = betadev(alpha2, beta2);	// Estraggo da Beta(b_a,b_b)
-					B1(i) = rnd * B1top(2) * (1 + x5);// Impresa entra con frazione
-					rnd = betadev(alpha2, beta2);	// produttivita data da
+					rnd = beta(alpha2, beta2);		// Estraggo da Beta(b_a,b_b)
+					B1(i) = rnd * B1top(2) * (1 + x5);	// Impresa entra con frazione
+					rnd = beta(alpha2, beta2);		// produttivita data da
 					A1(i) = rnd * A1top(2) * (1 + x5);	// impresa miglore * (1+x5)
 				}
 

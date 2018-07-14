@@ -21,7 +21,7 @@ void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 		{
 			epss = 100;
 			while (epss < -x7 || epss > x7)
-				epss = gasdev();
+				epss = norm( 0, 1 );
 		}
 		
 		B1new(i) = B1(i)*(1 + epss);			// Produttivita nuovo macchinario
@@ -45,7 +45,7 @@ void TECHANGEX(void)							// Progresso Tecnico settore macchinari
 		{
 			epss = 100;
 			while (epss < -x6 || epss > x6)		// Innovazione processo
-				epss = gasdev();
+				epss = norm( 0, 1 );
 		}
 
 		if ((flagTC == 1 || flagTC == 2))
@@ -74,7 +74,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		for (i = 1; i <= F1f; i++)
 		{
 
-			rnd = betadev(alpha3, beta3);				// Estraggo da Beta(alpha3,beta3);
+			rnd = beta(alpha3, beta3);					// Estraggo da Beta(alpha3,beta3);
 			rnd = uinf + rnd*(usup - uinf);				// Riscalo su supporto (uinf,usup)
 			if (rnd>0)
 			{
@@ -82,7 +82,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				if (flagPAT >= 1)						// Se ci sono patent, inizializzo durata
 					Patw(F1max + i) = patdur + 1;
 			}
-			rnd = betadev(alpha3, beta3);				// Estraggo da Bet(alpha3,beta3);
+			rnd = beta(alpha3, beta3);					// Estraggo da Bet(alpha3,beta3);
 			rnd = uinf + rnd*(usup - uinf);				// Riscalo su supporto (uinf,usup)	
 			if (rnd>0)
 			{
@@ -90,7 +90,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				if (flagPAT >= 1)						// Se ci sono patent, inizializzo durata
 					Patw(F1max + i) = patdur + 1;
 			}
-			B1w(F1max + i) = B1f(i);						// Creo unico vettore con imprese nazionaoi e straniere
+			B1w(F1max + i) = B1f(i);					// Creo unico vettore con imprese nazionaoi e straniere
 			A1w(F1max + i) = A1f(i);
 			if (flagPAT >= 1 && Pat( i ) >= 1)
 				Patw(F1max + i)--;
@@ -167,11 +167,11 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 
 		parber = 1 - exp(-zeta1*RDin(i));				// Primo stadio innovazione
 		parbertot += parber;							// Parametro Bernulli
-		Inn(i) = bnldev(parber, 1);						// Estraggo da Binomiale con n=1 e p=parber
+		Inn(i) = binomial(parber, 1);					// Estraggo da Binomiale con n=1 e p=parber
 
 		parber = 1 - exp(-zeta2*RDim(i));				// Primo stadio imitazione
 		parbertot1 += parber;							// Parametro Bernulli
-		Imm(i) = bnldev(parber, 1);						// Estraggo da Binomiale con n=1 e p=parber
+		Imm(i) = binomial(parber, 1);					// Estraggo da Binomiale con n=1 e p=parber
 
 		if (Inn(i) == 1)								// Impresa innova
 		{
@@ -180,7 +180,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			{
 				if (flagFRONTEX == 0 || flagFRONTEX == 3)	// Innovation local
 				{
-					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
+					rnd = beta(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
 					rnd = x1inf + rnd*(x1sup - x1inf);	// Riscalo su supporto (x1inf,x1sup)
 					B1inn(i) = B1(i)*(1 + rnd);
 					if (B1inn(i) > B1front(1) && flagFRONTEX == 1)
@@ -188,7 +188,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 						B1inn(i) = B1front(1);
 						contfront++;
 					}
-					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
+					rnd = beta(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
 					rnd = x1inf + rnd*(x1sup - x1inf);	// Riscalo su supporto (x1inf,x1sup)
 					A1inn(i) = A1(i)*(1 + rnd);
 					if (A1inn(i) > A1front(1) && flagFRONTEX == 1)
@@ -199,19 +199,19 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 				}
 				if (flagFRONTEX == 1 || flagFRONTEX == 2)	// Innovazione agganciata frontiera
 				{
-					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
+					rnd = beta(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
 					B1inn(i) = rnd*B1front(1);
-					rnd = betadev(alpha1, beta1);		// Estraggo da Beta(alpha1,beta1);
+					rnd = beta(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
 					A1inn(i) = rnd*A1front(1);
 				}
 			}
 
 			if (flagFRONT == 2)							// Frontiera Endogena
 			{
-				rnd = betadev(alpha1, beta1);			// Estraggo da Beta(alpha1,beta1);
+				rnd = beta(alpha1, beta1);				// Estraggo da Beta(alpha1,beta1);
 				rnd = x1inf + rnd*(x1sup - x1inf);		// Riscalo su supporto (x1inf,x1sup)
 				B1inn(i) = B1(i)*(1 + rnd);
-				rnd = betadev(alpha1, beta1);			// Estraggo da Bet(alpha1,beta1);
+				rnd = beta(alpha1, beta1);				// Estraggo da Bet(alpha1,beta1);
 				rnd = x1inf + rnd*(x1sup - x1inf);		// Riscalo su supporto (x1inf,x1sup)	
 				A1inn(i) = A1(i)*(1 + rnd);
 			}

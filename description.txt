@@ -1,4 +1,4 @@
-K+S Model (version 4.1)
+K+S Model (version 4.2)
 =======================
 
 In addition to the standard JEDC2010 "Schumpeter meeting Keynes" model, this new version implements (i) a more sophisticated labor market in which workers can be heterogeneous and different institutional settings can be configured, (ii) profit-sharing bonus for workers, (iii) labor force training during unemployment periods, (iv) variable number of firms in both industrial sectors, (v) consumer-good differentiation, (vi) a more developed financial sector replicating the most important features of the JEDC2015 K+S version, and (vii) a policy transition during the simulation affecting the most important institutional parameters.
