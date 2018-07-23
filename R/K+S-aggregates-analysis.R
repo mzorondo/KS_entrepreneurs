@@ -20,6 +20,8 @@ savDat <- TRUE                        # save processed data files and re-use if 
 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
+firmTypes = c( "Pre-change firms", "Post-change firms" )
+
 # Aggregated variables to use
 logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
               "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
@@ -381,8 +383,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nProcessing experiments and generating reports...\n")
 
-  time_plots( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps,
-              TmaskPlot, CI, legends, colors, lTypes, transMk, smoothing )
+  time_plots( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps, TmaskPlot,
+              CI, legends, colors, lTypes, transMk, smoothing, firmTypes )
 
   #
   # ====== STATISTICS GENERATION ======
@@ -699,7 +701,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 " s.d. (bpf)", " (s.e.)",
                                 " relative s.d. (GDP)" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 2, cex = 1.0 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 2 )
     title <- paste( "Key statistics and unit roots tests for cycles (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote(paste0( "( bpf: Baxter-King bandpass-filtered series, low = ", .( lowP ),
                                             "Q / high = ", .( highP ), "Q / order = ", .( bpfK ),
@@ -862,7 +864,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 vars = statErgo.vars )
 
     # plot table
-    textplot( statErgo, cmar = 2, rmar = 0.5, cex = 1.0 )
+    textplot( statErgo, cmar = 2, rmar = 0.5 )
     title( main = paste( "Stationarity, i.i.d. and ergodicity tests (", legends[ k ], ")" ),
            sub = paste( "( average p-values for testing H0 and rate of rejection of H0 / MC runs =", nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")\n ( ADF/PP H0: non-stationary, KPSS H0: stationary, BDS H0: i.i.d., KS/AD/WW H0: ergodic )\n( significance =",
                         1 - CI, ")" ) )

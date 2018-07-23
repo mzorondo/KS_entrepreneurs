@@ -10,7 +10,7 @@
 
 DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
                        tmpFiles, sDigits, legends, sector, folder,
-                       outDir, repName ) {
+                       outDir, repName, firmTypes ) {
 
   errThr <- 1e-10             # rounding error threshold
 
@@ -325,14 +325,14 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
                             ncol = 6, byrow = TRUE )
     colnames( prdDec.stats ) <- c( "Total", "Within", "Between",
                                    "Cross", "Net entry", "Error" )
-    rownames( prdDec.stats ) <- c( "Overall", "(s.e.)", "Pre-change firms",
-                                   "(s.e.)", "Post-change firms", "(s.e.)" )
+    rownames( prdDec.stats ) <- c( "Overall", "(s.e.)", firmTypes[1],
+                                   "(s.e.)", firmTypes[2], "(s.e.)" )
 
     # remove NaNs
     prdDec.stats[ is.nan( prdDec.stats ) ] <- 0
 
     # absolute productivity growth log values table
-    textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "DN decomposition of labor productivity growth (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / sample size = ",
                                              nFirms[ k ], " firms / MC runs = ", nSize,
@@ -379,7 +379,7 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
 
   barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
            ylab = "Labor productivity growth rate", ylim = round( range( bars.pos ) * 1.5, 2 ) )
-  title <- paste( "DN decomposition of productivity growth ( post-change firms )" )
+  title <- paste( "DN decomposition of productivity growth (", firmTypes[2], ")" )
   subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ",
                                            nSize, " / Period = ", .( csBeg + 1 ), "-",
                                            .( csEnd + 1 ), " )" ) ) ),

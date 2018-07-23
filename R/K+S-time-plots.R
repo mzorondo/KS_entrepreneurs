@@ -9,7 +9,8 @@
 
 
 time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps,
-                        TmaskPlot, CI, legends, colors, lTypes, transMk, smoothing ) {
+                        TmaskPlot, CI, legends, colors, lTypes, transMk, smoothing,
+                        firmTypes ) {
 
   # ------ GDP, consumption and investment cases comparison charts ------
 
@@ -410,7 +411,7 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
               lty = lTypes, xlab = "Time", ylab = "Log real wages",
               tit = "Real wages by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = firmTypes )
 
 
   # ------ Real wages share in GDP terms ------
@@ -600,7 +601,7 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
               lty = lTypes, xlab = "Time", ylab = "Log productivity",
               tit = "Productivity by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = firmTypes )
 
 
   # ------ Productivity SD by firm type in sector 2 ------
@@ -634,7 +635,7 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
               lty = lTypes, xlab = "Time", ylab = "Standard deviation of log productivity",
               tit = "Productivity standard deviation by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = firmTypes )
 
 
   # ------ Quality by firm type in sector 2 ------
@@ -668,7 +669,7 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
               lty = lTypes, xlab = "Time", ylab = "Consumer-good quality index",
               tit = "Product quality by firm type",
               subtit = paste( "sector 2 only / MC runs =", nSize ),
-              leg2 = c( "Pre-change firms", "Post-change firms" ) )
+              leg2 = firmTypes )
 
 
   # ------ Market share of post-change firms ------
@@ -691,7 +692,7 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time",
               ylab = "Market share",
-              tit = "Market share of post-change firms",
+              tit = paste( "Market share of", firmTypes[2] ),
               subtit = paste( "Sector 2 only / MC runs =", nSize ) )
 
 

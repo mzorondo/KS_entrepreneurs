@@ -15,7 +15,7 @@ baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
-cores <- 0                            # maximum number of cores to allocate (0=all)
+cores <- 1                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
@@ -325,6 +325,7 @@ outLim <- 0.001  # outlier percentile (0=don't remove outliers)
 warmUp <- 300    # number of "warm-up" runs
 nTstat <- -1     # last period to consider for statistics (-1=all)
 
+cores <- 0       # maximum number of cores to allocate (0=all)
 repName <- ""    # report files base name (if "" same baseName)
 sDigits <- 4     # significant digits in tables
 plotRows <- 1    # number of plots per row in a page
@@ -354,7 +355,7 @@ if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
+# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins, nCores
 
 
 # ====== Support stuff ======
@@ -414,20 +415,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nProcessing cases and generating pooled reports...\n")
 
-  # find the maximum useful number of cores ( <= num. cores )
-  if( cores == 0 )
-    cores <- detectCores( )
-  cores <- min( cores, detectCores( ) )
-  i <- 1
-  nStats <- 6
-  while( ceiling( nStats / i ) > cores )
-    i <- i + 1
-  nCores <- ceiling( nStats / i )
-  if( cores == 1 )
-    nCores <- 1
-
   # initiate cluster for parallel loading
-  cl <- makeCluster( min( nStats, nCores ) )
+  cl <- makeCluster( nCores( cores, 6 ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
   szData <- oData <- Adata <- gData <- ngData <- ngAdata <- exData <- svData <-
@@ -534,7 +523,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "Anderson-Darling A", " (p-val.)",
                                 "autocorr. t-1", "autocorr. t-2" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 1.0 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "Pooled firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms * nSize ),
                                              " firms / Period = ", .( warmUp + 1 ),
@@ -738,7 +727,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "autocorr. t-1", " (s.e.)",  " (s.d.)",
                                 "autocorr. t-2", " (s.e.)",  " (s.d.)" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 1.0 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nFirms ), " firms / MC runs = ", nSize,
                                           " / Period = ", .( warmUp + 1 ), "-",

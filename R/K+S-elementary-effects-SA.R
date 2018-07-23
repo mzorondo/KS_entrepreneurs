@@ -114,15 +114,13 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 # ====== External support functions & definitions ======
 
 require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
-require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
-require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
   source( "K+S-support-functions.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
-# !diagnostics suppress = plot3d.morris, rgl.snapshot, rgl.close
+# !diagnostics suppress = plot3d.morris, rgl.snapshot, rgl.close, hpfilter
 
 
 # ==== Aggregated variables to use ====
@@ -167,8 +165,6 @@ eval.vars <- function( data, vars ) {
       data[ , var ] <- log0( data[ , var ] )
 
     } else if( var == "vu" ) {   # add the v/u (log detrended) variable to data set
-
-      # require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
 
       laborForce <- data[ , "LS" ]
 

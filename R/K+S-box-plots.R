@@ -321,7 +321,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     out[[ stat, k ]] <- bPlotStats$out
 
     stat <- stat + 1
-    names[[ stat ]] <- "Unemployment excluding discouraged workers"
+    names[[ stat ]] <- "Unemployment ex-discouraged"
     units[[ stat ]] <- "Average unemployment rate"
     temp <- mcData[[ k ]][ TmaskStat, "Ue", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -658,7 +658,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
 
   # Write table to the disk as CSV files for Excel
   write.csv( table.stats, quote = FALSE,
-             paste0( folder, "/", outDir, "/", repName, k, "_exps_stats.csv" ) )
+             paste0( folder, "/", outDir, "/", repName, "_exps_stats.csv" ) )
 
   if( nExp > 1 ) {
 
@@ -676,6 +676,6 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
 
     # Write table to the disk as CSV files for Excel
     write.csv( perf.comp, quote = FALSE,
-               paste0( folder, "/", outDir, "/", repName, k, "_perf_comp.csv" ) )
+               paste0( folder, "/", outDir, "/", repName, "_perf_comp.csv" ) )
   }
 }

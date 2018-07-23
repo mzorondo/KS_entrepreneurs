@@ -21,12 +21,14 @@ def.digits <- 4                # default number of digits after comma for printi
 require( normalp, warn.conflicts = FALSE, quietly = TRUE )
 require( rmutil, warn.conflicts = FALSE, quietly = TRUE )
 require( nortest, warn.conflicts = FALSE, quietly = TRUE )
-require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
-require( matrixStats, warn.conflicts = FALSE, quietly = TRUE )
-require( tseries, warn.conflicts = FALSE, quietly = TRUE )
 require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 require( plotrix, warn.conflicts = FALSE, quietly = TRUE )
-require( extrafont, warn.conflicts = FALSE, quietly = TRUE )
+require( parallel, warn.conflicts = FALSE, quietly = TRUE )
+suppressPackageStartupMessages( require( matrixStats, warn.conflicts = FALSE, quietly = TRUE ) )
+suppressPackageStartupMessages( require( tseries, warn.conflicts = FALSE, quietly = TRUE ) )
+suppressPackageStartupMessages( require( np, warn.conflicts = FALSE, quietly = TRUE ) )
+suppressPackageStartupMessages( require( extrafont, warn.conflicts = FALSE, quietly = TRUE ) )
+invisible( capture.output( require( mFilter, warn.conflicts = FALSE, quietly = TRUE ) ) )
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){
@@ -84,7 +86,6 @@ se <- function( x, na.rm = TRUE ){
 }
 
 # Rounding and formatting numbers for tables
-
 fmt <- function( x, digits = def.digits )
   format( round( x, digits = digits ), nsmall = digits )
 
@@ -103,6 +104,29 @@ findYlim <- function( yMin, yMax, zero = FALSE ) {
   return( ylim )
 }
 
+# Determine the number of cores to use
+nCores <- function( cores = 0, nStats = 0 ) {
+
+  # find the maximum useful number of cores ( <= num. cores )
+  if( cores == 0 )
+    cores <- detectCores( )
+  nc <- min( cores, detectCores( ) )
+
+  if( nStats > 0 ) {
+    i <- 1
+    while( ceiling( nStats / i ) > cores )
+      i <- i + 1
+    nc <- ceiling( nStats / i )
+  }
+
+  if( cores == 1 )
+    nc <- 1
+
+  return( nc )
+}
+
+
+# ==== Statistical functions ====
 
 #
 # ====== function [] = fit_subbotin ======
@@ -114,8 +138,7 @@ findYlim <- function( yMin, yMax, zero = FALSE ) {
 #
 
 exec_subbofit <- function( x, type  = "symmetric" ) {
-  if( ! exists( "folder" ) )  # folder where to run Subbotools defined?
-    folder <- "."
+
   if( type == "asymmetric" )
     command <- "subboafit"
   else
@@ -1171,6 +1194,75 @@ plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "",
                               sprintf( "p-val. = %.4f", coef( summary( y.lm ) )[ 2, 4 ] ) ,
                               sprintf( "adj. R2 = %.4f", summary( y.lm )$adj.r.squared ) ),
           inset = 0.03, cex = 0.8, adj = 0.1 )
+}
+
+
+#
+# ====== function [] = plot_epanechnikov ======
+# Output:
+#  Epanechnikov non-parametric regression plot against linear regression fit
+#
+# Input:
+#   lFit: linear regression fit object (produced by lm)
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#
+
+plot_epanechnikov <- function( lFit, ekOrd = 4, CI = 0.95, xlab = "", ylab = "",
+                               tit = "", subtit = "" ) {
+
+  # redo the fitting because of a bug in np package
+  # npreg & npplot must be executed in sequence
+  nlFit <- npreg( as.formula( lFit$call[[ "formula" ]] ), data = lFit$model,
+                  ckerorder = ekOrd, ckertype = "epanechnikov" )
+
+  # get non-parametric results and bootstrap standard errors
+  nlPlot <- plot( nlFit, plot.behavior = "data", plot.errors.method = "bootstrap",
+                  plot.errors.quantiles = c( ( 1 - CI ) / 2, 1 - ( 1 - CI ) / 2 ) )
+  xyVal <- data.frame( cbind( nlPlot$r1$eval[ , 1 ],
+                              nlPlot$r1$mean,
+                              nlPlot$r1$mean + nlPlot$r1$merr[ , 1 ],
+                              nlPlot$r1$mean + nlPlot$r1$merr[ , 2 ]) )
+  colnames( xyVal ) <- c( "x", "y", "ciLo", "ciHi" )
+  xyVal <- subset( xyVal, x > 0.01 & y > 0.01 & ciLo > 0.01 & ciHi > 0.01 )
+
+  # plot base chart
+  plot( xyVal$x, xyVal$y, type = "l", col = "white",
+        xlim = c( max( 0, min( xyVal$x ) ), max( xyVal$x ) ),
+        ylim = c( max( 0, min( xyVal$ciLo ) ), max( xyVal$ciHi ) ),
+        xlab = xlab, ylab = ylab )
+
+  # plot confidence interval area
+  polygon( c( xyVal$x, rev( xyVal$x ) ),
+           c( xyVal$ciLo, rev( xyVal$ciHi ) ),
+           col = "gray80", border = NA )
+
+  # plot data
+  # points( lFit$model, pch="." )
+
+  # plot regression lines
+  lines( xyVal[ , 1 : 2 ], type = "l", lwd = 2 )
+  abline( lFit, lty = 2 )
+
+  # plot regression info boxes and legends
+  legend( x = "topleft", legend = c( paste( "Non-parametric",
+                                            sprintf( "(R2 = %.2f)",
+                                                     nlFit$R2 ) ),
+                                     paste( "Parametric",
+                                            sprintf( "(R2 = %.2f)",
+                                                     summary( lFit )$r.squared ) ) ),
+          inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = c( 2, 1 ), adj = 0.05 )
+
+  legend( x = "bottomright", legend = c( "Parametric fit:",
+                                         sprintf( "beta = %.4f",
+                                                  coef( summary( lFit ) )[ 2, 1 ] ),
+                                         sprintf( "(s.e.) = %.4f",
+                                                  coef( summary( lFit ) )[ 2, 2 ] ),
+                                         sprintf( "(p-value) = %.4f",
+                                                  coef( summary( lFit ) )[ 2, 4 ] ) ),
+          inset = 0.03, cex = 0.8, adj = 0.1 )
+
+  title( main = tit, sub = subtit )
 }
 
 

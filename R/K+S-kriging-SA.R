@@ -27,6 +27,7 @@ nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 onlyCross <- FALSE                    # use only cross validation to select model
+optimPar <- FALSE                     # find optimized parameters (default: max/min)
 
 # Force selection of specific trend model and correlation function (0=auto)
 trendModel <- 0                       # trend model (1=constant / 2=1st order polynomial)
@@ -126,15 +127,13 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 # ====== External support functions & definitions ======
 
 require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
-require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
-require( gplots, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
   source( "K+S-support-functions.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, fmt, remove_outliers, log0, logNA
-# !diagnostics suppress = persp3d, rgl.snapshot, rgl.close
+# !diagnostics suppress = persp3d, rgl.snapshot, rgl.close, hpfilter
 
 
 # ==== Aggregated variables to use ====
@@ -179,8 +178,6 @@ eval.vars <- function( data, vars ) {
       data[ , var ] <- log0( data[ , var ] )
 
     } else if( var == "vu" ) {   # add the v/u (log detrended) variable to data set
-
-      # require( mFilter, warn.conflicts = FALSE, quietly = TRUE )
 
       laborForce <- data[ , "LS" ]
 
@@ -343,11 +340,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # ------ Model comparison table ------
 
-  if( ! raster && ( plotRows != 1 || plotCols != 1 ) ) {  # shrink table when more than a plot per page
-    textplot( fmt( model$comparison ), rmar = 1, cmar = 1.5, cex = 0.6 )
-  } else
-    textplot( fmt( model$comparison ), rmar = 1 )
-
+  textplot( fmt( model$comparison ), rmar = 1, cmar = 1.5 )
   title( main = "Comparison of alternative kriging models",
          sub = "Q2: cross validation Q2 ( higher is better )\nRMSE/MAE/RMA: external validation RMSE/MAE/RMA ( lower is better )" )
 
@@ -443,13 +436,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         ( length( response$grid[[ 4 ]] ) == 3 && i == 2 ) ) {
       points( trans3d( as.numeric( data$facDef[ SA$topEffect[ 1 ] ] ),
                        as.numeric( data$facDef[ SA$topEffect[ 2 ] ] ),
-                       response$default$mean, vt ), col = "red", pch = 19, cex = 3 )
+                       response$default$mean, vt ), col = "red", pch = 19, cex = 2 )
       points( trans3d( maxMin[ SA$topEffect[ 1 ], 7 ],
                        maxMin[ SA$topEffect[ 2 ], 7 ],
-                       maxMin[ "response", 7 ], vt ), col = "orange", pch = 18, cex = 3 )
+                       maxMin[ "response", 7 ], vt ), col = "orange", pch = 18, cex = 2 )
       points( trans3d( maxMin[ SA$topEffect[ 1 ], 8 ],
                        maxMin[ SA$topEffect[ 2 ], 8 ],
-                       maxMin[ "response", 8 ], vt ), col = "blue", pch = 18, cex = 3 )
+                       maxMin[ "response", 8 ], vt ), col = "blue", pch = 18, cex = 2 )
       subTitle <- paste0( "95% confidence interval: ", varName, " = [",
                           round( response$default$lower, 2 ),
                           ",", round( response$default$upper, 2 ),
@@ -509,98 +502,102 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
            ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
   }
 
-  # ------ Optimize the kriging meta-model parameters ------
 
-  for( k in c( TRUE, FALSE ) ) {           # minimize and maximize
+  # ====== Optimize the kriging meta-model parameters ======
 
-    if( k ) label <- "minimizing" else label <- "maximizing"
+  if( optimPar ) {
 
-    opt <- model.optim.lsd( model, data, minimize = k )
+    for( k in c( TRUE, FALSE ) ) {           # minimize and maximize
 
-    if( is.na( opt[ 1 ] ) ) {
-      textplot( paste( opt[1], "\n\nThe", label, "has failed!" ) )
-      next
-    }
+      if( k ) label <- "minimizing" else label <- "maximizing"
 
-    predOpt <- model.pred.lsd( opt, model )
+      opt <- model.optim.lsd( model, data, minimize = k )
 
-    print <- fmt( t( opt ) )
-    nRows <- length( print )
-    maxRows <- 18
-    if( nRows > maxRows ) {                  # too many rows for a single column?
-      nMove <- floor( nRows / 2 )
-      col2.label <- names( print[ ( nRows - nMove + 1 ) : nRows, 1 ] )
-      col2.value <- print[ ( nRows - nMove + 1 ) : nRows ]
-      print <- print[ - ( ( nRows - nMove + 1 ) : nRows ), ]
-      if( nMove < length( print ) ) {
-        col2.label <- append( col2.label, "" )
-        col2.value <- append( col2.value, "" )
+      if( is.na( opt[ 1 ] ) ) {
+        textplot( paste( opt[1], "\n\nThe", label, "has failed!" ) )
+        next
       }
-      print <- cbind( print, col2.label, col2.value )
-    }
 
-    textplot( print, show.colnames = FALSE )
-    title( main = paste( "Settings for", label, "kriging meta-model" ),
-           sub = paste( "Predicted output at optimal setting:",
-                        varName, "=", round( predOpt$mean, digits = 2 ) ) )
+      predOpt <- model.pred.lsd( opt, model )
 
-    cat( "\nParameter", label, ":\n" )
-    cat( " Result:", varName, "=", predOpt$mean, "\n" )
-    for( i in 1 : length( opt[ 1, ] ) )
-      cat( " Parameter:", colnames( data$doe )[ i ], "=", opt[ 1, i ], "\n" )
+      print <- fmt( t( opt ) )
+      nRows <- length( print )
+      maxRows <- 18
+      if( nRows > maxRows ) {                  # too many rows for a single column?
+        nMove <- floor( nRows / 2 )
+        col2.label <- names( print[ ( nRows - nMove + 1 ) : nRows, 1 ] )
+        col2.value <- print[ ( nRows - nMove + 1 ) : nRows ]
+        print <- print[ - ( ( nRows - nMove + 1 ) : nRows ), ]
+        if( nMove < length( print ) ) {
+          col2.label <- append( col2.label, "" )
+          col2.value <- append( col2.value, "" )
+        }
+        print <- cbind( print, col2.label, col2.value )
+      }
 
-    # ------ 3D response surface using optimal parameter values ------
+      textplot( print, show.colnames = FALSE )
+      title( main = paste( "Settings for", label, "kriging meta-model" ),
+             sub = paste( "Predicted output at optimal setting:",
+                          varName, "=", round( predOpt$mean, digits = 2 ) ) )
 
-    center2 <- list( )
-    for( i in 1 : length( colnames( data$doe ) ) ) {
-      if( i == SA$topEffect[ 1 ] )
-        center2[[ i ]] <- response$grid[[ 1 ]]
-      else
-        if( i == SA$topEffect[ 2 ] )
-          center2[[ i ]] <- response$grid[[ 2 ]]
+      cat( "\nParameter", label, ":\n" )
+      cat( " Result:", varName, "=", predOpt$mean, "\n" )
+      for( i in 1 : length( opt[ 1, ] ) )
+        cat( " Parameter:", colnames( data$doe )[ i ], "=", opt[ 1, i ], "\n" )
+
+      # ------ 3D response surface using optimal parameter values ------
+
+      center2 <- list( )
+      for( i in 1 : length( colnames( data$doe ) ) ) {
+        if( i == SA$topEffect[ 1 ] )
+          center2[[ i ]] <- response$grid[[ 1 ]]
         else
-          center2[[ i ]] <- as.numeric( opt[ i ] )
+          if( i == SA$topEffect[ 2 ] )
+            center2[[ i ]] <- response$grid[[ 2 ]]
+          else
+            center2[[ i ]] <- as.numeric( opt[ i ] )
+      }
+
+      pred2 <- model.pred.lsd( expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
+                               model )$mean
+
+      zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
+      #handle flat surfaces
+      zlim <- range( zMat, na.rm = TRUE )
+      if( zlim[ 1 ] == zlim[ 2 ] )
+        if( zlim[ 1 ] != 0 ) {
+          zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
+        } else
+          zlim <- c( -1, 1 )
+
+      vt2 <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
+                    xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
+                    ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
+                    theta = theta3d, phi = phi3d, ticktype = "detailed"  )
+      points( trans3d( as.numeric( opt[ SA$topEffect[ 1 ] ] ),
+                       as.numeric( opt[ SA$topEffect[ 2 ] ] ),
+                       predOpt$mean, vt2 ), col = "red", pch = 19, cex = 2 )
+      title( main = paste( "Response surface for", label, "settings" ),
+             sub = paste0( "95% confidence interval: ", varName, " = [",
+                           round( predOpt$lower, 2 ), ",",
+                           round( predOpt$upper, 2 ), "] at optimum (point)" ) )
+
+      contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
+      points( opt[ SA$topEffect[ 1 ] ], opt[ SA$topEffect[ 2 ] ],
+              col = "red", pch = 19, cex = 2 )
+      title( main = paste( "Response surface for", label, "settings" ),
+             sub = paste0( "95% confidence interval: ", varName, " = [",
+                           round( predOpt$lower, 2 ), ",",
+                           round( predOpt$upper, 2 ), "] at optimum (red dot)" ),
+             xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
+             ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
     }
 
-    pred2 <- model.pred.lsd( expand.grid( structure( center2, .Names = colnames( data$doe ) ) ),
-                             model )$mean
+    # ------ Save optimization results to disk ------
 
-    zMat <- matrix( pred2, grid3d, grid3d, byrow = swapXY )
-    #handle flat surfaces
-    zlim <- range( zMat, na.rm = TRUE )
-    if( zlim[ 1 ] == zlim[ 2 ] )
-      if( zlim[ 1 ] != 0 ) {
-        zlim <- zlim + c( - abs( zlim[ 1 ] ), abs( zlim[ 2 ] ) )
-      } else
-        zlim <- c( -1, 1 )
-
-    vt2 <- persp( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, col = "gray90",
-                  xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ], zlim = zlim,
-                  ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName,
-                  theta = theta3d, phi = phi3d, ticktype = "detailed"  )
-    points( trans3d( as.numeric( opt[ SA$topEffect[ 1 ] ] ),
-                     as.numeric( opt[ SA$topEffect[ 2 ] ] ),
-                     predOpt$mean, vt2 ), col = "red", pch = 19, cex = 1.0 )
-    title( main = paste( "Response surface for", label, "settings" ),
-           sub = paste0( "95% confidence interval: ", varName, " = [",
-                         round( predOpt$lower, 2 ), ",",
-                         round( predOpt$upper, 2 ), "] at optimum (point)" ) )
-
-    contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
-    points( opt[ SA$topEffect[ 1 ] ], opt[ SA$topEffect[ 2 ] ],
-            col = "red", pch = 19, cex = 1.5 )
-    title( main = paste( "Response surface for", label, "settings" ),
-           sub = paste0( "95% confidence interval: ", varName, " = [",
-                         round( predOpt$lower, 2 ), ",",
-                         round( predOpt$upper, 2 ), "] at optimum (red dot)" ),
-           xlab = colnames( data$doe )[ SA$topEffect[ 1 ] ],
-           ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ] )
+    write.csv( maxMin, paste0( folder, "/", outDir, "/", baseName,
+                               "_kriging_max-min_", varName, ".csv" ) )
   }
-
-  # ------ Save optimization results to disk ------
-
-  write.csv( maxMin, paste0( folder, "/", outDir, "/", baseName,
-                             "_kriging_max-min_", varName, ".csv" ) )
 
 
   cat( "\nDone...\n" )

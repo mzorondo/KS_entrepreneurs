@@ -10,7 +10,7 @@
 
 FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
                         fShare, tmpFiles, sDigits, legends, sector, folder,
-                        outDir, repName ) {
+                        outDir, repName, firmTypes ) {
 
   errThr <- 1e-10             # rounding error threshold
 
@@ -322,15 +322,14 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
                                mean( prdDecTot[[ k ]]$delta.lA2.inc.pos, na.rm = TRUE ) ),
                             ncol = 4, byrow = TRUE )
     colnames( prdGrw.stats ) <- c( "Firm #", "Avg. prod.", "Avg. growth", "Total growth" )
-    rownames( prdGrw.stats ) <- c( "Overall", "Pre-change firms", "Post-change firms",
-                                   "Incumbents", "Pre-change incumbents",
-                                   "Post-change incumbents" )
+    rownames( prdGrw.stats ) <- c( "Overall", firmTypes[1], firmTypes[2],
+                                   "Incumbents", paste( firmTypes[1], "incumbents" ),
+                                   paste( firmTypes[2], "incumbents" ) )
 
     # remove NaNs
     prdGrw.stats[ is.nan( prdGrw.stats ) ] <- 0
 
-    textplot( formatC( prdGrw.stats, digits = sDigits, format = "g" ),
-              cmar = 1.0, cex = 0.8 )
+    textplot( formatC( prdGrw.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "Productivity dynamics per firm type (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / Window = ", prdWnd,
@@ -401,14 +400,14 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
                             ncol = 7, byrow = TRUE )
     colnames( prdDec.stats ) <- c( "Total", "Within", "Between",
                                    "Cross", "Entry", "Exit", "Error" )
-    rownames( prdDec.stats ) <- c( "Overall", "(s.e.)", "Pre-change firms",
-                                   "(s.e.)", "Post-change firms", "(s.e.)" )
+    rownames( prdDec.stats ) <- c( "Overall", "(s.e.)", firmTypes[1],
+                                   "(s.e.)", firmTypes[2], "(s.e.)" )
 
     # remove NaNs
     prdDec.stats[ is.nan( prdDec.stats ) ] <- 0
 
     # absolute productivity growth log values table
-    textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0, cex = 0.8 )
+    textplot( formatC( prdDec.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "FHK decomposition of labor productivity growth (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / sample size = ",
                                              nFirms[ k ], " firms / Window = ", prdWnd,
@@ -456,7 +455,7 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
 
   barplot( bars.pos, beside = TRUE, legend.text = TRUE, axisnames = TRUE, xpd = FALSE,
            ylab = "Labor productivity growth", ylim = round( range( bars.pos ) * 1.5, 2 ) )
-  title <- paste( "FHK decomposition of productivity growth ( post-change firms )" )
+  title <- paste( "FHK decomposition of productivity growth (", firmTypes[2], ")" )
   subTitle <- paste( eval( bquote( paste0( "( Share = ", shType, " / MC runs = ", nSize,
                                            " / Window = ", prdWnd, " periods / Period = ",
                                            .( warmUp + 1 ), "-", .( nTstat ), " )" ) ) ),

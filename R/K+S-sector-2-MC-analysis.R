@@ -15,10 +15,12 @@ baseName <- "Sim1"                    # data files base name (same as .lsd file)
 nExp <- 1                             # number of experiments
 iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
-cores <- 0                            # maximum number of cores to allocate (0=all)
+cores <- 1                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
+
+firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Firm-level variables to use
 firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2",
@@ -327,7 +329,9 @@ fShare <- "f2"      # share variable to use in decomposition ("f2"=labor/"f2e"=o
 prdWnd <- 8         # FHK productivity decomposition rolling window period
 csJump <- 4         # jump between multi-step cross-section regressions
 ekOrd  <- 4         # Epanechnikov kernel order on non-parametric regression
+ekPlt <- TRUE       # plot all kernel regression fits in separate report
 
+cores <- 0          # maximum number of cores to allocate (0=all)
 repName <- ""       # report files base name (if "" same baseName)
 sDigits <- 4        # significant digits in tables
 plotRows <- 1       # number of plots per row in a page
@@ -358,14 +362,12 @@ if( ! exists( "plot_norm", mode = "function" ) ) {     # already loaded?
   source( "K+S-DN-decomposition.R" )
 }
 
-library( np, verbose = FALSE, quietly = TRUE )
-
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin
 # !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, size_bins
-# !diagnostics suppress = remove_outliers_table, all.NA, textplot
-# !diagnostics suppress = FHK_decomp, DN_decomp
+# !diagnostics suppress = remove_outliers_table, all.NA, textplot, npreg
+# !diagnostics suppress = FHK_decomp, DN_decomp, plot_epanechnikov, nCores
 
 # ====== Support stuff ======
 
@@ -424,22 +426,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   cat( "\nProcessing cases and generating MC reports...\n")
 
-  # find the maximum useful number of cores ( <= num. cores )
-  if( cores == 0 )
-    cores <- detectCores( )
-  cores <- min( cores, detectCores( ) )
-  if ( is.na( cores ) )
-    cores <- 1
-  i <- 1
-  nStats <- 10
-  while( ceiling( nStats / i ) > cores )
-    i <- i + 1
-  nCores <- ceiling( nStats / i )
-  if( cores == 1 )
-    nCores <- 1
-
   # initiate cluster for parallel loading
-  cl <- makeCluster( min( nStats, nCores ) )
+  cl <- makeCluster( nCores( cores, 10 ) )
   invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
 
   for( k in 1 : nExp ){             # do for each experiment
@@ -607,8 +595,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 "autocorr. t-1", " (s.e.)",  " (s.d.)",
                                 "autocorr. t-2", " (s.e.)",  " (s.d.)" )
 
-    textplot( formatC( key.stats, digits = sDigits, format = "g" ),
-              cmar = 1.0, cex = 0.8 )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
     title <- paste( "Monte Carlo firm-level statistics (", legends[ k ], ")" )
     subTitle <- paste( eval( bquote( paste0( "( Sample size = ", nFirms[ k ],
                                              " firms / MC runs = ", nSize,
@@ -631,13 +618,13 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   FHK_decomp( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
               fShare, tmpFiles, sDigits, legends, sector, folder,
-              outDir, repName )
+              outDir, repName, firmTypes )
 
   cat( "\nPerforming DN productivity decomposition...\n")
 
   DN_decomp( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
              tmpFiles, sDigits, legends, sector, folder,
-             outDir, repName )
+             outDir, repName, firmTypes )
 
   #
   # ------ Wage x productivity regressions ------
@@ -719,77 +706,25 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     colnames( wAregs.mc ) <- legends
     rownames( wAregs.mc ) <- wAregs.rows
 
-    # selected case to plot
-    lFit <- lFits[[ k ]][[ plot.exp[ k ] ]]
-    # nlFit <- nlFits[[ k ]][[ plot.exp[ k ] ]]
-    # redo the fitting because of a bug in np package
-    # npreg & npplot must be executed in sequence
-    nlFit <- npreg( lrwAvg2 ~ lA2, lFit$model,
-                    ckerorder = ekOrd, ckertype = "epanechnikov" )
-
-    # get non-parametric results and bootstrap standard errors
-    nlPlot <- plot( nlFit, plot.behavior = "data", plot.errors.method = "bootstrap",
-                    plot.errors.quantiles = c( ( 1 - CI ) / 2, 1 - ( 1 - CI ) / 2 ) )
-    xyVal <- data.frame( cbind( nlPlot$r1$eval[ , 1 ],
-                                nlPlot$r1$mean,
-                                nlPlot$r1$mean + nlPlot$r1$merr[ , 1 ],
-                                nlPlot$r1$mean + nlPlot$r1$merr[ , 2 ]) )
-    colnames( xyVal ) <- c( "x", "y", "ciLo", "ciHi" )
-    xyVal <- subset( xyVal, x > 0.01 & y > 0.01 & ciLo > 0.01 & ciHi > 0.01 )
-
-    # plot base chart
-    plot( xyVal$x, xyVal$y, type = "l", col = "white",
-          xlim = c( max( 0, min( xyVal$x ) ), max( xyVal$x ) ),
-          ylim = c( max( 0, min( xyVal$ciLo ) ), max( xyVal$ciHi ) ),
-          xlab = "Log productivity", ylab = "Log real average wage" )
-
-    # plot confidence interval area
-    polygon( c( xyVal$x, rev( xyVal$x ) ),
-             c( xyVal$ciLo, rev( xyVal$ciHi ) ),
-             col = "gray80", border = NA )
-
-    # plot data
-    # points( lFit$model, pch="." )
-
-    # plot regression lines
-    lines( xyVal[ , 1 : 2 ], type = "l", lwd = 2 )
-    abline( lFit, lty = 2 )
-
-    # plot regression info boxes and legends
-    legend( x = "topleft", legend = c( paste( "Non-parametric",
-                                              sprintf( "(R2 = %.2f)",
-                                                       nlFit$R2 ) ),
-                                       paste( "Parametric",
-                                              sprintf( "(R2 = %.2f)",
-                                                       summary( lFit )$r.squared ) ) ),
-            inset = 0.03, cex = 0.8, lty = c( 1, 2 ), lwd = c( 2, 1 ), adj = 0.05 )
-
-    legend( x = "bottomright", legend = c( "Parametric fit:",
-                                           sprintf( "beta = %.4f",
-                                                    coef( summary( lFit ) )[ 2, 1 ] ),
-                                           sprintf( "(s.e.) = %.4f",
-                                                    coef( summary( lFit ) )[ 2, 2 ] ),
-                                           sprintf( "(p-value) = %.4f",
-                                                    coef( summary( lFit ) )[ 2, 4 ] ) ),
-            inset = 0.03, cex = 0.8, adj = 0.1 )
-    title <- paste( "Regression of wage on productivity (", legends[ k ], ")" )
-    subTitle <- eval( bquote( paste0( "( Sample size = ",
-                                      wAregs[[ k ]][ plot.exp[ k ], "Firms" ],
-                                      " firms / MC run = ", plot.exp[ k ],
-                                      " / Bandwidth = ",
-                                      wAregs[[ k ]][ plot.exp[ k ], "Bandwidth" ],
-                                      " / CI = ", CI,
-                                      " / Cross-section = ", min( steps ), "-",
-                                      max( steps ), " by ", csJump, " )" ) ) )
-    title( main = title, sub = subTitle )
+    # plot selected case
+    plot_epanechnikov( lFits[[ k ]][[ plot.exp[ k ] ]], ekOrd = ekOrd, CI = CI,
+                       xlab = "Log productivity", ylab = "Log real average wage",
+                       tit = paste( "Regression of wage on productivity (", legends[ k ], ")" ),
+                       subtit = eval( bquote( paste0( "( Sample size = ",
+                                                      wAregs[[ k ]][ plot.exp[ k ], "Firms" ],
+                                                      " firms / MC run = ", plot.exp[ k ],
+                                                      " / Bandwidth = ",
+                                                      wAregs[[ k ]][ plot.exp[ k ], "Bandwidth" ],
+                                                      " / CI = ", CI,
+                                                      " / Cross-section = ", min( steps ), "-",
+                                                      max( steps ), " by ", csJump, " )" ) ) ) )
   }
 
   # remove NaNs
   wAregs.mc[ is.nan( wAregs.mc ) ] <- NA
 
   # plot MC table
-  textplot( formatC( wAregs.mc, digits = sDigits, format = "g" ),
-            cmar = 1.0, cex = 0.8 )
+  textplot( formatC( wAregs.mc, digits = sDigits, format = "g" ), cmar = 1.0 )
   title <- paste( "Monte Carlo regressions summary" )
   subTitle <- eval( bquote( paste0( "( Sample size = ", sum( nFirms ),
                                     " firms / MC runs = ", nSize,
@@ -800,6 +735,45 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # write table to the disk as CSV file for Excel
   write.csv( wAregs.mc, quote = FALSE,
              paste0( folder, "/", outDir, "/", repName, "_firm2_wAregs.csv" ) )
+
+  # ------ Save Epanechnikov regression report ------
+
+  if( ekPlt ) {
+
+    cat( "\nGenerating regression report...\n")
+
+    # Close main plot file
+    dev.off()
+
+    # Select type of output
+    if( raster ){
+      # Open PNG (bitmap) files for output
+      png( paste0( folder, "/", outDir, "/", repName, "_np_regr_%d.png" ),
+           width = plotW, height = plotH, units = "in", res = res )
+
+    } else {
+      # Open PDF plot file for output
+      pdf(paste0( folder, "/", outDir, "/", repName, "_np_regr.pdf" ),
+          width = plotW, height = plotH )
+      par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+    }
+
+    # Plot all regression fits
+
+    for( k in 1 : nExp )                                  # for each experiment
+      for( j in 1 : nSize )                               # for each MC case
+        plot_epanechnikov( lFits[[ k ]][[ j ]], ekOrd = ekOrd, CI = CI,
+                           xlab = "Log productivity", ylab = "Log real average wage",
+                           tit = paste( "Regression of wage on productivity (", legends[ k ], ")" ),
+                           subtit = eval( bquote( paste0( "( Sample size = ",
+                                                          wAregs[[ k ]][ j, "Firms" ],
+                                                          " firms / MC run = ", j,
+                                                          " / Bandwidth = ",
+                                                          wAregs[[ k ]][ j, "Bandwidth" ],
+                                                          " / CI = ", CI,
+                                                          " / Cross-section = ", min( steps ), "-",
+                                                          max( steps ), " by ", csJump, " )" ) ) ) )
+  }
 
 
   stopCluster( cl )
