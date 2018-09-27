@@ -86,11 +86,21 @@ se <- function( x, na.rm = TRUE ){
 }
 
 # Rounding and formatting numbers for tables
-fmt <- function( x, digits = def.digits )
-  format( round( x, digits = digits ), nsmall = digits )
+fmt <- function( x, digits = def.digits, signif = NULL, scipen = NA ) {
+  if( is.numeric( x ) ) {
+    return( format( round( x, digits = digits ),
+                    nsmall = digits, digits = signif, scientific = scipen ) )
+  }
+  if( is.data.frame( x ) ) {
+    for( i in 1 : ncol( x ) )
+      if( is.numeric( x[ , i ] ) )
+        x[ , i ] <- round( x[ , i ], digits = digits )
+      return( format( x, nsmall = digits, digits = signif, scientific = scipen ) )
+  }
+  stop( "Cannot format non-numeric data" )
+}
 
 # Define plot window y limits
-
 findYlim <- function( yMin, yMax, zero = FALSE ) {
   ylim <- c( yMin - botMargin * ( yMax - yMin ),
              yMax + topMargin * ( yMax - yMin ) )

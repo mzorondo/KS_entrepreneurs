@@ -4,9 +4,9 @@
 #
 #	Several files are required to run:
 #		folder/basename_XX_YY.csv		  : DoE specification from LSD
-#		folder/basename_XX_YY_WWW.res	  : DoE response from R
-#		folder/basename.lsd				  : LSD configuration with default values
-#		folder/basename.sa		  : factor sensitivity test ranges from LSD
+#		folder/basename_XX_YY_WWW.res : DoE response from R
+#		folder/basename.lsd			  	  : LSD configuration with default values
+#		folder/basename.sa		        : factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 

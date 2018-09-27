@@ -3,7 +3,7 @@
 	MAIN K+S LSD MODEL
 	------------------
 	
-	VERSION: 4.0 - Product differentiation
+	VERSION: 4.2 - Product differentiation
 
 	This is the topmost code file for the K+S coded in LSD. 
 	All remaining code files are loaded below.

@@ -3,12 +3,12 @@
 # ------------------- Polynomial Regression OLS DoE analysis ------------------
 #
 #	Several files are required to run:
-#		folder/basename_XX_YY.csv		: DoE specification from LSD
-#		folder/basename_YY+1_ZZ.csv		: external validation from LSD (optional)
-#		folder/basename_XX_YY_WWW.csv	: DoE response from from R
+#		folder/basename_XX_YY.csv	    	: DoE specification from LSD
+#		folder/basename_YY+1_ZZ.csv	  	: external validation from LSD (optional)
+#		folder/basename_XX_YY_WWW.csv 	: DoE response from R
 #		folder/basename_YY+1_ZZ_WWW.csv	: ext. validation response from R (optional)
-#		folder/basename.lsd				: LSD configuration with default values
-#		folder/basename_sens.txt		: factor sensitivity test ranges from LSD
+#		folder/basename.lsd			      	: LSD configuration with default values
+#		folder/basename.sa        	  	: factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 
