@@ -185,8 +185,7 @@ void MACRO(void)									// Calcolo variabili macro
 		CPI(1) = 0.01;
 	}
 
-	dCPIlim = (CPI(1) - CPI(2)) / CPI(2);
-	dCPI(1) = log(CPI(1)) - log(CPI(2));
+	dCPI(1) = (CPI(1) - CPI(2)) / CPI(2);
 	
 	Creal = C / CPI(1);
 	
@@ -271,20 +270,16 @@ void MACRO(void)									// Calcolo variabili macro
 	else 
 		PLOG( "\n ERROR: Am <= 0 (t=%d)!", t );
 
-	if ( dCPIlim > CPI(2) * mLim )						// Limito variabilita componenti salario ed evito
-		dCPIlim = CPI(2) * mLim;						// divisioni per zero!
 	if ( dAm > Am(2) * mLim )
 		dAm = Am(2) * mLim;
 	if ( d_U > U(2) * mLim )
 		d_U = U(2) * mLim;
-	if ( dCPIlim < - CPI(2) * mLim )
-		dCPIlim = - CPI(2) * mLim;
 	if ( dAm < - Am(2) * mLim )
 		dAm = - Am(2) * mLim;
 	if ( d_U < - U(2) * mLim )
 		d_U = - U(2) * mLim;
 
-	dwLim = psi1 * dCPIlim + psi2 * dAm - psi3 * d_U;	// Salario nominale
+	dwLim = psi1 * dCPI(1) + psi2 * dAm - psi3 * d_U;	// Salario nominale
 	
 	// if LSD labor market is generating heterogeneous wages, stop here
 	if ( flagHeterWage == 0 )

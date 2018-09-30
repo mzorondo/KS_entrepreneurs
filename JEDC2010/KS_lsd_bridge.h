@@ -800,12 +800,6 @@ CPI first difference (in log).
 */
 RESULT( V_O_COUNTRYS( PARENT, dCPI, 1 ) )
 
-EQUATION( "dCPIlim" )
-/*
-Consumption Price Index rate of change (bounded)
-*/
-RESULT( V_COUNTRYS( PARENT, dCPIlim ) )
-
 EQUATION( "InnTot" )
 /*
 Percentage of firms that succesfully innovate in sector 1

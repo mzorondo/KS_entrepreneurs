@@ -41,7 +41,7 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VS( CONSMKTL1, "dCPIlim" );			// inflation variation
+	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
 	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 

@@ -26,7 +26,7 @@ void INITIALIZE(void)
 	iNet = Sav = 0;
 	Gtot = GonGDP = Gbail = 0;
 	Tax = Def = Deb = DefGDP = DebGDP = countDeb = 0;
-	dCPIlim = dAm = d_U = dwLim = Am2sd = A2logm = 0;
+	dAm = d_U = dwLim = Am2sd = A2logm = 0;
 
 	LD = L1tot = L1rdTot = L2tot = L1dTot = L2dTot = 0;
 	B2tot = 0;

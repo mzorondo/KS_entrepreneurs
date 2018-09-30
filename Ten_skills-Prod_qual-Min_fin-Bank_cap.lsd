@@ -323,10 +323,9 @@ Label Root
 			Var: S2tot
 			Var: SItot
 			Var: W2
-			Var: Deb2tot
 			Var: CPI
 			Var: dCPI
-			Var: dCPIlim
+			Var: Deb2tot
 			Var: f2critChg
 			Var: f2postChg
 			Var: fires2
@@ -894,10 +893,9 @@ Var: Q2u 0 s + n n
 Var: S2tot 0 s + n n
 Var: SItot 0 s + n n
 Var: W2 0 s + n n
-Var: Deb2tot 0 s + n n
 Var: CPI 1 s + n n	1
 Var: dCPI 1 s + n n	0
-Var: dCPIlim 0 n + n n
+Var: Deb2tot 0 s + n n
 Var: f2critChg 1 n + n n	0
 Var: f2postChg 1 s + n p	0
 Var: fires2 0 n + n n
@@ -3277,14 +3275,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Deb2tot
-Total Debt of sector 2.
-
-'Debtot2' appears in the equation for: (Never Used).
-_INIT_
-
-END_DESCRIPTION
-
 Variable_CPI
 Consumption Price Index.
 
@@ -3301,10 +3291,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_dCPIlim
-Consumption Price Index rate of change (bounded)
+Variable_Deb2tot
+Total Debt of sector 2.
+
+'Debtot2' appears in the equation for: (Never Used).
 _INIT_
- All 1 instances equal to 0.
+
 END_DESCRIPTION
 
 Variable_f2critChg

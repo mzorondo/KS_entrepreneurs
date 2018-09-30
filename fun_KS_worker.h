@@ -414,7 +414,7 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VS( CONSMKTL2, "dCPIlim" );			// inflation variation
+	v[5] = VLS( CONSMKTL2, "dCPI", 1 );			// inflation variation
 	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
 	v[7] = VLS( PARENT, "dUe", 1 );			// unemployment variation
 	

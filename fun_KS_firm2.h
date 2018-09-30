@@ -303,7 +303,7 @@ else
 				v[3] = VS( LABMKTL2, "psi3" );	// unemploym. adjust. parameter
 				v[4] = VS( LABMKTL2, "psi4" );	// firm prod. adjust. parameter
 				v[11] = VS( LABMKTL2, "psi5" );	// firm vacancy booster param.
-				v[5] = VS( PARENT, "dCPIlim" );	// inflation variation
+				v[5] = VLS( PARENT, "dCPI", 1 );// inflation variation
 				v[6] = VS( GRANDPARENT, "dAm");// general productivity variat.
 				v[7] = VLS( LABMKTL2, "dUe", 1 );	// unemployment variation
 				// notional productivity variation (firm), consider entrants

@@ -371,7 +371,6 @@ double DebRestTot2;				// Total debt restriction accumulator in sector 2
 double Gbail;				// government total bailout expenses
 double GbailB;					// government bailout expenses with banks
 double LSe;						// Effective labor supply
-double dCPIlim;
 double dAm;
 double d_U;
 double Umean;
