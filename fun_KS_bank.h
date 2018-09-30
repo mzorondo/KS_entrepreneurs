@@ -42,7 +42,7 @@ else
 RESULT( v[0] )	
 
 
-EQUATION( "_TCfree1" )
+EQUATION( "_TC1free" )
 /*
 Minimum bank total credit supply to firms in sector 1
 */
@@ -67,7 +67,7 @@ WRITE_1A_COUNTRYS( GRANDPARENT, TCfree1, k, v[0] );
 RESULT( v[0] )
 
 
-EQUATION( "_TCfree2" )
+EQUATION( "_TC2free" )
 /*
 Maximum bank total credit supply to firms in sector 2
 */
@@ -178,13 +178,13 @@ v[1] = V( "_PiB" );										// net profit (loss)
 v[0] = CURRENT + v[1];									// update net worth
 
 // government rescue bank when equity is below minimum
-if ( v[0] < 0 && VS( GRANDPARENT, "flagC" ) >= 4 )
+if ( v[0] < 0 )
 {
 	v[2] = V( "_fd" );									// desired market share
 	v[3] = V( "_Loans" );								// bank loans
 	v[4] = VS( PARENT, "NWb0" );						// initial banks capital
 	v[5] = VS( PARENT, "tauB" );						// capital adequacy rate
-	v[6] = VLS( CAPMKTL2, "ppi", 1 );					// inflation index
+	v[6] = VLS( CAPMKTL2, "PPI", 1 );					// inflation index
 	
 	v[7] = v[2] * v[4] * v[6] + v[5] * v[3];			// capital requirements
 	v[8] = - v[0] + v[7];								// government bailout

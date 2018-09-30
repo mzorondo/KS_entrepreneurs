@@ -18,11 +18,11 @@ Interest rate set by the central bank (prime rate)
 v[0] = CURRENT;											// last period rate
 v[1] = V( "rT" );										// target interest rate
 v[2] = V( "gammaPi" );									// inflation sensitivity
-v[3] = VLS( CONSMKTL1, "diff_cpi", 1 );					// inflation rate (cpi)
+v[3] = VLS( CONSMKTL1, "dCPI", 1 );					// inflation rate (CPI)
 v[4] = V( "piT" );										// inflation rate target
 v[5] = V( "gammaU" );									// unemployment sensitivity
 v[6] = VLS( LABMKTL1, "Ue", 1 );						// unemployment rate
-v[7] = V( "UT" );										// unemployment target
+v[7] = V( "Ut" );										// unemployment target
 v[8] = V( "rAdj" );										// rate adjustment step
 
 switch ( ( int ) VS( PARENT, "flagPrimeRule" ) )		// prime rate rule
@@ -80,9 +80,9 @@ Unemployment benefit rate on average wages applied by government
 
 v[1] = V( "phiT" );										// target unemployment benefit
 v[2] = VS( PARENT, "Def" );								// gov. deficit in t-1
-v[3] = VS( PARENT, "GDPm" );							// monetary GDP in t-1
+v[3] = VS( PARENT, "GDPnom" );							// monetary GDP in t-1
 v[4] = V( "defRule" );									// deficit rule ratio
-v[5] = VLS( PARENT, "diff_GDP", 1 );					// growth rate in t-2
+v[5] = VLS( PARENT, "dGDP", 1 );					// growth rate in t-2
 v[6] = VS( PARENT, "Deb" );								// gov. debt in t-1
 v[7] = V( "debRule" );									// debt rule ratio
 v[8] = V( "rAdj" );										// rate adjustment step

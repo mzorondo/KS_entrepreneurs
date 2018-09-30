@@ -21,7 +21,7 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Worker-level variables to use
-workerVar <- c( "_rw", "_s", "_Tu" )
+workerVar <- c( "_wReal", "_s", "_Tu" )
 addWorkerVar <- c( "normRW", "normSK", "normTU", "normRWgrow", "normSKgrow", "normTUgrow" )
 
 # Temporary data file suffix
@@ -138,10 +138,10 @@ readExp <- function( exper ) {
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                   # for all MC samples (files)
     for( i in 1 : nTsteps ){              # all time steps
-      rw <- as.vector( mc[ i, "rw", , m ] )
-      rw <- rw[ is.finite( rw ) ]
-      rw <- rw[ rw > 0 ]
-      mean.rw <- mean( rw, na.rm = TRUE )
+      wReal <- as.vector( mc[ i, "wReal", , m ] )
+      wReal <- wReal[ is.finite( wReal ) ]
+      wReal <- wReal[ wReal > 0 ]
+      mean.wReal <- mean( wReal, na.rm = TRUE )
 
       s <- as.vector( mc[ i, "s", , m ] )
       s <- s[ is.finite( s ) ]
@@ -153,23 +153,23 @@ readExp <- function( exper ) {
       Tu <- Tu[ Tu >= 0 ]
       mean.Tu <- mean( Tu, na.rm = TRUE )
 
-      if( ! is.finite( mean.rw ) ) mean.rw <- 0
+      if( ! is.finite( mean.wReal ) ) mean.wReal <- 0
       if( ! is.finite( mean.s ) ) mean.s <- 0
       if( ! is.finite( mean.Tu ) ) mean.Tu <- 0
 
       for( j in 1 : nWorkers ){           # and all workers (instances)
 
         # Change zero values to NA to avoid atifacts in statistics
-        if( mc[ i, "rw", j, m ] <= 0 )
-          mc[ i, "rw", j, m ] <- NA
+        if( mc[ i, "wReal", j, m ] <= 0 )
+          mc[ i, "wReal", j, m ] <- NA
         if( mc[ i, "s", j, m ] <= 0 )
           mc[ i, "s", j, m ] <- NA
         if( mc[ i, "Tu", j, m ] < 0 )
           mc[ i, "Tu", j, m ] <- NA
 
         # Normalization of variables using the period average size
-        if( mean.rw != 0 )
-          mc[ i, "normRW", j, m ] <- mc[ i, "rw", j, m ] / mean.rw
+        if( mean.wReal != 0 )
+          mc[ i, "normRW", j, m ] <- mc[ i, "wReal", j, m ] / mean.wReal
         if( mean.s != 0 )
           mc[ i, "normSK", j, m ] <- mc[ i, "s", j, m ] / mean.s
         if( mean.Tu != 0 )
@@ -346,7 +346,7 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
@@ -412,7 +412,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # initiate cluster for parallel loading
   cl <- makeCluster( nCores( cores, 6 ) )
-  invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
+  invisible( clusterEvalQ( cl, source( "KS-support-functions.R" ) ) )
 
   wData <- sData <- tData <- nwData <- nsData <- ntData <-
     nwgData <- nsgData <- ntgData <- list( )
@@ -429,7 +429,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create data & statistics vectors ------
     #
 
-    wData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "rw", ] ) )
+    wData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "wReal", ] ) )
     sData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "s", ] ) )
     tData[[ k ]] <- as.vector( pool[ TmaskStat, "Tu", ] )
     nwData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normRW", ] ) )
@@ -617,7 +617,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      wData <- logNA( mc[ TmaskStat, "rw", , l ] )
+      wData <- logNA( mc[ TmaskStat, "wReal", , l ] )
       sData <- logNA( mc[ TmaskStat, "s", , l ] )
       tData <- logNA( mc[ TmaskStat, "Tu", , l ] )
       nwgData <- mc[ TmaskStat, "normRWgrow", , l ]

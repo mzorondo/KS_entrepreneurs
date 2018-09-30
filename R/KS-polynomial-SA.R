@@ -1,14 +1,14 @@
 #*******************************************************************************
 #
-# ---------------------------- Kriging DoE analysis ---------------------------
+# ------------------- Polynomial Regression OLS DoE analysis ------------------
 #
 #	Several files are required to run:
-#		folder/basename_XX_YY.csv		    : DoE specification from LSD
-#		folder/basename_YY+1_ZZ.csv		  : external validation from LSD (optional)
+#		folder/basename_XX_YY.csv	    	: DoE specification from LSD
+#		folder/basename_YY+1_ZZ.csv	  	: external validation from LSD (optional)
 #		folder/basename_XX_YY_WWW.csv 	: DoE response from R
 #		folder/basename_YY+1_ZZ_WWW.csv	: ext. validation response from R (optional)
-#		folder/basename.lsd			       	: LSD configuration with default values
-#		folder/basename.sa		          : factor sensitivity test ranges from LSD
+#		folder/basename.lsd			      	: LSD configuration with default values
+#		folder/basename.sa        	  	: factor sensitivity test ranges from LSD
 #
 #*******************************************************************************
 
@@ -29,12 +29,12 @@ savDat <- TRUE                        # save processed data files and re-use if 
 onlyCross <- FALSE                    # use only cross validation to select model
 optimPar <- FALSE                     # find optimized parameters (default: max/min)
 
-# Force selection of specific trend model and correlation function (0=auto)
-trendModel <- 0                       # trend model (1=constant / 2=1st order polynomial)
-covModel <- 0                         # 1=Matern5/2 / 2=Matern3/2 / 3=Gaussian / 4=expon. /5=power exp.
+# Force selection of specific model (0=auto)
+orderModel <- 0                       # polynomial model order (0=auto)
+interactModel <- 0                    # polynomial model order interactive terms (0=auto/1=no/2=yes)
 
 # Other model specific settings
-krigingSA <- FALSE                    # use kriging specific SA algorithm
+olsSignif <- 0.20                     # minimum significance considered in OLS regression
 
 # Flags for removing outliers from DoE & validation samples (use with care!)
 remOutl <- FALSE                      # remove outliers from DoE & validation samples?
@@ -43,6 +43,7 @@ limOutl <- 10                         # limit deviation (number of standard devi
 # General flags
 extWgth <- 0.5                        # weight of external error measures on model selection (0-1)
 conf <- 0.95                          # confidence level to use
+smoothing <- 1e5                      # HP filter smoothing factor (lambda)
 saSamples <- 1000                     # number of samples in sensitivity analysis
 
 # Parameters for variables creation and results evaluation
@@ -67,7 +68,7 @@ plotH <- 7       					            # plot window height
 # 3D surfaces visualization control
 grid3d <- 25                          # density for 3D wireframe plots
 surf3d <- FALSE                       # ask the user to adjust a 3D perspective of response surface
-theta3d <- 330 #40                         # horizontal view angle
+theta3d <- 310                        # horizontal view angle
 phi3d <- 30                           # vertical view angle
 
 
@@ -79,7 +80,7 @@ options( warn = -1 )
 
 # ==== Log start mark ====
 
-cat( "\nKriging DoE analysis\n====================\n" )
+cat( "\nOLS DoE analysis\n================\n" )
 cat( "\n", as.character( Sys.time( ) ), "-> Start processing...\n\n" )
 startTime <- proc.time( )       # register current time
 
@@ -129,28 +130,26 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 
 # remove warnings for support functions
-# !diagnostics suppress = fit_subbotin, textplot, fmt, remove_outliers, log0, logNA
-# !diagnostics suppress = persp3d, rgl.snapshot, rgl.close, hpfilter
+# !diagnostics suppress = textplot, fmt, log0, logNA, hpfilter
+# !diagnostics suppress = persp3d, rgl.snapshot, rgl.close
 
-
-# ==== Aggregated variables to use ====
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
-              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
-              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ireal", "Deb1tot", "Deb2tot",
+              "NWb", "NW1tot", "NW2tot", "S1tot", "S2tot", "Am", "Am2avgPreChg",
+              "Am2avgPosChg", "w", "wReal", "w2realPreChg", "w2realPosChg",
+              "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
               "Loans", "Bda", "W1", "W2", "B2" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
-                                "nent1", "nent2", "next1", "next2", "f2postChg",
-                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
-                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
-                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
-                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
-                                "qAvgPreChg2", "qAvgPostChg2" ) )
+aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dAm", "F1", "F2",
+                                "n1ent", "n2ent", "n1ext", "n2ext", "f2postChg",
+                                "H1", "H2", "ImiTot", "InnTot", "Mu2avg", "r",
+                                "U", "Ue", "V", "Lent", "Lext", "part", "tenure",
+                                "dw", "wGini", "wSD", "sTavg", "sVavg",
+                                "Am2sdPreChg", "Am2sdPosChg", "CPI", "q2avg",
+                                "q2preChg", "q2posChg" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
               "rec_num", "rec_dur", "rec_loss" )
 
@@ -160,7 +159,7 @@ if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
   stop( "Invalid variable selected" )
 
 
-# ====== Function to evaluate the selected variables to 2D dataset (pool = TRUE) ======
+# ====== Function to evaluate the selected variables to 2D dataset (merge = TRUE) ======
 
 eval.vars <- function( data, vars ) {
 
@@ -211,18 +210,18 @@ eval.vars <- function( data, vars ) {
       # Mark crises periods (= 1) when GDP growth is less than -3%
       temp[ 1 ] <- 0;
       for( i in 2 : tsteps ) {
-        if( data[ i, "diff_GDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
+        if( data[ i, "dGDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
       }
       data[ , var ] <- mean( temp )
 
     } else if( var == "GDP_sd" ) {   # add the GDP std. dev. variable to data set
 
-      data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
+      data[ , var ] <- sd( data[ , "dGDP" ], na.rm = TRUE )
 
     } else if( var == "rec_num" ) {   # add the total crisis recovery number, duration & losses
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( data[ , "diff_GDP" ], smoothing )$trend[ , 1 ]
+      growthTrend <- hpfilter( data[ , "dGDP" ], smoothing )$trend[ , 1 ]
 
       # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
@@ -242,7 +241,7 @@ eval.vars <- function( data, vars ) {
             costCrisis <- costCrisis + gap
           }
         }
-        if( ! recovery && data[ i, "diff_GDP" ] < crisisTh && i > crisisPre ) {
+        if( ! recovery && data[ i, "dGDP" ] < crisisTh && i > crisisPre ) {
           recovery <- TRUE
           timeCrisis <- i
           costCrisis <- 0
@@ -281,18 +280,18 @@ data <- read.doe.lsd( folder, baseName, varName, does = doeNum,
 
 # ====== Select the best Kriging model ======
 
-cat( "Estimating Kriging models...\n")
+cat( "Estimating polynomial models...\n")
 
-model <- kriging.model.lsd( data, ext.wgth = extWgth, trendModel = trendModel,
-                            covModel = covModel, digits = 3 )
+model <- polynomial.model.lsd( data, ext.wgth = extWgth, ols.sig = olsSignif,
+                               orderModel = orderModel,
+                               interactModel = interactModel, digits = 3 )
 
 
 # ====== Sensitivity analysis for best model ======
 
 cat( "Calculating sensitivity analysis...\n\n" )
 
-SA <- sobol.decomposition.lsd( data, model, krig.sa = krigingSA,
-                               sa.samp = saSamples )
+SA <- sobol.decomposition.lsd( data, model, sa.samp = saSamples )
 
 
 # ====== Generate response surface 3D data for plotting ======
@@ -324,14 +323,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # Select type of output
   if( raster ){
     # Open PNG (bitmap) files for output
-    png( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName, "_%d.png" ),
+    png( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, "_%d.png" ),
          width = plotW, height = plotH, units = "in", res = res )
 
   } else {
     # Open PDF plot file for output
-    pdf( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName, ".pdf" ),
+    pdf( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, ".pdf" ),
          width = plotW, height = plotH )
-    par( mfrow = c ( plotRows, plotCols ) )           # define plots per page
+    par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
   }
   options( scipen = 5 )                               # max 5 digits
 
@@ -341,14 +340,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ------ Model comparison table ------
 
   textplot( fmt( model$comparison ), rmar = 1, cmar = 1.5 )
-  title( main = "Comparison of alternative kriging models",
-         sub = "Q2: cross validation Q2 ( higher is better )\nRMSE/MAE/RMA: external validation RMSE/MAE/RMA ( lower is better )" )
+  title( main = "Comparison of alternative polynomial models",
+         sub = "Q2: cross validation ( higher is better )\nRMSE/MAE/RMA: external validation RMSE/MAE/RMA ( lower is better )" )
 
   # ------ Model estimation table ------
 
-  textplot( model$estimation.std, show.colnames = FALSE, cmar = 2, rmar = 1 )
-  title( main = "Kriging meta-model estimation (standardized)",
-         sub = paste0( "Variables rescaled to [0,1] / Average 95% CI = +/- ",
+  textplot( model$estimation.std, cmar = 2, rmar = 1 )
+  title( main = "Polynomial meta-model estimation (standardized)",
+         sub = paste0( "All variables rescaled to [0,1] / Average 95% CI = +/- ",
                        round( response$avgCIdev, digits = 2 ), "\nPredicted output at defaults: ",
                        varName, " = ", round( response$default$mean, digits = 2 ), ", 95% CI = [",
                        round( response$default$lower, digits = 2 ), ",",
@@ -358,9 +357,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ------ Save model estimation to disk ------
 
   write.csv( model$comparison, paste0( folder, "/", outDir, "/", baseName,
-                                       "_kriging_models_", varName, ".csv" ) )
+                                       "_poly_models_", varName, ".csv" ) )
   write.csv( model$estimation.std, paste0( folder, "/", outDir, "/", baseName,
-                                           "_kriging_estimation_", varName, ".csv" ) )
+                                           "_poly_estimation_", varName, ".csv" ) )
 
   # ------ Sobol sensitivity analysis table ------
 
@@ -383,7 +382,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   # ------ Save Sobol SA results to disk ------
 
   write.csv( SA$sa, paste0( folder, "/", outDir, "/", baseName,
-                            "_kriging_Sobol_", varName, ".csv" ) )
+                            "_poly_Sobol_", varName, ".csv" ) )
 
   # ------ 2D response surface ------
 
@@ -458,9 +457,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                  ylab = colnames( data$doe )[ SA$topEffect[ 2 ] ], zlab = varName )
         readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
         if( raster )
-          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_kriging_", varName,"_%d.png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_poly_", varName, "_%d.png" ) )
         else
-          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_kriging_3d_", varName, ".png" ) )
+          rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_poly_3d_", varName, ".png" ) )
         rgl.close( )
       }
     }
@@ -503,7 +502,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
 
-  # ====== Optimize the kriging meta-model parameters ======
+  # ====== Optimize the polynomial meta-model parameters ======
 
   if( optimPar ) {
 
@@ -536,7 +535,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       }
 
       textplot( print, show.colnames = FALSE )
-      title( main = paste( "Settings for", label, "kriging meta-model" ),
+      title( main = paste( "Settings for", label, "polynomial meta-model" ),
              sub = paste( "Predicted output at optimal setting:",
                           varName, "=", round( predOpt$mean, digits = 2 ) ) )
 
@@ -580,7 +579,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       title( main = paste( "Response surface for", label, "settings" ),
              sub = paste0( "95% confidence interval: ", varName, " = [",
                            round( predOpt$lower, 2 ), ",",
-                           round( predOpt$upper, 2 ), "] at optimum (point)" ) )
+                           round( predOpt$upper, 2 ), "] at optimum (red dot)" ) )
 
       contour( response$grid[[ 1 ]], response$grid[[ 2 ]], zMat, nlevels = 12 )
       points( opt[ SA$topEffect[ 1 ] ], opt[ SA$topEffect[ 2 ] ],
@@ -596,7 +595,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Save optimization results to disk ------
 
     write.csv( maxMin, paste0( folder, "/", outDir, "/", baseName,
-                               "_kriging_max-min_", varName, ".csv" ) )
+                               "_poly_max-min_", varName, ".csv" ) )
   }
 
 

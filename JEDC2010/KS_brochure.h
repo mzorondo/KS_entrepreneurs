@@ -16,9 +16,6 @@ void BROCHURE(void)						// Calcolo competitivita industria macchinari + invio b
 		if (newbroch == 0)
 			newbroch++;
 		
-		if (f1(2, i)>f1max)													// Se f1max < 1 c'e antitrust
-			newbroch = 0;
-			
 		while (newbroch > 0)
 		{
 			rni = DRAW_FIRM( 2, false );									// random draw operating firms

@@ -1310,7 +1310,7 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
   bins1 <- hist( xx[ , 1 ], breaks = bins, plot = F ) # define bins limits
   bins2 <- hist( xx[ , 2 ], breaks = bins, plot = F )
 
-  sAvg1 <- sAvg2 <- sLagAvg <- gAvg <- gSD <- vector( "numeric" )
+  s1avg <- s2avg <- sLagAvg <- gAvg <- gSD <- vector( "numeric" )
 
   # do it first for Gibrat stats (reference is s(t-1))
   j <- 1                                 # start reading first obs
@@ -1326,7 +1326,7 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
     }
 
     # calculate average of size (t/t-1), growth rate and SD of growth for each bin
-    sAvg1 <- append( sAvg1, mean( set[ , 1 ] ) )
+    s1avg <- append( s1avg, mean( set[ , 1 ] ) )
     sLagAvg <- append( sLagAvg, mean( set[ , 2 ] ) )
   }
 
@@ -1344,10 +1344,10 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
     }
 
     # calculate average of size (t/t-1), growth rate and SD of growth for each bin
-    sAvg2 <- append( sAvg2, mean( set[ , 1 ] ) )
+    s2avg <- append( s2avg, mean( set[ , 1 ] ) )
     gAvg <- append( gAvg, mean( set[ , 3 ] ) )
     gSD <- append( gSD, log( sd( set[ , 3 ] ) ) )
   }
 
-  return( list( sAvg1 = sAvg1, sAvg2 = sAvg2, sLagAvg = sLagAvg, gAvg = gAvg, gSD = gSD ) )
+  return( list( s1avg = s1avg, s2avg = s2avg, sLagAvg = sLagAvg, gAvg = gAvg, gSD = gSD ) )
 }

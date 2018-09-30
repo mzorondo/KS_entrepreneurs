@@ -22,7 +22,6 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 
 h = VS( GRANDPARENT, "flagWorkerSkProd" );		// how skills affect product.?
 v[2] = V( "_vintage" );							// worker current vintage
-v[3] = VS( GRANDPARENT, "flagFirmLBU" );		// firm-level learning-by-use
 
 // identify worker-specific vintage
 if ( v[2] > 0 )									// valid vintage?
@@ -32,49 +31,29 @@ if ( v[2] > 0 )									// valid vintage?
 }
 else											// no associated vintage
 {
-	v[4] = VS( CONSMKTL2, "topVint2" );			// top productivity vintage
-	i = T0( v[4] ) - 1;
-	j = FIRM1( v[4] ) - 1;
+	v[3] = VS( CONSMKTL2, "topVint" );			// top productivity vintage
+	i = T0( v[3] ) - 1;
+	j = FIRM1( v[3] ) - 1;
 }
 
 // select the right skills for the case
 if ( v[2] > 0 )									// valid vintage?
-{
-	if ( v[3] )									// if firm level learning is on
-	{	
-		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		k = VS( cur, "ID2" ) - 1;				// employer ID
-		v[1] = V_3A_COUNTRYS( GRANDPARENT, s2A2, i, j, k );
-		if ( h > 1 )							// use normalized tenure skills?
-			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
-	}
-	else										// employer skills
-		v[1] = V( "_s" ); 						// worker compound skills
-}
+	v[1] = V( "_s" ); 						// worker compound skills
 else											// no vintage assigned
 {
-	if ( v[3] )									// if firm level learning is on
-	{
-		v[1] = V_O_COUNTRYS( GRANDPARENT, sp2A2, i + 1, j + 1 );
-		if ( h > 1 )							// use normalized tenure skills?
-			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
-	}
-	else										// public skills
-	{
-		if ( h == 1 || h == 3 )					// pub. skills at worker level?
-			v[1] = V_2S_COUNTRYS( GRANDPARENT, vintProd, i, j, sVp );
-		else
-			v[1] = 1; 							// no vintage skills effect
+	if ( h == 1 || h == 3 )						// pub. skills at worker level?
+		v[1] = V_2S_COUNTRYS( GRANDPARENT, vintProd, i, j, sVp );
+	else
+		v[1] = 1; 								// no vintage skills effect
 
-		if ( h > 1 )							// use normalized tenure skills?
-			v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
-	}
+	if ( h > 1 )								// use normalized tenure skills?
+		v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
 }
 
 // worker effective productivity
 v[0] = v[1] * V_O_COUNTRYS( GRANDPARENT, A, i + 1, j + 1 );
 
-RESULT( v[0] * VS( PARENT, "laborScale" ) )		// Qp = Aeff * scale
+RESULT( v[0] * VS( PARENT, "Lscale" ) )		// Qp = Aeff * scale
 
 
 EQUATION( "_vintage" )
@@ -92,7 +71,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
-if ( T0( CURRENT ) < VS( cur, "_oldVint2" ) )	// vint. no longer used in firm?
+if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
 	v[0] = VINTAGE( t, VS( cur, "_fornit" ) );	// yes: adopt current vintage
 else
 	v[0] = CURRENT;								// no: keep current
@@ -143,7 +122,7 @@ if ( i == 0 || i == 2 )							// no learning by vintage mode?
 
 v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
 if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
-	END_EQUATION( VS( CONSMKTL2, "sigmaA2" ) );	// skills = public skills
+	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
 
 v[2] = VL( "_CQ", 1 );
 
@@ -184,7 +163,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 			v[0] = CURRENT / ( 1 + v[2] );		// unemployment-decreased skills
 		break;
 	case 1:										// sector 1
-		switch ( ( int ) VS( GRANDPARENT, "flagLearnSect1" ) )
+		switch ( ( int ) VS( GRANDPARENT, "flagLearn1" ) )
 		{
 			case 0:
 			default:
@@ -197,7 +176,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
 				break;
 			case 3:
-				v[0] = VLS( CAPMKTL2, "sTmin1", 1 );// minimum skills in sector 1
+				v[0] = VLS( CAPMKTL2, "sT1min", 1 );// minimum skills in sector 1
 				break;
 		}
 		break;
@@ -205,7 +184,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		if ( V( "_justHired" ) )				// just hired in firm?
 		{		
 				cur = V_EXT( extWorker, employer2 );// pointer to employer
-				v[0] = VLS( cur, "_sTmin2", 1 );// firm minimum skills
+				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
 		}
 		else									// already working
 			v[0] = CURRENT  * ( 1 + v[1] );		// increase skills
@@ -273,7 +252,7 @@ i = 1;											// assume pre-change firm
 if ( k == 2 )									// employed in sector 2?
 {												// handle post-change
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
-	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
+	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[1] = VS( PARENT, "omega" );			// # firms to queue for employed
 		i = 0;									// fix assumption
@@ -303,7 +282,7 @@ switch ( ( int ) VS( GRANDPARENT, "flagSearchMode" ) )
 			v[4] = 0;
 		break;
 	case 2:										// search if wage below average
-		if ( VL( "_w", 1 ) < VLS( CONSMKTL2, "woAvg2", 1 ) )
+		if ( VL( "_w", 1 ) < VLS( CONSMKTL2, "w2oAvg", 1 ) )
 			v[4] = V( "_searchProb" ) * v[3];
 		else
 			v[4] = 0;
@@ -357,7 +336,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 }
 
 // set application as a list item
-v[5] = V( "_wr" );
+v[5] = V( "_wR" );
 v[6] = VL( "_s", 1 );
 const setElem applic = { .ID = ( int ) V( "ID" ), .ptr = p, .attr1 = v[5], 
 						 .attr2 = v[6], .attr3 = v[5] / v[6],
@@ -392,7 +371,7 @@ i = 1;											// assume pre-change firm
 if ( h == 2 )									// employed in sector 2?
 {												// handle post-change
 	cur = V_EXT( extWorker, employer2 );		// pointer to employer
-	if ( VS( cur, "_postChg2" ) )				// employer of post-change type?
+	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );	// wage indexation mode
 		v[16] = VS( GRANDPARENT, "flagFireRuleChg" );	// firm firing rule
@@ -406,9 +385,9 @@ if ( i )										// use pre-change values
 }
 
 if ( ! h )										// unemployed?
-{	// unemployment wage available (flagC == 2, 3, 6 or 7?
-	if ( ( int ) VS( GRANDPARENT, "flagC" ) % 4 > 1 )
-		v[0] = VS( PARENT, "wUnemp" );			// use benefit
+{	// unemployment wage available if flagGovExp == 2, 3
+	if ( ( int ) VS( GRANDPARENT, "flagGovExp" ) > 1 )
+		v[0] = VS( PARENT, "wUn" );			// use benefit
 	else
 		v[0] = VS( PARENT, "w0min" );			// minimum subsistence
 
@@ -428,29 +407,29 @@ else
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		END_EQUATION( VS( cur, "_wo2" ) );		// use current offered wage
+		END_EQUATION( VS( cur, "_w2o" ) );		// use current offered wage
 	}
 	
 	v[1] = VS( PARENT, "psi1" );				// inflation adjust. parameter
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VS( CONSMKTL2, "d_cpi" );			// inflation variation
-	v[6] = VS( GRANDPARENT, "d_Am");			// general productivity variat.
-	v[7] = VLS( PARENT, "d_Ue", 1 );			// unemployment variation
+	v[5] = VS( CONSMKTL2, "dCPIlim" );			// inflation variation
+	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
+	v[7] = VLS( PARENT, "dUe", 1 );			// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = VS( CAPMKTL2, "d_Am1");			// sector 1 productivity variat.
+		v[8] = VS( CAPMKTL2, "dAm1");			// sector 1 productivity variat.
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		if ( VS( cur, "_ind_ee2" ) )			// handle entrants
+		if ( VS( cur, "_ind2ee" ) )			// handle entrants
 			v[8] = 0;
 		else
 			if ( v[14] == 1 )					// how consider productivity?
-				v[8] = VLS( cur, "_d_A2", 1 );	// product. variation (firm)
+				v[8] = VLS( cur, "_dA2", 1 );	// product. variation (firm)
 			else
-				v[8] = max( VL( "_d_Qp", 1 ), 0);// delta pot. prod. (worker)
+				v[8] = max( VL( "_dQp", 1 ), 0);// delta pot. prod. (worker)
 	}
 	if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 ) // negative product. floor?
 		v[8] = max( 0, v[8] );					// apply limit if enabled
@@ -464,19 +443,19 @@ else
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_ind_ee2" ) )
+	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_ind2ee" ) )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_d_Qd2" ) / 
+		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / 
 										  VLS( cur, "_Q2e", 1 );
 		v[0] = max( v[0], v[10] );
 	}
 }
 
 // check for abnormal change
-v[11] = VS( PARENT, "wcapx" );					// wage cap multiplier
+v[11] = VS( PARENT, "wCap" );					// wage cap multiplier
 if ( v[11] > 0 )
 {
 	v[12] = v[0] / CURRENT;						// calculate multiple
@@ -492,20 +471,20 @@ if ( v[11] > 0 )
 
 end_wage:
 // under minimum wage?
-v[0] = max( v[0], VS( PARENT, "wMinPolicy" ) );	// adjust if necessary
+v[0] = max( v[0], VS( PARENT, "wMinPol" ) );	// adjust if necessary
 
 RESULT( v[0] )
 
 
-EQUATION( "_wR" )
+EQUATION( "_wRes" )
 /*
 Reservation wage
 */
 
-RESULT( VS( PARENT, "wUnemp" ) )				// unemployed wage (benefit)
+RESULT( VS( PARENT, "wUn" ) )				// unemployed wage (benefit)
 
 
-EQUATION( "_ws" )
+EQUATION( "_wS" )
 /*
 Satisfacing wage
 */
@@ -513,7 +492,7 @@ Satisfacing wage
 j = VS( PARENT, "Ts" );							// wage memory
 
 if ( j == 0 )									// no memory?
-	END_EQUATION( V( "_wR" ) )
+	END_EQUATION( V( "_wRes" ) )
 
 v[0] = 0;
 for ( i = 1; i <= j; ++i )
@@ -522,7 +501,7 @@ for ( i = 1; i <= j; ++i )
 RESULT( v[0] / j )
 
 
-EQUATION( "_wr" )
+EQUATION( "_wR" )
 /*
 Requested/required wage to accept job offer
 */
@@ -533,14 +512,14 @@ if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 h = V( "_employed" );							// employment situation
 
 if ( ! h )										// unemployed?
-	v[0] = max( V( "_wR" ), V( "_ws" ) );		// yes: base on satisfacing wage
+	v[0] = max( V( "_wRes" ), V( "_wS" ) );		// yes: base on satisfacing wage
 else
 	v[0] = V( "_w" ) * ( 1 + VS( PARENT, "epsilon" ) );	// no: base on last wage
 
-v[0] = max( v[0], VS( PARENT, "wMinPolicy" ) );	// adjust to minimum if needed
+v[0] = max( v[0], VS( PARENT, "wMinPol" ) );	// adjust to minimum if needed
 
 // check for abnormal change
-v[1] = VS( PARENT, "wcapx" );					// wage cap multiplier
+v[1] = VS( PARENT, "wCap" );					// wage cap multiplier
 if ( CURRENT > 0 && v[1] > 0 )
 {
 	v[2] = v[0] / CURRENT;						// calculate multiple
@@ -607,13 +586,13 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_d_Qp" )
+EQUATION( "_dQp" )
 /*
 Worker productivity change rate (%)
 */
 
 v[1] = VL( "_Qp", 1 );
-v[2] = VS( GRANDPARENT, "mdw" );				// multiple to define limits
+v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
 
 v[0] = ( v[1] != 0 ) ? V( "_Qp" ) / v[1] - 1 : 0;
 
@@ -634,7 +613,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
-RESULT( V( "_Qp" ) * VS( cur, "_Lu2" ) )		// Q = Qp * Lut
+RESULT( V( "_Qp" ) * VS( cur, "_L2u" ) )		// Q = Qp * Lut
 
 
 EQUATION( "_CQ" )
@@ -653,13 +632,13 @@ RESULT( v[0] )
 
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/
 
-EQUATION( "_rw" )
+EQUATION( "_wReal" )
 /*
 Real wage (excluding unemployment benefit) received by worker
 */
 
 if ( V( "_employed" ) )
-	v[0] = V( "_w" ) / VS( CONSMKTL2, "cpi" );
+	v[0] = V( "_w" ) / VS( CONSMKTL2, "CPI" );
 else
 	v[0] = 0;
 

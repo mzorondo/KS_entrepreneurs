@@ -27,7 +27,7 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "wMinPolicy" )
+EQUATION( "wMinPol" )
 /*
 Minimum wage set by government policy
 */
@@ -41,9 +41,9 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VS( CONSMKTL1, "d_cpi" );			// inflation variation
-	v[6] = VS( GRANDPARENT, "d_Am");			// general productivity variat.
-	v[7] = VL( "d_Ue", 1 );						// unemployment variation
+	v[5] = VS( CONSMKTL1, "dCPIlim" );			// inflation variation
+	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
+	v[7] = VL( "dUe", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
 }
@@ -51,10 +51,10 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 RESULT( v[0] < v[8] ? v[8] : v[0] )
 
 
-EQUATION( "wUnemp" )
+EQUATION( "wUn" )
 /*
 Unemployment benefit ("wage") paid by government.
-Any change in the formula has to be matched in PROFIT (G and Cons calculation).
+Any change in the formula has to be matched in PROFIT (G and C calculation).
 */
 
 RESULT( VL( "wAvgEmp", 1 ) * VS( FINMKTL1, "phi" ) )// a fraction of last t avg wage
@@ -66,8 +66,8 @@ Process and accounts workers quits.
 Must be computed in the very beginning of each time step.
 */
 
-k = V( "laborScale" );							// labor scaling
-v[1] = V( "wUnemp" );							// unemployment benefit in t
+k = V( "Lscale" );							// labor scaling
+v[1] = V( "wUn" );							// unemployment benefit in t
 
 // first process sector 1 workers pool
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
@@ -121,7 +121,7 @@ Must be computed in the very beginning of each time step.
 if ( V( "Tr" ) == 0 )							// retirement disabled?
 	END_EQUATION( 0 )
 
-k = V( "laborScale" );							// labor scaling
+k = V( "Lscale" );							// labor scaling
 
 // first process sector 1 workers pool
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
@@ -168,11 +168,11 @@ RESULT( ( i + j ) * k )
 EQUATION( "Le" )
 /*
 Effective work force (labor) size, increase workforce if full employment and
-flagEXTRA is set to 1
+flagAddWorkers is set to 1
 Result is scaled according to the defined scale
 */
 
-k = V( "laborScale" );							// labor scaling
+k = V( "Lscale" );							// labor scaling
 
 i = 0;											// count the worker objects
 CYCLE( cur, "Worker" )
@@ -183,14 +183,14 @@ h = i * k;										// adjust for scale
 v[0] = V( "delta" );							// population growth rate
 
 // growing workforce and demand is higher than labor supply?
-if ( VS( GRANDPARENT, "flagEXTRA" ) == 1 && 
-	 ( VS( CAPMKTL1, "LD1rdtot" ) + VS( CAPMKTL1, "LD1dtot" ) + 
-	   VS( CONSMKTL1, "LD2dtot" ) ) > h )
+if ( VS( GRANDPARENT, "flagAddWorkers" ) == 1 && 
+	 ( VS( CAPMKTL1, "L1rdTot" ) + VS( CAPMKTL1, "L1dTot" ) + 
+	   VS( CONSMKTL1, "L2dTot" ) ) > h )
 	v[0] += 0.02;								// lump grow in labor suppy
 	
 j = h * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wUnemp" );							// unemployed wage (benefit)
+v[1] = V( "wUn" );							// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
 for ( ; h < j ; h += k ) 						// add missing workers
@@ -206,7 +206,7 @@ for ( ; h < j ; h += k ) 						// add missing workers
 		WRITELS( cur, "_w", v[1], t - 2 );	
 	if ( t > 1 )
 		WRITELS( cur, "_w", v[1], t - 1 );	
-	WRITES( cur, "_wR", v[1] );					// reservation wage
+	WRITES( cur, "_wRes", v[1] );					// reservation wage
 	WRITES( cur, "_Tc", v[2] );					// set work contract term
 	ADDEXTS( cur, extWorker );					// allocate extended data
 }
@@ -225,7 +225,7 @@ CYCLE( cur, "Worker" )
 		++i;
 
 // total working + discouraged workers
-v[1] = VS( CAPMKTL1, "L1" ) + VS( CONSMKTL1, "L2" ) + i * V( "laborScale" );
+v[1] = VS( CAPMKTL1, "L1" ) + VS( CONSMKTL1, "L2" ) + i * V( "Lscale" );
 	
 RESULT( 1 - v[1] / V( "Le" ) )					// unemployed share
 
@@ -252,13 +252,13 @@ v[1] = V( "wAvgEmp" ) * V( "GammaCost" );
 RESULT( V( "Ltrain" ) * v[1] )
 
 
-EQUATION( "d_Ue" )
+EQUATION( "dUe" )
 /*
 Effective variation in the unemployment, SUBJECT TO LIMITS
 */
 
 v[1] = VL( "Ue", 1 );							// t-1 period unemployment
-v[2] = VS( GRANDPARENT, "mdw" );				// multiple to define limits
+v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
 
 v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
 
@@ -278,7 +278,7 @@ CYCLE( cur, "Worker" )
 	if ( ! VS( cur, "_employed" ) && VS( cur, "_Tu" ) <= 1 )
 		++i;
 
-RESULT( i * V( "laborScale" ) / V( "Le" ) )
+RESULT( i * V( "Lscale" ) / V( "Le" ) )
 
 
 EQUATION( "applAvg" )
@@ -288,7 +288,7 @@ Required to make sure all workers have applied for jobs (if applicable)
 */
 
 // sum ( applications ) * scale / labor supply
-RESULT( SUM( "_appl" ) * V( "laborScale" ) / V( "Le" ) )
+RESULT( SUM( "_appl" ) * V( "Lscale" ) / V( "Le" ) )
 
 
 EQUATION( "TeAvg" )

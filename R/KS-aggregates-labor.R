@@ -21,8 +21,8 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
-logVars <- c( "GDP", "Am", "w", "rw" )
-aggrVars <- append( logVars, c( "diff_GDP", "LS", "U", "V", "Lentry", "Lexit",
+logVars <- c( "GDP", "Am", "w", "wReal" )
+aggrVars <- append( logVars, c( "dGDP", "LS", "U", "V", "Lent", "Lext",
                                 "TuAvg" ) )
 
 # Temporary data file suffix
@@ -252,7 +252,7 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, hpfilter, adf.test
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot, colSds
@@ -325,7 +325,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   shimer.series <- array( dim = c( numSeries, TmaxStat, nExp ) )
   temp.series <- array( dim = c( numSeries, TmaxStat ) )
-  series.labels <- list( "u", "v", "v/u", "f", "s", "p", "rw", "w", "du", "g" )
+  series.labels <- list( "u", "v", "v/u", "f", "s", "p", "wReal", "w", "du", "g" )
   shimer.param <- array( dim = c( numParam, 2, nSize, nExp ) )
   param.labels <- list( "Beveridge curve", "Matching function", "Wage curve",
                         "Phillips curve", "Okun curve" )
@@ -359,7 +359,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       uvGap <- mean( mc[ TmaskStat, "V", j ] -
                      mc[ TmaskStat, "U", j ] )
       fvGap <- mean( mc[ TmaskStat, "V", j ] -
-                       mc[ TmaskStat, "Lentry", j ] )
+                       mc[ TmaskStat, "Lent", j ] )
 
       # Calculates detrended unemployment for selected MC series
       series <- log0( ( mc[ TmaskStat, "U", j ] + uvGap ) * laborForce )
@@ -373,11 +373,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       temp.series[ 3, ] <- temp.series[ 2, ] - temp.series[ 1, ]
 
       # Calculates detrended job-finding rate for selected MC series
-      series <- log0( ( mc[ TmaskStat, "Lentry", j ] + fvGap ) * laborForce )
+      series <- log0( ( mc[ TmaskStat, "Lent", j ] + fvGap ) * laborForce )
       temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended real log wage for selected MC series
-      series <- log0( mc[ TmaskStat, "rw", j ] )
+      series <- log0( mc[ TmaskStat, "wReal", j ] )
       temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended nominal log wage change for selected MC series
@@ -446,7 +446,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           if( i - lastCrisis > crisisLen )         # record only crisis lasting longer than x periods
             recTime <- append( recTime, i - lastCrisis )
         }
-        if( ! recovery && mc[ i, "diff_GDP", j ] < crisisTh ) {
+        if( ! recovery && mc[ i, "dGDP", j ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
           preCrisisTuAvg <- mc[ i - 1, "TuAvg", j ]
@@ -464,8 +464,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Calculates detrended separation rate for selected MC series
     svGap <- mean( mc[ TmaskStat, "V", mcCase ] -
-                   mc[ TmaskStat, "Lexit", mcCase ] )
-    series <- log0( ( mc[ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
+                   mc[ TmaskStat, "Lext", mcCase ] )
+    series <- log0( ( mc[ TmaskStat, "Lext", mcCase ] + svGap ) * laborForce )
     shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 

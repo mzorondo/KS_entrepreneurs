@@ -30,7 +30,7 @@ void quit_worker( object *worker )
 {
 	set::iterator it;
 	
-	int k = VS( worker->up, "laborScale" );		// labor scaling
+	int k = VS( worker->up, "Lscale" );		// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
@@ -178,13 +178,13 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	object *cur = firm->up->up;					// pointers to objects
 	object *cur3 = SEARCHS( cur, "LaborMkt" );
 	int i = 0;									// fired workers counter
-	int k = VS( cur3, "laborScale" );			// labor scaling
+	int k = VS( cur3, "Lscale" );			// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( cur3, "theta" );			// create slack (extra workers)
 	int Tp = VS( cur3, "Tp" );					// time for protected workers
 	
 	// order workers to fire according firm preference
-	int fOrder = VS( firm, "_postChg2" ) ? VS( cur, "flagFireOrder2Chg" ) : 
+	int fOrder = VS( firm, "_postChg" ) ? VS( cur, "flagFireOrder2Chg" ) : 
 										   VS( cur, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set

@@ -116,7 +116,7 @@ cat( " Time steps to keep =", nKeep, "\n\n" )
 require( LSDsensitivity, warn.conflicts = FALSE, quietly = TRUE )
 
 if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
@@ -126,18 +126,18 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 # ==== Aggregated variables to use ====
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ir", "Debtot1", "Debtot2",
-              "NWb", "NWtot1", "NWtot2", "Stot1", "Stot2", "Am", "AavgPreChg2",
-              "AavgPostChg2", "w", "rw", "rwAvgPreChg2", "rwAvgPostChg2",
-              "G", "Gbailout", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
+logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ireal", "Deb1tot", "Deb2tot",
+              "NWb", "NW1tot", "NW2tot", "S1tot", "S2tot", "Am", "Am2avgPreChg",
+              "Am2avgPosChg", "w", "wReal", "w2realPreChg", "w2realPosChg",
+              "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
               "Loans", "Bda", "W1", "W2", "B2" )
-aggrVars <- append( logVars, c( "diff_GDP", "diff_cpi", "Qu2", "d_Am", "F1", "F2",
-                                "nent1", "nent2", "next1", "next2", "f2postChg",
-                                "H1", "H2", "Immtot2", "Inntot2", "Mutot", "r",
-                                "U", "Ue", "V", "Lentry", "Lexit", "part", "tenure",
-                                "diff_w", "wGini", "wSD", "sTavg", "sVavg",
-                                "AsdPreChg2", "AsdPostChg2", "cpi", "qAvg2",
-                                "qAvgPreChg2", "qAvgPostChg2" ) )
+aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dAm", "F1", "F2",
+                                "n1ent", "n2ent", "n1ext", "n2ext", "f2postChg",
+                                "H1", "H2", "ImiTot", "InnTot", "Mu2avg", "r",
+                                "U", "Ue", "V", "Lent", "Lext", "part", "tenure",
+                                "dw", "wGini", "wSD", "sTavg", "sVavg",
+                                "Am2sdPreChg", "Am2sdPosChg", "CPI", "q2avg",
+                                "q2preChg", "q2posChg" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
               "rec_num", "rec_dur", "rec_loss" )
 
@@ -198,18 +198,18 @@ eval.vars <- function( data, vars ) {
       # Mark crises periods (= 1) when GDP growth is less than -3%
       temp[ 1 ] <- 0;
       for( i in 2 : tsteps ) {
-        if( data[ i, "diff_GDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
+        if( data[ i, "dGDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
       }
       data[ , var ] <- mean( temp )
 
     } else if( var == "GDP_sd" ) {   # add the GDP std. dev. variable to data set
 
-      data[ , var ] <- sd( data[ , "diff_GDP" ], na.rm = TRUE )
+      data[ , var ] <- sd( data[ , "dGDP" ], na.rm = TRUE )
 
     } else if( var == "rec_num" ) {   # add the total crisis recovery number, duration & losses
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( data[ , "diff_GDP" ], smoothing )$trend[ , 1 ]
+      growthTrend <- hpfilter( data[ , "dGDP" ], smoothing )$trend[ , 1 ]
 
       # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
@@ -229,7 +229,7 @@ eval.vars <- function( data, vars ) {
             costCrisis <- costCrisis + gap
           }
         }
-        if( ! recovery && data[ i, "diff_GDP" ] < crisisTh && i > crisisPre ) {
+        if( ! recovery && data[ i, "dGDP" ] < crisisTh && i > crisisPre ) {
           recovery <- TRUE
           timeCrisis <- i
           costCrisis <- 0

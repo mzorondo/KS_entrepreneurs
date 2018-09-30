@@ -18,11 +18,11 @@ Apply the appropriate firing rule and count fires in sector 1 firms
 VS( LABMKTL1, "retires" );						// process retirements
 VS( LABMKTL1, "quits" );						// process quits
 
-k = VS( LABMKTL1, "laborScale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );				// labor scaling
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
-v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
-v[3] = V( "LD1dtot" );							// production labor in sector 1
-v[4] = VS( CONSMKTL1, "LD2dtot" );				// production labor in sector 2
+v[2] = V( "L1rdTot" );							// R&D labor in sector 1
+v[3] = V( "L1dTot" );							// production labor in sector 1
+v[4] = VS( CONSMKTL1, "L2dTot" );				// production labor in sector 2
 // pointer to workers pool (s.1)
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
@@ -64,16 +64,16 @@ Start the labor market hiring all workers needed in sector 1.
 V( "fires1" );									// make sure firing is done
 VS( CONSMKTL1, "fires2" );						// in both sectors
 VS( LABMKTL1, "applAvg" );						// and applications are done
-VS( CONSMKTL1, "woAvg2" );						// ensure firms have set offers
+VS( CONSMKTL1, "w2oAvg" );						// ensure firms have set offers
 
-k = VS( LABMKTL1, "laborScale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );				// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 set *candidates = & V_P_COUNTRYS( PARENT, firms1candidates );
 												// pointer to candidates pool
 
 // get current top wage offered
-v[1] = VS( CONSMKTL1, "woMax2" );
+v[1] = VS( CONSMKTL1, "w2oMax" );
 
 // sort sector 1 candidate list according to the defined mode
 order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), candidates );
@@ -87,7 +87,7 @@ while ( j > 0 && candidates->size() > 0 )
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
-	if ( VS( cur, "_wr" ) <= v[1] )
+	if ( VS( cur, "_wR" ) <= v[1] )
 	{
 		// already employed? First quit current job
 		if ( VS( cur, "_employed" ) )
@@ -128,7 +128,7 @@ CYCLES( LABMKTL1, cur, "Worker" )
 	if ( VS( cur, "_employed" ) == 1 )			// allocated in sector 1?
 		++i;
 
-RESULT( i * VS( LABMKTL1, "laborScale" ) )		// adjust for scale
+RESULT( i * VS( LABMKTL1, "Lscale" ) )		// adjust for scale
 
 
 EQUATION( "JO1" )
@@ -137,9 +137,9 @@ Open job positions in sector 1
 */
 
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
-v[2] = V( "LD1rdtot" );							// R&D labor in sector 1
-v[3] = V( "LD1dtot" );							// production labor in sector 1
-v[4] = VS( CONSMKTL1, "LD2dtot" );				// production labor in sector 2
+v[2] = V( "L1rdTot" );							// R&D labor in sector 1
+v[3] = V( "L1dTot" );							// production labor in sector 1
+v[4] = VS( CONSMKTL1, "L2dTot" );				// production labor in sector 2
 v[5] = VL( "L1", 1 );							// existing workers in sector 1
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
@@ -170,7 +170,7 @@ The variable is usually calculated in equation for variable "retires"
 RESULT( 0 )
 
 
-EQUATION( "Lentry1" )
+EQUATION( "L1ent" )
 /*
 Entry rate of labor (hires over labor employed) in sector 1 (effective)
 */
@@ -180,7 +180,7 @@ v[1] = V( "L1" );
 RESULT( ( v[1] > 0 ) ? V( "hires1" ) / v[1] : 0 )
 
 
-EQUATION( "Lexit1" )
+EQUATION( "L1ext" )
 /*
 Exit rate of labor (fires+quits over labor employed) in sector 1 (effective)
 */
@@ -191,7 +191,7 @@ RESULT( ( v[1] > 0 ) ? ( V( "fires1" ) + V( "quits1" ) + V( "retires1" ) ) /
 		v[1] : 0 )
 
 
-EQUATION( "Lvacan1" )
+EQUATION( "L1vac" )
 /*
 Vacancy rate of labor (unfilled positions over labor employed) in sector 1
  (effective)
@@ -221,20 +221,20 @@ for ( it = V_OS_COUNTRYS( PARENT, firms1workers, begin );
 	  it != V_OS_COUNTRYS( PARENT, firms1workers, end ); ++it )
 	v[0] += VS( it->ptr, "_w" );
 
-RESULT( v[0] * VS( LABMKTL1, "laborScale" ) )	// consider labor scaling
+RESULT( v[0] * VS( LABMKTL1, "Lscale" ) )	// consider labor scaling
 
 
-EQUATION( "wAvg1" )
+EQUATION( "w1avg" )
 /*
 Average wage paid by firms in sector 1
 */
 
-k = VS( LABMKTL1, "laborScale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );				// labor scaling
 v[0] = 0;										// wage accumulator
 v[1] = V( "L1" );								// workers in sector 1
 
 if ( v[1] == 0 )
-	v[0] =  VS( CONSMKTL1, "wAvg2" );			// use sector 2 wage as proxy
+	v[0] =  VS( CONSMKTL1, "w2avg" );			// use sector 2 wage as proxy
 else
 {
 	for ( it = V_OS_COUNTRYS( PARENT, firms1workers, begin ); 
@@ -247,13 +247,13 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "d_Am1" )
+EQUATION( "dAm1" )
 /*
 Variation in the average productivity in sector 1, SUBJECT TO LIMITS
 */
 
 v[1] = VL( "Am1", 1 );							// t-1 period productivity
-v[2] = VS( PARENT, "mdw" );						// multiple to define limits
+v[2] = VS( PARENT, "mLim" );						// multiple to define limits
 
 v[0] = ( v[1] > 0 ) ? V( "Am1" ) / v[1] - 1 : 0;
 
@@ -263,7 +263,7 @@ v[0] = max( v[0], - v[1] * v[2] );
 RESULT( v[0] )
 
 
-EQUATION( "sTmin1" )
+EQUATION( "sT1min" )
 /*
 Minimum workers tenure skills in sector 1
 */
@@ -286,7 +286,7 @@ for ( it = workers->begin( ); it != workers->end( ); ++it )
 RESULT( v[0] == DBL_MAX ? 1 : v[0] )
 
 
-EQUATION( "sAvg1" )
+EQUATION( "s1avg" )
 /*
 Average workers compound skills in sector 1
 */
@@ -344,7 +344,7 @@ for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
 		j = VS( FINMKTL1, "pickBank" );			// draw bank
 		cur = ADDOBJL( "Firm1", t - 1 );		// add object (recompute in t)
 		WRITES( cur, "ID1", i );				// save legacy id
-		WRITES( cur, "_tEnt1", t );				// save time of entry
+		WRITES( cur, "_t1ent", t );				// save time of entry
 		WRITES( cur, "_bank1", j );
 		WRITE_1A_COUNTRYS( PARENT, bank1, i, j );
 		v[0]++;

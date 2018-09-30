@@ -19,10 +19,10 @@ Total wages paid by firm in sector 1
 */
 
 // total workers in firm after possible shortage
-v[0] = round( V( "_Ld1d" ) * VS( PARENT, "L1" ) / 
-			  ( VS( PARENT, "LD1dtot" ) + VS( PARENT, "LD1rdtot" ) ) );
+v[0] = round( V( "_LD1d" ) * VS( PARENT, "L1" ) / 
+			  ( VS( PARENT, "L1dTot" ) + VS( PARENT, "L1rdTot" ) ) );
 
-RESULT( v[0] * VS( PARENT, "wAvg1" ) )
+RESULT( v[0] * VS( PARENT, "w1avg" ) )
 
 
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/

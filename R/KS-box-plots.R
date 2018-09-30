@@ -123,7 +123,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Inflation"
     units[[ stat ]] <- "Consumer prices index average growth rate"
-    temp <- mcData[[ k ]][ TmaskStat, "diff_cpi", ]
+    temp <- mcData[[ k ]][ TmaskStat, "dCPI", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -279,7 +279,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Capacity utilization"
     units[[ stat ]] <- "Average capacity utilization rate in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "Qu2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Q2u", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -349,7 +349,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Entry rate of labor"
     units[[ stat ]] <- "Hires over total labor force"
-    temp <- mcData[[ k ]][ TmaskStat, "Lentry", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Lent", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -462,8 +462,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     names[[ stat ]] <- "Productivity spread"
     units[[ stat ]] <- "Standard deviation of log productivity in sector 2"
     x <- mcData[[ k ]][ TmaskStat, "f2postChg", ]
-    temp <- ( 1 - x ) * mcData[[ k ]][ TmaskStat, "AsdPreChg2", ] +
-      x * mcData[[ k ]][ TmaskStat, "AsdPostChg2", ]
+    temp <- ( 1 - x ) * mcData[[ k ]][ TmaskStat, "Am2sdPreChg", ] +
+      x * mcData[[ k ]][ TmaskStat, "Am2sdPosChg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -476,7 +476,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Quality"
     units[[ stat ]] <- "Weighted average product quality in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "qAvg2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "q2avg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -489,7 +489,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Innovation"
     units[[ stat ]] <- "Innovating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "Inntot2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "InnTot", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -502,7 +502,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Imitation"
     units[[ stat ]] <- "Imitating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "Immtot2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "ImiTot", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -528,7 +528,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Mark-ups"
     units[[ stat ]] <- "Weighted average mark-up in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "Mutot", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Mu2avg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -541,8 +541,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Net entry of firms"
     units[[ stat ]] <- "Net entries in both markets"
-    temp <- mcData[[ k ]][ TmaskStat, "nent1", ] - mcData[[ k ]][ TmaskStat, "next1", ] +
-      mcData[[ k ]][ TmaskStat, "nent2", ] - mcData[[ k ]][ TmaskStat, "next2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "n1ent", ] - mcData[[ k ]][ TmaskStat, "n1ext", ] +
+      mcData[[ k ]][ TmaskStat, "n2ent", ] - mcData[[ k ]][ TmaskStat, "n2ext", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

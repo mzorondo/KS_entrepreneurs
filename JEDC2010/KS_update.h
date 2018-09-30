@@ -6,27 +6,27 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 		GDP0 = GDP( 1 );
 		Am0 = Am( 1 );
 		LD0 = LD;
-		Pi20 = Pitot2;
-		Pi10 = Pitot1;
+		Pi20 = Pi2tot;
+		Pi10 = Pi1tot;
 	}
 
 	Em2(2) = Em2(1);
 	Am(2) = Am(1);
-	cpi(2) = cpi(1);
-	ppi(2) = ppi(1);
-	diff_cpi(2) = diff_cpi(1);
+	CPI(2) = CPI(1);
+	PPI(2) = PPI(1);
+	dCPI(2) = dCPI(1);
 	U(2) = U(1);
 	w(3) = w(2);
 	w(2) = w(1);
 	wstar(2) = wstar(1);
-	diff_w(2) = diff_w(1);
+	dw(2) = dw(1);
 	GDP(3) = GDP(2);
 	GDP(2) = GDP(1);
 	G(2) = G(1);
 	Tax( 2 ) = Tax( 1 );
-	Divtot(2) = Divtot(1);
+	DivTot(2) = DivTot(1);
 	iNet( 2 ) = iNet( 1 );
-	Ir2 = Ir;
+	Ir2 = Ireal;
 	B1front(2) = B1front(1);
 	A1front(2) = A1front(1);
 	B1top(2) = B1top(1);
@@ -73,7 +73,7 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 		p2(2, j) = p2(1, j);
 		mu2(2, j) = mu2(1, j);
 		size2(2, j) = size2(1, j);
-		Ld2(2, j) = Ld2(1, j);
+		L2d(2, j) = L2d(1, j);
 
 		for ( i = 1; i <= F1max; ++i )					// run over vintages from firms operating or not  
 			for ( tt = t0; tt <= t; ++tt )				// Aumento eta macchine

@@ -23,7 +23,7 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Firm-level variables to use
-firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2",
+firmVar <- c( "_A2", "_Q2", "_dQ2", "_w2realAvg", "_s2avg", "_postChg",
               "_Q2e", "_L2", "_f2e" )
 addFirmVar <- c( "normO2", "normA2", "normRW2", "normSK2", "normO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "f2", "A2d", "lA2", "lrwAvg2" )
@@ -155,10 +155,10 @@ readExp <- function( exper ) {
       rwAvg2 <- rwAvg2[ rwAvg2 > 0 ]
       mean.rwAvg2 <- mean( rwAvg2, na.rm = TRUE )
 
-      sAvg2 <- as.vector( mc[ i, "sAvg2", , m ] )
-      sAvg2 <- sAvg2[ is.finite( sAvg2 ) ]
-      sAvg2 <- sAvg2[ sAvg2 > 0 ]
-      mean.sAvg2 <- mean( sAvg2, na.rm = TRUE )
+      s2avg <- as.vector( mc[ i, "s2avg", , m ] )
+      s2avg <- s2avg[ is.finite( s2avg ) ]
+      s2avg <- s2avg[ s2avg > 0 ]
+      mean.s2avg <- mean( s2avg, na.rm = TRUE )
 
       tot2 <- as.vector( mc[ i, "L2", , m ] )
       tot2 <- tot2[ is.finite( tot2 ) ]
@@ -168,7 +168,7 @@ readExp <- function( exper ) {
       if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
       if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
       if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
-      if( ! is.finite( mean.sAvg2 ) ) mean.sAvg2 <- 0
+      if( ! is.finite( mean.s2avg ) ) mean.s2avg <- 0
       if( ! is.finite( sum.tot2 ) ) sum.tot2 <- 0
 
       for( j in 1 : nFirms ){            # and all firms (instances)
@@ -177,7 +177,7 @@ readExp <- function( exper ) {
         if( is.na( mc[ i, "size2", j, m ] ) || mc[ i, "size2", j, m ] < 1 ||
             is.na( mc[ i, "A2", j, m ] ) || mc[ i, "A2", j, m ] < 1 ||
             is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
-            is.na( mc[ i, "sAvg2", j, m ] ) || mc[ i, "sAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "s2avg", j, m ] ) || mc[ i, "s2avg", j, m ] <= 0 ||
             is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "Q2e", j, m ] ) ||
             is.na( mc[ i, "L2", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
@@ -191,8 +191,8 @@ readExp <- function( exper ) {
           mc[ i, "normA2", j, m ] <- mc[ i, "A2", j, m ] / mean.A2
         if( mean.rwAvg2 != 0 )
           mc[ i, "normRW2", j, m ] <- mc[ i, "rwAvg2", j, m ] / mean.rwAvg2
-        if( mean.sAvg2 != 0 )
-          mc[ i, "normSK2", j, m ] <- mc[ i, "sAvg2", j, m ] / mean.sAvg2
+        if( mean.s2avg != 0 )
+          mc[ i, "normSK2", j, m ] <- mc[ i, "s2avg", j, m ] / mean.s2avg
 
         # FHK decomposition variables
         if( mc[ i, "Q2e", j, m ] > 0 && mc[ i, "L2", j, m ] > 0 ) {
@@ -357,9 +357,9 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) ) {     # already loaded?
-  source( "K+S-support-functions.R" )
-  source( "K+S-FHK-decomposition.R" )
-  source( "K+S-DN-decomposition.R" )
+  source( "KS-support-functions.R" )
+  source( "KS-FHK-decomposition.R" )
+  source( "KS-DN-decomposition.R" )
 }
 
 # remove warnings for support functions
@@ -428,7 +428,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # initiate cluster for parallel loading
   cl <- makeCluster( nCores( cores, 10 ) )
-  invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
+  invisible( clusterEvalQ( cl, source( "KS-support-functions.R" ) ) )
 
   for( k in 1 : nExp ){             # do for each experiment
 
@@ -452,7 +452,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       oData <- logNA( mc[ TmaskStat, "size2", , l ] )
       Adata <- logNA( mc[ TmaskStat, "A2", , l ] )
       wData <- logNA( mc[ TmaskStat, "rwAvg2", , l ] )
-      sData <- logNA( mc[ TmaskStat, "sAvg2", , l ] )
+      sData <- logNA( mc[ TmaskStat, "s2avg", , l ] )
       gData <- mc[ TmaskStat, "growth2", , l ]
       ngData <- mc[ TmaskStat, "normO2grow", , l ]
       ngAdata <- mc[ TmaskStat, "normA2grow", , l ]

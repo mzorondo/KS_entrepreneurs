@@ -16,9 +16,9 @@ Gross Domestic Income (real terms)
 */
 
 RESULT( ( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) +
-		  VS( CAPMKTL0, "Pitot1" ) + VS( CONSMKTL0, "Pitot2" ) + 
+		  VS( CAPMKTL0, "Pi1tot" ) + VS( CONSMKTL0, "Pi2tot" ) + 
 		  VS( FINMKTL0, "PiB" ) + ( V( "G" ) - V( "Tax" ) ) ) / 
-		  VS( CONSMKTL0, "cpi" ) + VS( CONSMKTL0, "SItot" ) )
+		  VS( CONSMKTL0, "CPI" ) + VS( CONSMKTL0, "SItot" ) )
 
 
 EQUATION( "V" )
@@ -34,7 +34,7 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "Lentry" )
+EQUATION( "Lent" )
 /*
 Entry rate of labor (hires over total labor)
 */
@@ -42,7 +42,7 @@ Entry rate of labor (hires over total labor)
 RESULT( ( VS( CAPMKTL1, "hires1" ) + VS( CONSMKTL1, "hires2" ) ) / V( "Le" ) )
 
 
-EQUATION( "Lexit" )
+EQUATION( "Lext" )
 /*
 Exit rate of labor (fires+quits+retires over labor employed)
 */
@@ -58,7 +58,7 @@ EQUATION( "wAvg" )
 /*
 Average wages received by workers (including unemployment benefits)
 Also updates several worker level wage/income statistics at once:
-	wAvgReal: real average wage (cpi adjusted)
+	wAvgReal: real average wage (CPI adjusted)
 	wMax: highest wage
 	wMin: lowest wage
 	wrAvg: average wage requested by workers
@@ -76,7 +76,7 @@ Wages include unemployment benefits (if available) but not bonuses.
 Income includes wages and bonuses.
 */
 
-int scale = V( "laborScale" );					// workers per object
+int scale = V( "Lscale" );					// workers per object
 h = i = j = k = 0;								// counters
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 v[11] = v[12] = v[13] = v[14] = 0;
@@ -108,14 +108,14 @@ CYCLE( cur, "Worker" )							// consider all workers
 	for ( int worker = 0; worker < scale; ++worker )
 		rank2[ k++ ] = v[0] + VS( cur, "_b" );	// same for income (wage+bonus)
 	
-	v[0] = VS( cur, "_ws" );					// current satisfacing wage
+	v[0] = VS( cur, "_wS" );					// current satisfacing wage
 	v[11] += v[0];								// sum of satisfacing wages
 	v[12] += log( v[0] );						// sum of log satisfacing wages
 	v[13] += pow( log( v[0] ), 2 );				// sum of sq. log satisf. wages
 	v[14] = max( v[0], v[14] );					// max satisfacing wage
 	v[15] = min( v[0], v[15] );					// min satisfacing wage
 	
-	v[0] = VS( cur, "_wr" );					// current requested wage
+	v[0] = VS( cur, "_wR" );					// current requested wage
 	v[21] += v[0];								// sum of requested wages
 	v[22] += log( v[0] );						// sum of log requested wages
 	v[23] += pow( log( v[0] ), 2 );				// sum of sq. log req.  wages
@@ -162,7 +162,7 @@ delete [] rank2;
 v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 v[20] = ( double ) ( h + 1 ) / ( h - 1 ) - 2 * v[18] / ( ( h - 1 ) * v[19] );
 
-v[0] = ( t == 1 ) ? 1 : V( "cpi" );				// handle initial period
+v[0] = ( t == 1 ) ? 1 : V( "CPI" );				// handle initial period
 
 // write results into parameters
 WRITE( "wAvgReal", v[6] / v[0] );				// real wage
@@ -211,8 +211,8 @@ WRITE( "wMaxEmp", v[2] );						// max wage
 WRITE( "wMinEmp", v[3] );						// min wage
 
 v[6] = ( i > 0 ) ? v[1] / i : CURRENT;			// average of wages
-v[7] = ( t == 1 ) ? 1 : VS( CONSMKTL1, "cpi" );	// handle initial period
-v[0] = ( v[7] > 0 ) ? v[6] / v[7] : CURRENT;	// handle invalid cpi
+v[7] = ( t == 1 ) ? 1 : VS( CONSMKTL1, "CPI" );	// handle initial period
+v[0] = ( v[7] > 0 ) ? v[6] / v[7] : CURRENT;	// handle invalid CPI
 
 RESULT( is_inf( v[0] ) ? CURRENT : v[0] )		// handle degenerate runs
 
@@ -229,7 +229,7 @@ CYCLE( cur, "Worker" )							// consider all workers
 	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
 		++i;
 
-RESULT( i * V( "laborScale" ) / V( "LS" ) )
+RESULT( i * V( "Lscale" ) / V( "LS" ) )
 
 
 EQUATION( "TuAvg" )
@@ -277,7 +277,7 @@ EQUATION( "NW1chg" )
 Total change in net wealth in sector 1
 */
 
-RESULT( V( "NWtot1" ) - VL( "NWtot1", 1 ) )
+RESULT( V( "NW1tot" ) - VL( "NW1tot", 1 ) )
 
 
 EQUATION( "NW2chg" )
@@ -285,7 +285,7 @@ EQUATION( "NW2chg" )
 Total change in net wealth in sector 2
 */
 
-RESULT( V( "NWtot2" ) - VL( "NWtot2", 1 ) )
+RESULT( V( "NW2tot" ) - VL( "NW2tot", 1 ) )
 
 
 EQUATION( "Q2" )
@@ -296,31 +296,31 @@ Total production of sector 2 (effective)
 RESULT( SUM( "_Q2e" ) )							// add up firms production
 
 
-EQUATION( "Qd2" )
+EQUATION( "Q2d" )
 /*
 Total desired production of sector 2 (effective)
 */
 
-RESULT( SUM( "_Qd2" ) )							// add up firms desired production
+RESULT( SUM( "_Q2d" ) )							// add up firms desired production
 
 
-EQUATION( "Qf2" )
+EQUATION( "Q2f" )
 /*
 Production volume before labor/financial constraint for a firm in sector 2
 */
 
-RESULT( SUM( "_Qf2" ) )							// add up firms unconstr. prod.
+RESULT( SUM( "_Q2f" ) )							// add up firms unconstr. prod.
 
 
-EQUATION( "Qu2" )
+EQUATION( "Q2u" )
 /*
 Average capacity utilization of sector 2
 */
 
-RESULT( AVE( "_Qu2" ) )						// firm's average utilization
+RESULT( AVE( "_Q2u" ) )						// firm's average utilization
 
 
-EQUATION( "Aavg2" )
+EQUATION( "Am2avg" )
 /*
 Average productivity of all firms in sector 2
 */
@@ -340,7 +340,7 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
 
 
-EQUATION( "AavgPreChg2" )
+EQUATION( "Am2avgPreChg" )
 /*
 Average productivity of pre-change firms in sector 2
 */
@@ -348,7 +348,7 @@ Average productivity of pre-change firms in sector 2
 i = 0;											// valid cases count
 v[0] = 0;										// productivity accumulator
 CYCLE( cur, "Firm2" )
-	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[1] = VS( cur, "_A2e" );
 		if ( is_finite( v[1] ) )
@@ -361,7 +361,7 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
 
 
-EQUATION( "AavgPostChg2" )
+EQUATION( "Am2avgPosChg" )
 /*
 Average productivity of post-change firms in sector 2
 */
@@ -369,7 +369,7 @@ Average productivity of post-change firms in sector 2
 i = 0;											// valid cases count
 v[0] = 0;										// productivity accumulator
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_postChg2" ) )				// post-change?
+	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		v[1] = VS( cur, "_A2e" );
 		if ( is_finite( v[1] ) )
@@ -382,12 +382,12 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
 
 
-EQUATION( "AsdPreChg2" )
+EQUATION( "Am2sdPreChg" )
 /*
 Standard deviation of log productivity of pre-change firms in sector 2
 */
 
-v[1] = V( "AavgPreChg2" );						// average productivity
+v[1] = V( "Am2avgPreChg" );						// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
@@ -396,7 +396,7 @@ v[1] = log( v[1] );
 i = 0;											// valid cases count
 v[0] = 0;										// square difference accumulator
 CYCLE( cur, "Firm2" )
-	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[2] = VS( cur, "_A2e" );
 		if ( is_finite( v[2] ) && v[2] > 0 )
@@ -409,12 +409,12 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
 
 
-EQUATION( "AsdPostChg2" )
+EQUATION( "Am2sdPosChg" )
 /*
 Standard deviation of log productivity of post-change firms in sector 2
 */
 
-v[1] = V( "AavgPostChg2" );						// average productivity
+v[1] = V( "Am2avgPosChg" );						// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
@@ -423,7 +423,7 @@ v[1] = log( v[1] );
 i = 0;											// valid cases count
 v[0] = 0;										// square difference accumulator
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_postChg2" ) )				// post-change?
+	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		v[2] = VS( cur, "_A2e" );
 		if ( is_finite( v[2] ) && v[2] > 0 )
@@ -436,43 +436,43 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
 
 
-EQUATION( "pNavg2" )
+EQUATION( "p2norm" )
 /*
 Average (weighted by effective production) price competitiveness of 
 firms in sector 2 rescaled to the [0,1] range
 */
 
-v[1] = V( "pMin2" );
-v[2] = V( "pMax2" );
+v[1] = V( "p2min" );
+v[2] = V( "p2max" );
 
-RESULT( v[2] > v[1] ? ( V( "pAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( V( "p2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
-EQUATION( "lNavg2" )
+EQUATION( "l2norm" )
 /*
 Average (weighted by effective production) unfilled demand
 competitiveness of firms in sector 2 rescaled to the [0,1] range
 */
 
-v[1] = V( "lMin2" );
-v[2] = V( "lMax2" );
+v[1] = V( "l2min" );
+v[2] = V( "l2max" );
 
-RESULT( v[2] > v[1] ? ( V( "lAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( V( "l2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
-EQUATION( "qNavg2" )
+EQUATION( "q2norm" )
 /*
 Average (weighted by effective production) product quality
 competitiveness of firms in sector 2 rescaled to the [0,1] range
 */
 
-v[1] = V( "qMin2" );
-v[2] = V( "qMax2" );
+v[1] = V( "q2min" );
+v[2] = V( "q2max" );
 
-RESULT( v[2] > v[1] ? ( V( "qAvg2" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( V( "q2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
-EQUATION( "qAvgPreChg2" )
+EQUATION( "q2preChg" )
 /*
 Average product quality in consumer-good sector (weighted by output) 
 of pre-change firms
@@ -481,7 +481,7 @@ of pre-change firms
 v[0] = v[1] = 0;								// quality/production acumulators
 
 CYCLE( cur, "Firm2" )							// scan all firms
-	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[1] += v[2] = VS( cur, "_Q2e" );
 		v[0] += VS( cur, "_q2" ) * v[2];
@@ -490,7 +490,7 @@ CYCLE( cur, "Firm2" )							// scan all firms
 RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
 
 
-EQUATION( "qAvgPostChg2" )
+EQUATION( "q2posChg" )
 /*
 Average product quality in consumer-good sector (weighted by output) 
 of post-change firms
@@ -499,7 +499,7 @@ of post-change firms
 v[0] = v[1] = 0;								// quality/production acumulators
 
 CYCLE( cur, "Firm2" )							// scan all firms
-	if ( VS( cur, "_postChg2" ) )				// post-change?
+	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		v[1] += v[2] = VS( cur, "_Q2e" );
 		v[0] += VS( cur, "_q2" ) * v[2];
@@ -508,7 +508,7 @@ CYCLE( cur, "Firm2" )							// scan all firms
 RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
 
 
-EQUATION( "rwAvgPreChg2" )
+EQUATION( "w2realPreChg" )
 /*
 Weighted average real wage paid by pre-change firms in sector 2
 */
@@ -516,21 +516,21 @@ Weighted average real wage paid by pre-change firms in sector 2
 i = v[0] = 0;									// worker counter/wage average
 
 CYCLE( cur, "Firm2" )							// scan all firms
-	if ( ! VS( cur, "_postChg2" ) )				// pre-change?
+	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		i += j = VS( cur, "_L2" );
-		v[0] +=  VS( cur, "_wAvg2" ) * j;
+		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
 if ( i <= 0 )									// no worker?
 	v[0] = NAN;
 else
-	v[0] = v[0] / i / V( "cpi" );				// compute average
+	v[0] = v[0] / i / V( "CPI" );				// compute average
 
 RESULT( v[0] )			
 
 
-EQUATION( "rwAvgPostChg2" )
+EQUATION( "w2realPosChg" )
 /*
 Weighted average real wage paid by post-change firms in sector 2
 */
@@ -538,21 +538,21 @@ Weighted average real wage paid by post-change firms in sector 2
 i = v[0] = 0;									// worker counter/wage average
 
 CYCLE( cur, "Firm2" )							// scan all firms
-	if ( VS( cur, "_postChg2" ) )				// post-change?
+	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		i += j = VS( cur, "_L2" );
-		v[0] +=  VS( cur, "_wAvg2" ) * j;
+		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
 if ( i <= 0 )									// no worker?
 	v[0] = NAN;
 else
-	v[0] = v[0] / i / V( "cpi" );				// compute average
+	v[0] = v[0] / i / V( "CPI" );				// compute average
 
 RESULT( v[0] )			
 
 
-EQUATION( "woMin2" )
+EQUATION( "w2oMin" )
 /*
 Lowest wage offered by a firm in sector 2.
 */
@@ -567,7 +567,7 @@ for ( it = offers->begin(); it != offers->end(); ++it )
 RESULT( v[0] )									// worse offer value
 
 
-EQUATION( "Luavg2" )
+EQUATION( "L2uAvg" )
 /*
 Average labor utilization in firms in sector 2
 Weighted by number of workers
@@ -575,7 +575,7 @@ Weighted by number of workers
 
 v[0] = 0;										// labor demand accumulator
 CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_Lu2" ) * VS( cur, "_L2");
+	v[0] += VS( cur, "_L2u" ) * VS( cur, "_L2");
 
 v[1] = V( "L2" );
 
@@ -589,7 +589,7 @@ Share of operating firms with no worker hired in sector 2
 
 v[0] = v[1] = 0;								// no worker firm accumulator
 CYCLE( cur, "Firm2" )
-	if ( ! VS( cur, "_ind_ee2" ) && VS( cur, "_L2" ) == 0 )
+	if ( ! VS( cur, "_ind2ee" ) && VS( cur, "_L2" ) == 0 )
 	{
 		v[0]++;
 		v[1] += VS( cur, "_f2e" );
@@ -604,26 +604,26 @@ if ( v[0] > 0.2 && v[1] > 0.1 )
 RESULT( v[0] )
 
 
-EQUATION( "ageAvg1" )
+EQUATION( "age1avg" )
 /*
 Average age of firms in sector 1
 */
 
 v[0] = 0;										// firm age accumulator
 CYCLE( cur, "Firm1" )
-	v[0] += t - VS( cur, "_tEnt1" ) + 1;
+	v[0] += t - VS( cur, "_t1ent" ) + 1;
 	
 RESULT( v[0] / V( "F1" ) )
 
 
-EQUATION( "ageAvg2" )
+EQUATION( "age2avg" )
 /*
 Average age of firms in sector 2
 */
 
 v[0] = 0;										// firm age accumulator
 CYCLE( cur, "Firm2" )
-	v[0] += t - VS( cur, "_tEnt2" ) + 1;
+	v[0] += t - VS( cur, "_t2ent" ) + 1;
 	
 RESULT( v[0] / V( "F2" ) )
 
@@ -796,14 +796,6 @@ else
 	v[0] /= v[1];								// weighthed average
 
 RESULT( v[0] )
-
-
-EQUATION( "_Lgap2" )
-/*
-Gap in the number of desired vs. effective number of employed workers
-*/
-
-RESULT( V( "_Ld2" ) - V( "_L2" ) )
 
 
 EQUATION( "_fB" )

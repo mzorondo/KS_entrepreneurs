@@ -21,7 +21,7 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A1", "_size1", "_growth1" )
+firmVar <- c( "_A1", "_Q1", "_dQ1" )
 addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "lnormO1matchLag",
                  "normA1", "normO1grow", "lnormO1grow", "normA1grow" )
 sector <- "( Capital-goods sector )"
@@ -351,7 +351,7 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 # ====== External support functions & definitions ======
 
 if( ! exists( "plot_norm", mode = "function" ) )     # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
 # !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, plot_lin, textplot
@@ -417,7 +417,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # initiate cluster for parallel loading
   cl <- makeCluster( nCores( cores, 6 ) )
-  invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
+  invisible( clusterEvalQ( cl, source( "KS-support-functions.R" ) ) )
 
   szData <- oData <- Adata <- gData <- ngData <- ngAdata <- exData <- svData <-
     bins <- list( )
@@ -538,14 +538,14 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Gibrat law test plot ------
 
-    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg1,
+    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$s1avg,
               "log(normalized size of firms in t-1)",
               "log(normalized size of firms in t)",
               paste( "Gibrat law (", legends[ k ], ")" ), sector )
 
     # ------ Scaling variance plot ------
 
-    plot_lin( bins[[ k ]]$sAvg2, bins[[ k ]]$gSD,
+    plot_lin( bins[[ k ]]$s2avg, bins[[ k ]]$gSD,
               "log(normalized size of firms)",
               "log(standard deviation of growth rate)",
               paste( "Scaling of variance of firm size (",

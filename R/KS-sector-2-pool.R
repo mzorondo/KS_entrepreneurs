@@ -21,7 +21,7 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A2", "_size2", "_growth2", "_rwAvg2", "_sAvg2", "_postChg2" )
+firmVar <- c( "_A2", "_Q2", "_dQ2", "_w2realAvg", "_s2avg", "_postChg" )
 addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
                  "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
@@ -155,16 +155,16 @@ readExp <- function( exper ) {
       rwAvg2 <- rwAvg2[ rwAvg2 > 0 ]
       mean.rwAvg2 <- mean( rwAvg2, na.rm = TRUE )
 
-      sAvg2 <- as.vector( mc[ i, "sAvg2", , m ] )
-      sAvg2 <- sAvg2[ is.finite( sAvg2 ) ]
-      sAvg2 <- sAvg2[ sAvg2 > 0 ]
-      mean.sAvg2 <- mean( sAvg2, na.rm = TRUE )
+      s2avg <- as.vector( mc[ i, "s2avg", , m ] )
+      s2avg <- s2avg[ is.finite( s2avg ) ]
+      s2avg <- s2avg[ s2avg > 0 ]
+      mean.s2avg <- mean( s2avg, na.rm = TRUE )
 
       if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
       if( ! is.finite( mean.lsize2 ) ) mean.lsize2 <- 0
       if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
       if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
-      if( ! is.finite( mean.sAvg2 ) ) mean.sAvg2 <- 0
+      if( ! is.finite( mean.s2avg ) ) mean.s2avg <- 0
 
       for( j in 1 : nFirms ){            # and all firms (instances)
 
@@ -172,7 +172,7 @@ readExp <- function( exper ) {
         if( is.na( mc[ i, "size2", j, m ] ) || mc[ i, "size2", j, m ] < 1 ||
             is.na( mc[ i, "A2", j, m ] ) || mc[ i, "A2", j, m ] < 1 ||
             is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
-            is.na( mc[ i, "sAvg2", j, m ] ) || mc[ i, "sAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "s2avg", j, m ] ) || mc[ i, "s2avg", j, m ] <= 0 ||
             is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
           next
@@ -201,8 +201,8 @@ readExp <- function( exper ) {
             else
               mc[ i, "normRWpostChg2", j, m ] = mc[ i, "normRW2", j, m ]
          }
-        if( mean.sAvg2 != 0 )
-          mc[ i, "normSK2", j, m ] <- mc[ i, "sAvg2", j, m ] / mean.sAvg2
+        if( mean.s2avg != 0 )
+          mc[ i, "normSK2", j, m ] <- mc[ i, "s2avg", j, m ] / mean.s2avg
 
         # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
@@ -399,7 +399,7 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 
 library( np, verbose = FALSE, quietly = TRUE )
 if( ! exists( "plot_norm", mode = "function" ) )      # already loaded?
-  source( "K+S-support-functions.R" )
+  source( "KS-support-functions.R" )
 
 # remove warnings for support functions
 # !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
@@ -466,7 +466,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
   # initiate cluster for parallel loading
   cl <- makeCluster( nCores( cores, 10 ) )
-  invisible( clusterEvalQ( cl, source( "K+S-support-functions.R" ) ) )
+  invisible( clusterEvalQ( cl, source( "KS-support-functions.R" ) ) )
 
   szData <- oData <- Adata <- AprData <- ApoData <- wData <-
     wPrData <- wPoData <- sData <- gData <- ngData <- ngAdata <- nwgData <-
@@ -626,7 +626,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Gibrat law test plot ------
 
-    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$sAvg1,
+    plot_lin( bins[[ k ]]$sLagAvg, bins[[ k ]]$s1avg,
               "log(normalized size of firms in t-1)",
               "log(normalized size of firms in t)",
               tit = paste( "Gibrat law (", legends[ k ], ")" ),
@@ -635,7 +635,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # ------ Scaling variance plot ------
 
-    plot_lin( bins[[ k ]]$sAvg2, bins[[ k ]]$gSD,
+    plot_lin( bins[[ k ]]$s2avg, bins[[ k ]]$gSD,
               "log(normalized size of firms)",
               "log(standard deviation of growth rate)",
               tit = paste( "Scaling of variance of firm size (", legends[ k ], ")" ),

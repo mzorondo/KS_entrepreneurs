@@ -1,9 +1,9 @@
 /******************************************************************************
 
-	MAIN K+S LSD MODEL
+	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 	
-	VERSION: 4.2 - Product differentiation
+	VERSION: 5.0 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD. 
 	All remaining code files are loaded below.

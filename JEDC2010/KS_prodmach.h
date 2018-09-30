@@ -18,7 +18,7 @@ void PRODMACH( void )							// Produzione imprese macchinari
 			Debmax1(i) = Lambda * NW1(2, i);
 		
 		// define an absolute floor to maximum debt prudential limit
-		Debmax1( i ) = max( Debmax1( i ), LambdaMin * ppi( 1 ) / ppi0 );
+		Debmax1( i ) = max( Debmax1( i ), LambdaMin * PPI( 1 ) / ppi0 );
 		
 		newRestTot = newRestSup = newDeb = 0;
 		
@@ -44,8 +44,8 @@ void PRODMACH( void )							// Produzione imprese macchinari
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 			if ( Match(j, i) == 1 )						// Calcolo domanda di ogni impresa
 			{
-				D1(i) += I(1, j) / dim_mach;
-				D1tot += I(1, j) / dim_mach;
+				D1(i) += I(1, j) / m;
+				D1tot += I(1, j) / m;
 			}
 		
 		if ( c1(i) * D1(i) <= NW1(2, i) + S1(1, i) - RD(2, i) )	// Data situazione finanziaria, calcolo
@@ -67,33 +67,25 @@ void PRODMACH( void )							// Produzione imprese macchinari
 			}
 			else
 			{
-				if ( flagdieP == 0 )
-				{
-					if ( c1(i) > 0 )					// Credit constrained
-					{									// shrink production
-						Q1(i) = floor( ( NW1(2, i) - 1 + S1(1, i) - RD(2, i) + debres1(i) ) / c1(i) );
-						if ( Q1(i) >= 1 )
-						{							
-							newDeb = c1(i) * Q1(i) - NW1(2, i) + 1 - S1(1, i) + RD(2, i);
-							if ( newDeb > 0 )			// credit still needed?
-							{
-								Deb1(1, i) += newDeb;	// adjust debt stock
-								debres1(i) -= newDeb;
-								NW1(1, i) = 1;
-							}
-							else
-							{							// credit no longer required
-								NW1(1, i) = - newDeb ;	// save unused NW
-								newDeb = 0;
-							}
-							newRestTot = ( D1(i) - Q1(i) ) * c1(i);		// total credit restriction
-							newRestSup = min( newRestSup, newRestTot );	// supply restriction component
+				if ( c1(i) > 0 )						// Credit constrained
+				{										// shrink production
+					Q1(i) = floor( ( NW1(2, i) - 1 + S1(1, i) - RD(2, i) + debres1(i) ) / c1(i) );
+					if ( Q1(i) >= 1 )
+					{							
+						newDeb = c1(i) * Q1(i) - NW1(2, i) + 1 - S1(1, i) + RD(2, i);
+						if ( newDeb > 0 )				// credit still needed?
+						{
+							Deb1(1, i) += newDeb;		// adjust debt stock
+							debres1(i) -= newDeb;
+							NW1(1, i) = 1;
 						}
-					}
-					else
-					{
-						PLOG("\n ERROR: c1 == 0 (t=%d/firm1=%d)!", t, i );
-						Q1(i) = 0;
+						else
+						{								// credit no longer required
+							NW1(1, i) = - newDeb ;		// save unused NW
+							newDeb = 0;
+						}
+						newRestTot = ( D1(i) - Q1(i) ) * c1(i);		// total credit restriction
+						newRestSup = min( newRestSup, newRestTot );	// supply restriction component
 					}
 				}
 				else
@@ -146,17 +138,17 @@ void PRODMACH( void )							// Produzione imprese macchinari
 				if ( Match(j, i) == 1 )
 				{
 					if (D1(i) > 0)
-						I(1, j) = floor( ( I(1, j) / dim_mach ) * Q1(i) / D1(i) ) * dim_mach;
+						I(1, j) = floor( ( I(1, j) / m ) * Q1(i) / D1(i) ) * m;
 					else 
 						PLOG("\n ERROR: D1 == 0 (t=%d/firm1=%d)!", t, i );
 					if ( I(1, j) < EI(1, j) )			// Dato razionamento, ripartizione investimenti
 						EI(1, j) = I(1, j);
 					SI(1, j) = I(1, j) - EI(1, j);
 					// if machine supplier is not exiting, try to preserve entrant minimum order
-					if ( NW1(1, i) > 0 && flagENTRY >= 2 && Ke(j) > 0 && EI(1, j) == 0)
+					if ( NW1(1, i) > 0 && Ke(j) > 0 && EI(1, j) == 0)
 					{
-						EI(1, j) = dim_mach;			// 1 macchina
-						I(1, j) = dim_mach;
+						EI(1, j) = m;			// 1 macchina
+						I(1, j) = m;
 					}
 				}
 		}
@@ -194,10 +186,10 @@ void ADJMACH( void )						// adjust number of machines (capital stock)
 
 		// add the new machines to the temp g array to deliver in next period
 		indforn = ( int ) fornit(j);
-		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / dim_mach;
+		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / m;
 
 		if ( I(1, j) > 0 )
-			if ( gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / dim_mach )
+			if ( gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / m )
 				age[t - 1][indforn - 1][j - 1] = 0;
 	}
 }
@@ -212,7 +204,7 @@ void CANCMACH( void )
 // base al loro costo di produzione.
 
 {
-	scrapmax = floor( SI(1, j) / dim_mach );			// numero max di macchine che si possono scrappare
+	scrapmax = floor( SI(1, j) / m );			// numero max di macchine che si possono scrappare
 
 	for ( i = 1; i <= F1max; ++i )						// run over vintages from firms operating or not  
 		for ( tt = t0; tt <= t; ++tt )					// Con le due for trovo macchina con costo massimo,
