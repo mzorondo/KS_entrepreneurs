@@ -10,6 +10,13 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "_qc1" )
+/*
+Credit class of firm in sector 1 (1,2,3,4).
+Updated in 'adjBankRank'. 
+*/
+RESULT( CURRENT )	
+
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
@@ -20,7 +27,7 @@ Total wages paid by firm in sector 1
 
 // total workers in firm after possible shortage
 v[0] = round( V( "_LD1d" ) * VS( PARENT, "L1" ) / 
-			  ( VS( PARENT, "L1dTot" ) + VS( PARENT, "L1rdTot" ) ) );
+			  ( VS( PARENT, "L1d" ) + VS( PARENT, "L1rd" ) ) );
 
 RESULT( v[0] * VS( PARENT, "w1avg" ) )
 

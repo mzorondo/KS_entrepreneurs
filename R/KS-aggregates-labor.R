@@ -21,7 +21,7 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
-logVars <- c( "GDP", "Am", "w", "wReal" )
+logVars <- c( "GDP", "A", "w", "wReal" )
 aggrVars <- append( logVars, c( "dGDP", "LS", "U", "V", "Lent", "Lext",
                                 "TuAvg" ) )
 
@@ -470,7 +470,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 
     # Calculates detrended per worker log production for selected MC series
-    series <- log0( mc[ TmaskStat, "Am", mcCase ] )
+    series <- log0( mc[ TmaskStat, "A", mcCase ] )
     shimer.trend.6 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 6, , k ] <- series - shimer.trend.6
 

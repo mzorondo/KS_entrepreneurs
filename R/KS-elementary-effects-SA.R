@@ -126,17 +126,17 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 # ==== Aggregated variables to use ====
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EItot", "dNtot", "Creal", "Ireal", "Deb1tot", "Deb2tot",
-              "NWb", "NW1tot", "NW2tot", "S1tot", "S2tot", "Am", "Am2avgPreChg",
-              "Am2avgPosChg", "w", "wReal", "w2realPreChg", "w2realPosChg",
+logVars <- c( "GDP", "EI", "dN", "Creal", "Ireal", "Deb1", "Deb2",
+              "NWb", "NW1", "NW2", "S1", "S2", "A", "A2preChg",
+              "A2posChg", "w", "wReal", "w2realPreChg", "w2realPosChg",
               "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
               "Loans", "Bda", "W1", "W2", "B2" )
-aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dAm", "F1", "F2",
-                                "n1ent", "n2ent", "n1ext", "n2ext", "f2postChg",
-                                "H1", "H2", "ImiTot", "InnTot", "Mu2avg", "r",
+aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dA", "F1", "F2",
+                                "n1ent", "n2ent", "n1ext", "n2ext", "f2posChg",
+                                "H1", "H2", "Imi", "Inn", "Mu2avg", "r",
                                 "U", "Ue", "V", "Lent", "Lext", "part", "tenure",
                                 "dw", "wGini", "wSD", "sTavg", "sVavg",
-                                "Am2sdPreChg", "Am2sdPosChg", "CPI", "q2avg",
+                                "A2sdPreChg", "A2sdPosChg", "CPI", "q2avg",
                                 "q2preChg", "q2posChg" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",
               "rec_num", "rec_dur", "rec_loss" )

@@ -35,21 +35,21 @@ WRITE_COUNTRY( hires2tot, v[4] );						// hires in sector 2
 // total workers
 v[5] = VS( CAPMKTL0, "L1" ) + VS( CONSMKTL0, "L2" );
 // labor demand in sector 1
-v[6] = VS( CAPMKTL0, "L1dTot" ) + VS( CAPMKTL0, "L1rdTot" );
+v[6] = VS( CAPMKTL0, "L1d" ) + VS( CAPMKTL0, "L1rd" );
 
 WRITE_COUNTRY( LS, VS( LABMKTL0,  "Le" ) );				// total labor supply
 WRITE_COUNTRY( LD, v[5] );								// total labor demand
-WRITE_COUNTRY( LDprod, v[5] - VS( CAPMKTL0, "L1rdTot" ) );	// demand except R&D
+WRITE_COUNTRY( LDprod, v[5] - VS( CAPMKTL0, "L1rd" ) );	// demand except R&D
 WRITE_COUNTRY( L1tot, VS( CAPMKTL0, "L1" ) );			// labor demand in sector 1
 WRITE_COUNTRY( L2tot, VS( CONSMKTL0, "L2" ) );			// labor demand in sector 2
 WRITE_COUNTRY( L1dTot, v[6] );							// desired labor demand sector 2
 WRITE_COUNTRY( L2dTot, VS( CONSMKTL0, "L2d" ) );		// desired labor demand sector 2
-WRITE_COUNTRY( L1ent, VS( CAPMKTL0, "L1ent" ) );	// labor entry rate in sector 1
-WRITE_COUNTRY( L2ent, VS( CONSMKTL0, "L2ent" ) );	// labor entry rate in sector 2
+WRITE_COUNTRY( L1ent, VS( CAPMKTL0, "L1ent" ) );		// labor entry rate in sector 1
+WRITE_COUNTRY( L2ent, VS( CONSMKTL0, "L2ent" ) );		// labor entry rate in sector 2
 WRITE_COUNTRY( L1ext, VS( CAPMKTL0, "L1ext" ) );		// labor exit rate in sector 1
 WRITE_COUNTRY( L2ext, VS( CONSMKTL0, "L2ext" ) );		// labor exit rate in sector 2
-WRITE_COUNTRY( L1vac, VS( CAPMKTL0, "L1vac" ) );	// labor vacan. rate in sector 1
-WRITE_COUNTRY( L2vac, VS( CONSMKTL0, "L2vac" ) );	// labor vacan. rate in sector 2
+WRITE_COUNTRY( L1vac, VS( CAPMKTL0, "L1vac" ) );		// labor vacan. rate in sector 1
+WRITE_COUNTRY( L2vac, VS( CONSMKTL0, "L2vac" ) );		// labor vacan. rate in sector 2
 WRITE_COUNTRY( tenure, VS( LABMKTL0, "TeAvg" ) );		// average tenure in job
 WRITE_COUNTRY( Ushort, VS( LABMKTL0, "Us" ) );			// Short term (1 per.) unempl.
 WRITE_COUNTRY( wSD, VS( LABMKTL0, "wLogSDEmp" ) );		// Std. Dev. of log wages empl.
@@ -62,7 +62,7 @@ WRITE_COUNTRY( rRes, VS( FINMKTL0, "rRes" ) );			// interest rate (bank reserves
 WRITE_COUNTRY( phi, VS( FINMKTL0, "phi" ) );			// unemployment benefit rate
 WRITE_COUNTRY( GbailB, VLS( FINMKTL0, "GbailB", 1 ) );	// banks bailout in t-1
 WRITE_O_COUNTRY( w, VS( LABMKTL0, "wAvgEmp" ), 1 );		// average wage for employed
-WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg" ), 1 );	// average competitiveness
+WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg" ), 1 );		// average competitiveness
 
 // inject firm level data
 
@@ -184,7 +184,7 @@ the more sophisticated labor market (it is run only once).
 WRITE( "omega", round( V( "omega" ) ) );
 WRITE( "omegaPreChg", round( V( "omegaPreChg" ) ) );
 WRITE( "omegaPosChg", round( V( "omegaPosChg" ) ) );
-WRITE( "omegaUn", round( V( "omegaUn" ) ) );
+WRITE( "omegaU", round( V( "omegaU" ) ) );
 WRITE( "Tr", round( V( "Tr" ) ) );
 WRITE( "Ts", round( V( "Ts" ) ) );
 
@@ -193,7 +193,7 @@ i = 0;
 CYCLE( cur, "Worker" )
 	++i;
 
-WRITE( "Lscale", 1.0 );						// assume no scaling needed
+WRITE( "Lscale", 1.0 );							// assume no scaling needed
 
 v[0] = V( "LS0" );
 if ( v[0] == 0 )								// setting from existing objects
@@ -207,7 +207,7 @@ else
 			LOG( " (LS0 adjusted downwards)" );
 			WRITE( "LS0", v[0] - ( int ) v[0] % i );
 		}
-		WRITE( "Lscale", V( "LS0" ) / i );	// set scaling
+		WRITE( "Lscale", V( "LS0" ) / i );		// set scaling
 	}
 
 // give unique sequential number to worker objects, synchronize initial values
@@ -255,11 +255,11 @@ CYCLE( cur, "Worker" )
 	WRITELS( cur, "_w", v[1], -2 );				// set wage t = -1
 	WRITELS( cur, "_w", v[1], -3 );				// set wage t = -2
 	WRITELS( cur, "_w", v[1], -4 );				// set wage t = -3
-	WRITES( cur, "_wRes", v[2] );					// set reservation wage
+	WRITES( cur, "_wRes", v[2] );				// set reservation wage
 	WRITES( cur, "_Tc", v[3] );					// set work contract term
 	WRITELS( cur, "_sV", v[4], -1 );			// set vintage skills at t = 0
 	WRITELS( cur, "_sT", v[9], -1 );			// set tenure skills at t = 0
-	WRITELS( cur, "_s", v[4] * v[9] / v[7], -1 );// set compound skills
+	WRITELS( cur, "_s", v[4] * v[9] / v[7], -1 );	// set compound skills
 	ADDEXTS( cur, extWorker );					// add extended data
 }
 

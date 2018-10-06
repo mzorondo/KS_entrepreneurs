@@ -529,7 +529,7 @@ Gross Domestic Product (expenditure approach).
 v[0] = V_O_COUNTRY( GDP, 1 );
 v[1] = V( "Creal" );
 v[2] = V( "Ireal" );
-v[3] = VS( CONSMKTL0, "dNtot" );
+v[3] = VS( CONSMKTL0, "dN" );
 v[4] = V_COUNTRY( flagAddWorkers );
 if ( round( v[0] ) != round( v[1] + v[2] + v[3] ) && v[4] != 1 )
 	PLOG( "\n ERROR: national accounting not consistent (t=%d)!", t );
@@ -638,13 +638,13 @@ Labor aggregated Demand.
 */
 RESULT( V_COUNTRY( LD ) )
 
-EQUATION( "Am" )
+EQUATION( "A" )
 /*
 Average productivity.
 */
 RESULT( V_O_COUNTRY( Am, 1 ) )
 
-EQUATION( "dAm" )
+EQUATION( "dA" )
 /*
 Average productivity rate of change (bounded)
 */
@@ -662,121 +662,91 @@ Exit costs in both sectors for the period.
 */
 RESULT( V_COUNTRY( cExit ) )
 
-EQUATION( "EItot" )
+EQUATION( "EI" )
 /*
 Real total Expansion Investment.
 */
 RESULT( V_COUNTRYS( PARENT, EItot ) )
 
-EQUATION( "SItot" )
+EQUATION( "SI" )
 /*
 Real total Substitution Investment.
 */
 RESULT( V_COUNTRYS( PARENT, SItot ) )
 
-EQUATION( "Ntot" )
+EQUATION( "N" )
 /*
 Total Inventories.
 */
 RESULT( V_COUNTRYS( PARENT, Ntot ) )
 
-EQUATION( "dNtot" )
+EQUATION( "dN" )
 /*
 Changes (delta) in Inventories.
 */
 RESULT( V_COUNTRYS( PARENT, dNtot ) )
 
-EQUATION( "Q1tot" )
+EQUATION( "Q1" )
 /*
 Total Production of sector 1 (real).
 */
 RESULT( V_COUNTRYS( PARENT, Q1tot ) )
 
-EQUATION( "Q2tot" )
-/*
-Total Production of sector 2 (real).
-*/
-RESULT( V_COUNTRYS( PARENT, Q2tot ) )
-
-EQUATION( "D1tot" )
+EQUATION( "D1" )
 /*
 Total Demand for sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, D1tot ) )
 
-EQUATION( "D2tot" )
+EQUATION( "D2" )
 /*
 Total Demand for sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, D2tot ) )
 
-EQUATION( "Deb1tot" )
+EQUATION( "Deb1" )
 /*
 Total Debt of sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, Deb1tot ) )
 
-EQUATION( "Deb2tot" )
+EQUATION( "Deb2" )
 /*
 Total Debt of sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, Deb2tot ) )
 
-EQUATION( "DebRestSup1" )
-/*
-Debt restriction by bank credit supply motive in sector 1.
-*/
-RESULT( V_COUNTRYS( PARENT, DebRestSup1 ) )
-
-EQUATION( "DebRestSup2" )
-/*
-Debt restriction by bank credit supply motive in sector 2.
-*/
-RESULT( V_COUNTRYS( PARENT, DebRestSup2 ) )
-
-EQUATION( "DebRestTot1" )
-/*
-Debt restriction by all motives in sector 1.
-*/
-RESULT( V_COUNTRYS( PARENT, DebRestTot1 ) )
-
-EQUATION( "DebRestTot2" )
-/*
-Debt restriction by all motives in sector 2.
-*/
-RESULT( V_COUNTRYS( PARENT, DebRestTot2 ) )
-
-EQUATION( "Pi1tot" )
+EQUATION( "Pi1" )
 /*
 Total Profits of sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, Pi1tot ) )
 
-EQUATION( "Pi2tot" )
+EQUATION( "Pi2" )
 /*
 Total Profits of sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, Pi2tot ) )
 
-EQUATION( "NW1tot" )
+EQUATION( "NW1" )
 /*
 Total net Worth of sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, NW1tot ) )
 
-EQUATION( "NW2tot" )
+EQUATION( "NW2" )
 /*
 Total net Worth of sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, NW2tot ) )
 
-EQUATION( "S1tot" )
+EQUATION( "S1" )
 /*
 Total sales of sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, S1tot ) )
 
-EQUATION( "S2tot" )
+EQUATION( "S2" )
 /*
 Total sales of sector 2.
 */
@@ -800,31 +770,31 @@ CPI first difference (in log).
 */
 RESULT( V_O_COUNTRYS( PARENT, dCPI, 1 ) )
 
-EQUATION( "InnTot" )
+EQUATION( "Inn" )
 /*
 Percentage of firms that succesfully innovate in sector 1
 */
 RESULT( V_COUNTRYS( PARENT, InnTot ) )
 
-EQUATION( "ImiTot" )
+EQUATION( "Imi" )
 /*
 Percentage of firms that succesfully imitate in sector 1
 */
 RESULT( V_COUNTRYS( PARENT, ImiTot ) )
 
-EQUATION( "Am1" )
+EQUATION( "A1" )
 /*
 Average productivity of sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, Am1 ) )
 
-EQUATION( "Am2" )
+EQUATION( "A2" )
 /*
 Average productivity of sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, Am2 ) )
 
-EQUATION( "Am2sd" )
+EQUATION( "A2sd" )
 /*
 Standard deviation of productivity in sector 2.
 */
@@ -914,36 +884,17 @@ Labor supply
 */
 RESULT( V_COUNTRYS( PARENT, LS ) )
 
-EQUATION( "L1tot" )
-/*
-Final labor demand for sector 1 (after shortages).
-Does not include demand for R&D labor.
-*/
-RESULT( V_COUNTRYS( PARENT, L1tot ) )
-
-EQUATION( "L1rdTot" )
+EQUATION( "L1rd" )
 /*
 Final R&D labor demand for sector 1.
 */
 RESULT( V_COUNTRYS( PARENT, L1rdTot ) )
 
-EQUATION( "L2tot" )
-/*
-Final labor demand for sector 2 (after shortages).
-*/
-RESULT( V_COUNTRYS( PARENT, L2tot ) )
-
-EQUATION( "L1dTot" )
+EQUATION( "L1d" )
 /*
 Desired labor demand for sector 1 (before shortages).
 */
 RESULT( V_COUNTRYS( PARENT, L1dTot ) )
-
-EQUATION( "L2dTot" )
-/*
-Desired labor demand for sector 2 (before shortages).
-*/
-RESULT( V_COUNTRYS( PARENT, L2dTot ) )
 
 EQUATION( "U" )
 /*

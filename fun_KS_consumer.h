@@ -124,7 +124,7 @@ for ( i = h; i < t ; ++i )						// prepare for average calc.
 WRITE( "topVint", v[0] );						// save top vintage
 
 v[0] = v[1] = 0;								// global accumulators
-v[2] = VS( LABMKTL1, "Lscale" );			// workers to objects ratio
+v[2] = VS( LABMKTL1, "Lscale" );				// workers to objects ratio
 
 CYCLES( LABMKTL1, cur, "Worker" )				// scan all workers
 {
@@ -168,6 +168,24 @@ for ( i = h; i < t; ++i )						// update public skills
 }
 
 RESULT( v[1] == 0 ? 0 : v[0] / v[1] )
+
+
+EQUATION( "topVint" )
+/*
+Newest vintage (time) in use by any firm in sector 2 in period.
+This is the time of vintage launch.
+Updated in sV2avg.
+*/
+RESULT( CURRENT )								// never change value here
+
+
+EQUATION( "oldVint" )
+/*
+Oldest vintage (time) in use by any firm in sector 2 in period.
+This is the time of vintage launch.
+Updated in sV2avg.
+*/
+RESULT( CURRENT )								// never change value here
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -222,29 +240,25 @@ RESULT( i + V( "quits2exit" ) )					// sum ( quits )
 EQUATION( "retires2" )
 /*
 Workers retiring (not fired) in sector 2.
-The variable is usually calculated in equation for variable "retires" 
-(aggregated retires).
+Updated in 'retires'. 
 */
-
-RESULT( 0 )
+RESULT( CURRENT )	
 
 
 EQUATION( "fires2exit" )
 /*
 Workers fired in sector 2 due to exiting firms.
-The value is calculated in 'adjFirms2' and not here.
+Updated in 'adjFirms2'.
 */
-
-RESULT( 0 )
+RESULT( CURRENT )	
 
 
 EQUATION( "quits2exit" )
 /*
 Workers quitting in sector 2 from exiting firms.
-The value is calculated in 'adjFirms2' and not here.
+Updated in 'adjFirms2'.
 */
-
-RESULT( 0 )
+RESULT( CURRENT )	
 
 
 EQUATION( "L2ent" )
@@ -350,6 +364,22 @@ WRITE( "w2avgLarg", v[2] );						// save largest average wage
 RESULT( v[0] )									// compute average
 
 
+EQUATION( "L2larg" )
+/*
+Number of workers of largest firm in sector 2.
+Updated in 'w2avg'.
+*/
+RESULT( CURRENT )
+
+
+EQUATION( "w2avgLarg" )
+/*
+Average wage paid by largest firm in sector 2.
+Updated in 'w2avg'.
+*/
+RESULT( CURRENT )
+
+
 EQUATION( "firms2wgtd" )
 /*
 Updates the table of log transformed market share cumulative weights, used by 
@@ -387,17 +417,7 @@ for ( j = 0; j < i; ++j )
 RESULT( i )
 
 
-EQUATION( "oldVint" )
-/*
-Oldest vintage (time) in use by any firm in sector 2 in period
-This is the time of vintage launch
-It is calculated when variable sV2avg is computed
-*/
-
-RESULT( CURRENT )								// never change value here
-
-
-EQUATION( "f2postChg" )
+EQUATION( "f2posChg" )
 /*
 Joint market share hold by all firms of post-change type in sector 2
 */
@@ -419,7 +439,7 @@ Two criteria: 1. minimum entry holding period
 */
 
 if ( t >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) && 
-	 V( "f2postChg" ) >= V( "f2trdChg" ) )
+	 V( "f2posChg" ) >= V( "f2trdChg" ) )
 {
 	v[0] = 1;									// threshold was met
 	PARAMETER;									// turn into parameter

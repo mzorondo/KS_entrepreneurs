@@ -18,11 +18,11 @@ Apply the appropriate firing rule and count fires in sector 1 firms
 VS( LABMKTL1, "retires" );						// process retirements
 VS( LABMKTL1, "quits" );						// process quits
 
-k = VS( LABMKTL1, "Lscale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );					// labor scaling
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
-v[2] = V( "L1rdTot" );							// R&D labor in sector 1
-v[3] = V( "L1dTot" );							// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2dTot" );				// production labor in sector 2
+v[2] = V( "L1rd" );								// R&D labor in sector 1
+v[3] = V( "L1d" );								// production labor in sector 1
+v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
 // pointer to workers pool (s.1)
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
@@ -128,7 +128,7 @@ CYCLES( LABMKTL1, cur, "Worker" )
 	if ( VS( cur, "_employed" ) == 1 )			// allocated in sector 1?
 		++i;
 
-RESULT( i * VS( LABMKTL1, "Lscale" ) )		// adjust for scale
+RESULT( i * VS( LABMKTL1, "Lscale" ) )			// adjust for scale
 
 
 EQUATION( "JO1" )
@@ -137,9 +137,9 @@ Open job positions in sector 1
 */
 
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
-v[2] = V( "L1rdTot" );							// R&D labor in sector 1
-v[3] = V( "L1dTot" );							// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2dTot" );				// production labor in sector 2
+v[2] = V( "L1rd" );								// R&D labor in sector 1
+v[3] = V( "L1d" );								// production labor in sector 1
+v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
 v[5] = VL( "L1", 1 );							// existing workers in sector 1
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
@@ -153,21 +153,17 @@ RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
 EQUATION( "quits1" )
 /*
 Number of workers quitting jobs (not fired) in period in sector 1.
-The variable is usually calculated in equation for variable "quits" 
-(aggregated quits) or "hires1".
+Updated in 'quits' or 'hires1'.
 */
-
-RESULT( 0 )
+RESULT( CURRENT )	
 
 
 EQUATION( "retires1" )
 /*
 Workers retiring (not fired) in sector 1.
-The variable is usually calculated in equation for variable "retires" 
-(aggregated retires).
+Updated in 'retires'.
 */
-
-RESULT( 0 )
+RESULT( CURRENT )	
 
 
 EQUATION( "L1ent" )
@@ -221,7 +217,7 @@ for ( it = V_OS_COUNTRYS( PARENT, firms1workers, begin );
 	  it != V_OS_COUNTRYS( PARENT, firms1workers, end ); ++it )
 	v[0] += VS( it->ptr, "_w" );
 
-RESULT( v[0] * VS( LABMKTL1, "Lscale" ) )	// consider labor scaling
+RESULT( v[0] * VS( LABMKTL1, "Lscale" ) )		// consider labor scaling
 
 
 EQUATION( "w1avg" )
@@ -229,7 +225,7 @@ EQUATION( "w1avg" )
 Average wage paid by firms in sector 1
 */
 
-k = VS( LABMKTL1, "Lscale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );					// labor scaling
 v[0] = 0;										// wage accumulator
 v[1] = V( "L1" );								// workers in sector 1
 
@@ -247,15 +243,15 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "dAm1" )
+EQUATION( "dA1" )
 /*
 Variation in the average productivity in sector 1, SUBJECT TO LIMITS
 */
 
-v[1] = VL( "Am1", 1 );							// t-1 period productivity
-v[2] = VS( PARENT, "mLim" );						// multiple to define limits
+v[1] = VL( "A1", 1 );							// t-1 period productivity
+v[2] = VS( PARENT, "mLim" );					// multiple to define limits
 
-v[0] = ( v[1] > 0 ) ? V( "Am1" ) / v[1] - 1 : 0;
+v[0] = ( v[1] > 0 ) ? V( "A1" ) / v[1] - 1 : 0;
 
 v[0] = min( v[0], v[1] * v[2] );				// apply limits
 v[0] = max( v[0], - v[1] * v[2] );

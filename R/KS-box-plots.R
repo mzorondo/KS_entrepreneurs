@@ -446,8 +446,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
         if(i == 1) {
           temp[i - warmUpStat, j ] <- 0
         } else
-          temp[i - warmUpStat, j ] <- ( log0( mcData[[ k ]][i, "Am", j ] ) -
-                                       log0( mcData[[ k ]][i - 1, "Am", j ] ) )
+          temp[i - warmUpStat, j ] <- ( log0( mcData[[ k ]][i, "A", j ] ) -
+                                       log0( mcData[[ k ]][i - 1, "A", j ] ) )
     # Remove +/-infinite values and replace by +/-1
     temp[is.infinite(temp)] <- sign(temp[is.infinite(temp)] )
     x <- colMeans( temp, na.rm = TRUE )
@@ -461,9 +461,9 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Productivity spread"
     units[[ stat ]] <- "Standard deviation of log productivity in sector 2"
-    x <- mcData[[ k ]][ TmaskStat, "f2postChg", ]
-    temp <- ( 1 - x ) * mcData[[ k ]][ TmaskStat, "Am2sdPreChg", ] +
-      x * mcData[[ k ]][ TmaskStat, "Am2sdPosChg", ]
+    x <- mcData[[ k ]][ TmaskStat, "f2posChg", ]
+    temp <- ( 1 - x ) * mcData[[ k ]][ TmaskStat, "A2sdPreChg", ] +
+      x * mcData[[ k ]][ TmaskStat, "A2sdPosChg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -489,7 +489,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Innovation"
     units[[ stat ]] <- "Innovating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "InnTot", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Inn", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -502,7 +502,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Imitation"
     units[[ stat ]] <- "Imitating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "ImiTot", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Imi", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

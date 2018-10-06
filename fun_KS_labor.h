@@ -42,7 +42,7 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
-	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
+	v[6] = VS( GRANDPARENT, "dA");				// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
@@ -51,7 +51,7 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 RESULT( v[0] < v[8] ? v[8] : v[0] )
 
 
-EQUATION( "wUn" )
+EQUATION( "wU" )
 /*
 Unemployment benefit ("wage") paid by government.
 Any change in the formula has to be matched in PROFIT (G and C calculation).
@@ -66,8 +66,8 @@ Process and accounts workers quits.
 Must be computed in the very beginning of each time step.
 */
 
-k = V( "Lscale" );							// labor scaling
-v[1] = V( "wUn" );							// unemployment benefit in t
+k = V( "Lscale" );								// labor scaling
+v[1] = V( "wU" );								// unemployment benefit in t
 
 // first process sector 1 workers pool
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
@@ -121,7 +121,7 @@ Must be computed in the very beginning of each time step.
 if ( V( "Tr" ) == 0 )							// retirement disabled?
 	END_EQUATION( 0 )
 
-k = V( "Lscale" );							// labor scaling
+k = V( "Lscale" );								// labor scaling
 
 // first process sector 1 workers pool
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
@@ -172,7 +172,7 @@ flagAddWorkers is set to 1
 Result is scaled according to the defined scale
 */
 
-k = V( "Lscale" );							// labor scaling
+k = V( "Lscale" );								// labor scaling
 
 i = 0;											// count the worker objects
 CYCLE( cur, "Worker" )
@@ -184,13 +184,13 @@ v[0] = V( "delta" );							// population growth rate
 
 // growing workforce and demand is higher than labor supply?
 if ( VS( GRANDPARENT, "flagAddWorkers" ) == 1 && 
-	 ( VS( CAPMKTL1, "L1rdTot" ) + VS( CAPMKTL1, "L1dTot" ) + 
-	   VS( CONSMKTL1, "L2dTot" ) ) > h )
+	 ( VS( CAPMKTL1, "L1rd" ) + VS( CAPMKTL1, "L1d" ) + 
+	   VS( CONSMKTL1, "L2d" ) ) > h )
 	v[0] += 0.02;								// lump grow in labor suppy
 	
 j = h * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wUn" );							// unemployed wage (benefit)
+v[1] = V( "wU" );								// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
 	
 for ( ; h < j ; h += k ) 						// add missing workers
@@ -206,7 +206,7 @@ for ( ; h < j ; h += k ) 						// add missing workers
 		WRITELS( cur, "_w", v[1], t - 2 );	
 	if ( t > 1 )
 		WRITELS( cur, "_w", v[1], t - 1 );	
-	WRITES( cur, "_wRes", v[1] );					// reservation wage
+	WRITES( cur, "_wRes", v[1] );				// reservation wage
 	WRITES( cur, "_Tc", v[2] );					// set work contract term
 	ADDEXTS( cur, extWorker );					// allocate extended data
 }
@@ -345,6 +345,14 @@ WRITE( "wLogSDEmp", v[5] );						// log wage SD
 RESULT( v[4] )
 
 
+EQUATION( "wLogSDEmp" )
+/*
+Employed workers wage standard deviation of wage log.
+Updated in 'wAvgEmp'. 
+*/
+RESULT( CURRENT )	
+
+
 EQUATION( "sTmin" )
 /*
 Minimum workers tenure skills in all sectors
@@ -414,11 +422,35 @@ v[6] = sqrt( ( v[1] / i ) - pow( v[0] / i, 2 ) );// SD of tenure skills
 v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );// SD of vintage skills
 
 // write results into parameters
-WRITE( "sVavg", v[2] / i );						// average vintage skills
 WRITE( "sTsd", v[6] );							// tenure skills SD
+WRITE( "sVavg", v[2] / i );						// average vintage skills
 WRITE( "sVsd", v[7] );							// vintage skills SD
 
 RESULT( v[0] / i )
+
+
+EQUATION( "sTsd" )
+/*
+Workers tenure skills standard deviation in all sectors.
+Updated in 'sTavg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "sVavg" )
+/*
+Average workers vintage skills in all sectors.
+Updated in 'sTavg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "sVsd" )
+/*
+Workers vintage skills standard deviation in all sectors.
+Updated in 'sTavg'. 
+*/
+RESULT( CURRENT )	
 
 
 EQUATION( "sAvg" )

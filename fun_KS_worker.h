@@ -38,7 +38,7 @@ else											// no associated vintage
 
 // select the right skills for the case
 if ( v[2] > 0 )									// valid vintage?
-	v[1] = V( "_s" ); 						// worker compound skills
+	v[1] = V( "_s" ); 							// worker compound skills
 else											// no vintage assigned
 {
 	if ( h == 1 || h == 3 )						// pub. skills at worker level?
@@ -53,7 +53,7 @@ else											// no vintage assigned
 // worker effective productivity
 v[0] = v[1] * V_O_COUNTRYS( GRANDPARENT, A, i + 1, j + 1 );
 
-RESULT( v[0] * VS( PARENT, "Lscale" ) )		// Qp = Aeff * scale
+RESULT( v[0] * VS( PARENT, "Lscale" ) )			// Qp = Aeff * scale
 
 
 EQUATION( "_vintage" )
@@ -239,7 +239,7 @@ EQUATION( "_appl" )
 /*
 Number of job applications for firms in the period.
 Insert candidate in the corresponding sector 1 and 2 firms' queues.
-If 0 < omega/omegaUn < 1, use the value to draw the probability to apply
+If 0 < omega/omegaU < 1, use the value to draw the probability to apply
 at least for one firm.
 */
 
@@ -261,7 +261,7 @@ if ( k == 2 )									// employed in sector 2?
 if ( i )										// use special pre-change value
 	v[1] = VS( PARENT, "omegaPreChg" );			// # firms to queue for employed
 
-v[3] = k ? v[1] : VS( PARENT, "omegaUn" );		// max num. of queues to apply
+v[3] = k ? v[1] : VS( PARENT, "omegaU" );		// max num. of queues to apply
 if ( v[3] == 0 )								// no applications to do?
 {
 	WRITE( "_discouraged", 0 );					// not discouraged
@@ -357,6 +357,14 @@ if ( v[7] > 0 )
 RESULT( v[7] )
 
 
+EQUATION( "_discouraged" )
+/*
+Flag to indicate if worker is discouraged to search for a job in the period.
+Updated in '_appl'. 
+*/
+RESULT( CURRENT )	
+
+
 EQUATION( "_w" )
 /*
 Effective wage received.
@@ -387,7 +395,7 @@ if ( i )										// use pre-change values
 if ( ! h )										// unemployed?
 {	// unemployment wage available if flagGovExp == 2, 3
 	if ( ( int ) VS( GRANDPARENT, "flagGovExp" ) > 1 )
-		v[0] = VS( PARENT, "wUn" );			// use benefit
+		v[0] = VS( PARENT, "wU" );				// use benefit
 	else
 		v[0] = VS( PARENT, "w0min" );			// minimum subsistence
 
@@ -415,11 +423,11 @@ else
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
 	v[5] = VLS( CONSMKTL2, "dCPI", 1 );			// inflation variation
-	v[6] = VS( GRANDPARENT, "dAm");			// general productivity variat.
-	v[7] = VLS( PARENT, "dUe", 1 );			// unemployment variation
+	v[6] = VS( GRANDPARENT, "dA");				// general productivity variat.
+	v[7] = VLS( PARENT, "dUe", 1 );				// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = VS( CAPMKTL2, "dAm1");			// sector 1 productivity variat.
+		v[8] = VS( CAPMKTL2, "dA1");			// sector 1 productivity variat.
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
@@ -481,7 +489,7 @@ EQUATION( "_wRes" )
 Reservation wage
 */
 
-RESULT( VS( PARENT, "wUn" ) )				// unemployed wage (benefit)
+RESULT( VS( PARENT, "wU" ) )					// unemployed wage (benefit)
 
 
 EQUATION( "_wS" )
@@ -538,7 +546,24 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_b" )
+EQUATION( "_employed" )
+/*
+Flag to indicate if worker is employed at a firm in sector 1 (=1), 
+sector 2 (=2) or unemployed (=0).
+Updated in 'firing' and 'hiring'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "_justHired" )
+/*
+Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire).
+Updated in 'hiring'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "_B" )
 /*
 Bonus received in the period by worker
 */
@@ -552,6 +577,14 @@ v[1] = VS( cur, "_W2" );						// total wages paid by firm
 v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
 
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
+
+
+EQUATION( "_Tc" )
+/*
+Number of periods of employment contract (can't be fired before end of contract).
+Updated in 'Le'. 
+*/
+RESULT( CURRENT )	
 
 
 EQUATION( "_Te" )
@@ -634,12 +667,7 @@ RESULT( v[0] )
 
 EQUATION( "_wReal" )
 /*
-Real wage (excluding unemployment benefit) received by worker
+Real wage received by worker
 */
 
-if ( V( "_employed" ) )
-	v[0] = V( "_w" ) / VS( CONSMKTL2, "CPI" );
-else
-	v[0] = 0;
-
-RESULT( v[0] )
+RESULT( V( "_w" ) / VS( CONSMKTL2, "CPI" ) )

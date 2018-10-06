@@ -16,9 +16,9 @@ Gross Domestic Income (real terms)
 */
 
 RESULT( ( VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) +
-		  VS( CAPMKTL0, "Pi1tot" ) + VS( CONSMKTL0, "Pi2tot" ) + 
+		  VS( CAPMKTL0, "Pi1" ) + VS( CONSMKTL0, "Pi2" ) + 
 		  VS( FINMKTL0, "PiB" ) + ( V( "G" ) - V( "Tax" ) ) ) / 
-		  VS( CONSMKTL0, "CPI" ) + VS( CONSMKTL0, "SItot" ) )
+		  VS( CONSMKTL0, "CPI" ) + VS( CONSMKTL0, "SI" ) )
 
 
 EQUATION( "V" )
@@ -76,7 +76,7 @@ Wages include unemployment benefits (if available) but not bonuses.
 Income includes wages and bonuses.
 */
 
-int scale = V( "Lscale" );					// workers per object
+int scale = V( "Lscale" );						// workers per object
 h = i = j = k = 0;								// counters
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 v[11] = v[12] = v[13] = v[14] = 0;
@@ -96,8 +96,8 @@ double *rank2 = new double[ h ];				// allocate space for indiv. rank
 
 CYCLE( cur, "Worker" )							// consider all workers
 {
-	v[0] = VS( cur, "_w" );						// current wage
-	v[1] += v[0];								// sum of wages
+	v[0] = VS( cur, "_w" ) + VS( cur, "_B" );	// current wage + bonus
+	v[1] += v[0];								// sum of wages + bonus
 	v[2] += log( v[0] );						// sum of log wages
 	v[3] += pow( log( v[0] ), 2 );				// sum of squared log wages
 	v[4] = max( v[0], v[4] );					// max wage
@@ -106,7 +106,7 @@ CYCLE( cur, "Worker" )							// consider all workers
 	rank1[ i++ ] = v[0];						// insert wage in rank array
 	
 	for ( int worker = 0; worker < scale; ++worker )
-		rank2[ k++ ] = v[0] + VS( cur, "_b" );	// same for income (wage+bonus)
+		rank2[ k++ ] = v[0];					// same for income (wage+bonus)
 	
 	v[0] = VS( cur, "_wS" );					// current satisfacing wage
 	v[11] += v[0];								// sum of satisfacing wages
@@ -166,21 +166,133 @@ v[0] = ( t == 1 ) ? 1 : V( "CPI" );				// handle initial period
 
 // write results into parameters
 WRITE( "wAvgReal", v[6] / v[0] );				// real wage
-WRITE( "wsAvg", v[16] );						// average satisficing wage
-WRITE( "wrAvg", v[26] );						// average requested wage
-WRITE( "wLogSD", v[7] );						// log wage SD
-WRITE( "wsLogSD", v[17] );						// log satisficing wage SD
-WRITE( "wrLogSD", v[27] );						// log requested wage SD
 WRITE( "wMax", v[4] );							// max wage
-WRITE( "wsMax", v[14] );						// max satisficing wage
-WRITE( "wrMax", v[24] );						// max requested wage
 WRITE( "wMin", v[5] );							// min wage
-WRITE( "wsMin", v[15] );						// min satisficing wage
-WRITE( "wrMin", v[25] );						// min requested wage
+WRITE( "wLogSD", v[7] );						// log wage SD
 WRITE( "wGini", v[10] );						// Gini index
+WRITE( "wsAvg", v[16] );						// average satisficing wage
+WRITE( "wsMax", v[14] );						// max satisficing wage
+WRITE( "wsMin", v[15] );						// min satisficing wage
+WRITE( "wsLogSD", v[17] );						// log satisficing wage SD
+WRITE( "wrAvg", v[26] );						// average requested wage
+WRITE( "wrMax", v[24] );						// max requested wage
+WRITE( "wrMin", v[25] );						// min requested wage
+WRITE( "wrLogSD", v[27] );						// log requested wage SD
 WRITES( PARENT, "Gini", v[20] );				// overall Gini index
 
 RESULT( v[6] )
+
+
+EQUATION( "wAvgReal" )
+/*
+Real average wage (CPI adjusted).
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wMax" )
+/*
+Highest wage.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wMin" )
+/*
+Lowest wage.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wLogSD" )
+/*
+Wage dispersion measured by the standard deviation of wage log.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wGini" )
+/*
+Wage dispersion measured by the Gini index (Jasso-Deaton formula).
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "Gini" )
+/*
+Gini index including workers all income and firm owners net cash flows.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wsAvg" )
+/*
+Average satisficing wage of workers.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wsMax" )
+/*
+Highest satisficing wage of workers.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wsMin" )
+/*
+Lowest satisficing wage of workers.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wsLogSD" )
+/*
+Log satisficing wage standard deviation.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wrAvg" )
+/*
+Average wage requested by workers.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wrMax" )
+/*
+Highest wage requested by workers.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wrMin" )
+/*
+Lowest wage requested by workers
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wrLogSD" )
+/*
+Log wage requested standard deviation.
+Updated in 'wAvg'. 
+*/
+RESULT( CURRENT )	
 
 
 EQUATION( "wAvgRealEmp" )
@@ -198,7 +310,7 @@ v[3] = DBL_MAX;									// minimum register
 CYCLE( cur, "Worker" )							// consider all workers
 	if ( VS( cur, "_employed" ) )				// account only employed
 	{
-		v[0] = VS( cur, "_w" );					// current wage
+		v[0] = VS( cur, "_w" ) + VS( cur, "_B" );	// current wage + bonus
 		v[1] += v[0];							// sum of wages
 		v[2] = max( v[0], v[2] );				// max wage
 		v[3] = min( v[0], v[3] );				// min wage
@@ -215,6 +327,22 @@ v[7] = ( t == 1 ) ? 1 : VS( CONSMKTL1, "CPI" );	// handle initial period
 v[0] = ( v[7] > 0 ) ? v[6] / v[7] : CURRENT;	// handle invalid CPI
 
 RESULT( is_inf( v[0] ) ? CURRENT : v[0] )		// handle degenerate runs
+
+
+EQUATION( "wMaxEmp" )
+/*
+Highest wage of employed workers.
+Updated in 'wAvgRealEmp'. 
+*/
+RESULT( CURRENT )	
+
+
+EQUATION( "wMinEmp" )
+/*
+Lowest wage of employed workers.
+Updated in 'wAvgRealEmp'. 
+*/
+RESULT( CURRENT )	
 
 
 EQUATION( "part" )
@@ -277,7 +405,7 @@ EQUATION( "NW1chg" )
 Total change in net wealth in sector 1
 */
 
-RESULT( V( "NW1tot" ) - VL( "NW1tot", 1 ) )
+RESULT( V( "NW1" ) - VL( "NW1", 1 ) )
 
 
 EQUATION( "NW2chg" )
@@ -285,7 +413,7 @@ EQUATION( "NW2chg" )
 Total change in net wealth in sector 2
 */
 
-RESULT( V( "NW2tot" ) - VL( "NW2tot", 1 ) )
+RESULT( V( "NW2" ) - VL( "NW2", 1 ) )
 
 
 EQUATION( "Q2" )
@@ -317,77 +445,57 @@ EQUATION( "Q2u" )
 Average capacity utilization of sector 2
 */
 
-RESULT( AVE( "_Q2u" ) )						// firm's average utilization
+RESULT( AVE( "_Q2u" ) )							// firm's average utilization
 
 
-EQUATION( "Am2avg" )
-/*
-Average productivity of all firms in sector 2
-*/
-
-i = 0;											// valid cases count
-v[0] = 0;										// productivity accumulator
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_A2e" );
-	if ( is_finite( v[1] ) )
-	{
-		v[0] += v[1];
-		++i;
-	}
-}
-
-RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
-
-
-EQUATION( "Am2avgPreChg" )
+EQUATION( "A2preChg" )
 /*
 Average productivity of pre-change firms in sector 2
 */
 
-i = 0;											// valid cases count
-v[0] = 0;										// productivity accumulator
+v[0] = v[1] = 0;								// productivity/output accumulator
 CYCLE( cur, "Firm2" )
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
-		v[1] = VS( cur, "_A2e" );
-		if ( is_finite( v[1] ) )
+		v[2] = VS( cur, "_A2e" );
+		v[3] = VS( cur, "_Q2" );
+		if ( is_finite( v[2] ) && is_finite( v[3] ) )
 		{
-			v[0] += v[1];
-			++i;
+			v[0] += v[2] * v[3];
+			v[1] += v[3];
 		}
 	}
 
-RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
+RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )		// sum ( prod. * output ) / output
 
 
-EQUATION( "Am2avgPosChg" )
+EQUATION( "A2posChg" )
 /*
 Average productivity of post-change firms in sector 2
 */
 
-i = 0;											// valid cases count
-v[0] = 0;										// productivity accumulator
+v[0] = v[1] = 0;								// productivity/output accumulator
 CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_postChg" ) )				// post-change?
+	if ( VS( cur, "_postChg" ) )				// pre-change?
 	{
-		v[1] = VS( cur, "_A2e" );
-		if ( is_finite( v[1] ) )
+		v[2] = VS( cur, "_A2e" );
+		v[3] = VS( cur, "_Q2" );
+		if ( is_finite( v[2] ) && is_finite( v[3] ) )
 		{
-			v[0] += v[1];
-			++i;
+			v[0] += v[2] * v[3];
+			v[1] += v[3];
 		}
 	}
 
-RESULT( ( i > 0 ) ? v[0] / i : 0 )				// sum ( prod. ) / num. cases
+RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )		// sum ( prod. * output ) / output
 
 
-EQUATION( "Am2sdPreChg" )
+EQUATION( "A2sdPreChg" )
 /*
 Standard deviation of log productivity of pre-change firms in sector 2
 */
 
-v[1] = V( "Am2avgPreChg" );						// average productivity
+v[1] = V( "A2preChg" );							// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
@@ -409,12 +517,12 @@ CYCLE( cur, "Firm2" )
 RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
 
 
-EQUATION( "Am2sdPosChg" )
+EQUATION( "A2sdPosChg" )
 /*
 Standard deviation of log productivity of post-change firms in sector 2
 */
 
-v[1] = V( "Am2avgPosChg" );						// average productivity
+v[1] = V( "A2posChg" );							// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
