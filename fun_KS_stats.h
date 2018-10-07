@@ -49,7 +49,7 @@ Exit rate of labor (fires+quits+retires over labor employed)
 
 v[1] = VS( CAPMKTL1, "fires1" ) + VS( CAPMKTL1, "quits1" ) + 
 	   VS( CAPMKTL1, "retires1" ) + VS( CONSMKTL1, "fires2" ) +
-	   VS( CONSMKTL1, "quits2" ) + VS( CAPMKTL1, "retires2" );
+	   VS( CONSMKTL1, "quits2" ) + VS( CONSMKTL1, "retires2" );
 
 RESULT( v[1] / V( "Le" ) )
 
@@ -162,7 +162,7 @@ delete [] rank2;
 v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 v[20] = ( double ) ( h + 1 ) / ( h - 1 ) - 2 * v[18] / ( ( h - 1 ) * v[19] );
 
-v[0] = ( t == 1 ) ? 1 : V( "CPI" );				// handle initial period
+v[0] = ( t == 1 ) ? 1 : VS( CONSMKTL1, "CPI" );	// handle initial period
 
 // write results into parameters
 WRITE( "wAvgReal", v[6] / v[0] );				// real wage

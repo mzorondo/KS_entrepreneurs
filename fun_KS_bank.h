@@ -34,7 +34,7 @@ v[2] = VS( PARENT, "betaB" );					// banks sensitivity to fragility
 v[3] = VL( "_NWb", 1 );							// banks net equity in t-1
 v[4] = VL( "_Bda", 1 );							// banks financial fragility
 
-if ( VS( PARENT, "flagCreditRule" ) == 1 )
+if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 	v[0] = v[3] / ( v[1] * ( 1 + v[2] * v[4] ) );	// Basel-like credit rule
 else
 	v[0] = -1;									// no-limit rule	

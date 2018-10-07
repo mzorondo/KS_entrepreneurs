@@ -74,7 +74,7 @@ v[0] = VL( "_f2", 1 ) * ( 1 + v[1] *
 
 // limit to 1 (upper) and slightly below (multi-period) exit threshold
 // to ensure firm sells production before leaving the market
-RESULT( max( min( v[0], 1 ), 0.99 * V( "f2min" ) / V( "n2" ) ) )
+RESULT( max( min( v[0], 1 ), 0.99 * VS( PARENT, "f2min" ) / VS( PARENT, "n2" ) ) )
 
 
 EQUATION( "_E" )

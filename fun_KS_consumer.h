@@ -205,7 +205,7 @@ Work force (labor) size employed by sector 2
 Result is scaled according to the defined scale
 */
 
-VS( LABMKTL1, "L1" );							// make sure sector 1 is done
+VS( CAPMKTL1, "L1" );							// make sure sector 1 is done
 
 RESULT( SUM( "_L2" ) )							// add up firms labor employed
 
@@ -388,7 +388,7 @@ market shares are rescaled based on the minimum market share and log transformed
 */
 
 h = V( "F2max" );								// max firms in sector 2
-v[1] = VS( PARENT, "f2min" );					// market exit threshold
+v[1] = V( "f2min" );							// market exit threshold
 
 for ( i = 0; i < h; ++i )						// clear vector
 	WRITE_1A_COUNTRYS( PARENT, firms2wgtd, i, 1 );

@@ -76,8 +76,8 @@ CYCLES( CAPMKTL0, cur, "Firm1" )						// sector 1 firms
 
 VS( CONSMKTL0, "f2avg" );								// make sure m.s. are rescaled
 
-v[8] = V( "b" );										// pre-change payback
-v[9] = V( "bChg" );										// post-change payback
+v[8] = VS( CONSMKTL0, "b" );							// pre-change payback
+v[9] = VS( CONSMKTL0, "bChg" );							// post-change payback
 CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 {
 	j = VS( cur, "ID2" );								// firm ID
@@ -286,6 +286,8 @@ if ( ( int ) VS( PARENT, "TregChg" ) == 0 )		// only if change at t=0
 	WRITES( CONSMKTL1, "f2critChg", 1 );		// flag critical threshold met
 }
 
+v[10] = ( 1 + VS( CONSMKTL1, "mu20" ) ) * v[1] / VS( PARENT, "A0" );	// price
+
 CYCLES( CONSMKTL1, cur, "Firm2" )
 {
 	WRITELS( cur, "_A2e", 0, -1 );				// set eff. firm productivity
@@ -297,7 +299,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 	WRITELS( cur, "_sT2min", 1, -1 );			// minimum tenure skills
 	WRITES( cur, "_w2avg", v[1] );				// average wage
 	WRITELS( cur, "_w2o", v[1], -1 );			// last offered wage
-	WRITELS( cur, "_p2", ( 1 + V( "mu20" ) ) * v[1] / V( "A0" ), -1 );// price
+	WRITELS( cur, "_p2", v[10], -1 );			// price
 	ADDEXTS( cur, extFirm2 );					// allocate extended data
 	
 	if ( ++i <= j )
@@ -307,7 +309,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 }
 
 // initialize the table of vintages productivities and skills
-h = V( "flagWorkerLBU" );						// learning mode
+h = VS( PARENT, "flagWorkerLBU" );				// learning mode
 if ( h == 0 || h == 2 )							// no learning by using
 	v[4] = 1;									// start with maximum skills
 else
@@ -326,7 +328,7 @@ V_OS_COUNTRYS( PARENT, firms1workers, clear );
 V_OS_COUNTRYS( PARENT, firms1candidates, clear );
 	
 // update the firm ID to pointer map table
-V( "updFirms2ptr" );
+VS( CONSMKTL1, "updFirms2ptr" );
 
 PARAMETER;										// execute only once
 

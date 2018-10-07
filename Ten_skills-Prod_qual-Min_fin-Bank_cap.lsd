@@ -423,6 +423,7 @@ Label Root
 			Param: w0
 			Param: w0min
 			Param: wCap
+			Var: Gtrain
 			Var: LS
 			Var: Le
 			Var: Lent
@@ -477,46 +478,43 @@ Label Root
 
 		}
 
-		Var: initCountry
-		Var: timeStep
-		Var: feedLaborMkt
-		Param: flagCons
-		Param: flagGovExp
-		Param: flagTax
-		Param: flagCreditRule
-		Param: flagFiscalRule
-		Param: flagPrimeRule
+		Param: flagAddWorkers
 		Param: flagAllFirmsChg
 		Param: flagCompetEq
+		Param: flagCons
+		Param: flagCreditRule
 		Param: flagExpect
-		Param: flagFreeCash
-		Param: flagScrap
-		Param: flagAddWorkers
-		Param: flagSearchMode
-		Param: flagSearchModeChg
-		Param: flagSearchDisc
-		Param: flagHireSeq
-		Param: flagHireSeqChg
-		Param: flagHireOrder1
-		Param: flagHireOrder1Chg
-		Param: flagHireOrder2
-		Param: flagHireOrder2Chg
 		Param: flagFireOrder1
 		Param: flagFireOrder1Chg
 		Param: flagFireOrder2
 		Param: flagFireOrder2Chg
 		Param: flagFireRule
 		Param: flagFireRuleChg
+		Param: flagFiscalRule
+		Param: flagFreeCash
+		Param: flagGovExp
 		Param: flagHeterWage
+		Param: flagHireOrder1
+		Param: flagHireOrder1Chg
+		Param: flagHireOrder2
+		Param: flagHireOrder2Chg
+		Param: flagHireSeq
+		Param: flagHireSeqChg
+		Param: flagIndexMinWage
+		Param: flagIndexMinWageChg
+		Param: flagIndexWage
+		Param: flagIndexWageChg
+		Param: flagLearn1
+		Param: flagNegProdWage
+		Param: flagPrimeRule
+		Param: flagScrap
+		Param: flagSearchDisc
+		Param: flagSearchMode
+		Param: flagSearchModeChg
+		Param: flagTax
 		Param: flagWageOffer
 		Param: flagWageOfferChg
 		Param: flagWagePremium
-		Param: flagIndexWage
-		Param: flagIndexWageChg
-		Param: flagIndexMinWage
-		Param: flagIndexMinWageChg
-		Param: flagNegProdWage
-		Param: flagLearn1
 		Param: flagWorkerLBU
 		Param: flagWorkerSkProd
 		Param: A0
@@ -525,13 +523,12 @@ Label Root
 		Param: TregChg
 		Param: gG
 		Param: mLim
+		Param: omicron
 		Param: tr
 		Param: trChg
 		Param: x2inf
 		Param: x2sup
-		Param: omicron
 		Var: A
-		Var: dA
 		Var: C
 		Var: Creal
 		Var: Deb
@@ -540,13 +537,11 @@ Label Root
 		Var: DefGDP
 		Var: DivTot
 		Var: G
-		Var: Gbail
-		Var: Gtrain
-		Var: Gini
 		Var: GDI
 		Var: GDP
-		Var: dGDP
 		Var: GDPnom
+		Var: Gbail
+		Var: Gini
 		Var: Ireal
 		Var: LD
 		Var: Sav
@@ -554,7 +549,12 @@ Label Root
 		Var: Tax
 		Var: cEntry
 		Var: cExit
+		Var: dA
+		Var: dGDP
+		Var: feedLaborMkt
+		Var: initCountry
 		Var: regChg
+		Var: timeStep
 
 	}
 
@@ -571,46 +571,43 @@ Var: init 0 n + n n
 Var: runCountry 0 n + n n
 
 Object: Country C	1
-Var: initCountry 0 n + n n
-Var: timeStep 0 n + n n
-Var: feedLaborMkt 0 n + n n
-Param: flagCons 0 n + n n	2
-Param: flagGovExp 0 n + n n	3
-Param: flagTax 0 n + n n	0
-Param: flagCreditRule 0 n + n n	0
-Param: flagFiscalRule 0 n + n n	0
-Param: flagPrimeRule 0 n + n n	0
+Param: flagAddWorkers 0 n + n n	0
 Param: flagAllFirmsChg 0 n + n n	0
 Param: flagCompetEq 0 n + n n	2
+Param: flagCons 0 n + n n	2
+Param: flagCreditRule 0 n + n n	0
 Param: flagExpect 0 n + n n	1
-Param: flagFreeCash 0 n + n n	2
-Param: flagScrap 0 n + n n	1
-Param: flagAddWorkers 0 n + n n	0
-Param: flagSearchMode 0 n + n n	1
-Param: flagSearchModeChg 0 n + n n	0
-Param: flagSearchDisc 0 n + n n	0
-Param: flagHireSeq 0 n + n n	3
-Param: flagHireSeqChg 0 n + n n	2
-Param: flagHireOrder1 0 n + n n	3
-Param: flagHireOrder1Chg 0 n + n n	6
-Param: flagHireOrder2 0 n + n n	3
-Param: flagHireOrder2Chg 0 n + n n	6
 Param: flagFireOrder1 0 n + n n	4
 Param: flagFireOrder1Chg 0 n + n n	5
 Param: flagFireOrder2 0 n + n n	4
 Param: flagFireOrder2Chg 0 n + n n	5
 Param: flagFireRule 0 n + n n	3
 Param: flagFireRuleChg 0 n + n n	2
+Param: flagFiscalRule 0 n + n n	0
+Param: flagFreeCash 0 n + n n	2
+Param: flagGovExp 0 n + n n	3
 Param: flagHeterWage 0 n + n n	1
+Param: flagHireOrder1 0 n + n n	3
+Param: flagHireOrder1Chg 0 n + n n	6
+Param: flagHireOrder2 0 n + n n	3
+Param: flagHireOrder2Chg 0 n + n n	6
+Param: flagHireSeq 0 n + n n	3
+Param: flagHireSeqChg 0 n + n n	2
+Param: flagIndexMinWage 0 n + n n	1
+Param: flagIndexMinWageChg 0 n + n n	0.99
+Param: flagIndexWage 0 n + n n	1
+Param: flagIndexWageChg 0 n + n n	0
+Param: flagLearn1 0 n + n n	2
+Param: flagNegProdWage 0 n + n n	0
+Param: flagPrimeRule 0 n + n n	0
+Param: flagScrap 0 n + n n	1
+Param: flagSearchDisc 0 n + n n	0
+Param: flagSearchMode 0 n + n n	1
+Param: flagSearchModeChg 0 n + n n	0
+Param: flagTax 0 n + n n	0
 Param: flagWageOffer 0 n + n n	0
 Param: flagWageOfferChg 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
-Param: flagIndexWage 0 n + n n	1
-Param: flagIndexWageChg 0 n + n n	0
-Param: flagIndexMinWage 0 n + n n	1
-Param: flagIndexMinWageChg 0 n + n n	0.99
-Param: flagNegProdWage 0 n + n n	0
-Param: flagLearn1 0 n + n n	2
 Param: flagWorkerLBU 0 n + n n	2
 Param: flagWorkerSkProd 0 n + n n	2
 Param: A0 0 n + n n	1
@@ -619,13 +616,12 @@ Param: Fstick 0 n + n n	1
 Param: TregChg 0 n + n n	200
 Param: gG 0 n + n n	0.005
 Param: mLim 0 n + n n	1
+Param: omicron 0 n + n n	0.5
 Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: x2inf 0 n + n n	-0.15
 Param: x2sup 0 n + n n	0.15
-Param: omicron 0 n + n n	0.5
 Var: A 1 s + n n	1
-Var: dA 0 s + n n
 Var: C 0 n + n n
 Var: Creal 0 s + n n
 Var: Deb 0 s + n n
@@ -634,13 +630,11 @@ Var: Def 0 s + n n
 Var: DefGDP 0 n + n n
 Var: DivTot 0 n + n n
 Var: G 0 s + n n
-Var: Gbail 0 s + n n
-Var: Gtrain 0 s + n n
-Var: Gini 0 s + n n
 Var: GDI 0 s + n n
 Var: GDP 0 s + n n
-Var: dGDP 1 s + n n	0
 Var: GDPnom 0 n + n n
+Var: Gbail 0 s + n n
+Var: Gini 0 s + n n
 Var: Ireal 0 s + n n
 Var: LD 0 s + n n
 Var: Sav 0 s + n n
@@ -648,7 +642,12 @@ Var: SavAcc 1 s + n n	0
 Var: Tax 0 s + n n
 Var: cEntry 0 s + n n
 Var: cExit 0 s + n n
+Var: dA 0 s + n n
+Var: dGDP 1 s + n n	0
+Var: feedLaborMkt 0 n + n n
+Var: initCountry 0 n + n n
 Var: regChg 0 n + n n
+Var: timeStep 0 n + n n
 
 Object: FinancialMkt C	1
 Param: B 0 n + n n	10
@@ -1009,6 +1008,7 @@ Param: theta 0 n + n n	0
 Param: w0 0 n + n n	1
 Param: w0min 0 n + n n	0.5
 Param: wCap 0 n + n n	11
+Var: Gtrain 0 s + n n
 Var: LS 0 s + n n
 Var: Le 0 n + n n
 Var: Lent 0 s + n n
@@ -1117,76 +1117,10 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_initCountry
-Country initialization (run only once)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_timeStep
-Execute legacy code
-_INIT_
-
-END_DESCRIPTION
-
-Variable_feedLaborMkt
-Feed labor market data into legacy code data structures
-_INIT_
-
-END_DESCRIPTION
-
-Parameter_flagCons
-Consumption composition
-0 = C = Q2 + N (ignore unfilled past demand)
-1 = C = Q2 + N + Cpast (unfilled past consumption recovered at once)
-2 = C = Q2 + N + min( Cpast, Crec ) (recover past consumption with limit Crec)
-_INIT_
-All 1 instances equal to 2.
-END_DESCRIPTION
-
-Parameter_flagGovExp
-Government expenditure
-0 = no public expenditure (except net interest and bail-outs)
-1 = growing fixed government expenditure
-2 = pay unemployment benefit
-3 = pay unemployment benefit and spend government superavit if no public debt
-_INIT_
-All 1 instances equal to 3.
-END_DESCRIPTION
-
-Parameter_flagTax
-Taxation
-0 = taxes on firm profit only
-1 = taxes on firm profit and worker wage/bonus
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagCreditRule
-Bank total credit supply rule
-0 = no bank-level credit limit (firm-level prudential limit still apply)
-1 = Basel-like bank capital adequacy rule
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagFiscalRule
-Government fiscal rule
-0 = no fiscal rule (fixed unemployment benefit rate)
-1 = balanced budget rule with maximum deficit on GDP
-2 = soft balanced budget rule with maximum deficit on GDP (only if GDP growing)
-3 = balanced budget rule with maximum debt and deficit on GDP
-4 = soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagPrimeRule
-Central bank prime-interest-rate rule
-0 = fixed interest rate
-1 = Taylor rule with inflation target only
-2 = Taylor rule with unemployment target only
-3 = Taylor rule with inflation and unemployment targets
+Parameter_flagAddWorkers
+Additional (migrant) workers on full employment
+0 = no additional worker
+1 = additional workers on full employment (2%)
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -1208,6 +1142,23 @@ _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
 
+Parameter_flagCons
+Consumption composition
+0 = C = Q2 + N (ignore unfilled past demand)
+1 = C = Q2 + N + Cpast (unfilled past consumption recovered at once)
+2 = C = Q2 + N + min( Cpast, Crec ) (recover past consumption with limit Crec)
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagCreditRule
+Bank total credit supply rule
+0 = no bank-level credit limit (firm-level prudential limit still apply)
+1 = Basel-like bank capital adequacy rule
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_flagExpect
 Firm expectation in consumption-good sector
 0 = myopic expectations with 1-period memory
@@ -1217,116 +1168,6 @@ Firm expectation in consumption-good sector
 4 = extrapolative-accelerating expectations
 _INIT_
 All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagFreeCash
-Distribution of outstanding firm free cash flow
-0 = do not distribute (firm accumulates it)
-1 = distribute dividends when appropriate (according to parameters d1/d2)
-3 = distribute to a single non-worker individual per firm
-_INIT_
-All 1 instances equal to 2.
-END_DESCRIPTION
-
-Parameter_flagScrap
-Old machines scrapping method
-0 = no scrapping without substitution (require new investment)
-1 = scrap old machines (age > eta) if not required for production
-2 = always scrap old machines (age > eta)
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagAddWorkers
-Additional (migrant) workers on full employment
-0 = no additional worker
-1 = additional workers on full employment (2%)
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagSearchMode
-Job search mode
-0 = always search
-1 = search only if unemployed
-2 = search if wage is below average
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagSearchModeChg
-Job search mode after regime change
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagSearchDisc
-Job search discouragement
-0 = always search
-1 = global search probability (aggregate unemployment)
-2 = individual search probability (individual unemployment)
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagHireSeq
-Consumption-good sector hiring sequence
-0 = firms hire workers in random order
-1 = firms offering higher wages  first
-2 = firms without workers hire first then random order
-3 = firms without workers hire first then higher wages order
-_INIT_
-All 1 instances equal to 3.
-END_DESCRIPTION
-
-Parameter_flagHireSeqChg
-Consumption-good sector hiring sequence after regime change
-_INIT_
-All 1 instances equal to 2.
-END_DESCRIPTION
-
-Parameter_flagHireOrder1
-Hiring order in capital-good sector
-0 = random order
-1 = higher wage workers first
-2 = lower wage workers first
-3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
-4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
-5 = higher payback period workers first
-6 = lower payback period workers first
-7 = old hired workers first
-8 = recent hired workers first
-9 = do not reorder (test only)
-_INIT_
-All 1 instances equal to 3.
-END_DESCRIPTION
-
-Parameter_flagHireOrder1Chg
-Hiring order in capital-good sector after regime change
-_INIT_
-All 1 instances equal to 6.
-END_DESCRIPTION
-
-Parameter_flagHireOrder2
-Hiring order in consumption-good sector
-0 = random order
-1 = higher wage workers first
-2 = lower wage workers first
-3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
-4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
-5 = higher payback period workers first
-6 = lower payback period workers first
-7 = old hired workers first
-8 = recent hired workers first
-9 = do not reorder (test only)
-_INIT_
-All 1 instances equal to 3.
-END_DESCRIPTION
-
-Parameter_flagHireOrder2Chg
-Hiring order in consumption-good sector after regime change
-_INIT_
-All 1 instances equal to 6.
 END_DESCRIPTION
 
 Parameter_flagFireOrder1
@@ -1392,6 +1233,36 @@ _INIT_
 All 3 instances equal to 2.
 END_DESCRIPTION
 
+Parameter_flagFiscalRule
+Government fiscal rule
+0 = no fiscal rule (fixed unemployment benefit rate)
+1 = balanced budget rule with maximum deficit on GDP
+2 = soft balanced budget rule with maximum deficit on GDP (only if GDP growing)
+3 = balanced budget rule with maximum debt and deficit on GDP
+4 = soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagFreeCash
+Distribution of outstanding firm free cash flow
+0 = do not distribute (firm accumulates it)
+1 = distribute dividends when appropriate (according to parameters d1/d2)
+3 = distribute to a single non-worker individual per firm
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagGovExp
+Government expenditure
+0 = no public expenditure (except net interest and bail-outs)
+1 = growing fixed government expenditure
+2 = pay unemployment benefit
+3 = pay unemployment benefit and spend government superavit if no public debt
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
 Parameter_flagHeterWage
 Wage indexation heterogeneity
 0 = firm and worker level homogeneous (economy productivity indexes wages)
@@ -1399,6 +1270,164 @@ Wage indexation heterogeneity
 2 = worker-level heterogeneity (positive workers productivity index wages)
 _INIT_
 All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1
+Hiring order in capital-good sector
+0 = random order
+1 = higher wage workers first
+2 = lower wage workers first
+3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 = higher payback period workers first
+6 = lower payback period workers first
+7 = old hired workers first
+8 = recent hired workers first
+9 = do not reorder (test only)
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagHireOrder1Chg
+Hiring order in capital-good sector after regime change
+_INIT_
+All 1 instances equal to 6.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2
+Hiring order in consumption-good sector
+0 = random order
+1 = higher wage workers first
+2 = lower wage workers first
+3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 = higher payback period workers first
+6 = lower payback period workers first
+7 = old hired workers first
+8 = recent hired workers first
+9 = do not reorder (test only)
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2Chg
+Hiring order in consumption-good sector after regime change
+_INIT_
+All 1 instances equal to 6.
+END_DESCRIPTION
+
+Parameter_flagHireSeq
+Consumption-good sector hiring sequence
+0 = firms hire workers in random order
+1 = firms offering higher wages  first
+2 = firms without workers hire first then random order
+3 = firms without workers hire first then higher wages order
+_INIT_
+All 1 instances equal to 3.
+END_DESCRIPTION
+
+Parameter_flagHireSeqChg
+Consumption-good sector hiring sequence after regime change
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagIndexMinWage
+Minimum wage indexation
+0 = no minimum wage adjustment
+1 = periodic minimum wage adjustment (value in ]0,1] to weight indexation)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagIndexMinWageChg
+Minimum wage indexation after regime change
+_INIT_
+All 3 instances equal to 0.99.
+END_DESCRIPTION
+
+Parameter_flagIndexWage
+Wage indexation
+0 = no wage adustment during employment
+1 = periodic wage adjustment (according to flagHeterWages)
+2 = current wage offer replication to existing workers (consumption-good sector only)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagIndexWageChg
+Wage indexation after regime change
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagLearn1
+Worker-level learning in capital-good sector
+0 = no learning, preserve skills
+1 = no learning, reducing skills (like unemployed)
+2 = learning, increasing skills (like consumption-good sector)
+3 = learning with minimum skills
+_INIT_
+All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagNegProdWage
+Limit negative productivity indexation
+0 = Negative productivity shocks on wages are allowed
+1 = Negative productivity shocks on wages are capped at 0
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagPrimeRule
+Central bank prime-interest-rate rule
+0 = fixed interest rate
+1 = Taylor rule with inflation target only
+2 = Taylor rule with unemployment target only
+3 = Taylor rule with inflation and unemployment targets
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagScrap
+Old machines scrapping method
+0 = no scrapping without substitution (require new investment)
+1 = scrap old machines (age > eta) if not required for production
+2 = always scrap old machines (age > eta)
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSearchDisc
+Job search discouragement
+0 = always search
+1 = global search probability (aggregate unemployment)
+2 = individual search probability (individual unemployment)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagSearchMode
+Job search mode
+0 = always search
+1 = search only if unemployed
+2 = search if wage is below average
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_flagSearchModeChg
+Job search mode after regime change
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagTax
+Taxation
+0 = taxes on firm profit only
+1 = taxes on firm profit and worker wage/bonus
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagWageOffer
@@ -1422,53 +1451,6 @@ Wage premium mode
 2 = endogenous mechanism (WP2)
 _INIT_
 All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagIndexWage
-Wage indexation
-0 = no wage adustment during employment
-1 = periodic wage adjustment (according to flagHeterWages)
-2 = current wage offer replication to existing workers (consumption-good sector only)
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagIndexWageChg
-Wage indexation after regime change
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagIndexMinWage
-Minimum wage indexation
-0 = no minimum wage adjustment
-1 = periodic minimum wage adjustment (value in ]0,1] to weight indexation)
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_flagIndexMinWageChg
-Minimum wage indexation after regime change
-_INIT_
-All 3 instances equal to 0.99.
-END_DESCRIPTION
-
-Parameter_flagNegProdWage
-Limit negative productivity indexation
-0 = Negative productivity shocks on wages are allowed
-1 = Negative productivity shocks on wages are capped at 0
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagLearn1
-Worker-level learning in capital-good sector
-0 = no learning, preserve skills
-1 = no learning, reducing skills (like unemployed)
-2 = learning, increasing skills (like consumption-good sector)
-3 = learning with minimum skills
-_INIT_
-All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagWorkerLBU
@@ -1534,6 +1516,13 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_omicron
+Sensitivity of entry to liquid assets vs. debt ratio 
+[0, 1]
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
 Parameter_tr
 Tax rate
 (>=0)
@@ -1562,23 +1551,10 @@ _INIT_
 All 1 instances equal to 0.15.
 END_DESCRIPTION
 
-Parameter_omicron
-Sensitivity of entry to liquid assets vs. debt ratio 
-[0, 1]
-_INIT_
-All 1 instances equal to 0.5.
-END_DESCRIPTION
-
 Variable_A
 Overall productivity
 _INIT_
 All 1 instances equal to 1.
-END_DESCRIPTION
-
-Variable_dA
-Overall productivity growth rate
-_INIT_
-
 END_DESCRIPTION
 
 Variable_C
@@ -1629,25 +1605,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Gbail
-Government expenditure with bailouts (banks and consumers)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Gtrain
-Government expenditure with unemployed workers training
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Gini
-Gini index 
-Include wages, unemployment benefits and bonuses, and firm owners net cash flows
-_INIT_
-
-END_DESCRIPTION
-
 Variable_GDI
 Gross domestic income
 _INIT_
@@ -1660,14 +1617,21 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_dGDP
-Gross domestic product (log) growth rate
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
 Variable_GDPnom
 Gross domestic product in nominal (monetary) terms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Gbail
+Government expenditure with bailouts (banks and consumers)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Gini
+Gini index 
+Include wages, unemployment benefits and bonuses, and firm owners net cash flows
 _INIT_
 
 END_DESCRIPTION
@@ -1716,9 +1680,39 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_dA
+Overall productivity growth rate
+_INIT_
+
+END_DESCRIPTION
+
+Variable_dGDP
+Gross domestic product (log) growth rate
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_feedLaborMkt
+Feed labor market data into legacy code data structures
+_INIT_
+
+END_DESCRIPTION
+
+Variable_initCountry
+Country initialization (run only once)
+_INIT_
+
+END_DESCRIPTION
+
 Variable_regChg
 Current labor market regime (pre- or post-change)
 It is 0 before a regime change and 1 afterwards
+_INIT_
+
+END_DESCRIPTION
+
+Variable_timeStep
+Execute legacy code
 _INIT_
 
 END_DESCRIPTION
@@ -3993,6 +3987,12 @@ _INIT_
 All 1 instances equal to 11.
 END_DESCRIPTION
 
+Variable_Gtrain
+Government expenditure with unemployed workers training
+_INIT_
+
+END_DESCRIPTION
+
 Variable_LS
 Labor supply
 _INIT_
@@ -4534,35 +4534,73 @@ END_DOCUINITIAL
 
 
 EQ_FILE
-#include "fun_head.h"
-#include "investment_include.h"
-#include "Inv_globalvar.cpp"
+/******************************************************************************
 
-KScountry country;																			// create the country object
+	MAIN K+S LSD MODEL (including labor and finance extensions)
+	------------------
+	
+	VERSION: 5.0 - Full LSD version
+
+	This is the topmost code file for the K+S coded in LSD. 
+	All remaining code files are loaded below.
+ 
+ ******************************************************************************/
+
+// disable/enable full logging (FASTMODE=0/1/2)
+#define FASTMODE 1								
+
+
+/*======================== ADDITIONAL CODE TO INCLUDE ========================*/
+
+// C++ additional standard libraries
+#include <algorithm>							// sort library
+#include <vector>								// vector container library
+
+// LSD and K+S macros and objects definition and support code
+#include "fun_head_fast.h"						// LSD definitions
+#include "JEDC2010/KS_country.h"				// K+S class definitions
+#include "fun_KS_support.h"						// K+S support C++ functions
+
+// define variables to use in equations
+#undef EQ_USER_VARS
+#define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
+
+
+/*============================== LSD EQUATIONS ===============================*/
 
 MODELBEGIN
 
+// The equation files below contains all LSD equations, organized by the
+// container object.
 
-EQUATION( "timeStep" )
-/*
-Execute one timestep of K+S code
-*/
-
-country.t_step( t );
-
-RESULT( t )
-
+#include "fun_KS_worker.h"						// Worker objects equations
+#include "fun_KS_firm2.h"						// Firm2 objects equations
+#include "fun_KS_firm1.h"						// Firm1 objects equations
+#include "fun_KS_bank.h"						// Bank objects equations
+#include "fun_KS_labor.h"						// LaborMkt object equations
+#include "fun_KS_consumer.h"					// ConsumerMkt object equations
+#include "fun_KS_capital.h"						// CapitalMkt object equations
+#include "fun_KS_financial.h"					// FinancialMkt object equations
+#include "fun_KS_country.h"						// Country object equations
+#include "fun_KS_stats.h"						// statistics only equations
+#include "JEDC2010/KS_lsd_bridge.h"				// sync LSD variables with K+S
 
 MODELEND
 
 
+/*=========================== GARBAGE COLLECTION =============================*/
 
-
-void close_sim(void)
+void close_sim( void )
 {
-
+	object *cur, *cur1;
+	CYCLES( root, cur, "Country" )				// scan all country objects
+	{
+		CYCLES( cur, cur1, "Firm2" )			// free Firm2 extensions
+			DELETE_EXTS( cur1, extFirm2 );
+		CYCLES( cur, cur1, "Worker" )			// free Worker extensions
+			DELETE_EXTS( cur1, extWorker );
+		DELETE_COUNTRY( cur );					// reclaim allocated memory
+	}
 }
-
-
 
 END_EQ_FILE

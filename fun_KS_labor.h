@@ -42,7 +42,7 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
-	v[6] = VS( GRANDPARENT, "dA");				// general productivity variat.
+	v[6] = VS( PARENT, "dA");					// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
@@ -183,7 +183,7 @@ h = i * k;										// adjust for scale
 v[0] = V( "delta" );							// population growth rate
 
 // growing workforce and demand is higher than labor supply?
-if ( VS( GRANDPARENT, "flagAddWorkers" ) == 1 && 
+if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
 	 ( VS( CAPMKTL1, "L1rd" ) + VS( CAPMKTL1, "L1d" ) + 
 	   VS( CONSMKTL1, "L2d" ) ) > h )
 	v[0] += 0.02;								// lump grow in labor suppy
@@ -258,7 +258,7 @@ Effective variation in the unemployment, SUBJECT TO LIMITS
 */
 
 v[1] = VL( "Ue", 1 );							// t-1 period unemployment
-v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
+v[2] = VS( PARENT, "mLim" );					// multiple to define limits
 
 v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
 
@@ -358,7 +358,7 @@ EQUATION( "sTmin" )
 Minimum workers tenure skills in all sectors
 */
 
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
 if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// min skills = 1
 	
@@ -378,7 +378,7 @@ EQUATION( "sTmax" )
 Maximum workers tenure skills in all sectors
 */
 
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
 if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// max skills = 1
 
@@ -402,7 +402,7 @@ Also updates:
 	sVsd: workers vintage skills standard deviation in all sectors
 */
 
-h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+h = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
 if ( h == 0 )									// no learning?
 	END_EQUATION( 1 );							// avg skills = 1
 
@@ -458,7 +458,7 @@ EQUATION( "sAvg" )
 Average workers compound skills in all sectors
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 
 RESULT( AVE( "_s" ) )							// average compound skills

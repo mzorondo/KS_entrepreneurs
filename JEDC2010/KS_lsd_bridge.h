@@ -79,7 +79,7 @@ EXEC_COUNTRY( MACRO );
 EXEC_COUNTRY( ENTRYEXIT );	
 VS( CAPMKTL0, "adjFirms1" );					// adjust market shares to 1
 VS( CONSMKTL0, "adjFirms2" );					// in both sectors
-V( "adjBankRank" );								// adjust bank credit rankings
+VS( FINMKTL0, "adjBankRank" );					// adjust bank credit rankings
 
 // technical change in sector 1, including P&D and imitation routines if
 // endogenous technical change is enabled 
@@ -142,9 +142,9 @@ WRITES( cur2, "eta", round( VS( cur2, "eta" ) ) );
 WRITES( cur3, "LS0", round( VS( cur3, "LS0" ) ) );
 
 // count objects for firms in sectors 1 and 2 and banks
-i = STATS( cur1, "ID1" );
-j = STATS( cur2, "ID2" );
-k = STATS( cur4, "IDb" );
+i = COUNTS( cur1, "Firm1" );
+j = COUNTS( cur2, "Firm2" );
+k = COUNTS( cur4, "Bank" );
 v[0] = i;
 v[1] = j;
 v[2] = k;
@@ -220,29 +220,31 @@ if ( k != v[2] )
 }
 	
 // give sequential number to firm objects and set initial conditions
-v[3] = V( "B" );								// number of banks
+v[3] = VS( cur4, "B" );							// number of banks
 v[4] = V( "A0" );								// initial productivity
-v[5] = 1 / V( "F20" );							// initial market share sector 2
-v[6] = ( 1 + V( "mu20" ) ) * V( "w0" ) / V( "A0" );	// initial price sector 2
-v[7] = V( "b" );								// pre-change payback
-v[8] = V( "alphaB" );							// bank size distrib. parameter
-v[9] = V( "NWb0" );								// initial banks capital
-v[10] = V( "tauB" );							// capital adequacy rate
-v[11] = V( "Deb10ratio" );						// bank debt ratio in sector 1
-v[12] = V( "Deb20ratio" );						// bank debt ratio in sector 2
-v[13] = V( "F10" ) / ( V( "F10" ) + V( "F20" ) );	// sectoral credit allocation
+v[5] = 1 / VS( cur2, "F20" );					// initial market share sector 2
+v[6] = ( 1 + VS( cur2, "mu20" ) ) * VS( cur3, "w0" ) / v[4];// initial price sector 2
+v[7] = VS( cur2, "b" );							// pre-change payback
+v[8] = VS( cur4, "alphaB" );					// bank size distrib. parameter
+v[9] = VS( cur4, "NWb0" );						// initial banks capital
+v[10] = VS( cur4, "tauB" );						// capital adequacy rate
+v[11] = VS( cur1, "Deb10ratio" );				// bank debt ratio in sector 1
+v[12] = VS( cur2, "Deb20ratio" );				// bank debt ratio in sector 2
+v[13] = VS( cur1, "F10" ) / ( VS( cur1, "F10" ) + VS( cur2, "F20" ) );
+												// sectoral credit allocation
 
 // create the new K+S country inside current object
-ADD_COUNTRY( V( "F2max" ), V( "F1max" ), V( "B" ) );
+ADD_COUNTRY( VS( cur2, "F2max" ), VS( cur1, "F1max" ), VS( cur4, "B" ) );
 
 // initialize banking related vectors for each sector
 V_OS_COUNTRY( BadDeb, assign, ( int ) v[3] + 1, 0 );	// bank bad debt
 V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// bank free credit
 V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
-V_OS_COUNTRY( qc1, assign, ( int ) V( "F1max" ) + 1, 1 );	// firms credit class
-V_OS_COUNTRY( qc2, assign, ( int ) V( "F2max" ) + 1, 1 );	// assume best class
-V_OS_COUNTRY( bank1, assign, ( int ) V( "F1max" ) + 1, 0 );	// bank-firm association
-V_OS_COUNTRY( bank2, assign, ( int ) V( "F2max" ) + 1, 0 );
+V_OS_COUNTRY( qc1, assign, ( int ) VS( cur1, "F1max" ) + 1, 1 );// firms credit class
+V_OS_COUNTRY( qc2, assign, ( int ) VS( cur2, "F2max" ) + 1, 1 );// assume best class
+V_OS_COUNTRY( bank1, assign, ( int ) VS( cur1, "F1max" ) + 1, 0 );
+														// bank-firm association
+V_OS_COUNTRY( bank2, assign, ( int ) VS( cur2, "F2max" ) + 1, 0 );
 
 // initialize credit limit if applicable
 if ( V( "flagCreditRule" ) == 1 )
@@ -272,7 +274,7 @@ CYCLES( cur4, cur, "Bank" )
 k = 1;
 CYCLES( cur1, cur, "Firm1" )
 {
-	h = V( "pickBank" );						// draw bank
+	h = VS( cur4, "pickBank" );					// draw bank
 	WRITES( cur, "ID1", k );
 	WRITES( cur, "_bank1", h );
 	WRITE_1A_COUNTRY( bank1, k, h );
@@ -282,7 +284,7 @@ CYCLES( cur1, cur, "Firm1" )
 k = 1;
 CYCLES( cur2, cur, "Firm2" )
 {
-	h = V( "pickBank" );						// draw bank
+	h = VS( cur4, "pickBank" );					// draw bank
 	WRITES( cur, "ID2", k );
 	WRITES( cur, "_bank2", h );
 	WRITES( cur, "_life2cycle", 2 );			// incumbent firm
@@ -437,7 +439,7 @@ CYCLES( cur4, cur, "Bank" )
 }
 
 // initialize LSD labor market
-V( "initLaborMkt" );
+VS( cur3, "initLaborMkt" );
 
 PARAMETER;										// execute only once per country
 
