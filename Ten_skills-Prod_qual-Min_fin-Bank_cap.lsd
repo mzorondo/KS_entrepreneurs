@@ -294,6 +294,7 @@ Label Root
 			Var: JO2
 			Var: L2
 			Var: L2d
+			Var: L2d0
 			Var: L2ent
 			Var: L2ext
 			Var: L2larg
@@ -854,6 +855,7 @@ Var: H2 0 s + n n
 Var: JO2 0 n + n n
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
+Var: L2d0 0 s + n n
 Var: L2ent 0 n + n n
 Var: L2ext 0 n + n n
 Var: L2larg 0 n + n n
@@ -3023,6 +3025,13 @@ END_DESCRIPTION
 
 Variable_L2d
 Desired labor demand in the consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2d0
+Initial desired labour demand for the consumption-good sector
+(from legacy code, before new labour market equations)
 _INIT_
 
 END_DESCRIPTION

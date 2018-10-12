@@ -22,7 +22,8 @@ k = VS( LABMKTL1, "Lscale" );					// labor scaling
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" );								// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
+v[4] = VS( CONSMKTL1, "L2d0" );					// production labor in sector 2
+
 // pointer to workers pool (s.1)
 set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
 
@@ -139,7 +140,7 @@ Open job positions in sector 1
 v[1] = VS( LABMKTL1, "Le" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" );								// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
+v[4] = VS( CONSMKTL1, "L2d0" );					// production labor in sector 2
 v[5] = VL( "L1", 1 );							// existing workers in sector 1
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)

@@ -185,8 +185,8 @@ v[0] = V( "delta" );							// population growth rate
 // growing workforce and demand is higher than labor supply?
 if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
 	 ( VS( CAPMKTL1, "L1rd" ) + VS( CAPMKTL1, "L1d" ) + 
-	   VS( CONSMKTL1, "L2d" ) ) > h )
-	v[0] += 0.02;								// lump grow in labor suppy
+	   VS( CONSMKTL1, "L2d0" ) ) > h )
+	v[0] += 0.02;								// lump grow in labor supply
 	
 j = h * ( 1 + v[0] );							// grow population
 

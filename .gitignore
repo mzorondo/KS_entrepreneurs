@@ -18,3 +18,4 @@ R/subbotools*/
 .Rproj.user
 R/run-EE.sh
 *.sh
+elements.txt

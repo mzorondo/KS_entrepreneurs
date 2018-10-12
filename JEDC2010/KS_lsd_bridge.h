@@ -898,6 +898,12 @@ Desired labor demand for sector 1 (before shortages).
 */
 RESULT( V_COUNTRYS( PARENT, L1dTot ) )
 
+EQUATION( "L2d0" )
+/*
+Desired labor demand for sector 2 (before shortages).
+*/
+RESULT( V_COUNTRYS( PARENT, L2dTot ) )
+
 EQUATION( "U" )
 /*
 Unemployment rate.
