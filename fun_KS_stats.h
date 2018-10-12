@@ -859,7 +859,7 @@ RESULT( SUM( "_Cl" ) )							// sum-up banks clients
 
 /*============================ FIRM-LEVEL STATS ==============================*/
 
-EQUATION( "_sTavg2" )
+EQUATION( "_sT2avg" )
 /*
 Weighted average workers tenure skills of a firm in sector 2
 */
@@ -878,7 +878,7 @@ CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 RESULT( v[1] == 0 ? 0 : v[0] / v[1] )			// handle the no production case
 
 
-EQUATION( "_sVavg2" )
+EQUATION( "_sV2avg" )
 /*
 Weighted average workers vintage skills of a firm in sector 2
 */

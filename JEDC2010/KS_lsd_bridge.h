@@ -844,18 +844,6 @@ Average Markup of sector 2.
 */
 RESULT( V_COUNTRYS( PARENT, Mu2avg ) )
 
-EQUATION( "c2tot" )
-/*
-Average unit cost of sector 2.
-*/
-RESULT( V_COUNTRYS( PARENT, c2tot ) )
-
-EQUATION( "Em2" )
-/*
-Average competitiveness of firms in sector 2.
-*/
-RESULT( V_O_COUNTRYS( PARENT, Em2, 2 ) )
-
 EQUATION( "H1" )
 /*
 Herfindahl-Hirschman Index for sector 1.
@@ -1022,12 +1010,6 @@ EQUATION( "_LD1d" )
 Total desired workers (production + R&D) in firm in sector 1
 */
 RESULT( V_O_COUNTRYS( GRANDPARENT, Ld1d, V( "ID1" ) ) )
-
-EQUATION( "_Ld2d" )
-/*
-Total desired workers in firm in sector 2
-*/
-RESULT( V_O_COUNTRYS( GRANDPARENT, Ld2d, V( "ID2" ) ) )
 
 EQUATION( "_mu2" )
 /*
