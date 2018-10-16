@@ -41,9 +41,6 @@ struct KScountry
 KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 		 Tmax( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), B( lsdB )
 {
-	// LSD crash management
-	void error_hard( const char *logText, const char *boxTitle, const char *boxText = "" );
-	
 	// allocate dynamic space for arrays (allow for heterogeneous countries)
 	g = new double**[ Tmax ];			// matrice 3D frequenze macchine
 	g_pb = new double**[ Tmax ];		// matrice 3D per frequenze macchine pay_back
@@ -60,10 +57,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
 		 age == NULL || vintProd == NULL || banksWgtd == NULL || firms2wgtd == NULL ||
 		 firms2ptr == NULL )
-	{
-		char msg[] = "out of memory allocating KS data structures";
-		error_hard( msg, "Out of memory" );
-	}
+		error_hard( "out of memory allocating KS data structures", "Out of memory" );
 
 	for ( int i = 0; i < Tmax; ++i )	// fill time-length bidimensional structures
 	{
@@ -78,10 +72,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 		if( g[ i ] == NULL || g_pb[ i ] == NULL || C_pb[ i ] == NULL || 
 			g_c[ i ] == NULL || gtemp[ i ] == NULL || age[ i ] == NULL || 
 			vintProd[ i ] == NULL )
-		{
-			char msg[] = "out of memory allocating KS data structures";
-			error_hard( msg, "Out of memory" );
-		}
+			error_hard( "out of memory allocating KS data structures", "Out of memory" );
 
 		for ( int j = 0; j < F1max; ++j )	// fill supplier-length tridimensional structures
 		{
@@ -94,10 +85,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 
 			if( g[ i ][ j ] == NULL || g_pb[ i ][ j ] == NULL || C_pb[ i ][ j ] == NULL || 
 				g_c[ i ][ j ] == NULL || gtemp[ i ][ j ] == NULL || age[ i ][ j ] == NULL )
-			{
-				char msg[] = "out of memory allocating KS data structures";
-				error_hard( msg, "Out of memory" );
-			}
+				error_hard( "out of memory allocating KS data structures", "Out of memory" );
 		}
 	}
 }
