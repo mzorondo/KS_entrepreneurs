@@ -67,7 +67,7 @@ VS( CONSMKTL1, "fires2" );						// in both sectors
 VS( LABMKTL1, "applAvg" );						// and applications are done
 VS( CONSMKTL1, "w2oAvg" );						// ensure firms have set offers
 
-k = VS( LABMKTL1, "Lscale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );					// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 set *candidates = & V_P_COUNTRYS( PARENT, firms1candidates );
@@ -116,6 +116,32 @@ RESULT( i * k )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION_DUMMY( "quits1", "quits" )
+/*
+Number of workers quitting jobs (not fired) in period in sector 1.
+Updated in 'quits' or 'hires1'.
+*/
+
+
+EQUATION_DUMMY( "retires1", "retires" )
+/*
+Workers retiring (not fired) in sector 1.
+Updated in 'retires'.
+*/
+
+
+EQUATION( "F1e" )
+/*
+Number of firms in capital-good sector.
+Seeds turbo search for capital-good firms.
+*/
+
+i = COUNT( "Firm1" );							// count existing firms
+INIT_TSEARCHT( "Firm1", i );					// prepare turbo search (indexing)
+
+RESULT( i )
+
+
 EQUATION( "L1" )
 /*
 Work force (labor) size employed by sector 1
@@ -149,22 +175,6 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 
 // hires in sector 1, scaled and rounded up
 RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
-
-
-EQUATION( "quits1" )
-/*
-Number of workers quitting jobs (not fired) in period in sector 1.
-Updated in 'quits' or 'hires1'.
-*/
-RESULT( CURRENT )	
-
-
-EQUATION( "retires1" )
-/*
-Workers retiring (not fired) in sector 1.
-Updated in 'retires'.
-*/
-RESULT( CURRENT )	
 
 
 EQUATION( "L1ent" )
@@ -309,7 +319,7 @@ RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
 EQUATION( "adjFirms1" )
 /*
 Adjusts the objects representing the firms in sector 1 to reflect entry and exit
-in the legacy K+S code
+in the legacy K+S code.
 */
 
 h = V( "F1max" );								// max firms in sector 1

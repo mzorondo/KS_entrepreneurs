@@ -357,12 +357,11 @@ if ( v[7] > 0 )
 RESULT( v[7] )
 
 
-EQUATION( "_discouraged" )
+EQUATION_DUMMY( "_discouraged", "_appl" )
 /*
 Flag to indicate if worker is discouraged to search for a job in the period.
 Updated in '_appl'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "_w" )
@@ -546,21 +545,19 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_employed" )
+EQUATION_DUMMY( "_employed", "" )
 /*
 Flag to indicate if worker is employed at a firm in sector 1 (=1), 
 sector 2 (=2) or unemployed (=0).
 Updated in 'firing' and 'hiring'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "_justHired" )
+EQUATION_DUMMY( "_justHired", "" )
 /*
 Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire).
 Updated in 'hiring'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "_B" )
@@ -579,12 +576,11 @@ v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
 
-EQUATION( "_Tc" )
+EQUATION_DUMMY( "_Tc", "" )
 /*
 Number of periods of employment contract (can't be fired before end of contract).
 Updated in 'Le'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "_Te" )

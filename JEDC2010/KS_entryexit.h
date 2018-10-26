@@ -257,13 +257,13 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			ind_ee1( i ) = 1;						// firm is entering	
 			ind_op1( i ) = 1;						// and is now operating
 			
-			rnd = Phi3 + RND * ( Phi4 - Phi3 );	// Estraggo da U(Phi3,Phi4)
-			NW1.Column(i) = rnd * NW1m;			// Impresa entra con frazione W media
+			rnd = Phi3 + RND * ( Phi4 - Phi3 );		// Estraggo da U(Phi3,Phi4)
+			NW1.Column(i) = rnd * NW1m;				// Impresa entra con frazione W media
 
-			rnd = beta(alpha2, beta2);			// Estraggo da Beta(b_a,b_b)
-			B1(i) = rnd * B1top(2) * (1 + x5);	// Impresa entra con frazione
-			rnd = beta(alpha2, beta2);			// produttivita data da
-			A1(i) = rnd * A1top(2) * (1 + x5);	// impresa miglore * (1+x5)
+			rnd = beta(alpha2, beta2);				// Estraggo da Beta(b_a,b_b)
+			B1(i) = rnd * B1top(2) * (1 + x5);		// Impresa entra con frazione
+			rnd = beta(alpha2, beta2);				// produttivita data da
+			A1(i) = rnd * A1top(2) * (1 + x5);		// impresa miglore * (1+x5)
 
 			A(t, i) = B1(i);
 			if (A1(i) > 0)

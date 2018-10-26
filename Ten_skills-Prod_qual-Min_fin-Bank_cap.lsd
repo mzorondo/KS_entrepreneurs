@@ -89,14 +89,19 @@ Label Root
 				Param: _bank1
 				Param: _t1ent
 				Var: _A1
+				Var: _Atau
+				Var: _Btau
 				Var: _Deb1
 				Var: _LD1d
 				Var: _NW1
 				Var: _NW1chg
 				Var: _Q1
+				Var: _RD
 				Var: _S1
 				Var: _W1
+				Var: _c1
 				Var: _dQ1
+				Var: _p1
 				Var: _qc1
 
 			}
@@ -132,6 +137,7 @@ Label Root
 			Var: D1
 			Var: Deb1
 			Var: F1
+			Var: F1e
 			Var: H1
 			Var: Imi
 			Var: Inn
@@ -751,6 +757,7 @@ Var: A1 1 n + n n	1
 Var: D1 0 n + n n
 Var: Deb1 0 s + n n
 Var: F1 0 s + n n
+Var: F1e 0 s + n n
 Var: H1 0 s + n n
 Var: Imi 0 s + n n
 Var: Inn 0 s + n n
@@ -786,14 +793,19 @@ Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _bank1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _t1ent 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _A1 0 s + n n
+Var: _Atau 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _Btau 1 n + d n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _Deb1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _LD1d 0 n + n n
 Var: _NW1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW1chg 0 n + n n
 Var: _Q1 0 s + n n
-Var: _S1 0 n + n n
+Var: _RD 0 n + n n
+Var: _S1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _W1 0 n + n n
+Var: _c1 0 n + n n
 Var: _dQ1 0 s + n n
+Var: _p1 0 n + n n
 Var: _qc1 0 n + n n
 
 Object: ConsumerMkt C	1
@@ -2364,6 +2376,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_F1e
+Number of firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_H1
 Herfindahl-Hirschman index for capital-good sector
 _INIT_
@@ -2571,6 +2589,18 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__Atau
+Productivity of the current vintage of machines when employed for production
+_INIT_
+All 20 instances equal to 1.
+END_DESCRIPTION
+
+Variable__Btau
+Productivity of labor in producing the current vintage of machines
+_INIT_
+All 20 instances equal to 1.
+END_DESCRIPTION
+
 Variable__Deb1
 Stock of bank debt of firm in capital-good sector
 _INIT_
@@ -2601,10 +2631,16 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__RD
+R&D expenditure of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__S1
 Sales of firm in capital-good sector
 _INIT_
-
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Variable__W1
@@ -2613,8 +2649,20 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__c1
+Unit cost of production (1 machine) of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__dQ1
 Output growth of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__p1
+Price of good of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION

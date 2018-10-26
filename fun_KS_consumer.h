@@ -32,7 +32,7 @@ As result, the variable contains the total number of hires.
 
 VS( CAPMKTL1, "hires1" );						// make sure sector 1 is done
 
-k = VS( LABMKTL1, "Lscale" );				// labor scaling
+k = VS( LABMKTL1, "Lscale" );					// labor scaling
 set *offers = & V_P_COUNTRYS( PARENT, firms2wo );// wage offers list
 
 // define the firms order for hiring (random if homogeneous wages)
@@ -99,7 +99,7 @@ Number of workers is scaled according to the defined scale.
 */
 
 k = VS( CAPMKTL1, "F1max" );					// copy as integer
-h = VL( "oldVint", 1 );						// oldest vintage in last period
+h = VL( "oldVint", 1 );							// oldest vintage in last period
 v[0] = VINTAGE( 1, 1 );							// initial top vintage
 v[1] = V_O_COUNTRYS( PARENT, A, 1, 1 );	
 
@@ -170,22 +170,20 @@ for ( i = h; i < t; ++i )						// update public skills
 RESULT( v[1] == 0 ? 0 : v[0] / v[1] )
 
 
-EQUATION( "topVint" )
+EQUATION_DUMMY( "topVint", "sV2avg" )
 /*
 Newest vintage (time) in use by any firm in sector 2 in period.
 This is the time of vintage launch.
 Updated in sV2avg.
 */
-RESULT( CURRENT )								// never change value here
 
 
-EQUATION( "oldVint" )
+EQUATION_DUMMY( "oldVint", "sV2avg" )
 /*
 Oldest vintage (time) in use by any firm in sector 2 in period.
 This is the time of vintage launch.
 Updated in sV2avg.
 */
-RESULT( CURRENT )								// never change value here
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -237,28 +235,25 @@ WRITES( LABMKTL1, "quits", VS( CAPMKTL1, "quits1" ) + i );
 RESULT( i + V( "quits2exit" ) )					// sum ( quits )
 
 
-EQUATION( "retires2" )
+EQUATION_DUMMY( "retires2", "" )
 /*
 Workers retiring (not fired) in sector 2.
 Updated in 'retires'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "fires2exit" )
+EQUATION_DUMMY( "fires2exit", "" )
 /*
 Workers fired in sector 2 due to exiting firms.
 Updated in 'adjFirms2'.
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "quits2exit" )
+EQUATION_DUMMY( "quits2exit", "" )
 /*
 Workers quitting in sector 2 from exiting firms.
 Updated in 'adjFirms2'.
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "L2ent" )
@@ -342,7 +337,7 @@ v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
 v[3] = V( "L2" );								// workers in sector 2
 
 if ( v[3] <= 0 )								// no worker
-	END_EQUATION( VS( LABMKTL1, "wMinPol" ) );// use minimum as proxy
+	END_EQUATION( VS( LABMKTL1, "wMinPol" ) );	// use minimum as proxy
 
 CYCLE( cur, "Firm2" )							// scan all firms
 {
@@ -364,20 +359,18 @@ WRITE( "w2avgLarg", v[2] );						// save largest average wage
 RESULT( v[0] )									// compute average
 
 
-EQUATION( "L2larg" )
+EQUATION_DUMMY( "L2larg", "" )
 /*
 Number of workers of largest firm in sector 2.
 Updated in 'w2avg'.
 */
-RESULT( CURRENT )
 
 
-EQUATION( "w2avgLarg" )
+EQUATION_DUMMY( "w2avgLarg", "" )
 /*
 Average wage paid by largest firm in sector 2.
 Updated in 'w2avg'.
 */
-RESULT( CURRENT )
 
 
 EQUATION( "firms2wgtd" )

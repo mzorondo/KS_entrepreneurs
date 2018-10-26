@@ -183,116 +183,102 @@ WRITES( PARENT, "Gini", v[20] );				// overall Gini index
 RESULT( v[6] )
 
 
-EQUATION( "wAvgReal" )
+EQUATION_DUMMY( "wAvgReal", "wAvg" )
 /*
 Real average wage (CPI adjusted).
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wMax" )
+EQUATION_DUMMY( "wMax", "wAvg" )
 /*
 Highest wage.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wMin" )
+EQUATION_DUMMY( "wMin", "wAvg" )
 /*
 Lowest wage.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wLogSD" )
+EQUATION_DUMMY( "wLogSD", "wAvg" )
 /*
 Wage dispersion measured by the standard deviation of wage log.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wGini" )
+EQUATION_DUMMY( "wGini", "wAvg" )
 /*
 Wage dispersion measured by the Gini index (Jasso-Deaton formula).
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "Gini" )
-/*
-Gini index including workers all income and firm owners net cash flows.
-Updated in 'wAvg'. 
-*/
-RESULT( CURRENT )	
-
-
-EQUATION( "wsAvg" )
+EQUATION_DUMMY( "wsAvg", "wAvg" )
 /*
 Average satisficing wage of workers.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wsMax" )
+EQUATION_DUMMY( "wsMax", "wAvg" )
 /*
 Highest satisficing wage of workers.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wsMin" )
+EQUATION_DUMMY( "wsMin", "wAvg" )
 /*
 Lowest satisficing wage of workers.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wsLogSD" )
+EQUATION_DUMMY( "wsLogSD", "wAvg" )
 /*
 Log satisficing wage standard deviation.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wrAvg" )
+EQUATION_DUMMY( "wrAvg", "wAvg" )
 /*
 Average wage requested by workers.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wrMax" )
+EQUATION_DUMMY( "wrMax", "wAvg" )
 /*
 Highest wage requested by workers.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wrMin" )
+EQUATION_DUMMY( "wrMin", "wAvg" )
 /*
 Lowest wage requested by workers
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wrLogSD" )
+EQUATION_DUMMY( "wrLogSD", "wAvg" )
 /*
 Log wage requested standard deviation.
 Updated in 'wAvg'. 
 */
-RESULT( CURRENT )	
+
+
+EQUATION_DUMMY( "Gini", "" )
+/*
+Gini index including workers all income and firm owners net cash flows.
+Updated in 'wAvg'. 
+*/
 
 
 EQUATION( "wAvgRealEmp" )
@@ -329,20 +315,18 @@ v[0] = ( v[7] > 0 ) ? v[6] / v[7] : CURRENT;	// handle invalid CPI
 RESULT( is_inf( v[0] ) ? CURRENT : v[0] )		// handle degenerate runs
 
 
-EQUATION( "wMaxEmp" )
+EQUATION_DUMMY( "wMaxEmp", "wAvgRealEmp" )
 /*
 Highest wage of employed workers.
 Updated in 'wAvgRealEmp'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "wMinEmp" )
+EQUATION_DUMMY( "wMinEmp", "wAvgRealEmp" )
 /*
 Lowest wage of employed workers.
 Updated in 'wAvgRealEmp'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "part" )

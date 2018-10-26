@@ -345,12 +345,11 @@ WRITE( "wLogSDEmp", v[5] );						// log wage SD
 RESULT( v[4] )
 
 
-EQUATION( "wLogSDEmp" )
+EQUATION_DUMMY( "wLogSDEmp", "" )
 /*
 Employed workers wage standard deviation of wage log.
 Updated in 'wAvgEmp'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "sTmin" )
@@ -429,28 +428,25 @@ WRITE( "sVsd", v[7] );							// vintage skills SD
 RESULT( v[0] / i )
 
 
-EQUATION( "sTsd" )
+EQUATION_DUMMY( "sTsd", "sTavg" )
 /*
 Workers tenure skills standard deviation in all sectors.
 Updated in 'sTavg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "sVavg" )
+EQUATION_DUMMY( "sVavg", "sTavg" )
 /*
 Average workers vintage skills in all sectors.
 Updated in 'sTavg'. 
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "sVsd" )
+EQUATION_DUMMY( "sVsd", "sTavg" )
 /*
 Workers vintage skills standard deviation in all sectors.
 Updated in 'sTavg'. 
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "sAvg" )

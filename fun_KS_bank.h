@@ -160,44 +160,39 @@ WRITE( "_TaxB", v[16] );						// update taxes
 RESULT( v[14] - v[15] - v[16] )					// net profit (loss)
 
 
-EQUATION( "_Depo" )
+EQUATION_DUMMY( "_Depo", "_PiB" )
 /*
 Bank reserves (deposits on Central Bank).
 Updated in '_PiB'.
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "_Loans" )
+EQUATION_DUMMY( "_Loans", "_PiB" )
 /*
 Bank loans (non-defaulted).
 Updated in '_PiB'.
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "_Cl" )
+EQUATION_DUMMY( "_Cl", "_PiB" )
 /*
 Number of bank clients.
 Updated in '_PiB'.
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "_DivB" )
+EQUATION_DUMMY( "_DivB", "_PiB" )
 /*
 Bank distributed dividends.
 Updated in '_PiB'.
 */
-RESULT( CURRENT )	
 
 
-EQUATION( "_TaxB" )
+EQUATION_DUMMY( "_TaxB", "_PiB" )
 /*
 Bank tax paid.
 Updated in '_PiB'.
 */
-RESULT( CURRENT )	
 
 
 EQUATION( "_BadDeb" )
@@ -236,12 +231,11 @@ if ( v[0] < 0 )
 RESULT( v[0] )	
 
 
-EQUATION( "_GbailB" )
+EQUATION_DUMMY( "_GbailB", "_NWb" )
 /*
 Government bailout funds to bank.
 When there is a bailout, it is updated in '_NWb'.
 */
-RESULT( CURRENT )	
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

@@ -131,8 +131,7 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 object *finMkt, *capMkt, *consMkt, *labMkt;
 
 // Define country level variables
-vintageElem **vintProd;			// global table of vintage
-								// productivities and skills
+vintageElem **vintProd;			// global table of vintage productivities and skills
 vector< double > BadDeb;		// Banks losses (defaulted loans)
 vector< double > TCfree1;		// total free credit per bank for sector 1 (min)
 vector< double > TCfree2;		// total free credit per bank for sector 2 (max)

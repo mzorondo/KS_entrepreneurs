@@ -396,15 +396,35 @@ V_OS_COUNTRYS( GRANDPARENT, firms2wo, push_back, offer );
 RESULT( v[0] )
 
 
-EQUATION( "_qc2" )
+/*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION_DUMMY( "_qc2", "adjBankRank" )
 /*
 Credit class of firm in sector 2 (1,2,3,4).
 Updated in 'adjBankRank'. 
 */
-RESULT( CURRENT )	
 
 
-/*============================ SUPPORT EQUATIONS =============================*/
+EQUATION_DUMMY( "_hires2", "hires2" )
+/*
+Effective number of workers hired in period for firm in sector 2.
+Updated in 'hires2'. 
+*/
+
+
+EQUATION_DUMMY( "_quits2", "quits" )
+/*
+Number of workers quitting jobs (not fired) in period for firm in sector 2.
+Updated in 'quits' or 'hires2'.
+*/
+
+
+EQUATION_DUMMY( "_retires2", "retires" )
+/*
+Number of workers retiring from jobs (not fired) in period for firm in sector 2.
+Updated in 'retires'.
+*/
+
 
 EQUATION( "_Pi2rate" )
 /*
@@ -414,30 +434,6 @@ Profit rate of firm in sector 2 calculated as profits over capital
 v[1] = VL( "_K2", 1 );							// use contemporaneous version
 
 RESULT( v[1] > 0 ? V( "_Pi2" ) / v[1] : 0 )
-
-
-EQUATION( "_hires2" )
-/*
-Effective number of workers hired in period for firm in sector 2.
-Updated in 'hires2'. 
-*/
-RESULT( CURRENT )	
-
-
-EQUATION( "_quits2" )
-/*
-Number of workers quitting jobs (not fired) in period for firm in sector 2.
-Updated in 'quits' or 'hires2'.
-*/
-RESULT( CURRENT )	
-
-
-EQUATION( "_retires2" )
-/*
-Number of workers retiring from jobs (not fired) in period for firm in sector 2.
-Updated in 'retires'.
-*/
-RESULT( CURRENT )	
 
 
 EQUATION( "_L2d" )
