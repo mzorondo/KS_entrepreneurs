@@ -167,6 +167,77 @@ v[0] = round( V( "_LD1d" ) * VS( PARENT, "L1" ) /
 RESULT( v[0] * VS( PARENT, "w1avg" ) )
 
 
+EQUATION( "_HC" )
+/*
+Number of historical client firms from consumer-good sector.
+Also removes old, non-buying clients.
+*/
+
+j = V( "ID1" );									// current firm ID
+
+i = 0;											// client counter
+CYCLE_SAFE( cur, "Client" )						// remove old clients
+	if ( cur->hook != NULL )
+	{
+		if ( VS( cur, "_tSel" ) < t - 1 )		// last selection is old?
+		{
+			cur1 = SEARCH_CNDS( cur->hook, "IDs", j );	// find own entry
+			DELETE( cur1 );						// remove supplier entry
+			DELETE( cur );						// remove client entry
+		}
+		else
+			++i;
+	}
+
+RESULT( i )
+
+
+EQUATION( "_NC" )
+/*
+Number of new client firms in the period.
+Also creates the client-supplier connecting objects.
+*/
+
+firmMapT firms = V_P_COUNTRYS( GRANDPARENT, firms2map );	// list with all firms
+h = firms.size( );								// number of firms in sector 2
+k = V( "_HC" );									// number of historical clients
+j = V( "ID1" );									// current firm ID
+v[1] = VS( PARENT, "gamma" );					// new customer share
+v[2] = VS( PARENT, "NC0" );						// initial new clients
+
+CYCLE( cur, "Client" )							// remove historical clients
+	firms.erase( ( int ) VS( cur, "IDc" ) );
+	
+i = ceil( v[1] * k );							// new clients in period
+i = v[0] = min( max( i, 1 ), h - k ) ;			// between [1, F2]
+
+if ( k + i < v[2] )								// ensure at least initial client #
+	i = v[2] - k;
+
+// build vector of all target firms (not yet clients)
+vector < firmPairT > targets( firms.begin( ), firms.end( ) );
+
+// draw new clients from target list, updating the list after each draw
+for ( ; i > 0; --i )
+{
+	h = uniform_int( 0, targets.size( ) - 1 );	// draw a index in the list
+	auto client = targets.begin( ) + h;			// retrieve drawn map pair
+
+	cur1 = ADDOBJ( "Client" );					// add object to new client
+	WRITES( cur1, "IDc", client->first );		// update client ID
+	WRITES( cur1, "_tSel", t );					// update selection time
+	cur1->hook = client->second;				// and object pointer
+
+	cur2 = ADDOBJS( client->second, "Supplier" );	// add supplier object to client
+	WRITES( cur2, "IDs", j );					// update supplier ID
+	cur2->hook = p;								// and object pointer
+
+	targets.erase( client );					// remove drawn firm from list
+}
+
+RESULT( v[0] )
+
+
 /*======================== STATISTICS-ONLY EQUATIONS =========================*/
 
 EQUATION( "_NW1chg" )

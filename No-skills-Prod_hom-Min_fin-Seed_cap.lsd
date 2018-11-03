@@ -85,18 +85,34 @@ Label Root
 			Son: Firm1
 			Label Firm1
 			{
+				Son: Client
+				Label Client
+				{
+					Param: IDc
+					Param: _nOrd
+					Param: _tSel
+
+				}
+
 				Param: ID1
 				Param: _bank1
 				Param: _t1ent
 				Var: _A1
+				Var: _Atau
+				Var: _Btau
 				Var: _Deb1
+				Var: _HC
 				Var: _LD1d
+				Var: _NC
 				Var: _NW1
 				Var: _NW1chg
 				Var: _Q1
+				Var: _RD
 				Var: _S1
 				Var: _W1
+				Var: _c1
 				Var: _dQ1
+				Var: _p1
 				Var: _qc1
 
 			}
@@ -106,6 +122,7 @@ Label Root
 			Param: F1max
 			Param: F1min
 			Param: LD1max
+			Param: NC0
 			Param: NW10
 			Param: Phi3
 			Param: Phi4
@@ -132,6 +149,7 @@ Label Root
 			Var: D1
 			Var: Deb1
 			Var: F1
+			Var: F1e
 			Var: H1
 			Var: Imi
 			Var: Inn
@@ -170,8 +188,15 @@ Label Root
 			Son: Firm2
 			Label Firm2
 			{
-				Son: MachVintage
-				Label MachVintage
+				Son: Supplier
+				Label Supplier
+				{
+					Param: IDs
+
+				}
+
+				Son: Vintage
+				Label Vintage
 				{
 					Param: _N
 					Param: _A
@@ -228,6 +253,7 @@ Label Root
 				Var: _retires2
 				Var: _s2avg
 				Var: _sT2min
+				Var: _supplier
 				Var: _w2avg
 				Var: _w2o
 				Var: _w2realAvg
@@ -725,6 +751,7 @@ Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: LD1max 0 n + n n	0.2
+Param: NC0 0 n + n n	10
 Param: NW10 0 n + n n	10000
 Param: Phi3 0 n + n n	0.1
 Param: Phi4 0 n + n n	0.9
@@ -750,7 +777,8 @@ Func: adjFirms1 0 n + n n
 Var: A1 1 n + n n	1
 Var: D1 0 n + n n
 Var: Deb1 0 s + n n
-Var: F1 0 s + n n
+Var: F1 1 s + n n	0
+Var: F1e 0 s + n n
 Var: H1 0 s + n n
 Var: Imi 0 s + n n
 Var: Inn 0 s + n n
@@ -786,15 +814,27 @@ Param: ID1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _bank1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _t1ent 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _A1 0 s + n n
+Var: _Atau 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Var: _Btau 1 n + d n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _Deb1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _HC 0 n + n n
 Var: _LD1d 0 n + n n
+Var: _NC 0 n + n n
 Var: _NW1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW1chg 0 n + n n
 Var: _Q1 0 s + n n
-Var: _S1 0 n + n n
+Var: _RD 0 n + n n
+Var: _S1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _W1 0 n + n n
+Var: _c1 0 n + n n
 Var: _dQ1 0 s + n n
+Var: _p1 0 n + n n
 Var: _qc1 0 n + n n
+
+Object: Client C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Param: IDc 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _nOrd 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _tSel 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
 Object: ConsumerMkt C	1
 Param: Deb20ratio 0 n + n n	0
@@ -853,7 +893,7 @@ Var: D2 0 n + n n
 Var: Deb2 0 s + n n
 Var: EI 0 s + n n
 Var: Eavg 1 n + n n	0
-Var: F2 0 s + n n
+Var: F2 1 s + n n	0
 Var: H2 0 s + n n
 Var: JO2 0 n + n n
 Var: L2 0 s + n n
@@ -970,11 +1010,15 @@ Var: _quits2 0 n + n n
 Var: _retires2 0 n + n n
 Var: _s2avg 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _sT2min 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _supplier 0 n + n n
 Var: _w2avg 0 n + n n
 Var: _w2o 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _w2realAvg 0 s + n n
 
-Object: MachVintage C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Object: Supplier C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Param: IDs 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+
+Object: Vintage C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _N 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _A 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 
@@ -2195,6 +2239,12 @@ _INIT_
 All 1 instances equal to 0.2.
 END_DESCRIPTION
 
+Parameter_NC0
+Initial and minimum client prospects for firm in capital-good sector
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
 Parameter_NW10
 Average initial net worth of firm in capital-good sector
 (>=0)
@@ -2367,6 +2417,12 @@ _INIT_
 END_DESCRIPTION
 
 Variable_F1
+Number of firms in capital-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_F1e
 Number of firms in capital-good sector
 _INIT_
 
@@ -2579,14 +2635,38 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__Atau
+Productivity of the current vintage of machines when employed for production
+_INIT_
+All 20 instances equal to 1.
+END_DESCRIPTION
+
+Variable__Btau
+Productivity of labor in producing the current vintage of machines
+_INIT_
+All 20 instances equal to 1.
+END_DESCRIPTION
+
 Variable__Deb1
 Stock of bank debt of firm in capital-good sector
 _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
 
+Variable__HC
+Number of historical client firms from consumer-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__LD1d
 Total desired workers (production + R&D) of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__NC
+Number of new client firms in the period
 _INIT_
 
 END_DESCRIPTION
@@ -2609,14 +2689,26 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__S1
-Sales of firm in capital-good sector
+Variable__RD
+R&D expenditure of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION
 
+Variable__S1
+Sales of firm in capital-good sector
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
 Variable__W1
 Wages paid by firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__c1
+Unit cost of production (1 machine) of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2627,11 +2719,41 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__p1
+Price of good of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__qc1
 Credit class of firm in capital-good sector
 (1,2,3,4)
 _INIT_
 
+END_DESCRIPTION
+
+Object_Client
+Historical (previous period) client of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_IDc
+Client firm ID number
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__nOrd
+Number of machines oerderd by client firm in last order
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__tSel
+Last time firm was selected by client firm
+_INIT_
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Object_ConsumerMkt
@@ -3022,7 +3144,7 @@ END_DESCRIPTION
 Variable_F2
 Number of firms in consumption-good sector
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_H2
@@ -3734,6 +3856,12 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
+Variable__supplier
+Machine supplier (ID) for a firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__w2avg
 Average wage paid by firm in consumption-good sector
 _INIT_
@@ -3752,7 +3880,19 @@ _INIT_
 
 END_DESCRIPTION
 
-Object_MachVintage
+Object_Supplier
+Known machine supplier firm from capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Parameter_IDs
+Supplier firm ID number
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
+Object_Vintage
 Individual machine vintage in consumer-good firm object
 _INIT_
 

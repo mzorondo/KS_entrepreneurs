@@ -172,8 +172,11 @@ if ( j % i != 0 )								// F2 has to be a multiple of F1
 	j -= j % i;									// adjust downward
 	j = max( j, i );							// no lower than F10
 }
+
 WRITES( cur1, "F10", i );
 WRITES( cur2, "F20", j );
+WRITELS( cur1, "F1", i, -1 );
+WRITELS( cur2, "F2", j, -1 );
 WRITES( cur4, "B", k );
 
 if( i == 0 )
@@ -232,19 +235,23 @@ v[11] = VS( cur1, "Deb10ratio" );				// bank debt ratio in sector 1
 v[12] = VS( cur2, "Deb20ratio" );				// bank debt ratio in sector 2
 v[13] = VS( cur1, "F10" ) / ( VS( cur1, "F10" ) + VS( cur2, "F20" ) );
 												// sectoral credit allocation
+v[14] = VS( cur1, "F1max" );					// max firms in sector 1
+v[15] = VS( cur2, "F2max" );					// max firms in sector 2
 
 // create the new K+S country inside current object
 ADD_COUNTRY( VS( cur2, "F2max" ), VS( cur1, "F1max" ), VS( cur4, "B" ) );
+
+// initialize firm search vectors
+V_OS_COUNTRY( firms2ptr, reserve, ( int ) v[15] );		// sector 2 firm objects
 
 // initialize banking related vectors for each sector
 V_OS_COUNTRY( BadDeb, assign, ( int ) v[3] + 1, 0 );	// bank bad debt
 V_OS_COUNTRY( TCfree1, assign, ( int ) v[3] + 1, -1 );	// bank free credit
 V_OS_COUNTRY( TCfree2, assign, ( int ) v[3] + 1, -1 );	// assume unlim. credit
-V_OS_COUNTRY( qc1, assign, ( int ) VS( cur1, "F1max" ) + 1, 1 );// firms credit class
-V_OS_COUNTRY( qc2, assign, ( int ) VS( cur2, "F2max" ) + 1, 1 );// assume best class
-V_OS_COUNTRY( bank1, assign, ( int ) VS( cur1, "F1max" ) + 1, 0 );
-														// bank-firm association
-V_OS_COUNTRY( bank2, assign, ( int ) VS( cur2, "F2max" ) + 1, 0 );
+V_OS_COUNTRY( qc1, assign, ( int ) v[14] + 1, 1 );		// firms credit class
+V_OS_COUNTRY( qc2, assign, ( int ) v[15] + 1, 1 );		// assume best class
+V_OS_COUNTRY( bank1, assign, ( int ) v[14] + 1, 0 );	// bank-firm association
+V_OS_COUNTRY( bank2, assign, ( int ) v[15] + 1, 0 );
 
 // initialize credit limit if applicable
 if ( V( "flagCreditRule" ) == 1 )
@@ -257,18 +264,18 @@ if ( V( "flagCreditRule" ) == 1 )
 
 // draw banks expected number of clients
 k = 1;
-v[14] = 0;										// bank clients accumulator
+v[16] = 0;										// bank clients accumulator
 CYCLES( cur4, cur, "Bank" )
 {
-	v[14] += v[15] = pareto( 1, v[8] );			// draw the number of clients
-	WRITES( cur, "_fd", v[15] );
+	v[16] += v[17] = pareto( 1, v[8] );			// draw the number of clients
+	WRITES( cur, "_fd", v[17] );
 	WRITES( cur, "IDb", k );					// set bank ID			
 	++k;
 }
 
 // set banks desired market shares
 CYCLES( cur4, cur, "Bank" )
-	WRITES( cur, "_fd", VS( cur, "_fd" ) / v[14] );	// desired market share
+	WRITES( cur, "_fd", VS( cur, "_fd" ) / v[16] );	// desired market share
 
 // set LSD special initial values and legacy lagged values
 k = 1;
@@ -294,6 +301,17 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITELS( cur, "_p2", v[6], -1 );
 	WRITE_O_COUNTRY( b, v[7], k );				// pre-change payback
 	WRITE_1A_COUNTRY( bank2, k, h );
+	
+	// draw current machine supplier
+	cur5 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a suppliers
+	cur6 = ADDOBJS( cur5, "Client" );			// add object to new client
+	WRITES( cur6, "IDc", k );					// update object
+	WRITES( cur6, "_tSel", 1 );					// update object
+	cur6->hook = cur;
+	cur7 = ADDOBJS( cur, "Supplier" );			// add supplier object to firm
+	WRITES( cur7, "IDs", VS( cur5, "ID1" ) );	// update object
+	cur7->hook = cur5;
+	
 	++k;
 }
 
@@ -406,16 +424,16 @@ EXEC_COUNTRY( INITIALIZE );
 CYCLES( cur4, cur, "Bank" )
 {
 	h = VS( cur, "IDb" );						// bank ID
-	v[16] = VS( cur, "_fd" );					// desired market share
-	v[17] = v[18] = 0;							// loans and deposits accumulator
+	v[18] = VS( cur, "_fd" );					// desired market share
+	v[19] = v[20] = 0;							// loans and deposits accumulator
 	
 	k = 1;
 	CYCLES( cur1, cur5, "Firm1" )
 	{
 		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
 		{
-			v[17] += V_O_COUNTRY( Deb1, 1, k );	// firm debt
-			v[18] += V_O_COUNTRY( NW1, 1, k );	// firm net worth
+			v[19] += V_O_COUNTRY( Deb1, 1, k );	// firm debt
+			v[20] += V_O_COUNTRY( NW1, 1, k );	// firm net worth
 		}
 		++k;
 	}
@@ -425,18 +443,21 @@ CYCLES( cur4, cur, "Bank" )
 	{
 		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
 		{
-			v[17] += V_O_COUNTRY( Deb2, 1, k );	// firm debt
-			v[18] += V_O_COUNTRY( NW2, 1, k );	// firm net worth
+			v[19] += V_O_COUNTRY( Deb2, 1, k );	// firm debt
+			v[20] += V_O_COUNTRY( NW2, 1, k );	// firm net worth
 		}
 		++k;
 	}
 
-	WRITELS( cur, "_Loans",  v[17], -1 );		// bank loans
-	WRITELS( cur, "_Depo",  v[18], -1 );		// bank deposits
+	WRITELS( cur, "_Loans",  v[19], -1 );		// bank loans
+	WRITELS( cur, "_Depo",  v[20], -1 );		// bank deposits
 	WRITELS( cur, "_BadDeb",  0, -1 );			// no bad debt
 	WRITELS( cur, "_Bda",  0, -1 );				// no fragility
-	WRITELS( cur, "_NWb", v[16] * v[9] + v[10] * v[17], -1 );// bank capital
+	WRITELS( cur, "_NWb", v[18] * v[9] + v[10] * v[19], -1 );// bank capital
 }
+
+// update the firm ID to pointer map table
+VS( cur2, "updFirms2ptr" );
 
 // initialize LSD labor market
 VS( cur3, "initLaborMkt" );

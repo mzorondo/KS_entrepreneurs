@@ -7,6 +7,8 @@ struct vintageElem								// element of table of vintages
 	long workers;								// current workers using
 };
 
+typedef pair < int, object * > firmPairT;
+typedef map < int, object * > firmMapT;
 
 /*===================== LABOR MARKET SPECIFIC CLASSES ========================*/
 
@@ -19,7 +21,7 @@ struct setElem									// element of set of objects
 	double attr1, attr2, attr3, attr4;			// ordering attributes
 };
 
-typedef list< setElem > set;					// doubly-linked list of element
+typedef list < setElem > set;					// doubly-linked list of element
 
 struct extWorker								// extensions to Worker object
 {

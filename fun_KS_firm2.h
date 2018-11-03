@@ -136,6 +136,50 @@ CYCLE_EXT( it, extFirm2, workers )				// run through all employees
 RESULT( i > 0 ? v[0] / i : VS( LABMKTL2, "sTmin" ) )
 
 
+EQUATION( "_supplier" )
+/*
+Selected machine supplier firm in the capital-good sector
+*/
+
+cur = NULL;
+v[1] = DBL_MAX;									// supplier price/cost ratio
+CYCLE( cur1, "Supplier" )						// choose best supplier
+	if ( cur1->hook != NULL )					// skip first empty object
+	{
+		// compare price to productivity ratios
+		v[2] = VS( cur1->hook, "_p1" ) / VS( cur1->hook, "_Atau" );
+		if ( v[2] < v[1] )						// best so far?
+		{
+			v[1] = v[2];						// save current best supplier
+			cur = cur1->hook;
+		}
+	}
+
+// if supplier is found, simply update it, if not, draw a random one
+if ( cur != NULL )
+{
+	v[0] = VS( cur, "ID1" );
+	cur2 = SEARCH_CNDS( cur, "IDc", V( "ID2" ) );	// find own entry
+	WRITES( cur2, "_tSel", t );					// update selection time
+}
+else
+{
+	cur = RNDDRAW_FAIRS( CAPMKTL2, "Firm1" );
+	v[0] = VS( cur, "ID1" );
+	
+	cur2 = ADDOBJS( cur, "Client" );			// add object to new supplier
+	WRITES( cur2, "IDc", V( "ID2" ) );			// update client ID
+	WRITES( cur2, "_tSel", t );					// update selection time
+	cur2->hook = p;								// and object pointer
+	
+	cur3 = ADDOBJ( "Supplier" );				// add supplier object
+	WRITES( cur3, "IDs", v[0] );				// update supplier ID
+	cur3->hook = cur;							// and object pointer
+}
+
+RESULT( v[0] )
+
+
 EQUATION( "_dQ2d" )
 /*
 Desired production change (absolute) for a firm in sector 2, 

@@ -340,6 +340,15 @@ for ( v[0] = 0, i = 1; i <= h; ++i )			// scan all potential firms
 	if ( opLsd[ i ] && ( ! V_O_COUNTRYS( PARENT, ind_op1, i ) || 
 						 V_O_COUNTRYS( PARENT, ind_ee1, i ) ) )
 	{
+		// leave supplier lists of sector 2 firms
+		v[1] = VS( firmLsd[ i ], "ID1" );
+		CYCLES( firmLsd[ i ], cur, "Client" )
+			if ( cur->hook != NULL )			// skip first empty object
+			{
+				cur1 = SEARCH_CNDS( cur->hook, "IDs", v[1] );	// find own entry
+				DELETE( cur1 );					// remove entry
+			}
+		
 		DELETE( firmLsd[ i ] );
 		opLsd[ i ] = false;
 		v[0]--;

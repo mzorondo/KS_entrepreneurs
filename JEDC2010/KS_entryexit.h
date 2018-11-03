@@ -14,7 +14,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 	Kexp = 0;
 	cEntry = 0;
 	cExit = 0;
-	BadDeb.assign( B + 1, 0 );							// bank losses in period
+	BadDeb.assign( B + 1, 0 );						// bank losses in period
 	ColumnVector orders( F1max );					// count total orders in the last n1 periods
 	ColumnVector share( F2max );					// maximum market share in the last n2 periods
 	orders = 0;

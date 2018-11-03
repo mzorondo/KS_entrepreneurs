@@ -52,11 +52,9 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 
 	banksWgtd = new double [ B ];		// table of market share cumulative weights
 	firms2wgtd = new double [ F2max ];	// table of market share cumulative weights
-	firms2ptr = new object *[ F2max ];	// firms map table
 	
 	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
-		 age == NULL || vintProd == NULL || banksWgtd == NULL || firms2wgtd == NULL ||
-		 firms2ptr == NULL )
+		 age == NULL || vintProd == NULL || banksWgtd == NULL || firms2wgtd == NULL )
 		error_hard( "out of memory allocating KS data structures", "Out of memory" );
 
 	for ( int i = 0; i < Tmax; ++i )	// fill time-length bidimensional structures
@@ -124,26 +122,26 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 	delete [] vintProd;
 	delete [] banksWgtd;
 	delete [] firms2wgtd;
-	delete [] firms2ptr;
 }
 
 // pointers to speed-up the access to individual containers
 object *finMkt, *capMkt, *consMkt, *labMkt;
 
 // Define country level variables
+firmMapT firms2map;				// ID to pointer map for firms in sector 2
+vector < object * > firms2ptr;	// pointers to firms in sector 2
+vector < double > BadDeb;		// Banks losses (defaulted loans)
+vector < double > TCfree1;		// total free credit per bank for sector 1 (min)
+vector < double > TCfree2;		// total free credit per bank for sector 2 (max)
+vector < int > bank1;			// bank serving firm in sector 1
+vector < int > bank2;			// bank serving firm in sector 2
+vector < int > qc1;				// credit class of firm in sector 1
+vector < int > qc2;				// credit class of firm in sector 2
+double *banksWgtd;				// m. share cumulative weights in banking sector
+double *firms2wgtd;				// m. share cumulative weights in sector 2
 vintageElem **vintProd;			// global table of vintage productivities and skills
-vector< double > BadDeb;		// Banks losses (defaulted loans)
-vector< double > TCfree1;		// total free credit per bank for sector 1 (min)
-vector< double > TCfree2;		// total free credit per bank for sector 2 (max)
-vector< int > bank1;			// bank serving firm in sector 1
-vector< int > bank2;			// bank serving firm in sector 2
-vector< int > qc1;				// credit class of firm in sector 1
-vector< int > qc2;				// credit class of firm in sector 2
-double *banksWgtd;				// m. share cumulative weights
 								
 // Labor market country-wide data structures
-object **firms2ptr;				// pointers to firms in sec. 2
-double *firms2wgtd;				// m. share cumulative weights
 set firms2wo;					// list of wage offers
 set firms1workers;				// pool of sector 1 workers
 set firms1candidates;			// queue sector 1 job candidates

@@ -327,9 +327,6 @@ for ( i = 0; i < max_step; ++i )
 V_OS_COUNTRYS( PARENT, firms1workers, clear );
 V_OS_COUNTRYS( PARENT, firms1candidates, clear );
 	
-// update the firm ID to pointer map table
-VS( CONSMKTL1, "updFirms2ptr" );
-
 PARAMETER;										// execute only once
 
 RESULT( 1 )

@@ -685,6 +685,16 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 		// first fire all workers
 		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
 		v[2] += VS( firmLsd[ j ], "_quits2" );	// account quits
+		
+		// leave customer lists of sector 1 firms
+		v[3] = VS( firmLsd[ j ], "ID2" );
+		CYCLES( firmLsd[ j ], cur, "Supplier" )
+			if ( cur->hook != NULL )			// skip first empty object
+			{
+				cur1 = SEARCH_CNDS( cur->hook, "IDc", v[3] );	// find own entry
+				DELETE( cur1 );					// remove entry
+			}
+		
 		WRITES( firmLsd[ j ], "_life2cycle", 3 );	// mark as exiting firm
 		DELETE( firmLsd[ j ] );
 		opLsd[ j ] = false;
@@ -702,6 +712,17 @@ for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
 		WRITES( cur, "_life2cycle", 0 );		// mark as pre-operational firm
 		WRITES( cur, "_bank2", i );
 		WRITE_1A_COUNTRYS( PARENT, bank2, j, i );
+		
+		// draw current machine supplier
+		cur1 = RNDDRAW_FAIRS( CAPMKTL1, "Firm1" );	// draw a suppliers
+		cur2 = ADDOBJS( cur1, "Client" );		// add object to new client
+		WRITES( cur2, "IDc", j );				// update object
+		WRITES( cur2, "_tSel", t );
+		cur2->hook = cur;
+		cur3 = ADDOBJS( cur, "Supplier" );			// add supplier object to firm
+		WRITES( cur3, "IDs", VS( cur1, "ID1" ) );	// update object
+		cur3->hook = cur1;
+			
 		v[0]++;
 	}
 }
@@ -717,18 +738,20 @@ RESULT( v[0] )
 
 EQUATION( "updFirms2ptr" )
 /*
-Updates the "static map" of firm ID to firm object pointers, to avoid
+Updates the static maps of firm ID to firm object pointers, to avoid
 repeated searches. It has to be called only if firm objects in sector 
 2 are created or destroyed
 */
 
-h = V( "F2max" );								// max firms in sector 2
+V_OS_COUNTRYS( PARENT, firms2ptr, clear );		// adjust object address vector size
+V_OS_COUNTRYS( PARENT, firms2map, clear );		// reset id to address map
 
-for ( i = 0; i < h; ++i )						// clear vector
-	WRITE_1A_COUNTRYS( PARENT, firms2ptr, i, NULL );
-
-i = 0;											// index to map (FirmID - 1)
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
-	WRITE_1A_COUNTRYS( PARENT, firms2ptr, i++, cur );	// save pointer to firm
+{
+	V_OS_COUNTRYS( PARENT, firms2ptr, push_back, cur );	// save pointer to firm
+	
+	// recreate address map
+	V_OS_COUNTRYS( PARENT, firms2map, insert, firmPairT( ( int ) VS( cur, "ID2" ), cur ) );
+}
 
 RESULT( 1 )
