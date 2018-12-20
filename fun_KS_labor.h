@@ -70,7 +70,7 @@ k = V( "Lscale" );								// labor scaling
 v[1] = V( "wU" );								// unemployment benefit in t
 
 // first process sector 1 workers pool
-set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
+setT *workers = & V_EXTS( PARENT, KScountry, firms1workers );
 for ( i = 0, it = workers->begin(); it != workers->end(); )
 {
 	object *worker = it->ptr;
@@ -124,7 +124,7 @@ if ( V( "Tr" ) == 0 )							// retirement disabled?
 k = V( "Lscale" );								// labor scaling
 
 // first process sector 1 workers pool
-set *workers = & V_P_COUNTRYS( PARENT, firms1workers );
+setT *workers = & V_EXTS( PARENT, KScountry, firms1workers );
 for ( i = 0, it = workers->begin(); it != workers->end(); )
 {
 	object *worker = it->ptr;

@@ -21,18 +21,18 @@ struct setElem									// element of set of objects
 	double attr1, attr2, attr3, attr4;			// ordering attributes
 };
 
-typedef list < setElem > set;					// doubly-linked list of element
+typedef list < setElem > setT;					// doubly-linked list of element
 
 struct extWorker								// extensions to Worker object
 {
 	object *employer2;							// pointer to sector 2 employer
-	set targetFirms;							// set of target firms
+	setT targetFirms;							// set of target firms
 };
 
 struct extFirm2									// extensions to Firm2 object
 {
-	set candidates;								// set of candidate workers
-	set workers;								// set of effective workers
+	setT candidates;							// set of candidate workers
+	setT workers;								// set of effective workers
 };
 
 
@@ -50,9 +50,9 @@ bool ascend4( setElem el1, setElem el2 ) { return el1.attr4 < el2.attr4; };
 bool descend4( setElem el1, setElem el2 ) { return el1.attr4 > el2.attr4; };
 
 // define list finder function
-set::iterator find_elem( set *blist, int tID )
+setT::iterator find_elem( setT *blist, int tID )
 {
-	set::iterator it;
+	setT::iterator it;
 	for ( it = blist->begin(); it != blist->end() && it->ID != tID; ++it );
 	return it;
 };
@@ -61,8 +61,6 @@ set::iterator find_elem( set *blist, int tID )
 /*=========================== K+S GENERAL MACROS =============================*/
 
 // macros for interfacing with LSD
-#define PARENT (p->up)
-#define GRANDPARENT (p->up->up)
 #define ADD_COUNTRY( X, Y, Z ) p->hook = reinterpret_cast < object * > ( new KScountry( max_step, ( int ) X, ( int ) Y, ( int ) Z ) );
 #define ADD_COUNTRYS( O, X, Y, Z ) O->hook = reinterpret_cast < object * > ( new KScountry( max_step, ( int ) X, ( int ) Y, ( int ) Z ) );
 #define DELETE_COUNTRY( X ) if ( X->hook != NULL ) { delete reinterpret_cast < KScountry * > ( X->hook ); X->hook = NULL; }

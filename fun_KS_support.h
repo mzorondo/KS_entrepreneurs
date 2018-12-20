@@ -10,8 +10,8 @@
 
 /*================== MARKET LEVEL (L1) SUPPORT C FUNCTIONS ===================*/
 
-// support function for functions "order_offers" and "order_workers"
-void shuffle_list( set *list )
+// support function for functions 'order_offers' and 'order_workers'
+void shuffle_list( setT *list )
 {
 	if ( list->size() == 0 )					// prevent empty lists
 		return;
@@ -25,17 +25,17 @@ void shuffle_list( set *list )
 }
 
 
-// support function for equation "hires1" and "hires2"
+// support function for equation 'hires1" and 'hires2'
 void quit_worker( object *worker )
 {
-	set::iterator it;
+	setT::iterator it;
 	
 	int k = VS( worker->up, "Lscale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
-		set *workers = & V_P_COUNTRYS( worker->up->up, firms1workers );	
+		setT *workers = & V_EXTS( worker->up->up, KScountry, firms1workers );	
 		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
@@ -68,8 +68,8 @@ void quit_worker( object *worker )
 void order_offers( int order, set *offers )
 {
 	int i;
-	set noWorker;
-	set::iterator it;
+	setT noWorker;
+	setT::iterator it;
 	
 	if ( order == 2 || order == 3 )				// no worker firms priority?
 	{
@@ -109,7 +109,7 @@ void order_offers( int order, set *offers )
 }
 
 
-// support functions for equations "fires1" and "_fires2"
+// support functions for equations 'fires1' and '_fires2'
 
 #define MODE_ALL 1								// fire all workers
 #define MODE_ADJ 2								// fire only for adjustment
@@ -119,9 +119,9 @@ void order_offers( int order, set *offers )
 
 
 // update workers attributes in firm' worker list
-void update_workers( set *workers )
+void update_workers( setT *workers )
 {
-	for ( set::iterator it = workers->begin( ); it != workers->end( ); ++it )
+	for ( setT::iterator it = workers->begin( ); it != workers->end( ); ++it )
 	{
 		double w = VS( it->ptr, "_w" );
 		double s = VLS( it->ptr, "_s", 1 );
@@ -134,7 +134,7 @@ void update_workers( set *workers )
 
 
 // order firing list for firm in sector 2
-void order_workers( int order, set *workers )
+void order_workers( int order, setT *workers )
 {
 	switch ( order )
 	{
@@ -174,7 +174,7 @@ void order_workers( int order, set *workers )
 // realize firing for firm in sector 2
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
-	set::iterator it, it1;						// iterators to list sets	
+	setT::iterator it, it1;						// iterators to list sets	
 	object *cur = firm->up->up;					// pointers to objects
 	object *cur3 = SEARCHS( cur, "LaborMkt" );
 	int i = 0;									// fired workers counter

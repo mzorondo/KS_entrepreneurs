@@ -142,9 +142,9 @@ double *firms2wgtd;				// m. share cumulative weights in sector 2
 vintageElem **vintProd;			// global table of vintage productivities and skills
 								
 // Labor market country-wide data structures
-set firms2wo;					// list of wage offers
-set firms1workers;				// pool of sector 1 workers
-set firms1candidates;			// queue sector 1 job candidates
+setT firms2wo;					// list of wage offers
+setT firms1workers;				// pool of sector 1 workers
+setT firms1candidates;			// queue sector 1 job candidates
 
 // Imprese settore machine tools
 

@@ -3,7 +3,7 @@
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 	
-	VERSION: 5.0 - Full LSD version
+	VERSION: 5.1 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD. 
 	All remaining code files are loaded below.
@@ -13,12 +13,11 @@
 // disable/enable full logging (FASTMODE=0/1/2)
 #define FASTMODE 1								
 
+// do not initialize LSD pointers
+//#define NOT_INIT_POINTERS
+
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
-
-// C++ additional standard libraries
-#include <algorithm>							// sort library
-#include <vector>								// vector container library
 
 // LSD and K+S macros and objects definition and support code
 #include "fun_head_fast.h"						// LSD definitions
@@ -27,7 +26,7 @@
 
 // define variables to use in equations
 #undef EQ_USER_VARS
-#define EQ_USER_VARS set::iterator it, it1;		// iterators to list sets
+#define EQ_USER_VARS setT::iterator it, it1;	// iterators to list sets
 
 
 /*============================== LSD EQUATIONS ===============================*/

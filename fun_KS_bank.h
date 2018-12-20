@@ -227,6 +227,8 @@ if ( v[0] < 0 )
 	
 	WRITE( "_GbailB", v[8] );					// register bailout
 }
+else
+	WRITE( "_GbailB", 0 );						// no bailout	
 
 RESULT( v[0] )	
 

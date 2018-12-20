@@ -3,7 +3,7 @@
 	K+S LSD COUNTRY TIME LINE AND BRIDGES
 	-------------------------------------
 	
-	VERSION: 4.0
+	VERSION: 5.1
 
 	This is the country time line code for the K+S coded in LSD.
 	All legacy K+S code is called/run from here. Also the general country-
@@ -97,17 +97,18 @@ Initialize the model, allocating K+S objects for each "Country" object.
 
 USE_NAN;										// allow "Not a Number" values
 DEFAULT_RESULT( NAN );							// default equation result
+USE_ZERO_INSTANCE;								// allow zero-instance objects
 
 if ( cur_sim == 1 )								// first run only
 {
 #ifdef FASTMODE
 	if ( FASTMODE == 1 )						// set user selected log mode
-		FAST
+		FAST;
 	else
 		if ( FASTMODE == 2 )
-			FAST_FULL
+			FAST_FULL;
 		else
-			OBSERVE
+			OBSERVE;
 #else
 	FAST;										// or disable verbose logging
 #endif
