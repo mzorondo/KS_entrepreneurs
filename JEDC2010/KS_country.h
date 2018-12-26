@@ -125,11 +125,12 @@ KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
 }
 
 // pointers to speed-up the access to individual containers
-object *finMkt, *capMkt, *consMkt, *labMkt;
+object *finMkt, *capMkt, *consMkt, *labMkt, *macroStat, *sectorStat, *laborStat;
 
 // Define country level variables
 firmMapT firms2map;				// ID to pointer map for firms in sector 2
 vector < object * > firms2ptr;	// pointers to firms in sector 2
+vector < object * > banksPtr;	// pointers to banks
 vector < double > BadDeb;		// Banks losses (defaulted loans)
 vector < double > TCfree1;		// total free credit per bank for sector 1 (min)
 vector < double > TCfree2;		// total free credit per bank for sector 2 (max)
@@ -188,14 +189,7 @@ RowVector RDin{F1max};			// Spesa R&D innovazione
 RowVector RDim{F1max};			// Spesa R&D imitazione
 RowVector Inn{F1max};			// Vettore flag =1 se impresa innova
 RowVector Imm{F1max};			// Vettore flag =1 se impresa imita
-RowVector Pat{F1max};			// Vettore anni durata residua patent
-RowVector A1f{F1max};			// Vettore tecnologia imprse straniere
-RowVector A1w{F1max};			// Vettore tecnologia mondiale (frontiera esogena)
-RowVector B1f{F1max};			// Vettore produttivita imprese straniere
-RowVector B1w{F1max};			// Vettore tecnologia mondiale (frontiera esogena)
-RowVector Patw{F1max};			// Vettore durata residua Patent con imprese mondiali
 RowVector Td{F1max};			// Vettore distanza tecnologica
-RowVector Tdw{F1max};			// Vettore distanza tecnologica mondiale
 
 // Imprese settore manifatturiero
 

@@ -36,7 +36,7 @@ void quit_worker( object *worker )
 	{
 		// get pointer in existing workers pool
 		setT *workers = & V_EXTS( worker->up->up, KScountry, firms1workers );	
-		it = find_elem( workers, ( int ) VS( worker, "ID" ) );
+		it = find_elem( workers, ( int ) VS( worker, "_ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
 		{
@@ -50,7 +50,7 @@ void quit_worker( object *worker )
 		object *firm = V_EXTS( worker, extWorker, employer2 );
 		// get pointer in current employer workers list
 		it = find_elem( &( P_EXTS( firm, extFirm2 )->workers ), 
-						( int ) VS( worker, "ID" ) );
+						( int ) VS( worker, "_ID" ) );
 		// remove from previous employer's workers list, if found
 		if ( it != EXEC_EXTS( firm, extFirm2, workers, end ) )
 		{
@@ -64,8 +64,41 @@ void quit_worker( object *worker )
 
 /*=================== FIRM2 LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
-// support function for equation "hires2"
-void order_offers( int order, set *offers )
+// support functions for equations '_Q2', '_EI' and '_SI'
+void update_debt( object *firm, double desired, double loan )
+{
+	INCRS( firm, "_Deb2", loan );					// increment firm's debt stock
+	WRITES( firm, "_cred2c", desired - loan );		// credit constraint
+	
+	int i = VS( firm, "_bank2" );					// firm's bank
+	
+	// available credit at firm's bank
+	double TCfree2 = V_1A_COUNTRYS( firm->up->up, TCfree2, i ); 
+	
+	// if credit limit active, adjust bank's available credit
+//	if ( TCfree2 > -0.1 )
+//		WRITE_1A_COUNTRYS( firm->up->up, TCfree2, i, max( TCfree2 - loan ) );
+}
+
+void send_order( object *firm, int nMach )
+{
+	// find firm entry on supplier client list
+	object *cur = HOOKS( HOOKS( firm, SUPPLIER ), CLIENT );
+	
+	int k = VS( cur, "_tOrd" );						// last order time
+	
+	if ( k < t )									// if first order in period
+	{
+		WRITES( cur, "_nOrd", nMach );				// set new order size
+		WRITES( cur, "_tOrd", t );					// set order time
+	}
+	else
+		INCRS( cur, "_nOrd", nMach );				// increase existing order size
+}
+
+
+// support function for equation 'hires2'
+void order_offers( int order, setT *offers )
 {
 	int i;
 	setT noWorker;

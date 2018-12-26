@@ -69,15 +69,15 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 					if ( Match(j, i) == 1 )
 					{
 						// adjust customer investment to labor shortage
-						I(1, j) = floor( ( I(1, j) / m ) * Q1(i) / Qd1(i) ) * m;
+						I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / Qd1(i) ) * m2;
 						
 						// if machine supplier is not exiting, try to preserve entrant minimum order
 						if ( NW1(1, i) > 0 && Ke(j) > 0 && I(1, j) == 0 )
 						{
-							I(1, j) = m;
+							I(1, j) = m2;
 							Q1(i)++;
 							Qd1(i)++;							
-							Ld1(1, i) += 1 / ( A1(i) * a );	// aggiungo lavoratori per produrre macchina
+							Ld1(1, i) += 1 / ( A1(i) * m1 );	// aggiungo lavoratori per produrre macchina
 							LOG( "\n Entrant with K == 1 because of labor shortage (t=%d/firm2=%d)", t, j );
 						}
 						

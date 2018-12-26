@@ -25,53 +25,53 @@ v[2] = VS( CONSMKTL0, "fires2" );						// process firing sector 2
 v[3] = VS( CAPMKTL0, "hires1" );						// process hiring sector 1
 v[4] = VS( CONSMKTL0, "hires2" );						// process hiring sector 2
 
-WRITE_COUNTRY( fires1tot, v[1] + VS( CAPMKTL0, "quits1" ) + 
-						  VS( CAPMKTL0, "retires1" ) );	// leaves in sector 1
-WRITE_COUNTRY( fires2tot, v[2] + VS( CONSMKTL0, "quits2" ) + 
-						  VS( CONSMKTL0, "retires2" ) );// leaves in sector 2
-WRITE_COUNTRY( hires1tot, v[3] );						// hires in sector 1
-WRITE_COUNTRY( hires2tot, v[4] );						// hires in sector 2
+WRITE_EXT( KScountry, fires1tot, v[1] + VS( CAPMKTL0, "quits1" ) + 
+		   VS( CAPMKTL0, "retires1" ) );				// leaves in sector 1
+WRITE_EXT( KScountry, fires2tot, v[2] + VS( CONSMKTL0, "quits2" ) + 
+		   VS( CONSMKTL0, "retires2" ) );				// leaves in sector 2
+WRITE_EXT( KScountry, hires1tot, v[3] );				// hires in sector 1
+WRITE_EXT( KScountry, hires2tot, v[4] );				// hires in sector 2
 
 // total workers
 v[5] = VS( CAPMKTL0, "L1" ) + VS( CONSMKTL0, "L2" );
 // labor demand in sector 1
-v[6] = VS( CAPMKTL0, "L1d" ) + VS( CAPMKTL0, "L1rd" );
+v[6] = VS( CAPMKTL0, "L1dLeg" ) + VS( CAPMKTL0, "L1rdLeg" );
 
-WRITE_COUNTRY( LS, VS( LABMKTL0,  "Le" ) );				// total labor supply
-WRITE_COUNTRY( LD, v[5] );								// total labor demand
-WRITE_COUNTRY( LDprod, v[5] - VS( CAPMKTL0, "L1rd" ) );	// demand except R&D
-WRITE_COUNTRY( L1tot, VS( CAPMKTL0, "L1" ) );			// labor demand in sector 1
-WRITE_COUNTRY( L2tot, VS( CONSMKTL0, "L2" ) );			// labor demand in sector 2
-WRITE_COUNTRY( L1dTot, v[6] );							// desired labor demand sector 2
-WRITE_COUNTRY( L2dTot, VS( CONSMKTL0, "L2d" ) );		// desired labor demand sector 2
-WRITE_COUNTRY( L1ent, VS( CAPMKTL0, "L1ent" ) );		// labor entry rate in sector 1
-WRITE_COUNTRY( L2ent, VS( CONSMKTL0, "L2ent" ) );		// labor entry rate in sector 2
-WRITE_COUNTRY( L1ext, VS( CAPMKTL0, "L1ext" ) );		// labor exit rate in sector 1
-WRITE_COUNTRY( L2ext, VS( CONSMKTL0, "L2ext" ) );		// labor exit rate in sector 2
-WRITE_COUNTRY( L1vac, VS( CAPMKTL0, "L1vac" ) );		// labor vacan. rate in sector 1
-WRITE_COUNTRY( L2vac, VS( CONSMKTL0, "L2vac" ) );		// labor vacan. rate in sector 2
-WRITE_COUNTRY( tenure, VS( LABMKTL0, "TeAvg" ) );		// average tenure in job
-WRITE_COUNTRY( Ushort, VS( LABMKTL0, "Us" ) );			// Short term (1 per.) unempl.
-WRITE_COUNTRY( wSD, VS( LABMKTL0, "wLogSDEmp" ) );		// Std. Dev. of log wages empl.
-WRITE_COUNTRY( Wtot1, VS( CAPMKTL0, "W1" ) );			// total wages in sector 1
-WRITE_COUNTRY( Wtot2, VS( CONSMKTL0, "W2" ) );			// total wages in sector 2
-WRITE_COUNTRY( Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );	// avg profit rate sector 2
-WRITE_COUNTRY( r, VS( FINMKTL0, "r" ) );				// interest rate (central bank)
-WRITE_COUNTRY( rDeb, VS( FINMKTL0, "rDeb" ) );			// interest rate (bank debt)
-WRITE_COUNTRY( rRes, VS( FINMKTL0, "rRes" ) );			// interest rate (bank reserves)
-WRITE_COUNTRY( phi, VS( FINMKTL0, "phi" ) );			// unemployment benefit rate
-WRITE_COUNTRY( GbailB, VLS( FINMKTL0, "GbailB", 1 ) );	// banks bailout in t-1
-WRITE_O_COUNTRY( w, VS( LABMKTL0, "wAvgEmp" ), 1 );		// average wage for employed
-WRITE_O_COUNTRY( Em2, VS( CONSMKTL0, "Eavg" ), 1 );		// average competitiveness
+WRITE_EXT( KScountry, LS, VS( LABMKTL0,  "Le" ) );		// total labor supply
+WRITE_EXT( KScountry, LD, v[5] );						// total labor demand
+WRITE_EXT( KScountry, LDprod, v[5] - VS( CAPMKTL0, "L1rdLeg" ) );// demand except R&D
+WRITE_EXT( KScountry, L1tot, VS( CAPMKTL0, "L1" ) );	// labor demand in sector 1
+WRITE_EXT( KScountry, L2tot, VS( CONSMKTL0, "L2" ) );	// labor demand in sector 2
+WRITE_EXT( KScountry, L1dTot, v[6] );					// desired labor demand sector 2
+WRITE_EXT( KScountry, L2dTot, VS( CONSMKTL0, "L2dLeg" ) );// desired labor demand sector 2
+WRITE_EXT( KScountry, L1ent, VS( CAPMKTL0, "L1ent" ) );	// labor entry rate in sector 1
+WRITE_EXT( KScountry, L2ent, VS( CONSMKTL0, "L2ent" ) );// labor entry rate in sector 2
+WRITE_EXT( KScountry, L1ext, VS( CAPMKTL0, "L1ext" ) );	// labor exit rate in sector 1
+WRITE_EXT( KScountry, L2ext, VS( CONSMKTL0, "L2ext" ) );// labor exit rate in sector 2
+WRITE_EXT( KScountry, L1vac, VS( CAPMKTL0, "L1vac" ) );	// labor vacan. rate in sector 1
+WRITE_EXT( KScountry, L2vac, VS( CONSMKTL0, "L2vac" ) );// labor vacan. rate in sector 2
+WRITE_EXT( KScountry, tenure, VS( LABMKTL0, "TeAvg" ) );// average tenure in job
+WRITE_EXT( KScountry, Ushort, VS( LABMKTL0, "Us" ) );	// Short term (1 per.) unempl.
+WRITE_EXT( KScountry, wSD, VS( LABMKTL0, "wLogSDEmp" ) );// Std. Dev. of log wages empl.
+WRITE_EXT( KScountry, Wtot1, VS( CAPMKTL0, "W1" ) );	// total wages in sector 1
+WRITE_EXT( KScountry, Wtot2, VS( CONSMKTL0, "W2" ) );	// total wages in sector 2
+WRITE_EXT( KScountry, Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );// avg profit rate sector 2
+WRITE_EXT( KScountry, r, VS( FINMKTL0, "r" ) );			// interest rate (central bank)
+WRITE_EXT( KScountry, rDeb, VS( FINMKTL0, "rDeb" ) );	// interest rate (bank debt)
+WRITE_EXT( KScountry, rRes, VS( FINMKTL0, "rRes" ) );	// interest rate (bank reserves)
+WRITE_EXT( KScountry, phi, VS( FINMKTL0, "phi" ) );		// unemployment benefit rate
+WRITE_EXT( KScountry, GbailB, VLS( FINMKTL0, "GbailB", 1 ) );// banks bailout in t-1
+WRITE_ARG_EXT( KScountry, w, VS( LABMKTL0, "wAvgEmp" ), 1 );// average wage for employed
+WRITE_ARG_EXT( KScountry, Em2, VS( CONSMKTL0, "Eavg" ), 1 );// average competitiveness
 
 // inject firm level data
 
 v[7] = VS( CAPMKTL0, "w1avg" );							// average wage in sector 1
 CYCLES( CAPMKTL0, cur, "Firm1" )						// sector 1 firms
 {
-	i = VS( cur, "ID1" );								// firm ID
-	WRITE_O_COUNTRY( w1, v[7], i );						// average wage
-	WRITE_O_COUNTRY( W1, VS( cur, "_W1" ), i );			// total firm wages
+	i = VS( cur, "_ID1" );								// firm ID
+	WRITE_ARG_EXT( KScountry, w1, v[7], i );			// average wage
+	WRITE_ARG_EXT( KScountry, W1, VS( cur, "_W1" ), i );// total firm wages
 }
 
 VS( CONSMKTL0, "f2avg" );								// make sure m.s. are rescaled
@@ -80,24 +80,20 @@ v[8] = VS( CONSMKTL0, "b" );							// pre-change payback
 v[9] = VS( CONSMKTL0, "bChg" );							// post-change payback
 CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 {
-	j = VS( cur, "ID2" );								// firm ID
-	WRITE_O_COUNTRY( A2p, VS( cur, "_A2e" ), j );		// avg. firm prod.
-	WRITE_O_COUNTRY( E2, VS( cur, "_E" ), 1, j );		// firm competitiveness
-	WRITE_O_COUNTRY( L2d, VS( cur, "_L2" ), 1, j );		// firm eff. labor
-	WRITE_O_COUNTRY( Q2, VS( cur, "_Q2e" ), 1, j ); 	// firm eff. prod.
-	WRITE_O_COUNTRY( f2, VS( cur, "_f2e" ), 1, j );		// firm market share
-	WRITE_O_COUNTRY( s2, VS( cur, "_s2avg" ), j );		// avg. firm comp. skills
-	WRITE_O_COUNTRY( w2, VS( cur, "_w2avg" ), j ); 		// firm avg. wage
-	WRITE_O_COUNTRY( W2, VS( cur, "_W2" ), j ); 		// total firm wages
+	j = VS( cur, "_ID2" );								// firm ID
+	WRITE_ARG_EXT( KScountry, A2p, VS( cur, "_A2e" ), j );// avg. firm prod.
+	WRITE_ARG_EXT( KScountry, E2, VS( cur, "_E" ), 1, j );// firm competitiveness
+	WRITE_ARG_EXT( KScountry, L2d, VS( cur, "_L2" ), 1, j );// firm eff. labor
+	WRITE_ARG_EXT( KScountry, Q2, VS( cur, "_Q2e" ), 1, j );// firm eff. prod.
+	WRITE_ARG_EXT( KScountry, f2, VS( cur, "_f2e" ), 1, j );// firm market share
+	WRITE_ARG_EXT( KScountry, s2, VS( cur, "_s2avg" ), j );// avg. firm comp. skills
+	WRITE_ARG_EXT( KScountry, w2, VS( cur, "_w2avg" ), j );// firm avg. wage
+	WRITE_ARG_EXT( KScountry, W2, VS( cur, "_W2" ), j ); // total firm wages
 	
 	if ( VS( cur, "_postChg" ) )
-	{
-		WRITE_O_COUNTRY( b, v[9], j );					// post-change payback
-	}
+		WRITE_ARG_EXT( KScountry, b, v[9], j );			// post-change payback
 	else
-	{
-		WRITE_O_COUNTRY( b, v[8], j );					// pre-change payback
-	}
+		WRITE_ARG_EXT( KScountry, b, v[8], j );			// pre-change payback
 }
 
 VS( CONSMKTL0, "f2rescale" );							// rescale all m.s. legacy lags
@@ -150,10 +146,10 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITES( LABMKTL0, "omega", VS( LABMKTL0, "omegaPosChg" ) );
 	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
 	
-	WRITE_COUNTRY( tr, V( "trChg" ) );
-	WRITE_COUNTRY( Lambda, VS( FINMKTL0, "LambdaChg" ) );
-	WRITE_COUNTRY( tauB, VS( FINMKTL0, "tauBchg" ) );
-	WRITE_COUNTRY( e0, VS( CONSMKTL0, "e0Chg" ) );
+	WRITE_EXT( KScountry, tr, V( "trChg" ) );
+	WRITE_EXT( KScountry, Lambda, VS( FINMKTL0, "LambdaChg" ) );
+	WRITE_EXT( KScountry, tauB, VS( FINMKTL0, "tauBchg" ) );
+	WRITE_EXT( KScountry, e0, VS( CONSMKTL0, "e0Chg" ) );
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
@@ -213,8 +209,7 @@ else
 // give unique sequential number to worker objects, synchronize initial values
 // and allocate memory for additional worker attributes (queues)
 v[0] = 1;
-v[1] = V( "w0" );								// initial wage
-v[2] = v[1] * VS( FINMKTL1, "phiT" );			// unemployed wage (benefit)
+v[2] = VS( FINMKTL1, "phiT" );					// unemployed wage (benefit)
 v[3] = V( "Tc" );								// contract term
 
 switch ( ( int ) VS( PARENT, "flagWorkerLBU" ) )// worker-level learning mode
@@ -249,12 +244,8 @@ CYCLE( cur, "Worker" )
 	v[8] = uniform_int( 1, V( "Tr" ) );			// worker age in [1, Tr]
 	v[9] = v[5] * pow( 1 + v[6], v[8] - 1 );	// worker tenure skills at t = 0
 	
-	WRITES( cur, "ID", v[0]++ );
+	WRITES( cur, "_ID", v[0]++ );
 	WRITES( cur, "_age", v[8] );
-	WRITELS( cur, "_w", v[1], -1 );				// set wage t = 0
-	WRITELS( cur, "_w", v[1], -2 );				// set wage t = -1
-	WRITELS( cur, "_w", v[1], -3 );				// set wage t = -2
-	WRITELS( cur, "_w", v[1], -4 );				// set wage t = -3
 	WRITES( cur, "_wRes", v[2] );				// set reservation wage
 	WRITES( cur, "_Tc", v[3] );					// set work contract term
 	WRITELS( cur, "_sV", v[4], -1 );			// set vintage skills at t = 0
@@ -264,16 +255,10 @@ CYCLE( cur, "Worker" )
 }
 
 // synchronize lagged aggregated variables initial values
-WRITEL( "wAvgEmp", v[1], -1 );					// set initial wages
 WRITEL( "sTavg", v[7], -1 );					// initial tenure skills
-WRITEL( "sTmin", 1, -1 );
 WRITEL( "sAvg", v[4], -1 );						// initial compound skills
 WRITELS( FINMKTL1, "phi", VS( FINMKTL1, "phiT" ), -1 );
-WRITELS( CAPMKTL1, "sT1min", 1, -1 );
 WRITELS( CAPMKTL1, "s1avg", v[4], -1 );
-WRITELS( CONSMKTL1, "w2avg", v[1], -1 );
-WRITELS( CONSMKTL1, "w2oAvg", v[1], -1 );
-WRITELS( CONSMKTL1, "Eavg", 0, -1 );			// initial average compet.
 
 // allocate memory for additional firm attributes (queues)
 // and synchronize initial values, conform the firm type (pre or post change)
@@ -286,20 +271,12 @@ if ( ( int ) VS( PARENT, "TregChg" ) == 0 )		// only if change at t=0
 	WRITES( CONSMKTL1, "f2critChg", 1 );		// flag critical threshold met
 }
 
-v[10] = ( 1 + VS( CONSMKTL1, "mu20" ) ) * v[1] / VS( PARENT, "A0" );	// price
+v[10] = ( 1 + VS( CONSMKTL1, "mu20" ) );		// price
 
 CYCLES( CONSMKTL1, cur, "Firm2" )
 {
-	WRITELS( cur, "_A2e", 0, -1 );				// set eff. firm productivity
-	WRITELS( cur, "_L2", 0, -1 );				// firm eff. labor
-	WRITELS( cur, "_L2vac", 0, -1 );			// firm eff. vacancy
-	WRITELS( cur, "_Q2e", 0, -1 );				// firm eff. production
-	WRITELS( cur, "_Pi2", 0, -1 );				// firm past profits
 	WRITELS( cur, "_s2avg", v[4], -1 );			// avg. compound skills
-	WRITELS( cur, "_sT2min", 1, -1 );			// minimum tenure skills
-	WRITES( cur, "_w2avg", v[1] );				// average wage
-	WRITELS( cur, "_w2o", v[1], -1 );			// last offered wage
-	WRITELS( cur, "_p2", v[10], -1 );			// price
+	WRITELS( cur, "_p2leg", v[10], -1 );			// price
 	ADDEXTS( cur, extFirm2 );					// allocate extended data
 	
 	if ( ++i <= j )
@@ -324,8 +301,8 @@ for ( i = 0; i < max_step; ++i )
 	}
 
 // clear sector 1 worker pool and candidates queue
-V_OS_COUNTRYS( PARENT, firms1workers, clear );
-V_OS_COUNTRYS( PARENT, firms1candidates, clear );
+EXEC_EXTS( PARENT, KScountry, firms1workers, clear );
+EXEC_EXTS( PARENT, KScountry, firms1candidates, clear );
 	
 PARAMETER;										// execute only once
 

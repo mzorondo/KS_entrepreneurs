@@ -37,8 +37,8 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 			PLOG( "\n ERROR: A1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
 		
-		c1(i) = w1(i) / (A1(i)*a);
-		p1(1, i) = (1 + mu1)*c1(i);
+		c1(i) = w1(i) / ( A1(i) * m1 );
+		p1(1, i) = ( 1 + mu1 ) * c1(i);
 		if (p1(1, i) < 0.01)
 		{
 			contppi1++;
@@ -79,7 +79,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 		
 		if (Ke(j) == 0)									// Se impresa e incumbent,
 		{												// calcolo nuova produttivita, costi
-			n_mach(j) = round( K(j) / m );		// calcolo nuovo prezzo vendita e
+			n_mach(j) = round( K(j) / m2 );		// calcolo nuovo prezzo vendita e
 														// costo totale macchine acquistate
 			if (n_mach(j)>0)
 				for ( i = 1; i <= F1max; ++i )			// run over vintages from firms operating or not  
@@ -144,8 +144,8 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 		indforn = ( int ) fornit(j);					// Indice fornitore
 		if (I(2, j) > 0)
 		{
-			Cmach(j) = p1(2, indforn)*I(2, j) / m;	// Costo totale macchine
-			S1m += I(2, j) / m;
+			Cmach(j) = p1(2, indforn) * I(2, j) / m2;	// Costo totale macchine
+			S1m += I(2, j) / m2;
 		}
 		else 
 			Cmach(j) = 0;
@@ -159,7 +159,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 		
 		newRestTot = newRestSup = newDeb = 0;
 		
-		if ( bank2[ j ] < 1 || bank2[ j ] >= TCfree2.size( ) )
+		if ( bank2[ j ] < 1 || bank2[ j ] >= ( int ) TCfree2.size( ) )
 			PLOG( "\n ERROR: invalid bank (t=%d/firm2=%d): bank=%d", t, j, bank2[ j ] );
 
 		if ( Debmax2(j) > Deb2(2, j) )
@@ -251,7 +251,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 			else
 			{
 				n_mach(j) = contmach;
-				K(j) = n_mach(j) * m;
+				K(j) = n_mach(j) * m2;
 			}
 		}
 	}

@@ -112,16 +112,16 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			rnd = RND;								// Estraggo da uniforme tra 0 e 1
 			for ( it3 = op1.begin(), ii = *it3; it3 != op1.end(); ++it3, ii = *it3 )
 													// Scelgo impresa da imitare
-				if (rnd <= Td(ii) && rnd > ( ( ii == 1 ) ? 0 : Td(ii - 1) ) && Pat(ii) == 0)
+				if ( rnd <= Td(ii) && rnd > ( ( ii == 1 ) ? 0 : Td(ii - 1) ) )
 				{
 					B1imm(i) = B1(ii);
 					A1imm(i) = A1(ii);
 				}
 
-			if (A1imm(i) == 0 || B1imm(i) == 0 || A1(i) == 0 || B1(i) == 0)
+			if ( A1imm(i) == 0 || B1imm(i) == 0 || A1(i) == 0 || B1(i) == 0 )
 				PLOG( "\n ERROR: A1 == 0 o B1 == 0 (t=%d/firm1=%d)!", t, i );
 		}
-
+		
 		if ( 1 / ( A1imm(i) * B1imm(i) ) < 1 / ( A1(i) * B1(i) ) )
 		{												// Scelgo macchina con minore c
 			B1(i) = B1imm(i);							// Aggiorno produttivita macchinario impresa i
@@ -138,7 +138,7 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 			contINN++;
 		}
 
-		if (t < Tmax)
+		if ( t < Tmax )
 			A(t + 1, i) = B1(i);						// Aggiorno produttivita matrice macchine
 	}
 

@@ -89,8 +89,8 @@ void MACRO(void)									// Calcolo variabili macro
 	N2lEI /= N2eff;
 	N2hEI /= N2eff;
 
-	EItot /= m;
-	SItot /= m;
+	EItot /= m2;
+	SItot /= m2;
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 		if ( Ke(j) == 0 )

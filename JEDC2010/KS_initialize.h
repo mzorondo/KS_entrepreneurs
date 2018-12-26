@@ -53,22 +53,22 @@ void INITIALIZE(void)
 	Em2 = 1;
 	tenure = 1;							// average worker tenure
 	
-	w = w0;								// Inizializzo salario
-	w1 = w0;
-	w2 = w0;
-	wstar = w0;
+	w = 1;								// Inizializzo salario
+	w1 = 1;
+	w2 = 1;
+	wstar = 1;
 	wReal = 0;
 	dw = 0;
 	wSD = 0;							// log wages standard deviation
 
-	CPI = cpi0 = ( 1 + mu20 ) * w0 / A0;// Inizializzo CPI
-	PPI = ppi0 = ( 1 + mu1 ) * w0 / ( A0 * a );
+	CPI = cpi0 = 1 + mu20;				// Inizializzo CPI
+	PPI = ppi0 = ( 1 + mu1 ) / m1;
 	dCPI = 0;
 
 	MC1 = log( F10 * NW10 + 1 );		// initial market conditions indexes
 	MC2 = log( F20 * NW20 + 1 );
 
-	Am = Am1 = Am2 = A0;				// Inizializzo produttivita media
+	Am = Am1 = Am2 = 1;					// Inizializzo produttivita media
 	LS = LSe = LS0;
 	F1 = F10;							// initial number of firms
 	F2 = F20;
@@ -119,9 +119,6 @@ void INITIALIZE(void)
 	S1 = 0;
 	S2 = 0;
 	Td = 0;
-	Tdw = 0;
-	Pat = 0;
-	Patw = 0;
 	mu2 = 0;
 	mol = 0;
 	c1 = 0;
@@ -155,18 +152,18 @@ void INITIALIZE(void)
 	{
 		op1.push_back( i );				// insert operating firms in sector 1 in flag list
 		ind_op1( i ) = 1;				// flag firm as operating 
-		A( 1, i ) = A0;					// Inizializzo produttivita macchinari
-		A1( i ) = A0;
-		c1( i ) = w0 / ( A0 * a );
+		A( 1, i ) = 1;					// Inizializzo produttivita macchinari
+		A1( i ) = 1;
+		c1( i ) = 1 / m1;
 		rnd = Phi3 + RND * ( Phi4 - Phi3 );	// Estraggo da U(Phi3,Phi4)
 		NW1.Column( i ) = rnd * NW10;
 		Deb1.Column( i ) = NW1( 1, i ) * Deb10ratio;// borrow uncovered capital
 		Loans += NW1( 1, i ) * Deb10ratio;
 		Depo += NW1( 1, i );
-		p1.Column( i ) = ( 1 + mu1 ) * w0 / ( A0 * a );
+		p1.Column( i ) = ( 1 + mu1 ) / m1;
 		f1.Column( i ) = 1.0 / F10;
 
-		B1( i ) = A0;					// Inizializzo produttivita imprese macchinari
+		B1( i ) = 1;					// Inizializzo produttivita imprese macchinari
 		S1.Column( i ) = ( F20 / F10 ) * p1(1, 1);
 		
 		cont += F20 / F10;
@@ -193,21 +190,21 @@ void INITIALIZE(void)
 	{
 		op2.push_back( j );				// insert operating firms in sector 2 in flag list
 		ind_op2( j ) = 1;				// flag firm as operating 
-		A2( j ) = A0;
+		A2( j ) = 1;
 		// Inizializzo capitale impresa around average
 		rnd = Phi1 + RND * ( Phi2 - Phi1 );	// Estraggo da U(Kinf,Ksup)
-		K( j ) = floor( max( rnd * K0 / m, 1 ) ) * m;
-		NW2.Column( j ) = max( u * K( j ) * ( 1 + iota ) * w0 / A0, rnd * NW20 );
+		K( j ) = floor( max( rnd * K0 / m2, 1 ) ) * m2;
+		NW2.Column( j ) = max( u * K( j ) * ( 1 + iota ), rnd * NW20 );
 		Depo += NW2( 1, j );
 		mu2.Column( j ) = mu20;
-		c2.Column( j ) = w0 / A0;
-		p2.Column( j ) = ( 1 + mu20 ) * w0 / A0;
+		c2.Column( j ) = 1;
+		p2.Column( j ) = 1 + mu20;
 		f2.Column( j ) = 1.0 / F20;		
 		
-		SI.Column( j ) = m;		// Scrappo una macchina per turno
-		I.Column( j ) = m;
+		SI.Column( j ) = m2;		// Scrappo una macchina per turno
+		I.Column( j ) = m2;
 		
-		n_mach(j) = round( K(j) / m );
+		n_mach(j) = round( K(j) / m2 );
 		age0 = eta + 1;
 		Amax = eta + 1;
 
@@ -233,9 +230,9 @@ void INITIALIZE(void)
 	// Inizializzazione D2(t-1) sotto full employment steady state uguale x tutte le imprese
 	rnd = Phi1 + 0.5 * ( Phi2 - Phi1 );
 	if ( flagTax == 1 )
-		D20 = ( 1 - tr ) * LS0 * w0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / m;
+		D20 = ( 1 - tr ) * LS0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / m2;
 	else
-		D20 = LS0 * w0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / m;
+		D20 = LS0 / cpi0 + d2 * F20 * mu20 * rnd * K0 + d1 * F10 * mu1 * F20 * rnd * K0 / m2;
 
 	double totInv = 0;
 	
@@ -247,7 +244,7 @@ void INITIALIZE(void)
 		N.Column( j ) = iota * D20 / F20;
 		Nm.Column( j ) =  cpi0 * iota * D20 / F20;
 		S2.Column( j ) = cpi0 * D20 / F20;
-		totInv = NW2( 1, j ) + ppi0 * K( j ) / m + Nm( 1, 1 );
+		totInv = NW2( 1, j ) + ppi0 * K( j ) / m2 + Nm( 1, 1 );
 		Deb2.Column( j ) = totInv * Deb20ratio;	// borrow uncovered capital
 		Loans += totInv * Deb20ratio;
 	}
@@ -265,12 +262,10 @@ void INITIALIZE(void)
 	if ( cEntry > Sav0 )
 		LOG( "\n Initial savings less than firms' initial equity: Sav0=%.0lf cEntry=%.0lf", Sav0, cEntry );
 
-	B1top = A0;							// Inizializzo frontiera endogena
-	A1top = A0;
-	B1front = A0;						// Inizializzo frontiera esogena
-	A1front = A0;
-	B1f = A0;
-	A1f = A0;
+	B1top = 1;							// Inizializzo frontiera endogena
+	A1top = 1;
+	B1front = 1;						// Inizializzo frontiera esogena
+	A1front = 1;
 	
 	for ( i = 1; i <= F10; ++i )		// Inizializzo R&D.
 		RD.Column( i ) = nu * S1( 2, 1 );	
@@ -279,7 +274,7 @@ void INITIALIZE(void)
 	TECHANGEND();						// procedura fuori dal ciclo temporale
 	
 	for ( i = 1; i <= F10; ++i )
-		S1.Column( i ) = PPI( 1 ) * ( ( I( 2, 1 ) / m ) * F20 ) / F10;
+		S1.Column( i ) = PPI( 1 ) * ( ( I( 2, 1 ) / m2 ) * F20 ) / F10;
 	
 	B1top(2) = B1top(1);
 	A1top(2) = A1top(1);

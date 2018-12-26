@@ -41,8 +41,8 @@ if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
-	v[6] = VS( PARENT, "dA");					// general productivity variat.
+	v[5] = VLS( CONSMKTL1, "dCPIleg", 1 );			// inflation variation
+	v[6] = VS( PARENT, "dAleg");					// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
@@ -184,8 +184,8 @@ v[0] = V( "delta" );							// population growth rate
 
 // growing workforce and demand is higher than labor supply?
 if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
-	 ( VS( CAPMKTL1, "L1rd" ) + VS( CAPMKTL1, "L1d" ) + 
-	   VS( CONSMKTL1, "L2d0" ) ) > h )
+	 ( VS( CAPMKTL1, "L1rdLeg" ) + VS( CAPMKTL1, "L1dLeg" ) + 
+	   VS( CONSMKTL1, "L2d0leg" ) ) > h )
 	v[0] += 0.02;								// lump grow in labor supply
 	
 j = h * ( 1 + v[0] );							// grow population
@@ -196,7 +196,7 @@ v[2] = V( "Tc" );								// contract term
 for ( ; h < j ; h += k ) 						// add missing workers
 {	
 	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
-	WRITES( cur, "ID", ++i );					// new ID
+	WRITES( cur, "_ID", ++i );					// new ID
 	WRITES( cur, "_employed", 0 );				// unemployed
 	if ( t > 4 )								// set wage lags
 		WRITELS( cur, "_w", v[1], t - 4 );

@@ -18,7 +18,7 @@ Interest rate set by the central bank (prime rate)
 v[0] = CURRENT;											// last period rate
 v[1] = V( "rT" );										// target interest rate
 v[2] = V( "gammaPi" );									// inflation sensitivity
-v[3] = VLS( CONSMKTL1, "dCPI", 1 );					// inflation rate (CPI)
+v[3] = VLS( CONSMKTL1, "dCPIleg", 1 );					// inflation rate (CPI)
 v[4] = V( "piT" );										// inflation rate target
 v[5] = V( "gammaU" );									// unemployment sensitivity
 v[6] = VLS( LABMKTL1, "Ue", 1 );						// unemployment rate
@@ -79,11 +79,11 @@ Unemployment benefit rate on average wages applied by government
 */
 
 v[1] = V( "phiT" );										// target unemployment benefit
-v[2] = VS( PARENT, "Def" );								// gov. deficit in t-1
-v[3] = VS( PARENT, "GDPnom" );							// monetary GDP in t-1
+v[2] = VS( PARENT, "DefLeg" );								// gov. deficit in t-1
+v[3] = VS( PARENT, "GDPnomLeg" );							// monetary GDP in t-1
 v[4] = V( "defRule" );									// deficit rule ratio
-v[5] = VLS( PARENT, "dGDP", 1 );					// growth rate in t-2
-v[6] = VS( PARENT, "Deb" );								// gov. debt in t-1
+v[5] = VLS( PARENT, "dGDPleg", 1 );					// growth rate in t-2
+v[6] = VS( PARENT, "DebLeg" );								// gov. debt in t-1
 v[7] = V( "debRule" );									// debt rule ratio
 v[8] = V( "rAdj" );										// rate adjustment step
 
@@ -188,7 +188,7 @@ of banks
 */
 
 j = V( "banksWgtd" );							// cumulative market share array
-double *weight = V_P_COUNTRYS( PARENT, banksWgtd );	// banks weights
+double *weight = V_EXTS( PARENT, KScountry, banksWgtd );// banks weights
 
 // see which bank is in the RND position for accumulated market share
 // in practice, it draws banks with probability proportional to m.s.
@@ -220,18 +220,18 @@ list< rank > rank1, rank2;
 
 CYCLES( CAPMKTL1, cur, "Firm1" )						// build ranking for sector 1
 {
-	v[1] = VS( cur, "_NW1" );							// net worth
-	v[2] = VS( cur, "_S1" );							// sales (from legacy)
+	v[1] = VS( cur, "_NW1leg" );							// net worth
+	v[2] = VS( cur, "_S1leg" );							// sales (from legacy)
 	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank1.push_back( { .ID = ( int ) VS( cur, "ID1" ), .NWtoS = v[3], .firm = cur } );
+	rank1.push_back( { .ID = ( int ) VS( cur, "_ID1" ), .NWtoS = v[3], .firm = cur } );
 }
 
 CYCLES( CONSMKTL1, cur, "Firm2" )						// build ranking for sector 2
 {
-	v[1] = VS( cur, "_NW2" );							// net worth
-	v[2] = VS( cur, "_S2" );							// sales (from legacy)
+	v[1] = VS( cur, "_NW2leg" );							// net worth
+	v[2] = VS( cur, "_S2leg" );							// sales (from legacy)
 	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank2.push_back( { .ID = ( int ) VS( cur, "ID2" ), .NWtoS = v[3], .firm = cur } );
+	rank2.push_back( { .ID = ( int ) VS( cur, "_ID2" ), .NWtoS = v[3], .firm = cur } );
 }
 
 // order rankings in descending order
@@ -239,14 +239,14 @@ rank1.sort( sort_rank );
 rank2.sort( sort_rank );
 
 // recreate firm order lists considering the rankings
-V_OS_COUNTRYS( PARENT, op1, clear );
-V_OS_COUNTRYS( PARENT, op2, clear );
+EXEC_EXTS( PARENT, KScountry, op1, clear );
+EXEC_EXTS( PARENT, KScountry, op2, clear );
 
 i = rank1.size( );										// # of firms in sector 1
 j = 0; 													// firm counter
 for ( auto itr = rank1.begin( ); itr != rank1.end( ); ++j, ++itr )
 {
-	V_OS_COUNTRYS( PARENT, op1, push_back, itr->ID );
+	EXEC_EXTS( PARENT, KScountry, op1, push_back, itr->ID );
 	
 	// find the credit class of firm
 	k = ( j < i * 0.25 ) ? 1 : ( j < i * 0.5 ) ? 2 : ( j < i * 0.75 ) ? 3 : 4; 
@@ -258,7 +258,7 @@ i = rank2.size( );										// # of firms in sector 2
 j = 0; 													// firm counter
 for ( auto itr = rank2.begin( ); itr != rank2.end( ); ++j, ++itr )
 {
-	V_OS_COUNTRYS( PARENT, op2, push_back, itr->ID );
+	EXEC_EXTS( PARENT, KScountry, op2, push_back, itr->ID );
 	
 	// find the credit class of firm
 	k = ( j < i * 0.25 ) ? 1 : ( j < i * 0.5 ) ? 2 : ( j < i * 0.75 ) ? 3 : 4; 

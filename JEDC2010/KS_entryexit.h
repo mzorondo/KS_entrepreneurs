@@ -125,9 +125,9 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		double newKcost = 0;
 		if ( K( bestFirm ) < K0 * PPI( 1 ) )		// if too few machines, provide new machines
 		{
-			double newMach = floor( K0 * PPI( 1 ) / m );
+			double newMach = floor( K0 * PPI( 1 ) / m2 );
 			n_mach( bestFirm ) += min( newMach, 1000 );
-			K( bestFirm ) = n_mach( bestFirm ) * m;
+			K( bestFirm ) = n_mach( bestFirm ) * m2;
 			i = fornit( bestFirm ) = DRAW_FIRM( 1, true );
 			Match( bestFirm, i ) = 1;
 			g[t - 1][i - 1][bestFirm - 1] = newMach;	
@@ -267,7 +267,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 
 			A(t, i) = B1(i);
 			if (A1(i) > 0)
-				c1(i) = w(2) / (A1(i) * a);
+				c1(i) = w(2) / ( A1(i) * m1 );
 			else 
 				PLOG( "\n ERROR: A1 == 0 (t=%d/firm1=%d)!", t, i );
 			
@@ -322,7 +322,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			K(j) = 0;
 			Kexp(j) = 0;
 			n_mach(j) = 0;
-			l2(j) = 1;
+			l2(j) = 0;
 			mol(j) = 0;
 			EI.Column(j) = 0;						// Chi entra non ha investito...
 			SI.Column(j) = 0;
@@ -369,18 +369,18 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			rni = fornit(j) = DRAW_FIRM( 1, false );// fornitore casuale
 			Match( j, rni ) = 1;
 			
-			rnd = Phi1 + RND * ( Phi2 - Phi1 );	// Estraggo da U(Kinf,Ksup)
-			Ke(j) = rnd * Km;					// Impresa entra con frazione K medio
-			Ke(j) = floor(Ke(j) / m) * m;	// Arrotondo per difetto
-			if (Ke(j) <= 0)						// Impresa deve avere almeno 1 macchina
-				Ke(j) = m;
+			rnd = Phi1 + RND * ( Phi2 - Phi1 );		// Estraggo da U(Kinf,Ksup)
+			Ke(j) = rnd * Km;						// Impresa entra con frazione K medio
+			Ke(j) = floor( Ke(j) / m2 ) * m2;		// Arrotondo per difetto
+			if ( Ke(j) <= 0 )						// Impresa deve avere almeno 1 macchina
+				Ke(j) = m2;
 				
-			if (B1(rni) <= 0)
+			if ( B1(rni) <= 0 )
 				PLOG( " \n ERROR: B1 == 0 (t=%d/firm1=%d)!", t, rni );
 			// define entrant initial free cash (1 period opex or default minimum)
-			double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B1( rni ), NW20 * PPI( 1 ) );
+			double cash = max( u * Ke( j ) * ( 1 + iota ) * w( 1 ) / B1( rni ), NW20 * PPI( 1 ) / ppi0 );
 			// NW2 deve permettere di finanziare K e produzione primi 2 periodi
-			NW2.Column( j ) = Ke( j ) / m * p1( 1, rni ) + cash;
+			NW2.Column( j ) = Ke( j ) / m2 * p1( 1, rni ) + cash;
 //			mu2.Column(j) = Mu2avg;
 			mu2.Column(j) = mu20;
 //			p2.Column(j) = CPI;
@@ -483,7 +483,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			else
 			{
 				n_mach(j) = contmach;
-				K(j) = n_mach(j) * m;
+				K(j) = n_mach(j) * m2;
 			}
 		}
 	}

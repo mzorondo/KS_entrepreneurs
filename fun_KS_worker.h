@@ -27,13 +27,13 @@ v[2] = V( "_vintage" );							// worker current vintage
 if ( v[2] > 0 )									// valid vintage?
 {
 	i = T0( v[2] ) - 1;							// vintage worker has experience
-	j = FIRM1( v[2] ) - 1;
+	j = SUP( v[2] ) - 1;
 }
 else											// no associated vintage
 {
 	v[3] = VS( CONSMKTL2, "topVint" );			// top productivity vintage
 	i = T0( v[3] ) - 1;
-	j = FIRM1( v[3] ) - 1;
+	j = SUP( v[3] ) - 1;
 }
 
 // select the right skills for the case
@@ -51,7 +51,7 @@ else											// no vintage assigned
 }
 
 // worker effective productivity
-v[0] = v[1] * V_O_COUNTRYS( GRANDPARENT, A, i + 1, j + 1 );
+v[0] = v[1] * DO_EXTS( GRANDPARENT, KScountry, A, i + 1, j + 1 );
 
 RESULT( v[0] * VS( PARENT, "Lscale" ) )			// Qp = Aeff * scale
 
@@ -72,7 +72,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
-	v[0] = VINTAGE( t, VS( cur, "_fornit" ) );	// yes: adopt current vintage
+	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );	// yes: adopt current vintage
 else
 	v[0] = CURRENT;								// no: keep current
 
@@ -128,7 +128,7 @@ v[2] = VL( "_CQ", 1 );
 
 if ( v[2] == 0 )								// no production yet
 	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
-						  T0( v[1] ) - 1, FIRM1( v[1] ) - 1, sVp );
+						  T0( v[1] ) - 1, SUP( v[1] ) - 1, sVp );
 												// start with public skills
 else
 	v[0] = CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
@@ -302,7 +302,7 @@ else
 // apply to each queue, until all are done, skipping repeated firms
 i = 0; 											// number of iterations limiter
 j = VS( CONSMKTL2, "firms2wgtd" );				// number of operating firms and
-double *weight = V_P_COUNTRYS( GRANDPARENT, firms2wgtd );// firms weights vector
+double *weight = V_EXTS( GRANDPARENT, KScountry, firms2wgtd );// firms weights vector
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
 while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 {
@@ -318,7 +318,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 		firm = j;
 	
 	// target firm pointer
-	cur1 = V_1P_COUNTRYS( GRANDPARENT, firms2ptr, firm - 1 );
+	cur1 = V_1A_COUNTRYS( GRANDPARENT, firms2ptr, firm - 1 );
 	
 	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer
 	{
@@ -338,13 +338,13 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 // set application as a list item
 v[5] = V( "_wR" );
 v[6] = VL( "_s", 1 );
-const setElem applic = { .ID = ( int ) V( "ID" ), .ptr = p, .attr1 = v[5], 
+const setElem applic = { .ID = ( int ) V( "_ID" ), .ptr = p, .attr1 = v[5], 
 						 .attr2 = v[6], .attr3 = v[5] / v[6],
 						 .attr4 = VL( "_Te", 1 ) };
 
 // apply to setor 1 if not there			 
 if ( h > 0 && k != 1 )							
-	V_OS_COUNTRYS( GRANDPARENT, firms1candidates, push_back, applic );	
+	EXEC_EXTS( GRANDPARENT, KScountry, firms1candidates, push_back, applic );	
 												// sector 1 queue pool
 
 // insert worker application in the selected firms' queues (if any)
@@ -409,7 +409,7 @@ else
 	}
 
 	if ( v[14] == 0 )							// homogeneous wages
-		END_EQUATION( VS( PARENT, "w" ) );		// use K+S generated value
+		END_EQUATION( VS( PARENT, "wLeg" ) );		// use K+S generated value
 
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
 	{
@@ -421,8 +421,8 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VLS( CONSMKTL2, "dCPI", 1 );			// inflation variation
-	v[6] = VS( GRANDPARENT, "dA");				// general productivity variat.
+	v[5] = VLS( CONSMKTL2, "dCPIleg", 1 );			// inflation variation
+	v[6] = VS( GRANDPARENT, "dAleg");				// general productivity variat.
 	v[7] = VLS( PARENT, "dUe", 1 );				// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
@@ -430,7 +430,7 @@ else
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		if ( VS( cur, "_ind2ee" ) )			// handle entrants
+		if ( VS( cur, "_entrant2leg" ) )			// handle entrants
 			v[8] = 0;
 		else
 			if ( v[14] == 1 )					// how consider productivity?
@@ -450,12 +450,12 @@ else
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_ind2ee" ) )
+	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_entrant2leg" ) )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / 
+		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQd" ) / 
 										  VLS( cur, "_Q2e", 1 );
 		v[0] = max( v[0], v[10] );
 	}
@@ -472,7 +472,7 @@ if ( v[11] > 0 )
 		v[14] = v[0];
 		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
 		LOG( "\n Large wage change (t=%d/worker=%d): w=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
-			 t, ( int ) V( "ID" ), CURRENT, v[14], v[13], v[0] );
+			 t, ( int ) V( "_ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }
 
@@ -514,7 +514,7 @@ Requested/required wage to accept job offer
 */
 
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
-	END_EQUATION( VS( PARENT, "w" ) );
+	END_EQUATION( VS( PARENT, "wLeg" ) );
 
 h = V( "_employed" );							// employment situation
 
@@ -536,7 +536,7 @@ if ( CURRENT > 0 && v[1] > 0 )
 		v[4] = v[0];
 		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
 		LOG( "\n Large wage change (t=%d/worker=%d): wr=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
-			 t, ( int ) V( "ID" ), CURRENT, v[4], v[3], v[0] );
+			 t, ( int ) V( "_ID" ), CURRENT, v[4], v[3], v[0] );
 	}
 }
 
@@ -571,7 +571,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 v[1] = VS( cur, "_W2" );						// total wages paid by firm
-v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
+v[2] = VS( cur, "_B2leg" );						// total bonuses paid by firm
 
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
@@ -657,13 +657,3 @@ else
 	v[0] = CURRENT + V( "_Q" );
 
 RESULT( v[0] )
-
-
-/*======================== STATISTICS-ONLY EQUATIONS =========================*/
-
-EQUATION( "_wReal" )
-/*
-Real wage received by worker
-*/
-
-RESULT( V( "_w" ) / VS( CONSMKTL2, "CPI" ) )

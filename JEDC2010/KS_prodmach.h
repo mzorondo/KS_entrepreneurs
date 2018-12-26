@@ -22,7 +22,7 @@ void PRODMACH( void )							// Produzione imprese macchinari
 		
 		newRestTot = newRestSup = newDeb = 0;
 		
-		if ( bank1[ i ] < 1 || bank1[ i ] >= TCfree1.size( ) )
+		if ( bank1[ i ] < 1 || bank1[ i ] >= ( int ) TCfree1.size( ) )
 			PLOG( "\n ERROR: invalid bank (t=%d/firm1=%d): bank=%d", t, j, bank1[ i ] );
 		
 		if ( Debmax1(i) > Deb1(2, i) )
@@ -44,8 +44,8 @@ void PRODMACH( void )							// Produzione imprese macchinari
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 			if ( Match(j, i) == 1 )						// Calcolo domanda di ogni impresa
 			{
-				D1(i) += I(1, j) / m;
-				D1tot += I(1, j) / m;
+				D1(i) += I(1, j) / m2;
+				D1tot += I(1, j) / m2;
 			}
 		
 		if ( c1(i) * D1(i) <= NW1(2, i) + S1(1, i) - RD(2, i) )	// Data situazione finanziaria, calcolo
@@ -138,7 +138,7 @@ void PRODMACH( void )							// Produzione imprese macchinari
 				if ( Match(j, i) == 1 )
 				{
 					if (D1(i) > 0)
-						I(1, j) = floor( ( I(1, j) / m ) * Q1(i) / D1(i) ) * m;
+						I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / D1(i) ) * m2;
 					else 
 						PLOG("\n ERROR: D1 == 0 (t=%d/firm1=%d)!", t, i );
 					if ( I(1, j) < EI(1, j) )			// Dato razionamento, ripartizione investimenti
@@ -147,14 +147,14 @@ void PRODMACH( void )							// Produzione imprese macchinari
 					// if machine supplier is not exiting, try to preserve entrant minimum order
 					if ( NW1(1, i) > 0 && Ke(j) > 0 && EI(1, j) == 0)
 					{
-						EI(1, j) = m;			// 1 macchina
-						I(1, j) = m;
+						EI(1, j) = m2;			// 1 macchina
+						I(1, j) = m2;
 					}
 				}
 		}
 		
 		if ( A1(i) > 0 )
-			Ld1(1, i) = round( Q1( i ) / ( A1( i ) * a ) );	// Domanda lavoro
+			Ld1(1, i) = round( Q1( i ) / ( A1( i ) * m1 ) );	// Domanda lavoro
 		else 
 			PLOG("\n ERROR: A1 == 0 (t=%d/firm1=%d)!", t, i );
 		
@@ -186,10 +186,10 @@ void ADJMACH( void )						// adjust number of machines (capital stock)
 
 		// add the new machines to the temp g array to deliver in next period
 		indforn = ( int ) fornit(j);
-		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / m;
+		gtemp[t - 1][indforn - 1][j - 1] += I(1, j) / m2;
 
 		if ( I(1, j) > 0 )
-			if ( gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / m )
+			if ( gtemp[t - 1][indforn - 1][j - 1] == I(1, j) / m2 )
 				age[t - 1][indforn - 1][j - 1] = 0;
 	}
 }
@@ -204,7 +204,7 @@ void CANCMACH( void )
 // base al loro costo di produzione.
 
 {
-	scrapmax = floor( SI(1, j) / m );			// numero max di macchine che si possono scrappare
+	scrapmax = floor( SI(1, j) / m2 );					// numero max di macchine che si possono scrappare
 
 	for ( i = 1; i <= F1max; ++i )						// run over vintages from firms operating or not  
 		for ( tt = t0; tt <= t; ++tt )					// Con le due for trovo macchina con costo massimo,
