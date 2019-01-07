@@ -456,7 +456,7 @@ else
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
 		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQd" ) / 
-										  VLS( cur, "_Q2e", 1 );
+										  VLS( cur, "_Q2eLeg", 1 );
 		v[0] = max( v[0], v[10] );
 	}
 }

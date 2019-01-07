@@ -68,7 +68,9 @@ void quit_worker( object *worker )
 void update_debt( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb2", loan );					// increment firm's debt stock
-	WRITES( firm, "_cred2c", desired - loan );		// credit constraint
+	
+	if ( loan > 0 )									// ignore loan repayment
+		WRITES( firm, "_cred2c", desired - loan );	// credit constraint
 	
 	int i = VS( firm, "_bank2" );					// firm's bank
 	
@@ -77,7 +79,7 @@ void update_debt( object *firm, double desired, double loan )
 	
 	// if credit limit active, adjust bank's available credit
 //	if ( TCfree2 > -0.1 )
-//		WRITE_1A_COUNTRYS( firm->up->up, TCfree2, i, max( TCfree2 - loan ) );
+//		WRITE_1A_COUNTRYS( firm->up->up, TCfree2, i, max( TCfree2 - loan, 0 ) );
 }
 
 void send_order( object *firm, int nMach )

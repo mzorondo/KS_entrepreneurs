@@ -20,7 +20,7 @@ v[10] = VS( PARENT, "e0" );						// animal spirits parameter
 // compute the 4-period demand moving average, balanced between then
 // effective fulfilled demand and the consumer potential demand (orders)
 for ( i = 1; i <= 4; ++i )
-	v[ i ] = ( 1 - v[10] ) * VL( "_D2leg", i ) + v[10] * VL( "_D2pLeg", i );
+	v[ i ] = ( 1 - v[10] ) * VL( "_D2", i ) + v[10] * VL( "_D2p", i );
 
 switch( ( int ) VS( GRANDPARENT, "flagExpect" ) )
 {
@@ -283,7 +283,7 @@ v[6] = v[1] * v[4];								// cost of desired production
 if ( v[6] <= v[3] - 1 )							// firm can self-finance?
 {
 	v[0] = v[1];								// plan the desired output
-	v[3] -= v[6];								// remove cost from cash
+	v[3] -= v[6];								// remove cost (wages) from cash
 }
 else
 {
@@ -601,26 +601,212 @@ if ( v[1] == 0 )								// no production in t-1?
 RESULT( ceil( V( "_Q2" ) / v[1] ) )
 
 
+EQUATION( "_Q2e" )
+/*
+Effective output of firm in consumption-good sector
+*/
+
+v[1] = V( "_Qd" );								// desired production
+v[2] = V( "_Q2p" );								// effective potential production
+
+if ( v[1] > v[2] ) 
+	v[0] = v[2];								// production labor constrained
+else
+	v[0] = v[1];								// ok to produce desired quant.
+
+RESULT( v[0] )
+
+
+
+
+
+
+EQUATION( "_mu2" )
+/*
+Mark-up of firm in consumption-good sector
+*/
+
+v[1] = VL( "_f2e", 1 );							// past periods market shares
+v[2] = VL( "_f2e", 2 );
+v[3] = VS( PARENT, "f2min" );					// market exit share threshold
+v[4] = VL( "_Q2e", 1 );							// past periods production
+v[5] = VL( "_Q2e", 2 );
+
+// update mark-up including return-to-the-average trend only if not exiting
+// and only under normal competition and operating conditions
+if ( v[1] > v[3] && v[2] > v[3] && v[4] > 0 && v[5] > 0 && 
+	 ( ( v[1] > v[2] && v[4] > v[5] ) || ( v[1] < v[2] && v[4] < v[5] ) ) )
+	v[0] = CURRENT * ( 1 + VS( PARENT, "upsilon" ) * ( ( v[1] - v[2] ) / v[2] ) );
+else
+	v[0] = CURRENT;
+
+RESULT( v[0] )
+
+
+EQUATION( "_p2" )
+/*
+Price of good of firm in consumption-good sector
+*/
+RESULT( ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
+
+
+EQUATION( "_S2" )
+/*
+Sales of firm in consumption-good sector
+*/
+VS( PARENT, "D2" );								// ensure demand is allocated
+RESULT( V( "_p2" ) * V( "_D2" ) )
+
+
+EQUATION( "_N" )
+/*
+Inventories (unsold output) of firm in consumption-good sector
+*/
+VS( PARENT, "D2" );								// ensure demand is allocated
+RESULT( CURRENT + V( "_Q2e" ) - V( "_D2" ) )
+
+
+EQUATION( "_Pi2" )
+/*
+Profit of firm in consumption-good sector
+*/
+
+v[1] = V( "_S2" ) - V( "_W2" );					// gross operating margin
+v[2] = VS( FINMKTL2, "rD" ) * VL( "_NW2", 1 );	// financial income
+
+// firm effective interest rate on debt
+v[3] = VS( FINMKTL2, "rDeb" ) * ( 1 + ( V( "_qc2" ) - 1 ) * VS( FINMKTL2, "kB" ) ); 
+
+v[4] = v[3] * VL( "_Deb2", 1 );					// interest to pay
+
+RESULT( v[1] + v[2] - v[4] )					// firm profits before taxes
+
+
+EQUATION( "_Tax2" )
+/*
+Tax paid by firm in consumption-good sector
+*/
+
+v[1] = V( "_Pi2" );								// firm profit in period
+v[2] = VS( GRANDPARENT, "tr" );					// tax rate
+
+if ( v[1] > 0 )									// profits?
+{
+	v[5] = V( "_Kavb" );						// available capital in period
+	
+	v[0] = v[1] * v[2];							// tax to government
+	
+	// pay bonus to workers only if firm has above-average profit rate
+	if ( v[5] > 0 && v[1] / v[5] > VLS( PARENT, "Pi2rateAvg", 1 ) ) 
+		v[3] = VS( LABMKTL2, "psi6" ) * ( v[1] - v[0] );
+	else
+		v[3] = 0;
+	
+	v[4] = VS( PARENT, "d2" ) * ( v[1] - v[0] - v[3] );// dividend to shareholders
+}
+else
+	v[0] = v[3] = v[4] = 0;						// no tax/bonus/dividend on losses
+
+WRITE( "_B2", v[3] );							// save period bonus
+WRITE( "_Div2", v[4] );							// save period dividends
+
+// compute free cash flow considering paid wages (payment advancement in _Q2)
+v[6] = v[1] - v[0] - v[3] - v[4] + V( "_c2e" ) * V( "_Q2" );
+
+if ( v[6] < 0 )									// must finance losses?
+{
+	v[7] = V( "_NW2" );							// current net wealth
+	
+	if ( v[7] > - v[6] )						// can cover losses with reserves?
+		INCR( "_NW2", v[6] );					// draw from net wealth
+	else
+	{
+		v[8] = V( "_cred2" );					// available credit
+		v[9] = - v[6] - v[7] + 1;				// desired finance
+		
+		if ( v[8] >= v[9] )						// can finance losses?
+		{
+			update_debt( p, v[9], v[9] );		// finance all
+			WRITE( "_NW2", 1 );					// minimum net wealth
+		}
+		else
+		{
+			update_debt( p, v[9], v[8] );		// take what is possible
+			INCR( "_NW2", v[6] - v[8] );		// let negative NW (bankruptcy exit)
+		}					
+	}
+}
+else											// pay debt with available cash
+{
+	v[10] = V( "_Deb2" );						// current debt
+	
+	if ( v[10] > 0 )							// has debt?
+	{
+		if ( v[6] > v[10] )						// can repay all debt and more
+		{
+			update_debt( p, 0, - v[10] );		// zero debt
+			INCR( "_NW2", v[6] - v[10] );		// save the rest
+		}
+		else
+			update_debt( p, 0, - v[6] );		// repay part of debt
+	}
+	else
+		INCR( "_NW2", v[6] );					// save all
+}
+
+RESULT( v[0] )
+
+
+
+
+
+
 EQUATION_DUMMY( "_A2p", "" )
 /*
-New workers potential productivity for firm in consumption-good sector.
-Updated in '_c2e'.
+New workers potential productivity for firm in consumption-good sector
+Updated in '_c2e'
+*/
+
+EQUATION_DUMMY( "_B2", "" )
+/*
+Bonus paid by firm in consumption-good sector
+Updated in '_Tax2'
+*/
+
+//EQUATION_DUMMY( "_D2", "" )
+EQUATION( "_D2" ) RESULT( V( "_D2leg" ) )
+/*
+Demand fulfilled by firm in consumption-good sector
+Updated in 'D2'
+*/
+
+//EQUATION_DUMMY( "_D2p", "" )
+EQUATION( "_D2p" ) RESULT( V( "_D2pLeg" ) )
+/*
+Potential demand received by firm in consumption-good sector
+Updated in 'D2'
 */
 
 EQUATION_DUMMY( "_Deb2", "" )
 /*
-Stock of bank debt of firm in consumption-good sector.
-Updated in '_Q2', '_EI' and '_SI'.
+Stock of bank debt of firm in consumption-good sector
+Updated in '_Q2', '_EI', '_SI', '_Pi2' and '_Tax2'
+*/
+
+EQUATION_DUMMY( "_Div2", "" )
+/*
+Dividends paid by firm in consumption-good sector
+Updated in '_Tax2'
 */
 
 EQUATION_DUMMY( "_NW2", "" )
 /*
-Net wealth (free cash) of firm in consumption-good sector.
-Updated in '_Q2', '_EI' and '_SI'.
+Net wealth (free cash) of firm in consumption-good sector
+Updated in '_Q2', '_EI' and '_SI'
 */
 
 EQUATION_DUMMY( "_cred2c", "" )
 /*
 Credit constraint for firm in consumer-good sector
-Updated in '_Q2', '_EI' and '_SI'.
+Updated in '_Q2', '_EI' and '_SI'
 */

@@ -53,18 +53,18 @@ else											// no: just so simple normaliz.
 RESULT( v[0] )
 
 
-EQUATION( "_Q2e" )
+EQUATION( "_Q2eLeg" )
 /*
 Effective production for a firm in sector 2
 */
 
-v[1] = V( "_QdLeg" );								// desired production
+v[1] = V( "_QdLeg" );							// desired production
 v[2] = V( "_Q2p" );								// effective potential production
 
-if ( V( "_Q2leg" ) < 1 )							// is firm exiting?
+if ( V( "_Q2leg" ) < 1 )						// is firm exiting?
 	v[0] = 0;
 else
-	if ( V( "_entrant2leg" ) )						// is firm entering?
+	if ( V( "_entrant2leg" ) )					// is firm entering?
 		v[0] = v[1];							// start from zero
 	else
 		if ( v[1] > v[2] ) 
@@ -540,7 +540,7 @@ Capacity (capital+labor) utilization for a firm in sector 2
 
 v[1] = V( "_Q2p" );								// effective production
 
-RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// utilization = real / potential
+RESULT( v[1] == 0 ? 0 : V( "_Q2eLeg" ) / v[1] )	// utilization = real / potential
 
 
 EQUATION( "_W2" )
@@ -593,7 +593,7 @@ if ( CURRENT < 2 )								// don't touch 2 and 3 status
 	{
 		case 0:									// pre-operational entrant
 		default:
-			if ( V( "_Q2e" ) > 0 )				// is firm producing?
+			if ( V( "_Q2eLeg" ) > 0 )				// is firm producing?
 				v[0] = 1;						// turn into operational entrant
 			else
 				v[0] = 0;						// keep as pre-op. entrant

@@ -369,7 +369,7 @@ CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_entrant2leg" ) )
 		continue;								// ignore entrants
 	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2eLeg" );	// select weight to use
 	v[0] += VS( cur, "_l2leg" ) * v[1];			// compute weighted sum
 	i++;
 }
@@ -426,7 +426,7 @@ CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_entrant2leg" ) )
 		continue;								// ignore entrants
 	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2eLeg" );	// select weight to use
 	v[0] += VS( cur, "_p2leg" ) * v[1];			// compute weighted sum
 	i++;
 }
@@ -483,7 +483,7 @@ CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_entrant2leg" ) )
 		continue;								// ignore entrants
 	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
+	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2eLeg" );	// select weight to use
 	v[0] += VS( cur, "_q2" ) * v[1];			// compute weighted sum
 	i++;
 }
@@ -653,65 +653,6 @@ Updated in 'w2avg'.
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-EQUATION( "adjFirms2leg" )
-/*
-Adjusts the objects representing the firms in sector 2 to reflect entry and exit
-in the legacy K+S code
-*/
-
-h = V( "F2max" );								// max firms in sector 2
-
-vector < bool > opLsd( h + 1, false );			// vector w/ firms' status
-vector < object * > firmLsd( h + 1, NULL );		// vector w/ firms' objects
-
-CYCLE( cur, "Firm2" )							// scan operating firms
-{
-	int id = VS( cur, "_ID2" );					// firm id in legacy K+S
-	opLsd[ id  ] = true;						// register operating in LSD
-	firmLsd[ id ] = cur;						// save pointer to it
-}
-
-// scan all potential firms
-for ( v[0] = v[1] = v[2] = 0, j = 1; j <= h; ++j )
-{
-	// remove firm object for non-existing or entering firm
-	if ( opLsd[ j ] && ( ! DO_EXTS( PARENT, KScountry, ind_op2, j ) || 
-						 DO_EXTS( PARENT, KScountry, ind_ee2, j ) ) )
-	{
-		// first fire all workers
-		v[1] += fire_workers( firmLsd[ j ], MODE_EXIT, 0, &v[2] );
-		v[2] += VS( firmLsd[ j ], "_quits2" );	// account quits
-		
-		WRITES( firmLsd[ j ], "_life2cycle", 3 );	// mark as exiting firm
-		DELETE( firmLsd[ j ] );
-		opLsd[ j ] = false;
-		v[0]--;
-	}
-	
-	// add firm object for entering firm
-	if ( ! opLsd[ j ] && DO_EXTS( PARENT, KScountry, ind_ee2, j ) )
-	{
-		i = VS( FINMKTL1, "pickBank" );			// draw bank
-		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
-		ADDEXTS( cur, extFirm2 );				// allocate extended data
-		WRITES( cur, "_ID2", j );				// save legacy id
-		WRITES( cur, "_t2ent", t );				// save time of entry
-		WRITES( cur, "_life2cycle", 0 );		// mark as pre-operational firm
-		WRITES( cur, "_bank2", i );
-		WRITE_1A_COUNTRYS( PARENT, bank2, j, i );
-		v[0]++;
-	}
-}
-
-// update the firm ID to pointer map table
-V( "updFirms2ptr" );
-
-WRITE( "fires2exit", v[1] );					// register fires
-WRITE( "quits2exit", v[2] );					// register quits
-
-RESULT( v[0] )
-
-
 EQUATION( "updFirms2ptr" )
 /*
 Updates the static maps of firm ID to firm object pointers, to avoid
@@ -725,10 +666,8 @@ EXEC_EXTS( PARENT, KScountry, firms2map, clear );// reset id to address map
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 {
 	EXEC_EXTS( PARENT, KScountry, firms2ptr, push_back, cur );// save pointer to firm
-	
-	// recreate address map
 	EXEC_EXTS( PARENT, KScountry, firms2map, insert, 
-			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );
+			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );// save in firm's map
 }
 
 RESULT( 1 )

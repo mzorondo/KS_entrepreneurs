@@ -171,15 +171,23 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 	v[18] = VS( cur, "_Q2" );
 	v[19] = VS( cur, "_Q2e" );
 	
-	v[30] = VS( cur, "_NW2" );
-	v[31] = VS( cur, "_Deb2" );
+	v[30] = VS( cur, "_Pi2" );
+	v[31] = VS( cur, "_NW2" );
+	v[32] = VS( cur, "_Deb2" );
 	
+	v[40] = VS( cur, "_mu2" );
+	v[41] = VS( cur, "_p2" );
+	v[42] = VS( cur, "_D2" );
+	v[43] = VS( cur, "_S2" );
+	v[44] = VS( cur, "_f2e" );
+	v[45] = VS( cur, "_N" );
+
 	// first period actions
 	if ( t == v[1] )
 	{
 		iniK[ k ] = v[16];
-		iniNW2[ k ] = v[30];
-		iniDeb2[ k ] = v[31];
+		iniNW2[ k ] = v[31];
+		iniDeb2[ k ] = v[32];
 		prevK[ k ] = 0;
 	}
 	
@@ -212,20 +220,30 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 		  VS( cur, "_QdLeg" ), VS( cur, "_Q2leg" ), VS( cur, "_c2eLeg" ) );
 
 	// finance
-	PLOG( "\n   # NW2=%g Deb2=%g Deb2max=%g cred2=%g cred2c=%g", v[30], v[31], 
-		  VS( cur, "_Deb2max" ), VS( cur, "_cred2" ), VS( cur, "_cred2c" ) );
+	PLOG( "\n   # Pi2=%g NW2=%g Deb2=%g Deb2max=%g cred2=%g cred2c=%g", v[30], v[31], 
+		  v[32], VS( cur, "_Deb2max" ), VS( cur, "_cred2" ), VS( cur, "_cred2c" ) );
 	
-	PLOG( "\n   # NW2=%g Deb2=%g Debmax2=%g debres2=%g", VS( cur, "_NW2leg" ), 
-		  VS( cur, "_Deb2leg" ), DO_EXTS( PARENT, KScountry, Debmax2, j ), 
+	PLOG( "\n   # Pi2=%g NW2=%g Deb2=%g Debmax2=%g debres2=%g", VS( cur, "_Pi2leg" ), 
+		  VS( cur, "_NW2leg" ), VS( cur, "_Deb2leg" ), 
+		  DO_EXTS( PARENT, KScountry, Debmax2, j ), 
 		  DO_EXTS( PARENT, KScountry, debres2, j ) ); 
+		  
+	// market
+	PLOG( "\n   # mu2=%.2g p2=%3g D2=%g S2=%g f2e=%.3g N=%g", v[40], v[41], v[42],
+		  v[43], v[44], v[45] );
+		  
+	PLOG( "\n   # mu2=%.2g p2=%3g D2=%g S2=%g f2e=%.3g N=%g", 
+		  DO_EXTS( PARENT, KScountry, mu2, 1, j ), VS( cur, "_p2leg" ),
+		  VS( cur, "_D2leg" ), VS( cur, "_S2leg" ), VS( cur, "_f2leg" ),
+		  VS( cur, "_Nleg" ) );
 		  
 	// last period actions
 	if ( t == v[2] )
 	{
 		PLOG( "\n   # Kgwth=%.3g NW2gwth=%.3g Deb2gwth=%.3g", 
 			  ( log( v[16] ) - log( iniK[ k ] ) ) / v[5], 
-			  ( log( v[30] ) - log( iniNW2[ k ] ) ) / v[5], 
-			  ( log( v[31] ) - log( iniDeb2[ k ] ) ) / v[5] );
+			  ( log( v[31] ) - log( iniNW2[ k ] ) ) / v[5], 
+			  ( log( v[32] ) - log( iniDeb2[ k ] ) ) / v[5] );
 	}
 		  
 	++k;

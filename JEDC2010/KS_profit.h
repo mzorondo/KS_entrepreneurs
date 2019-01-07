@@ -128,7 +128,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 	// Workers consumption
 		
 	// base nominal consumption (purchase power created during the period)
-	C = Wtot1 + Wtot2 + DivTot(2) + B2tot + G(1);// use effective wages info
+	C = Wtot1 + Wtot2 + DivTot(2) + B2tot + G(1);		// use effective wages info
 	
 	// temporal and stock-and-flow (SFC) consistent accounting of savings and entry and exit expenses
 	iNet( 1 ) += rD * SavAcc;							// net interest received
@@ -155,16 +155,16 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			
 			Sav += SavAcc;								// past savings not spent yet
 			
-			if ( fabs( Sav ) <= ( C * Crec ) )		// fit in limit?
+			if ( fabs( Sav ) <= ( C * Crec ) )			// fit in limit?
 			{
 				SavAcc = 0;
-				C += Sav;							// yes: use all savings
+				C += Sav;								// yes: use all savings
 			}
 			else
 			{
 				int sign = Sav > 0 ? 1 : -1;
 				SavAcc = Sav - sign * C * Crec;
-				C *= 1 + sign * Crec;				// no: spend the limit and save the rest
+				C *= 1 + sign * Crec;					// no: spend the limit and save the rest
 			}
 			break;
 		default:
@@ -244,7 +244,7 @@ void PROFIT(void)				// Calcolo domanda di lavoro, profitti e net worth imprese
 			if ( K( j ) > 0 && Pi2( j ) / K( j ) > Pi2rateAvg )
 				B2tot += B2( j ) = psi6 * Pi2( j ) * ( 1 - tr );
 			// limit dividents to net profits after bonus payments
-			DivTot( 1 ) += div2( j ) = min( d2 * Pi2( j ) * ( 1 - tr ), Pi2( j ) * ( 1 - tr ) - B2( j ) );
+			DivTot( 1 ) += div2( j ) = d2 * ( Pi2( j ) * ( 1 - tr ) - B2( j ) );
 			Tax( 1 ) += tr * Pi2 ( j );					// tasse
 			CF(j) -= tr * Pi2(j);
 		}
@@ -346,6 +346,7 @@ void ALLOC(void)								// Alloca domanda beni di consumo
 		
 		CPI( 1 ) += p2( 1, j ) * f2( 1, j );	// Consumer price index
 	}
+	
 	Q2res = Q2ini;
 	
 	if ( ftot < 0.999 || ftot > 1.001 )

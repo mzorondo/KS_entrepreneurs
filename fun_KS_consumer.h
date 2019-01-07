@@ -11,13 +11,30 @@
 /*============================== KEY EQUATIONS ===============================*/
 
 
+EQUATION( "D2" )
+/*
+Demand fulfilled by firms in consumption-good sector
+*/
+
+////////////// DEMAND ALLOCATION CODE ////////////////
+
+WRITE( "D2p", V( "_D2pLeg" ) )
+
+RESULT( V( "_D2leg" ) )
+
+
+EQUATION_DUMMY( "D2p", "D2" )
+/*
+Potential demand received by firms in consumption-good sector
+*/
+
+
 /*============================ SUPPORT EQUATIONS =============================*/
 
 EQUATION( "A2" )
 /*
 Productivity of consumption-good sector
 */
-
 RESULT( V( "Q2e" ) / V( "L2" ) )
 
 
@@ -25,7 +42,6 @@ EQUATION( "Kavg" )
 /*
 Average capital stock of firm in consumption-good sector
 */
-
 RESULT( AVE( "_K" ) )
 
 
@@ -39,6 +55,7 @@ in the legacy K+S code
 
 h = V( "F2max" );								// max firms in sector 2
 
+double mu20 = VS( PARENT, "mu20" );				// initial mark-up in sector 2
 double m2 = VS( PARENT, "m2" );					// machine output per period
 double NW20 = VS( PARENT, "NW20" );				// average initial capital
 double Deb20ratio = VS( PARENT, "Deb20ratio" );	// bank finance to equity ratio
@@ -77,7 +94,11 @@ for ( k = v[1] = v[2] = v[3] = 0, j = 1; j <= h; ++j )
 			DELETE( HOOKS( cur, CLIENT ) );		// delete from supplier client list
 			
 		WRITES( firmLsd[ j ], "_life2cycle", 3 );// mark as exiting firm
+		
+		// update firm map before removing LSD object and 
+		EXEC_EXTS( PARENT, KScountry, firms2map, erase, VS( firmLsd[ j ], "_ID2" ) );
 		DELETE( firmLsd[ j ] );
+
 		opLsd[ j ] = false;
 		
 		--k;
@@ -89,17 +110,19 @@ for ( k = v[1] = v[2] = v[3] = 0, j = 1; j <= h; ++j )
 		cur = ADDOBJL( "Firm2", t - 1 );		// add object (recompute in t)
 		ADDHOOKS( cur, FIRM2HK );				// add object hooks
 		ADDEXTS( cur, extFirm2 );				// allocate extended data
+		
 		WRITES( cur, "_ID2", j );				// save legacy id
 		WRITES( cur, "_t2ent", t );				// save time of entry
 		WRITES( cur, "_life2cycle", 0 );		// mark as pre-operational firm
+		WRITELS( cur, "_mu2", mu20, t - 1 );
 		WRITELS( cur, "_A2", VL( "A2", 1 ), t - 1 );
 		
 		// set past demand perceived to form expectations
 		v[4] = VS( PARENT, "u" ) * DO_EXTS( PARENT, KScountry, Ke, j );
 		for ( i = 0; i <= 4; ++i )
 		{
-			WRITELLS( cur, "_D2leg", v[4], t, i );
-			WRITELLS( cur, "_D2pLeg", v[4], t, i );
+			WRITELLS( cur, "_D2", v[4], t, i );
+			WRITELLS( cur, "_D2p", v[4], t, i );
 		}
 		
 		// select associated bank

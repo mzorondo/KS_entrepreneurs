@@ -197,7 +197,7 @@ CYCLE( cur, "Client" )							// remove historical clients
 	firms.erase( ( int ) VS( cur, "IDc" ) );
 	
 i = ceil( v[1] * k );							// new clients in period
-i = v[0] = min( max( i, 1 ), h - k ) ;			// between [1, F2]
+i = v[0] = min( max( i, 1 ), min( h - k, firms.size( ) ) );// between [1, F2 - HC]
 
 v[3] = max( 1, ceil( h / v[2] ) );				// firm fair share
 
@@ -211,25 +211,31 @@ vector < firmPairT > targets( firms.begin( ), firms.end( ) );
 for ( ; i > 0; --i )
 {
 	h = uniform_int( 0, targets.size( ) - 1 );	// draw a index in the list
-	auto client = targets.begin( ) + h;			// retrieve drawn map pair
+	firmPairT client = targets[ h ];			// retrieve drawn map pair
+	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
 
 	cur1 = ADDOBJ( "Client" );					// add object to new client
 	ADDHOOKS( cur1, CLIENTHK );					// add object hooks
-	WRITES( cur1, "IDc", client->first );		// update client ID
+	WRITES( cur1, "IDc", client.first );		// update client ID
 	WRITES( cur1, "_tSel", t );					// update selection time
-	WRITE_HOOKS( cur1, FIRM2, client->second );	// and object pointer to client
+	WRITE_HOOKS( cur1, FIRM2, client.second );	// and object pointer to client
 
-	cur2 = ADDOBJS( client->second, "Brochure" );	// add brochure to client
+	cur2 = ADDOBJS( client.second, "Brochure" );// add brochure to client
 	ADDHOOKS( cur2, BROCHHK );
 	WRITES( cur2, "IDs", j );					// update supplier ID
 	WRITE_HOOKS( cur2, FIRM1, p );				// and pointer to supplier
 	WRITE_HOOKS( cur2, CLIENT, cur1 );			// pointer to supplier client list
 	WRITE_HOOKS( cur1, BROCH, cur2 );			// pointer to client brochure list
-
-	targets.erase( client );					// remove drawn firm from list
 }
 
 RESULT( v[0] )
+
+
+EQUATION( "_Tax1" )
+/*
+Total tax paid by firm in capital-good sector
+*/
+RESULT( 0 )
 
 
 EQUATION( "_c1" )

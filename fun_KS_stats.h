@@ -59,6 +59,13 @@ RESULT( ( VS( CAPMKTL2, "W1" ) + VS( CONSMKTL2, "W2" ) +
 		  VS( CONSMKTL2, "CPIleg" ) + VS( SECSTL2, "SIrLeg" ) )
 
 
+EQUATION( "N" )
+/*
+Total inventories
+*/
+RESULT( SUMS( CONSMKTL2, "_N" ) )				// add up firms inventories
+
+
 EQUATION( "TC" )
 /*
 Total credit supply provided by banks to firms.
@@ -69,6 +76,20 @@ if ( VS( GRANDPARENT, "flagCreditRule" ) != 1 )
 	END_EQUATION( -1 );
 
 RESULT( SUMS( FINMKTL2, "_TC" ) )				// sum-up banks credit supply
+
+
+EQUATION( "Tax" )
+/*
+Government tax income
+*/
+RESULT( SUMS( CAPMKTL2, "_Tax1" ) + SUMS( CONSMKTL2, "_Tax2" ) )// firms taxes
+
+
+EQUATION( "dN" )
+/*
+Change in total inventories
+*/
+RESULT( V( "_N" ) - VL( "_N", 1 ) )
 
 
 EQUATION_DUMMY( "Gini", "" )
@@ -311,13 +332,6 @@ CYCLES( CONSMKTL2, cur, "Firm2" )
 RESULT( i )
 
 
-EQUATION( "D2p" )
-/*
-Potential demand received by firms in consumption-good sector
-*/
-RESULT( SUMS( CONSMKTL2, "_D2pLeg" ) )			// add up firms received demand
-
-
 EQUATION( "De" )
 /*
 Demand expectation of firms in consumer-good sector
@@ -376,6 +390,13 @@ Total net wealth (free cash) of firms in consumption-good sector
 RESULT( SUMS( CONSMKTL2, "_NW2" ) )				// add up firms planned prod.
 
 
+EQUATION( "Pi2" )
+/*
+Total profits of consumer-good sector
+*/
+RESULT( SUMS( CONSMKTL2, "_Pi2" ) )				// add up firms profits
+
+
 EQUATION( "Q2" )
 /*
 Total planned output before labor/financial constraints in consumption-good sector
@@ -387,7 +408,7 @@ EQUATION( "Q2e" )
 /*
 Total effective output of firms in consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_Q2e" ) )				// add up firms production
+RESULT( SUMS( CONSMKTL2, "_Q2eLeg" ) )			// add up firms production
 
 
 EQUATION( "Q2u" )
@@ -402,6 +423,13 @@ EQUATION( "Qd" )
 Total desired real output of consumption-good sector
 */
 RESULT( SUMS( CONSMKTL2, "_Qd" ) )				// add up firms desired production
+
+
+EQUATION( "S2" )
+/*
+Total sales of consumption-good sector
+*/
+RESULT( SUMS( CONSMKTL2, "_S2" ) )				// add up firms revenues
 
 
 EQUATION( "SIr" )
@@ -500,7 +528,7 @@ v[0] = v[1] = 0;								// quality/production acumulators
 CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
-		v[1] += v[2] = VS( cur, "_Q2e" );
+		v[1] += v[2] = VS( cur, "_Q2eLeg" );
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 
@@ -518,7 +546,7 @@ v[0] = v[1] = 0;								// quality/production acumulators
 CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
-		v[1] += v[2] = VS( cur, "_Q2e" );
+		v[1] += v[2] = VS( cur, "_Q2eLeg" );
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 

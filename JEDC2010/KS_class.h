@@ -85,7 +85,7 @@ setT::iterator find_elem( setT *blist, int tID )
 #define V_3A_COUNTRYS( O, X, Y, Z, W ) ( P_EXTS( O, KScountry )->X[ Y ][ Z ][ W ] )
 // access to K+S 2D arrays of structures
 #define V_2S_COUNTRYS( O, X, Y, Z, W ) ( P_EXTS( O, KScountry )->X[ Y ][ Z ].W )
-#define WRITE_2S_COUNTRYS( O, X, Y, Z, W, T ) ( P_EXTS( O, KScountry )->X[ Y ][ Z ].W = T )
+#define WRITE_2S_COUNTRY( X, Y, Z, W, T ) ( P_EXTS( p, KScountry )->X[ Y ][ Z ].W = T )
 
 
 // pointers to speed-up the access to individual market containers (by caller equation levels)
