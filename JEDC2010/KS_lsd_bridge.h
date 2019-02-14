@@ -771,8 +771,8 @@ EQUATION( "dGDPleg" )
 /*
 Gross Domestic Product growth (expenditure  approach).
 */
-v[0] = DO_EXT( KScountry, GDP, 1 );
-v[1] = DO_EXT( KScountry, GDP, 2 );
+v[0] = DO_EXT( KScountry, GDP1, 1 );
+v[1] = DO_EXT( KScountry, GDP1, 2 );
 if ( v[0] > 0 && v[1] > 0 )
 	v[0] = log( v[0] ) - log( v[1] );
 else
@@ -891,7 +891,7 @@ EQUATION( "GDPleg" )
 /*
 Gross Domestic Product (expenditure approach).
 */
-RESULT( DO_EXTS( GRANDPARENT, KScountry, GDP, 1 ) )
+RESULT( DO_EXTS( GRANDPARENT, KScountry, GDP1, 1 ) )
 
 EQUATION( "GbailLeg" )
 /*

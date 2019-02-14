@@ -190,29 +190,29 @@ void MACRO(void)									// Calcolo variabili macro
 	Creal = C / CPI(1);
 	
 	GDP(1) = Creal + Ireal + dNtot;
+	GDP1(1) = Q1tot + Q2tot;
+	GDPnom = Cmon + Imon + dNmtot;
 	
-	if ( GDP(1) < 0 )
+	if ( GDP(1) < 0 || GDP1(1) < 0 || GDPnom < 0 )
 	{
 		PLOG( "\n ERROR: GDP < 0 (t=%d): GDP=%.3g", t, GDP(1) );
 		GDP(1) = 0;
 	}
 	
 	if ( LD > 0 )
-		TFP = GDP(1) / LD;
+		TFP = GDP1(1) / LD;
 	else 
-		TFP = GDP(1);
+		TFP = GDP1(1);
 
-	GDP1 = Q1tot + Q2tot;
-	GDPnom = Cmon + Imon + dNmtot;
 
 	// government budget includes interest paid on bank reserves & shareholders (consumers) & bank bailouts
 	Def = G( 1 ) + rRes * Depo + Gbail - Tax( 1 );
 	Deb += Def;
 	
-	if ( Deb >= GDP( 1 ) )
+	if ( Deb >= GDPnom )
 	{
 		if ( ++countDeb % 20 == 0 ) 
-			LOG( "\n Public debt > 100%%%% GDP (t=%d): Deb=%.2g (%.0lf%%%%)", t, Deb, 100 * Deb / GDP( 1 ) );
+			LOG( "\n Public debt > 100%%%% GDP (t=%d): Deb=%.2g (%.0lf%%%%)", t, Deb, 100 * Deb / GDPnom );
 	}
 	else
 		countDeb = -1;
@@ -246,10 +246,7 @@ void MACRO(void)									// Calcolo variabili macro
 	else 
 		PLOG( "\n ERROR: c2tot <= 0 (t=%d)!", t );
 	
-	GDPonPi2 = Pi2tot / GDP(1);
-	GDPonPi1 = Pi1tot / GDP(1);
-	GDPonPi = Pitot / GDP(1);
-	dNonGDP = dNtot / GDP(1);
+	dNonGDP = dNtot / GDP1(1);
 	IonK = ( Pi2tot - (Ir2 * PPI(1) ) ) / ( Ir2 * PPI(1) );
 	
 	if ( GDPnom > 1 )									// Rapporto tra GDP
@@ -257,12 +254,18 @@ void MACRO(void)									// Calcolo variabili macro
 		DefGDP = Def / GDPnom;						// debito
 		DebGDP = Deb / GDPnom;
 		GonGDP = Gtot / GDPnom;
+		GDPonPi2 = Pi2tot / GDPnom;
+		GDPonPi1 = Pi1tot / GDPnom;
+		GDPonPi = Pitot / GDPnom;
 	}
 	else
 	{
 		DefGDP = Def;
 		DebGDP = Deb;
 		GonGDP = Gtot;
+		GDPonPi2 = Pi2tot;
+		GDPonPi1 = Pi1tot;
+		GDPonPi = Pitot;
 	}
 
 	if ( Am(2) > 0 )

@@ -3,7 +3,7 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	// set initial references after t=1 period
 	if ( t == 2 ) 
 	{
-		GDP0 = GDP( 1 );
+		GDP0 = GDP1( 1 );
 		Am0 = Am( 1 );
 		LD0 = LD;
 		Pi20 = Pi2tot;
@@ -22,6 +22,8 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 	dw(2) = dw(1);
 	GDP(3) = GDP(2);
 	GDP(2) = GDP(1);
+	GDP1(3) = GDP1(2);
+	GDP1(2) = GDP1(1);
 	G(2) = G(1);
 	Tax( 2 ) = Tax( 1 );
 	DivTot(2) = DivTot(1);

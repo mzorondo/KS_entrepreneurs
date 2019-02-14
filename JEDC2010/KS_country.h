@@ -277,9 +277,10 @@ ColumnVector U{2};				// Tasso di disoccupazione
 ColumnVector w{3};				// Salario
 ColumnVector G{2};				// Componente domanda esogena
 ColumnVector Tax{2};			// Tax
-ColumnVector dw{2};			// Diff. prima salario
-ColumnVector dCPI{2};		// Diff. CPI
-ColumnVector GDP{3};			// GDP
+ColumnVector dw{2};				// Diff. prima salario
+ColumnVector dCPI{2};			// Diff. CPI
+ColumnVector GDP{3};			// GDP (expediture approach, considering unfilled demand)
+ColumnVector GDP1{3};			// GDP (production approach)
 ColumnVector DivTot{2};			// Dividendi totali
 ColumnVector iNet{2};			// net interest payments
 ColumnVector A1front{2};		// Produttivita processo frontiera esogena
@@ -364,7 +365,6 @@ double Ir2;
 double dNtot;
 double dwLim;
 double GDP0;
-double GDP1;
 double cpi0;					// initial consumer price index
 double ppi0;					// initial producer price index
 double Am0;

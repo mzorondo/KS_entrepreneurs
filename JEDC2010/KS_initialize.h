@@ -21,8 +21,10 @@ void INITIALIZE(void)
 	contIMMnaz = 0;
 	contIMMfor = 0;
 
-	GDP = GDPnom = 0;						// initialize LSD bridge variables
-	Creal = Ireal = 0;						// update whenever bridge changes
+	GDP = 0;
+	GDP1 = 0;
+	GDPnom = 0;
+	Creal = Ireal = 0;
 	iNet = Sav = 0;
 	Gtot = GonGDP = Gbail = 0;
 	Tax = Def = Deb = DefGDP = DebGDP = countDeb = 0;
