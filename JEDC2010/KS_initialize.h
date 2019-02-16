@@ -104,6 +104,7 @@ void INITIALIZE(void)
 	Ld2d = 0;
 	Pi1 = 0;
 	Pi2 = 0;
+	B2 = 0;
 	Qd = 0;
 	Qd1 = 0;
 	Q2d = 0;
