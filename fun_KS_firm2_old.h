@@ -126,11 +126,8 @@ equation over the relative competitiveness of the firm.
 if ( V( "_entrant2leg" ) )
 	END_EQUATION( 0 );							// non-producing entrant
 
-// handle negative and positive competitiveness scales
-v[1] = ( VS( GRANDPARENT, "flagCompetEq" ) == 2 ) ? VS( PARENT, "chi" ) : 
-													- VS( PARENT, "chi" );
 // replicator equation					
-v[0] = VL( "_f2leg", 1 ) * ( 1 + v[1] * 
+v[0] = VL( "_f2leg", 1 ) * ( 1 + VS( PARENT, "chi" ) * 
 						  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
 
 // limit to 1 (upper) and slightly below (multi-period) exit threshold

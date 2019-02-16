@@ -543,7 +543,6 @@ WRITE_EXT( KScountry, omega2, V( "omega2" ) );
 WRITE_EXT( KScountry, psi1, V( "psi1" ) );
 WRITE_EXT( KScountry, psi2, V( "psi2" ) );
 WRITE_EXT( KScountry, psi3, V( "psi3" ) );
-WRITE_EXT( KScountry, chi, V( "chi" ) );
 WRITE_EXT( KScountry, tauB, V( "tauB" ) );
 WRITE_EXT( KScountry, xi, V( "xi" ) );
 WRITE_EXT( KScountry, upsilon, V( "upsilon" ) );

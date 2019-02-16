@@ -46,7 +46,6 @@ double Gamma;			// Share of unemployed workers covered by government training
 double GammaCost;		// Share of average wage cost per worker under training
 
 double gamma;			// Regola numero nuovi clienti contattati da imprese macchin
-double chi;				// Replicator dynamics industria consumption good
 
 double omega1;			// Competitivita prezzo manufactoring
 double omega2;			// Competitivita domanda non soddisfatta manufactoring

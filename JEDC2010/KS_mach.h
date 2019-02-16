@@ -3,17 +3,8 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 {
 	DebRestTot2 = DebRestSup2 = 0;						// total and supply debt restriction accumulators
 	
-	double N2eff = F2(1);								// Numero imprese effettivo
 	double skill = 1;									// skill level (default is 1)
 	double newRestTot, newRestSup, newDeb;
-
-	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
-														// Ke puo essere > 0 solo se entry nel settore 2
-		if ( Ke(j) > 0 )								// Se impresa e appena entrata non ha K e non e
-			N2eff--;									// calcolata nel numero imprese effettivo
-
-	if ( N2eff == 0 )
-		PLOG( "\n ERROR: nessun sopravvissuto settore 2 (t=%d)!", t );
 
 	flag = 0;
 	p1m = 0;
