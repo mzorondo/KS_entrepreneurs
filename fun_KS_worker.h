@@ -72,7 +72,14 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
-	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );	// yes: adopt current vintage
+{
+	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );// yes: try adopt current vintage
+	i = T0( v[0] );
+	j = SUP( v[0] );
+	
+	if ( DO_EXTS( GRANDPARENT, KScountry, A, i, j ) <= 0 )
+		v[0] = CURRENT;							// except if supplier died
+}
 else
 	v[0] = CURRENT;								// no: keep current
 

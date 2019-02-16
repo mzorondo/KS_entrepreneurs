@@ -139,7 +139,12 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		}
 
 		if ( t < Tmax )
+		{
 			A(t + 1, i) = B1(i);						// Aggiorno produttivita matrice macchine
+			
+			if ( B1( i ) <= 0 )
+				PLOG( "\n ERROR: B1/A <= 0 (t=%d firm1=%d)", t, i );
+		}
 	}
 
 	parbertot /= F1(1);									// Parametro medio Bernulli (tienen conto anche imprese con RD=0)
