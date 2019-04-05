@@ -38,3 +38,7 @@ int flagScrap;					// Flag for controlling old machines scrapping
 int flagHeterWage;				// Flag for worker-level wage heterogeneity
 								// =0 homogeneous (same) wage to all workers
 								// =1 heterogeneous wages among workers/firms
+								
+int flagMachDeliv;				// Flag to control the labor shortage effect on machine production
+								// =0 labor shortage does not affect new machines delivery
+								// =1 labor shortage affects machine delivery proportionally

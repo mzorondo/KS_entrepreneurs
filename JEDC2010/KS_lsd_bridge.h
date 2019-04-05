@@ -514,6 +514,7 @@ WRITE_EXT( KScountry, flagExpect, V( "flagExpect" ) );
 WRITE_EXT( KScountry, flagAddWorkers, V( "flagAddWorkers" ) );
 WRITE_EXT( KScountry, flagScrap, V( "flagScrap" ) );
 WRITE_EXT( KScountry, flagHeterWage, V( "flagHeterWage" ) );
+WRITE_EXT( KScountry, flagMachDeliv, V( "flagMachDeliv" ) );
 
 // set K+S country parameters
 WRITE_EXT( KScountry, Tmax, max_step );

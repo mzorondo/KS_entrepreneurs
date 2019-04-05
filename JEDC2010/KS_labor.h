@@ -60,16 +60,17 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 		}
 
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
-			if (Qd1(i) > 0)
+			if (Q1(i) > 0)
 			{
-				Qd1(i) = Q1(i) = ceil( Q1(i) * short1 );
+				Q1(i) = ceil( Q1(i) * short1 );
 				Ld1(1, i) = ceil( Ld1(1, i) * short1 );		// Domanda lavoro
 				
 				for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 					if ( Match(j, i) == 1 )
 					{
-						// adjust customer investment to labor shortage
-						I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / Qd1(i) ) * m2;
+						if( flagMachDeliv )
+							// adjust customer investment to labor shortage
+							I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / Qd1(i) ) * m2;
 						
 						// if machine supplier is not exiting, try to preserve entrant minimum order
 						if ( NW1(1, i) > 0 && Ke(j) > 0 && I(1, j) == 0 )

@@ -657,6 +657,7 @@ Label Root
 		Param: flagIndexWage
 		Param: flagIndexWageChg
 		Param: flagLearn1
+		Param: flagMachDeliv
 		Param: flagNegProdWage
 		Param: flagPrimeRule
 		Param: flagScrap
@@ -732,6 +733,7 @@ Param: flagIndexMinWageChg 0 n + n n	0.99
 Param: flagIndexWage 0 n + n n	1
 Param: flagIndexWageChg 0 n + n n	0
 Param: flagLearn1 0 n + n n	2
+Param: flagMachDeliv 0 n + n n	1
 Param: flagNegProdWage 0 n + n n	0
 Param: flagPrimeRule 0 n + n n	0
 Param: flagScrap 0 n + n n	1
@@ -1605,6 +1607,15 @@ Worker-level learning in capital-good sector
 3 = learning with minimum skills
 _INIT_
 All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagMachDeliv
+Labor shortage effect on machine production
+0 = labor shortage does not affect new machines delivery
+1 = labor shortage affects machine delivery proportionally
+
+_INIT_
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_flagNegProdWage

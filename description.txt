@@ -195,6 +195,11 @@ Old machines scrapping method (parameter flagScrap)
 1 = scrap old machines (age > eta) if not required for production
 2 = always scrap old machines (age > eta)
 
+Labor shortage effect on machine production (parameter flagMachDeliv)
+-------------------------------------------
+0 = labor shortage does not affect new machines delivery
+1 = labor shortage affects machine delivery proportionally
+
 Additional (migrant) workers on full employment (parameter flagAddWorkers)
 -----------------------------------------------
 0 = no additional worker
