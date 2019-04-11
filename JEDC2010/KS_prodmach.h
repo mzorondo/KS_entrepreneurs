@@ -90,6 +90,7 @@ void PRODMACH( void )							// Produzione imprese macchinari
 				}
 				else
 				{
+					PLOG( "\n ERROR: c1 == 0 (t=%d/firm1=%d)", t, j );
 					Q1(i) = D1(i);						// No credit constrain
 					Deb1(1, i) += c1(i) * Q1(i) - NW1(2, i) + 1 - S1(1, i) + RD(2, i);				// adjust debt stock
 					debres1(i) = 0;

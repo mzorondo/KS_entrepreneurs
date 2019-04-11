@@ -34,9 +34,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		{
 			ind_ee1(i) = 1;							// Se impresa muore ee1 = 1
 			F1(1)--;								// update current number of firms in sector 1
+			
 			netLoss = Deb1(1, i) - NW1(1, i);		// account closing balances
-			BadDeb[ bank1[ i ] ] += netLoss * Deb10ratio;	// bank burden
-			cExit += netLoss * ( 1 - Deb10ratio );	// shareholders burden
+			if ( netLoss > 0 )
+				BadDeb[ bank1[ i ] ] += netLoss;	// bank burden
+			else
+				cExit += - netLoss;					// shareholders exit credit
 
 			if ( ! ( orders( i ) >= f1min ) )		// keep exit statistics
 				nexit1MS++;
@@ -89,9 +92,12 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		{
 			ind_ee2(j) = 1;							// Se impresa muore, ee2 = 1
 			F2(1)--;								// update current number of firms in sector 2
+			
 			netLoss = Deb2(1, j) - NW2(1, j);		// account closing balances
-			BadDeb[ bank2[ j ] ] += netLoss * Deb20ratio;	// bank burden
-			cExit += netLoss * ( 1 - Deb20ratio );	// shareholders burden
+			if ( netLoss > 0 )
+				BadDeb[ bank2[ j ] ] += netLoss;	// bank burden
+			else
+				cExit += - netLoss;					// shareholders exit credit
 			
 			if ( ! ( share( j ) >= f2min ) )		// keep exit statistics
 				nexit2MS++;

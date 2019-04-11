@@ -1,5 +1,4 @@
 void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano quantita. Se non hanno soldi muoiono					
-
 {
 	DebRestTot2 = DebRestSup2 = 0;						// total and supply debt restriction accumulators
 	
@@ -34,6 +33,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 		{
 			contppi1++;
 			p1(1, i) = 0.01;
+			PLOG( "\n ERROR: p1 < 0.01 (t=%d/firm1=%d)!", t, i );
 		}
 		p1m += p1(2, i);
 		c1m += c1(i);
@@ -107,7 +107,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 				}
 				else
 				{
-					LOG( "\n Mark-up over 10, limited to 10 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
+					PLOG( "\n ERROR: m2 > 10, limited to 10 (t=%d/firm2=%d): mu2=%.2lf", t, j, mu2(1, j) );
 					mu2( 1, j ) = 10;
 				}
 			}
@@ -117,7 +117,7 @@ void MACH( void )	// Imprese consumption-good ricevono macchine e aggiornano qua
 			{
 				contcpi1++;
 				p2(1, j) = 0.01;
-				LOG( "\n p2 < 0.01 (t=%d/firm2=%d)!!!", t, j );
+				PLOG( "\n ERROR: p2 < 0.01 (t=%d/firm2=%d)!!!", t, j );
 			}
 		}
 	}

@@ -262,7 +262,6 @@ double m1 = VS( cur1, "m1" );					// machine output per period
 double m2 = VS( cur2, "m2" );					// machine output per period
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double sigma = VS( cur2, "sigma" );				// public vintage skills
-double sigma0 = VS( cur2, "sigma0" );			// initial tenure skills
 double tauT = VS( cur2, "tauT" );				// tenure learning rate
 double u = VS( cur2, "u" );						// desired capital utilization
 double B = VS( cur3, "B" );						// number of banks
@@ -293,16 +292,14 @@ switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 		sV0 = sigma;
 		break;
 	case 2:										// tenure learning by doing
-		sT0 = sigma0;
 		tauT0 = tauT;
 		break;
 	case 3:										// vintage & tenure learning
 		sV0 = sigma;
-		sT0 = sigma0;
 		tauT0 = tauT;
 }
 
-double sTavg0 = sT0 * pow( 1 + tauT0, ( Tr - 1 ) / 2 );// avg. tenure skills @ t=0
+double sTavg0 = pow( 1 + tauT0, ( 1 + Tr ) / 2 - 1 );// avg. tenure skills @ t=0
 int nPreChg0 = F20;
 
 // initialize lagged variables depending on parameters
@@ -491,7 +488,7 @@ CYCLES( cur4, cur, "Worker" )
 {
 	
 	v[8] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
-	v[9] = sT0 * pow( 1 + tauT0, v[8] - 1 );	// worker tenure skills at t = 0
+	v[9] = pow( 1 + tauT0, v[8] - 1 );			// worker tenure skills at t = 0
 	
 	WRITES( cur, "_ID", k );
 	WRITES( cur, "_age", v[8] );
