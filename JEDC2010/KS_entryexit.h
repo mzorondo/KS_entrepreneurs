@@ -28,7 +28,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 		for ( int k = 1; k <= n1; ++k )
 			orders( i ) += nclient( k, i );
 		
-		if ( orders( i ) >= f1min && NW1(1, i) > 0 )
+		if ( orders( i ) > 0 && NW1(1, i) > 0 )
 			NW1m += NW1(1, i);
 		else
 		{
@@ -41,7 +41,7 @@ void ENTRYEXIT(void)								// Entrata - uscita imprese
 			else
 				cExit += - netLoss;					// shareholders exit credit
 
-			if ( ! ( orders( i ) >= f1min ) )		// keep exit statistics
+			if ( ! ( orders( i ) > 0 ) )			// keep exit statistics
 				nexit1MS++;
 			else
 				if ( ! ( NW1(1, i) > 0 ) )

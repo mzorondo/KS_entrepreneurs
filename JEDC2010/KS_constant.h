@@ -55,13 +55,12 @@ double psi2;			// Salario produttivita
 double psi3;			// Salario disoccupazione
 
 double f2min;			// Market share per uscita industria manifatturiera
-double f1min;			// Market share per uscita industria macchine
-double n1;			// Number of periods (1-10) for evaluating market share in sector 1
-double n2;			// Number of periods (1-5) for evaluating market share in sector 2
+double n1;				// Number of periods (1-8) for evaluating market share in sector 1
+double n2;				// Number of periods (1-5) for evaluating market share in sector 2
 
 double w0min;			// Salario sussistenza
 
-double mLim;				// Massima variazione salario
+double mLim;			// Massima variazione salario
 
 double iota;			// Scorte attese
 double u;				// Utilizzo capacita produttiva

@@ -29,9 +29,8 @@ void TECHANGEND(void) // Cambiamento Tecnico Endogeno
 		if (S1(1, i) == 0)								// Se nel periodo precedente clienti non hanno investito,
 		{												// impresa investe in RD come nel periodo precedente
 			RD(1, i) = RD(2, i);						// Ci accade anche nel periodo t+1 alle imprese
-			if (nclient(1, i) < f1min)					// entrate al tempo t (perche c'e time-to-build)
-				LOG( "\n nclient < f1min (t=%d/firm1=%d)!", t, i );
 		}
+
 		if (w1(i)>0)
 			Ld1rd(i) = round( RD(1, i) / w1(i) );		// Domanda lavoratori R&D
 		else 

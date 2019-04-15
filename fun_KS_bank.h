@@ -97,7 +97,9 @@ RESULT( v[0] )
 EQUATION( "_BadDeb" )
 /*
 Bank bad debt (defaults) on the period
+Updated in 'entryExit1', 'entryExit2'
 */
+//RESULT( 0 )
 RESULT( V_1A_COUNTRYS( GRANDPARENT, BadDeb, ( int ) V( "_IDb" ) ) )	
 
 

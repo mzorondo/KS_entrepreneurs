@@ -166,13 +166,6 @@ Potential demand (orders) received by firms in capital-good sector
 RESULT( SUMS( CAPMKTL2, "_D1" ) )				// add up firms plan. production
 
 
-EQUATION( "Deb1" )
-/*
-Total debt of capital-good sector
-*/
-RESULT( SUMS( CAPMKTL2, "_Deb1" ) )			// add up firms expectations
-
-
 EQUATION( "HHI1" )
 /*
 Normalized Herfindahl-Hirschman index for capital-good sector
@@ -198,13 +191,6 @@ CYCLES( CAPMKTL2, cur, "Firm1" )
 	v[0] += fabs( VLS( cur, "_f1", 1 ) - VS( cur, "_f1" ) );// sum share changes
 
 RESULT( v[0] )	
-
-
-EQUATION( "NW1" )
-/*
-Total net wealth (free cash) of firms in capital-good sector
-*/
-RESULT( SUMS( CAPMKTL2, "_NW1" ) )				// add up firms planned prod.
 
 
 EQUATION( "Pi1" )
@@ -372,13 +358,6 @@ Demand expectation of firms in consumer-good sector
 RESULT( SUMS( CONSMKTL2, "_D2e" ) )				// add up firms expectations
 
 
-EQUATION( "Deb2" )
-/*
-Total debt of consumption-good sector
-*/
-RESULT( SUMS( CONSMKTL2, "_Deb2" ) )			// add up firms expectations
-
-
 EQUATION( "EIr" )
 /*
 Total real expansion investment in consumption-good sector
@@ -440,13 +419,6 @@ CYCLES( CONSMKTL2, cur, "Firm2" )
 v[1] = VS( CONSMKTL2,  "L2" );
 
 RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
-
-
-EQUATION( "NW2" )
-/*
-Total net wealth (free cash) of firms in consumption-good sector
-*/
-RESULT( SUMS( CONSMKTL2, "_NW2" ) )				// add up firms planned prod.
 
 
 EQUATION( "Pi2" )

@@ -158,8 +158,8 @@ Label Root
 			Param: beta1
 			Param: beta2
 			Param: d1
-			Param: f1min
 			Param: gamma
+			Param: lastID1
 			Param: m1
 			Param: mu1
 			Param: n1
@@ -173,7 +173,9 @@ Label Root
 			Param: zeta2
 			Var: A1
 			Var: A1leg
+			Var: Deb1
 			Var: Div1
+			Var: Deb1leg
 			Var: F1
 			Var: F1leg
 			Var: JO1
@@ -183,6 +185,9 @@ Label Root
 			Var: L1ext
 			Var: L1rdLeg
 			Var: L1vac
+			Var: MC1
+			Var: NW1
+			Var: NW1leg
 			Var: PPI
 			Var: PPIleg
 			Var: Tax1
@@ -349,6 +354,7 @@ Label Root
 			Param: iota
 			Param: kappaMax
 			Param: kappaMin
+			Param: lastID2
 			Param: m2
 			Param: mu20
 			Param: n2
@@ -365,6 +371,8 @@ Label Root
 			Var: B2
 			Var: CPI
 			Var: CPIleg
+			Var: Deb2
+			Var: Deb2leg
 			Var: Div2
 			Var: D2
 			Var: D2leg
@@ -372,7 +380,6 @@ Label Root
 			Var: F2
 			Var: F2leg
 			Var: JO2
-			Var: Kavg
 			Var: L2
 			Var: L2d
 			Var: L2dLeg
@@ -381,6 +388,9 @@ Label Root
 			Var: L2ext
 			Var: L2larg
 			Var: L2vac
+			Var: MC2
+			Var: NW2
+			Var: NW2leg
 			Var: Pi2rateAvg
 			Var: Q2e
 			Var: SIr
@@ -547,10 +557,6 @@ Label Root
 				Var: D1
 				Var: D1leg
 				Var: D2e
-				Var: Deb1
-				Var: Deb1leg
-				Var: Deb2
-				Var: Deb2leg
 				Var: EIr
 				Var: EIrLeg
 				Var: HHIb
@@ -569,10 +575,6 @@ Label Root
 				Var: Kd
 				Var: L2uAvg
 				Var: Loans
-				Var: NW1
-				Var: NW1leg
-				Var: NW2
-				Var: NW2leg
 				Var: Pi1
 				Var: Pi1leg
 				Var: Pi2
@@ -929,8 +931,8 @@ Param: alpha2 0 n + n n	2
 Param: beta1 0 n + n n	3
 Param: beta2 0 n + n n	4
 Param: d1 0 n + n n	0
-Param: f1min 0 n + n n	1
 Param: gamma 0 n + n n	0.5
+Param: lastID1 0 n + n n	0
 Param: m1 0 n + n n	0.1
 Param: mu1 0 n + n n	0.1
 Param: n1 0 n + n n	8
@@ -944,7 +946,9 @@ Param: zeta1 0 n + n n	0.3
 Param: zeta2 0 n + n n	0.3
 Var: A1 0 s + n n
 Var: A1leg 1 s + n n	1
+Var: Deb1 1 s + n n	0
 Var: Div1 0 n + n n
+Var: Deb1leg 0 s + n n
 Var: F1 1 s + n n	0
 Var: F1leg 1 s + n n	0
 Var: JO1 0 n + n n
@@ -954,6 +958,9 @@ Var: L1ent 0 n + n n
 Var: L1ext 0 n + n n
 Var: L1rdLeg 0 n + n n
 Var: L1vac 0 n + n n
+Var: MC1 1 s + n n	0
+Var: NW1 1 s + n n	0
+Var: NW1leg 0 s + n n
 Var: PPI 1 s + n n	0
 Var: PPIleg 1 s + n n	1
 Var: Tax1 0 n + n n
@@ -977,7 +984,7 @@ Var: _Atau 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _AtauLeg 0 s + n n
 Var: _Btau 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _BtauLeg 0 s + n n
-Var: _BC 0 s + d n
+Var: _BC 7 s + d n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _BCleg 0 s + n n
 Var: _D1 0 s + n n
 Var: _Deb1 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1050,6 +1057,7 @@ Param: f2trdChg 0 n + n n	0
 Param: iota 0 n + n n	0.1
 Param: kappaMax 0 n + n n	0.5
 Param: kappaMin 0 n + n n	0
+Param: lastID2 0 n + n n	0
 Param: m2 0 n + n n	40
 Param: mu20 0 n + n n	0.2
 Param: n2 0 n + n n	1
@@ -1066,6 +1074,8 @@ Var: A2leg 0 s + n n
 Var: B2 0 s + n n
 Var: CPI 1 s + n n	0
 Var: CPIleg 1 s + n n	1
+Var: Deb2 1 s + n n	0
+Var: Deb2leg 0 s + n n
 Var: Div2 0 n + n n
 Var: D2 0 s + n n
 Var: D2leg 0 s + n n
@@ -1073,7 +1083,6 @@ Var: Eavg 1 n + n n	0
 Var: F2 1 s + n n	0
 Var: F2leg 1 s + n n	0
 Var: JO2 0 n + n n
-Var: Kavg 1 n + n n	0
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
 Var: L2dLeg 0 s + n n
@@ -1082,6 +1091,9 @@ Var: L2ent 0 n + n n
 Var: L2ext 0 n + n n
 Var: L2larg 0 n + n n
 Var: L2vac 0 n + n n
+Var: MC2 1 s + n n	0
+Var: NW2 1 s + n n	0
+Var: NW2leg 0 s + n n
 Var: Pi2rateAvg 1 n + n n	0
 Var: Q2e 0 s + n n
 Var: SIr 0 s + n p
@@ -1345,10 +1357,6 @@ Var: CIr 0 s + n n
 Var: D1 0 s + n n
 Var: D1leg 0 s + n n
 Var: D2e 0 s + n n
-Var: Deb1 0 s + n n
-Var: Deb1leg 0 s + n n
-Var: Deb2 0 s + n n
-Var: Deb2leg 0 s + n n
 Var: EIr 0 s + n p
 Var: EIrLeg 0 s + n p
 Var: HHIb 0 s + n n
@@ -1367,10 +1375,6 @@ Var: K 0 s + n n
 Var: Kd 0 s + n n
 Var: L2uAvg 0 n + n n
 Var: Loans 0 s + n n
-Var: NW1 0 s + n n
-Var: NW1leg 0 s + n n
-Var: NW2 0 s + n n
-Var: NW2leg 0 s + n n
 Var: Pi1 0 s + n n
 Var: Pi1leg 0 s + n n
 Var: Pi2 0 s + n n
@@ -1865,7 +1869,7 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_omicron
-Sensitivity of entry to liquid assets vs. debt ratio 
+Sensitivity of entry to market conditions 
 [0, 1]
 _INIT_
 All 1 instances equal to 0.5.
@@ -2586,14 +2590,14 @@ END_DESCRIPTION
 
 Parameter_Phi3
 Lower support for entrant net wealth share in capital-good sector
-(0 <= Phi3 < Phi4 <= 1)
+(0 < Phi3 < Phi4 <= 1)
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_Phi4
 Upper support for entrant net wealth share in capital-good sector
-(0 <= Phi3 < Phi4 <= 1)
+(0 < Phi3 < Phi4 <= 1)
 _INIT_
 All 1 instances equal to 0.9.
 END_DESCRIPTION
@@ -2633,18 +2637,17 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Parameter_f1min
-Minimum market share to firm stay in capital-good sector 
-(>0)
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
 Parameter_gamma
 New customer share for firm in capital-good sector
 [0, 1]
 _INIT_
 All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_lastID1
+Last ID number assigned to a firm in capital-good sector
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_m1
@@ -2662,8 +2665,8 @@ All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_n1
-Number of periods for evaluating market share in capital-good sector
-(1-10)
+Number of periods for evaluating participation in capital-good sector
+(1-8)
 _INIT_
 All 1 instances equal to 8.
 END_DESCRIPTION
@@ -2736,8 +2739,20 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_Deb1
+Total debt of capital-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_Div1
 Total dividends paid by firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Deb1leg
+Total Debt of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2797,6 +2812,24 @@ Vacancy rate of labor in capital-good sector
 Unfilled positions over labor employed
 _INIT_
 
+END_DESCRIPTION
+
+Variable_MC1
+Market conditions index for entry in capital-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_NW1
+Total net wealth of capital-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_NW1leg
+Total net wealth of capital-good sector
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_PPI
@@ -2937,7 +2970,7 @@ END_DESCRIPTION
 Variable__BC
 Number of buying clients for firm in capital-good sector
 _INIT_
-
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Variable__BCleg
@@ -3222,14 +3255,14 @@ END_DESCRIPTION
 
 Parameter_Phi1
 Lower support for entrant net wealth share in consumption-good sector
-(0 <= Phi1 < Phi2 <= 1)
+(0 < Phi1 < Phi2 <= 1)
 _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_Phi2
 Upper support for entrant net wealth share in consumption-good sector
-(0 <= Phi1 < Phi2 <= 1)
+(0 < Phi1 < Phi2 <= 1)
 _INIT_
 All 1 instances equal to 0.9.
 END_DESCRIPTION
@@ -3395,6 +3428,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_lastID2
+Last ID number assigned to a firm in consumer-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_m2
 Machine output (scale) in consumption-good units per period
 (>0)
@@ -3500,6 +3539,18 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_Deb2
+Total debt of consumption-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Deb2leg
+Total debt of consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Div2
 Total dividends paid by firms in consumption-good sector
 _INIT_
@@ -3541,12 +3592,6 @@ Variable_JO2
 Open job positions in consumption-good sector
 _INIT_
 
-END_DESCRIPTION
-
-Variable_Kavg
-Average capital stock of firm in consumption-good sector
-_INIT_
-All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_L2
@@ -3599,6 +3644,24 @@ Vacancy rate of labor in consumption-good sector
 Unfilled positions over labor employed
 _INIT_
 
+END_DESCRIPTION
+
+Variable_MC2
+Market conditions index for entry in consumption-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_NW2
+Total net wealth (free cash) of firms in consumption-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_NW2leg
+Total net wealth of consumption-good sector
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Pi2rateAvg
@@ -5218,30 +5281,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Deb1
-Total debt of capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Deb1leg
-Total Debt of capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Deb2
-Total debt of consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Deb2leg
-Total debt of consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_EIr
 Total real expansion investment in consumption-good sector
 _INIT_
@@ -5349,30 +5388,6 @@ Variable_Loans
 Total banking sector loans (not defaulted)
 _INIT_
 
-END_DESCRIPTION
-
-Variable_NW1
-Total net wealth of capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_NW1leg
-Total net wealth of capital-good sector
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_NW2
-Total net wealth (free cash) of firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_NW2leg
-Total net wealth of consumption-good sector
-_INIT_
-All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Pi1

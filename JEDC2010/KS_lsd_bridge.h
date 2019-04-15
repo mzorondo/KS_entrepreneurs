@@ -144,7 +144,6 @@ if ( j % i != 0 )								// K0 has to be multiple of dim
 }
 WRITES( cur2, "m2", i );
 WRITES( cur2, "K0", j );
-WRITES( cur2, "Kavg", j );
 
 // round and bound object numbers to integer positive values
 WRITES( cur1, "F10", max( 1, ceil( VS( cur1, "F10" ) ) ) );
@@ -386,7 +385,7 @@ CYCLES( cur3, cur, "Bank" )
 CYCLES( cur3, cur, "Bank" )
 	WRITES( cur, "_fd", VS( cur, "_fd" ) / i );	// desired market share
 
-k = 1;
+k = V( "lastID1" ) + 1;
 CYCLES( cur1, cur, "Firm1" )
 {
 	ADDHOOKS( cur, FIRM1HK );					// add object hooks
@@ -395,6 +394,7 @@ CYCLES( cur1, cur, "Firm1" )
 	
 	WRITES( cur, "_ID1", k );
 	WRITELS( cur, "_f1", f10, -1 );
+	WRITELS( cur, "_BC", 1, t - 1 );			// prevent early exit
 	WRITES( cur, "_RD", RD0 );					// initial R&D expenditure
 	WRITELS( cur, "_NW1", v[7], -1 );
 	WRITELS( cur, "_Deb1", v[7] * Deb10ratio, -1 );
@@ -420,7 +420,9 @@ CYCLES( cur1, cur, "Firm1" )
 	++k;
 }
 
-k = 1;
+WRITES( cur1, "lastID1", k - 1 );				// save last assigned ID
+
+k = V( "lastID2" ) + 1;
 CYCLES( cur2, cur, "Firm2" )
 {	
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks
@@ -498,6 +500,8 @@ CYCLES( cur2, cur, "Firm2" )
 	
 	++k;
 }
+
+WRITES( cur2, "lastID2", k - 1 );				// save last assigned ID
 
 k = 1;
 CYCLES( cur4, cur, "Worker" )
@@ -591,7 +595,6 @@ WRITE_EXT( KScountry, e7, V( "e7" ) );
 WRITE_EXT( KScountry, e8, V( "e8" ) );
 WRITE_EXT( KScountry, gG, V( "gG" ) );
 WRITE_EXT( KScountry, f2min, V( "f2min" ) );
-WRITE_EXT( KScountry, f1min, V( "f1min" ) );
 WRITE_EXT( KScountry, kB, V( "kB" ) );
 WRITE_EXT( KScountry, kTrig, V( "kappaMin" ) );
 WRITE_EXT( KScountry, kTrigTop, V( "kappaMax" ) );
@@ -874,6 +877,12 @@ Average productivity of sector 1.
 */
 RESULT( V_EXTS( PARENT, KScountry, Am1 ) )
 
+EQUATION( "Deb1leg" )
+/*
+Total Debt of sector 1.
+*/
+RESULT( V_EXTS( PARENT, KScountry, Deb1tot ) )
+
 EQUATION( "F1leg" )
 /*
 Number of operating firms in sector 1.
@@ -891,6 +900,12 @@ EQUATION( "L1rdLeg" )
 Final R&D labor demand for sector 1.
 */
 RESULT( V_EXTS( PARENT, KScountry, L1rdTot ) )
+
+EQUATION( "NW1leg" )
+/*
+Total net Worth of sector 1.
+*/
+RESULT( V_EXTS( PARENT, KScountry, NW1tot ) )
 
 EQUATION( "PPIleg" )
 /*
@@ -910,6 +925,12 @@ Consumption Price Index.
 */
 RESULT( DO_EXTS( PARENT, KScountry, CPI, 1 ) )
 
+EQUATION( "Deb2leg" )
+/*
+Total Debt of sector 2.
+*/
+RESULT( V_EXTS( PARENT, KScountry, Deb2tot ) )
+
 EQUATION( "D2leg" )
 /*
 Total Demand for sector 2.
@@ -927,6 +948,12 @@ EQUATION( "L2d0leg" )
 Desired labor demand for sector 2 (before shortages).
 */
 RESULT( V_EXTS( PARENT, KScountry, L2dTot ) )
+
+EQUATION( "NW2leg" )
+/*
+Total net Worth of sector 2.
+*/
+RESULT( V_EXTS( PARENT, KScountry, NW2tot ) )
 
 EQUATION( "SIrLeg" )
 /*
@@ -988,18 +1015,6 @@ Total Demand for sector 1.
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, D1tot ) )
 
-EQUATION( "Deb1leg" )
-/*
-Total Debt of sector 1.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Deb1tot ) )
-
-EQUATION( "Deb2leg" )
-/*
-Total Debt of sector 2.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Deb2tot ) )
-
 EQUATION( "EIrLeg" )
 /*
 Real total Expansion Investment.
@@ -1045,18 +1060,6 @@ EQUATION( "InnLeg" )
 Percentage of firms that succesfully innovate in sector 1
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, InnTot ) )
-
-EQUATION( "NW1leg" )
-/*
-Total net Worth of sector 1.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, NW1tot ) )
-
-EQUATION( "NW2leg" )
-/*
-Total net Worth of sector 2.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, NW2tot ) )
 
 EQUATION( "Pi1leg" )
 /*

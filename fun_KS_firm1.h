@@ -48,8 +48,8 @@ v[13] = 1 - exp( - v[4] * ( 1 - v[2] ) * v[1] );	// imitation success probabilit
 
 if ( bernoulli( v[13] ) )					// imitation succeeded?
 {
-	k = V( "F1" );							// number of firms in sector 1
-	vector< double > imiProb( k );			// create vector for tech distance
+	k = VS( PARENT, "F1" );					// number of firms in sector 1
+	vector < double > imiProb( k );			// create vector for tech distance
 	v[14] = i = 0;							// inverse distance/firm accumulators	
 	CYCLES( PARENT, cur, "Firm1" )			// first run: absolute inv. distance
 		if ( cur == p )
