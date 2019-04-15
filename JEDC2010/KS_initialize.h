@@ -102,13 +102,13 @@ void INITIALIZE(void)
 	Ld1 = 0;
 	Ld1d = 0;
 	Ld1rd = 0;
-	L2d = 0;
+	Ld2 = 0;
 	Ld2d = 0;
 	Pi1 = 0;
 	Pi2 = 0;
 	B2 = 0;
 	Qd = 0;
-	Qd1 = 0;
+	Q1d = 0;
 	Q2d = 0;
 	Q1 = 0;
 	Q2 = 0;

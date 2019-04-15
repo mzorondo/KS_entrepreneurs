@@ -62,10 +62,29 @@ void quit_worker( object *worker )
 }
 
 
-/*=================== FIRM2 LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
+/*=================== FIRM LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
-// support functions for equations '_Q2', '_EI' and '_SI'
-void update_debt( object *firm, double desired, double loan )
+// support functions for equation '_Tax1'
+void update_debt1( object *firm, double desired, double loan )
+{
+	INCRS( firm, "_Deb1", loan );					// increment firm's debt stock
+	
+	if ( loan > 0 )									// ignore loan repayment
+		WRITES( firm, "_cred1c", desired - loan );	// credit constraint
+	
+	int i = VS( firm, "_bank1" );					// firm's bank
+	
+	// available credit at firm's bank
+	double TCfree1 = V_1A_COUNTRYS( firm->up->up, TCfree1, i ); 
+	
+	// if credit limit active, adjust bank's available credit
+//	if ( TCfree1 > -0.1 )
+//		WRITE_1A_COUNTRYS( firm->up->up, TCfree1, i, max( TCfree1 - loan, 0 ) );
+}
+
+
+// support functions for equations '_Q2', '_EI', '_SI', '_Tax2'
+void update_debt2( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb2", loan );					// increment firm's debt stock
 	
@@ -93,6 +112,7 @@ void send_order( object *firm, int nMach )
 	{
 		WRITES( cur, "_nOrd", nMach );				// set new order size
 		WRITES( cur, "_tOrd", t );					// set order time
+		WRITES( cur, "_nCan", 0 );					// no machine canceled yet
 	}
 	else
 		INCRS( cur, "_nOrd", nMach );				// increase existing order size

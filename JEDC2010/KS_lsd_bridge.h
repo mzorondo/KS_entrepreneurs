@@ -76,9 +76,8 @@ DO_EXT( KScountry, MACRO );
 
 // Entry & Exit in both sectors plus resync of firms' objects in LSD
 // entry is not automatic after exit, it depends on entry conditions
-DO_EXT( KScountry, ENTRYEXIT );	
-VS( CAPMKTL0, "adjFirms1" );					// adjust market shares to 1
-VS( CONSMKTL0, "adjFirms2" );					// in both sectors
+DO_EXT( KScountry, ENTRYEXIT );
+V( "entryExit" );								// adjust to entry/exit changes
 VS( FINMKTL0, "adjBankRank" );					// adjust bank credit rankings
 
 // technical change in sector 1, including P&D and imitation routines if
@@ -172,6 +171,7 @@ if ( j % i != 0 )								// F2 has to be a multiple of F1
 WRITES( cur1, "F10", i );
 WRITES( cur2, "F20", j );
 WRITELS( cur1, "F1", i, -1 );
+WRITELS( cur2, "F2", j, -1 );
 WRITELS( cur1, "F1leg", i, -1 );
 WRITELS( cur2, "F2leg", j, -1 );
 
@@ -248,6 +248,7 @@ else
 double Deb10ratio = VS( cur1, "Deb10ratio" );	// bank debt ratio in sector 1
 double F10 = VS( cur1, "F10" );					// initial firms in sector 1
 double F1max = VS( cur1, "F1max" );				// max firms in sector 1
+double NW10 = VS( cur1, "NW10" );				// average initial capital
 double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double Deb20ratio = VS( cur2, "Deb20ratio" );	// bank debt ratio in sector 2
 double F20 = VS( cur2, "F20" );					// initial firms in sector 2
@@ -258,12 +259,12 @@ double Phi1 = VS( cur2, "Phi1" );				// lower support for capital share
 double Phi2 = VS( cur2, "Phi2" );				// upper support for capital share
 double b0 = VS( cur2, "b" );					// pre-change payback
 double iota = VS( cur2, "iota" );				// desired inventories factor
+double u = VS( cur2, "u" );						// desired capital utilization
 double m1 = VS( cur1, "m1" );					// machine output per period
 double m2 = VS( cur2, "m2" );					// machine output per period
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double sigma = VS( cur2, "sigma" );				// public vintage skills
 double tauT = VS( cur2, "tauT" );				// tenure learning rate
-double u = VS( cur2, "u" );						// desired capital utilization
 double B = VS( cur3, "B" );						// number of banks
 double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
 double alphaB = VS( cur3, "alphaB" );			// bank size distrib. parameter
@@ -273,15 +274,18 @@ double Tc = VS( cur4, "Tc" );					// work-contract term
 double Tr = VS( cur4, "Tr" );					// work-life duration
 
 double F10share = F10 / ( F10 + F20 );			// sectoral credit allocation
-double f20 = 1 / F20;							// initial market share sector 2
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
+double f10 = 1 / F10;							// initial market share sector 1
+double f20 = 1 / F20;							// initial market share sector 2
 double p20 = 1 + mu20;							// initial price sector 2
+double RD0 = V( "nu" ) * p10 * F20 / F10;		// initial R&D
 double D20 = ( ( V( "flagTax" ) ? 1 - V( "tr" ) : 1 ) * VS( cur4, "LS0" ) +
 			   VS( cur2, "d2" ) * F20 * mu20 * K0 / 2 +
 			   VS( cur1, "d1" ) * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
 												// initial demand per sector 2 firm
 double N0 = iota * D20;							// initial inventories per firm
-double sV0 = 1, sT0 = 1, tauT0 = 0;				// initial vintage/tenure skills
+double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
+double sV0 = 1, tauT0 = 0;						// initial vintage/tenure skills
 
 switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 {
@@ -303,12 +307,16 @@ double sTavg0 = pow( 1 + tauT0, ( 1 + Tr ) / 2 - 1 );// avg. tenure skills @ t=0
 int nPreChg0 = F20;
 
 // initialize lagged variables depending on parameters
-WRITELS( cur1, "PPIleg", ( 1 + mu1 ) / VS( cur1, "m1" ), -1 );	// producer price index
+WRITEL( "G", G0, -1 );
+WRITELS( cur1, "PPI", p10, -1 );				// producer price index
+WRITELS( cur1, "PPIleg", p10, -1 );
 WRITELS( cur1, "s1avg", sV0, -1 );
-WRITELS( cur2, "CPIleg", p20, -1 );				// consumer price index
+WRITELS( cur2, "CPI", p20, -1 );				// consumer price index
+WRITELS( cur2, "CPIleg", p20, -1 );
 WRITELS( cur3, "phi", phiT, -1 );
 WRITELS( cur4, "sAvg", sV0, -1 );
 WRITELS( cur4, "sTavg", sTavg0, -1 );
+
 WRITES( cur2, "f2critChg", 0 );					// critical threshold not met
 if ( V( "TregChg" ) == 0 )						// only if change at t=0
 {
@@ -382,8 +390,16 @@ k = 1;
 CYCLES( cur1, cur, "Firm1" )
 {
 	ADDHOOKS( cur, FIRM1HK );					// add object hooks
-	WRITES( cur, "_ID1", k );
+
+	v[7] = RND * NW10;							// net wealth
 	
+	WRITES( cur, "_ID1", k );
+	WRITELS( cur, "_f1", f10, -1 );
+	WRITES( cur, "_RD", RD0 );					// initial R&D expenditure
+	WRITELS( cur, "_NW1", v[7], -1 );
+	WRITELS( cur, "_Deb1", v[7] * Deb10ratio, -1 );
+	INCR( "cEntry", v[7] * ( 1 - Deb10ratio ) );
+
 	// select associated bank
 	h = VS( cur3, "pickBank" );					// draw bank
 	cur5 = V_1A_COUNTRYS( p, banksPtr, h ); 	// bank object
@@ -393,7 +409,7 @@ CYCLES( cur1, cur, "Firm1" )
 
 	cur5 = ADDOBJS( cur5, "Client1" );			// add to bank client list
 	ADDHOOKS( cur5, CLIENTBHK );
-	WRITES( cur5, "IDc1", k );					// update object
+	WRITES( cur5, "_IDc1", k );					// update object
 	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
@@ -417,15 +433,22 @@ CYCLES( cur2, cur, "Firm2" )
 	v[8] = v[7] + p10 * j + p20 * N0;			// total initial expenses
  
 	WRITES( cur, "_ID2", k );
+	WRITELS( cur, "_f2", f20, -1 );
+	WRITELS( cur, "_f2", f20, -2 );
 	WRITES( cur, "_life2cycle", 2 );			// incumbent firm
 	WRITELS( cur, "_mu2", mu20, -1 );
+	WRITELS( cur, "_p2", p20, -1 );
 	WRITELS( cur, "_K", j * m2, -1 );
 	WRITELS( cur, "_N", N0, -1 );
+	WRITELS( cur, "_s2avg", sV0, -1 );
 	WRITELS( cur, "_NW2", v[7], -1 );
 	WRITELS( cur, "_Deb2", v[8] * Deb20ratio, -1 );
+	WRITE_ARG_EXT( KScountry, b, b0, k );		// pre-change payback
+	INCR( "cEntry", v[8] * ( 1 - Deb20ratio ) );
 	
-	// update total accumulated equity 
-	INCRS( SECSTL0, "eq2acc", v[8] * ( 1 - Deb20ratio ) );
+	WRITELS( cur, "_f2leg", f20, -1 );
+	WRITELS( cur, "_p2leg", p20, -1 );
+	WRITELS( cur, "_Nleg", N0, -1 );
 	
 	// set past demand perceived to form expectations
 	for ( i = 1; i <= 4; ++i )
@@ -439,13 +462,6 @@ CYCLES( cur2, cur, "Firm2" )
 	else
 		WRITES( cur, "_postChg", 1 );			// post change type firm
 	
-	// legacy code lagged values
-	WRITELS( cur, "_f2leg", f20, -1 );
-	WRITELS( cur, "_p2leg", p20, -1 );
-	WRITELS( cur, "_Nleg", N0, -1 );
-	WRITELS( cur, "_s2avg", sV0, -1 );
-	WRITE_ARG_EXT( KScountry, b, b0, k );		// pre-change payback
-	
 	// select associated bank
 	h = VS( cur3, "pickBank" );					// draw bank
 	cur5 = V_1A_COUNTRYS( p, banksPtr, h ); 	// bank object
@@ -455,7 +471,7 @@ CYCLES( cur2, cur, "Firm2" )
 	
 	cur5 = ADDOBJS( cur5, "Client2" );			// add to bank client list
 	ADDHOOKS( cur5, CLIENTBHK );
-	WRITES( cur5, "IDc2", k );					// update object
+	WRITES( cur5, "_IDc2", k );					// update object
 	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
@@ -463,13 +479,13 @@ CYCLES( cur2, cur, "Firm2" )
 	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
 	cur7 = ADDOBJS( cur6, "Client" );			// add to supplier client list
 	ADDHOOKS( cur7, CLIENTHK );
-	WRITES( cur7, "IDc", k );					// update object
+	WRITES( cur7, "_IDc", k );					// update object
 	WRITES( cur7, "_tSel", 1 );
 	WRITE_HOOKS( cur7, FIRM2, cur );			// pointer back to client
 	
 	cur8 = SEARCHS( cur, "Brochure" );			// add to firm brochure list
 	ADDHOOKS( cur8, BROCHHK );
-	WRITES( cur8, "IDs", VS( cur6, "_ID1" ) );	// update object
+	WRITES( cur8, "_IDs", VS( cur6, "_ID1" ) );	// update object
 	WRITE_HOOKS( cur8, FIRM1, cur6 );			// pointer to supplier
 	WRITE_HOOKS( cur8, CLIENT, cur7 );			// pointer to supplier client list
 	WRITE_HOOKS( cur7, BROCH, cur8 );			// pointer to client brochure list
@@ -667,20 +683,20 @@ Rescale market shares to ensure adding to 1.
 v[0] = v[1] = j = 0;							// accumulators
 CYCLE( cur, "Firm2" )
 	if ( ! VS( cur, "_entrant2leg" ) )				// consider only operating firms
-		v[1] += VS( cur, "_f2e" );				// check if m.s. adds up to 1	
+		v[1] += VS( cur, "_f2" );				// check if m.s. adds up to 1	
 	else
-		VS( cur, "_f2e" );						// simply make sure updating now
+		VS( cur, "_f2" );						// simply make sure updating now
 
 CYCLE( cur, "Firm2" )							// do first rescale round
 	if ( ! VS( cur, "_entrant2leg" ) )				// consider only operating firms
 	{
-		v[2] = VS( cur, "_f2e" ) / v[1];		// rescaled market share
-		WRITES( cur, "_f2e", v[2] );			// save updated m.s.
+		v[2] = VS( cur, "_f2" ) / v[1];		// rescaled market share
+		WRITES( cur, "_f2", v[2] );			// save updated m.s.
 		v[0] += v[2];							// check adding up to 1 again
 		j++;
 	}
 	else
-		WRITES( cur, "_f2e", 0 );				// make sure m.s. is zero
+		WRITES( cur, "_f2", 0 );				// make sure m.s. is zero
 
 RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
 
@@ -726,13 +742,31 @@ for ( it2 = EXEC_EXTS( PARENT, KScountry, op2, begin );
 }
 
 CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
-	WRITES( cur, "_f2e", DO_EXTS( PARENT, KScountry, f2, 1, VS( cur, "_ID2" ) ) );
+	WRITES( cur, "_f2", DO_EXTS( PARENT, KScountry, f2, 1, VS( cur, "_ID2" ) ) );
 
 // average absolute error
 RESULT( ( fabs( v[1] ) + fabs( v[2] ) + fabs( v[3] ) ) / 3 - 1 )
 
 
 /*========== BRIDGES TO EXISTING VARIABLES IN K+S (COUNTRY LEVEL) ============*/
+
+EQUATION( "Aleg" )
+/*
+Average productivity.
+*/
+RESULT( DO_EXT( KScountry, Am, 1 ) )
+
+EQUATION( "Cleg" )
+/*
+Nominal aggregated Consumption.
+*/
+RESULT( V_EXT( KScountry, C ) )
+
+EQUATION( "CrLeg" )
+/*
+Real aggregated Consumption.
+*/
+RESULT( V_EXT( KScountry, Creal ) )
 
 EQUATION( "DebLeg" )
 /*
@@ -746,11 +780,41 @@ Government deficit.
 */
 RESULT( V_EXT( KScountry, Def ) )
 
+EQUATION( "Gleg" )
+/*
+Government expenditure (exogenous demand).
+*/
+RESULT( DO_EXT( KScountry, G, 1 ) )
+
+EQUATION( "GDPleg" )
+/*
+Gross Domestic Product (expenditure approach).
+*/
+RESULT( DO_EXT( KScountry, GDP1, 1 ) )
+
 EQUATION( "GDPnomLeg" )
 /*
 Gross Domestic Product in monetary terms.
 */
 RESULT( V_EXT( KScountry, GDPnom ) )
+
+EQUATION( "IrLeg" )
+/*
+Real aggregated investment.
+*/
+RESULT( V_EXT( KScountry, Ireal ) )
+
+EQUATION( "Nleg" )
+/*
+Total Inventories.
+*/
+RESULT( V_EXT( KScountry, Ntot ) )
+
+EQUATION( "SavLeg" )
+/*
+Current consumers savings (unfulfilled consumption).
+*/
+RESULT( V_EXT( KScountry, Sav ) )
 
 EQUATION( "SavAccLeg" )
 /*
@@ -758,6 +822,24 @@ Accumulated consumers savings (unfulfilled consumption).
 Does not include current period savings (Sav).
 */
 RESULT( V_EXT( KScountry, SavAcc ) )
+
+EQUATION( "TaxLeg" )
+/*
+Government tax income.
+*/
+RESULT( DO_EXT( KScountry, Tax, 1 ) )
+
+EQUATION( "cEntryLeg" )
+/*
+Entry investment in both sectors for the period.
+*/
+RESULT( V_EXT( KScountry, cEntry ) )
+
+EQUATION( "cExitLeg" )
+/*
+Exit costs in both sectors for the period.
+*/
+RESULT( V_EXT( KScountry, cExit ) )
 
 EQUATION( "dAleg" )
 /*
@@ -776,6 +858,12 @@ if ( v[0] > 0 && v[1] > 0 )
 else
 	v[0] = 0.0;
 RESULT( v[0] )
+
+EQUATION( "dNleg" )
+/*
+Changes (delta) in Inventories.
+*/
+RESULT( V_EXT( KScountry, dNtot ) )
 
 
 /*=========== BRIDGES TO EXISTING VARIABLES IN K+S (SECTOR LEVEL) ============*/
@@ -822,6 +910,12 @@ Consumption Price Index.
 */
 RESULT( DO_EXTS( PARENT, KScountry, CPI, 1 ) )
 
+EQUATION( "D2leg" )
+/*
+Total Demand for sector 2.
+*/
+RESULT( V_EXTS( PARENT, KScountry, D2tot ) )
+
 EQUATION( "F2leg" )
 /*
 Number of operating firms in sector 2.
@@ -833,6 +927,12 @@ EQUATION( "L2d0leg" )
 Desired labor demand for sector 2 (before shortages).
 */
 RESULT( V_EXTS( PARENT, KScountry, L2dTot ) )
+
+EQUATION( "SIrLeg" )
+/*
+Real total Substitution Investment.
+*/
+RESULT( V_EXTS( PARENT, KScountry, SItot ) )
 
 EQUATION( "dCPIleg" )
 /*
@@ -848,24 +948,6 @@ RESULT( DO_EXTS( PARENT, KScountry, w, 2 ) )
 
 
 /*========= BRIDGES TO EXISTING VARIABLES IN K+S (MACRO STATISTICS) ==========*/
-
-EQUATION( "Aleg" )
-/*
-Average productivity.
-*/
-RESULT( DO_EXTS( GRANDPARENT, KScountry, Am, 1 ) )
-
-EQUATION( "Cleg" )
-/*
-Nominal aggregated Consumption.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, C ) )
-
-EQUATION( "CrLeg" )
-/*
-Real aggregated Consumption.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Creal ) )
 
 EQUATION( "DebGDPleg" )
 /*
@@ -885,53 +967,11 @@ Total dividends paid by firms.
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, DivTot, 1 ) )
 
-EQUATION( "GDPleg" )
-/*
-Gross Domestic Product (expenditure approach).
-*/
-RESULT( DO_EXTS( GRANDPARENT, KScountry, GDP1, 1 ) )
-
 EQUATION( "GbailLeg" )
 /*
 Government expenditure with bailouts (banks and consumers).
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, Gbail ) )
-
-EQUATION( "Gleg" )
-/*
-Government expenditure (exogenous demand).
-*/
-RESULT( DO_EXTS( GRANDPARENT, KScountry, G, 1 ) )
-
-EQUATION( "IrLeg" )
-/*
-Real aggregated investment.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Ireal ) )
-
-EQUATION( "Nleg" )
-/*
-Total Inventories.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Ntot ) )
-
-EQUATION( "SavLeg" )
-/*
-Current consumers savings (unfulfilled consumption).
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, Sav ) )
-
-EQUATION( "TaxLeg" )
-/*
-Government tax income.
-*/
-RESULT( DO_EXTS( GRANDPARENT, KScountry, Tax, 1 ) )
-
-EQUATION( "dNleg" )
-/*
-Changes (delta) in Inventories.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, dNtot ) )
 
 
 /*======= BRIDGES TO EXISTING VARIABLES IN K+S (SECTORAL STATISTICS) =========*/
@@ -947,12 +987,6 @@ EQUATION( "D1leg" )
 Total Demand for sector 1.
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, D1tot ) )
-
-EQUATION( "D2leg" )
-/*
-Total Demand for sector 2.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, D2tot ) )
 
 EQUATION( "Deb1leg" )
 /*
@@ -1036,7 +1070,7 @@ Total Profits of sector 2.
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, Pi2tot ) )
 
-EQUATION( "Q1leg" )
+EQUATION( "Q1eLeg" )
 /*
 Total Production of sector 1 (real).
 */
@@ -1053,24 +1087,6 @@ EQUATION( "S2leg" )
 Total sales of sector 2.
 */
 RESULT( V_EXTS( GRANDPARENT, KScountry, S2tot ) )
-
-EQUATION( "SIrLeg" )
-/*
-Real total Substitution Investment.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, SItot ) )
-
-EQUATION( "cEntryLeg" )
-/*
-Entry investment in both sectors for the period.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, cEntry ) )
-
-EQUATION( "cExitLeg" )
-/*
-Exit costs in both sectors for the period.
-*/
-RESULT( V_EXTS( GRANDPARENT, KScountry, cExit ) )
 
 EQUATION( "mu2avgLeg" )
 /*
@@ -1144,7 +1160,7 @@ Number of buying clients of a firm in sector 1
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, nclient, 1, V( "_ID1" ) ) )
 
-EQUATION( "_LD1dLeg" )
+EQUATION( "_L1dLeg" )
 /*
 Total desired workers (production + R&D) in firm in sector 1
 */
@@ -1156,7 +1172,13 @@ Net wealth (free cash) of a firm in sector 1
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, NW1, 1, V( "_ID1" ) ) )
 
-EQUATION( "_Q1leg" )
+EQUATION( "_Pi1leg" )
+/*
+Profit of a firm in sector 1
+*/
+RESULT( DO_EXTS( GRANDPARENT, KScountry, Pi1, V( "_ID1" ) ) )
+
+EQUATION( "_Q1eLeg" )
 /*
 Size of a firm (output) in sector 1.
 */
@@ -1206,6 +1228,12 @@ Effective demand (delivered) for a firm in sector 2
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, D2, 1, V( "_ID2" ) ) )
 
+EQUATION( "_D2eLeg" )
+/*
+Expected demand of a firm in sector 2
+*/
+RESULT( DO_EXTS( GRANDPARENT, KScountry, De, 1, V( "_ID2" ) ) )
+
 EQUATION( "_D2pLeg" )
 /*
 Potential demand (consumer requests) for a firm in sector 2
@@ -1217,12 +1245,6 @@ EQUATION( "_Deb2leg" )
 Stock of bank debt of a firm in sector 2
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, Deb2, 1, V( "_ID2" ) ) )
-
-EQUATION( "_DeLeg" )
-/*
-Expected demand of a firm in sector 2
-*/
-RESULT( DO_EXTS( GRANDPARENT, KScountry, De, 1, V( "_ID2" ) ) )
 
 EQUATION( "_EIleg" )
 /*
@@ -1273,7 +1295,7 @@ Effective production volume for a firm in sector 2 (after financial, macro labor
 */
 RESULT( DO_EXTS( GRANDPARENT, KScountry, Q2, 1, V( "_ID2" ) ) )
 
-EQUATION( "_QdLeg" )
+EQUATION( "_Q2dLeg" )
 /*
 Desired production volume for a firm in sector 2 (after financial & macro labor
 constraints)

@@ -47,199 +47,13 @@ else											// no vintage assigned
 		v[1] = 1; 								// no vintage skills effect
 
 	if ( h > 1 )								// use normalized tenure skills?
-		v[1] *= V( "_sT" ) / VS( PARENT, "sTavg" );
+		v[1] *= V( "_sT" ) / VLS( PARENT, "sTavg", 1 );
 }
 
 // worker effective productivity
 v[0] = v[1] * DO_EXTS( GRANDPARENT, KScountry, A, i + 1, j + 1 );
 
 RESULT( v[0] * VS( PARENT, "Lscale" ) )			// Qp = Aeff * scale
-
-
-EQUATION( "_vintage" )
-/*
-Current machine vintage being used by worker in the format tttt.ffff, where 
-tttt is the time of vintage launch and ffff is the firm (in sector 1) that 
-produced the machine. 
-Initial vintage allocation is done on hiring and then updated here.
-The match between workers and new machines is only approximate in this
-version of the model (to keep the production engine independent).
-*/
-
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0.0 );						// vintage = 0.0
-
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
-
-if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
-{
-	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );// yes: try adopt current vintage
-	i = T0( v[0] );
-	j = SUP( v[0] );
-	
-	if ( DO_EXTS( GRANDPARENT, KScountry, A, i, j ) <= 0 )
-		v[0] = CURRENT;							// except if supplier died
-}
-else
-	v[0] = CURRENT;								// no: keep current
-
-RESULT( v[0] )
-
-
-EQUATION( "_s" )
-/*
-Worker compounded skills in last period, due to the worker-level learning from
-vintage learning-by-doing (50%) and/or tenure experience (50%), according to
-how skills affect productivity (flagWorkerSkProd)
-*/
-
-// use correct skills affecting productivity
-switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
-{
-	case 0:										// skills don't affect product.
-	default:
-		v[0] = 1;
-		break;
-		
-	case 1:										// only vintage skills count
-		v[0] = V( "_sV" );
-		break;
-		
-	case 2:										// only tenure skills count
-		v[0] = V( "_sT" ) / VS( PARENT, "sTavg" );	// normalized tenure skills
-		break;
-	
-	case 3:										// both skills count
-		v[0] = V( "_sV" ) * V( "_sT" ) / VS( PARENT, "sTavg" );
-		break;
-}
-
-RESULT( v[0] )
-
-
-EQUATION( "_sV" )
-/*
-Worker skills in last period, due to technology vintage learning-by-using.
-Vintage skills are in the [0,1] range.
-*/
-
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-if ( i == 0 || i == 2 )							// no learning by vintage mode?
-	END_EQUATION( 1 );							// skills = 1
-
-v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
-if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
-	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
-
-v[2] = VL( "_CQ", 1 );
-
-if ( v[2] == 0 )								// no production yet
-	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
-						  T0( v[1] ) - 1, SUP( v[1] ) - 1, sVp );
-												// start with public skills
-else
-	v[0] = CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
-					 CURRENT * ( 1 - CURRENT );
-												// update skills
-RESULT( v[0] )
-
-
-EQUATION( "_sT" )
-/*
-Worker skills in last period, due to tenure learning-by-doing.
-Tenure skills are >= 1 and unbounded.
-*/
-
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-if ( i == 0 || i == 1 )							// no learning by tenure mode?
-	END_EQUATION( 1 );							// skills = 1
-	
-if ( V( "_age" ) == 1 )							// just "born"?
-	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
-
-v[1] = VS( PARENT, "tauT" );					// tenure learning rate
-v[2] = VS( PARENT, "tauU" );					// unemployment de-learning rate
-v[3] = VS( PARENT, "tauG" );					// gov-training learning rate
-
-switch ( ( int ) V( "_employed" ) )				// employment status
-{
-	case 0:										// not employed
-		if ( VS( PARENT, "Gamma" ) > RND )		// under training this period?
-			v[0] = CURRENT * ( 1 + v[3] );		// training-increased skills
-		else
-			v[0] = CURRENT / ( 1 + v[2] );		// unemployment-decreased skills
-		break;
-	case 1:										// sector 1
-		switch ( ( int ) VS( GRANDPARENT, "flagLearn1" ) )
-		{
-			case 0:
-			default:
-				v[0] = CURRENT;					// keep skills
-				break;
-			case 1:
-				v[0] = CURRENT / ( 1 + v[2] );	// decrease skills as unemployed
-				break;
-			case 2:
-				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
-				break;
-			case 3:
-				v[0] = VLS( CAPMKTL2, "sT1min", 1 );// minimum skills in sector 1
-				break;
-		}
-		break;
-	case 2:										// sector 2
-		if ( V( "_justHired" ) )				// just hired in firm?
-		{		
-				cur = V_EXT( extWorker, employer2 );// pointer to employer
-				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
-		}
-		else									// already working
-			v[0] = CURRENT  * ( 1 + v[1] );		// increase skills
-}
-
-RESULT( max( v[0], VLS( PARENT, "sTmin", 1 ) ) )// minimum skills is current min
-
-
-EQUATION( "_age" )
-/*
-Worker working age. Accumulates age and make worker to reborn after retirement.
-New "born" worker goes immediately to the labor market under minimum skills.
-*/
-
-i = VS( PARENT, "Tr" );							// retirement age
-if ( i == 0 || CURRENT < i )					// lives until retirement if any
-	v[0] = CURRENT + 1;							// simply gets older
-else
-	v[0] = 1;									// new age is 1 ("reborn")
-
-RESULT( v[0] )
-
-
-EQUATION( "_searchProb" )
-/*
-Probability of searching for job in period (individual)
-*/
-
-// handle discouragement mode
-switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
-{
-	case 0:										// always search
-	default:
-		v[0] = 1;
-		break;
-
-	case 1:										// global search
-		v[0] = VS( PARENT, "searchProb" );
-		break;
-
-	case 2:										// individual search
-		v[1] = VS( PARENT, "lambda" );
-		v[2] = V( "_Tu" );						// periods unemployed
-		v[0] = v[1] * exp( - v[1] * v[2] );		// compute individual prob.
-		break;
-}
-
-RESULT( min( v[0], 1 ) )
 
 
 EQUATION( "_appl" )
@@ -364,11 +178,175 @@ if ( v[7] > 0 )
 RESULT( v[7] )
 
 
-EQUATION_DUMMY( "_discouraged", "_appl" )
+EQUATION( "_s" )
 /*
-Flag to indicate if worker is discouraged to search for a job in the period.
-Updated in '_appl'. 
+Worker compounded skills in last period, due to the worker-level learning from
+vintage learning-by-doing (50%) and/or tenure experience (50%), according to
+how skills affect productivity (flagWorkerSkProd)
 */
+
+// use correct skills affecting productivity
+switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
+{
+	case 0:										// skills don't affect product.
+	default:
+		v[0] = 1;
+		break;
+		
+	case 1:										// only vintage skills count
+		v[0] = V( "_sV" );
+		break;
+		
+	case 2:										// only tenure skills count
+		v[0] = V( "_sT" ) / VLS( PARENT, "sTavg", 1 );// normalized tenure skills
+		break;
+	
+	case 3:										// both skills count
+		v[0] = V( "_sV" ) * V( "_sT" ) / VLS( PARENT, "sTavg", 1 );
+		break;
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_sV" )
+/*
+Worker skills in last period, due to technology vintage learning-by-using.
+Vintage skills are in the [0,1] range.
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 2 )							// no learning by vintage mode?
+	END_EQUATION( 1 );							// skills = 1
+
+v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
+if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
+	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
+
+v[2] = VL( "_CQ", 1 );
+
+if ( v[2] == 0 )								// no production yet
+	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
+						  T0( v[1] ) - 1, SUP( v[1] ) - 1, sVp );
+												// start with public skills
+else
+	v[0] = CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
+					 CURRENT * ( 1 - CURRENT );
+												// update skills
+RESULT( v[0] )
+
+
+EQUATION( "_sT" )
+/*
+Worker skills in last period, due to tenure learning-by-doing.
+Tenure skills are >= 1 and unbounded.
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 1 )							// no learning by tenure mode?
+	END_EQUATION( 1 );							// skills = 1
+	
+if ( V( "_age" ) == 1 )							// just "born"?
+	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
+
+v[1] = VS( PARENT, "tauT" );					// tenure learning rate
+v[2] = VS( PARENT, "tauU" );					// unemployment de-learning rate
+v[3] = VS( PARENT, "tauG" );					// gov-training learning rate
+
+switch ( ( int ) V( "_employed" ) )				// employment status
+{
+	case 0:										// not employed
+		if ( VS( PARENT, "Gamma" ) > RND )		// under training this period?
+			v[0] = CURRENT * ( 1 + v[3] );		// training-increased skills
+		else
+			v[0] = CURRENT / ( 1 + v[2] );		// unemployment-decreased skills
+		break;
+	case 1:										// sector 1
+		switch ( ( int ) VS( GRANDPARENT, "flagLearn1" ) )
+		{
+			case 0:
+			default:
+				v[0] = CURRENT;					// keep skills
+				break;
+			case 1:
+				v[0] = CURRENT / ( 1 + v[2] );	// decrease skills as unemployed
+				break;
+			case 2:
+				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
+				break;
+			case 3:
+				v[0] = VLS( CAPMKTL2, "sT1min", 1 );// minimum skills in sector 1
+				break;
+		}
+		break;
+	case 2:										// sector 2
+		if ( V( "_justHired" ) )				// just hired in firm?
+		{		
+				cur = V_EXT( extWorker, employer2 );// pointer to employer
+				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
+		}
+		else									// already working
+			v[0] = CURRENT  * ( 1 + v[1] );		// increase skills
+}
+
+RESULT( max( v[0], VLS( PARENT, "sTmin", 1 ) ) )// minimum skills is current min
+
+
+EQUATION( "_searchProb" )
+/*
+Probability of searching for job in period (individual)
+*/
+
+// handle discouragement mode
+switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
+{
+	case 0:										// always search
+	default:
+		v[0] = 1;
+		break;
+
+	case 1:										// global search
+		v[0] = VS( PARENT, "searchProb" );
+		break;
+
+	case 2:										// individual search
+		v[1] = VS( PARENT, "lambda" );
+		v[2] = V( "_Tu" );						// periods unemployed
+		v[0] = v[1] * exp( - v[1] * v[2] );		// compute individual prob.
+		break;
+}
+
+RESULT( min( v[0], 1 ) )
+
+
+EQUATION( "_vintage" )
+/*
+Current machine vintage being used by worker in the format tttt.ffff, where 
+tttt is the time of vintage launch and ffff is the firm (in sector 1) that 
+produced the machine. 
+Initial vintage allocation is done on hiring and then updated here.
+The match between workers and new machines is only approximate in this
+version of the model (to keep the production engine independent).
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0.0 );						// vintage = 0.0
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
+{
+	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );// yes: try adopt current vintage
+	i = T0( v[0] );
+	j = SUP( v[0] );
+	
+	if ( DO_EXTS( GRANDPARENT, KScountry, A, i, j ) <= 0 )
+		v[0] = CURRENT;							// except if supplier died
+}
+else
+	v[0] = CURRENT;								// no: keep current
+
+RESULT( v[0] )
 
 
 EQUATION( "_w" )
@@ -490,31 +468,6 @@ v[0] = max( v[0], VS( PARENT, "wMinPol" ) );	// adjust if necessary
 RESULT( v[0] )
 
 
-EQUATION( "_wRes" )
-/*
-Reservation wage
-*/
-
-RESULT( VS( PARENT, "wU" ) )					// unemployed wage (benefit)
-
-
-EQUATION( "_wS" )
-/*
-Satisfacing wage
-*/
-
-j = VS( PARENT, "Ts" );							// wage memory
-
-if ( j == 0 )									// no memory?
-	END_EQUATION( V( "_wRes" ) )
-
-v[0] = 0;
-for ( i = 1; i <= j; ++i )
-	v[0] += VL( "_w", i );						// sum past wages
-
-RESULT( v[0] / j )
-
-
 EQUATION( "_wR" )
 /*
 Requested/required wage to accept job offer
@@ -550,22 +503,31 @@ if ( CURRENT > 0 && v[1] > 0 )
 RESULT( v[0] )
 
 
+EQUATION( "_wRes" )
+/*
+Reservation wage
+*/
+RESULT( VS( PARENT, "wU" ) )					// unemployed wage (benefit)
+
+
+EQUATION( "_wS" )
+/*
+Satisfacing wage
+*/
+
+j = VS( PARENT, "Ts" );							// wage memory
+
+if ( j == 0 )									// no memory?
+	END_EQUATION( V( "_wRes" ) )
+
+v[0] = 0;
+for ( i = 1; i <= j; ++i )
+	v[0] += VL( "_w", i );						// sum past wages
+
+RESULT( v[0] / j )
+
+
 /*============================ SUPPORT EQUATIONS =============================*/
-
-EQUATION_DUMMY( "_employed", "" )
-/*
-Flag to indicate if worker is employed at a firm in sector 1 (=1), 
-sector 2 (=2) or unemployed (=0).
-Updated in 'firing' and 'hiring'. 
-*/
-
-
-EQUATION_DUMMY( "_justHired", "" )
-/*
-Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire).
-Updated in 'hiring'. 
-*/
-
 
 EQUATION( "_B" )
 /*
@@ -583,11 +545,32 @@ v[2] = VS( cur, "_B2leg" );						// total bonuses paid by firm
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
 
-EQUATION_DUMMY( "_Tc", "" )
+EQUATION( "_CQ" )
 /*
-Number of periods of employment contract (can't be fired before end of contract).
-Updated in 'Le'. 
+Cumulated production with current technology
 */
+
+// check if worker changed machine vintage operated and reset the accumulator
+if ( V( "_vintage" ) != VL( "_vintage", 1 ) )
+	v[0] = 0;
+else
+	v[0] = CURRENT + V( "_Q" );
+
+RESULT( v[0] )
+
+
+EQUATION( "_Q" )
+/*
+Effective production in period (considering firm labor utilization).
+Result is already scaled from Qp.
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0 );							// no production
+
+cur = V_EXT( extWorker, employer2 );			// pointer to employer
+
+RESULT( V( "_Qp" ) * VS( cur, "_L2u" ) )		// Q = Qp * Lut
 
 
 EQUATION( "_Te" )
@@ -622,6 +605,21 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_age" )
+/*
+Worker working age. Accumulates age and make worker to reborn after retirement.
+New "born" worker goes immediately to the labor market under minimum skills.
+*/
+
+i = VS( PARENT, "Tr" );							// retirement age
+if ( i == 0 || CURRENT < i )					// lives until retirement if any
+	v[0] = CURRENT + 1;							// simply gets older
+else
+	v[0] = 1;									// new age is 1 ("reborn")
+
+RESULT( v[0] )
+
+
 EQUATION( "_dQp" )
 /*
 Worker productivity change rate (%)
@@ -638,29 +636,29 @@ v[0] = max( v[0], - v[1] * v[2] );
 RESULT( v[0] )
 
 
-EQUATION( "_Q" )
+/*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "_Tc", "" )
 /*
-Effective production in period (considering firm labor utilization).
-Result is already scaled from Qp.
+Number of periods of employment contract (can't be fired before end of contract).
+Updated in 'Le'. 
 */
 
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// no production
-
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
-
-RESULT( V( "_Qp" ) * VS( cur, "_L2u" ) )		// Q = Qp * Lut
-
-
-EQUATION( "_CQ" )
+EQUATION_DUMMY( "_discouraged", "_appl" )
 /*
-Cumulated production with current technology
+Flag to indicate if worker is discouraged to search for a job in the period.
+Updated in '_appl'. 
 */
 
-// check if worker changed machine vintage operated and reset the accumulator
-if ( V( "_vintage" ) != VL( "_vintage", 1 ) )
-	v[0] = 0;
-else
-	v[0] = CURRENT + V( "_Q" );
+EQUATION_DUMMY( "_employed", "" )
+/*
+Flag to indicate if worker is employed at a firm in sector 1 (=1), 
+sector 2 (=2) or unemployed (=0).
+Updated in 'firing' and 'hiring'. 
+*/
 
-RESULT( v[0] )
+EQUATION_DUMMY( "_justHired", "" )
+/*
+Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire).
+Updated in 'hiring'. 
+*/

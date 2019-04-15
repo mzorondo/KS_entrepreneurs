@@ -162,7 +162,7 @@ Matrix Ld1{2, F1max};			// Domanda di lavoro effective (after shortage adjustmen
 Matrix nclient{10, F1max};		// Numero clienti (up to last ten periods)
 
 RowVector Q1{F1max};			// Produzione (after labor shortage & financial constraint)
-RowVector Qd1{F1max};			// Produzione desiderata (after financial constraint)
+RowVector Q1d{F1max};			// Produzione desiderata (after financial constraint)
 RowVector D1{F1max};			// Domanda
 RowVector A1{F1max};			// Produttivita
 RowVector A1inn{F1max};			// Produttivita processo innovazione 
@@ -213,7 +213,7 @@ Matrix S2{2, F2max};			// Fatturato
 Matrix Deb2{2, F2max};			// Stock debito
 Matrix p2{2, F2max};			// Prezzo
 Matrix mu2{2, F2max};			// Vettore mark-up
-Matrix L2d{2, F2max};			// Domanda di lavoro effective (after shortage adjustment)
+Matrix Ld2{2, F2max};			// Domanda di lavoro effective (after shortage adjustment)
 
 ColumnVector Em2{2};			// Competitivita media settore manifatturiero
 

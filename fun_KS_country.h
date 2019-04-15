@@ -10,7 +10,259 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "C" )
+/*
+Nominal (monetary terms) aggregated consumption
+*/
+
+i = V( "flagTax" );										// taxation rule
+v[1] = V( "tr" );										// tax rate
+
+// workers' income (wages this period and past period bonuses)
+v[0] = VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + VLS( CONSMKTL0, "B2", 1 );
+
+if ( i == 1 )
+	v[0] *= 1 - v[1];									// apply tax to workers
+
+// capitalists' income (past period dividends)
+v[0] += VLS( CAPMKTL0, "Div1", 1 ) + VLS( CONSMKTL0, "Div2", 1 ) + 
+		VLS( FINMKTL0, "DivB", 1 );
+
+if ( i == 2 )
+	v[0] *= 1 - v[1];									// apply tax to all
+
+// entry (equity) / exit (net cash) cost/credit incurred by the public (households)
+v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
+
+// government expenditure
+v[0] += V( "G" );
+
+v[2] = MULT( "SavAcc", 1 + VS( FINMKTL0, "rD" ) );		// update savings
+
+switch ( ( int ) V( "flagCons" ) )						// handle past savings
+{
+	case 0:												// ignore unfilled past demand
+		break;
+		
+	case 1:												
+		// spend all savings, deducted from entry/exit public costs
+		v[0] += v[2];
+		WRITE( "SavAcc", 0 );
+		break;
+		
+	case 2:
+	default:
+		// slow spend of unfulfilled past consumption is necessary to avoid
+		// economy overheating, so recover up to a limit of current consumption
+		v[3] = v[0] * V( "Crec" );						// max recover limit
+		
+		if ( v[2] <= v[3] )								// fit in limit?
+		{
+			v[0] += v[2];								// yes: use all savings
+			WRITE( "SavAcc", 0);
+		}
+		else
+		{
+			v[0] += v[3];								// no: spend the limit
+			INCR( "SavAcc", - v[3] );					// update forced savings
+		}
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "G" )
+/*
+Government expenditure (exogenous demand)
+*/
+
+i = V( "flagGovExp" );									// type of govt. exped.
+v[1] = VS( LABMKTL0, "Gamma" );							// training coverage
+v[2] = VS( LABMKTL0, "GammaCost" );						// training rel. unit cost
+v[3] = VS( LABMKTL0, "wAvgEmp" );						// average wage
+v[4] = VS( LABMKTL0, "Le" );							// labor available
+v[5] = VS( CAPMKTL0, "L1" ) + VS( CONSMKTL0, "L2" );	// labor employed
+
+if ( i == 0 )											// work-or-die + min
+	// minimum income plus training costs
+	v[0] = ( v[4] - v[5] ) * ( VS( LABMKTL0, "w0min" ) + v[3] * v[2] * v[1] );	
+else
+{		
+	if ( i == 1 )										// growing g. expenditure
+		// do fixed public spending or minimum to cover training
+		v[0] = max( ( 1 + V( "gG" ) ) * CURRENT, 
+					( v[4] - v[5] ) * v[3] * v[2] * v[1] );
+	else												// unemployment benefit
+	{
+		// pay unemployment benefit plus training costs
+		v[0] = ( v[4] - v[5] ) * v[3] * ( VS( FINMKTL0, "phi" ) + v[2] * v[1] );
+		
+		// if government has an accumulated surplus, it may spend it 
+		v[6] = VL( "Deb", 1 );
+		if ( i == 3 && v[6] < 0 )
+		{
+			v[7] = max( 0, - VL( "Def", 1 ) );			// limit to cur. superavit
+			if ( - v[6] > v[7] )
+			{
+				v[0] += v[7];							// cap to current sup.
+				INCR( "Deb", v[7] );					// discount from surplus
+			}
+			else
+			{
+				v[0] += - v[6];							// spend all surplus
+				WRITE( "Deb", 0 );						// zero surplus
+			}
+		}
+	}
+}
+
+RESULT( v[0] )
+
+
 /*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "A" )
+/*
+Overall productivity
+*/
+
+// labor in production
+v[1] = VS( CAPMKTL0, "L1" ) + VS( CONSMKTL0, "L2" ) - 	// total labor employed	
+	   SUMS( CAPMKTL0, "_L1rd" );						// total R&D labor
+v[2] = VS( CAPMKTL0, "m1" );							// worker output scale
+
+v[0] = 0;												// productivity accum.
+
+CYCLES( CAPMKTL0, cur, "Firm1" )						// capital-good firms
+{
+	v[3] = VS( cur, "_L1" ) - VS( cur, "_L1rd" );		// production workers
+	v[0] += VS( cur, "_Btau" ) * v[2] * v[3] / v[1];	// firm productivity
+}
+
+CYCLES( CONSMKTL0, cur, "Firm2" )						// consumer-good firms
+{
+	v[3] = VS( cur, "_L2" );							// production workers
+	v[0] += VS( cur, "_A2" ) * v[3] / v[1];
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "Cr" )
+/*
+Real aggregated consumption
+*/
+RESULT( V( "C" ) / VS( CONSMKTL0, "CPI" ) )
+
+
+EQUATION( "Deb" )
+/*
+Accumulated government debt
+*/
+RESULT( CURRENT + V( "Def" ) )
+
+
+EQUATION( "Def" )
+/*
+Government current deficit (negative if superavit)
+*/
+
+// force debt update, as it may have been already updated in 'C'
+RECALC( "Deb" );										
+
+// interest paid by central bank on bank reserves
+v[1] = VS( FINMKTL0, "rRes" ) * VLS( FINMKTL0, "Depo", 1 );
+
+RESULT( V( "G" ) + v[1] + VLS( FINMKTL0, "GbailB", 1 ) - VL( "Tax", 1 ) )
+
+
+EQUATION( "GDP" )
+/*
+Gross domestic product (real terms)
+*/
+RESULT( VS( CAPMKTL0, "Q1e" ) + VS( CONSMKTL0, "Q2e" ) )
+
+
+EQUATION( "Ir" )
+/*
+Real aggregated investment
+*/
+RESULT( VS( CAPMKTL0, "Q1e" ) )
+
+
+EQUATION( "N" )
+/*
+Total inventories
+*/
+RESULT( SUMS( CONSMKTL0, "_N" ) )						// add firms inventories
+
+
+EQUATION( "Sav" )
+/*
+Residual nominal consumption in period (forced savings)
+*/
+
+// unfilled demand=forced savings
+v[0] = V( "C" ) - VS( CONSMKTL0, "D2" ) * VS( CONSMKTL0, "CPI" );
+
+INCR( "SavAcc", v[0] );									// update accumulated
+
+RESULT( V( "C" ) - VS( CONSMKTL0, "D2" ) * VS( CONSMKTL0, "CPI" ) )
+
+
+EQUATION( "Tax" )
+/*
+Government tax income
+*/
+
+i = V( "flagTax" );										// taxation rule
+
+v[1] = 0;												// taxable income acc.
+
+if ( i >= 1 )											// tax workers' income?
+	v[1] += VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + VS( CONSMKTL0, "B2" );
+
+if ( i >= 2 )											// tax capitalists' income?
+	v[1] += VS( CAPMKTL0, "Div1" ) + VS( CONSMKTL0, "Div2" ) + VS( FINMKTL0, "DivB" );
+
+// compute household's taxes plus firms' taxes
+v[0] = v[1] * V( "tr" ) + VS( CAPMKTL0, "Tax1" ) + VS( CONSMKTL0, "Tax2" );								// apply tax to all
+
+RESULT( v[0] )
+
+
+EQUATION( "dA" )
+/*
+Overall productivity (log) growth rate
+*/
+RESULT( log( V( "A" ) ) - log( VL( "A", 1 ) ) )
+
+
+EQUATION( "dGDP" )
+/*
+Gross domestic product (log) growth rate
+*/
+RESULT( log( V( "GDP" ) ) - log( VL( "GDP", 1 ) ) )
+
+
+EQUATION( "dN" )
+/*
+Change in total inventories
+*/
+RESULT( V( "N" ) - VL( "N", 1 ) )
+
+
+EQUATION( "entryExit" )
+/*
+Perform the entry and exit process in all sectors
+*/
+
+// reset entry/exit cost/credit
+WRITE( "cEntry", 0 );
+WRITE( "cExit", 0 );
+
+RESULT( VS( CAPMKTL0, "entryExit1" ) + VS( CONSMKTL0, "entryExit2" ) )
+
 
 EQUATION( "feedLaborMkt" )
 /*
@@ -71,7 +323,7 @@ CYCLES( CAPMKTL0, cur, "Firm1" )						// sector 1 firms
 {
 	i = VS( cur, "_ID1" );								// firm ID
 	WRITE_ARG_EXT( KScountry, w1, v[7], i );			// average wage
-	WRITE_ARG_EXT( KScountry, W1, VS( cur, "_W1" ), i );// total firm wages
+	WRITE_ARG_EXT( KScountry, W1, VS( cur, "_W1leg" ), i );// total firm wages
 }
 
 VS( CONSMKTL0, "f2avg" );								// make sure m.s. are rescaled
@@ -83,9 +335,9 @@ CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 	j = VS( cur, "_ID2" );								// firm ID
 	WRITE_ARG_EXT( KScountry, A2p, VS( cur, "_A2e" ), j );// avg. firm prod.
 	WRITE_ARG_EXT( KScountry, E2, VS( cur, "_E" ), 1, j );// firm competitiveness
-	WRITE_ARG_EXT( KScountry, L2d, VS( cur, "_L2" ), 1, j );// firm eff. labor
+	WRITE_ARG_EXT( KScountry, Ld2, VS( cur, "_L2" ), 1, j );// firm eff. labor
 	WRITE_ARG_EXT( KScountry, Q2, VS( cur, "_Q2eLeg" ), 1, j );// firm eff. prod.
-	WRITE_ARG_EXT( KScountry, f2, VS( cur, "_f2e" ), 1, j );// firm market share
+	WRITE_ARG_EXT( KScountry, f2, VS( cur, "_f2" ), 1, j );// firm market share
 	WRITE_ARG_EXT( KScountry, s2, VS( cur, "_s2avg" ), j );// avg. firm comp. skills
 	WRITE_ARG_EXT( KScountry, w2, VS( cur, "_w2avg" ), j );// firm avg. wage
 	WRITE_ARG_EXT( KScountry, W2, VS( cur, "_W2" ), j ); // total firm wages
@@ -168,6 +420,27 @@ else
 	v[0] = 0;									// no change
 
 RESULT( v[0] )
+
+
+/*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "SavAcc", "" )
+/*
+Accumulated nominal consumption from previous periods (forced savings)
+Updated in 'C', 'Sav'
+*/
+
+EQUATION_DUMMY( "cEntry", "" )
+/*
+Entry costs (from equity) in current period in both sectors
+Updated in 'initCountry', 'entryExit1', 'entryExit2'
+*/
+
+EQUATION_DUMMY( "cExit", "" )
+/*
+Exit credits (from net cash) in current period in both sectors
+Updated in 'entryExit1', 'entryExit2'
+*/
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

@@ -94,112 +94,10 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_PiB" )
-/*
-Bank profits (losses)
-*/
-
-k = V( "_IDb" );								// bank ID
-v[1] = V( "_fd" );								// desired market share
-v[2] = VL( "_BadDeb", 1 );						// bad debt in period
-v[3] = VS( PARENT, "rD" );						// interest on deposits
-v[4] = VS( PARENT, "rRes" );					// interest on reserves
-v[5] = VS( PARENT, "rDeb" );					// interest on debt
-v[6] = VS( PARENT, "dB" );						// dividend rate
-v[7] = VS( PARENT, "kB" );						// interest scaling
-v[8] = VS( GRANDPARENT, "tr" );					// tax rate
-v[9] = VLS( GRANDPARENT, "SavAccLeg", 1 );			// acc. worker savings
-
-v[10] = v[1] * v[9];							// workers deposits
-
-v[11] = v[13] = 0;								// loans/interest accum.
-i = 0;											// clients accumulator
-
-// results with capital-good firms
-CYCLES( CAPMKTL2, cur, "Firm1" )
-	if ( VS( cur, "_bank1" ) == k )				// just this bank clients
-	{
-		++i;									// +1 client
-		v[10] += VLS( cur, "_NW1leg", 1 );			// firm net worth (cash)
-		
-		// compute the firm-specific interest expense
-		j = VS( cur, "_qc1" );					// firm credit class
-		v[11] += v[12] = VLS( cur, "_Deb1leg", 1 );	// firm debt
-		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );	// interest paid
-	}
-
-// results with consumer-good firms
-CYCLES( CONSMKTL2, cur, "Firm2" )
-	if ( VS( cur, "_bank2" ) == k )				// just this bank clients
-	{
-		++i;									// +1 client
-		v[10] += VLS( cur, "_NW2leg", 1 );			// firm net worth (cash)
-		
-		// compute the firm-specific interest expense
-		j = VS( cur, "_qc2" );					// firm credit class
-		v[11] += v[12] = VLS( cur, "_Deb2leg", 1 );	// firm debt
-		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );	// interest paid
-	}
-
-v[14] = ( v[4] - v[3] ) * v[10] + v[13] - v[2];	// gross profit (loss)
-
-if ( v[14] > 0 )
-{
-	v[15] = v[6] * v[14] * ( 1 - v[8] );		// paid dividends
-	v[16] = v[8] * v[14];						// paid taxes
-}
-else
-	v[15] = v[16] = 0;							// no dividends/taxes
-
-WRITE( "_Depo", v[10] );						// update deposits
-WRITE( "_Loans", v[11] );						// update loans
-WRITE( "_Cl", i );								// update clients #
-WRITE( "_DivB", v[15] );						// update dividends
-WRITE( "_TaxB", v[16] );						// update taxes
-
-RESULT( v[14] - v[15] - v[16] )					// net profit (loss)
-
-
-EQUATION_DUMMY( "_Depo", "_PiB" )
-/*
-Bank reserves (deposits on Central Bank).
-Updated in '_PiB'.
-*/
-
-
-EQUATION_DUMMY( "_Loans", "_PiB" )
-/*
-Bank loans (non-defaulted).
-Updated in '_PiB'.
-*/
-
-
-EQUATION_DUMMY( "_Cl", "_PiB" )
-/*
-Number of bank clients.
-Updated in '_PiB'.
-*/
-
-
-EQUATION_DUMMY( "_DivB", "_PiB" )
-/*
-Bank distributed dividends.
-Updated in '_PiB'.
-*/
-
-
-EQUATION_DUMMY( "_TaxB", "_PiB" )
-/*
-Bank tax paid.
-Updated in '_PiB'.
-*/
-
-
 EQUATION( "_BadDeb" )
 /*
 Bank bad debt (defaults) on the period
 */
-
 RESULT( V_1A_COUNTRYS( GRANDPARENT, BadDeb, ( int ) V( "_IDb" ) ) )	
 
 
@@ -233,11 +131,106 @@ else
 RESULT( v[0] )	
 
 
+EQUATION( "_PiB" )
+/*
+Bank profits (losses)
+*/
+
+k = V( "_IDb" );								// bank ID
+v[1] = V( "_fd" );								// desired market share
+v[2] = VL( "_BadDeb", 1 );						// bad debt in period
+v[3] = VS( PARENT, "rD" );						// interest on deposits
+v[4] = VS( PARENT, "rRes" );					// interest on reserves
+v[5] = VS( PARENT, "rDeb" );					// interest on debt
+v[6] = VS( PARENT, "dB" );						// dividend rate
+v[7] = VS( PARENT, "kB" );						// interest scaling
+v[8] = VS( GRANDPARENT, "tr" );					// tax rate
+v[9] = VLS( GRANDPARENT, "SavAccLeg", 1 );		// acc. worker savings
+
+v[10] = v[1] * v[9];							// workers deposits
+
+v[11] = v[13] = 0;								// loans/interest accum.
+i = 0;											// clients accumulator
+
+// results with capital-good firms
+CYCLES( CAPMKTL2, cur, "Firm1" )
+	if ( VS( cur, "_bank1" ) == k )				// just this bank clients
+	{
+		++i;									// +1 client
+		v[10] += VLS( cur, "_NW1leg", 1 );		// firm net worth (cash)
+		
+		// compute the firm-specific interest expense
+		j = VS( cur, "_qc1" );					// firm credit class
+		v[11] += v[12] = VLS( cur, "_Deb1leg", 1 );	// firm debt
+		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );	// interest paid
+	}
+
+// results with consumer-good firms
+CYCLES( CONSMKTL2, cur, "Firm2" )
+	if ( VS( cur, "_bank2" ) == k )				// just this bank clients
+	{
+		++i;									// +1 client
+		v[10] += VLS( cur, "_NW2leg", 1 );		// firm net worth (cash)
+		
+		// compute the firm-specific interest expense
+		j = VS( cur, "_qc2" );					// firm credit class
+		v[11] += v[12] = VLS( cur, "_Deb2leg", 1 );	// firm debt
+		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );	// interest paid
+	}
+
+v[14] = ( v[4] - v[3] ) * v[10] + v[13] - v[2];	// gross profit (loss)
+
+if ( v[14] > 0 )
+{
+	v[15] = v[6] * v[14] * ( 1 - v[8] );		// paid dividends
+	v[16] = v[8] * v[14];						// paid taxes
+}
+else
+	v[15] = v[16] = 0;							// no dividends/taxes
+
+WRITE( "_Depo", v[10] );						// update deposits
+WRITE( "_Loans", v[11] );						// update loans
+WRITE( "_Cl", i );								// update clients #
+WRITE( "_DivB", v[15] );						// update dividends
+WRITE( "_TaxB", v[16] );						// update taxes
+
+RESULT( v[14] - v[15] - v[16] )					// net profit (loss)
+
+
+/*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "_Cl", "_PiB" )
+/*
+Number of bank clients.
+Updated in '_PiB'.
+*/
+
+EQUATION_DUMMY( "_Depo", "_PiB" )
+/*
+Bank reserves (deposits on Central Bank).
+Updated in '_PiB'.
+*/
+
+EQUATION_DUMMY( "_DivB", "_PiB" )
+/*
+Bank distributed dividends.
+Updated in '_PiB'.
+*/
+
 EQUATION_DUMMY( "_GbailB", "_NWb" )
 /*
 Government bailout funds to bank.
 When there is a bailout, it is updated in '_NWb'.
 */
 
+EQUATION_DUMMY( "_Loans", "_PiB" )
+/*
+Bank loans (non-defaulted).
+Updated in '_PiB'.
+*/
 
-/*========================== SUPPORT LSD FUNCTIONS ===========================*/
+EQUATION_DUMMY( "_TaxB", "_PiB" )
+/*
+Bank tax paid.
+Updated in '_PiB'.
+*/

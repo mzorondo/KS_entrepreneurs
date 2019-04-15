@@ -54,7 +54,7 @@ void MACRO(void)									// Calcolo variabili macro
 			ageAvg += age_mach( j ) / F2(1);		// average machine age
 		
 		if (LDprod>0)
-			Am(1) += L2d(1, j) / LDprod*A2e(j);		// Dividere per LD per conteggiare anche lavoratori R&D
+			Am(1) += Ld2(1, j) / LDprod*A2e(j);		// Dividere per LD per conteggiare anche lavoratori R&D
 		else 
 		{
 			LOG( "\n No worker in production (t=%d/firm2=%d)", t, j );

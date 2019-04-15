@@ -58,7 +58,7 @@ EQUATION( "_Q2eLeg" )
 Effective production for a firm in sector 2
 */
 
-v[1] = V( "_QdLeg" );							// desired production
+v[1] = V( "_Q2dLeg" );							// desired production
 v[2] = V( "_Q2p" );								// effective potential production
 
 if ( V( "_Q2leg" ) < 1 )						// is firm exiting?
@@ -104,7 +104,7 @@ Desired production change (absolute) for a firm in sector 2,
 considering its previous potential as base
 */
 
-v[1] = V( "_QdLeg" );								// desired production
+v[1] = V( "_Q2dLeg" );								// desired production
 
 if ( V( "_Q2leg" ) < 1 )							// is firm exiting ?
 	v[0] = 0;
@@ -117,9 +117,9 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_f2e" )
+EQUATION( "_f2" )
 /*
-Effective market share of firm in sector 2. It is computed using a replicator 
+Market share of firm in sector 2. It is computed using a replicator 
 equation over the relative competitiveness of the firm.
 */
 
@@ -149,7 +149,7 @@ if ( V( "_entrant2leg" ) )							// firm just entered?
 else
 {
 	v[0] = 0;									// workers to fire
-	v[1] = max( V( "_Q2pExp" ) - V( "_QdLeg" ), 0 );// expected extra capacity
+	v[1] = max( V( "_Q2pExp" ) - V( "_Q2dLeg" ), 0 );// expected extra capacity
 
 	// check if would fire too many workers because of scaling (# of "modules")
 	v[2] = VS( LABMKTL2, "Lscale" ) * VL( "_A2e", 1 );
@@ -514,7 +514,7 @@ v[0] = 0;										// accumulator
 CYCLE_EXT( it, extFirm2, workers )				// run over all firm's workers
 	v[0] += VS( it->ptr, "_Qp" );				// add worker current potential
 
-RESULT( v[0] )
+RESULT( floor( v[0] ) )
 
 
 EQUATION( "_Q2pExp" )
@@ -685,6 +685,8 @@ else
 
 RESULT( v[0] )
 
+
+/*============================= DUMMY EQUATIONS ==============================*/
 
 EQUATION_DUMMY( "_hires2", "hires2" )
 /*

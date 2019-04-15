@@ -470,11 +470,11 @@ void PRODORD( void )					// Calcola produzione effettiva e ordini investimenti
 	DebRestTot2 += newRestTot;
 	
 	if ( Ke(j) > 0 )
-		L2d(1, j) = 0;
+		Ld2(1, j) = 0;
 	else
 	{
 		if (A2e(j) > 0)
-			L2d(1, j) = round( Q2(1, j) / A2e(j) );	// Domanda lavoro
+			Ld2(1, j) = round( Q2(1, j) / A2e(j) );	// Domanda lavoro
 		else 
 			PLOG( "\n ERROR: A2e == 0 (t=%d/firm2=%d)!", t, j );
 	}

@@ -12,20 +12,16 @@
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION_DUMMY( "_qc1", "adjBankRank" )
-/*
-Credit class of firm in sector 1 (1,2,3,4).
-Updated in 'adjBankRank'. 
-*/
-
-
-EQUATION( "_W1" )
+EQUATION( "_W1leg" )
 /*
 Total wages paid by firm in sector 1
 */
 
 // total workers in firm after possible shortage
-v[0] = round( V( "_LD1dLeg" ) * VS( PARENT, "L1" ) / 
+v[0] = round( V( "_L1dLeg" ) * VS( PARENT, "L1" ) / 
 			  ( VS( PARENT, "L1dLeg" ) + VS( PARENT, "L1rdLeg" ) ) );
 
 RESULT( v[0] * VS( PARENT, "w1avg" ) )
+
+
+/*============================= DUMMY EQUATIONS ==============================*/

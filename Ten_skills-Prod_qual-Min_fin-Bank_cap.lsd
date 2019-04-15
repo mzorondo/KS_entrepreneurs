@@ -13,14 +13,14 @@ Label Root
 				Son: Client1
 				Label Client1
 				{
-					Param: IDc1
+					Param: _IDc1
 
 				}
 
 				Son: Client2
 				Label Client2
 				{
-					Param: IDc2
+					Param: _IDc2
 
 				}
 
@@ -72,7 +72,10 @@ Label Root
 			Param: tauBchg
 			Func: adjBankRank
 			Func: pickBank
+			Var: Depo
+			Var: DivB
 			Var: GbailB
+			Var: NWb
 			Var: banksWgtd
 			Var: phi
 			Var: r
@@ -90,7 +93,8 @@ Label Root
 				Son: Client
 				Label Client
 				{
-					Param: IDc
+					Param: _IDc
+					Param: _nCan
 					Param: _nOrd
 					Param: _tOrd
 					Param: _tSel
@@ -100,25 +104,41 @@ Label Root
 				Param: _ID1
 				Param: _bank1
 				Param: _t1ent
+				Func: _cred1
 				Var: _Atau
 				Var: _AtauLeg
 				Var: _Btau
 				Var: _BtauLeg
 				Var: _BC
 				Var: _BCleg
+				Var: _D1
+				Var: _Deb1
 				Var: _Deb1leg
+				Var: _Deb1max
+				Var: _Div1
 				Var: _HC
-				Var: _LD1dLeg
+				Var: _L1
+				Var: _L1d
+				Var: _L1dLeg
+				Var: _L1rd
 				Var: _NC
+				Var: _NW1
 				Var: _NW1leg
+				Var: _Pi1
+				Var: _Pi1leg
 				Var: _Q1
-				Var: _Q1leg
+				Var: _Q1e
+				Var: _Q1eLeg
 				Var: _RD
+				Var: _S1
 				Var: _S1leg
 				Var: _Tax1
 				Var: _W1
+				Var: _W1leg
 				Var: _c1
 				Var: _c1leg
+				Var: _cred1c
+				Var: _f1
 				Var: _p1
 				Var: _p1leg
 				Var: _qc1
@@ -151,10 +171,11 @@ Label Root
 			Param: xi
 			Param: zeta1
 			Param: zeta2
-			Func: adjFirms1
+			Var: A1
 			Var: A1leg
-			Var: F1leg
+			Var: Div1
 			Var: F1
+			Var: F1leg
 			Var: JO1
 			Var: L1
 			Var: L1dLeg
@@ -162,8 +183,11 @@ Label Root
 			Var: L1ext
 			Var: L1rdLeg
 			Var: L1vac
+			Var: PPI
 			Var: PPIleg
+			Var: Tax1
 			Var: W1
+			Var: entryExit1
 			Var: dA1
 			Var: fires1
 			Var: hires1
@@ -184,7 +208,7 @@ Label Root
 				Son: Brochure
 				Label Brochure
 				{
-					Param: IDs
+					Param: _IDs
 
 				}
 
@@ -209,8 +233,9 @@ Label Root
 				Var: _A2pLeg
 				Var: _B2
 				Var: _B2leg
-				Var: _De
-				Var: _DeLeg
+				Var: _CI
+				Var: _D2e
+				Var: _D2eLeg
 				Var: _D2
 				Var: _D2leg
 				Var: _D2p
@@ -242,8 +267,8 @@ Label Root
 				Var: _Pi2
 				Var: _Pi2leg
 				Var: _Pi2rate
-				Var: _Qd
-				Var: _QdLeg
+				Var: _Q2d
+				Var: _Q2dLeg
 				Var: _Q2
 				Var: _Q2leg
 				Var: _Q2e
@@ -266,11 +291,12 @@ Label Root
 				Var: _dA2
 				Var: _dL2d
 				Var: _dQd
+				Var: _f2
 				Var: _f2leg
-				Var: _f2e
 				Var: _fires2
 				Var: _hires2
 				Var: _entrant2leg
+				Var: _l2
 				Var: _l2leg
 				Var: _life2cycle
 				Var: _mu2
@@ -331,14 +357,19 @@ Label Root
 			Param: omega3
 			Param: u
 			Param: upsilon
-			Func: adjFirms2
 			Func: f2avg
 			Func: f2rescale
 			Func: updFirms2ptr
 			Var: A2
 			Var: A2leg
+			Var: B2
+			Var: CPI
 			Var: CPIleg
+			Var: Div2
+			Var: D2
+			Var: D2leg
 			Var: Eavg
+			Var: F2
 			Var: F2leg
 			Var: JO2
 			Var: Kavg
@@ -351,8 +382,14 @@ Label Root
 			Var: L2larg
 			Var: L2vac
 			Var: Pi2rateAvg
+			Var: Q2e
+			Var: SIr
+			Var: SIrLeg
+			Var: Tax2
 			Var: W2
+			Var: dCPI
 			Var: dCPIleg
+			Var: entryExit2
 			Var: f2critChg
 			Var: f2posChg
 			Var: firms2wgtd
@@ -441,7 +478,6 @@ Label Root
 			Param: psi6
 			Param: rho
 			Param: sigma
-			Param: sigma0
 			Param: tauG
 			Param: tauT
 			Param: tauU
@@ -468,6 +504,7 @@ Label Root
 			Var: sVsd
 			Var: searchProb
 			Var: wLeg
+			Var: wAvg
 			Var: wAvgEmp
 			Var: wLogSDEmp
 			Var: wMinPol
@@ -481,32 +518,14 @@ Label Root
 			Son: Macro
 			Label Macro
 			{
-				Var: Aleg
-				Var: BadDeb
-				Var: BadDebAcc
-				Var: Bda
-				Var: Cleg
-				Var: CrLeg
+				Var: DebGDP
 				Var: DebGDPleg
+				Var: DefGDP
 				Var: DefGDPleg
-				Var: Depo
 				Var: DivTotLeg
 				Var: GDI
-				Var: GDPleg
 				Var: GbailLeg
 				Var: Gini
-				Var: Gleg
-				Var: Ir
-				Var: IrLeg
-				Var: Loans
-				Var: N
-				Var: Nleg
-				Var: SavLeg
-				Var: TC
-				Var: Tax
-				Var: TaxLeg
-				Var: dN
-				Var: dNleg
 
 			}
 
@@ -518,59 +537,65 @@ Label Root
 				Var: A2sdLeg
 				Var: A2sdPosChg
 				Var: A2sdPreChg
-				Var: B2
 				Var: B2payers
+				Var: Bda
 				Var: Bfail
+				Var: BadDeb
+				Var: BadDebAcc
 				Var: Cl
+				Var: CIr
+				Var: D1
 				Var: D1leg
-				Var: D2
-				Var: D2leg
-				Var: D2p
-				Var: De
+				Var: D2e
+				Var: Deb1
 				Var: Deb1leg
 				Var: Deb2
 				Var: Deb2leg
-				Var: DivB
 				Var: EIr
 				Var: EIrLeg
+				Var: HHIb
+				Var: HHI1
 				Var: HH1leg
+				Var: HHI2
 				Var: HH2leg
+				Var: HPb
+				Var: HP1
 				Var: HP1leg
+				Var: HP2
 				Var: HP2leg
-				Var: Hb
 				Var: ImiLeg
 				Var: InnLeg
 				Var: K
 				Var: Kd
 				Var: L2uAvg
+				Var: Loans
+				Var: NW1
 				Var: NW1leg
 				Var: NW2
 				Var: NW2leg
-				Var: NWb
+				Var: Pi1
 				Var: Pi1leg
 				Var: Pi2
 				Var: Pi2leg
 				Var: PiB
 				Var: Q1
-				Var: Q1leg
+				Var: Q1e
+				Var: Q1eLeg
 				Var: Q2
-				Var: Q2e
 				Var: Q2leg
+				Var: Q2d
+				Var: Q2dLeg
 				Var: Q2u
-				Var: Qd
-				Var: QdLeg
+				Var: S1
 				Var: S1leg
 				Var: S2
 				Var: S2leg
-				Var: SIr
-				Var: SIrLeg
+				Var: TC
 				Var: age1avg
 				Var: age2avg
-				Var: cEntryLeg
-				Var: cExitLeg
 				Var: cred2c
-				Var: eq2acc
 				Var: l2norm
+				Var: mu2avg
 				Var: mu2avgLeg
 				Var: n1entLeg
 				Var: n1extLeg
@@ -597,7 +622,6 @@ Label Root
 				Var: w2oMin
 				Var: w2realPosChg
 				Var: w2realPreChg
-				Var: wAvg
 				Var: wAvgReal
 				Var: wAvgRealEmp
 				Var: wGini
@@ -680,12 +704,42 @@ Label Root
 		Param: trChg
 		Param: x2inf
 		Param: x2sup
+		Var: A
+		Var: Aleg
+		Var: C
+		Var: Cleg
+		Var: Cr
+		Var: CrLeg
+		Var: Deb
 		Var: DebLeg
+		Var: Def
 		Var: DefLeg
+		Var: G
+		Var: Gleg
+		Var: GDP
+		Var: GDPleg
 		Var: GDPnomLeg
+		Var: Ir
+		Var: IrLeg
+		Var: N
+		Var: Nleg
+		Var: Sav
+		Var: SavLeg
+		Var: SavAcc
 		Var: SavAccLeg
+		Var: Tax
+		Var: TaxLeg
+		Var: cEntry
+		Var: cEntryLeg
+		Var: cExit
+		Var: cExitLeg
+		Var: dA
 		Var: dAleg
+		Var: dGDP
 		Var: dGDPleg
+		Var: dN
+		Var: dNleg
+		Var: entryExit
 		Var: feedLaborMkt
 		Var: initCountry
 		Var: regChg
@@ -756,12 +810,42 @@ Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: x2inf 0 n + n n	-0.15
 Param: x2sup 0 n + n n	0.15
+Var: A 1 s + n n	1
+Var: Aleg 1 s + n n	1
+Var: C 0 s + n n
+Var: Cleg 0 s + n n
+Var: Cr 0 s + n n
+Var: CrLeg 0 s + n n
+Var: Deb 1 s + n n	0
 Var: DebLeg 0 s + n n
+Var: Def 1 s + n n	0
 Var: DefLeg 0 s + n n
+Var: G 1 s + n n	0
+Var: Gleg 0 s + n n
+Var: GDP 1 s + n n	1
+Var: GDPleg 0 s + n n
 Var: GDPnomLeg 0 n + n n
+Var: Ir 0 s + n n
+Var: IrLeg 0 s + n n
+Var: N 1 s + n n	0
+Var: Nleg 0 s + n n
+Var: Sav 0 s + n n
+Var: SavLeg 0 s + n n
+Var: SavAcc 1 s + n n	0
 Var: SavAccLeg 1 s + n n	0
+Var: Tax 1 s + n n	0
+Var: TaxLeg 0 s + n n
+Var: cEntry 1 s + n n	0
+Var: cEntryLeg 0 s + n n
+Var: cExit 1 s + n n	0
+Var: cExitLeg 0 s + n n
+Var: dA 0 s + n n
 Var: dAleg 0 s + n n
+Var: dGDP 0 s + n n
 Var: dGDPleg 1 s + n n	0
+Var: dN 0 s + n n
+Var: dNleg 0 s + n n
+Var: entryExit 0 n + n n
 Var: feedLaborMkt 0 n + n n
 Var: initCountry 0 n + d n
 Var: regChg 0 n + n n
@@ -797,7 +881,10 @@ Param: tauB 0 n + n n	0.13
 Param: tauBchg 0 n + n n	0.08
 Func: adjBankRank 0 n + n n
 Func: pickBank 0 n + n n
+Var: Depo 1 s + n n	0
+Var: DivB 0 n + n n
 Var: GbailB 1 s + n n	0
+Var: NWb 0 s + n n
 Var: banksWgtd 0 n + n n
 Var: phi 1 s + n n	0
 Var: r 0 s + n n
@@ -820,13 +907,13 @@ Var: _TC 0 n + n n
 Var: _TC1free 0 n + n n
 Var: _TC2free 0 n + n n
 Var: _TaxB 0 n + n n
-Var: _fB 0 n + n n
+Var: _fB 1 n + n n	0	0	0	0	0	0	0	0	0	0
 
 Object: Client1 C	1	1	1	1	1	1	1	1	1	1
-Param: IDc1 0 n + n n	0	0	0	0	0	0	0	0	0	0
+Param: _IDc1 0 n + n n	0	0	0	0	0	0	0	0	0	0
 
 Object: Client2 C	1	1	1	1	1	1	1	1	1	1
-Param: IDc2 0 n + n n	0	0	0	0	0	0	0	0	0	0
+Param: _IDc2 0 n + n n	0	0	0	0	0	0	0	0	0	0
 
 Object: CapitalMkt C	1
 Param: Deb10ratio 0 n + n n	1
@@ -855,10 +942,11 @@ Param: x5 0 n + n n	0.3
 Param: xi 0 n + n n	0.5
 Param: zeta1 0 n + n n	0.3
 Param: zeta2 0 n + n n	0.3
-Func: adjFirms1 0 n + n n
-Var: A1leg 1 n + n n	1
-Var: F1leg 1 s + n n	0
+Var: A1 0 s + n n
+Var: A1leg 1 s + n n	1
+Var: Div1 0 n + n n
 Var: F1 1 s + n n	0
+Var: F1leg 1 s + n n	0
 Var: JO1 0 n + n n
 Var: L1 1 s + n n	0
 Var: L1dLeg 0 s + n n
@@ -866,8 +954,11 @@ Var: L1ent 0 n + n n
 Var: L1ext 0 n + n n
 Var: L1rdLeg 0 n + n n
 Var: L1vac 0 n + n n
+Var: PPI 1 s + n n	0
 Var: PPIleg 1 s + n n	1
+Var: Tax1 0 n + n n
 Var: W1 0 s + n n
+Var: entryExit1 0 n + n n
 Var: dA1 0 n + n n
 Var: fires1 0 n + n n
 Var: hires1 0 n + n n
@@ -881,31 +972,48 @@ Object: Firm1 C	20
 Param: _ID1 0 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _bank1 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _t1ent 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Func: _cred1 0 n + n n
 Var: _Atau 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _AtauLeg 0 s + n n
 Var: _Btau 1 s + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _BtauLeg 0 s + n n
 Var: _BC 0 s + d n
 Var: _BCleg 0 s + n n
+Var: _D1 0 s + n n
+Var: _Deb1 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Deb1leg 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Deb1max 0 n + n n
+Var: _Div1 0 n + n n
 Var: _HC 0 n + n n
-Var: _LD1dLeg 0 n + n n
+Var: _L1 0 n + n n
+Var: _L1d 0 n + n n
+Var: _L1dLeg 0 n + n n
+Var: _L1rd 0 n + n n
 Var: _NC 0 n + n n
+Var: _NW1 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _NW1leg 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _Pi1 0 s + n n
+Var: _Pi1leg 0 s + n n
 Var: _Q1 0 s + n n
-Var: _Q1leg 0 s + n n
-Var: _RD 0 n + n n
+Var: _Q1e 0 s + n n
+Var: _Q1eLeg 0 s + n n
+Var: _RD 0 s + n n
+Var: _S1 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _S1leg 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Tax1 0 s + n n
-Var: _W1 0 n + n n
+Var: _W1 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _W1leg 0 n + n n
 Var: _c1 0 s + n n
 Var: _c1leg 0 s + n n
+Var: _cred1c 0 s + n n
+Var: _f1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _p1 0 s + n n
 Var: _p1leg 0 s + n n
 Var: _qc1 0 n + n n
 
 Object: Client C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
-Param: IDc 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _IDc 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _nCan 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _nOrd 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tOrd 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tSel 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -950,14 +1058,19 @@ Param: omega2 0 n + n n	1
 Param: omega3 0 n + n n	1
 Param: u 0 n + n n	0.75
 Param: upsilon 0 n + n n	0.04
-Func: adjFirms2 0 n + n n
 Func: f2avg 0 n + n n
 Func: f2rescale 0 n + n n
 Func: updFirms2ptr 0 n + n n
 Var: A2 1 s + n n	1
 Var: A2leg 0 s + n n
+Var: B2 0 s + n n
+Var: CPI 1 s + n n	0
 Var: CPIleg 1 s + n n	1
+Var: Div2 0 n + n n
+Var: D2 0 s + n n
+Var: D2leg 0 s + n n
 Var: Eavg 1 n + n n	0
+Var: F2 1 s + n n	0
 Var: F2leg 1 s + n n	0
 Var: JO2 0 n + n n
 Var: Kavg 1 n + n n	0
@@ -970,8 +1083,14 @@ Var: L2ext 0 n + n n
 Var: L2larg 0 n + n n
 Var: L2vac 0 n + n n
 Var: Pi2rateAvg 1 n + n n	0
+Var: Q2e 0 s + n n
+Var: SIr 0 s + n p
+Var: SIrLeg 0 s + n p
+Var: Tax2 0 n + n n
 Var: W2 0 s + n n
+Var: dCPI 1 s + n n	0
 Var: dCPIleg 1 s + n n	0
+Var: entryExit2 0 n + n n
 Var: f2critChg 1 n + n n	0
 Var: f2posChg 1 s + n p	0
 Var: firms2wgtd 0 n + n n
@@ -1011,8 +1130,9 @@ Var: _A2p 0 s + n n
 Var: _A2pLeg 0 s + n n
 Var: _B2 0 s + n n
 Var: _B2leg 0 s + n n
-Var: _De 0 s + n n
-Var: _DeLeg 0 s + n n
+Var: _CI 0 s + n n
+Var: _D2e 0 s + n n
+Var: _D2eLeg 0 s + n n
 Var: _D2 4 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _D2leg 4 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _D2p 4 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1044,8 +1164,8 @@ Var: _NW2leg 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Pi2 0 s + n n
 Var: _Pi2leg 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Pi2rate 0 n + n n
-Var: _Qd 0 s + n n
-Var: _QdLeg 0 s + n n
+Var: _Q2d 0 s + n n
+Var: _Q2dLeg 0 s + n n
 Var: _Q2 0 s + n n
 Var: _Q2leg 0 s + n n
 Var: _Q2e 2 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1061,23 +1181,24 @@ Var: _SIdLeg 0 s + n n
 Var: _S2 0 s + n n
 Var: _S2leg 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Tax2 0 s + n n
-Var: _W2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _W2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _c2e 0 s + n n
 Var: _c2eLeg 0 s + n n
 Var: _cred2c 0 s + n n
 Var: _dA2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _dL2d 0 n + n N
 Var: _dQd 0 n + n n
+Var: _f2 2 s + n N	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _f2leg 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _f2e 2 s + n N	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _fires2 0 n + n n
 Var: _hires2 0 n + n n
 Var: _entrant2leg 0 n + n n
+Var: _l2 0 n + n n
 Var: _l2leg 0 n + n n
 Var: _life2cycle 0 n + n n
 Var: _mu2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _oldVint 0 n + n N
-Var: _p2 0 s + n n
+Var: _p2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _p2leg 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _postChg 0 n + n n
 Var: _q2 0 n + n N
@@ -1093,7 +1214,7 @@ Var: _w2o 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	
 Var: _w2realAvg 0 n + n n
 
 Object: Brochure N	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
-Param: IDs 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _IDs 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
 Object: Vintage C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _Avint 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
@@ -1127,7 +1248,6 @@ Param: psi5 0 n + n n	0
 Param: psi6 0 n + n n	0.2
 Param: rho 0 n + n n	1
 Param: sigma 0 n + n n	0.5
-Param: sigma0 0 n + n n	1
 Param: tauG 0 n + n n	0
 Param: tauT 0 n + n n	0.01
 Param: tauU 0 n + n n	0.01
@@ -1136,7 +1256,7 @@ Param: w0 0 n + n n	1
 Param: w0min 0 n + n n	0.5
 Param: wCap 0 n + n n	11
 Var: Gtrain 0 s + n n
-Var: Le 0 n + n n
+Var: Le 0 s + n n
 Var: Ltrain 0 s + n n
 Var: TeAvg 1 n + n n	0
 Var: Ue 1 s + n n	0
@@ -1154,6 +1274,7 @@ Var: sVavg 0 s + n n
 Var: sVsd 0 n + n n
 Var: searchProb 0 n + n n
 Var: wLeg 0 s + n n
+Var: wAvg 0 s + n n
 Var: wAvgEmp 1 n + n n	1
 Var: wLogSDEmp 0 n + n n
 Var: wMinPol 0 s + n n
@@ -1187,44 +1308,26 @@ Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
 Object: Stats C	1
-Param: test1tIni 0 n + n n	6
+Param: test1tIni 0 n + n n	1
 Param: test1tEnd 0 n + n n	10
-Param: test1idIni 0 n + n n	0
+Param: test1idIni 0 n + n n	1
 Param: test1idEnd 0 n + n n	1
 Param: test2tIni 0 n + n n	1
-Param: test2tEnd 0 n + n n	20
+Param: test2tEnd 0 n + n n	10
 Param: test2idIni 0 n + n n	1
 Param: test2idEnd 0 n + n n	1
 Var: test1firm 0 n + n n
 Var: test2firm 0 n + n n
 
 Object: Macro C	1
-Var: Aleg 1 s + n n	1
-Var: BadDeb 0 s + n n
-Var: BadDebAcc 0 n + n n
-Var: Bda 0 s + n n
-Var: Cleg 0 n + n n
-Var: CrLeg 0 s + n n
-Var: DebGDPleg 0 n + n n
-Var: DefGDPleg 0 n + n n
-Var: Depo 0 s + n n
+Var: DebGDP 0 s + n n
+Var: DebGDPleg 0 s + n n
+Var: DefGDP 0 s + n n
+Var: DefGDPleg 0 s + n n
 Var: DivTotLeg 0 n + n n
 Var: GDI 0 s + n n
-Var: GDPleg 0 s + n n
 Var: GbailLeg 0 s + n n
 Var: Gini 0 s + n n
-Var: Gleg 0 s + n n
-Var: Ir 0 s + n n
-Var: IrLeg 0 s + n n
-Var: Loans 0 s + n n
-Var: N 0 s + n n
-Var: Nleg 0 s + n n
-Var: SavLeg 0 s + n n
-Var: TC 0 s + n n
-Var: Tax 0 s + n n
-Var: TaxLeg 0 s + n n
-Var: dN 0 s + n n
-Var: dNleg 0 s + n n
 
 Object: Sector C	1
 Var: A2posChg 0 s + n n
@@ -1232,59 +1335,65 @@ Var: A2preChg 0 s + n n
 Var: A2sdLeg 0 n + n n
 Var: A2sdPosChg 0 s + n n
 Var: A2sdPreChg 0 s + n n
-Var: B2 0 s + n n
 Var: B2payers 0 s + n n
+Var: Bda 0 s + n n
 Var: Bfail 0 s + n n
+Var: BadDeb 0 s + n n
+Var: BadDebAcc 0 n + n n
 Var: Cl 0 n + n n
+Var: CIr 0 s + n n
+Var: D1 0 s + n n
 Var: D1leg 0 s + n n
-Var: D2 0 s + n n
-Var: D2leg 0 s + n n
-Var: D2p 0 s + n n
-Var: De 0 s + n n
+Var: D2e 0 s + n n
+Var: Deb1 0 s + n n
 Var: Deb1leg 0 s + n n
 Var: Deb2 0 s + n n
 Var: Deb2leg 0 s + n n
-Var: DivB 0 n + n n
 Var: EIr 0 s + n p
 Var: EIrLeg 0 s + n p
+Var: HHIb 0 s + n n
+Var: HHI1 0 s + n n
 Var: HH1leg 0 s + n n
+Var: HHI2 0 s + n n
 Var: HH2leg 0 s + n n
+Var: HPb 0 s + n n
+Var: HP1 0 s + n n
 Var: HP1leg 0 s + n n
+Var: HP2 0 s + n n
 Var: HP2leg 0 s + n n
-Var: Hb 0 s + n n
 Var: ImiLeg 0 s + n n
 Var: InnLeg 0 s + n n
 Var: K 0 s + n n
 Var: Kd 0 s + n n
 Var: L2uAvg 0 n + n n
+Var: Loans 0 s + n n
+Var: NW1 0 s + n n
 Var: NW1leg 0 s + n n
 Var: NW2 0 s + n n
 Var: NW2leg 0 s + n n
-Var: NWb 0 s + n n
+Var: Pi1 0 s + n n
 Var: Pi1leg 0 s + n n
 Var: Pi2 0 s + n n
 Var: Pi2leg 0 s + n n
 Var: PiB 0 s + n n
 Var: Q1 0 s + n n
-Var: Q1leg 0 s + n n
+Var: Q1e 0 s + n n
+Var: Q1eLeg 0 s + n n
 Var: Q2 0 s + n n
-Var: Q2e 0 s + n n
 Var: Q2leg 0 n + n n
+Var: Q2d 0 s + n n
+Var: Q2dLeg 0 s + n n
 Var: Q2u 0 s + n n
-Var: Qd 0 s + n n
-Var: QdLeg 0 s + n n
+Var: S1 0 s + n n
 Var: S1leg 0 s + n n
 Var: S2 0 s + n n
 Var: S2leg 0 s + n n
-Var: SIr 0 s + n p
-Var: SIrLeg 0 s + n p
+Var: TC 0 s + n n
 Var: age1avg 0 n + n n
 Var: age2avg 0 n + n n
-Var: cEntryLeg 0 s + n n
-Var: cExitLeg 0 s + n n
 Var: cred2c 0 s + n n
-Var: eq2acc 0 s + n n
 Var: l2norm 0 n + n n
+Var: mu2avg 0 s + n n
 Var: mu2avgLeg 0 s + n p
 Var: n1entLeg 0 s + n n
 Var: n1extLeg 0 s + n n
@@ -1307,7 +1416,6 @@ Var: part 0 s + n n
 Var: w2oMin 0 n + n n
 Var: w2realPosChg 0 s + n n
 Var: w2realPreChg 0 s + n n
-Var: wAvg 0 n + n n
 Var: wAvgReal 0 n + n n
 Var: wAvgRealEmp 0 n + n n
 Var: wGini 0 s + n n
@@ -1613,7 +1721,6 @@ Parameter_flagMachDeliv
 Labor shortage effect on machine production
 0 = labor shortage does not affect new machines delivery
 1 = labor shortage affects machine delivery proportionally
-
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -1672,7 +1779,8 @@ END_DESCRIPTION
 Parameter_flagTax
 Taxation
 0 = taxes on firm profit only
-1 = taxes on firm profit and worker wage/bonus
+1 = taxes on firm profit and worker income (wage/bonus)
+2 = taxes on firm profits and worker and capitalist income
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -1791,14 +1899,86 @@ _INIT_
 All 1 instances equal to 0.15.
 END_DESCRIPTION
 
-Variable_DebLeg
-Public debt
+Variable_A
+Overall productivity
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_Aleg
+Overall productivity
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_C
+Nominal (monetary terms) aggregated consumption
 _INIT_
 
 END_DESCRIPTION
 
+Variable_Cleg
+Nominal (monetary terms) aggregated consumption
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Cr
+Real aggregated consumption
+_INIT_
+
+END_DESCRIPTION
+
+Variable_CrLeg
+Real aggregated consumption
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Deb
+Accumulated government debt
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_DebLeg
+Accumulated government debt
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Def
+Government current deficit (negative if superavit)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_DefLeg
 Government deficit
+_INIT_
+
+END_DESCRIPTION
+
+Variable_G
+Government expenditure (exogenous demand)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Gleg
+Government expenditure (exogenous demand)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_GDP
+Gross domestic product
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_GDPleg
+Gross domestic product
 _INIT_
 
 END_DESCRIPTION
@@ -1809,10 +1989,96 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Ir
+Real aggregated investment
+_INIT_
+
+END_DESCRIPTION
+
+Variable_IrLeg
+Real aggregated investment
+_INIT_
+
+END_DESCRIPTION
+
+Variable_N
+Total inventories
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Nleg
+Total inventories
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Sav
+Residual nominal consumption in period (forced savings)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_SavLeg
+Residual nominal consumption in period (forced savings)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_SavAcc
+Accumulated nominal consumption from previous periods (forced savings)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_SavAccLeg
 Accumulated consumers savings (from unfilled consumption)
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Tax
+Government tax income
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_TaxLeg
+Government tax income
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cEntry
+Entry costs (from equity) in current period in both sectors
+(flow of money from households, creating equity stock)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_cEntryLeg
+Entry costs in current period in both sectors
+_INIT_
+
+END_DESCRIPTION
+
+Variable_cExit
+Exit credits (from net cash) in current period in both sectors
+(flow of money to households, from equity stock loss)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_cExitLeg
+Exit credits (from net cash) in current period in both sectors
+_INIT_
+
+END_DESCRIPTION
+
+Variable_dA
+Overall productivity (log) growth rate
+_INIT_
+
 END_DESCRIPTION
 
 Variable_dAleg
@@ -1821,10 +2087,34 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_dGDP
+Gross domestic product (log) growth rate
+_INIT_
+
+END_DESCRIPTION
+
 Variable_dGDPleg
 Gross domestic product (log) growth rate
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_dN
+Change in total inventories
+_INIT_
+
+END_DESCRIPTION
+
+Variable_dNleg
+Change in total inventories
+_INIT_
+
+END_DESCRIPTION
+
+Variable_entryExit
+Perform the entry and exit process in all sectors
+_INIT_
+
 END_DESCRIPTION
 
 Variable_feedLaborMkt
@@ -2058,10 +2348,28 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Depo
+Total banking sector reserves (deposits on Central Bank)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_DivB
+Total dividends paid by banks
+_INIT_
+
+END_DESCRIPTION
+
 Variable_GbailB
 Total government bailout funds to banking sector
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_NWb
+Total banking sector net worth (liquid assets)
+_INIT_
+
 END_DESCRIPTION
 
 Variable_banksWgtd
@@ -2197,7 +2505,7 @@ END_DESCRIPTION
 Variable__fB
 Bank effective market share (in number of customers)
 _INIT_
-
+All 10 instances equal to 0.
 END_DESCRIPTION
 
 Object_Client1
@@ -2208,7 +2516,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Parameter_IDc1
+Parameter__IDc1
 Capital-good client firm ID number
 _INIT_
 All 10 instances equal to 0.
@@ -2222,7 +2530,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Parameter_IDc2
+Parameter__IDc2
 Consumer-good client firm ID number
 _INIT_
 All 10 instances equal to 0.
@@ -2416,8 +2724,8 @@ _INIT_
 All 1 instances equal to 0.3.
 END_DESCRIPTION
 
-Function_adjFirms1
-Adjusts the objects representing the firms in capital-good sector to reflect entry and exit in the legacy K+S code
+Variable_A1
+Productivity of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2428,13 +2736,19 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Variable_F1leg
+Variable_Div1
+Total dividends paid by firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_F1
 Number of firms in capital-good sector
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_F1
+Variable_F1leg
 Number of firms in capital-good sector
 _INIT_
 All 1 instances equal to 0.
@@ -2485,14 +2799,32 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_PPI
+Producer price index
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_PPIleg
 Producer price index
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_Tax1
+Total taxes paid by firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_W1
 Total wages paid by firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_entryExit1
+Perform the entry and exit process in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2572,6 +2904,12 @@ _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
 
+Function__cred1
+Bank credit available (new debt) to firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable__Atau
 Productivity of the current vintage of machines when employed for production
 _INIT_
@@ -2608,10 +2946,34 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__D1
+Potential demand received by firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Deb1
+Stock of bank debt of firm in capital-good sector
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
 Variable__Deb1leg
 Stock of bank debt of firm in capital-good sector
 _INIT_
 All 20 instances equal to 0.
+END_DESCRIPTION
+
+Variable__Deb1max
+Prudential maximum bank debt of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Div1
+Dividends paid by firm in consumption-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable__HC
@@ -2620,8 +2982,26 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__LD1dLeg
+Variable__L1
+Labor employed by firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__L1d
 Total desired workers (production + R&D) of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__L1dLeg
+Total desired workers (production + R&D) of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__L1rd
+R&D labor demand of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2632,20 +3012,44 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable__NW1
+Net wealth (free cash) of firm in capital-good sector
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
 Variable__NW1leg
 Net wealth (free cash) of firm in capital-good sector
 _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
 
-Variable__Q1
-Output of firm in capital-good sector
+Variable__Pi1
+Profit of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable__Q1leg
-Output of firm in capital-good sector
+Variable__Pi1leg
+Profit of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Q1
+Planed output (orders) of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Q1e
+Effective output of firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__Q1eLeg
+Effective output of firm in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -2654,6 +3058,12 @@ Variable__RD
 R&D expenditure of firm in capital-good sector
 _INIT_
 
+END_DESCRIPTION
+
+Variable__S1
+Sales of firm in capital-good sector
+_INIT_
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Variable__S1leg
@@ -2671,6 +3081,12 @@ END_DESCRIPTION
 Variable__W1
 Wages paid by firm in capital-good sector
 _INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
+Variable__W1leg
+Wages paid by firm in capital-good sector
+_INIT_
 
 END_DESCRIPTION
 
@@ -2684,6 +3100,18 @@ Variable__c1leg
 (no description available)
 _INIT_
 
+END_DESCRIPTION
+
+Variable__cred1c
+Credit constraint for firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__f1
+Market share of firm in capital-good sector
+_INIT_
+All 20 instances equal to 0.
 END_DESCRIPTION
 
 Variable__p1
@@ -2714,8 +3142,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Parameter_IDc
+Parameter__IDc
 Consumer-good client firm ID number
+_INIT_
+All 20 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__nCan
+Number of machine canceled (not delivered) from last order
 _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
@@ -3017,12 +3451,6 @@ _INIT_
 All 1 instances equal to 0.04.
 END_DESCRIPTION
 
-Function_adjFirms2
-Adjusts the objects representing the firms in consumption-good sector to reflect entry and exit in the legacy K+S code
-_INIT_
-
-END_DESCRIPTION
-
 Function_f2avg
 Average market share of firms in consumption-good sector
 _INIT_
@@ -3054,15 +3482,51 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_B2
+Total bonuses paid by firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_CPI
+Consumer price index
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Variable_CPIleg
-Consumption price index
+Consumer price index
 _INIT_
 All 1 instances equal to 1.
+END_DESCRIPTION
+
+Variable_Div2
+Total dividends paid by firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_D2
+Demand fulfilled by firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_D2leg
+Demand fulfilled by firms in consumption-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable_Eavg
 Weighted average competitiveness of firms in consumption-good sector
 Weighted by market share
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_F2
+Number of firms in consumption-good sector
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -3144,16 +3608,52 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Q2e
+Total effective output of firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_SIr
+Total real substitution investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_SIrLeg
+Total real substitution investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Tax2
+Total taxes paid by firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_W2
 Total wages paid by firms in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_dCPIleg
-CPI inflation rate
+Variable_dCPI
+Consumer price index inflation (change) rate
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_dCPIleg
+Consumer price index inflation (change) rate
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_entryExit2
+Perform the entry and exit process in consumption-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable_f2critChg
@@ -3392,13 +3892,19 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__De
+Variable__CI
+Canceled investment of firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__D2e
 Adaptive demand expectation of firm in consumer-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable__DeLeg
+Variable__D2eLeg
 Adaptive demand expectation of firm in consumer-good sector
 _INIT_
 
@@ -3592,13 +4098,13 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__Qd
+Variable__Q2d
 Desired output of firm in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable__QdLeg
+Variable__Q2dLeg
 Desired output of firm in consumption-good sector
 _INIT_
 
@@ -3736,14 +4242,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__f2leg
+Variable__f2
 Market share of firm in consumption-good sector
 _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
-Variable__f2e
-Effective market share of firm in consumption-good sector
+Variable__f2leg
+Market share of firm in consumption-good sector
 _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
@@ -3762,6 +4268,12 @@ END_DESCRIPTION
 
 Variable__entrant2leg
 Indicate entry in market this period (1) or not (0)
+_INIT_
+
+END_DESCRIPTION
+
+Variable__l2
+Unfilled demand of firm in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3797,7 +4309,7 @@ END_DESCRIPTION
 Variable__p2
 Price of good of firm in consumer-good sector
 _INIT_
-
+All 200 instances equal to 0.
 END_DESCRIPTION
 
 Variable__p2leg
@@ -3888,7 +4400,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Parameter_IDs
+Parameter__IDs
 Supplier firm ID number
 _INIT_
 All 200 instances equal to 0.
@@ -4110,13 +4622,6 @@ _INIT_
 All 1 instances equal to 0.5.
 END_DESCRIPTION
 
-Parameter_sigma0
-Initial tenure skill level
-(>0)
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
 Parameter_tauG
 Learning factor for workers under government-supplied training
 (>=0)
@@ -4282,6 +4787,13 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_wAvg
+Average income of workers
+Include unemployment benefits and bonuses
+_INIT_
+
+END_DESCRIPTION
+
 Variable_wAvgEmp
 Average wage of employed workers
 Exclude unemployment benefits but include bonuses
@@ -4377,7 +4889,7 @@ Cumulated working age
 Worker reborn after retirement
 New born worker goes immediately to the labor market under minimum market skills
 _INIT_
-
+All 5000 instances equal to 0.
 END_DESCRIPTION
 
 Variable__appl
@@ -4485,25 +4997,25 @@ END_DESCRIPTION
 Parameter_test1tIni
 First period for 'test1firm', or entry period if 'test1idIni' <= 0
 _INIT_
-All 1 instances equal to 6.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_test1tEnd
 Last period for 'test1firm'
 Set to zero to disable 'test1firm'
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 10.
 END_DESCRIPTION
 
 Parameter_test1idIni
 First firm ID for 'test1firm'
 Set to <= 0 to select entrants in 'test1tIni'
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_test1idEnd
-Last firm ID for 'test1firm', or number of entrants if 'test1idIni' <= 0
+Last firm ID for 'test1firm', or number of entrants from 'test1tIni' if 'test1idIni' <= 0
 _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
@@ -4518,7 +5030,7 @@ Parameter_test2tEnd
 Last period for 'test2firm'
 Set to zero to disable 'test2firm'
 _INIT_
-All 1 instances equal to 20.
+All 1 instances equal to 10.
 END_DESCRIPTION
 
 Parameter_test2idIni
@@ -4529,9 +5041,9 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_test2idEnd
-Last firm ID for 'test2firm', or number of entrants if 'test2idIni' <= 0
+Last firm ID for 'test2firm', or number of entrants from 'test2tIni' if 'test2idIni' <= 0
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Variable_test1firm
@@ -4558,41 +5070,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Aleg
-Overall productivity
-_INIT_
-All 1 instances equal to 1.
-END_DESCRIPTION
-
-Variable_BadDeb
-Bank losses from bad debt 
-Can be negative because of proceedings from healthy exiting firms
-_INIT_
-
-END_DESCRIPTION
-
-Variable_BadDebAcc
-Bank accumulated losses from bad debt
-Can be negative because of proceedings from healthy exiting firms
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Bda
-Bank financial fragility
-Ratio between accumulated bad debt (loans in default) and total bank assets (stock of loans)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Cleg
-Nominal (monetary terms) aggregated consumption
-_INIT_
-
-END_DESCRIPTION
-
-Variable_CrLeg
-Real aggregated consumption
+Variable_DebGDP
+Government debt on GDP ratio
 _INIT_
 
 END_DESCRIPTION
@@ -4603,14 +5082,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_DefGDPleg
+Variable_DefGDP
 Government deficit on GDP ratio
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Depo
-Total banking sector reserves (deposits on Central Bank)
+Variable_DefGDPleg
+Government deficit on GDP ratio
 _INIT_
 
 END_DESCRIPTION
@@ -4627,12 +5106,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_GDPleg
-Gross domestic product
-_INIT_
-
-END_DESCRIPTION
-
 Variable_GbailLeg
 Government expenditure with bailouts (banks and consumers)
 _INIT_
@@ -4642,78 +5115,6 @@ END_DESCRIPTION
 Variable_Gini
 Gini index 
 Include wages, unemployment benefits and bonuses, and firm owners net cash flows
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Gleg
-Government expenditure (exogenous demand)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Ir
-(no description available)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_IrLeg
-Real aggregated investment
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Loans
-Total banking sector loans (not defaulted)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_N
-Total inventories
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Nleg
-Total inventories
-_INIT_
-
-END_DESCRIPTION
-
-Variable_SavLeg
-Residual nominal consumption from previous periods (forced savings)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_TC
-Total credit supply provided by banks to firms
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Tax
-Government tax income
-_INIT_
-
-END_DESCRIPTION
-
-Variable_TaxLeg
-Government tax income
-_INIT_
-
-END_DESCRIPTION
-
-Variable_dN
-Change in total inventories
-_INIT_
-
-END_DESCRIPTION
-
-Variable_dNleg
-Change in total inventories
 _INIT_
 
 END_DESCRIPTION
@@ -4754,14 +5155,15 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_B2
-Total bonuses paid by firms in consumption-good sector
+Variable_B2payers
+Number of bonus-paying firms in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_B2payers
-Number of bonus-paying firms in consumption-good sector
+Variable_Bda
+Bank financial fragility
+Ratio between accumulated bad debt (loans in default) and total bank assets (stock of loans)
 _INIT_
 
 END_DESCRIPTION
@@ -4772,8 +5174,34 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_BadDeb
+Bank losses from bad debt 
+Can be negative because of proceedings from healthy exiting firms
+_INIT_
+
+END_DESCRIPTION
+
+Variable_BadDebAcc
+Bank accumulated losses from bad debt
+Can be negative because of proceedings from healthy exiting firms
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Cl
 Total number of firm clients (customers) of the banking sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_CIr
+Total real canceled investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_D1
+Potential demand (orders) received by firms in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4784,26 +5212,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_D2
-Demand fulfilled by firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_D2leg
-Demand fulfilled by firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_D2p
-Potential demand received by firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_De
+Variable_D2e
 Demand expectation of firms in consumer-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Deb1
+Total debt of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4826,12 +5242,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_DivB
-Total dividends paid by banks
-_INIT_
-
-END_DESCRIPTION
-
 Variable_EIr
 Total real expansion investment in consumption-good sector
 _INIT_
@@ -4844,14 +5254,44 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_HHIb
+Normalized Herfindahl-Hirschman concentration index for the banking sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_HHI1
+Normalized Herfindahl-Hirschman index for capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_HH1leg
-Herfindahl-Hirschman index for capital-good sector
+Normalized Herfindahl-Hirschman index for capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_HHI2
+Normalized Herfindahl-Hirschman index for consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
 Variable_HH2leg
-Herfindahl-Hirschman index for consumption-good sector
+Normalized Herfindahl-Hirschman index for consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_HPb
+Hymer-Pashigian index for banking sector (sum of market share changes)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_HP1
+Hymer-Pashigian index for capital-good sector (sum of market share changes)
 _INIT_
 
 END_DESCRIPTION
@@ -4862,14 +5302,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_HP2leg
+Variable_HP2
 Hymer-Pashigian index for consumption-good sector (sum of market share changes)
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Hb
-Herfindahl-Hirschman concentration index for the banking sector
+Variable_HP2leg
+Hymer-Pashigian index for consumption-good sector (sum of market share changes)
 _INIT_
 
 END_DESCRIPTION
@@ -4905,6 +5345,18 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Loans
+Total banking sector loans (not defaulted)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_NW1
+Total net wealth of capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_NW1leg
 Total net wealth of capital-good sector
 _INIT_
@@ -4923,8 +5375,8 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_NWb
-Total banking sector net worth (liquid assets)
+Variable_Pi1
+Total profits of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4954,13 +5406,19 @@ _INIT_
 END_DESCRIPTION
 
 Variable_Q1
-Total real output of capital-good sector
+Total planned real output (orders) of capital-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Q1leg
-Total real output of capital-good sector
+Variable_Q1e
+Total effective real output of capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Q1eLeg
+Total effective real output of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4971,14 +5429,20 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Q2e
-Total effective output of firms in consumption-good sector
+Variable_Q2leg
+Planned real output before labor/financial constraints in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_Q2leg
-Planned real output before labor/financial constraints in consumption-good sector
+Variable_Q2d
+Total desired real output of consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Q2dLeg
+Total desired real output of consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4989,14 +5453,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Qd
-Total desired real output of consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_QdLeg
-Total desired real output of consumption-good sector
+Variable_S1
+Total sales of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -5019,14 +5477,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_SIr
-Total real substitution investment in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_SIrLeg
-Total real substitution investment in consumption-good sector
+Variable_TC
+Total credit supply provided by banks to firms
 _INIT_
 
 END_DESCRIPTION
@@ -5043,34 +5495,20 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_cEntryLeg
-Entry investments in current period
-Can be deducted from accumulated consumer savings according to flagCN
-_INIT_
-
-END_DESCRIPTION
-
-Variable_cExitLeg
-Exit losses (from debt) in current period
-Can be deducted from accumulated consumer savings according to flagCN
-_INIT_
-
-END_DESCRIPTION
-
 Variable_cred2c
 Total credit constraint of firms in consumer-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_eq2acc
-Accumulated cost of entry covered by equity in consumption-good sector
+Variable_l2norm
+Weighted average unfilled demand in consumption-good sector rescaled to [0,1]
 _INIT_
 
 END_DESCRIPTION
 
-Variable_l2norm
-Weighted average unfilled demand in consumption-good sector rescaled to [0,1]
+Variable_mu2avg
+Weighted average mark-up of consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -5207,13 +5645,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_wAvg
-Average income of workers
-Include unemployment benefits and bonuses
-_INIT_
-
-END_DESCRIPTION
-
 Variable_wAvgReal
 Real average basic income of workers (cpi adjusted)
 Include unemployment benefits and bonuses
@@ -5331,7 +5762,7 @@ _L2d
 _L2u
 _L2vac
 _Pi2leg
-_QdLeg
+_Q2dLeg
 _Q2leg
 _Q2fLeg
 _Q2p
@@ -5342,8 +5773,8 @@ _W2
 _dA2
 _dL2d
 _dQd
+_f2
 _f2leg
-_f2e
 _fires2
 _hires2
 _entrant2leg

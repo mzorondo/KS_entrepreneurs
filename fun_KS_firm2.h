@@ -10,7 +10,23 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
-EQUATION( "_De" )
+EQUATION( "_Deb2max" )
+/*
+Prudential maximum bank debt of firm in consumer-good sector
+*/
+
+// maximum debt allowed to firm, considering net worth and operating margin
+v[5] = VS( FINMKTL2, "Lambda" ) * max( VL( "_NW2", 1 ), 
+									   VL( "_S2leg", 1 ) - VL( "_W2", 1 ) );
+		   
+// apply an absolute floor to maximum debt prudential limit
+v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( CAPMKTL2, "PPIleg", 1 ) / 
+			( ( 1 + VS( CAPMKTL2, "mu1" ) ) / VS( CAPMKTL2, "m1" ) ) );
+
+RESULT( v[0] )
+		
+
+EQUATION( "_D2e" )
 /*
 Adaptive demand expectation of firm in consumer-good sector
 */
@@ -71,29 +87,13 @@ switch( ( int ) VS( GRANDPARENT, "flagExpect" ) )
 RESULT( v[0] )
 
 
-EQUATION( "_Deb2max" )
-/*
-Prudential maximum bank debt of firm in consumer-good sector
-*/
-
-// maximum debt allowed to firm, considering net worth and operating margin
-v[5] = VS( FINMKTL2, "Lambda" ) * max( VL( "_NW2", 1 ), 
-									   VL( "_S2leg", 1 ) - VL( "_W2", 1 ) );
-		   
-// apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( CAPMKTL2, "PPIleg", 1 ) / 
-			( ( 1 + VS( CAPMKTL2, "mu1" ) ) / VS( CAPMKTL2, "m1" ) ) );
-
-RESULT( v[0] )
-		
-
 EQUATION( "_EI" )
 /*
 Effective expansion investment of firm in consumption-good sector
 */
 
 V( "_Q2" );										// make sure production decided
-V( "_supplier" );								// make sure supplier is selected
+V( "_supplier" );								// ensure supplier is selected
 cur = HOOKS( HOOK( SUPPLIER ), FIRM1 );			// pointer to new supplier
 
 v[1] = V( "_EId" );								// desired expansion investment
@@ -118,7 +118,7 @@ else
 	if ( v[6] <= v[3] - 1 + v[2] )				// possible to finance all?
 	{
 		v[0] = v[1];							// expand as planned
-		v[7] = v[6] - v[3] + 1;					// finance the difference
+		v[7] = v[8] = v[6] - v[3] + 1;			// finance the difference
 		v[3] = 1;								// keep minimum cash
 	}
 	else										// credit constrained firm
@@ -130,16 +130,16 @@ else
 			END_EQUATION( 0 );					// nothing to do
 
 		v[7] = v[2];							// take all credit available
+		v[8] = v[6] - v[3] + 1;					// desired credit
 		v[3] = 1;								// keep minimum cash
 	}
 	
-	update_debt( p, v[6], v[7] );				// update firm debt
+	update_debt2( p, v[8], v[7] );				// update firm debt
 }
 
 WRITE( "_NW2", v[3] );							// update the firm net worth
 
-send_order( p, floor( v[0] / v[5] ) );			// send order to machine supplier
-// send order to machine supplier
+send_order( p, floor( v[0] / v[4] ) );			// send order to machine supplier
 
 RESULT( v[0] )
 
@@ -166,12 +166,11 @@ v[4] = ceil( ( 1 + VS( PARENT, "kappaMin" ) ) * v[2] / v[3] ) * v[3];
 
 if ( v[1] > v[4] )								// minimum capital reached?
 {
-	v[5] = VS( PARENT, "kappaMax" );			// capital maximum threshold
-	
-	v[6] = ceil( ( 1 + v[5] ) * v[2] / v[3] ) * v[3];	// max rounded capital
+	// max rounded capital
+	v[6] = ceil( ( 1 + VS( PARENT, "kappaMax" ) ) * v[2] / v[3] ) * v[3];
 	
 	v[7] = min( v[1], v[6] );					// cap desired capital, if needed
-	v[0] = max( ceil( ( v[7] - v[2] ) / v[3] ) * v[3], 0);	// rounded investment 
+	v[0] = max( ceil( ( v[7] - v[2] ) / v[3] ) * v[3], 0 );// rounded investment 
 }
 else
 	v[0] = 0;									// no expansion investment
@@ -239,7 +238,7 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 	END_EQUATION( CURRENT )						// keep initially desired capital
 else
 	// desired capital with slack
-	v[0] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_De" ) - VL( "_Nleg", 1 ), 0 ) / 
+	v[0] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_Nleg", 1 ), 0 ) / 
 		   VS( PARENT, "u" );
 	
 v[1] = VS( PARENT, "m2" );						// machine output per period
@@ -247,28 +246,12 @@ v[1] = VS( PARENT, "m2" );						// machine output per period
 RESULT( ceil( v[0] / v[1] ) * v[1] )			// round up to m2 units
 
 
-EQUATION( "_Qd" )
-/*
-Desired output of firm in consumption-good sector
-*/
-
-if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
-	v[0] = 0;									// not yet producing
-else
-	// desired production with slack, based on expectations, considering inventories
-	// and limited to the available capital stock
-	v[0] = min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_De" ) - VL( "_Nleg", 1 ), 0 ),
-				V( "_Kavb" ) * VS( PARENT, "m2" ) );
-
-RESULT( floor( v[0] ) )
-
-
 EQUATION( "_Q2" )
 /*
-Planned production for a firm in sector 2
+Planned production for a firm in consumption-good sector
 */
 
-v[1] = V( "_Qd" );								// desired production
+v[1] = V( "_Q2d" );								// desired production
 
 if ( v[1] == 0 )
 	END_EQUATION( 0 );							// nothing to do
@@ -289,8 +272,8 @@ else
 {
 	if ( v[6] <= v[3] - 1 + v[2] )				// possible to finance all?
 	{
-		v[0] = floor( v[1] / v[5] ) * v[5];		// plan the rounded desired output
-		v[7] = v[6] - v[3] + 1;					// finance the difference
+		v[0] = v[1];							// plan the desired output
+		v[7] = v[8] = v[6] - v[3] + 1;			// finance the difference
 		v[3] = 1;								// keep minimum cash
 	}
 	else										// credit constrained firm
@@ -303,15 +286,33 @@ else
 			END_EQUATION( 0 );					// nothing to do
 
 		v[7] = v[2];							// take all credit available
+		v[8] = v[6] - v[3] + 1;					// desired credit
 		v[3] = 1;								// keep minimum cash
 	}
 	
-	update_debt( p, v[6], v[7] );				// update firm debt
+	update_debt2( p, v[8], v[7] );				// update firm debt
 }
 
+// provision for wage expenses
 WRITE( "_NW2", v[3] );							// update the firm net worth
 
 RESULT( v[0] )
+
+
+EQUATION( "_Q2d" )
+/*
+Desired output of firm in consumption-good sector
+*/
+
+if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
+	v[0] = 0;									// not yet producing
+else
+	// desired production with slack, based on expectations, considering inventories
+	// and limited to the available capital stock
+	v[0] = min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_Nleg", 1 ), 0 ),
+				V( "_Kavb" ) * VS( PARENT, "m2" ) );
+
+RESULT( floor( v[0] ) )
 
 
 EQUATION( "_SI" )
@@ -342,8 +343,8 @@ else
 {
 	if ( v[6] <= v[3] - 1 + v[2] )				// possible to finance all?
 	{
-		v[0] = v[1];							// substitute as planned
-		v[7] = v[6] - v[3] + 1;					// finance the difference
+		v[0] = v[1];							// expand as planned
+		v[7] = v[8] = v[6] - v[3] + 1;			// finance the difference
 		v[3] = 1;								// keep minimum cash
 	}
 	else										// credit constrained firm
@@ -355,15 +356,16 @@ else
 			END_EQUATION( 0 );					// nothing to do
 
 		v[7] = v[2];							// take all credit available
+		v[8] = v[6] - v[3] + 1;					// desired credit
 		v[3] = 1;								// keep minimum cash
 	}
 	
-	update_debt( p, v[6], v[7] );				// update firm debt
+	update_debt2( p, v[8], v[7] );				// update firm debt
 }
 
 WRITE( "_NW2", v[3] );							// update the firm net worth
 
-send_order( p, floor( v[0] / v[5] ) );			// send order to machine supplier
+send_order( p, floor( v[0] / v[4] ) );			// send order to machine supplier
 
 RESULT( v[0] )
 
@@ -377,7 +379,7 @@ v[1] = VL( "_w2avg", 1 );						// average firm wage
 v[2] = VS( PARENT, "b" );						// max payback period
 v[3] = VS( PARENT, "m2" );						// machine output per period
 
-V( "_supplier" );								// find current best supplier
+V( "_supplier" );								// ensure supplier is selected
 cur = HOOKS( HOOK( SUPPLIER ), FIRM1 );			// pointer to new supplier
 
 v[4] = VS( cur, "_p1" );						// new machine price
@@ -387,7 +389,7 @@ v[0] = 0;										// investment accumulator
 CYCLE( cur1, "Vintage" )						// search costlier vintages
 {
 	// calculate the payback period of replacing current vintage
-	v[6] = v[1] / VS( cur1, "_Avint" ) - v[1] / v[5]; // unit cost advantage of new
+	v[6] = v[1] / VS( cur1, "_Avint" ) - v[1] / v[5];// unit cost advantage of new
 	if ( v[6] <= 0 )							// if not better, next vintage
 		continue;
 	
@@ -408,7 +410,7 @@ EQUATION( "_c2e" )
 Effective average unit cost for firm in consumption-good sector
 */
 
-v[1] = V( "_Qd" );								// desired production
+v[1] = V( "_Q2d" );								// desired production
 v[2] = V( "_Kavb" );							// available capital stock
 v[3] = VS( PARENT, "m2" );						// machine output per period
 v[4] = VL( "_w2avg", 1 );						// average firm wage
@@ -439,15 +441,19 @@ CYCLE( cur, "Vintage" )							// choose vintages to use
 
 if ( j == 0 )									// no machine?
 {
-	j = 1;										// prevent error, zero cost
-	V( "_supplier" );							// find current best supplier
-	cur1 = HOOKS( HOOK( SUPPLIER ), FIRM1 );	// pointer to new supplier
-	WRITE( "_A2p", VS( cur1, "_Atau" ) );		// new machines productivity
+	V( "_supplier" );							// ensure supplier is selected
+	cur1 = HOOKS( HOOK( SUPPLIER ), FIRM1 );	// pointer to supplier
+	
+	j = 1;										// 1 notional machine
+	v[6] = VS( cur1, "_Atau" );					// new machines productivity
+	v[0] = v[4] / v[6];							// machine unit cost
+	
+	WRITE( "_A2p", v[6] );
 }
 else
 	WRITE( "_A2p", v[5] / j );					// potential productivity
 
-RESULT( v[0] / j / VL( "_s2avg", 1 ) )			// skill-adjusted average unit cost
+RESULT( v[0] / j / VL( "_s2avg", 1 ) )			// skill-adjusted avg. unit cost
 
 
 EQUATION( "_cred2" )
@@ -457,7 +463,7 @@ Function called multiple times in single time step
 */
 
 v[1] = V( "_Deb2" );							// current firm debt
-v[2] = V( "_Deb2max" );						// maximum prudential credit
+v[2] = V( "_Deb2max" );							// maximum prudential credit
 
 if ( v[2] > v[1] )								// more credit possible?
 {
@@ -471,6 +477,28 @@ if ( v[2] > v[1] )								// more credit possible?
 }
 else
 	v[0] = 0;									// no credit available
+
+RESULT( v[0] )
+
+
+EQUATION( "_mu2" )
+/*
+Mark-up of firm in consumption-good sector
+*/
+
+v[1] = VL( "_f2", 1 );							// past periods market shares
+v[2] = VL( "_f2", 2 );
+v[3] = VS( PARENT, "f2min" );					// market exit share threshold
+v[4] = VL( "_Q2e", 1 );							// past periods production
+v[5] = VL( "_Q2e", 2 );
+
+// update mark-up only if not exiting and only under normal competition and 
+// operating conditions
+if ( v[1] > v[3] && v[2] > v[3] && v[4] > 0 && v[5] > 0 && 
+	 ( ( v[1] > v[2] && v[4] > v[5] ) || ( v[1] < v[2] && v[4] < v[5] ) ) )
+	v[0] = CURRENT * ( 1 + VS( PARENT, "upsilon" ) * ( ( v[1] - v[2] ) / v[2] ) );
+else
+	v[0] = CURRENT;
 
 RESULT( v[0] )
 
@@ -494,7 +522,7 @@ CYCLE( cur1, "Brochure" )						// use brochures to find supplier
 		{
 			v[1] = v[2];						// save current best supplier
 			v[0] = VS( cur2, "_ID1" );			// supplier ID
-			cur = HOOKS( cur1, CLIENT );		// own entry on supplier client list
+			cur = HOOKS( cur1, CLIENT );		// own entry on supplier list
 			cur3 = cur1;						// best supplier brochure
 		}
 	}
@@ -503,26 +531,26 @@ CYCLE( cur1, "Brochure" )						// use brochures to find supplier
 // if supplier is found, simply update it, if not, draw a random one
 if ( cur != NULL )
 	WRITES( cur, "_tSel", t );					// update selection time
-else
+else											// no brochure received
 {
-	cur = RNDDRAW_FAIRS( CAPMKTL2, "Firm1" );
+	cur = RNDDRAW_FAIRS( CAPMKTL2, "Firm1" );	// draw new supplier
 	v[0] = VS( cur, "_ID1" );
 	
 	cur2 = ADDOBJS( cur, "Client" );			// add object to new supplier
 	ADDHOOKS( cur2, CLIENTHK );					// add object hooks
-	WRITES( cur2, "IDc", V( "_ID2" ) );			// update client ID
+	WRITES( cur2, "_IDc", V( "_ID2" ) );		// update client ID
 	WRITES( cur2, "_tSel", t );					// update selection time
 	WRITE_HOOKS( cur2, FIRM2, p );				// and object pointer to client
 	
 	cur3 = ADDOBJ( "Brochure" );				// add brochure
 	ADDHOOKS( cur3, BROCHHK );
-	WRITES( cur3, "IDs", v[0] );				// update supplier ID
+	WRITES( cur3, "_IDs", v[0] );				// update supplier ID
 	WRITE_HOOKS( cur3, FIRM1, cur );			// and pointer to supplier
 	WRITE_HOOKS( cur3, CLIENT, cur2 );			// pointer to supplier client list
 	WRITE_HOOKS( cur2, BROCH, cur3 );			// pointer to client brochure list
 }
 
-WRITE_HOOK( SUPPLIER, cur3 );					// pointer to current supplier brochure
+WRITE_HOOK( SUPPLIER, cur3 );					// pointer to current brochure
 
 RESULT( v[0] )
 
@@ -539,27 +567,83 @@ i = V( "_L2" );
 RESULT( i > 0 ? V( "_Q2" ) / i : 0 )
 
 
+EQUATION( "_CI" )
+/*
+Canceled investment of firm in consumption-good sector
+*/
+
+cur = HOOK( SUPPLIER );							// pointer to current supplier
+VS( HOOKS( cur, FIRM1 ), "_Q1e" );				// make sure supplier produced
+h = VS( HOOKS( cur, CLIENT ), "_nCan" );		// canceled machine number
+k = VS( HOOKS( cur, CLIENT ), "_tOrd" );		// time of canceled order
+
+if ( k == t && h > 0 )
+{	
+	v[1] = VS( PARENT, "m2" );					// machine output per period
+	v[2] = V( "_SI" ) / v[1];					// machines to substitute
+	v[3] = V( "_EI" ) / v[1];					// machines to expand
+	v[4] = VS( HOOKS( cur, FIRM1 ), "_p1" );	// machine price
+	
+	if ( h > v[2] )								// no space for substitution?
+	{
+		WRITE( "_SI", 0 );						// reset substitution investment
+		WRITE( "_EI", ( v[3] - h + v[2] ) * v[1] );// remaining expansion inv.
+	}
+	else
+		WRITE( "_SI", ( v[2] - h ) * v[1] );	// shrink substitution investm.
+
+	INCR( "_NW2", v[4] * h );					// recover paid machines value
+	
+	v[0] = h * v[1];							// canceled investment
+}
+else
+	v[0] = 0;
+
+RESULT( v[0] )
+
+
+EQUATION( "_L2d" )
+/*
+Labor demand of firm in consumption-good sector
+*/
+
+v[1] = VL( "_A2", 1 );							// previous period productivity
+
+if ( v[1] == 0 )								// no production in t-1?
+	v[1] = V( "_A2p" );							// potential productivity of
+												// current machinery
+RESULT( ceil( V( "_Q2" ) / v[1] ) )
+
+
 EQUATION( "_K" )
 /*
 Capital employed by firm in consumption-good sector
 */
 
-v[1] = V( "_EI" );								// expansion investment
+v[1] = VS( PARENT, "m2" );						// machine output per period
 v[2] = V( "_SI" );								// substitution investment
-v[3] = VS( PARENT, "m2" );						// machine output per period
-v[4] = VS( HOOKS( HOOK( SUPPLIER ), FIRM1 ), "_Atau" );// new vintage productivity
+v[3] = V( "_EI" );								// expansion investment
+v[4] = V( "_CI" );								// canceled investment
 
-h = floor( ( v[1] + v[2] ) / v[3] );			// total number of new machines
-
-if ( h > 0 )									// new machines to install?
+// new machines delivered only if supplier has not canceled the order
+if ( v[2] + v[3] > v[4] )
 {
-	cur = ADDOBJ( "Vintage" );					// create new vintage
-	WRITES( cur, "_Avint", v[4] );				// vintage productivity
-	WRITES( cur, "_nVint", h );					// number of machines in vintage
-	WRITES( cur, "_tVint", t );					// vintage build time
+	h = floor( ( v[2] + v[3] - v[4] ) / v[1] );	// total number of new machines
+
+	if ( h > 0 )								// new machines to install?
+	{
+		cur = ADDOBJ( "Vintage" );				// create new vintage
+		WRITES( cur, "_Avint", 					// vintage productivity
+				VS( HOOKS( HOOK( SUPPLIER ), FIRM1 ), "_Atau" ) );
+		WRITES( cur, "_nVint", h );				// number of machines in vintage
+		WRITES( cur, "_tVint", t );				// vintage build time
+	}
 }
 
-k = floor( v[2] / v[3] );						// number of substituted machines
+if ( v[4] >= v[2] )								// if K to be subst. is canceled
+	k = 0;
+else
+	k = floor( ( v[2] - v[4] ) / v[1] );		// number of machines to subst.
 
 CYCLE_SAFE( cur, "Vintage" )					// search from older vintages
 {
@@ -585,84 +669,16 @@ CYCLE_SAFE( cur, "Vintage" )					// search from older vintages
 	}
 }
 
-RESULT( SUM( "_nVint" ) * v[3] )				// installed real capital
-
-
-EQUATION( "_L2d" )
-/*
-Labor demand of firm in consumption-good sector
-*/
-
-v[1] = VL( "_A2", 1 );							// previous period productivity
-
-if ( v[1] == 0 )								// no production in t-1?
-	v[1] = V( "_A2p" );							// potential productivity of
-												// current machinery
-RESULT( ceil( V( "_Q2" ) / v[1] ) )
-
-
-EQUATION( "_Q2e" )
-/*
-Effective output of firm in consumption-good sector
-*/
-
-v[1] = V( "_Qd" );								// desired production
-v[2] = V( "_Q2p" );								// effective potential production
-
-if ( v[1] > v[2] ) 
-	v[0] = v[2];								// production labor constrained
-else
-	v[0] = v[1];								// ok to produce desired quant.
-
-RESULT( v[0] )
-
-
-
-
-
-
-EQUATION( "_mu2" )
-/*
-Mark-up of firm in consumption-good sector
-*/
-
-v[1] = VL( "_f2e", 1 );							// past periods market shares
-v[2] = VL( "_f2e", 2 );
-v[3] = VS( PARENT, "f2min" );					// market exit share threshold
-v[4] = VL( "_Q2e", 1 );							// past periods production
-v[5] = VL( "_Q2e", 2 );
-
-// update mark-up including return-to-the-average trend only if not exiting
-// and only under normal competition and operating conditions
-if ( v[1] > v[3] && v[2] > v[3] && v[4] > 0 && v[5] > 0 && 
-	 ( ( v[1] > v[2] && v[4] > v[5] ) || ( v[1] < v[2] && v[4] < v[5] ) ) )
-	v[0] = CURRENT * ( 1 + VS( PARENT, "upsilon" ) * ( ( v[1] - v[2] ) / v[2] ) );
-else
-	v[0] = CURRENT;
-
-RESULT( v[0] )
-
-
-EQUATION( "_p2" )
-/*
-Price of good of firm in consumption-good sector
-*/
-RESULT( ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
-
-
-EQUATION( "_S2" )
-/*
-Sales of firm in consumption-good sector
-*/
-VS( PARENT, "D2" );								// ensure demand is allocated
-RESULT( V( "_p2" ) * V( "_D2" ) )
+RESULT( SUM( "_nVint" ) * v[1] )				// installed real capital
 
 
 EQUATION( "_N" )
 /*
 Inventories (unsold output) of firm in consumption-good sector
 */
+
 VS( PARENT, "D2" );								// ensure demand is allocated
+
 RESULT( CURRENT + V( "_Q2e" ) - V( "_D2" ) )
 
 
@@ -682,9 +698,27 @@ v[4] = v[3] * VL( "_Deb2", 1 );					// interest to pay
 RESULT( v[1] + v[2] - v[4] )					// firm profits before taxes
 
 
+EQUATION( "_Q2e" )
+/*
+Effective output of firm in consumption-good sector
+*/
+RESULT( min( min( V( "_Q2" ), V( "_Q2p" ) ), floor( V( "_K" ) * V( "_s2avg" ) ) ) )
+
+
+EQUATION( "_S2" )
+/*
+Sales of firm in consumption-good sector
+*/
+
+VS( PARENT, "D2" );								// ensure demand is allocated
+
+RESULT( V( "_p2" ) * V( "_D2" ) )
+
+
 EQUATION( "_Tax2" )
 /*
 Tax paid by firm in consumption-good sector
+Also updates final net wealth on period
 */
 
 v[1] = V( "_Pi2" );								// firm profit in period
@@ -702,22 +736,23 @@ if ( v[1] > 0 )									// profits?
 	else
 		v[3] = 0;
 	
-	v[4] = VS( PARENT, "d2" ) * ( v[1] - v[0] - v[3] );// dividend to shareholders
+	v[4] = VS( PARENT, "d2" ) * ( v[1] - v[0] - v[3] );// shareholders dividend 
 }
 else
-	v[0] = v[3] = v[4] = 0;						// no tax/bonus/dividend on losses
+	v[0] = v[3] = v[4] = 0;						// no tax/bonus/divid. on losses
 
 WRITE( "_B2", v[3] );							// save period bonus
 WRITE( "_Div2", v[4] );							// save period dividends
 
-// compute free cash flow considering paid wages (payment advancement in _Q2)
-v[6] = v[1] - v[0] - v[3] - v[4] + V( "_c2e" ) * V( "_Q2" );
+// compute free cash flow
+v[6] = v[1] - v[0] - v[3] - v[4];
+
+// remove from net wealth the provision for wages
+v[7] = INCR( "_NW2", V( "_Q2" ) * V( "_c2e" ) );
 
 if ( v[6] < 0 )									// must finance losses?
 {
-	v[7] = V( "_NW2" );							// current net wealth
-	
-	if ( v[7] > - v[6] )						// can cover losses with reserves?
+	if ( v[7] >= - v[6] + 1 )					// can cover losses with reserves?
 		INCR( "_NW2", v[6] );					// draw from net wealth
 	else
 	{
@@ -726,13 +761,13 @@ if ( v[6] < 0 )									// must finance losses?
 		
 		if ( v[8] >= v[9] )						// can finance losses?
 		{
-			update_debt( p, v[9], v[9] );		// finance all
+			update_debt2( p, v[9], v[9] );		// finance all
 			WRITE( "_NW2", 1 );					// minimum net wealth
 		}
 		else
 		{
-			update_debt( p, v[9], v[8] );		// take what is possible
-			INCR( "_NW2", v[6] - v[8] );		// let negative NW (bankruptcy exit)
+			update_debt2( p, v[9], v[8] );		// take what is possible
+			INCR( "_NW2", v[6] - v[8] );		// let negative NW (bankruptcy)
 		}					
 	}
 }
@@ -744,11 +779,11 @@ else											// pay debt with available cash
 	{
 		if ( v[6] > v[10] )						// can repay all debt and more
 		{
-			update_debt( p, 0, - v[10] );		// zero debt
+			update_debt2( p, 0, - v[10] );		// zero debt
 			INCR( "_NW2", v[6] - v[10] );		// save the rest
 		}
 		else
-			update_debt( p, 0, - v[6] );		// repay part of debt
+			update_debt2( p, 0, - v[6] );		// repay part of debt
 	}
 	else
 		INCR( "_NW2", v[6] );					// save all
@@ -757,9 +792,14 @@ else											// pay debt with available cash
 RESULT( v[0] )
 
 
+EQUATION( "_p2" )
+/*
+Price of good of firm in consumption-good sector
+*/
+RESULT( ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
 
 
-
+/*============================= DUMMY EQUATIONS ==============================*/
 
 EQUATION_DUMMY( "_A2p", "" )
 /*
@@ -773,15 +813,13 @@ Bonus paid by firm in consumption-good sector
 Updated in '_Tax2'
 */
 
-//EQUATION_DUMMY( "_D2", "" )
-EQUATION( "_D2" ) RESULT( V( "_D2leg" ) )
+EQUATION_DUMMY( "_D2", "D2" )
 /*
 Demand fulfilled by firm in consumption-good sector
 Updated in 'D2'
 */
 
-//EQUATION_DUMMY( "_D2p", "" )
-EQUATION( "_D2p" ) RESULT( V( "_D2pLeg" ) )
+EQUATION_DUMMY( "_D2p", "D2" )
 /*
 Potential demand received by firm in consumption-good sector
 Updated in 'D2'
@@ -802,11 +840,17 @@ Updated in '_Tax2'
 EQUATION_DUMMY( "_NW2", "" )
 /*
 Net wealth (free cash) of firm in consumption-good sector
-Updated in '_Q2', '_EI' and '_SI'
+Updated in '_Q2', '_EI', '_SI' and '_Tax2'
 */
 
 EQUATION_DUMMY( "_cred2c", "" )
 /*
-Credit constraint for firm in consumer-good sector
+Credit constraint for firm in consumption-good sector
 Updated in '_Q2', '_EI' and '_SI'
+*/
+
+EQUATION_DUMMY( "_l2", "D2" )
+/*
+Unfilled demand of firm in consumption-good sector
+Updated in 'D2'
 */

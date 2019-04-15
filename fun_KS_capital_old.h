@@ -116,18 +116,23 @@ RESULT( i * k )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION_DUMMY( "quits1", "quits" )
+EQUATION( "JO1" )
 /*
-Number of workers quitting jobs (not fired) in period in sector 1.
-Updated in 'quits' or 'hires1'.
+Open job positions in sector 1
 */
 
+v[1] = VS( LABMKTL1, "Le" );					// available labor force
+v[2] = V( "L1rdLeg" );							// R&D labor in sector 1
+v[3] = V( "L1dLeg" );							// production labor in sector 1
+v[4] = VS( CONSMKTL1, "L2d0leg" );				// production labor in sector 2
+v[5] = VL( "L1", 1 );							// existing workers in sector 1
 
-EQUATION_DUMMY( "retires1", "retires" )
-/*
-Workers retiring (not fired) in sector 1.
-Updated in 'retires'.
-*/
+// split possible labor shortage proportionally up to a limit (to avoid crashes)
+if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
+	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
+
+// hires in sector 1, scaled and rounded up
+RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
 
 
 EQUATION( "L1" )
@@ -144,25 +149,6 @@ CYCLES( LABMKTL1, cur, "Worker" )
 		++i;
 
 RESULT( i * VS( LABMKTL1, "Lscale" ) )			// adjust for scale
-
-
-EQUATION( "JO1" )
-/*
-Open job positions in sector 1
-*/
-
-v[1] = VS( LABMKTL1, "Le" );					// available labor force
-v[2] = V( "L1rdLeg" );								// R&D labor in sector 1
-v[3] = V( "L1dLeg" );								// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2d0leg" );					// production labor in sector 2
-v[5] = VL( "L1", 1 );							// existing workers in sector 1
-
-// split possible labor shortage proportionally up to a limit (to avoid crashes)
-if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] = v[3] * max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "short1max" ) );
-
-// hires in sector 1, scaled and rounded up
-RESULT( max( 0, ceil( v[2] + v[3] - v[5] ) ) )
 
 
 EQUATION( "L1ent" )
@@ -209,7 +195,7 @@ Total wages paid by all firms in sector 1
 */
 
 if ( EXEC_EXTS( PARENT, KScountry, firms1workers, size ) <= 0 )
-	END_EQUATION( 0 );							// no worker in firm
+	END_EQUATION( 0 );							// no worker in sector
 
 v[0] = 0;										// wage accumulator
 for ( it = EXEC_EXTS( PARENT, KScountry, firms1workers, begin ); 
@@ -217,29 +203,6 @@ for ( it = EXEC_EXTS( PARENT, KScountry, firms1workers, begin );
 	v[0] += VS( it->ptr, "_w" );
 
 RESULT( v[0] * VS( LABMKTL1, "Lscale" ) )		// consider labor scaling
-
-
-EQUATION( "w1avg" )
-/*
-Average wage paid by firms in sector 1
-*/
-
-k = VS( LABMKTL1, "Lscale" );					// labor scaling
-v[0] = 0;										// wage accumulator
-v[1] = V( "L1" );								// workers in sector 1
-
-if ( v[1] == 0 )
-	v[0] =  VS( CONSMKTL1, "w2avg" );			// use sector 2 wage as proxy
-else
-{
-	for ( it = EXEC_EXTS( PARENT, KScountry, firms1workers, begin ); 
-		  it != EXEC_EXTS( PARENT, KScountry, firms1workers, end ); ++it )
-		v[0] += VS( it->ptr, "_w" );
-	
-	v[0] *= k / v[1];							// compute average
-}
-
-RESULT( v[0] )
 
 
 EQUATION( "dA1" )
@@ -300,6 +263,44 @@ for ( it = workers->begin( ); it != workers->end( ); ++it )
 }
 
 RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
+
+
+EQUATION( "w1avg" )
+/*
+Average wage paid by firms in sector 1
+*/
+
+k = VS( LABMKTL1, "Lscale" );					// labor scaling
+v[0] = 0;										// wage accumulator
+v[1] = V( "L1" );								// workers in sector 1
+
+if ( v[1] == 0 )
+	v[0] =  VS( CONSMKTL1, "w2avg" );			// use sector 2 wage as proxy
+else
+{
+	for ( it = EXEC_EXTS( PARENT, KScountry, firms1workers, begin ); 
+		  it != EXEC_EXTS( PARENT, KScountry, firms1workers, end ); ++it )
+		v[0] += VS( it->ptr, "_w" );
+	
+	v[0] *= k / v[1];							// compute average
+}
+
+RESULT( v[0] )
+
+
+/*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "quits1", "quits" )
+/*
+Number of workers quitting jobs (not fired) in period in sector 1.
+Updated in 'quits' or 'hires1'.
+*/
+
+EQUATION_DUMMY( "retires1", "retires" )
+/*
+Workers retiring (not fired) in sector 1.
+Updated in 'retires'.
+*/
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

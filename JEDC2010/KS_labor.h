@@ -5,12 +5,12 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 	{
 		L1dTot += Ld1( 1, i );				// save desired production labor demand (before shortage)
 		Ld1d( i ) = Ld1( 1, i ) + Ld1rd( i );
-		Qd1( i ) = Q1( i );					// and desired production (before labor shortage & after financial constraint)
+		Q1d( i ) = Q1( i );					// and desired production (before labor shortage & after financial constraint)
 	}
 
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
-		L2dTot += Ld2d( j ) = L2d( 1, j );
+		L2dTot += Ld2d( j ) = Ld2( 1, j );
 		Q2d( j ) = Q2( 1, j );
 	}
 	
@@ -56,7 +56,7 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 		for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 		{
 			Q2d(j) = Q2(1, j) = ceil( Q2(1, j) * short2 );	// Riduco produzione imprese
-			L2d(1, j) = ceil( L2d(1, j) * short2 );			// Ricalcolo domanda lavoro	
+			Ld2(1, j) = ceil( Ld2(1, j) * short2 );			// Ricalcolo domanda lavoro	
 		}
 
 		for ( it1 = op1.begin(), i = *it1; it1 != op1.end(); ++it1, i = *it1 )	// operating firms only
@@ -70,14 +70,14 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 					{
 						if( flagMachDeliv )
 							// adjust customer investment to labor shortage
-							I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / Qd1(i) ) * m2;
+							I(1, j) = floor( ( I(1, j) / m2 ) * Q1(i) / Q1d(i) ) * m2;
 						
 						// if machine supplier is not exiting, try to preserve entrant minimum order
 						if ( NW1(1, i) > 0 && Ke(j) > 0 && I(1, j) == 0 )
 						{
 							I(1, j) = m2;
 							Q1(i)++;
-							Qd1(i)++;							
+							Q1d(i)++;							
 							Ld1(1, i) += 1 / ( A1(i) * m1 );	// aggiungo lavoratori per produrre macchina
 							LOG( "\n Entrant with K == 1 because of labor shortage (t=%d/firm2=%d)", t, j );
 						}
@@ -101,10 +101,10 @@ void LABOR( void )							// Calcola domanda di lavoro nei 2 settori
 	
 	for ( it2 = op2.begin(), j = *it2; it2 != op2.end(); ++it2, j = *it2 )	// operating firms only
 	{
-		int hires = L2d( 1, j ) - L2d( 2, j );
+		int hires = Ld2( 1, j ) - Ld2( 2, j );
 		hires2tot += hires2( j ) = max( 0, hires );
 		fires2tot += fires2( j ) = max( 0, - hires );
-		L2tot += L2d( 1, j );
+		L2tot += Ld2( 1, j );
 	}
 	
 	LD = L1tot + L2tot + L1rdTot;

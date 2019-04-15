@@ -10,54 +10,64 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
-EQUATION( "searchProb" )
+EQUATION( "Gtrain" )
 /*
-Probability of searching for job in period (global)
+Public expenditure on unemployed worker training
 */
 
-if ( VS( PARENT, "flagSearchDisc" ) == 1 )		// global discouragement mode?
-{
-	v[1] = V( "kappa" );
-	v[2] = VL( "Ue", 1 );						// unemployment rate
-	v[0] = v[1] * exp( - v[1] * v[2] );			// compute global prob.
+// training cost per worker
+v[1] = V( "wAvgEmp" ) * V( "GammaCost" );
+
+RESULT( V( "Ltrain" ) * v[1] )
+
+
+EQUATION( "Le" )
+/*
+Effective work force (labor) size, increase workforce if full employment and
+flagAddWorkers is set to 1
+Result is scaled according to the defined scale
+*/
+
+k = V( "Lscale" );								// labor scaling
+
+i = 0;											// count the worker objects
+CYCLE( cur, "Worker" )
+	++i;
+
+h = i * k;										// adjust for scale
+	
+v[0] = V( "delta" );							// population growth rate
+
+// growing workforce and demand is higher than labor supply?
+if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
+	 ( VS( CAPMKTL1, "L1rdLeg" ) + VS( CAPMKTL1, "L1dLeg" ) + 
+	   VS( CONSMKTL1, "L2d0leg" ) ) > h )
+	v[0] += 0.02;								// lump grow in labor supply
+	
+j = h * ( 1 + v[0] );							// grow population
+
+v[1] = V( "wU" );								// unemployed wage (benefit)
+v[2] = V( "Tc" );								// contract term
+	
+for ( ; h < j ; h += k ) 						// add missing workers
+{	
+	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
+	WRITES( cur, "_ID", ++i );					// new ID
+	WRITES( cur, "_employed", 0 );				// unemployed
+	if ( t > 4 )								// set wage lags
+		WRITELS( cur, "_w", v[1], t - 4 );
+	if ( t > 3 )
+		WRITELS( cur, "_w", v[1], t - 3 );	
+	if ( t > 2 )
+		WRITELS( cur, "_w", v[1], t - 2 );	
+	if ( t > 1 )
+		WRITELS( cur, "_w", v[1], t - 1 );	
+	WRITES( cur, "_wRes", v[1] );				// reservation wage
+	WRITES( cur, "_Tc", v[2] );					// set work contract term
+	ADDEXTS( cur, extWorker );					// allocate extended data
 }
-else
-	v[0] = 1;									// no: always search 
 
-RESULT( v[0] )
-
-
-EQUATION( "wMinPol" )
-/*
-Minimum wage set by government policy
-*/
-
-v[4] = VS( PARENT, "flagIndexMinWage" );		// flag and weight for indexat.
-v[8] = V( "w0min" );							// absolute minimum
-v[0] = ( t == 1 ) ? v[8] : CURRENT;				// previous period min wage
-
-if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
-{												// and it is time
-	v[1] = V( "psi1" );							// inflation adjust. parameter
-	v[2] = V( "psi2" );							// general prod. adjust. param.
-	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VLS( CONSMKTL1, "dCPIleg", 1 );			// inflation variation
-	v[6] = VS( PARENT, "dAleg");					// general productivity variat.
-	v[7] = VL( "dUe", 1 );						// unemployment variation
-
-	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
-}
-
-RESULT( v[0] < v[8] ? v[8] : v[0] )
-
-
-EQUATION( "wU" )
-/*
-Unemployment benefit ("wage") paid by government.
-Any change in the formula has to be matched in PROFIT (G and C calculation).
-*/
-
-RESULT( VL( "wAvgEmp", 1 ) * VS( FINMKTL1, "phi" ) )// a fraction of last t avg wage
+RESULT( h )
 
 
 EQUATION( "quits" )
@@ -109,8 +119,6 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 
 RESULT( ( i + j ) * k )
 
-
-/*============================ SUPPORT EQUATIONS =============================*/
 
 EQUATION( "retires" )
 /*
@@ -165,53 +173,82 @@ WRITES( CONSMKTL1, "retires2", j * k );			// account sector retiring
 RESULT( ( i + j ) * k )
 
 
-EQUATION( "Le" )
+EQUATION( "searchProb" )
 /*
-Effective work force (labor) size, increase workforce if full employment and
-flagAddWorkers is set to 1
-Result is scaled according to the defined scale
+Probability of searching for job in period (global)
 */
 
-k = V( "Lscale" );								// labor scaling
+if ( VS( PARENT, "flagSearchDisc" ) == 1 )		// global discouragement mode?
+{
+	v[1] = V( "kappa" );
+	v[2] = VL( "Ue", 1 );						// unemployment rate
+	v[0] = v[1] * exp( - v[1] * v[2] );			// compute global prob.
+}
+else
+	v[0] = 1;									// no: always search 
 
-i = 0;											// count the worker objects
-CYCLE( cur, "Worker" )
-	++i;
+RESULT( v[0] )
 
-h = i * k;										// adjust for scale
-	
-v[0] = V( "delta" );							// population growth rate
 
-// growing workforce and demand is higher than labor supply?
-if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
-	 ( VS( CAPMKTL1, "L1rdLeg" ) + VS( CAPMKTL1, "L1dLeg" ) + 
-	   VS( CONSMKTL1, "L2d0leg" ) ) > h )
-	v[0] += 0.02;								// lump grow in labor supply
-	
-j = h * ( 1 + v[0] );							// grow population
+EQUATION( "wMinPol" )
+/*
+Minimum wage set by government policy
+*/
 
-v[1] = V( "wU" );								// unemployed wage (benefit)
-v[2] = V( "Tc" );								// contract term
-	
-for ( ; h < j ; h += k ) 						// add missing workers
-{	
-	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
-	WRITES( cur, "_ID", ++i );					// new ID
-	WRITES( cur, "_employed", 0 );				// unemployed
-	if ( t > 4 )								// set wage lags
-		WRITELS( cur, "_w", v[1], t - 4 );
-	if ( t > 3 )
-		WRITELS( cur, "_w", v[1], t - 3 );	
-	if ( t > 2 )
-		WRITELS( cur, "_w", v[1], t - 2 );	
-	if ( t > 1 )
-		WRITELS( cur, "_w", v[1], t - 1 );	
-	WRITES( cur, "_wRes", v[1] );				// reservation wage
-	WRITES( cur, "_Tc", v[2] );					// set work contract term
-	ADDEXTS( cur, extWorker );					// allocate extended data
+v[4] = VS( PARENT, "flagIndexMinWage" );		// flag and weight for indexat.
+v[8] = V( "w0min" );							// absolute minimum
+v[0] = ( t == 1 ) ? v[8] : CURRENT;				// previous period min wage
+
+if ( v[4] != 0 && t > 1 )						// if minimum wage is indexed
+{												// and it is time
+	v[1] = V( "psi1" );							// inflation adjust. parameter
+	v[2] = V( "psi2" );							// general prod. adjust. param.
+	v[3] = V( "psi3" );							// unemploym. adjust. parameter
+	v[5] = VLS( CONSMKTL1, "dCPIleg", 1 );			// inflation variation
+	v[6] = VS( PARENT, "dAleg");					// general productivity variat.
+	v[7] = VL( "dUe", 1 );						// unemployment variation
+
+	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
 }
 
-RESULT( h )
+RESULT( v[0] < v[8] ? v[8] : v[0] )
+
+
+EQUATION( "wU" )
+/*
+Unemployment benefit ("wage") paid by government.
+Any change in the formula has to be matched in PROFIT (G and C calculation).
+*/
+RESULT( VL( "wAvgEmp", 1 ) * VS( FINMKTL1, "phi" ) )// a fraction of last t avg wage
+
+
+/*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "Ltrain" )
+/*
+Number of workers under government-supplied training
+*/
+
+// unemployed workers
+v[1] = V( "Le" ) - VS( CAPMKTL1, "L1" ) - VS( CONSMKTL1, "L2" );
+
+RESULT( v[1] * V( "Gamma" ) )					// workers under training
+
+
+EQUATION( "TeAvg" )
+/*
+Average number of periods in the current job
+*/
+
+i = j = 0;										// count the time at job
+CYCLE( cur, "Worker" )
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		i += VS( cur, "_Te" );
+		++j;
+	}
+
+RESULT( j == 0 ? 0 : ( double ) i / j )			// sum ( Te ) / Lempl
 
 
 EQUATION( "Ue" )
@@ -228,44 +265,6 @@ CYCLE( cur, "Worker" )
 v[1] = VS( CAPMKTL1, "L1" ) + VS( CONSMKTL1, "L2" ) + i * V( "Lscale" );
 	
 RESULT( 1 - v[1] / V( "Le" ) )					// unemployed share
-
-
-EQUATION( "Ltrain" )
-/*
-Number of workers under government-supplied training
-*/
-
-// unemployed workers
-v[1] = V( "Le" ) - VS( CAPMKTL1, "L1" ) - VS( CONSMKTL1, "L2" );
-
-RESULT( v[1] * V( "Gamma" ) )					// workers under training
-
-
-EQUATION( "Gtrain" )
-/*
-Public expenditure on unemployed worker training
-*/
-
-// training cost per worker
-v[1] = V( "wAvgEmp" ) * V( "GammaCost" );
-
-RESULT( V( "Ltrain" ) * v[1] )
-
-
-EQUATION( "dUe" )
-/*
-Effective variation in the unemployment, SUBJECT TO LIMITS
-*/
-
-v[1] = VL( "Ue", 1 );							// t-1 period unemployment
-v[2] = VS( PARENT, "mLim" );					// multiple to define limits
-
-v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
-
-v[0] = min( v[0], v[1] * v[2] );				// apply limit
-v[0] = max( v[0], - v[1] * v[2] );
-
-RESULT( v[0] )
 
 
 EQUATION( "Us" )
@@ -291,105 +290,77 @@ Required to make sure all workers have applied for jobs (if applicable)
 RESULT( SUM( "_appl" ) * V( "Lscale" ) / V( "Le" ) )
 
 
-EQUATION( "TeAvg" )
+EQUATION( "dUe" )
 /*
-Average number of periods in the current job
+Effective variation in the unemployment, SUBJECT TO LIMITS
 */
 
-i = j = 0;										// count the time at job
-CYCLE( cur, "Worker" )
-	if ( VS( cur, "_employed" ) )				// account only employed
-	{
-		i += VS( cur, "_Te" );
-		++j;
-	}
+v[1] = VL( "Ue", 1 );							// t-1 period unemployment
+v[2] = VS( PARENT, "mLim" );					// multiple to define limits
 
-RESULT( j == 0 ? 0 : ( double ) i / j )			// sum ( Te ) / Lempl
+v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
+
+v[0] = min( v[0], v[1] * v[2] );				// apply limit
+v[0] = max( v[0], - v[1] * v[2] );
+
+RESULT( v[0] )
 
 
-EQUATION( "wAvgEmp" )
+EQUATION( "wAvg" )
 /*
-Average wage received by employed workers (excluding unemployment benefits)
+Average wages received by workers (including unemployment benefits)
 Also updates other worker level wage statistics at once:
+	wAvgEmp: average wage of employed workers (excluding unemployment benefits)
 	wLogSDEmp: employed workers wage standard deviation of wage log
 */
 
-i = 0;											// counter
-v[1] = v[2] = v[3] = 0;							// accumulators
+i = j = 0;										// counters
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 
 CYCLE( cur, "Worker" )							// consider all workers
+{
+	v[0] = VS( cur, "_w" );						// current wage or un. benefit
+	v[1] += v[0];								// sum of wages & benefits
+	
 	if ( VS( cur, "_employed" ) )				// account only employed
 	{
-		v[0] = VS( cur, "_w" );					// current wage
-		v[1] += v[0];							// sum of wages
-		v[2] += log( v[0] );					// sum of log wages
-		v[3] += pow( log( v[0] ), 2 );			// sum of squared log wages
+		v[2] += v[0];							// sum of wages
+		v[3] += log( v[0] );					// sum of log wages
+		v[4] += pow( log( v[0] ), 2 );			// sum of squared log wages
 		
-		++i;
+		++j;
 	}
+	
+	++i;
+}
 
-if ( i > 0 )
+if ( j > 0 )
 {
-	v[4] = v[1] / i;								// average of wages
-	v[5] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
+	v[5] = v[2] / j;							// average of wages
+	v[6] = sqrt( ( v[4] / j ) - pow( v[3] / j, 2 ) );// SD of log wages
 }
 else
 {
-	v[4] = CURRENT;
-	v[5] = 0;
+	v[5] = CURRENT;
+	v[6] = 0;
 }
 
-// write results into parameters
-WRITE( "wLogSDEmp", v[5] );						// log wage SD
+// write results into dummy vars
+WRITE( "wAvgEmp", v[5] );						// average employed wage SD
+WRITE( "wLogSDEmp", v[6] );						// log wage SD
 
-RESULT( v[4] )
+RESULT( i > 0 ? v[1] / i : CURRENT )			// average wage + benefits
 
 
-EQUATION_DUMMY( "wLogSDEmp", "" )
+EQUATION( "sAvg" )
 /*
-Employed workers wage standard deviation of wage log.
-Updated in 'wAvgEmp'. 
+Average workers compound skills in all sectors
 */
 
+if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
+	END_EQUATION( 1 );							// skills = 1
 
-EQUATION( "sTmin" )
-/*
-Minimum workers tenure skills in all sectors
-*/
-
-i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
-if ( i == 0 || i == 1 )							// no tenure learning?
-	END_EQUATION( 1 );							// min skills = 1
-	
-v[0] = DBL_MAX;									// current minimum
-CYCLE( cur, "Worker" )
-{
-	v[1] = VS( cur, "_sT" );					// worker current tenure skills
-	if ( v[1] < v[0] )
-		v[0] = v[1];							// save minimum					
-}
-
-RESULT( v[0] == DBL_MAX ? 1 : v[0] )
-
-
-EQUATION( "sTmax" )
-/*
-Maximum workers tenure skills in all sectors
-*/
-
-i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
-if ( i == 0 || i == 1 )							// no tenure learning?
-	END_EQUATION( 1 );							// max skills = 1
-
-v[0] = 1;										// current maximum
-CYCLE( cur, "Worker" )
-{
-	v[1] = VS( cur, "_sT" );					// worker current tenure skills
-	if ( v[1] > v[0] )
-		v[0] = v[1];							// save maximum					
-}
-
-RESULT( v[0] )
+RESULT( AVE( "_s" ) )							// average compound skills
 
 
 EQUATION( "sTavg" )
@@ -428,12 +399,53 @@ WRITE( "sVsd", v[7] );							// vintage skills SD
 RESULT( v[0] / i )
 
 
+EQUATION( "sTmax" )
+/*
+Maximum workers tenure skills in all sectors
+*/
+
+i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
+if ( i == 0 || i == 1 )							// no tenure learning?
+	END_EQUATION( 1 );							// max skills = 1
+
+v[0] = 1;										// current maximum
+CYCLE( cur, "Worker" )
+{
+	v[1] = VS( cur, "_sT" );					// worker current tenure skills
+	if ( v[1] > v[0] )
+		v[0] = v[1];							// save maximum					
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "sTmin" )
+/*
+Minimum workers tenure skills in all sectors
+*/
+
+i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
+if ( i == 0 || i == 1 )							// no tenure learning?
+	END_EQUATION( 1 );							// min skills = 1
+	
+v[0] = DBL_MAX;									// current minimum
+CYCLE( cur, "Worker" )
+{
+	v[1] = VS( cur, "_sT" );					// worker current tenure skills
+	if ( v[1] < v[0] )
+		v[0] = v[1];							// save minimum					
+}
+
+RESULT( v[0] == DBL_MAX ? 1 : v[0] )
+
+
+/*============================= DUMMY EQUATIONS ==============================*/
+
 EQUATION_DUMMY( "sTsd", "sTavg" )
 /*
 Workers tenure skills standard deviation in all sectors.
 Updated in 'sTavg'. 
 */
-
 
 EQUATION_DUMMY( "sVavg", "sTavg" )
 /*
@@ -441,20 +453,23 @@ Average workers vintage skills in all sectors.
 Updated in 'sTavg'. 
 */
 
-
 EQUATION_DUMMY( "sVsd", "sTavg" )
 /*
 Workers vintage skills standard deviation in all sectors.
 Updated in 'sTavg'. 
 */
 
-
-EQUATION( "sAvg" )
+EQUATION_DUMMY( "wAvgEmp", "" )
 /*
-Average workers compound skills in all sectors
+Average wage received by employed workers (excluding unemployment benefits)
+Updated in 'wAvg'. 
 */
 
-if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
-	END_EQUATION( 1 );							// skills = 1
+EQUATION_DUMMY( "wLogSDEmp", "" )
+/*
+Employed workers wage standard deviation of wage log
+Updated in 'wAvg'. 
+*/
 
-RESULT( AVE( "_s" ) )							// average compound skills
+
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/

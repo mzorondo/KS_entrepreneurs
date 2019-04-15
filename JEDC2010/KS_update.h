@@ -75,7 +75,7 @@ void UPDATE(void)									// Aggiorno variabili per prossimo turno
 		p2(2, j) = p2(1, j);
 		mu2(2, j) = mu2(1, j);
 		size2(2, j) = size2(1, j);
-		L2d(2, j) = L2d(1, j);
+		Ld2(2, j) = Ld2(1, j);
 
 		for ( i = 1; i <= F1max; ++i )					// run over vintages from firms operating or not  
 			for ( tt = t0; tt <= t; ++tt )				// Aumento eta macchine

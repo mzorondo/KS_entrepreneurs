@@ -114,6 +114,135 @@ WRITE( "_Btau", v[21] );					// update _Btau here
 RESULT( v[20] )
 
 
+EQUATION( "_Deb1max" )
+/*
+Prudential maximum bank debt of firm in capital-good sector
+*/
+
+// maximum debt allowed to firm, considering net worth and operating margin
+v[5] = VS( FINMKTL2, "Lambda" ) * max( VL( "_NW1", 1 ), 
+									   VL( "_S1leg", 1 ) - VL( "_W1", 1 ) );
+		   
+// apply an absolute floor to maximum debt prudential limit
+v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( PARENT, "PPIleg", 1 ) / 
+			( ( 1 + VS( PARENT, "mu1" ) ) / VS( PARENT, "m1" ) ) );
+
+RESULT( v[0] )
+		
+
+EQUATION( "_NC" )
+/*
+Number of new client firms in the period.
+Also creates the client-supplier connecting objects.
+*/
+
+firmMapT firms = V_EXTS( GRANDPARENT, KScountry, firms2map );// list with all firms
+h = firms.size( );								// number of firms in sector 2
+k = V( "_HC" );									// number of historical clients
+j = V( "_ID1" );								// current firm ID
+v[1] = VS( PARENT, "gamma" );					// new customer share
+v[2] = VS( PARENT, "F1" );						// firms in sector 1
+
+CYCLE( cur, "Client" )							// remove historical clients
+	firms.erase( ( int ) VS( cur, "_IDc" ) );
+	
+i = ceil( v[1] * k );							// new clients in period
+i = v[0] = min( max( i, 1 ), min( h - k, firms.size( ) ) );// between [1, F2 - HC]
+
+v[3] = max( 1, ceil( h / v[2] ) );				// firm fair share
+
+if ( k + i < v[3] )								// ensure at least fair share
+	i = v[0] = v[3] - k;
+
+// build vector of all target firms (not yet clients)
+vector < firmPairT > targets( firms.begin( ), firms.end( ) );
+
+// draw new clients from target list, updating the list after each draw
+for ( ; i > 0; --i )
+{
+	h = uniform_int( 0, targets.size( ) - 1 );	// draw a index in the list
+	firmPairT client = targets[ h ];			// retrieve drawn map pair
+	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
+
+	cur1 = ADDOBJ( "Client" );					// add object to new client
+	ADDHOOKS( cur1, CLIENTHK );					// add object hooks
+	WRITES( cur1, "_IDc", client.first );		// update client ID
+	WRITES( cur1, "_tSel", t );					// update selection time
+	WRITE_HOOKS( cur1, FIRM2, client.second );	// and object pointer to client
+
+	cur2 = ADDOBJS( client.second, "Brochure" );// add brochure to client
+	ADDHOOKS( cur2, BROCHHK );
+	WRITES( cur2, "_IDs", j );					// update supplier ID
+	WRITE_HOOKS( cur2, FIRM1, p );				// and pointer to supplier
+	WRITE_HOOKS( cur2, CLIENT, cur1 );			// pointer to supplier client list
+	WRITE_HOOKS( cur1, BROCH, cur2 );			// pointer to client brochure list
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_Q1" )
+/*
+Planed production for a firm in capital-good sector
+*/
+
+v[1] = V( "_D1" );								// potential production (orders)
+v[2] = V( "_cred1" );							// available credit
+v[3] = VL( "_NW1", 1 );							// net worth (cash available)
+v[4] = V( "_c1" );								// unit cost
+v[5] = V( "_p1" );								// machine price
+v[6] = V( "_RD" );								// R&D costs still to pay
+
+v[7] = v[1] * ( v[4] - v[5] ) + v[6];			// cash flow to fulfill orders
+
+if ( v[7] < 0 || v[7] <= v[3] - 1 )				// firm can self-finance?
+{
+	v[0] = v[1];								// plan the desired output
+	v[3] -= v[7];								// remove flow from cash
+}
+else
+{
+	if ( v[7] <= v[3] - 1 + v[2] )				// possible to finance all?
+	{
+		v[0] = v[1];							// plan the desired output
+		v[8] = v[9] = v[7] - v[3] + 1;			// finance the difference
+		v[3] = 1;								// keep minimum cash
+	}
+	else										// credit constrained firm
+	{
+		// produce as much as the available finance allows
+		v[0] = floor( ( v[3] - 1 - v[7] + v[2] ) / v[4] );// max possible
+		v[0] = min( max( v[0], 0 ), v[1] );		// positive but up to D1
+		
+		v[8] = v[2];							// finance what is possible
+		v[9] = v[6] - v[3] + 1;					// desired credit
+	
+		if ( v[0] == 0 )
+		{
+			v[10] = 1;							// all orders canceled
+			v[3] -= v[6] - v[2];				// let negative NW (bankruptcy)
+		}
+		else
+		{
+			v[10] = 1 - v[0] / v[1];			// machine shortage factor
+			v[3] = 1;							// keep minimum cash
+		}
+		
+		// shrink or cancel all pending orders
+		CYCLE( cur, "Client" )
+			if ( VS( cur, "_tOrd" ) == t )		// order in this period?
+				WRITES( cur, "_nCan", VS( cur, "_nOrd" ) * v[10] );
+	}
+	
+	update_debt1( p, v[9], v[8] );				// update firm debt
+}
+
+// provision for revenues and expenses
+WRITE( "_NW1", v[3] );							// update the firm net worth
+
+RESULT( v[0] )
+
+
 EQUATION( "_RD" )
 /*
 R&D expenditure of firm in capital-good sector
@@ -139,22 +268,61 @@ else											// no sales
 RESULT( v[0] )
 
 
+EQUATION( "_cred1" )
+/*
+Bank credit available (new debt) to firm in capital-good sector
+Function called multiple times in single time step
+*/
+
+v[1] = V( "_Deb1" );							// current firm debt
+v[2] = V( "_Deb1max" );							// maximum prudential credit
+
+if ( v[2] > v[1] )								// more credit possible?
+{
+	v[0] = v[2] - v[1];							// potential free credit
+	
+	i = V( "_bank1" );							// firm's bank
+	v[4] = V_1A_COUNTRYS( GRANDPARENT, TCfree1, i );// bank's available credit
+	
+	if ( v[4] > -0.1 )							// credit limit active
+		v[0] = min( v[0], v[4] );				// take just what is possible
+}
+else
+	v[0] = 0;									// no credit available
+
+RESULT( v[0] )
+
+
 EQUATION( "_p1" )
 /*
 Price of good of firm in capital-good sector
 */
-
 RESULT( ( 1 + VS( PARENT, "mu1" ) ) * V( "_c1" ) )
 
 
-EQUATION_DUMMY( "_Btau", "" )
+/*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "_D1" )
 /*
-Productivity of labor in producing the current vintage of machines.
-Updated in '_Atau'.
+Potential demand (orders) received by a firm in capital-good sector
 */
 
+VS( CONSMKTL2, "SIr" );							// make sure all orders are sent
 
-/*============================ SUPPORT EQUATIONS =============================*/
+i = j = 0;										// active customer/machine count
+CYCLE( cur, "Client" )
+{
+	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
+	{
+		i += VS( cur, "_nOrd" );
+		++j;
+	}
+}
+
+WRITE( "_BC", j );
+
+RESULT( i )
+
 
 EQUATION( "_HC" )
 /*
@@ -180,62 +348,163 @@ CYCLE_SAFE( cur, "Client" )						// remove old clients
 RESULT( i )
 
 
-EQUATION( "_NC" )
+EQUATION( "_L1" )
 /*
-Number of new client firms in the period.
-Also creates the client-supplier connecting objects.
+Labor employed by firm in capital-good sector
 */
 
-firmMapT firms = V_EXTS( GRANDPARENT, KScountry, firms2map );// list with all firms
-h = firms.size( );								// number of firms in sector 2
-k = V( "_HC" );									// number of historical clients
-j = V( "_ID1" );								// current firm ID
-v[1] = VS( PARENT, "gamma" );					// new customer share
-v[2] = VS( PARENT, "F1" );						// firms in sector 1
-
-CYCLE( cur, "Client" )							// remove historical clients
-	firms.erase( ( int ) VS( cur, "IDc" ) );
-	
-i = ceil( v[1] * k );							// new clients in period
-i = v[0] = min( max( i, 1 ), min( h - k, firms.size( ) ) );// between [1, F2 - HC]
-
-v[3] = max( 1, ceil( h / v[2] ) );				// firm fair share
-
-if ( k + i < v[3] )								// ensure at least fair share
-	i = v[0] = v[3] - k;
-
-// build vector of all target firms (not yet clients)
-vector < firmPairT > targets( firms.begin( ), firms.end( ) );
-
-// draw new clients from target list, updating the list after each draw
-for ( ; i > 0; --i )
-{
-	h = uniform_int( 0, targets.size( ) - 1 );	// draw a index in the list
-	firmPairT client = targets[ h ];			// retrieve drawn map pair
-	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
-
-	cur1 = ADDOBJ( "Client" );					// add object to new client
-	ADDHOOKS( cur1, CLIENTHK );					// add object hooks
-	WRITES( cur1, "IDc", client.first );		// update client ID
-	WRITES( cur1, "_tSel", t );					// update selection time
-	WRITE_HOOKS( cur1, FIRM2, client.second );	// and object pointer to client
-
-	cur2 = ADDOBJS( client.second, "Brochure" );// add brochure to client
-	ADDHOOKS( cur2, BROCHHK );
-	WRITES( cur2, "IDs", j );					// update supplier ID
-	WRITE_HOOKS( cur2, FIRM1, p );				// and pointer to supplier
-	WRITE_HOOKS( cur2, CLIENT, cur1 );			// pointer to supplier client list
-	WRITE_HOOKS( cur1, BROCH, cur2 );			// pointer to client brochure list
-}
+// total workers in firm after possible shortage
+v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / 
+			  ( VS( PARENT, "L1dLeg" ) + VS( PARENT, "L1rdLeg" ) ) );
+			  
+// adjust R&D count if supply is very limiter (< L1rd)
+if ( v[0] < V( "_L1rd" ) )
+	WRITE( "_L1rd", v[0] );
 
 RESULT( v[0] )
+
+
+EQUATION( "_L1d" )
+/*
+Labor demand of firm in capital-good sector
+*/
+
+v[1] = V( "_L1rd" );							// R&D demand
+v[2] = ceil( V( "_Q1" ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) );
+												// machine production demand
+RESULT( v[1] + v[2] )
+
+
+EQUATION( "_L1rd" )
+/*
+R&D labor demand of firm in capital-good sector
+*/
+
+V( "_Atau" );									// ensure innovation process ok
+
+RESULT( ceil( V( "_RD" ) / VLS( PARENT, "w1avg", 1 ) ) )
+
+
+EQUATION( "_Pi1" )
+/*
+Profit of firm in capital-good sector
+*/
+
+v[1] = V( "_S1" ) - V( "_W1" );					// gross operating margin
+v[2] = VS( FINMKTL2, "rD" ) * VL( "_NW1", 1 );	// financial income
+
+// firm effective interest rate on debt
+v[3] = VS( FINMKTL2, "rDeb" ) * ( 1 + ( V( "_qc1" ) - 1 ) * VS( FINMKTL2, "kB" ) ); 
+
+v[4] = v[3] * VL( "_Deb1", 1 );					// interest to pay
+
+RESULT( v[1] + v[2] - v[4] )					// firm profits before taxes
+
+
+EQUATION( "_Q1e" )
+/*
+Effective output of firm in capital-good sector
+*/
+
+v[1] = V( "_Q1" );								// planned production
+v[2] = V( "_L1d" );								// desired total workers
+v[3] = V( "_L1rd" );							// workers not in production
+
+if ( v[2] > v[3] )								// compute labor shortage factor
+	v[4] = 1 - ( V( "_L1" ) - v[3] ) / ( v[2] - v[3] );
+else
+	v[4] = 1;
+
+v[0] = floor( v[1] * ( 1 - v[4] ) );			// possible production
+
+if ( v[1] > v[0] && VS( GRANDPARENT, "flagMachDeliv" ) )// must adjust orders?
+	// adjust all pending orders, supplying at least one machine
+	CYCLE( cur, "Client" )
+		if ( VS( cur, "_tOrd" ) == t )			// order in this period?
+			WRITES( cur, "_nCan", max( ceil( VS( cur, "_nOrd" ) * v[4] ), 1 ) );
+
+RESULT( v[0] )
+
+
+EQUATION( "_S1" )
+/*
+Sales of firm in capital-good sector
+*/
+RESULT( V( "_p1" ) * V( "_Q1" ) )
 
 
 EQUATION( "_Tax1" )
 /*
 Total tax paid by firm in capital-good sector
+Also updates final net wealth on period
 */
-RESULT( 0 )
+
+v[1] = V( "_Pi1" );								// firm profit in period
+v[2] = VS( GRANDPARENT, "tr" );					// tax rate
+
+if ( v[1] > 0 )									// profits?
+{
+	v[0] = v[1] * v[2];							// tax to government
+	v[4] = VS( PARENT, "d1" ) * ( v[1] - v[0] );// dividend to shareholders
+}
+else
+	v[0] = v[4] = 0;							// no tax/dividend on losses
+
+WRITE( "_Div1", v[4] );							// save period dividends
+
+// compute free cash flow
+v[6] = v[1] - v[0] - v[4];
+
+// remove from net wealth the provision for revenues and expenses
+v[7] = INCR( "_NW1", V( "_Q1" ) * ( V( "_c1" ) - V( "_p1" ) ) + V( "_RD" ) );
+
+if ( v[6] < 0 )									// must finance losses?
+{
+	if ( v[7] >= - v[6] + 1 )					// can cover losses with reserves?
+		INCR( "_NW1", v[6] );					// draw from net wealth
+	else
+	{
+		v[8] = V( "_cred1" );					// available credit
+		v[9] = - v[6] - v[7] + 1;				// desired finance
+		
+		if ( v[8] >= v[9] )						// can finance losses?
+		{
+			update_debt1( p, v[9], v[9] );		// finance all
+			WRITE( "_NW1", 1 );					// minimum net wealth
+		}
+		else
+		{
+			update_debt1( p, v[9], v[8] );		// take what is possible
+			INCR( "_NW1", v[6] - v[8] );		// let negative NW (bankruptcy exit)
+		}					
+	}
+}
+else											// pay debt with available cash
+{
+	v[10] = V( "_Deb1" );						// current debt
+	
+	if ( v[10] > 0 )							// has debt?
+	{
+		if ( v[6] > v[10] )						// can repay all debt and more
+		{
+			update_debt1( p, 0, - v[10] );		// zero debt
+			INCR( "_NW1", v[6] - v[10] );		// save the rest
+		}
+		else
+			update_debt1( p, 0, - v[6] );		// repay part of debt
+	}
+	else
+		INCR( "_NW1", v[6] );					// save all
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_W1" )
+/*
+Total wages paid by firm in capital-good sector
+*/
+RESULT( V( "_L1" ) * VS( PARENT, "w1avg" ) )
 
 
 EQUATION( "_c1" )
@@ -244,4 +513,51 @@ Unit cost of production (1 machine) of firm in capital-good sector.
 Use sectoral average (pool of sector 1 workers).
 */
 
-RESULT( VLS( PARENT, "w1avg", 1 ) / V( "_Btau" ) / VS( PARENT, "m1" ) )
+V( "_Atau" );									// ensure innovation process ok
+
+RESULT( VLS( PARENT, "w1avg", 1 ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) )
+
+
+/*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "_BC", "" )
+/*
+Number of buying clients for firm in capital-good sector
+Updated in '_D1'
+*/
+
+EQUATION_DUMMY( "_Btau", "" )
+/*
+Productivity of labor in producing the current vintage of machines.
+Updated in '_Atau'.
+*/
+
+EQUATION_DUMMY( "_Deb1", "" )
+/*
+Stock of bank debt of firm in capital-good sector
+Updated in '_Q2', '_EI', '_SI', '_Pi2' and '_Tax2'
+*/
+
+EQUATION_DUMMY( "_Div1", "" )
+/*
+Dividends paid by firm in capital-good sector
+Updated in '_Tax2'
+*/
+
+EQUATION_DUMMY( "_NW1", "" )
+/*
+Net wealth (free cash) of firm in capital-good sector
+Updated in '_Q1' and '_Tax2'
+*/
+
+EQUATION_DUMMY( "_cred1c", "" )
+/*
+Credit constraint for firm in capital-good sector
+Updated in '_Q1'
+*/
+
+EQUATION_DUMMY( "_qc1", "adjBankRank" )
+/*
+Credit class of firm in sector 1 (1,2,3,4).
+Updated in 'adjBankRank'. 
+*/

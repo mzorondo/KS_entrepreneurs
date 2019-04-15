@@ -181,6 +181,13 @@ RESULT( v[1] == 0 ? 0 : v[0] / v[1] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "B2" )
+/*
+Total bonuses paid by firms in consumption-good sector
+*/
+RESULT( SUMS( CONSMKTL1, "_B2leg" ) )			// add up firms paid bonus
+
+
 EQUATION( "Eavg" )
 /*
 Average (weighted by market share) competitiveness of firms in sector 2
@@ -271,13 +278,6 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] )
 
 
-EQUATION( "W2" )
-/*
-Total wages paid by all firms in sector 2
-*/
-RESULT( SUM( "_W2" ) )							// add up firms paid wages
-
-
 EQUATION( "f2critChg" )
 /*
 Check if critical threshold for post-change firms was met.
@@ -306,7 +306,7 @@ V( "f2avg" );									// ensure m.s. add to 1
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_postChg" ) )				// is a post-change firm?
-		v[0] += VS( cur, "_f2e" );
+		v[0] += VS( cur, "_f2" );
 
 RESULT( v[0] )
 
@@ -606,6 +606,8 @@ for ( it = offers->begin(); it != offers->end(); ++it )
 RESULT( v[0] )									// best offer value
 
 
+/*============================= DUMMY EQUATIONS ==============================*/
+
 EQUATION_DUMMY( "L2larg", "" )
 /*
 Number of workers of largest firm in sector 2.
@@ -615,7 +617,7 @@ Updated in 'w2avg'.
 EQUATION_DUMMY( "fires2exit", "" )
 /*
 Workers fired in sector 2 due to exiting firms.
-Updated in 'adjFirms2'.
+Updated in 'entryExit2'.
 */
 
 EQUATION_DUMMY( "oldVint", "sV2avg" )
@@ -628,7 +630,7 @@ Updated in sV2avg.
 EQUATION_DUMMY( "quits2exit", "" )
 /*
 Workers quitting in sector 2 from exiting firms.
-Updated in 'adjFirms2'.
+Updated in 'entryExit2'.
 */
 
 EQUATION_DUMMY( "retires2", "" )
