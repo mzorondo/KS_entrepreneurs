@@ -655,6 +655,80 @@ Updated in 'w2avg'.
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
+EQUATION( "f2avg" )
+/*
+Average market share of firms in sector 2.
+Rescale market shares to ensure adding to 1.
+*/
+
+v[0] = v[1] = j = 0;							// accumulators
+CYCLE( cur, "Firm2" )
+	if ( ! VS( cur, "_entrant2leg" ) )				// consider only operating firms
+		v[1] += VS( cur, "_f2" );				// check if m.s. adds up to 1	
+	else
+		VS( cur, "_f2" );						// simply make sure updating now
+
+CYCLE( cur, "Firm2" )							// do first rescale round
+	if ( ! VS( cur, "_entrant2leg" ) )				// consider only operating firms
+	{
+		v[2] = VS( cur, "_f2" ) / v[1];		// rescaled market share
+		WRITES( cur, "_f2", v[2] );			// save updated m.s.
+		v[0] += v[2];							// check adding up to 1 again
+		j++;
+	}
+	else
+		WRITES( cur, "_f2", 0 );				// make sure m.s. is zero
+
+RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
+
+
+EQUATION( "f2rescale" )
+/*
+Rescales K+S market shares (3 lags) to make sure they add to 1 and do not
+consider non-operating firms
+*/
+
+list < int >::iterator it2;						// iterator to operating list
+
+v[1] = v[2] = v[3] = 0;							// accumulators
+
+for ( it2 = EXEC_EXTS( PARENT, KScountry, op2, begin ); 
+	  it2 != EXEC_EXTS( PARENT, KScountry, op2, end ); ++it2 )
+												// consider all operating firms
+	if ( DO_EXTS( PARENT, KScountry, Ke, *it2 ) > 0 )
+	{
+		WRITE_ARG_EXTS( PARENT, KScountry, f2, 0, 1, *it2 );
+		WRITE_ARG_EXTS( PARENT, KScountry, f2, 0, 2, *it2 );
+		WRITE_ARG_EXTS( PARENT, KScountry, f2, 0, 3, *it2 );
+	}
+	else										// zero entering firms m.s.
+	{
+		v[1] += DO_EXTS( PARENT, KScountry, f2, 1, *it2 ); 
+		v[2] += DO_EXTS( PARENT, KScountry, f2, 2, *it2 );
+		v[3] += DO_EXTS( PARENT, KScountry, f2, 3, *it2 );
+	}
+
+if ( v[1] <= 0 || v[2] <= 0 || v[3] <= 0 )
+	END_EQUATION( -1 );							// invalid market shares
+
+for ( it2 = EXEC_EXTS( PARENT, KScountry, op2, begin ); 
+	  it2 != EXEC_EXTS( PARENT, KScountry, op2, end ); ++it2 )
+{												// consider all op. firms again
+	v[4] = DO_EXTS( PARENT, KScountry, f2, 1, *it2 );
+	v[5] = DO_EXTS( PARENT, KScountry, f2, 2, *it2 );
+	v[6] = DO_EXTS( PARENT, KScountry, f2, 3, *it2 );
+	WRITE_ARG_EXTS( PARENT, KScountry, f2, v[4] / v[1], 1, *it2 );
+	WRITE_ARG_EXTS( PARENT, KScountry, f2, v[5] / v[2], 2, *it2 );
+	WRITE_ARG_EXTS( PARENT, KScountry, f2, v[6] / v[3], 3, *it2 );
+}
+
+CYCLE( cur, "Firm2" )							// sync with LSD m.s. variable
+	WRITES( cur, "_f2", DO_EXTS( PARENT, KScountry, f2, 1, VS( cur, "_ID2" ) ) );
+
+// average absolute error
+RESULT( ( fabs( v[1] ) + fabs( v[2] ) + fabs( v[3] ) ) / 3 - 1 )
+
+
 EQUATION( "updFirms2ptr" )
 /*
 Updates the static maps of firm ID to firm object pointers, to avoid

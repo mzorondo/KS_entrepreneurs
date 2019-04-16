@@ -274,7 +274,7 @@ void INITIALIZE(void)
 		RD.Column( i ) = nu * S1( 2, 1 );	
 		
 	t = 0;
-	TECHANGEND();						// procedura fuori dal ciclo temporale
+	TECHANGE();							// procedura fuori dal ciclo temporale
 	
 	for ( i = 1; i <= F10; ++i )
 		S1.Column( i ) = PPI( 1 ) * ( ( I( 2, 1 ) / m2 ) * F20 ) / F10;

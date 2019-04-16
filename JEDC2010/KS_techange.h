@@ -1,11 +1,4 @@
-void TECHANGE( void )
-{
-	TECHANGEND();					 		// Technical change endogenous
-}
-
-//--------------------------------------------------------------------------------------------
-
-void TECHANGEND(void) // Cambiamento Tecnico Endogeno
+void TECHANGE( void ) 									// Cambiamento Tecnico Endogeno
 {
 	L1rdTot = 0;
 	Inn = 0;

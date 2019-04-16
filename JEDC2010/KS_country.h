@@ -1,25 +1,12 @@
-// Include c/c++ Libraries
-#include <float.h>
-#include <sstream>
-
-// Include Newmat Library
-#include <newmat.h>
-
-// Include definitions for K+S classes and macros
-#include "KS_class.h"
-
-
 /******************************************************************************
-	KScountry object class
-	----------------------
+	KScountry legacy definitions
+	----------------------------
 	
-	This object "encapsulates" the entire K+S model as C++ object, allowing
-	for its integration in any C++ project.
+	This file "encapsulates" the legacy K+S model part of the 'country' C++ 
+	class, allowing for its integration with the LSD part.
 	
  ******************************************************************************/
- 
-struct KScountry
-{
+
 // Define flags & parameters
 #include "KS_flag.h"
 #include "KS_constant.h"
@@ -36,116 +23,6 @@ struct KScountry
 #include "KS_entryexit.h"
 #include "KS_techange.h"
 #include "KS_update.h"
-
-// Constructor
-KScountry( int lsdT, int lsdF2, int lsdF1, int lsdB ):
-		 Tmax( lsdT ), F2max( lsdF2 ), F1max( lsdF1 ), B( lsdB )
-{
-	// allocate dynamic space for arrays (allow for heterogeneous countries)
-	g = new double**[ Tmax ];			// matrice 3D frequenze macchine
-	g_pb = new double**[ Tmax ];		// matrice 3D per frequenze macchine pay_back
-	C_pb = new double**[ Tmax ];		// matrice 3D per costi macchine pay_back
-	g_c = new double**[ Tmax ];			// matrice 3D frequenze macchine per calcolo costo produzione
-	gtemp = new double**[ Tmax ];		// matrice 3D frequenze macchine temporanea
-	age = new int**[ Tmax ];			// matrice 3D eta macchine
-	vintProd = new vintageElem *[ Tmax ];// vintages productivity simple table
-
-	banksWgtd = new double [ B ];		// table of market share cumulative weights
-	firms2wgtd = new double [ F2max ];	// table of market share cumulative weights
-	
-	if ( g == NULL || g_pb == NULL || C_pb == NULL || g_c == NULL || gtemp == NULL || 
-		 age == NULL || vintProd == NULL || banksWgtd == NULL || firms2wgtd == NULL )
-		error_hard( "out of memory allocating KS data structures", "Out of memory" );
-
-	for ( int i = 0; i < Tmax; ++i )	// fill time-length bidimensional structures
-	{
-		g[ i ] = new double*[ F1max ];		
-		g_pb[ i ] = new double*[ F1max ];	
-		C_pb[ i ] = new double*[ F1max ];	
-		g_c[ i ] = new double*[ F1max ];	
-		gtemp[ i ] = new double*[ F1max ];	
-		age[ i ] = new int*[ F1max ];		
-		vintProd[ i ] = new vintageElem [ F1max ];
-		
-		if( g[ i ] == NULL || g_pb[ i ] == NULL || C_pb[ i ] == NULL || 
-			g_c[ i ] == NULL || gtemp[ i ] == NULL || age[ i ] == NULL || 
-			vintProd[ i ] == NULL )
-			error_hard( "out of memory allocating KS data structures", "Out of memory" );
-
-		for ( int j = 0; j < F1max; ++j )	// fill supplier-length tridimensional structures
-		{
-			g[ i ][ j ] = new double[ F2max ];		
-			g_pb[ i ][ j ] = new double[ F2max ];	
-			C_pb[ i ][ j ] = new double[ F2max ];	
-			g_c[ i ][ j ] = new double[ F2max ];	
-			gtemp[ i ][ j ] = new double[ F2max ];	
-			age[ i ][ j ] = new int[ F2max ];		
-
-			if( g[ i ][ j ] == NULL || g_pb[ i ][ j ] == NULL || C_pb[ i ][ j ] == NULL || 
-				g_c[ i ][ j ] == NULL || gtemp[ i ][ j ] == NULL || age[ i ][ j ] == NULL )
-				error_hard( "out of memory allocating KS data structures", "Out of memory" );
-		}
-	}
-}
-
-// Destructor
-~KScountry(void)
-{
-	// de-allocate dynamic space for arrays
-	for ( int i = 0; i < Tmax; ++i )
-	{
-		for ( int j = 0; j < F1max; ++j )
-		{
-			delete [] g[ i ][ j ]; 
-			delete [] g_pb[ i ][ j ]; 
-			delete [] C_pb[ i ][ j ]; 
-			delete [] g_c[ i ][ j ]; 
-			delete [] gtemp[ i ][ j ]; 
-			delete [] age[ i ][ j ];
-		}
-					  
-		delete [] g[ i ]; 
-		delete [] g_pb[ i ]; 
-		delete [] C_pb[ i ]; 
-		delete [] g_c[ i ]; 
-		delete [] gtemp[ i ]; 
-		delete [] age[ i ];
-		delete [] vintProd[ i ];
-	}
-	
-	delete [] g; 
-	delete [] g_pb; 
-	delete [] C_pb; 
-	delete [] g_c; 
-	delete [] gtemp; 
-	delete [] age; 
-	delete [] vintProd;
-	delete [] banksWgtd;
-	delete [] firms2wgtd;
-}
-
-// pointers to speed-up the access to individual containers
-object *finMkt, *capMkt, *consMkt, *labMkt, *macroStat, *sectorStat, *laborStat;
-
-// Define country level variables
-firmMapT firms2map;				// ID to pointer map for firms in sector 2
-vector < object * > firms2ptr;	// pointers to firms in sector 2
-vector < object * > banksPtr;	// pointers to banks
-vector < double > BadDeb;		// Banks losses (defaulted loans)
-vector < double > TCfree1;		// total free credit per bank for sector 1 (min)
-vector < double > TCfree2;		// total free credit per bank for sector 2 (max)
-vector < int > bank1;			// bank serving firm in sector 1
-vector < int > bank2;			// bank serving firm in sector 2
-vector < int > qc1;				// credit class of firm in sector 1
-vector < int > qc2;				// credit class of firm in sector 2
-double *banksWgtd;				// m. share cumulative weights in banking sector
-double *firms2wgtd;				// m. share cumulative weights in sector 2
-vintageElem **vintProd;			// global table of vintage productivities and skills
-								
-// Labor market country-wide data structures
-setT firms2wo;					// list of wage offers
-setT firms1workers;				// pool of sector 1 workers
-setT firms1candidates;			// queue sector 1 job candidates
 
 // Imprese settore machine tools
 
@@ -512,5 +389,3 @@ int capQ2;						// production & investment cap counters
 int capSI;
 int capEI;
 
-list < int >::iterator it1, it2, it3;	// iterators to cycle through firms
-};
