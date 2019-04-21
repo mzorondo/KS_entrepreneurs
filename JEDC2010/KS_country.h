@@ -1,5 +1,5 @@
 /******************************************************************************
-	KScountry legacy definitions
+	country legacy definitions
 	----------------------------
 	
 	This file "encapsulates" the legacy K+S model part of the 'country' C++ 

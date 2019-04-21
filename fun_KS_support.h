@@ -16,7 +16,7 @@ void shuffle_list( setT *list )
 	if ( list->size() == 0 )					// prevent empty lists
 		return;
 	// make a copy of the workers list into a vector 
-	vector< setElem > temp( list->size() );
+	vector < setElem > temp( list->size() );
 	copy( list->begin(), list->end(), temp.begin() );
 	// shuffle firms to choose hiring order
 	random_shuffle( temp.begin(), temp.end() );
@@ -35,7 +35,7 @@ void quit_worker( object *worker )
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 	{
 		// get pointer in existing workers pool
-		setT *workers = & V_EXTS( worker->up->up, KScountry, firms1workers );	
+		setT *workers = & V_EXTS( worker->up->up, country, firms1workers );	
 		it = find_elem( workers, ( int ) VS( worker, "_ID" ) );
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
@@ -67,55 +67,85 @@ void quit_worker( object *worker )
 // support functions for equation '_Tax1'
 void update_debt1( object *firm, double desired, double loan )
 {
-	INCRS( firm, "_Deb1", loan );					// increment firm's debt stock
+	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
 	
-	if ( loan > 0 )									// ignore loan repayment
-		WRITES( firm, "_cred1c", desired - loan );	// credit constraint
+	if ( loan > 0 )								// ignore loan repayment
+		WRITES( firm, "_cred1c", desired - loan );// credit constraint
 	
-	int i = VS( firm, "_bank1" );					// firm's bank
-	
-	// available credit at firm's bank
-	double TCfree1 = V_1A_COUNTRYS( firm->up->up, TCfree1, i ); 
+	object *cur = HOOKS( firm, BANK );			// firm's bank
+	double TC1free = VS( cur, "_TC1free" );		// available credit at firm's bank
 	
 	// if credit limit active, adjust bank's available credit
-//	if ( TCfree1 > -0.1 )
-//		WRITE_1A_COUNTRYS( firm->up->up, TCfree1, i, max( TCfree1 - loan, 0 ) );
+	if ( TC1free > -0.1 )
+		WRITES( cur, "_TC1free", max( TC1free - loan, 0 ) );
 }
 
 
 // support functions for equations '_Q2', '_EI', '_SI', '_Tax2'
 void update_debt2( object *firm, double desired, double loan )
 {
-	INCRS( firm, "_Deb2", loan );					// increment firm's debt stock
+	INCRS( firm, "_Deb2", loan );				// increment firm's debt stock
 	
-	if ( loan > 0 )									// ignore loan repayment
-		WRITES( firm, "_cred2c", desired - loan );	// credit constraint
+	if ( loan > 0 )								// ignore loan repayment
+		WRITES( firm, "_cred2c", desired - loan );// credit constraint
 	
-	int i = VS( firm, "_bank2" );					// firm's bank
-	
-	// available credit at firm's bank
-	double TCfree2 = V_1A_COUNTRYS( firm->up->up, TCfree2, i ); 
+	object *cur = HOOKS( firm, BANK );			// firm's bank
+	double TC2free = VS( cur, "_TC2free" );		// available credit at firm's bank
 	
 	// if credit limit active, adjust bank's available credit
-//	if ( TCfree2 > -0.1 )
-//		WRITE_1A_COUNTRYS( firm->up->up, TCfree2, i, max( TCfree2 - loan, 0 ) );
+	if ( TC2free > -0.1 )
+		WRITES( cur, "_TC2free", max( TC2free - loan, 0 ) );
 }
+
 
 void send_order( object *firm, int nMach )
 {
 	// find firm entry on supplier client list
 	object *cur = HOOKS( HOOKS( firm, SUPPLIER ), CLIENT );
 	
-	int k = VS( cur, "_tOrd" );						// last order time
+	int k = VS( cur, "_tOrd" );					// last order time
 	
-	if ( k < t )									// if first order in period
+	if ( k < t )								// if first order in period
 	{
-		WRITES( cur, "_nOrd", nMach );				// set new order size
-		WRITES( cur, "_tOrd", t );					// set order time
-		WRITES( cur, "_nCan", 0 );					// no machine canceled yet
+		WRITES( cur, "_nOrd", nMach );			// set new order size
+		WRITES( cur, "_tOrd", t );				// set order time
+		WRITES( cur, "_nCan", 0 );				// no machine canceled yet
 	}
 	else
-		INCRS( cur, "_nOrd", nMach );				// increase existing order size
+		INCRS( cur, "_nOrd", nMach );			// increase existing order size
+}
+
+
+// support function to update a worker to use the firm current top machine vintage
+void update_worker_vintage( object *worker )
+{
+	double sV;
+	object *vint;
+	
+	if ( VS( worker, "_employed" ) != 2 )		// unemployed or sector 1?
+	{
+		vint = NULL;							// no vintage in use
+		sV = VS( worker->up, "sigma" );			// public skills
+	}
+	else
+	{
+		int learning_mode = VS( worker->up->up, "flagWorkerLBU" );
+		object *firm = V_EXTS( worker, extWorker, employer2 );// employer
+		vint = HOOKS( firm, TOPVINT );			// top vintage
+		
+		if ( learning_mode != 0 && learning_mode != 2 )
+		{
+			// start with the vintage-specific public skills
+			int IDvint = VS( vint, "_IDvint" );		// vintage ID
+			sV = V_EXTS( worker->up->up, country, vintProd[ IDvint ].sVp );
+		}
+		else
+			sV = 1;
+	}
+	
+	WRITE_HOOKS( worker, VINT, vint );
+	WRITES( worker, "_sV", sV );
+	WRITES( worker, "_CQ", 0 );					// no production yet
 }
 
 
@@ -293,7 +323,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		if ( fire )								// if marked, process firing
 		{
 			WRITES( worker, "_employed", 0 );	// register fire
-			WRITES( worker, "_vintage", 0.0 );	// no vintage assigned
+			update_worker_vintage( worker );	// set vintage (none)
 			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
 			EXEC_EXTS( firm, extFirm2, workers, erase, it1 );
 			++i;								// scaled equivalent fires

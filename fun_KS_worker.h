@@ -10,52 +10,6 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
-EQUATION( "_Qp" )
-/*
-Potential production with current worker skills.
-If not using any technology, assume public vintage skills in top technology.
-Result is scaled according to the defined scale.
-*/
-
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-    END_EQUATION( 0 );							// no production
-
-h = VS( GRANDPARENT, "flagWorkerSkProd" );		// how skills affect product.?
-v[2] = V( "_vintage" );							// worker current vintage
-
-// identify worker-specific vintage
-if ( v[2] > 0 )									// valid vintage?
-{
-	i = T0( v[2] ) - 1;							// vintage worker has experience
-	j = SUP( v[2] ) - 1;
-}
-else											// no associated vintage
-{
-	v[3] = VS( CONSMKTL2, "topVint" );			// top productivity vintage
-	i = T0( v[3] ) - 1;
-	j = SUP( v[3] ) - 1;
-}
-
-// select the right skills for the case
-if ( v[2] > 0 )									// valid vintage?
-	v[1] = V( "_s" ); 							// worker compound skills
-else											// no vintage assigned
-{
-	if ( h == 1 || h == 3 )						// pub. skills at worker level?
-		v[1] = V_2S_COUNTRYS( GRANDPARENT, vintProd, i, j, sVp );
-	else
-		v[1] = 1; 								// no vintage skills effect
-
-	if ( h > 1 )								// use normalized tenure skills?
-		v[1] *= V( "_sT" ) / VLS( PARENT, "sTavg", 1 );
-}
-
-// worker effective productivity
-v[0] = v[1] * DO_EXTS( GRANDPARENT, KScountry, A, i + 1, j + 1 );
-
-RESULT( v[0] * VS( PARENT, "Lscale" ) )			// Qp = Aeff * scale
-
-
 EQUATION( "_appl" )
 /*
 Number of job applications for firms in the period.
@@ -121,25 +75,21 @@ else
 	WRITE( "_discouraged", 0 );					// not discouraged
 
 // apply to each queue, until all are done, skipping repeated firms
+dblVecT *weight = & V_EXTS( GRANDPARENT, country, firms2wgtd );// firms weights
 i = 0; 											// number of iterations limiter
-j = VS( CONSMKTL2, "firms2wgtd" );				// number of operating firms and
-double *weight = V_EXTS( GRANDPARENT, KScountry, firms2wgtd );// firms weights vector
+j = weight->size( );							// number of operating firms
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
 while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 {
-	double acMS = RND;							// take a random number in [0,1]
-	
 	// see which firm is in that position for accumulated market share
 	// in practice, it draws firms with probability proportional to m.s.
-	double *f = upper_bound( weight, weight + j, acMS );
+	itd = upper_bound( weight->begin( ), weight->end( ), RND );
 
 	// calculate position (index) in the array (same as firm ID - 1)
-	int firm = f - weight + 1;
-	if ( firm > j || firm < 1 )					// work-around for errors
-		firm = j;
+	int firm = itd - weight->begin( ) + 1;
 	
 	// target firm pointer
-	cur1 = V_1A_COUNTRYS( GRANDPARENT, firms2ptr, firm - 1 );
+	cur1 = V_EXTS( GRANDPARENT, country, firms2ptr[ firm - 1 ] );
 	
 	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer
 	{
@@ -152,7 +102,7 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 	}
 	
 	++i;										// count iterations
-	if ( i > j || weight[ 0 ] >= 1 )			// probably too few firms?
+	if ( i > j || weight->at( 0 ) >= 1 )		// probably too few firms?
 		break;									// stop searching
 }
 
@@ -165,15 +115,15 @@ const setElem applic = { .ID = ( int ) V( "_ID" ), .ptr = p, .attr1 = v[5],
 
 // apply to setor 1 if not there			 
 if ( h > 0 && k != 1 )							
-	EXEC_EXTS( GRANDPARENT, KScountry, firms1candidates, push_back, applic );	
+	EXEC_EXTS( GRANDPARENT, country, firms1candidates, push_back, applic );	
 												// sector 1 queue pool
 
 // insert worker application in the selected firms' queues (if any)
 v[7] = EXEC_EXT( extWorker, targetFirms, size );// number of applications
 if ( v[7] > 0 )
-	CYCLE_EXT( it, extWorker, targetFirms )
+	CYCLE_EXT( its, extWorker, targetFirms )
 		// add application to the job queue of corresponding firm in sector 2
-		EXEC_EXTS( it->ptr, extFirm2, candidates, push_back, applic );
+		EXEC_EXTS( its->ptr, extFirm2, candidates, push_back, applic );
 
 RESULT( v[7] )
 
@@ -219,21 +169,11 @@ i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 
-v[1] = VL( "_vintage", 1 );						// vintage used by worker in t-1
-if ( v[1] == 0 || V( "_age" ) == 1 )			// discard unempl./sect.1 in t-1
+if ( HOOK( VINT ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
 	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
-
-v[2] = VL( "_CQ", 1 );
-
-if ( v[2] == 0 )								// no production yet
-	v[0] = V_2S_COUNTRYS( GRANDPARENT, vintProd, 
-						  T0( v[1] ) - 1, SUP( v[1] ) - 1, sVp );
-												// start with public skills
-else
-	v[0] = CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / v[2] ) * 
-					 CURRENT * ( 1 - CURRENT );
-												// update skills
-RESULT( v[0] )
+	
+RESULT( CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / VL( "_CQ", 1 ) ) * 
+		CURRENT * ( 1 - CURRENT ) )
 
 
 EQUATION( "_sT" )
@@ -319,36 +259,6 @@ switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
 RESULT( min( v[0], 1 ) )
 
 
-EQUATION( "_vintage" )
-/*
-Current machine vintage being used by worker in the format tttt.ffff, where 
-tttt is the time of vintage launch and ffff is the firm (in sector 1) that 
-produced the machine. 
-Initial vintage allocation is done on hiring and then updated here.
-The match between workers and new machines is only approximate in this
-version of the model (to keep the production engine independent).
-*/
-
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0.0 );						// vintage = 0.0
-
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
-
-if ( T0( CURRENT ) < VS( cur, "_oldVint" ) )	// vint. no longer used in firm?
-{
-	v[0] = VINT( t, VS( cur, "_supplierLeg" ) );// yes: try adopt current vintage
-	i = T0( v[0] );
-	j = SUP( v[0] );
-	
-	if ( DO_EXTS( GRANDPARENT, KScountry, A, i, j ) <= 0 )
-		v[0] = CURRENT;							// except if supplier died
-}
-else
-	v[0] = CURRENT;								// no: keep current
-
-RESULT( v[0] )
-
-
 EQUATION( "_w" )
 /*
 Effective wage received.
@@ -394,7 +304,7 @@ else
 	}
 
 	if ( v[14] == 0 )							// homogeneous wages
-		END_EQUATION( VS( PARENT, "wLeg" ) );		// use K+S generated value
+		END_EQUATION( VS( PARENT, "wCent" ) );	// single wage centrally defined
 
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
 	{
@@ -406,16 +316,16 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VLS( CONSMKTL2, "dCPIleg", 1 );			// inflation variation
-	v[6] = VS( GRANDPARENT, "dAleg");				// general productivity variat.
+	v[5] = VLS( CONSMKTL2, "dCPI", 1 );			// inflation variation
+	v[6] = VLS( GRANDPARENT, "dA", 1 );			// general productivity variat.
 	v[7] = VLS( PARENT, "dUe", 1 );				// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = VS( CAPMKTL2, "dA1");			// sector 1 productivity variat.
+		v[8] = VLS( CAPMKTL2, "dA1", 1 );		// sector 1 productivity variat.
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		if ( VS( cur, "_entrant2leg" ) )			// handle entrants
+		if ( VS( cur, "_life2cycle" ) == 0 )		// handle entrants
 			v[8] = 0;
 		else
 			if ( v[14] == 1 )					// how consider productivity?
@@ -435,13 +345,12 @@ else
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && cur != NULL && ! VS( cur, "_entrant2leg" ) )
+	if ( h == 2 && v[16] == 1 && cur != NULL && VS( cur, "_life2cycle" ) > 0 )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
 		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQd" ) / 
-										  VLS( cur, "_Q2eLeg", 1 );
+		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / VLS( cur, "_Q2e", 1 );
 		v[0] = max( v[0], v[10] );
 	}
 }
@@ -474,7 +383,7 @@ Requested/required wage to accept job offer
 */
 
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
-	END_EQUATION( VS( PARENT, "wLeg" ) );
+	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
 
 h = V( "_employed" );							// employment situation
 
@@ -540,7 +449,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 cur = V_EXT( extWorker, employer2 );			// pointer to employer
 
 v[1] = VS( cur, "_W2" );						// total wages paid by firm
-v[2] = VS( cur, "_B2leg" );						// total bonuses paid by firm
+v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
 
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
@@ -549,28 +458,32 @@ EQUATION( "_CQ" )
 /*
 Cumulated production with current technology
 */
-
-// check if worker changed machine vintage operated and reset the accumulator
-if ( V( "_vintage" ) != VL( "_vintage", 1 ) )
-	v[0] = 0;
-else
-	v[0] = CURRENT + V( "_Q" );
-
-RESULT( v[0] )
+RESULT( CURRENT + V( "_Q" ) )
 
 
 EQUATION( "_Q" )
 /*
-Effective production in period (considering firm labor utilization).
+Effective consumer-good production in period (considering firm labor utilization)
 Result is already scaled from Qp.
 */
 
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// no production
+	END_EQUATION( 0 );							// no consumer-good production
 
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
+RESULT( V( "_Qp" ) * VS( V_EXT( extWorker, employer2 ), "_L2u" ) )
 
-RESULT( V( "_Qp" ) * VS( cur, "_L2u" ) )		// Q = Qp * Lut
+
+EQUATION( "_Qp" )
+/*
+Potential production with current worker skills
+If not using any technology, assume public vintage skills in top firm vintage
+Result is scaled according to the defined scale.
+*/
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+    END_EQUATION( 0 );							// no production
+
+RESULT( V( "_s" ) * VS( HOOK( VINT ), "_Avint" ) * VS( PARENT, "Lscale" ) )
 
 
 EQUATION( "_Te" )
@@ -641,7 +554,7 @@ RESULT( v[0] )
 EQUATION_DUMMY( "_Tc", "" )
 /*
 Number of periods of employment contract (can't be fired before end of contract).
-Updated in 'Le'. 
+Updated in 'Ls'. 
 */
 
 EQUATION_DUMMY( "_discouraged", "_appl" )

@@ -16,21 +16,21 @@ Productivity of the current vintage of machines when employed for production.
 Also updates '_Btau'.
 */
 
-v[0] = VL( "_Btau", 1 );					// previous period prod. productivity
-v[1] = V( "_RD" );							// R&D expenditure in period
-v[2] = VS( PARENT, "xi" );					// share of R&D for innovation
-v[3] = VS( PARENT, "zeta1" );				// weight of R&D in innovation prob. 
-v[4] = VS( PARENT, "zeta2" );				// weight of R&D in innovation prob. 
+v[0] = VL( "_Btau", 1 );						// previous period productivity
+v[1] = V( "_RD" );								// R&D expenditure in period
+v[2] = VS( PARENT, "xi" );						// share of R&D for innovation
+v[3] = VS( PARENT, "zeta1" );					// weight of R&D in innov. prob. 
+v[4] = VS( PARENT, "zeta2" );					// weight of R&D in imit. prob. 
 
 // innovation process
-v[5] = 1 - exp( - v[3] * v[2] * v[1] );		// innovation success probability
+v[5] = 1 - exp( - v[3] * v[2] * v[1] );			// innovation success probab.
 
-if ( bernoulli( v[5] ) )					// innovation succeeded?
+if ( bernoulli( v[5] ) )						// innovation succeeded?
 {
-	v[6] = VS( PARENT, "x1inf" );			// lower beta draw support (innov.) 
-	v[7] = VS( PARENT, "x1sup" );			// upper beta draw support (innov.) 
-	v[8] = VS( PARENT, "alpha1" );			// beta distribution alpha parameter
-	v[9] = VS( PARENT, "beta1" );			// beta distribution beta parameter
+	v[6] = VS( PARENT, "x1inf" );				// lower beta inno. draw support 
+	v[7] = VS( PARENT, "x1sup" );				// upper beta inno. draw support 
+	v[8] = VS( PARENT, "alpha1" );				// beta distrib. alpha parameter
+	v[9] = VS( PARENT, "beta1" );				// beta distrib. beta parameter
 	
 	// new final productivity (A) from innovation
 	v[10] = CURRENT * ( 1 + v[6] + beta( v[8], v[9] ) * ( v[7] - v[6] ) );
@@ -38,20 +38,20 @@ if ( bernoulli( v[5] ) )					// innovation succeeded?
 	// new production productivity (B) from innovation
 	v[11] = v[0] * ( 1 + v[6] + beta( v[8], v[9] ) * ( v[7] - v[6] ) );
 		
-	v[12] = v[10] * v[11];					// combined meta-productivity
+	v[12] = v[10] * v[11];						// combined meta-productivity
 }
 else
-	v[10] = v[11] = v[12] = 0;				// innovation failure
+	v[10] = v[11] = v[12] = 0;					// innovation failure
 
 // imitation process
-v[13] = 1 - exp( - v[4] * ( 1 - v[2] ) * v[1] );	// imitation success probability
+v[13] = 1 - exp( - v[4] * ( 1 - v[2] ) * v[1] );// imitation success probability
 
-if ( bernoulli( v[13] ) )					// imitation succeeded?
+if ( bernoulli( v[13] ) )						// imitation succeeded?
 {
-	k = VS( PARENT, "F1" );					// number of firms in sector 1
-	vector < double > imiProb( k );			// create vector for tech distance
-	v[14] = i = 0;							// inverse distance/firm accumulators	
-	CYCLES( PARENT, cur, "Firm1" )			// first run: absolute inv. distance
+	k = VS( PARENT, "F1" );						// number of firms in sector 1
+	dblVecT imiProb( k );						// vector for tech distance
+	v[14] = i = 0;								// inverse distance/firm accum.	
+	CYCLES( PARENT, cur, "Firm1" )				// 1st run: abs. inv. distance
 		if ( cur == p )
 			imiProb[ i++ ] = 0;
 		else
@@ -63,10 +63,10 @@ if ( bernoulli( v[13] ) )					// imitation succeeded?
 
 	if ( v[14] > 0 )
 	{
-		v[16] = i = 0;						// probabilities/firm accumulators
-		CYCLES( PARENT, cur, "Firm1" )		// 2nd run: cumulative imit. prob.
+		v[16] = i = 0;							// probabilities/firm accum.
+		CYCLES( PARENT, cur, "Firm1" )			// 2nd run: cumulative imi. prob.
 		{
-			v[16] += imiProb[ i ] / v[14];	// normalize to add up to 1
+			v[16] += imiProb[ i ] / v[14];		// normalize to add up to 1
 			imiProb[ i++ ] = v[16];
 		}
 			
@@ -75,7 +75,7 @@ if ( bernoulli( v[13] ) )					// imitation succeeded?
 		
 		if ( j < k )							// at least one firm reachable?
 		{
-			cur = TSEARCHS( PARENT, "Firm1", j + 1 );	// get pointer to firm
+			cur = TSEARCHS( PARENT, "Firm1", j + 1 );// get pointer to firm
 			
 			v[17] = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
 			v[18] = VLS( cur, "_Btau", 1 );
@@ -91,25 +91,46 @@ else
 	v[17] = v[18] = v[19] = 0;					// imitation failure
 
 // select the best option between the three options
-v[20] = CURRENT;							// current machine productivities
+v[20] = CURRENT;								// current machine productivities
 v[21] = v[0];
 v[22] = v[20] * v[21];
 
-if ( v[12] > v[22] || v[19] > v[22] )		// superior meta-productivity found?
+if ( v[12] > v[22] || v[19] > v[22] )			// superior meta-prod. found?
 {
-	if ( v[12] > v[18] )					// pick the best between innov./imit.
+	if ( v[12] > v[18] )						// pick best between inn./imi.
 	{
 		v[20] = v[10];
 		v[21] = v[11];
+		WRITE( "_Inn", 1 );						// innovation succeeded
+		WRITE( "_Imi", 0 );						// not imitation
 	}
 	else
 	{
 		v[20] = v[17];
 		v[21] = v[18];
+		WRITE( "_Imi", 1 );						// imitation succeeded
+		WRITE( "_Inn", 0 );						// not innovation
 	}
 }
+else
+{
+	WRITE( "_Inn", 0 );							// no innovation
+	WRITE( "_Imi", 0 );							// or imitation
+}
 
-WRITE( "_Btau", v[21] );					// update _Btau here
+// add entry to the map of vintage productivity and skill
+i = V( "_ID1" );								// firm ID
+j = VNT( t, i );								// vintage ID
+h = VS( GRANDPARENT, "flagWorkerLBU" );			// learning mode
+if ( h == 0 || h == 2 )							// no learning by using
+	v[23] = 1;									// maximum skills
+else
+	v[23] = VS( PARENT, "sigma" );
+
+WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVp, v[23] );
+WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVavg, v[23] );
+
+WRITE( "_Btau", v[21] );
 
 RESULT( v[20] )
 
@@ -121,10 +142,10 @@ Prudential maximum bank debt of firm in capital-good sector
 
 // maximum debt allowed to firm, considering net worth and operating margin
 v[5] = VS( FINMKTL2, "Lambda" ) * max( VL( "_NW1", 1 ), 
-									   VL( "_S1leg", 1 ) - VL( "_W1", 1 ) );
+									   VL( "_S1", 1 ) - VL( "_W1", 1 ) );
 		   
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( PARENT, "PPIleg", 1 ) / 
+v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( PARENT, "PPI", 1 ) / 
 			( ( 1 + VS( PARENT, "mu1" ) ) / VS( PARENT, "m1" ) ) );
 
 RESULT( v[0] )
@@ -136,7 +157,7 @@ Number of new client firms in the period.
 Also creates the client-supplier connecting objects.
 */
 
-firmMapT firms = V_EXTS( GRANDPARENT, KScountry, firms2map );// list with all firms
+firmMapT firms = V_EXTS( GRANDPARENT, country, firms2map );// list with all firms
 h = firms.size( );								// number of firms in sector 2
 k = V( "_HC" );									// number of historical clients
 j = V( "_ID1" );								// current firm ID
@@ -249,7 +270,7 @@ R&D expenditure of firm in capital-good sector
 */
 
 v[1] = VS( PARENT, "nu" );						// rate of RD expenditure
-v[2] = VL( "_S1leg", 1 );						// sales in previous period
+v[2] = VL( "_S1", 1 );							// sales in previous period
 
 if ( v[2] > 0 )
 	v[0] = v[1] * v[2];
@@ -257,7 +278,7 @@ else											// no sales
 	if ( V( "_t1ent" ) == t )
 	{	// entrant expected unit cost
 		v[3] = VLS( PARENT, "w1avg", 1 ) /  VL( "_Btau", 1 ) / VS( PARENT, "m1" );
-		v[4] = ( 1 + VS( PARENT, "mu1" ) ) * v[3];	// expected price
+		v[4] = ( 1 + VS( PARENT, "mu1" ) ) * v[3];// expected price
 		
 		// entrant expect selling one machine per potential client
 		v[0] = v[1] * V( "_NC" ) * v[4];	
@@ -266,171 +287,6 @@ else											// no sales
 		v[0] = CURRENT;							// incumbent keep current expend.
 
 RESULT( v[0] )
-
-
-EQUATION( "_cred1" )
-/*
-Bank credit available (new debt) to firm in capital-good sector
-Function called multiple times in single time step
-*/
-
-v[1] = V( "_Deb1" );							// current firm debt
-v[2] = V( "_Deb1max" );							// maximum prudential credit
-
-if ( v[2] > v[1] )								// more credit possible?
-{
-	v[0] = v[2] - v[1];							// potential free credit
-	
-	i = V( "_bank1" );							// firm's bank
-	v[4] = V_1A_COUNTRYS( GRANDPARENT, TCfree1, i );// bank's available credit
-	
-	if ( v[4] > -0.1 )							// credit limit active
-		v[0] = min( v[0], v[4] );				// take just what is possible
-}
-else
-	v[0] = 0;									// no credit available
-
-RESULT( v[0] )
-
-
-EQUATION( "_p1" )
-/*
-Price of good of firm in capital-good sector
-*/
-RESULT( ( 1 + VS( PARENT, "mu1" ) ) * V( "_c1" ) )
-
-
-/*============================ SUPPORT EQUATIONS =============================*/
-
-EQUATION( "_D1" )
-/*
-Potential demand (orders) received by a firm in capital-good sector
-*/
-
-VS( CONSMKTL2, "SIr" );							// make sure all orders are sent
-
-i = j = 0;										// active customer/machine count
-CYCLE( cur, "Client" )
-{
-	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
-	{
-		i += VS( cur, "_nOrd" );
-		++j;
-	}
-}
-
-WRITE( "_BC", j );
-
-RESULT( i )
-
-
-EQUATION( "_HC" )
-/*
-Number of historical client firms from consumer-good sector.
-Also removes old, non-buying clients.
-*/
-
-j = V( "_ID1" );								// current firm ID
-
-i = 0;											// client counter
-CYCLE_SAFE( cur, "Client" )						// remove old clients
-	if ( HOOKS( cur, BROCH ) != NULL )
-	{
-		if ( VS( cur, "_tSel" ) < t - 1 )		// last selection is old?
-		{
-			DELETE( HOOKS( cur, BROCH ) );		// remove supplier entry
-			DELETE( cur );						// remove client entry
-		}
-		else
-			++i;
-	}
-
-RESULT( i )
-
-
-EQUATION( "_L1" )
-/*
-Labor employed by firm in capital-good sector
-*/
-
-// total workers in firm after possible shortage
-v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / 
-			  ( VS( PARENT, "L1dLeg" ) + VS( PARENT, "L1rdLeg" ) ) );
-			  
-// adjust R&D count if supply is very limiter (< L1rd)
-if ( v[0] < V( "_L1rd" ) )
-	WRITE( "_L1rd", v[0] );
-
-RESULT( v[0] )
-
-
-EQUATION( "_L1d" )
-/*
-Labor demand of firm in capital-good sector
-*/
-
-v[1] = V( "_L1rd" );							// R&D demand
-v[2] = ceil( V( "_Q1" ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) );
-												// machine production demand
-RESULT( v[1] + v[2] )
-
-
-EQUATION( "_L1rd" )
-/*
-R&D labor demand of firm in capital-good sector
-*/
-
-V( "_Atau" );									// ensure innovation process ok
-
-RESULT( ceil( V( "_RD" ) / VLS( PARENT, "w1avg", 1 ) ) )
-
-
-EQUATION( "_Pi1" )
-/*
-Profit of firm in capital-good sector
-*/
-
-v[1] = V( "_S1" ) - V( "_W1" );					// gross operating margin
-v[2] = VS( FINMKTL2, "rD" ) * VL( "_NW1", 1 );	// financial income
-
-// firm effective interest rate on debt
-v[3] = VS( FINMKTL2, "rDeb" ) * ( 1 + ( V( "_qc1" ) - 1 ) * VS( FINMKTL2, "kB" ) ); 
-
-v[4] = v[3] * VL( "_Deb1", 1 );					// interest to pay
-
-RESULT( v[1] + v[2] - v[4] )					// firm profits before taxes
-
-
-EQUATION( "_Q1e" )
-/*
-Effective output of firm in capital-good sector
-*/
-
-v[1] = V( "_Q1" );								// planned production
-v[2] = V( "_L1d" );								// desired total workers
-v[3] = V( "_L1rd" );							// workers not in production
-
-if ( v[2] > v[3] )								// compute labor shortage factor
-	v[4] = 1 - ( V( "_L1" ) - v[3] ) / ( v[2] - v[3] );
-else
-	v[4] = 1;
-
-v[0] = floor( v[1] * ( 1 - v[4] ) );			// possible production
-
-if ( v[1] > v[0] && VS( GRANDPARENT, "flagMachDeliv" ) )// must adjust orders?
-	// adjust all pending orders, supplying at least one machine
-	CYCLE( cur, "Client" )
-		if ( VS( cur, "_tOrd" ) == t )			// order in this period?
-			WRITES( cur, "_nCan", max( ceil( VS( cur, "_nOrd" ) * v[4] ), 1 ) );
-
-RESULT( v[0] )
-
-
-EQUATION( "_S1" )
-/*
-Sales of firm in capital-good sector
-*/
-RESULT( V( "_p1" ) * V( "_Q1" ) )
 
 
 EQUATION( "_Tax1" )
@@ -500,6 +356,170 @@ else											// pay debt with available cash
 RESULT( v[0] )
 
 
+EQUATION( "_cred1" )
+/*
+Bank credit available (new debt) to firm in capital-good sector
+Function called multiple times in single time step
+*/
+
+v[1] = V( "_Deb1" );							// current firm debt
+v[2] = V( "_Deb1max" );							// maximum prudential credit
+
+if ( v[2] > v[1] )								// more credit possible?
+{
+	v[0] = v[2] - v[1];							// potential free credit
+	
+	cur = HOOK( BANK );							// firm's bank
+	v[3] = VS( cur, "_TC1free" );				// bank's available credit
+	
+	if ( v[3] > -0.1 )							// credit limit active
+		v[0] = min( v[0], v[3] );				// take just what is possible
+}
+else
+	v[0] = 0;									// no credit available
+
+RESULT( v[0] )
+
+
+EQUATION( "_p1" )
+/*
+Price of good of firm in capital-good sector
+*/
+RESULT( ( 1 + VS( PARENT, "mu1" ) ) * V( "_c1" ) )
+
+
+/*============================ SUPPORT EQUATIONS =============================*/
+
+EQUATION( "_D1" )
+/*
+Potential demand (orders) received by a firm in capital-good sector
+*/
+
+VS( CONSMKTL2, "SIr" );							// make sure all orders are sent
+
+i = j = 0;										// active customer/machine count
+CYCLE( cur, "Client" )
+{
+	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
+	{
+		i += VS( cur, "_nOrd" );
+		++j;
+	}
+}
+
+WRITE( "_BC", j );
+
+RESULT( i )
+
+
+EQUATION( "_HC" )
+/*
+Number of historical client firms from consumer-good sector.
+Also removes old, non-buying clients.
+*/
+
+j = V( "_ID1" );								// current firm ID
+
+i = 0;											// client counter
+CYCLE_SAFE( cur, "Client" )						// remove old clients
+	if ( HOOKS( cur, BROCH ) != NULL )
+	{
+		if ( VS( cur, "_tSel" ) < t - 1 )		// last selection is old?
+		{
+			DELETE( HOOKS( cur, BROCH ) );		// remove supplier entry
+			DELETE( cur );						// remove client entry
+		}
+		else
+			++i;
+	}
+
+RESULT( i )
+
+
+EQUATION( "_L1" )
+/*
+Labor employed by firm in capital-good sector
+Includes R&D labor
+*/
+
+// total workers in firm after possible shortage
+v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / VS( PARENT, "L1d" ) );
+			  
+// adjust R&D count if supply is very limiter (< L1rd)
+if ( v[0] < V( "_L1rd" ) )
+	WRITE( "_L1rd", v[0] );
+
+RESULT( v[0] )
+
+
+EQUATION( "_L1d" )
+/*
+Labor demand of firm in capital-good sector
+Includes R&D labor
+*/
+
+v[1] = V( "_L1rd" );							// R&D demand
+v[2] = ceil( V( "_Q1" ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) );
+												// machine production demand
+RESULT( v[1] + v[2] )
+
+
+EQUATION( "_L1rd" )
+/*
+R&D labor demand of firm in capital-good sector
+*/
+RESULT( round( V( "_RD" ) / VLS( PARENT, "w1avg", 1 ) ) )
+
+
+EQUATION( "_Pi1" )
+/*
+Profit of firm in capital-good sector
+*/
+
+v[1] = V( "_S1" ) - V( "_W1" );					// gross operating margin
+v[2] = VS( FINMKTL2, "rD" ) * VL( "_NW1", 1 );	// financial income
+
+// firm effective interest rate on debt
+v[3] = VLS( FINMKTL2, "rDeb", 1 ) * ( 1 + ( VL( "_qc1", 1 ) - 1 ) * 
+	   VS( FINMKTL2, "kB" ) ); 
+
+v[4] = v[3] * VL( "_Deb1", 1 );					// interest to pay
+
+RESULT( v[1] + v[2] - v[4] )					// firm profits before taxes
+
+
+EQUATION( "_Q1e" )
+/*
+Effective output of firm in capital-good sector
+*/
+
+v[1] = V( "_Q1" );								// planned production
+v[2] = V( "_L1d" );								// desired total workers
+v[3] = V( "_L1rd" );							// workers not in production
+
+if ( v[2] > v[3] )								// compute labor shortage factor
+	v[4] = 1 - ( V( "_L1" ) - v[3] ) / ( v[2] - v[3] );
+else
+	v[4] = 1;
+
+v[0] = floor( v[1] * ( 1 - v[4] ) );			// possible production
+
+if ( v[1] > v[0] && VS( GRANDPARENT, "flagMachDeliv" ) )// must adjust orders?
+	// adjust all pending orders, supplying at least one machine
+	CYCLE( cur, "Client" )
+		if ( VS( cur, "_tOrd" ) == t )			// order in this period?
+			WRITES( cur, "_nCan", max( ceil( VS( cur, "_nOrd" ) * v[4] ), 1 ) );
+
+RESULT( v[0] )
+
+
+EQUATION( "_S1" )
+/*
+Sales of firm in capital-good sector
+*/
+RESULT( V( "_p1" ) * V( "_Q1" ) )
+
+
 EQUATION( "_W1" )
 /*
 Total wages paid by firm in capital-good sector
@@ -528,8 +548,8 @@ Updated in '_D1'
 
 EQUATION_DUMMY( "_Btau", "" )
 /*
-Productivity of labor in producing the current vintage of machines.
-Updated in '_Atau'.
+Productivity of labor in producing the current vintage of machines
+Updated in '_Atau'
 */
 
 EQUATION_DUMMY( "_Deb1", "" )
@@ -544,6 +564,18 @@ Dividends paid by firm in capital-good sector
 Updated in '_Tax2'
 */
 
+EQUATION_DUMMY( "_Imi", "" )
+/*
+Imitation success (1) or failure (0) for firm in capital-good sector
+Updated in '_Atau'
+*/
+
+EQUATION_DUMMY( "_Inn", "" )
+/*
+Innovation success (1) or failure (0) for firm in capital-good sector
+Updated in '_Atau'
+*/
+
 EQUATION_DUMMY( "_NW1", "" )
 /*
 Net wealth (free cash) of firm in capital-good sector
@@ -556,8 +588,8 @@ Credit constraint for firm in capital-good sector
 Updated in '_Q1'
 */
 
-EQUATION_DUMMY( "_qc1", "adjBankRank" )
+EQUATION_DUMMY( "_qc1", "cScores" )
 /*
-Credit class of firm in sector 1 (1,2,3,4).
-Updated in 'adjBankRank'. 
+Credit class of firm in sector 1 (1,2,3,4)
+Updated in 'cScores'
 */
