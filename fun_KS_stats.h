@@ -28,11 +28,11 @@ EQUATION( "GDI" )
 /*
 Gross domestic income (real terms)
 */
-RESULT( ( VS( CAPMKTL2, "W1" ) + VS( CONSMKTL2, "W2" ) +
-		  VS( SECSTL2, "Pi1" ) + VS( SECSTL2, "Pi2" ) + 
-		  VS( FINMKTL2, "PiB" ) + ( VS( GRANDPARENT, "G" ) - 
-		  VS( GRANDPARENT, "Tax" ) ) ) / VS( CONSMKTL2, "CPI" ) + 
-		  VS( SECSTL2, "SIr" ) )
+RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
+		  VS( SECSTAL2, "Pi1" ) + VS( SECSTAL2, "Pi2" ) + 
+		  VS( FINSECL2, "PiB" ) + ( VS( GRANDPARENT, "G" ) - 
+		  VS( GRANDPARENT, "Tax" ) ) ) / VS( CONSECL2, "CPI" ) + 
+		  VS( SECSTAL2, "SIr" ) )
 
 
 /*========================= FINANCIAL SECTOR STATS ===========================*/
@@ -41,14 +41,14 @@ EQUATION( "BadDeb" )
 /*
 Total banking sector bad debt (defaults) on the period
 */
-RESULT( SUMS( FINMKTL2, "_BadDeb" ) )
+RESULT( SUMS( FINSECL2, "_BadDeb" ) )
 
 
 EQUATION( "BadDebAcc" )
 /*
 Bank accumulated losses from bad debt
 */
-RESULT( CURRENT + VS( FINMKTL2, "BadDeb" ) )
+RESULT( CURRENT + VS( FINSECL2, "BadDeb" ) )
 
 
 EQUATION( "Bda" )
@@ -56,7 +56,7 @@ EQUATION( "Bda" )
 Firms financial fragility defined as the ratio between accumulated bad debt (loans
 in default) and total bank assets (stock of loans)
 */
-RESULT( SUMS( FINMKTL2, "_Bda" ) )
+RESULT( SUMS( FINSECL2, "_Bda" ) )
 
 
 EQUATION( "Bfail" )
@@ -64,25 +64,15 @@ EQUATION( "Bfail" )
 Number of failing banks
 */
 
-VS( FINMKTL2, "NWb" );							// make sure it is updated
+VS( FINSECL2, "NWb" );							// make sure it is updated
 
 // add-up failed banks
 i = 0;											// bank fail counter
-CYCLES( FINMKTL2, cur, "Bank" )
-	if ( VS( cur, "_GbailB" ) > 0 )
+CYCLES( FINSECL2, cur, "Bank" )
+	if ( VS( cur, "_Gbail" ) > 0 )
 		++i;
 
 RESULT( i )
-
-
-EQUATION( "Cl" )
-/*
-Total number of firm clients (customers) of the banking sector
-*/
-
-VS( FINMKTL2, "NWb" );							// make sure it is updated
-
-RESULT( SUMS( FINMKTL2, "_Cl" ) )
 
 
 EQUATION( "HHb" )
@@ -91,13 +81,18 @@ Normalized Herfindahl-Hirschman index for banking sector
 */
 
 v[1] = i = 0;									// index accumulator & counter
-CYCLES( FINMKTL2, cur, "Bank" )
+CYCLES( FINSECL2, cur, "Bank" )
 {
 	v[1] += pow( VS( cur, "_fB" ), 2 );
 	++i;
 }
+
+if ( i > 1 )
+	v[0] = max( 0, ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i ) );// normalize HHI
+else
+	v[0] = 1;
 	
-RESULT( i > 1 ? ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i ) : 1 )	// normalize HHI
+RESULT( v[0] )
 
 
 EQUATION( "HPb" )
@@ -106,7 +101,7 @@ Hymer-Pashigian index for banking sector
 */
 
 v[0] = 0;										// index accumulator
-CYCLES( FINMKTL2, cur, "Bank" )
+CYCLES( FINSECL2, cur, "Bank" )
 	v[0] += fabs( VLS( cur, "_fB", 1 ) - VS( cur, "_fB" ) );// sum share changes
 
 RESULT( v[0] )	
@@ -117,16 +112,16 @@ EQUATION( "Loans" )
 Total banking sector loans (non-defaulted)
 */
 
-VS( FINMKTL2, "NWb" );							// make sure it is updated
+VS( FINSECL2, "NWb" );							// make sure it is updated
 
-RESULT( SUMS( FINMKTL2, "_Loans" ) )
+RESULT( SUMS( FINSECL2, "_Loans" ) )
 
 
 EQUATION( "PiB" )
 /*
 Total banking sector profits (losses)
 */
-RESULT( SUMS( FINMKTL2, "_PiB" ) )
+RESULT( SUMS( FINSECL2, "_PiB" ) )
 
 
 EQUATION( "TC" )
@@ -138,7 +133,7 @@ Negative value (-1) means unlimited credit.
 if ( VS( GRANDPARENT, "flagCreditRule" ) != 1 )
 	END_EQUATION( -1 );
 
-RESULT( SUMS( FINMKTL2, "_TC" ) )
+RESULT( SUMS( FINSECL2, "_TC" ) )
 
 
 /*======================= CAPITAL-GOOD SECTOR STATS ==========================*/
@@ -149,13 +144,18 @@ Normalized Herfindahl-Hirschman index for capital-good sector
 */
 
 v[1] = i = 0;									// index accumulator & counter
-CYCLES( CAPMKTL2, cur, "Firm1" )
+CYCLES( CAPSECL2, cur, "Firm1" )
 {
 	v[1] += pow( VS( cur, "_f1" ), 2 );			// add the squared market shares
 	++i;
 }
 
-RESULT( i > 1 ? ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i ) : 1 )	// normalize HHI	
+if ( i > 1 )
+	v[0] = max( 0, ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i ) );// normalize HHI
+else
+	v[0] = 1;
+	
+RESULT( v[0] )
 
 
 EQUATION( "HP1" )
@@ -164,7 +164,7 @@ Hymer-Pashigian index for capital-good sector
 */
 
 v[0] = 0;										// index accumulator
-CYCLES( CAPMKTL2, cur, "Firm1" )
+CYCLES( CAPSECL2, cur, "Firm1" )
 	v[0] += fabs( VLS( cur, "_f1", 1 ) - VS( cur, "_f1" ) );// sum share changes
 
 RESULT( v[0] )	
@@ -174,28 +174,71 @@ EQUATION( "Imi" )
 /*
 Imitation successes in capital-good sector
 */
-RESULT( SUMS( CAPMKTL2, "_Imi" ) )
+RESULT( SUMS( CAPSECL2, "_Imi" ) )
 
 
 EQUATION( "Inn" )
 /*
 Innovation successes in capital-good sector
 */
-RESULT( SUMS( CAPMKTL2, "_Inn" ) )
+RESULT( SUMS( CAPSECL2, "_Inn" ) )
+
+
+EQUATION( "L1ent" )
+/*
+Entry rate of labor (hires over labor employed) in capital-good sector
+*/
+
+v[1] = VS( CAPSECL2, "L1" );
+
+RESULT( ( v[1] > 0 ) ? VS( CAPSECL2, "hires1" ) / v[1] : 0 )
+
+
+EQUATION( "L1ext" )
+/*
+Exit rate of labor (fires+quits over labor employed) in capital-good sector
+*/
+
+v[1] = VS( CAPSECL2, "L1" );
+
+if ( v[1] > 0 )
+	v[0] = ( VS( CAPSECL2, "fires1" ) + VS( CAPSECL2, "quits1" ) + 
+			 VS( CAPSECL2, "retires1" ) ) / v[1];
+else
+	v[0] = 0;
+
+RESULT( v[0] )
+
+
+EQUATION( "L1v" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in 
+capital-good sector
+*/
+
+v[1] = VS( CAPSECL2, "L1" );					// current number of workers
+v[2] = VS( CAPSECL2, "JO1" );					// current open positions
+
+if( v[1] == 0 )									// firm has no worker?
+	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
+else
+	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
+
+RESULT( v[0] )
 
 
 EQUATION( "Pi1" )
 /*
 Total profits of capital-good sector
 */
-RESULT( SUMS( CAPMKTL2, "_Pi1" ) )
+RESULT( SUMS( CAPSECL2, "_Pi1" ) )
 
 
 EQUATION( "S1" )
 /*
 Total sales of capital-good sector
 */
-RESULT( SUMS( CAPMKTL2, "_S1" ) )
+RESULT( SUMS( CAPSECL2, "_S1" ) )
 
 
 EQUATION( "age1avg" )
@@ -204,10 +247,17 @@ Average age of firms in capital-good sector
 */
 
 v[0] = 0;										// firm age accumulator
-CYCLES( CAPMKTL2, cur, "Firm1" )
+CYCLES( CAPSECL2, cur, "Firm1" )
 	v[0] += t - VS( cur, "_t1ent" ) + 1;
 	
-RESULT( v[0] / VS( CAPMKTL2, "F1" ) )
+RESULT( v[0] / VS( CAPSECL2, "F1" ) )
+
+
+EQUATION( "cred1c" )
+/*
+Total credit constraint of firms in capital-good sector
+*/
+RESULT( SUMS( CAPSECL2, "_cred1c" ) )
 
 
 /*======================= CONSUMER-GOOD SECTOR STATS =========================*/
@@ -218,7 +268,7 @@ Average productivity of post-change firms in consumption-good sector
 */
 
 v[0] = v[1] = 0;								// productivity/output accum.
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[2] = VS( cur, "_A2" );
@@ -239,7 +289,7 @@ Average productivity of pre-change firms in consumption-good sector
 */
 
 v[0] = v[1] = 0;								// productivity/output accum.
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[2] = VS( cur, "_A2" );
@@ -259,20 +309,20 @@ EQUATION( "A2sd" )
 Standard deviation of log productivity of firms in consumption-good sector
 */
 
-v[1] = VS( CONSMKTL2, "A2" );					// average productivity
+v[1] = VS( CONSECL2, "A2" );					// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no production yet
 
-v[1] = log( v[1] );								// average log productivity
+v[1] = log( v[1] + 1 );							// average log productivity
 
 i = 0;											// valid cases count
 v[0] = 0;										// square difference accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 {
 	v[2] = VS( cur, "_A2" );
 	if ( is_finite( v[2] ) && v[2] > 0 )
 	{
-		v[0] += pow( log( v[2] ) - v[1], 2 );
+		v[0] += pow( log( v[2] + 1 ) - v[1], 2 );
 		++i;
 	}
 }
@@ -286,21 +336,21 @@ Standard deviation of log productivity of post-change firms in consumption-good
 sector
 */
 
-v[1] = VS( CONSMKTL2, "A2posChg" );				// average productivity
+v[1] = VS( CONSECL2, "A2posChg" );				// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
-v[1] = log( v[1] );
+v[1] = log( v[1] + 1 );
 
 i = 0;											// valid cases count
 v[0] = 0;										// square difference accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		v[2] = VS( cur, "_A2" );
 		if ( is_finite( v[2] ) && v[2] > 0 )
 		{
-			v[0] += pow( log( v[2] ) - v[1], 2 );
+			v[0] += pow( log( v[2] + 1 ) - v[1], 2 );
 			++i;
 		}
 	}
@@ -314,21 +364,21 @@ Standard deviation of log productivity of pre-change firms in consumption-good
 sector
 */
 
-v[1] = VS( CONSMKTL2, "A2preChg" );				// average productivity
+v[1] = VS( CONSECL2, "A2preChg" );				// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
-v[1] = log( v[1] );
+v[1] = log( v[1] + 1 );
 
 i = 0;											// valid cases count
 v[0] = 0;										// square difference accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[2] = VS( cur, "_A2" );
 		if ( is_finite( v[2] ) && v[2] > 0 )
 		{
-			v[0] += pow( log( v[2] ) - v[1], 2 );
+			v[0] += pow( log( v[2] + 1 ) - v[1], 2 );
 			++i;
 		}
 	}
@@ -342,7 +392,7 @@ Number of bonus paying firms in consumption-good sector
 */
 
 i = 0;											// firm counter
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( VS( cur, "_B2" ) > 0 )
 		++i;
 
@@ -353,14 +403,14 @@ EQUATION( "CIr" )
 /*
 Total real canceled investment in consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_CI" ) / VS( CONSMKTL2, "m2" ) )	
+RESULT( SUMS( CONSECL2, "_CI" ) / VS( CONSECL2, "m2" ) )	
 
 
 EQUATION( "EIr" )
 /*
 Total real expansion investment in consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_EI" ) / VS( CONSMKTL2, "m2" ) )	
+RESULT( SUMS( CONSECL2, "_EI" ) / VS( CONSECL2, "m2" ) )	
 
 
 EQUATION( "HH2" )
@@ -369,13 +419,18 @@ Normalized Herfindahl-Hirschman index for consumption-good sector
 */
 
 v[1] = j = 0;									// index accumulator & counter
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 {
 	v[1] += pow( VS( cur, "_f2" ), 2 );			// add the squared market shares
 	++j;
 }
 
-RESULT( j > 1 ? ( v[1] - 1.0 / j ) / ( 1 - 1.0 / j ) : 1 )	// normalize HHI	
+if ( j > 1 )
+	v[0] = max( 0, ( v[1] - 1.0 / j ) / ( 1 - 1.0 / j ) );// normalize HHI
+else
+	v[0] = 1;
+	
+RESULT( v[0] )
 
 
 EQUATION( "HP2" )
@@ -384,7 +439,7 @@ Hymer-Pashigian index for consumption-good sector
 */
 
 v[0] = 0;										// index accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	v[0] += fabs( VLS( cur, "_f2", 1 ) - VS( cur, "_f2" ) );// sum share changes
 
 RESULT( v[0] )	
@@ -395,57 +450,100 @@ EQUATION( "K" )
 Total capital accumulated by firms in consumption-good sector
 After new machine orders are delivered
 */
-RESULT( SUMS( CONSMKTL2, "_K" ) )
+RESULT( SUMS( CONSECL2, "_K" ) )
 
 
 EQUATION( "Kd" )
 /*
 Total desired capital stock of firms in consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_Kd" ) )
+RESULT( SUMS( CONSECL2, "_Kd" ) )
 
 
-EQUATION( "L2uAvg" )
+EQUATION( "L2ent" )
+/*
+Entry rate of labor (hires over labor employed) in consumption-good sector
+*/
+
+v[1] = VS( CONSECL2, "L2" );
+
+RESULT( ( v[1] > 0 ) ? VS( CONSECL2, "hires2" ) / v[1] : 0 )
+
+
+EQUATION( "L2ext" )
+/*
+Exit rate of labor (fires+quits over labor employed) in consumption-good sector
+*/
+
+v[1] = VS( CONSECL2, "L2" );
+
+if ( v[1] > 0 )
+	v[0] = ( VS( CONSECL2, "fires2" ) + VS( CONSECL2, "quits2" ) + 
+			 VS( CONSECL2, "retires2" ) ) / v[1];
+else
+	v[0] = 0;
+
+RESULT( v[0] ) 
+
+
+EQUATION( "L2u" )
 /*
 Average labor utilization in firms in consumption-good sector
 Weighted by number of workers
 */
 
 v[0] = 0;										// labor demand accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
-	v[0] += VS( cur, "_L2u" ) * VS( cur, "_L2");
+CYCLES( CONSECL2, cur, "Firm2" )
+	v[0] += VS( cur, "_L2u" ) * VS( cur, "_L2" );
 
-v[1] = VS( CONSMKTL2,  "L2" );
+v[1] = VS( CONSECL2,  "L2" );
 
 RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
+
+
+EQUATION( "L2v" )
+/*
+Vacancy rate of labor (unfilled positions over labor employed) in 
+consumption-good sector
+*/
+
+v[1] = VS( CONSECL2, "L2" );					// current number of workers
+v[2] = VS( CONSECL2, "JO2" );					// current open positions
+
+if( v[1] == 0 )									// firm has no worker?
+	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
+else
+	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
+
+RESULT( v[0] )
 
 
 EQUATION( "Pi2" )
 /*
 Total profits of consumer-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_Pi2" ) )
+RESULT( SUMS( CONSECL2, "_Pi2" ) )
 
 
 EQUATION( "Q2u" )
 /*
 Average capacity utilization of consumption-good sector
 */
-RESULT( AVES( CONSMKTL2, "_Q2u" ) )
+RESULT( AVES( CONSECL2, "_Q2u" ) )
 
 
 EQUATION( "Q2d" )
 /*
 Total desired real output of consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_Q2d" ) )
+RESULT( SUMS( CONSECL2, "_Q2d" ) )
 
 
 EQUATION( "S2" )
 /*
 Total sales of consumption-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_S2" ) )
+RESULT( SUMS( CONSECL2, "_S2" ) )
 
 
 EQUATION( "age2avg" )
@@ -454,17 +552,17 @@ Average age of firms in consumption-good sector
 */
 
 v[0] = 0;										// firm age accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	v[0] += t - VS( cur, "_t2ent" ) + 1;
 	
-RESULT( v[0] / VS( CONSMKTL2, "F2" ) )
+RESULT( v[0] / VS( CONSECL2, "F2" ) )
 
 
 EQUATION( "cred2c" )
 /*
 Total credit constraint of firms in consumer-good sector
 */
-RESULT( SUMS( CONSMKTL2, "_cred2c" ) )
+RESULT( SUMS( CONSECL2, "_cred2c" ) )
 
 
 EQUATION( "l2norm" )
@@ -473,37 +571,33 @@ Average (weighted by effective production) unfilled demand
 competitiveness of firms in consumption-good sector rescaled to the [0,1] range
 */
 
-v[1] = VS( CONSMKTL2, "l2min" );
-v[2] = VS( CONSMKTL2, "l2max" );
+v[1] = VS( CONSECL2, "l2min" );
+v[2] = VS( CONSECL2, "l2max" );
 
-RESULT( v[2] > v[1] ? ( VS( CONSMKTL2, "l2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( VS( CONSECL2, "l2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
 EQUATION( "mu2avg" )
 /*
 Weighted average mark-up of consumption-good sector
 */
-RESULT( WHTAVES( CONSMKTL2, "_mu2", "_f2" ) )
+RESULT( WHTAVES( CONSECL2, "_mu2", "_f2" ) )
 
 
-EQUATION( "noWorker2" )
+EQUATION( "noWrk2" )
 /*
 Share of operating firms with no worker hired in consumption-good sector
 */
 
 v[0] = v[1] = 0;								// no worker firm accumulator
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_L2" ) == 0 )
 	{
 		v[0]++;
 		v[1] += VS( cur, "_f2" );
 	}
 	
-v[0] /= VS( CONSMKTL2, "F2" );
-
-if ( v[0] > 0.2 && v[1] > 0.1 )
-	LOG( "\n Too many firms without workers (t=%d): noWorker2=%.2lf f2sum=%.2lf", 
-		 t, v[0], v[1] );
+v[0] /= VS( CONSECL2, "F2" );
 
 RESULT( v[0] )
 
@@ -514,10 +608,10 @@ Average (weighted by effective production) price competitiveness of
 firms in consumption-good sector rescaled to the [0,1] range
 */
 
-v[1] = VS( CONSMKTL2, "p2min" );
-v[2] = VS( CONSMKTL2, "p2max" );
+v[1] = VS( CONSECL2, "p2min" );
+v[2] = VS( CONSECL2, "p2max" );
 
-RESULT( v[2] > v[1] ? ( VS( CONSMKTL2, "p2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( VS( CONSECL2, "p2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
 EQUATION( "q2norm" )
@@ -526,10 +620,10 @@ Average (weighted by effective production) product quality
 competitiveness of firms in consumption-good sector rescaled to the [0,1] range
 */
 
-v[1] = VS( CONSMKTL2, "q2min" );
-v[2] = VS( CONSMKTL2, "q2max" );
+v[1] = VS( CONSECL2, "q2min" );
+v[2] = VS( CONSECL2, "q2max" );
 
-RESULT( v[2] > v[1] ? ( VS( CONSMKTL2, "q2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( v[2] > v[1] ? ( VS( CONSECL2, "q2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
 
 
 EQUATION( "q2posChg" )
@@ -540,7 +634,7 @@ of post-change firms
 
 v[0] = v[1] = 0;								// quality/production accum.
 
-CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
+CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		v[1] += v[2] = VS( cur, "_Q2e" );
@@ -558,7 +652,7 @@ of pre-change firms
 
 v[0] = v[1] = 0;								// quality/production accum.
 
-CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
+CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		v[1] += v[2] = VS( cur, "_Q2e" );
@@ -590,7 +684,7 @@ Weighted average real wage paid by post-change firms in consumption-good sector
 
 i = v[0] = 0;									// worker counter/wage average
 
-CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
+CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
 		i += j = VS( cur, "_L2" );
@@ -600,7 +694,7 @@ CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
 if ( i <= 0 )									// no worker?
 	v[0] = NAN;
 else
-	v[0] = v[0] / i / VS( CONSMKTL2, "CPI" );
+	v[0] = v[0] / i / VS( CONSECL2, "CPI" );
 
 RESULT( v[0] )			
 
@@ -612,7 +706,7 @@ Weighted average real wage paid by pre-change firms in consumption-good sector
 
 i = v[0] = 0;									// worker counter/wage average
 
-CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
+CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
 		i += j = VS( cur, "_L2" );
@@ -622,7 +716,7 @@ CYCLES( CONSMKTL2, cur, "Firm2" )				// scan all firms
 if ( i <= 0 )									// no worker?
 	v[0] = NAN;
 else
-	v[0] = v[0] / i / VS( CONSMKTL2, "CPI" );
+	v[0] = v[0] / i / VS( CONSECL2, "CPI" );
 
 RESULT( v[0] )			
 
@@ -633,8 +727,8 @@ EQUATION( "Lent" )
 /*
 Entry rate of labor (hires over total labor)
 */
-RESULT( ( VS( CAPMKTL2, "hires1" ) + VS( CONSMKTL2, "hires2" ) ) / 
-		VS( LABMKTL2, "Ls" ) )
+RESULT( ( VS( CAPSECL2, "hires1" ) + VS( CONSECL2, "hires2" ) ) / 
+		VS( LABSUPL2, "Ls" ) )
 
 
 EQUATION( "Lext" )
@@ -642,11 +736,11 @@ EQUATION( "Lext" )
 Exit rate of labor (fires+quits+retires over labor employed)
 */
 
-v[1] = VS( CAPMKTL2, "fires1" ) + VS( CAPMKTL2, "quits1" ) + 
-	   VS( CAPMKTL2, "retires1" ) + VS( CONSMKTL2, "fires2" ) +
-	   VS( CONSMKTL2, "quits2" ) + VS( CONSMKTL2, "retires2" );
+v[1] = VS( CAPSECL2, "fires1" ) + VS( CAPSECL2, "quits1" ) + 
+	   VS( CAPSECL2, "retires1" ) + VS( CONSECL2, "fires2" ) +
+	   VS( CONSECL2, "quits2" ) + VS( CONSECL2, "retires2" );
 
-RESULT( v[1] / VS( LABMKTL2, "Ls" ) )
+RESULT( v[1] / VS( LABSUPL2, "Ls" ) )
 
 
 EQUATION( "TuAvg" )
@@ -656,7 +750,7 @@ Average number of periods of unemployment for unemployed workers
 
 i = j = 0;										// counters
 
-CYCLES( LABMKTL2, cur, "Worker" )				// consider all workers
+CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	if ( ! VS( cur, "_employed" ) )				// but account only unemployed
 	{
 		++i;									// add unemployed
@@ -674,8 +768,8 @@ Effective vacancy rate (unfilled positions over total labor supply)
 if ( t == 1 )
 	v[0] = 0;									// ignore initial vacancy
 else
-	v[0] = ( VS( CAPMKTL2, "JO1" ) + VS( CONSMKTL2, "JO2" ) ) / 
-		   VS( LABMKTL2, "Ls" ) ;
+	v[0] = ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
+		   VS( LABSUPL2, "Ls" ) ;
 
 RESULT( v[0] )
 
@@ -687,12 +781,12 @@ Participation rate of the work force (employed + looking for jobs)
 
 i = 0;
 
-CYCLES( LABMKTL2, cur, "Worker" )				// consider all workers
+CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	// but account only employed or searching workers
 	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
 		++i;
 
-RESULT( i * VS( LABMKTL2, "Lscale" ) / VS( LABMKTL2, "Ls" ) )
+RESULT( i * VS( LABSUPL2, "Lscale" ) / VS( LABSUPL2, "Ls" ) )
 
 
 EQUATION( "wAvgReal" )
@@ -716,30 +810,30 @@ Wages include unemployment benefits (if available) but not bonuses.
 Income includes wages and bonuses.
 */
 
-int scale = VS( LABMKTL2, "Lscale" );			// workers per object
+int scale = VS( LABSUPL2, "Lscale" );			// workers per object
 h = i = j = k = 0;
 v[1] = v[2] = v[3] = v[4] = 0;
 v[11] = v[12] = v[13] = v[14] = 0;
 v[21] = v[22] = v[23] = v[24] = 0;
 v[5] = v[15] = v[25] = DBL_MAX;					// minimum registers
 
-CYCLES( LABMKTL2, cur, "Worker" )				// count scaled workers
+CYCLES( LABSUPL2, cur, "Worker" )				// count scaled workers
 	++j;
-CYCLES( CAPMKTL2, cur, "Firm1" )				// count firms (after entry-exit)
+CYCLES( CAPSECL2, cur, "Firm1" )				// count firms (after entry-exit)
 	++h;
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	++h;
 h += j * scale;									// number of worker+firm objects
 	
 double *rank1 = new double[ j ];				// allocate space for rank
 double *rank2 = new double[ h ];				// allocate space for indiv. rank
 
-CYCLES( LABMKTL2, cur, "Worker" )				// consider all workers
+CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 {
 	v[0] = VS( cur, "_w" ) + VS( cur, "_B" );	// current wage + bonus
 	v[1] += v[0];								// sum of wages + bonus
-	v[2] += log( v[0] );						// sum of log wages
-	v[3] += pow( log( v[0] ), 2 );				// sum of squared log wages
+	v[2] += log( v[0] + 1 );					// sum of log wages
+	v[3] += pow( log( v[0] + 1 ), 2 );			// sum of squared log wages
 	v[4] = max( v[0], v[4] );					// max wage
 	v[5] = min( v[0], v[5] );					// min wage
 	
@@ -750,24 +844,24 @@ CYCLES( LABMKTL2, cur, "Worker" )				// consider all workers
 	
 	v[0] = VS( cur, "_wS" );					// current satisfacing wage
 	v[11] += v[0];								// sum of satisfacing wages
-	v[12] += log( v[0] );						// sum of log satisfacing wages
-	v[13] += pow( log( v[0] ), 2 );				// sum of sq. log satisf. wages
+	v[12] += log( v[0] + 1 );					// sum of log satisfacing wages
+	v[13] += pow( log( v[0] + 1 ), 2 );			// sum of sq. log satisf. wages
 	v[14] = max( v[0], v[14] );					// max satisfacing wage
 	v[15] = min( v[0], v[15] );					// min satisfacing wage
 	
 	v[0] = VS( cur, "_wR" );					// current requested wage
 	v[21] += v[0];								// sum of requested wages
-	v[22] += log( v[0] );						// sum of log requested wages
-	v[23] += pow( log( v[0] ), 2 );				// sum of sq. log req.  wages
+	v[22] += log( v[0] + 1 );					// sum of log requested wages
+	v[23] += pow( log( v[0] + 1 ), 2 );			// sum of sq. log req.  wages
 	v[24] = max( v[0], v[24] );					// max requested wage
 	v[25] = min( v[0], v[25] );					// min requested wage
 }
 
-CYCLES( CAPMKTL2, cur, "Firm1" )				// consider sector 1 firm owners
+CYCLES( CAPSECL2, cur, "Firm1" )				// consider sector 1 firm owners
 	rank2[ k++ ] = max( VS( cur, "_NW1" ) - VLS( cur, "_NW1", 1 ), 0 );
 												// Positive net wealth change
 
-CYCLES( CONSMKTL2, cur, "Firm2" )				// consider sector 2 firm owners
+CYCLES( CONSECL2, cur, "Firm2" )				// consider sector 2 firm owners
 	rank2[ k++ ] = max( VS( cur, "_NW2" ) - VLS( cur, "_NW2", 1 ), 0 );
 												// Positive net wealth change
 // averages
@@ -776,9 +870,9 @@ v[16] = v[11] / i;								// average of satisfacing wages
 v[26] = v[21] / i;								// average of requested wages
 
 // SDs
-v[7] = sqrt( ( v[3] / i ) - pow( v[2] / i, 2 ) );	// SD of log wages
-v[17] = sqrt( ( v[13] / i ) - pow( v[12] / i, 2 ) );// SD of log satisf. wages
-v[27] = sqrt( ( v[23] / i ) - pow( v[22] / i, 2 ) );// SD of log req. wages
+v[7] = sqrt( max( ( v[3] / i ) - pow( v[2] / i, 2 ), 0 ) );// SD of log wages
+v[17] = sqrt( max( ( v[13] / i ) - pow( v[12] / i, 2 ), 0 ) );// SD log sat. wage
+v[27] = sqrt( max( ( v[23] / i ) - pow( v[22] / i, 2 ), 0 ) );// SD log req. wage
 
 // sort ranks in descending order
 sort( rank1, rank1 + j, greater< double >() );
@@ -804,21 +898,21 @@ v[10] = ( double ) ( j + 1 ) / ( j - 1 ) - 2 * v[8] / ( ( j - 1 ) * v[9] );
 v[20] = ( double ) ( h + 1 ) / ( h - 1 ) - 2 * v[18] / ( ( h - 1 ) * v[19] );
 
 // write results into dummy vars
-WRITES( LABSTL2, "wMax", v[4] );				// max wage
-WRITES( LABSTL2, "wMin", v[5] );				// min wage
-WRITES( LABSTL2, "wLogSD", v[7] );				// log wage SD
-WRITES( LABSTL2, "wGini", v[10] );				// Gini index
-WRITES( LABSTL2, "wsAvg", v[16] );				// average satisficing wage
-WRITES( LABSTL2, "wsMax", v[14] );				// max satisficing wage
-WRITES( LABSTL2, "wsMin", v[15] );				// min satisficing wage
-WRITES( LABSTL2, "wsLogSD", v[17] );			// log satisficing wage SD
-WRITES( LABSTL2, "wrAvg", v[26] );				// average requested wage
-WRITES( LABSTL2, "wrMax", v[24] );				// max requested wage
-WRITES( LABSTL2, "wrMin", v[25] );				// min requested wage
-WRITES( LABSTL2, "wrLogSD", v[27] );			// log requested wage SD
-WRITES( MACSTL2, "Gini", v[20] );				// overall Gini index
+WRITES( LABSTAL2, "wMax", v[4] );				// max wage
+WRITES( LABSTAL2, "wMin", v[5] );				// min wage
+WRITES( LABSTAL2, "wLogSD", v[7] );				// log wage SD
+WRITES( LABSTAL2, "wGini", v[10] );				// Gini index
+WRITES( LABSTAL2, "wsAvg", v[16] );				// average satisficing wage
+WRITES( LABSTAL2, "wsMax", v[14] );				// max satisficing wage
+WRITES( LABSTAL2, "wsMin", v[15] );				// min satisficing wage
+WRITES( LABSTAL2, "wsLogSD", v[17] );			// log satisficing wage SD
+WRITES( LABSTAL2, "wrAvg", v[26] );				// average requested wage
+WRITES( LABSTAL2, "wrMax", v[24] );				// max requested wage
+WRITES( LABSTAL2, "wrMin", v[25] );				// min requested wage
+WRITES( LABSTAL2, "wrLogSD", v[27] );			// log requested wage SD
+WRITES( MACSTAL2, "Gini", v[20] );				// overall Gini index
 
-RESULT( v[6] / VS( CONSMKTL2, "CPI" ) )
+RESULT( v[6] / VS( CONSECL2, "CPI" ) )
 
 
 EQUATION( "wAvgRealEmp" )
@@ -833,7 +927,7 @@ i = 0;
 v[1] = v[2] = 0;
 v[3] = DBL_MAX;									// minimum register
 
-CYCLES( LABMKTL2, cur, "Worker" )				// consider all workers
+CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	if ( VS( cur, "_employed" ) )				// account only employed
 	{
 		v[0] = VS( cur, "_w" ) + VS( cur, "_B" );// current wage + bonus
@@ -850,24 +944,10 @@ v[4] = ( i > 0 ) ? v[1] / i : CURRENT;			// average of wages
 WRITE( "wMaxEmp", v[2] );
 WRITE( "wMinEmp", v[3] );
 
-RESULT( v[4] / VS( CONSMKTL2, "CPI" ) )
+RESULT( v[4] / VS( CONSECL2, "CPI" ) )
 
 
 /*============================ FIRM-LEVEL STATS ==============================*/
-
-EQUATION( "_f1" )
-/*
-Market share of firm in capital-good sector
-*/
-RESULT( V( "_Q1" ) / VS( PARENT, "Q1" ) )
-
-
-EQUATION( "_fB" )
-/*
-Bank effective market share (in number of customers)
-*/
-RESULT( V( "_Cl" ) / VS( PARENT, "Cl" ) )
-
 
 EQUATION( "_sT2avg" )
 /*
@@ -926,7 +1006,7 @@ EQUATION( "_wReal" )
 /*
 Real wage received by worker
 */
-RESULT( V( "_w" ) / VS( CONSMKTL2, "CPI" ) )
+RESULT( V( "_w" ) / VS( CONSECL2, "CPI" ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

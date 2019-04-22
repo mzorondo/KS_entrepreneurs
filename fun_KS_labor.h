@@ -40,7 +40,7 @@ v[0] = V( "delta" );							// population growth rate
 
 // growing workforce and demand is higher than labor supply?
 if ( VS( PARENT, "flagAddWorkers" ) == 1 && 
-	 VS( CAPMKTL1, "L1d" ) + VS( CONSMKTL1, "L2d" ) > h )
+	 VS( CAPSECL1, "L1d" ) + VS( CONSECL1, "L2d" ) > h )
 	v[0] += 0.02;								// lump grow in labor supply
 	
 j = h * ( 1 + v[0] );							// grow population
@@ -96,11 +96,11 @@ for ( i = 0, its = workers->begin( ); its != workers->end( ); )
 		++i;									// scaled equivalent fires
 	}
 }
-WRITES( CAPMKTL1, "quits1", i * k );			// account sector quitting
+WRITES( CAPSECL1, "quits1", i * k );			// account sector quitting
 
 // then process sector 2 workers firm by firm
 j = 0;
-CYCLES( CONSMKTL1, cur, "Firm2" )
+CYCLES( CONSECL1, cur, "Firm2" )
 {
 	for ( h = 0, its = EXEC_EXTS( cur, extFirm2, workers, begin );
 		  its != EXEC_EXTS( cur, extFirm2, workers, end ); )
@@ -148,11 +148,11 @@ for ( i = 0, its = workers->begin(); its != workers->end(); )
 		++i;									// scaled equivalent fires
 	}
 }
-WRITES( CAPMKTL1, "retires1", i * k );			// account sector retiring
+WRITES( CAPSECL1, "retires1", i * k );			// account sector retiring
 
 // then process sector 2 workers firm by firm
 j = 0;
-CYCLES( CONSMKTL1, cur, "Firm2" )
+CYCLES( CONSECL1, cur, "Firm2" )
 {
 	for ( h = 0, its = EXEC_EXTS( cur, extFirm2, workers, begin );
 		  its != EXEC_EXTS( cur, extFirm2, workers, end ); )
@@ -171,7 +171,7 @@ CYCLES( CONSMKTL1, cur, "Firm2" )
 	WRITES( cur, "_retires2", h * k );			// account firm retiring
 	j += h;
 }
-WRITES( CONSMKTL1, "retires2", j * k );			// account sector retiring
+WRITES( CONSECL1, "retires2", j * k );			// account sector retiring
 
 RESULT( ( i + j ) * k )
 
@@ -201,10 +201,10 @@ Only used if 'flagHeterWage' is set to zero
 
 if ( VS( PARENT, "flagHeterWage" ) == 0 )
 {
-	v[1] = VS( LABMKTL2, "psi1" );				// inflation adjust. parameter
-	v[2] = VS( LABMKTL2, "psi2" );				// general prod. adjust. param.
-	v[3] = VS( LABMKTL2, "psi3" );				// unemploym. adjust. parameter
-	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
+	v[1] = VS( LABSUPL2, "psi1" );				// inflation adjust. parameter
+	v[2] = VS( LABSUPL2, "psi2" );				// general prod. adjust. param.
+	v[3] = VS( LABSUPL2, "psi3" );				// unemploym. adjust. parameter
+	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
 	v[6] = VLS( PARENT, "dA", 1 );				// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 
@@ -230,7 +230,7 @@ if ( v[4] != 0 )								// if minimum wage is indexed
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VLS( CONSMKTL1, "dCPI", 1 );			// inflation variation
+	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
 	v[6] = VLS( PARENT, "dA", 1 );				// general productivity variat.
 	v[7] = VL( "dUe", 1 );						// unemployment variation
 
@@ -245,7 +245,7 @@ EQUATION( "wU" )
 Unemployment benefit ("wage") paid by government.
 Any change in the formula has to be matched in PROFIT (G and C calculation).
 */
-RESULT( VL( "wAvgEmp", 1 ) * VS( FINMKTL1, "phi" ) )// a fraction of last t avg wage
+RESULT( VL( "wAvgEmp", 1 ) * VS( FINSECL1, "phi" ) )// a fraction of last t avg wage
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -254,7 +254,7 @@ EQUATION( "L" )
 /*
 Labor aggregated demand
 */
-RESULT( VS( CAPMKTL1, "L1" ) + VS( CONSMKTL1, "L2" ) )
+RESULT( VS( CAPSECL1, "L1" ) + VS( CONSECL1, "L2" ) )
 
 
 EQUATION( "Ltrain" )
@@ -331,7 +331,7 @@ EQUATION( "wAvg" )
 Average wages received by workers (including unemployment benefits)
 Also updates other worker level wage statistics at once:
 	wAvgEmp: average wage of employed workers (excluding unemployment benefits)
-	wLogSDEmp: employed workers wage standard deviation of wage log
+	wLogSDemp: employed workers wage standard deviation of wage log
 */
 
 i = j = 0;										// counters
@@ -345,8 +345,8 @@ CYCLE( cur, "Worker" )							// consider all workers
 	if ( VS( cur, "_employed" ) )				// account only employed
 	{
 		v[2] += v[0];							// sum of wages
-		v[3] += log( v[0] );					// sum of log wages
-		v[4] += pow( log( v[0] ), 2 );			// sum of squared log wages
+		v[3] += log( v[0] + 1 );				// sum of log wages
+		v[4] += pow( log( v[0] + 1 ), 2 );		// sum of squared log wages
 		
 		++j;
 	}
@@ -357,12 +357,12 @@ CYCLE( cur, "Worker" )							// consider all workers
 if ( j > 0 )
 {
 	WRITE( "wAvgEmp", v[2] / j );
-	WRITE( "wLogSDEmp", sqrt( ( v[4] / j ) - pow( v[3] / j, 2 ) ) );
+	WRITE( "wLogSDemp", sqrt( max( ( v[4] / j ) - pow( v[3] / j, 2 ), 0 ) ) );
 }
 else
 {
 	WRITE( "wAvgEmp", CURRENT );
-	WRITE( "wLogSDEmp", 0 );
+	WRITE( "wLogSDemp", 0 );
 }
 
 RESULT( i > 0 ? v[1] / i : CURRENT )
@@ -417,7 +417,7 @@ CYCLE( cur, "Worker" )
 if ( h >= 2 )
 {
 	WRITE( "sTavg", v[1] / i );
-	WRITE( "sTsd", sqrt( ( v[2] / i ) - pow( v[1] / i, 2 ) ) );
+	WRITE( "sTsd", sqrt( max( ( v[2] / i ) - pow( v[1] / i, 2 ), 0 ) ) );
 	WRITE( "sTmax", v[5] );
 	WRITE( "sTmin", v[6] );
 }
@@ -432,7 +432,7 @@ else
 if ( h == 1 || h == 3 )
 {
 	WRITE( "sVavg", v[3] / i );
-	WRITE( "sVsd", sqrt( ( v[4] / i ) - pow( v[3] / i, 2 ) ) );
+	WRITE( "sVsd", sqrt( max( ( v[4] / i ) - pow( v[3] / i, 2 ), 0 ) ) );
 }
 else
 {
@@ -508,7 +508,7 @@ Average wage received by employed workers (excluding unemployment benefits)
 Updated in 'wAvg'
 */
 
-EQUATION_DUMMY( "wLogSDEmp", "" )
+EQUATION_DUMMY( "wLogSDemp", "" )
 /*
 Employed workers wage standard deviation of wage log
 Updated in 'wAvg'

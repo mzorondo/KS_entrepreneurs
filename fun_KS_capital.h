@@ -15,10 +15,10 @@ EQUATION( "JO1" )
 Open job positions in capital-good sector
 */
 
-v[1] = VS( LABMKTL1, "Ls" );					// available labor force
+v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
+v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 v[5] = VL( "L1", 1 );							// existing workers in sector 1
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
@@ -35,7 +35,7 @@ Market conditions index for entry in capital-good sector
 RESULT( log( VL( "NW1", 1 ) + 1 ) - log( VL( "Deb1", 1 ) + 1 ) )
 
 
-EQUATION( "entryExit1" )
+EQUATION( "entry1exit" )
 /*
 Perform entry and exit of firms in the capital-good sector
 */
@@ -115,7 +115,7 @@ CYCLE_SAFE( cur, "Firm1" )
 			
 			// leave supplier lists of sector 2 firms and bank
 			DELETE( HOOKS( cur, BCLIENT ) );
-			CYCLES( cur, cur1, "Client" )
+			CYCLES( cur, cur1, "Cli" )
 				DELETE( HOOKS( cur1, BROCH ) );	// delete from client brochure list
 				
 			DELETE( cur );
@@ -142,8 +142,8 @@ CYCLE_SAFE( cur, "Firm1" )
 v[5] = VL( "MC1", 1 );
 v[6] = ( v[5] == 0 ) ? 0 : V( "MC1" ) / v[5] - 1;// change in market conditions
 
-k = ceil( F1 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
-				 omicron * min( max( v[6], x2inf ), x2sup ) ) );
+k = max( 0, ceil( F1 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
+						 omicron * min( max( v[6], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= RND * Fstick * ( ( F1 - j ) / F10 - 1 ) * F10;
@@ -171,13 +171,13 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_BC", 1 );					// prevent early exit
 	
 	// select associated bank
-	j = VS( FINMKTL1, "pickBank" );				// draw bank
+	j = VS( FINSECL1, "pickBank" );				// draw bank
 	cur1 = V_EXTS( PARENT, country, banksPtr [ j - 1 ] );// bank object
 	WRITES( cur, "_bank1", j );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
-	cur2 = ADDOBJS( cur1, "Client1" );			// add to bank client list
-	ADDHOOKS( cur2, CLIENTBHK );
+	cur2 = ADDOBJS( cur1, "Cli1" );			// add to bank client list
+	ADDHOOKS( cur2, CLIBHK );
 	WRITES( cur2, "_IDc1", i );					// update object
 	WRITE_HOOKS( cur2, FIRM1, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
@@ -203,7 +203,7 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_p1", v[9] );
 	
 	// remove empty client instance
-	cur3 = SEARCHS( cur, "Client" );
+	cur3 = SEARCHS( cur, "Cli" );
 	DELETE( cur3 );
 }
 
@@ -220,14 +220,14 @@ EQUATION( "fires1" )
 Apply the appropriate firing rule and count fires in capital-good sector
 */
 
-VS( LABMKTL1, "retires" );						// process retirements
-VS( LABMKTL1, "quits" );						// process quits
+VS( LABSUPL1, "retires" );						// process retirements
+VS( LABSUPL1, "quits" );						// process quits
 
-k = VS( LABMKTL1, "Lscale" );					// labor scaling
-v[1] = VS( LABMKTL1, "Ls" );					// available labor force
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
+v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
-v[4] = VS( CONSMKTL1, "L2d" );					// production labor in sector 2
+v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 
 // pointer to workers pool (s.1)
 setT *workers = & V_EXTS( PARENT, country, firms1workers );
@@ -268,17 +268,17 @@ Start the labor market hiring all workers needed in capital-good sector
 */
 
 V( "fires1" );									// make sure firing is done
-VS( CONSMKTL1, "fires2" );						// in both sectors
-VS( LABMKTL1, "applAvg" );						// and applications are done
-VS( CONSMKTL1, "w2oAvg" );						// ensure firms have set offers
+VS( CONSECL1, "fires2" );						// in both sectors
+VS( LABSUPL1, "applAvg" );						// and applications are done
+VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 
-k = VS( LABMKTL1, "Lscale" );					// labor scaling
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
 setT *candidates = & V_EXTS( PARENT, country, firms1candidates );
 												// pointer to candidates pool
 // get current top wage offered
-v[1] = VS( CONSMKTL1, "w2oMax" );
+v[1] = VS( CONSECL1, "w2oMax" );
 
 // sort sector 1 candidate list according to the defined mode
 order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), candidates );
@@ -366,14 +366,14 @@ Work force (labor) size employed by capital-good sector
 Result is scaled according to the defined scale
 */
 
-VS( CONSMKTL1, "hires2" );						// make sure hires are done
+VS( CONSECL1, "hires2" );						// make sure hires are done
 
 i = 0;											// count the worker objects
-CYCLES( LABMKTL1, cur, "Worker" )
+CYCLES( LABSUPL1, cur, "Worker" )
 	if ( VS( cur, "_employed" ) == 1 )			// allocated in sector 1?
 		++i;
 
-RESULT( i * VS( LABMKTL1, "Lscale" ) )			// adjust for scale
+RESULT( i * VS( LABSUPL1, "Lscale" ) )			// adjust for scale
 
 
 EQUATION( "L1d" )
@@ -384,49 +384,11 @@ Includes R&D labor
 RESULT( SUM( "_L1d" ) )
 
 
-EQUATION( "L1ent" )
-/*
-Entry rate of labor (hires over labor employed) in capital-good sector
-*/
-
-v[1] = V( "L1" );
-
-RESULT( ( v[1] > 0 ) ? V( "hires1" ) / v[1] : 0 )
-
-
-EQUATION( "L1ext" )
-/*
-Exit rate of labor (fires+quits over labor employed) in capital-good sector
-*/
-
-v[1] = V( "L1" );
-
-RESULT( ( v[1] > 0 ) ? ( V( "fires1" ) + V( "quits1" ) + V( "retires1" ) ) / 
-		v[1] : 0 )
-
-
 EQUATION( "L1rd" )
 /*
 Total R&D labor demand from firms in capital-good sector
 */
 RESULT( SUM( "_L1rd" ) )
-
-
-EQUATION( "L1vac" )
-/*
-Vacancy rate of labor (unfilled positions over labor employed) in 
-capital-good sector
-*/
-
-v[1] = V( "L1" );								// current number of workers
-v[2] = V( "JO1" );								// current open positions
-
-if( v[1] == 0 )									// firm has no worker?
-	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
-else
-	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
-
-RESULT( v[0] )
 
 
 EQUATION( "NW1" )
@@ -477,7 +439,7 @@ for ( its = EXEC_EXTS( PARENT, country, firms1workers, begin );
 	  its != EXEC_EXTS( PARENT, country, firms1workers, end ); ++its )
 	v[0] += VS( its->ptr, "_w" );
 
-RESULT( v[0] * VS( LABMKTL1, "Lscale" ) )		// consider labor scaling
+RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
 
 EQUATION( "dA1" )
@@ -515,7 +477,7 @@ for ( its = workers->begin( ); its != workers->end( ); ++its )
 	i++;				
 }
 
-RESULT( i > 0 ? v[0] / i : VS( LABMKTL1, "sAvg" ) )
+RESULT( i > 0 ? v[0] / i : VS( LABSUPL1, "sAvg" ) )
 
 
 EQUATION( "sT1min" )
@@ -546,12 +508,12 @@ EQUATION( "w1avg" )
 Average wage paid by firms in capital-good sector
 */
 
-k = VS( LABMKTL1, "Lscale" );					// labor scaling
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
 v[0] = 0;										// wage accumulator
 v[1] = V( "L1" );								// workers in sector 1
 
 if ( v[1] == 0 )
-	v[0] =  VS( CONSMKTL1, "w2avg" );			// use sector 2 wage as proxy
+	v[0] =  VS( CONSECL1, "w2avg" );			// use sector 2 wage as proxy
 else
 {
 	for ( its = EXEC_EXTS( PARENT, country, firms1workers, begin ); 
@@ -568,16 +530,16 @@ RESULT( v[0] )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "n1ent", "entryExit1" )
+EQUATION_DUMMY( "n1ent", "entry1exit" )
 /*
 Number of entering firms in capital-good sector
-Updated in 'entryExit1'
+Updated in 'entry1exit'
 */
 
-EQUATION_DUMMY( "n1ext", "entryExit1" )
+EQUATION_DUMMY( "n1ext", "entry1exit" )
 /*
 Number of exiting firms in capital-good sector
-Updated in 'entryExit1'
+Updated in 'entry1exit'
 */
 
 EQUATION_DUMMY( "quits1", "" )

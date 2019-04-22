@@ -20,14 +20,14 @@ i = V( "flagTax" );										// taxation rule
 v[1] = V( "tr" );										// tax rate
 
 // workers' income (wages this period and past period bonuses)
-v[0] = VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + VLS( CONSMKTL0, "B2", 1 );
+v[0] = VS( CAPSECL0, "W1" ) + VS( CONSECL0, "W2" ) + VLS( CONSECL0, "B2", 1 );
 
 if ( i == 1 )
 	v[0] *= 1 - v[1];									// apply tax to workers
 
 // capitalists' income (past period dividends)
-v[0] += VLS( CAPMKTL0, "Div1", 1 ) + VLS( CONSMKTL0, "Div2", 1 ) + 
-		VLS( FINMKTL0, "DivB", 1 );
+v[0] += VLS( CAPSECL0, "Div1", 1 ) + VLS( CONSECL0, "Div2", 1 ) + 
+		VLS( FINSECL0, "DivB", 1 );
 
 if ( i == 2 )
 	v[0] *= 1 - v[1];									// apply tax to all
@@ -38,7 +38,7 @@ v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
 // government expenditure
 v[0] += V( "G" );
 
-v[2] = MULT( "SavAcc", 1 + VS( FINMKTL0, "rD" ) );		// update savings
+v[2] = MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );		// update savings
 
 switch ( ( int ) V( "flagCons" ) )						// handle past savings
 {
@@ -78,15 +78,15 @@ Government expenditure (exogenous demand)
 */
 
 i = V( "flagGovExp" );									// type of govt. exped.
-v[1] = VS( LABMKTL0, "Gamma" );							// training coverage
-v[2] = VS( LABMKTL0, "GammaCost" );						// training rel. unit cost
-v[3] = VS( LABMKTL0, "wAvgEmp" );						// average wage
-v[4] = VS( LABMKTL0, "Ls" );							// labor available
-v[5] = VS( LABMKTL0, "L" );								// labor employed
+v[1] = VS( LABSUPL0, "Gamma" );							// training coverage
+v[2] = VS( LABSUPL0, "GammaCost" );						// training rel. unit cost
+v[3] = VS( LABSUPL0, "wAvgEmp" );						// average wage
+v[4] = VS( LABSUPL0, "Ls" );							// labor available
+v[5] = VS( LABSUPL0, "L" );								// labor employed
 
 if ( i == 0 )											// work-or-die + min
 	// minimum income plus training costs
-	v[0] = ( v[4] - v[5] ) * ( VS( LABMKTL0, "w0min" ) + v[3] * v[2] * v[1] );	
+	v[0] = ( v[4] - v[5] ) * ( VS( LABSUPL0, "w0min" ) + v[3] * v[2] * v[1] );	
 else
 {		
 	if ( i == 1 )										// growing g. expenditure
@@ -96,7 +96,7 @@ else
 	else												// unemployment benefit
 	{
 		// pay unemployment benefit plus training costs
-		v[0] = ( v[4] - v[5] ) * v[3] * ( VS( FINMKTL0, "phi" ) + v[2] * v[1] );
+		v[0] = ( v[4] - v[5] ) * v[3] * ( VS( FINSECL0, "phi" ) + v[2] * v[1] );
 		
 		// if government has an accumulated surplus, it may spend it 
 		v[6] = VL( "Deb", 1 );
@@ -128,18 +128,18 @@ Overall productivity
 */
 
 // labor in production
-v[1] = VS( LABMKTL0, "L" ) - SUMS( CAPMKTL0, "_L1rd" );	// production labor	
-v[2] = VS( CAPMKTL0, "m1" );							// worker output scale
+v[1] = VS( LABSUPL0, "L" ) - SUMS( CAPSECL0, "_L1rd" );	// production labor	
+v[2] = VS( CAPSECL0, "m1" );							// worker output scale
 
 v[0] = 0;												// productivity accum.
 
-CYCLES( CAPMKTL0, cur, "Firm1" )						// capital-good firms
+CYCLES( CAPSECL0, cur, "Firm1" )						// capital-good firms
 {
 	v[3] = VS( cur, "_L1" ) - VS( cur, "_L1rd" );		// production workers
 	v[0] += VS( cur, "_Btau" ) * v[2] * v[3] / v[1];	// firm productivity
 }
 
-CYCLES( CONSMKTL0, cur, "Firm2" )						// consumer-good firms
+CYCLES( CONSECL0, cur, "Firm2" )						// consumer-good firms
 {
 	v[3] = VS( cur, "_L2" );							// production workers
 	v[0] += VS( cur, "_A2" ) * v[3] / v[1];
@@ -152,7 +152,7 @@ EQUATION( "Cr" )
 /*
 Real aggregated consumption
 */
-RESULT( V( "C" ) / VS( CONSMKTL0, "CPI" ) )
+RESULT( V( "C" ) / VS( CONSECL0, "CPI" ) )
 
 
 EQUATION( "Deb" )
@@ -171,16 +171,16 @@ Government current deficit (negative if superavit)
 RECALC( "Deb" );										
 
 // interest paid by central bank on bank reserves
-v[1] = VLS( FINMKTL0, "rRes", 1 ) * VLS( FINMKTL0, "Depo", 1 );
+v[1] = VLS( FINSECL0, "rRes", 1 ) * VLS( FINSECL0, "Depo", 1 );
 
-RESULT( V( "G" ) + v[1] + VLS( FINMKTL0, "GbailB", 1 ) - VL( "Tax", 1 ) )
+RESULT( V( "G" ) + v[1] + VLS( FINSECL0, "Gbail", 1 ) - VL( "Tax", 1 ) )
 
 
 EQUATION( "GDP" )
 /*
 Gross domestic product (real terms)
 */
-RESULT( VS( CAPMKTL0, "Q1e" ) + VS( CONSMKTL0, "Q2e" ) )
+RESULT( VS( CAPSECL0, "Q1e" ) + VS( CONSECL0, "Q2e" ) )
 
 
 EQUATION( "GDPnom" )
@@ -194,21 +194,21 @@ EQUATION( "I" )
 /*
 Aggregated investment (nominal/currency terms)
 */
-RESULT( SUMS( CAPMKTL0, "_S1" ) )
+RESULT( SUMS( CAPSECL0, "_S1" ) )
 
 
 EQUATION( "Ir" )
 /*
 Real aggregated investment
 */
-RESULT( VS( CAPMKTL0, "Q1e" ) )
+RESULT( VS( CAPSECL0, "Q1e" ) )
 
 
 EQUATION( "N" )
 /*
 Total inventories (real terms)
 */
-RESULT( SUMS( CONSMKTL0, "_N" ) )						// add firms inventories
+RESULT( SUMS( CONSECL0, "_N" ) )						// add firms inventories
 
 
 EQUATION( "Sav" )
@@ -217,11 +217,11 @@ Residual nominal consumption in period (forced savings in currency terms)
 */
 
 // unfilled demand=forced savings
-v[0] = V( "C" ) - VS( CONSMKTL0, "D2" ) * VS( CONSMKTL0, "CPI" );
+v[0] = V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
 
 INCR( "SavAcc", v[0] );									// update accumulated
 
-RESULT( V( "C" ) - VS( CONSMKTL0, "D2" ) * VS( CONSMKTL0, "CPI" ) )
+RESULT( V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" ) )
 
 
 EQUATION( "Tax" )
@@ -234,13 +234,13 @@ i = V( "flagTax" );										// taxation rule
 v[1] = 0;												// taxable income acc.
 
 if ( i >= 1 )											// tax workers' income?
-	v[1] += VS( CAPMKTL0, "W1" ) + VS( CONSMKTL0, "W2" ) + VS( CONSMKTL0, "B2" );
+	v[1] += VS( CAPSECL0, "W1" ) + VS( CONSECL0, "W2" ) + VS( CONSECL0, "B2" );
 
 if ( i >= 2 )											// tax capitalists' income?
-	v[1] += VS( CAPMKTL0, "Div1" ) + VS( CONSMKTL0, "Div2" ) + VS( FINMKTL0, "DivB" );
+	v[1] += VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" );
 
 // compute household's taxes plus firms' taxes
-v[0] = v[1] * V( "tr" ) + VS( CAPMKTL0, "Tax1" ) + VS( CONSMKTL0, "Tax2" );								// apply tax to all
+v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );								// apply tax to all
 
 RESULT( v[0] )
 
@@ -249,14 +249,14 @@ EQUATION( "dA" )
 /*
 Overall productivity (log) growth rate
 */
-RESULT( log( V( "A" ) ) - log( VL( "A", 1 ) ) )
+RESULT( log( V( "A" ) + 1 ) - log( VL( "A", 1 ) + 1 ) )
 
 
 EQUATION( "dGDP" )
 /*
 Gross domestic product (log) growth rate
 */
-RESULT( log( V( "GDP" ) ) - log( VL( "GDP", 1 ) ) )
+RESULT( log( V( "GDP" ) + 1 ) - log( VL( "GDP", 1 ) + 1 ) )
 
 
 EQUATION( "dN" )
@@ -270,7 +270,7 @@ EQUATION( "dNnom" )
 /*
 Change in total nominal inventories (currency terms)
 */
-RESULT( SUMS( CONSMKTL0, "_dNnom" ) )
+RESULT( SUMS( CONSECL0, "_dNnom" ) )
 
 
 EQUATION( "entryExit" )
@@ -282,9 +282,9 @@ Perform the entry and exit process in all sectors
 WRITE( "cEntry", 0 );
 WRITE( "cExit", 0 );
 
-v[0] = VS( CAPMKTL0, "entryExit1" ) + VS( CONSMKTL0, "entryExit2" );
+v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 
-VS( FINMKTL0, "cScores" );						// set the credit pecking order
+VS( FINSECL0, "cScores" );						// set the credit pecking order
 
 RESULT( v[0] )
 
@@ -325,14 +325,14 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
 	WRITE( "tr", V( "trChg" ) );
-	WRITES( FINMKTL0, "phiT", VS( FINMKTL0, "phiTchg" ) );
-	WRITES( FINMKTL0, "Lambda", VS( FINMKTL0, "LambdaChg" ) );
-	WRITES( FINMKTL0, "muRes", VS( FINMKTL0, "muResChg" ) );
-	WRITES( FINMKTL0, "tauB", VS( FINMKTL0, "tauBchg" ) );
-	WRITES( FINMKTL0, "rT", VS( FINMKTL0, "rTchg" ) );
-	WRITES( LABMKTL0, "Ts", VS( LABMKTL0, "TsChg" ) );
-	WRITES( LABMKTL0, "omega", VS( LABMKTL0, "omegaPosChg" ) );
-	WRITES( CONSMKTL0, "e0", VS( CONSMKTL0, "e0Chg" ) );
+	WRITES( FINSECL0, "phiT", VS( FINSECL0, "phiTchg" ) );
+	WRITES( FINSECL0, "Lambda", VS( FINSECL0, "LambdaChg" ) );
+	WRITES( FINSECL0, "muRes", VS( FINSECL0, "muResChg" ) );
+	WRITES( FINSECL0, "tauB", VS( FINSECL0, "tauBchg" ) );
+	WRITES( FINSECL0, "rT", VS( FINSECL0, "rTchg" ) );
+	WRITES( LABSUPL0, "Ts", VS( LABSUPL0, "TsChg" ) );
+	WRITES( LABSUPL0, "omega", VS( LABSUPL0, "omegaPosChg" ) );
+	WRITES( CONSECL0, "e0", VS( CONSECL0, "e0Chg" ) );
 	
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
@@ -364,10 +364,10 @@ object containing this variable (that is run only once).
 PARAMETER;										// execute only once per country
 
 // pointers to speed-up the access to individual market containers
-cur1 = SEARCH( "CapitalMkt" );
-cur2 = SEARCH( "ConsumerMkt" );
-cur3 = SEARCH( "FinancialMkt" );
-cur4 = SEARCH( "LaborMkt" );
+cur1 = SEARCH( "Capital" );
+cur2 = SEARCH( "Consumption" );
+cur3 = SEARCH( "Financial" );
+cur4 = SEARCH( "Labor" );
 
 // ensure that values requiring exact multiples are ok
 i = round( VS( cur2, "m2" ) );
@@ -562,13 +562,13 @@ if ( V( "TregChg" ) == 0 )						// only if change at t=0
 ADDEXT_INIT( country );
 
 // country-level pointers to speed-up the access to individual containers
-WRITE_EXT( country, capMkt, cur1 );
-WRITE_EXT( country, consMkt, cur2 );
-WRITE_EXT( country, finMkt, cur3 );
-WRITE_EXT( country, labMkt, cur4 );
-WRITE_EXT( country, macroStat, SEARCH( "Macro" ) );
-WRITE_EXT( country, sectorStat, SEARCH( "Sector" ) );
-WRITE_EXT( country, laborStat, SEARCH( "Labor" ) );
+WRITE_EXT( country, capSec, cur1 );
+WRITE_EXT( country, conSec, cur2 );
+WRITE_EXT( country, finSec, cur3 );
+WRITE_EXT( country, labSup, cur4 );
+WRITE_EXT( country, macSta, SEARCH( "Mac" ) );
+WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
+WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
 
 // reserve space for country-level non-initialized vectors
 EXEC_EXT( country, firms2ptr, reserve, ( int ) F2max );	// sector 2 firm objects
@@ -590,8 +590,8 @@ CYCLES( cur3, cur, "Bank" )
 	WRITES( cur, "_fd", j );
 	
 	// remove empty client instances
-	cur5 = SEARCHS( cur, "Client1" );
-	cur6 = SEARCHS( cur, "Client2" );
+	cur5 = SEARCHS( cur, "Cli1" );
+	cur6 = SEARCHS( cur, "Cli2" );
 	DELETE( cur5 );
 	DELETE( cur6 );
 	
@@ -626,14 +626,14 @@ CYCLES( cur1, cur, "Firm1" )
 	WRITES( cur, "_bank1", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 
-	cur5 = ADDOBJS( cur5, "Client1" );			// add to bank client list
-	ADDHOOKS( cur5, CLIENTBHK );
+	cur5 = ADDOBJS( cur5, "Cli1" );			// add to bank client list
+	ADDHOOKS( cur5, CLIBHK );
 	WRITES( cur5, "_IDc1", k );					// update object
-	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
+	WRITE_HOOKS( cur5, FIRM1, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
 	// remove empty client instance
-	cur6 = SEARCHS( cur, "Client" );
+	cur6 = SEARCHS( cur, "Cli" );
 	DELETE( cur6 );
 
 	++k;
@@ -686,21 +686,21 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITES( cur, "_bank2", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 	
-	cur5 = ADDOBJS( cur5, "Client2" );			// add to bank client list
-	ADDHOOKS( cur5, CLIENTBHK );
+	cur5 = ADDOBJS( cur5, "Cli2" );			// add to bank client list
+	ADDHOOKS( cur5, CLIBHK );
 	WRITES( cur5, "_IDc2", k );					// update object
 	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
 	// draw current machine supplier
 	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
-	cur7 = ADDOBJS( cur6, "Client" );			// add to supplier client list
-	ADDHOOKS( cur7, CLIENTHK );
+	cur7 = ADDOBJS( cur6, "Cli" );			// add to supplier client list
+	ADDHOOKS( cur7, CLIHK );
 	WRITES( cur7, "_IDc", k );					// update object
 	WRITES( cur7, "_tSel", 1 );
 	WRITE_HOOKS( cur7, FIRM2, cur );			// pointer back to client
 	
-	cur8 = SEARCHS( cur, "Brochure" );			// add to firm brochure list
+	cur8 = SEARCHS( cur, "Broch" );				// add to firm brochure list
 	ADDHOOKS( cur8, BROCHHK );
 	WRITES( cur8, "_IDs", VS( cur6, "_ID1" ) );	// update object
 	WRITE_HOOKS( cur8, FIRM1, cur6 );			// pointer to supplier
@@ -709,7 +709,7 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITE_HOOKS( cur, SUPPLIER, cur8 );			// pointer to current supplier
 	
 	// set first machine vintage
-	cur9 = SEARCHS( cur, "Vintage" );
+	cur9 = SEARCHS( cur, "Vint" );
 	WRITES( cur9, "_IDvint", VNT( 1, VS( cur6, "_ID1" ) ) );// vintage ID
 	WRITES( cur9, "_tVint", 1 );				// build time
 	WRITES( cur9, "_nVint", j );				// number of machines
@@ -808,11 +808,11 @@ Updated in 'C', 'Sav'
 EQUATION_DUMMY( "cEntry", "" )
 /*
 Entry costs (from equity) in current period in both sectors
-Updated in 'initCountry', 'entryExit1', 'entryExit2'
+Updated in 'initCountry', 'entry1exit', 'entry2exit'
 */
 
 EQUATION_DUMMY( "cExit", "" )
 /*
 Exit credits (from net cash) in current period in both sectors
-Updated in 'entryExit1', 'entryExit2'
+Updated in 'entry1exit', 'entry2exit'
 */

@@ -16,60 +16,60 @@ Feed labor market results back into main K+S country object
 */
 
 // first make sure labor market is closed for the period
-VS( LABMKTL0, "retires" );								// process retirements
-VS( LABMKTL0, "quits" );								// process quits
-v[1] = VS( CAPMKTL0, "fires1" );						// process firing sector 1
-v[2] = VS( CONSMKTL0, "fires2" );						// process firing sector 2
-v[3] = VS( CAPMKTL0, "hires1" );						// process hiring sector 1
-v[4] = VS( CONSMKTL0, "hires2" );						// process hiring sector 2
+VS( LABSUPL0, "retires" );								// process retirements
+VS( LABSUPL0, "quits" );								// process quits
+v[1] = VS( CAPSECL0, "fires1" );						// process firing sector 1
+v[2] = VS( CONSECL0, "fires2" );						// process firing sector 2
+v[3] = VS( CAPSECL0, "hires1" );						// process hiring sector 1
+v[4] = VS( CONSECL0, "hires2" );						// process hiring sector 2
 
-WRITE_EXT( country, fires1tot, v[1] + VS( CAPMKTL0, "quits1" ) + 
-		   VS( CAPMKTL0, "retires1" ) );				// leaves in sector 1
-WRITE_EXT( country, fires2tot, v[2] + VS( CONSMKTL0, "quits2" ) + 
-		   VS( CONSMKTL0, "retires2" ) );				// leaves in sector 2
+WRITE_EXT( country, fires1tot, v[1] + VS( CAPSECL0, "quits1" ) + 
+		   VS( CAPSECL0, "retires1" ) );				// leaves in sector 1
+WRITE_EXT( country, fires2tot, v[2] + VS( CONSECL0, "quits2" ) + 
+		   VS( CONSECL0, "retires2" ) );				// leaves in sector 2
 WRITE_EXT( country, hires1tot, v[3] );				// hires in sector 1
 WRITE_EXT( country, hires2tot, v[4] );				// hires in sector 2
-WRITE_EXT( country, LS, VS( LABMKTL0,  "Ls" ) );		// total labor supply
-WRITE_EXT( country, LD, VS( LABMKTL0,  "L" ) );		// total labor demand
-WRITE_EXT( country, LDprod, v[5] - VS( CAPMKTL0, "L1rd" ) );// demand except R&D
-WRITE_EXT( country, L1tot, VS( CAPMKTL0, "L1" ) );	// labor demand in sector 1
-WRITE_EXT( country, L2tot, VS( CONSMKTL0, "L2" ) );	// labor demand in sector 2
-WRITE_EXT( country, L1dTot, VS( CAPMKTL0, "L1d" ) );	// desired labor demand sector 2
-WRITE_EXT( country, L2dTot, VS( CONSMKTL0, "L2d" ) );	// desired labor demand sector 2
-WRITE_EXT( country, L1ent, VS( CAPMKTL0, "L1ent" ) );	// labor entry rate in sector 1
-WRITE_EXT( country, L2ent, VS( CONSMKTL0, "L2ent" ) );// labor entry rate in sector 2
-WRITE_EXT( country, L1ext, VS( CAPMKTL0, "L1ext" ) );	// labor exit rate in sector 1
-WRITE_EXT( country, L2ext, VS( CONSMKTL0, "L2ext" ) );// labor exit rate in sector 2
-WRITE_EXT( country, L1vac, VS( CAPMKTL0, "L1vac" ) );	// labor vacan. rate in sector 1
-WRITE_EXT( country, L2vac, VS( CONSMKTL0, "L2vac" ) );// labor vacan. rate in sector 2
-WRITE_EXT( country, tenure, VS( LABMKTL0, "TeAvg" ) );// average tenure in job
-WRITE_EXT( country, Ushort, VS( LABMKTL0, "Us" ) );	// Short term (1 per.) unempl.
-WRITE_EXT( country, wSD, VS( LABMKTL0, "wLogSDEmp" ) );// Std. Dev. of log wages empl.
-WRITE_EXT( country, Wtot1, VS( CAPMKTL0, "W1" ) );	// total wages in sector 1
-WRITE_EXT( country, Wtot2, VS( CONSMKTL0, "W2" ) );	// total wages in sector 2
-WRITE_EXT( country, Pi2rateAvg, VS( CONSMKTL0, "Pi2rateAvg" ) );// avg profit rate sector 2
-WRITE_EXT( country, r, VS( FINMKTL0, "r" ) );			// interest rate (central bank)
-WRITE_EXT( country, rDeb, VS( FINMKTL0, "rDeb" ) );	// interest rate (bank debt)
-WRITE_EXT( country, rRes, VS( FINMKTL0, "rRes" ) );	// interest rate (bank reserves)
-WRITE_EXT( country, phi, VS( FINMKTL0, "phi" ) );		// unemployment benefit rate
-WRITE_EXT( country, GbailB, VLS( FINMKTL0, "GbailB", 1 ) );// banks bailout in t-1
-WRITE_ARG_EXT( country, w, VS( LABMKTL0, "wAvgEmp" ), 1 );// average wage for employed
-WRITE_ARG_EXT( country, Em2, VS( CONSMKTL0, "Eavg" ), 1 );// average competitiveness
+WRITE_EXT( country, LS, VS( LABSUPL0,  "Ls" ) );		// total labor supply
+WRITE_EXT( country, LD, VS( LABSUPL0,  "L" ) );		// total labor demand
+WRITE_EXT( country, LDprod, v[5] - VS( CAPSECL0, "L1rd" ) );// demand except R&D
+WRITE_EXT( country, L1tot, VS( CAPSECL0, "L1" ) );	// labor demand in sector 1
+WRITE_EXT( country, L2tot, VS( CONSECL0, "L2" ) );	// labor demand in sector 2
+WRITE_EXT( country, L1dTot, VS( CAPSECL0, "L1d" ) );	// desired labor demand sector 2
+WRITE_EXT( country, L2dTot, VS( CONSECL0, "L2d" ) );	// desired labor demand sector 2
+WRITE_EXT( country, L1ent, VS( CAPSECL0, "L1ent" ) );	// labor entry rate in sector 1
+WRITE_EXT( country, L2ent, VS( CONSECL0, "L2ent" ) );// labor entry rate in sector 2
+WRITE_EXT( country, L1ext, VS( CAPSECL0, "L1ext" ) );	// labor exit rate in sector 1
+WRITE_EXT( country, L2ext, VS( CONSECL0, "L2ext" ) );// labor exit rate in sector 2
+WRITE_EXT( country, L1vac, VS( CAPSECL0, "L1vac" ) );	// labor vacan. rate in sector 1
+WRITE_EXT( country, L2vac, VS( CONSECL0, "L2vac" ) );// labor vacan. rate in sector 2
+WRITE_EXT( country, tenure, VS( LABSUPL0, "TeAvg" ) );// average tenure in job
+WRITE_EXT( country, Ushort, VS( LABSUPL0, "Us" ) );	// Short term (1 per.) unempl.
+WRITE_EXT( country, wSD, VS( LABSUPL0, "wLogSDemp" ) );// Std. Dev. of log wages empl.
+WRITE_EXT( country, Wtot1, VS( CAPSECL0, "W1" ) );	// total wages in sector 1
+WRITE_EXT( country, Wtot2, VS( CONSECL0, "W2" ) );	// total wages in sector 2
+WRITE_EXT( country, Pi2rateAvg, VS( CONSECL0, "Pi2rateAvg" ) );// avg profit rate sector 2
+WRITE_EXT( country, r, VS( FINSECL0, "r" ) );			// interest rate (central bank)
+WRITE_EXT( country, rDeb, VS( FINSECL0, "rDeb" ) );	// interest rate (bank debt)
+WRITE_EXT( country, rRes, VS( FINSECL0, "rRes" ) );	// interest rate (bank reserves)
+WRITE_EXT( country, phi, VS( FINSECL0, "phi" ) );		// unemployment benefit rate
+WRITE_EXT( country, GbailB, VLS( FINSECL0, "GbailB", 1 ) );// banks bailout in t-1
+WRITE_ARG_EXT( country, w, VS( LABSUPL0, "wAvgEmp" ), 1 );// average wage for employed
+WRITE_ARG_EXT( country, Em2, VS( CONSECL0, "Eavg" ), 1 );// average competitiveness
 
 // inject firm level data
 
-v[7] = VS( CAPMKTL0, "w1avg" );							// average wage in sector 1
-CYCLES( CAPMKTL0, cur, "Firm1" )						// sector 1 firms
+v[7] = VS( CAPSECL0, "w1avg" );							// average wage in sector 1
+CYCLES( CAPSECL0, cur, "Firm1" )						// sector 1 firms
 {
 	i = VS( cur, "_ID1" );								// firm ID
 	WRITE_ARG_EXT( country, w1, v[7], i );			// average wage
 }
 
-VS( CONSMKTL0, "f2avg" );								// make sure m.s. are rescaled
+VS( CONSECL0, "f2avg" );								// make sure m.s. are rescaled
 
-v[8] = VS( CONSMKTL0, "b" );							// pre-change payback
-v[9] = VS( CONSMKTL0, "bChg" );							// post-change payback
-CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
+v[8] = VS( CONSECL0, "b" );							// pre-change payback
+v[9] = VS( CONSECL0, "bChg" );							// post-change payback
+CYCLES( CONSECL0, cur, "Firm2" )						// sector 2 firms
 {
 	j = VS( cur, "_ID2" );								// firm ID
 	WRITE_ARG_EXT( country, Ld2, VS( cur, "_L2" ), 1, j );// firm eff. labor
@@ -83,7 +83,7 @@ CYCLES( CONSMKTL0, cur, "Firm2" )						// sector 2 firms
 		WRITE_ARG_EXT( country, b, v[8], j );			// pre-change payback
 }
 
-VS( CONSMKTL0, "f2rescale" );							// rescale all m.s. legacy lags
+VS( CONSECL0, "f2rescale" );							// rescale all m.s. legacy lags
 
 RESULT( 1 )
 

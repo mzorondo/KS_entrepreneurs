@@ -61,7 +61,7 @@ typedef vector < object * > objVecT;			// vector of objects template
 struct country
 {
 	// static global pointers to speed-up the access to individual containers
-	object *finMkt, *capMkt, *consMkt, *labMkt, *macroStat, *sectorStat, *laborStat;
+	object *finSec, *capSec, *conSec, *labSup, *macSta, *secSta, *labSta;
 
 	// country speed-up vectors
 	dblVecT banksWgtd;							// m. s. cum. weights in banking
@@ -108,49 +108,49 @@ setT::iterator find_elem( setT *blist, int tID )
 // number of hooks per object type
 #define FIRM1HK 2
 #define FIRM2HK 4
-#define CLIENTHK 2
-#define CLIENTBHK 1
+#define CLIHK 2
+#define CLIBHK 1
 #define BROCHHK 2
-#define VINTAGEHK 2
+#define VINTHK 2
 #define WORKERHK 1
 
 // hooks names
-#define BANK 0				// to Bank from Firm1/Firm2
-#define FIRM1 0				// to Firm1 from Brochure/Client1 (in Firm2/Bank)
-#define FIRM2 0				// to Firm2 from Client/Client2 (in Firm1/Bank)
-#define BCLIENT 1			// to Client1/Client2 (in Bank) from Firm1/Firm2
-#define SUPPLIER 2			// to Brochure (in Firm2) from Firm2
-#define CLIENT 1			// to Client (Firm1) from Brochure (in Firm2)
-#define BROCH 1				// to Brochure (Firm2) from Client (in Firm1)
-#define VINT 0				// to Vintage (in Firm2) from Worker
-#define TOPVINT 3			// to Vintage (in Firm2) from Firm2
+#define BANK 0				// from Firm1/Firm2 to Bank
+#define BCLIENT 1			// from Firm1/Firm2 to Cli1/Cli2 (in Bank)
+#define SUPPLIER 2			// from Firm2 to Broch (in Firm2)
+#define TOPVINT 3			// from Firm2 to Vint (in Firm2)
+#define FIRM1 0				// from Broch/Cli1 (in Firm2/Bank to Firm1)
+#define FIRM2 0				// from Cli/Cli2 (in Firm1/Bank) to Firm2
+#define CLIENT 1			// from Broch (in Firm2) to Cli (Firm1)
+#define BROCH 1				// from Cli (in Firm1) to Broch (Firm2)
+#define VINT 0				// from Worker to Vint (in Firm2)
 
 
 /*======================= OBJECT-LOCATION DEFINITIONS ========================*/
 
 // pointers to speed-up the access to individual market containers by caller 
 // equation levels
-#define CAPMKTL0 V_EXT( country, capMkt )
-#define CAPMKTL1 V_EXTS( PARENT, country, capMkt )
-#define CAPMKTL2 V_EXTS( GRANDPARENT, country, capMkt )
-#define CONSMKTL0 V_EXT( country, consMkt )
-#define CONSMKTL1 V_EXTS( PARENT, country, consMkt )
-#define CONSMKTL2 V_EXTS( GRANDPARENT, country, consMkt )
-#define LABMKTL0 V_EXT( country, labMkt )
-#define LABMKTL1 V_EXTS( PARENT, country, labMkt )
-#define LABMKTL2 V_EXTS( GRANDPARENT, country, labMkt )
-#define FINMKTL0 V_EXT( country, finMkt )
-#define FINMKTL1 V_EXTS( PARENT, country, finMkt )
-#define FINMKTL2 V_EXTS( GRANDPARENT, country, finMkt )
-#define MACSTL0 V_EXT( country, macroStat )
-#define MACSTL1 V_EXTS( PARENT, country, macroStat )
-#define MACSTL2 V_EXTS( GRANDPARENT, country, macroStat )
-#define SECSTL0 V_EXT( country, sectorStat )
-#define SECSTL1 V_EXTS( PARENT, country, sectorStat )
-#define SECSTL2 V_EXTS( GRANDPARENT, country, sectorStat )
-#define LABSTL0 V_EXT( country, laborStat )
-#define LABSTL1 V_EXTS( PARENT, country, laborStat )
-#define LABSTL2 V_EXTS( GRANDPARENT, country, laborStat )
+#define CAPSECL0 V_EXT( country, capSec )
+#define CAPSECL1 V_EXTS( PARENT, country, capSec )
+#define CAPSECL2 V_EXTS( GRANDPARENT, country, capSec )
+#define CONSECL0 V_EXT( country, conSec )
+#define CONSECL1 V_EXTS( PARENT, country, conSec )
+#define CONSECL2 V_EXTS( GRANDPARENT, country, conSec )
+#define LABSUPL0 V_EXT( country, labSup )
+#define LABSUPL1 V_EXTS( PARENT, country, labSup )
+#define LABSUPL2 V_EXTS( GRANDPARENT, country, labSup )
+#define FINSECL0 V_EXT( country, finSec )
+#define FINSECL1 V_EXTS( PARENT, country, finSec )
+#define FINSECL2 V_EXTS( GRANDPARENT, country, finSec )
+#define MACSTAL0 V_EXT( country, macSta )
+#define MACSTAL1 V_EXTS( PARENT, country, macSta )
+#define MACSTAL2 V_EXTS( GRANDPARENT, country, macSta )
+#define SECSTAL0 V_EXT( country, secSta )
+#define SECSTAL1 V_EXTS( PARENT, country, secSta )
+#define SECSTAL2 V_EXTS( GRANDPARENT, country, secSta )
+#define LABSTAL0 V_EXT( country, labSta )
+#define LABSTAL1 V_EXTS( PARENT, country, labSta )
+#define LABSTAL2 V_EXTS( GRANDPARENT, country, labSta )
 
 
 /*============================== SUPPORT MACROS ==============================*/
@@ -162,3 +162,7 @@ setT::iterator find_elem( setT *blist, int tID )
 	( ( int ) round( trunc( IDv ) / 10000 ) )
 #define SUP( IDvint ) \
 	( ( int ) trunc( IDv ) - 10000 * T0( IDv ) )
+
+// macros to work with standard C arrays
+#define LEN_ARR( A ) ( ( int ) ( sizeof A / sizeof A[0] ) )
+#define END_ARR( A ) ( A + LEN_ARR( A ) )

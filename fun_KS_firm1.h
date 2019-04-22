@@ -56,8 +56,8 @@ if ( bernoulli( v[13] ) )						// imitation succeeded?
 			imiProb[ i++ ] = 0;
 		else
 		{
-			v[15] = sqrt( pow( VLS( cur, "_Btau", 1 ) - v[0], 2 ) +
-						  pow( VLS( cur, "_Atau", 1 ) - CURRENT, 2 ) );
+			v[15] = sqrt( max( pow( VLS( cur, "_Btau", 1 ) - v[0], 2 ) +
+							   pow( VLS( cur, "_Atau", 1 ) - CURRENT, 2 ), 0 ) );
 			v[14] += imiProb[ i++ ] = ( v[15] > 0 ) ? 1 / v[15] : 0;
 		}
 
@@ -141,11 +141,11 @@ Prudential maximum bank debt of firm in capital-good sector
 */
 
 // maximum debt allowed to firm, considering net worth and operating margin
-v[5] = VS( FINMKTL2, "Lambda" ) * max( VL( "_NW1", 1 ), 
+v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW1", 1 ), 
 									   VL( "_S1", 1 ) - VL( "_W1", 1 ) );
 		   
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINMKTL2, "LambdaMin" ) * VLS( PARENT, "PPI", 1 ) / 
+v[0] = max( v[5], VS( FINSECL2, "LambdaMin" ) * VLS( PARENT, "PPI", 1 ) / 
 			( ( 1 + VS( PARENT, "mu1" ) ) / VS( PARENT, "m1" ) ) );
 
 RESULT( v[0] )
@@ -164,7 +164,7 @@ j = V( "_ID1" );								// current firm ID
 v[1] = VS( PARENT, "gamma" );					// new customer share
 v[2] = VS( PARENT, "F1" );						// firms in sector 1
 
-CYCLE( cur, "Client" )							// remove historical clients
+CYCLE( cur, "Cli" )							// remove historical clients
 	firms.erase( ( int ) VS( cur, "_IDc" ) );
 	
 i = ceil( v[1] * k );							// new clients in period
@@ -185,13 +185,13 @@ for ( ; i > 0; --i )
 	firmPairT client = targets[ h ];			// retrieve drawn map pair
 	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
 
-	cur1 = ADDOBJ( "Client" );					// add object to new client
-	ADDHOOKS( cur1, CLIENTHK );					// add object hooks
+	cur1 = ADDOBJ( "Cli" );					// add object to new client
+	ADDHOOKS( cur1, CLIHK );					// add object hooks
 	WRITES( cur1, "_IDc", client.first );		// update client ID
 	WRITES( cur1, "_tSel", t );					// update selection time
 	WRITE_HOOKS( cur1, FIRM2, client.second );	// and object pointer to client
 
-	cur2 = ADDOBJS( client.second, "Brochure" );// add brochure to client
+	cur2 = ADDOBJS( client.second, "Broch" );	// add brochure to client
 	ADDHOOKS( cur2, BROCHHK );
 	WRITES( cur2, "_IDs", j );					// update supplier ID
 	WRITE_HOOKS( cur2, FIRM1, p );				// and pointer to supplier
@@ -250,7 +250,7 @@ else
 		}
 		
 		// shrink or cancel all pending orders
-		CYCLE( cur, "Client" )
+		CYCLE( cur, "Cli" )
 			if ( VS( cur, "_tOrd" ) == t )		// order in this period?
 				WRITES( cur, "_nCan", VS( cur, "_nOrd" ) * v[10] );
 	}
@@ -395,10 +395,10 @@ EQUATION( "_D1" )
 Potential demand (orders) received by a firm in capital-good sector
 */
 
-VS( CONSMKTL2, "SIr" );							// make sure all orders are sent
+VS( CONSECL2, "SIr" );							// make sure all orders are sent
 
 i = j = 0;										// active customer/machine count
-CYCLE( cur, "Client" )
+CYCLE( cur, "Cli" )
 {
 	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
 	{
@@ -421,7 +421,7 @@ Also removes old, non-buying clients.
 j = V( "_ID1" );								// current firm ID
 
 i = 0;											// client counter
-CYCLE_SAFE( cur, "Client" )						// remove old clients
+CYCLE_SAFE( cur, "Cli" )						// remove old clients
 	if ( HOOKS( cur, BROCH ) != NULL )
 	{
 		if ( VS( cur, "_tSel" ) < t - 1 )		// last selection is old?
@@ -477,11 +477,11 @@ Profit of firm in capital-good sector
 */
 
 v[1] = V( "_S1" ) - V( "_W1" );					// gross operating margin
-v[2] = VS( FINMKTL2, "rD" ) * VL( "_NW1", 1 );	// financial income
+v[2] = VS( FINSECL2, "rD" ) * VL( "_NW1", 1 );	// financial income
 
 // firm effective interest rate on debt
-v[3] = VLS( FINMKTL2, "rDeb", 1 ) * ( 1 + ( VL( "_qc1", 1 ) - 1 ) * 
-	   VS( FINMKTL2, "kB" ) ); 
+v[3] = VLS( FINSECL2, "rDeb", 1 ) * ( 1 + ( VL( "_qc1", 1 ) - 1 ) * 
+	   VS( FINSECL2, "kB" ) ); 
 
 v[4] = v[3] * VL( "_Deb1", 1 );					// interest to pay
 
@@ -506,7 +506,7 @@ v[0] = floor( v[1] * ( 1 - v[4] ) );			// possible production
 
 if ( v[1] > v[0] && VS( GRANDPARENT, "flagMachDeliv" ) )// must adjust orders?
 	// adjust all pending orders, supplying at least one machine
-	CYCLE( cur, "Client" )
+	CYCLE( cur, "Cli" )
 		if ( VS( cur, "_tOrd" ) == t )			// order in this period?
 			WRITES( cur, "_nCan", max( ceil( VS( cur, "_nOrd" ) * v[4] ), 1 ) );
 
@@ -536,6 +536,13 @@ Use sectoral average (pool of sector 1 workers).
 V( "_Atau" );									// ensure innovation process ok
 
 RESULT( VLS( PARENT, "w1avg", 1 ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) )
+
+
+EQUATION( "_f1" )
+/*
+Market share of firm in capital-good sector
+*/
+RESULT( V( "_Q1e" ) / VS( PARENT, "Q1e" ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

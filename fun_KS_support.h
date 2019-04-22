@@ -40,7 +40,7 @@ void quit_worker( object *worker )
 		// remove from sector 1 workers pool, if found
 		if ( it != workers->end( ) )
 		{
-			INCRS( SEARCHS( worker->up->up, "CapitalMkt" ), "quits1", k );
+			INCRS( SEARCHS( worker->up->up, "Capital" ), "quits1", k );
 			workers->erase( it );
 		}
 	}
@@ -261,7 +261,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
 	setT::iterator it, it1;						// iterators to list sets	
 	object *cur = firm->up->up;					// pointers to objects
-	object *cur3 = SEARCHS( cur, "LaborMkt" );
+	object *cur3 = SEARCHS( cur, "Labor" );
 	int i = 0;									// fired workers counter
 	int k = VS( cur3, "Lscale" );				// labor scaling
 	*redCap = 0;								// reduced capacity accumulator

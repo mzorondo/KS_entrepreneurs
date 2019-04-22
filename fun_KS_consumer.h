@@ -95,7 +95,7 @@ Market conditions index for entry in consumer-good sector
 RESULT( log( VL( "NW2", 1 ) + 1 ) - log( VL( "Deb2", 1 ) + 1 ) )
 
 
-EQUATION( "entryExit2" )
+EQUATION( "entry2exit" )
 /*
 Perform entry and exit of firms in the consumer-good sector
 */
@@ -138,17 +138,17 @@ CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_life2cycle" ) == 2 )
 	{
 		for ( v[6] = j = 0; j < n2; ++j )
-			v[6] += VLS( cur, "_f2", j );			// n2 periods market share
+			v[6] += VLS( cur, "_f2", j );		// n2 periods market share
 		
 		if ( VS( cur, "_NW2" ) < 0 || v[6] < f2min )
 		{
-			quit[ i ] = true;						// mark for likely exit
-			--h;									// one less firm
+			quit[ i ] = true;					// mark for likely exit
+			--h;								// one less firm
 			
-			if ( v[6] > v[5] )						// best firm so far?
+			if ( v[6] > v[5] )					// best firm so far?
 			{
-				k = i;								// save firm index
-				v[5] = v[6];						// and market share
+				k = i;							// save firm index
+				v[5] = v[6];					// and market share
 			}
 		}
 	}
@@ -184,7 +184,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			
 			// leave bank and supplier lists of sector 2 firms
 			DELETE( HOOKS( cur, BCLIENT ) );
-			CYCLES( cur, cur1, "Brochure" )
+			CYCLES( cur, cur1, "Broch" )
 				DELETE( HOOKS( cur1, CLIENT ) );// delete from supplier client list
 			
 			// update firm map before removing LSD object
@@ -214,8 +214,8 @@ CYCLE_SAFE( cur, "Firm2" )
 v[5] = VL( "MC2", 1 );
 v[6] = ( v[5] == 0 ) ? 0 : V( "MC2" ) / v[5] - 1;// change in market conditions
 
-k = ceil( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
-				 omicron * min( max( v[6], x2inf ), x2sup ) ) );
+k = max( 0, ceil( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
+						 omicron * min( max( v[6], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= RND * Fstick * ( ( F2 - j ) / F20 - 1 ) * F20;
@@ -247,41 +247,41 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_A2e", A2 );
 	
 	// select associated bank
-	i = VS( FINMKTL1, "pickBank" );			// draw bank
+	i = VS( FINSECL1, "pickBank" );				// draw bank
 	cur1 = V_EXTS( PARENT, country, banksPtr[ i - 1 ] );// bank object
 	WRITES( cur, "_bank2", i );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
-	cur2 = ADDOBJS( cur1, "Client2" );		// add to bank client list
-	ADDHOOKS( cur2, CLIENTBHK );
-	WRITES( cur2, "_IDc2", j );				// update object
-	WRITE_HOOKS( cur2, FIRM2, cur );		// pointer back to client
-	WRITE_HOOKS( cur, BCLIENT, cur2 );		// pointer to bank client list
+	cur2 = ADDOBJS( cur1, "Cli2" );			// add to bank client list
+	ADDHOOKS( cur2, CLIBHK );
+	WRITES( cur2, "_IDc2", j );					// update object
+	WRITE_HOOKS( cur2, FIRM2, cur );			// pointer back to client
+	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
 	
 	// draw current machine supplier
-	cur3 = RNDDRAW_FAIRS( CAPMKTL1, "Firm1" );// draw a supplier
-	cur4 = ADDOBJS( cur3, "Client" );		// add to supplier client list
-	ADDHOOKS( cur4, CLIENTHK );
-	WRITES( cur4, "_IDc", j );				// update object
+	cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );	// draw a supplier
+	cur4 = ADDOBJS( cur3, "Cli" );			// add to supplier client list
+	ADDHOOKS( cur4, CLIHK );
+	WRITES( cur4, "_IDc", j );					// update object
 	WRITES( cur4, "_tSel", t );
-	WRITE_HOOKS( cur4, FIRM2, cur );		// pointer back to client
+	WRITE_HOOKS( cur4, FIRM2, cur );			// pointer back to client
 	
-	cur5 = SEARCHS( cur, "Brochure" );		// add to firm brochure list
+	cur5 = SEARCHS( cur, "Broch" );				// add to firm brochure list
 	ADDHOOKS( cur5, BROCHHK );
 	WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );// update object
-	WRITE_HOOKS( cur5, FIRM1, cur3 );		// pointer to supplier
-	WRITE_HOOKS( cur5, CLIENT, cur4 );		// pointer to supplier client list
-	WRITE_HOOKS( cur4, BROCH, cur5 );		// pointer to client brochure list
-	WRITE_HOOKS( cur, SUPPLIER, cur5 );		// pointer to current supplier
+	WRITE_HOOKS( cur5, FIRM1, cur3 );			// pointer to supplier
+	WRITE_HOOKS( cur5, CLIENT, cur4 );			// pointer to supplier client list
+	WRITE_HOOKS( cur4, BROCH, cur5 );			// pointer to client brochure list
+	WRITE_HOOKS( cur, SUPPLIER, cur5 );			// pointer to current supplier
 	
 	// initial capital
-	v[5] = uniform( Phi1, Phi2 ) * Kavg;	// around average capital
-	v[5] = ceil( v[5] / m2 ) * m2;			// desired capital rounded to #mach.
+	v[5] = uniform( Phi1, Phi2 ) * Kavg;		// around average capital
+	v[5] = ceil( v[5] / m2 ) * m2;				// desired cap. rounded to #mach.
 	
 	WRITES( cur, "_Kd", v[5] );
 	
 	// set past demand perceived to form expectations
-	v[6] = u * v[5];						// expected demand for initial K
+	v[6] = u * v[5];							// expected demand for initial K
 	for ( i = 0; i <= 4; ++i )
 	{
 		WRITELLS( cur, "_D2", v[6], t, i );
@@ -289,20 +289,20 @@ for ( ; k > 0; --k )
 	}
 	
 	// define entrant initial free cash (1 period wages or default minimum)
-	v[7] = ( 1 + iota ) * v[6];				// desired production
-	v[8] = w2avg / VS( cur3, "_Atau" );		// unit cost
-	v[9] = uniform( Phi1, Phi2 );			// draw from U(Phi1,Phi2)
-	v[10] = max( v[7] * v[8], v[9] * NW2avg );// free cash
+	v[7] = ( 1 + iota ) * v[6];					// desired production
+	v[8] = w2avg / VS( cur3, "_Atau" );			// unit cost
+	v[9] = uniform( Phi1, Phi2 );				// draw from U(Phi1,Phi2)
+	v[10] = max( v[7] * v[8], v[9] * NW2avg );	// free cash
 	
 	// initial net worth allows financing initial capital and pay wages
 	v[11] = VS( cur3, "_p1" ) * v[5] / m2 + v[10];
-	v[3] += v[11] * ( 1 - Deb20ratio );		// accumulated equity
+	v[3] += v[11] * ( 1 - Deb20ratio );			// accumulated equity
 	
-	WRITES( cur, "_NW2", v[11] );			// firm initial net worth
-	WRITES( cur, "_Deb2", v[11] * Deb20ratio );// firm initial debt
+	WRITES( cur, "_NW2", v[11] );				// firm initial net worth
+	WRITES( cur, "_Deb2", v[11] * Deb20ratio );	// firm initial debt
 		
 	// remove empty vintage instance
-	cur6 = SEARCHS( cur, "Vintage" );
+	cur6 = SEARCHS( cur, "Vint" );
 	DELETE( cur6 );
 }
 
@@ -338,9 +338,9 @@ its demand for labor), the order firms hire is draw each time period
 As result, the variable contains the total number of hires
 */
 
-VS( CAPMKTL1, "hires1" );						// make sure sector 1 is done
+VS( CAPSECL1, "hires1" );						// make sure sector 1 is done
 
-k = VS( LABMKTL1, "Lscale" );					// labor scaling
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
 setT *offers = & V_EXTS( PARENT, country, firms2wo );// wage offers list
 
 // define the firms order for hiring (random if homogeneous wages)
@@ -408,14 +408,15 @@ Also updates the map of vintage productivity and skill
 */
 
 h = T0( VL( "oldVint", 1 ) );					// time of oldest vintage
-k = VS( LABMKTL1, "Lscale" );					// workers to objects ratio
+k = VS( LABSUPL1, "Lscale" );					// workers to objects ratio
 
 vintMapT *vint = & EXTS( PARENT, country ).vintProd;// vintage map
 vintMapT::iterator itm;
 
 // remove unused vintages from the map
-for( itm = vint->begin( ); T0( itm->first ) < h; ++itm )
-	vint->erase( itm );
+for( itm = vint->begin( ); T0( itm->first ) < h && itm != vint->end( ); ++itm );
+
+vint->erase( vint->begin( ), itm );
 
 // update the rest of the map lagged (past period) vintage skills
 for( ; itm != vint->end( ); ++itm )
@@ -427,7 +428,7 @@ for( ; itm != vint->end( ); ++itm )
 
 // collect worker data
 v[0] = v[1] = 0;
-CYCLES( LABMKTL1, cur, "Worker" )				// scan all workers
+CYCLES( LABSUPL1, cur, "Worker" )				// scan all workers
 {
 	cur1 = HOOKS( cur, VINT );					// pointer to current vintage
 	if ( cur1 != NULL )							// discard unemployed & sector 1
@@ -444,7 +445,7 @@ CYCLES( LABMKTL1, cur, "Worker" )				// scan all workers
 // update public skills map
 for( itm = vint->begin( ); itm != vint->end( ); ++itm )
 {
-	itm->second.sVp += VS( LABMKTL1, "sigma" ) * 
+	itm->second.sVp += VS( LABSUPL1, "sigma" ) * 
 					   ( itm->second.sVavgLag - itm->second.sVp );
 	if ( itm->second.workers != 0 )
 		itm->second.sVavg /= itm->second.workers;
@@ -551,44 +552,6 @@ Total labor demand from firms in consumption-good sector
 Includes R&D labor
 */
 RESULT( SUM( "_L2d" ) )
-
-
-EQUATION( "L2ent" )
-/*
-Entry rate of labor (hires over labor employed) in consumption-good sector
-*/
-
-v[1] = V( "L2" );
-
-RESULT( ( v[1] > 0 ) ? V( "hires2" ) / v[1] : 0 )
-
-
-EQUATION( "L2ext" )
-/*
-Exit rate of labor (fires+quits over labor employed) in consumption-good sector
-*/
-
-v[1] = V( "L2" );
-
-RESULT( ( v[1] > 0 ) ? ( V( "fires2" ) + V( "quits2" ) + V( "retires2" ) ) / 
-		v[1] : 0 )
-
-
-EQUATION( "L2vac" )
-/*
-Vacancy rate of labor (unfilled positions over labor employed) in 
-consumption-good sector
-*/
-
-v[1] = V( "L2" );								// current number of workers
-v[2] = V( "JO2" );								// current open positions
-
-if( v[1] == 0 )									// firm has no worker?
-	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
-else
-	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
-
-RESULT( v[0] )
 
 
 EQUATION( "NW2" )
@@ -706,19 +669,20 @@ production according to the competitiveness equation mode in place.
 
 h = VS( PARENT, "flagCompetEq" );				// competitiveness equation mode
 
-v[0] = i = 0;
+v[0] = v[1] = i = 0;
 CYCLE( cur, "Firm2" )
 {
 	if ( VS( cur, "_life2cycle" ) == 0 )
 		continue;								// ignore entrants
 	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
-	v[0] += VS( cur, "_l2" ) * v[1];			// compute weighted sum
-	i++;
+	v[1] += v[2] = VS( cur, "_l2" );			// firm unfilled demand
+	v[0] += ( h == 0 ) ? v[2] : v[2] * VS( cur, "_Q2e" );
+
+	++i;
 }
 
-v[2] = ( h == 0 ) ? i : V( "Q2" );				// total weights sum
-v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
+v[2] = ( h == 0 ) ? i : V( "Q2e" );				// total weights sum
+v[0] = v[2] > 0 ? v[0] / v[2] : v[1] / i;		// calculate average
 
 RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
 
@@ -885,7 +849,7 @@ Also updates total quits to account for workers quitting because of better offer
 V( "L2" );										// ensure labor market is done
 
 i = SUM( "_quits2" );							// count updated quits in sec. 2
-WRITES( LABMKTL1, "quits", VS( CAPMKTL1, "quits1" ) + i );
+WRITES( LABSUPL1, "quits", VS( CAPSECL1, "quits1" ) + i );
 												// update already computed quits
 RESULT( i + V( "quits2exit" ) )
 
@@ -900,7 +864,7 @@ if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
 	
 v[0] = WHTAVE( "_s2avg", "_f2" );
 
-RESULT( v[0] > 0 ? v[0] : VS( LABMKTL1, "sAvg" ) )
+RESULT( v[0] > 0 ? v[0] : VS( LABSUPL1, "sAvg" ) )
 
 
 EQUATION( "w2avg" )
@@ -915,7 +879,7 @@ v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
 v[3] = V( "L2" );								// workers in sector 2
 
 if ( v[3] <= 0 )								// no worker
-	END_EQUATION( VS( LABMKTL1, "wMinPol" ) );	// use minimum as proxy
+	END_EQUATION( VS( LABSUPL1, "wMinPol" ) );	// use minimum as proxy
 
 CYCLE( cur, "Firm2" )							// scan all firms
 {
@@ -1048,25 +1012,25 @@ Updated in 'w2avg'
 EQUATION_DUMMY( "fires2exit", "" )
 /*
 Workers fired in consumption-good sector due to exiting firms
-Updated in 'entryExit2'
+Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "n2ent", "entryExit2" )
+EQUATION_DUMMY( "n2ent", "entry2exit" )
 /*
 Number of entering firms in consumption-good sector
-Updated in 'entryExit2'
+Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "n2ext", "entryExit2" )
+EQUATION_DUMMY( "n2ext", "entry2exit" )
 /*
 Number of exiting firms in consumption-good sector
-Updated in 'entryExit2'
+Updated in 'entry2exit'
 */
 
 EQUATION_DUMMY( "quits2exit", "" )
 /*
 Workers quitting consumption-good sector from exiting firms
-Updated in 'entryExit2'
+Updated in 'entry2exit'
 */
 
 EQUATION_DUMMY( "retires2", "" )

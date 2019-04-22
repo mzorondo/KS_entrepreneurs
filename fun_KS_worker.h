@@ -57,7 +57,7 @@ switch ( ( int ) VS( GRANDPARENT, "flagSearchMode" ) )
 			v[4] = 0;
 		break;
 	case 2:										// search if wage below average
-		if ( VL( "_w", 1 ) < VLS( CONSMKTL2, "w2oAvg", 1 ) )
+		if ( VL( "_w", 1 ) < VLS( CONSECL2, "w2oAvg", 1 ) )
 			v[4] = V( "_searchProb" ) * v[3];
 		else
 			v[4] = 0;
@@ -215,7 +215,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
 				break;
 			case 3:
-				v[0] = VLS( CAPMKTL2, "sT1min", 1 );// minimum skills in sector 1
+				v[0] = VLS( CAPSECL2, "sT1min", 1 );// minimum skills in sector 1
 				break;
 		}
 		break;
@@ -316,12 +316,12 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VLS( CONSMKTL2, "dCPI", 1 );			// inflation variation
+	v[5] = VLS( CONSECL2, "dCPI", 1 );			// inflation variation
 	v[6] = VLS( GRANDPARENT, "dA", 1 );			// general productivity variat.
 	v[7] = VLS( PARENT, "dUe", 1 );				// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = VLS( CAPMKTL2, "dA1", 1 );		// sector 1 productivity variat.
+		v[8] = VLS( CAPSECL2, "dA1", 1 );		// sector 1 productivity variat.
 	else										// sector 2 workers
 	{
 		cur = V_EXT( extWorker, employer2 );	// pointer to employer

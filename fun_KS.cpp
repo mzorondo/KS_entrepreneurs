@@ -40,13 +40,13 @@ MODELBEGIN
 // container object.
 
 #include "fun_KS_country.h"						// Country object equations
-#include "fun_KS_financial.h"					// FinancialMkt object equations
+#include "fun_KS_financial.h"					// Financial object equations
 #include "fun_KS_bank.h"						// Bank objects equations
-#include "fun_KS_capital.h"						// CapitalMkt object equations
+#include "fun_KS_capital.h"						// Capital object equations
 #include "fun_KS_firm1.h"						// Firm1 objects equations
-#include "fun_KS_consumer.h"					// ConsumerMkt object equations
+#include "fun_KS_consumer.h"					// Consumption object equations
 #include "fun_KS_firm2.h"						// Firm2 objects equations
-#include "fun_KS_labor.h"						// LaborMkt object equations
+#include "fun_KS_labor.h"						// Labor object equations
 #include "fun_KS_worker.h"						// Worker objects equations
 #include "fun_KS_stats.h"						// statistics only equations
 #include "fun_KS_test.h"						// test only equations
@@ -112,47 +112,47 @@ this equation is likely unnecessary
 // sector 2 firms define market expectations, define new capital desired, and 
 // incorporate new and scrap old machines
 
-v[1] = VS( CONSMKTL0, "D2e" );					// expected demand for goods
-v[2] = VS( CONSMKTL0, "Kavb" );					// available capital to produce
+v[1] = VS( CONSECL0, "D2e" );					// expected demand for goods
+v[2] = VS( CONSECL0, "Kavb" );					// available capital to produce
 
 // sector 1 firms do R&D, set prices and send machine brochures, and sector 2  
 // firms choose suppliers
 
-v[3] = VS( CAPMKTL0, "D1" );					// total demand for new machines
+v[3] = VS( CAPSECL0, "D1" );					// total demand for new machines
 
 // define expected demand, desired and planned production and capital, labor 
 // demand, investment and credit required for sector 2 firms
 
-v[4] = VS( CONSMKTL0, "SIr" );					// planned investment sector 2
+v[4] = VS( CONSECL0, "SIr" );					// planned investment sector 2
 
 // sector 1 define machine production, total unbounded labor demand and
 // required credit
 
 
-v[5] = VS( CAPMKTL0, "Q1" );					// planned production sector 1
+v[5] = VS( CAPSECL0, "Q1" );					// planned production sector 1
 
 // adjust labor demand, investment and production in all sectors according to 
 // the effective labor available to firms
 
-v[6] = VS( LABMKTL0, "L" );						// employed labor force
+v[6] = VS( LABSUPL0, "L" );						// employed labor force
 
 // adjust investment, capital and number of employed machines in sector 2 
 // according to the finance and labor available and update productivity and 
 // cost structures
 
-v[7] = VS( CAPMKTL0, "Q1e" );					// effective production sector 1
-v[8] = VS( CONSMKTL0, "Q2e" );					// effective production sector 2
+v[7] = VS( CAPSECL0, "Q1e" );					// effective production sector 1
+v[8] = VS( CONSECL0, "Q2e" );					// effective production sector 2
 
 // sector 2 set prices, consumers choose suppliers and existing demand is
 // matched to available supply of goods, producing inventories or forced savings
 
-v[9] = VS( CONSMKTL0, "D2" );					// fulfilled demand in sector 2
+v[9] = VS( CONSECL0, "D2" );					// fulfilled demand in sector 2
 
 // firms determine profits, cash flows, taxes and net wealths, using credit
 // if possible and required
 
-v[10] = VS( CAPMKTL0, "Tax1" );					// tax paid by sector 1
-v[11] = VS( CONSMKTL0, "Tax2" );				// tax paid by sector 2
+v[10] = VS( CAPSECL0, "Tax1" );					// tax paid by sector 1
+v[11] = VS( CONSECL0, "Tax2" );				// tax paid by sector 2
 
 // government collects taxes and decide about expenditure, public deficit or
 // superavit form and its financed by public debt
@@ -162,7 +162,7 @@ v[12] = V( "Def" );								// public deficit
 // macro variables are computed by simple aggregation of micro-level data
 
 v[13] = V( "GDP" );								// gross domestic product
-v[14] = VS( LABMKTL0, "Ue" );					// effective unemployment
+v[14] = VS( LABSUPL0, "Ue" );					// effective unemployment
 
 // entry and exit happens in both sectors, entries are not related to exits,
 // and banks adjust credit scores of firms and define the credit pecking order
@@ -171,12 +171,12 @@ v[15] = V( "entryExit" );						// net entry of firms
 
 // banks compute bad debt, profits, credit available and
 
-v[16] = VS( FINMKTL0, "PiB" );					// profits of banking sector
+v[16] = VS( FINSECL0, "PiB" );					// profits of banking sector
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly
 
-v[18] = VS( FINMKTL0, "rDeb" );					// interest rate on debt
+v[18] = VS( FINSECL0, "rDeb" );					// interest rate on debt
 
 RESULT( t )
 

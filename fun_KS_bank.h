@@ -52,8 +52,8 @@ if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 {
 	v[1] = V( "_TC" );							// bank credit supply
 	v[2] = VL( "_Loans", 1 );					// current bank loans
-	v[3] = VS( CAPMKTL2, "F1" );				// # firms in sector 1
-	v[4] = VS( CONSMKTL2, "F2" );				// # firms in sector 2
+	v[3] = VS( CAPSECL2, "F1" );				// # firms in sector 1
+	v[4] = VS( CONSECL2, "F2" );				// # firms in sector 2
 
 	v[5] = v[3] / ( v[3] + v[4] );				// credit allocation for sector 1
 	v[0] = v[5] * max( 0, v[1] - v[2] );		// free cash supply to lend
@@ -73,8 +73,8 @@ if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 {
 	v[1] = V( "_TC" );							// bank credit supply
 	v[2] = VL( "_Loans", 1 );					// current bank loans
-	v[3] = VS( CAPMKTL2, "F1" );				// # firms in sector 1
-	v[4] = VS( CONSMKTL2, "F2" );				// # firms in sector 2
+	v[3] = VS( CAPSECL2, "F1" );				// # firms in sector 1
+	v[4] = VS( CONSECL2, "F2" );				// # firms in sector 2
 
 	v[5] = v[4] / ( v[3] + v[4] );				// credit allocation for sector 2
 	v[0] = v[5] * max( 0, v[1] - v[2] );		// free cash supply to lend
@@ -90,7 +90,7 @@ RESULT( v[0] )
 EQUATION( "_BadDeb" )
 /*
 Bank bad debt (defaults) on the period
-Just reset once per period, updated in 'entryExit1', 'entryExit2'
+Just reset once per period, updated in 'entry1exit', 'entry2exit'
 */
 RESULT( 0 )
 
@@ -111,16 +111,16 @@ if ( v[0] < 0 )
 	v[3] = V( "_Loans" );						// bank loans
 	v[4] = VS( PARENT, "NWb0" );				// initial banks capital
 	v[5] = VS( PARENT, "tauB" );				// capital adequacy rate
-	v[6] = VLS( CAPMKTL2, "PPI", 1 );			// producer price index
+	v[6] = VLS( CAPSECL2, "PPI", 1 );			// producer price index
 	
 	v[7] = v[2] * v[4] * v[6] + v[5] * v[3];	// capital requirements
 	v[8] = - v[0] + v[7];						// government bailout
 	v[0] = v[7];								// assets after bailout
 	
-	WRITE( "_GbailB", v[8] );					// register bailout
+	WRITE( "_Gbail", v[8] );					// register bailout
 }
 else
-	WRITE( "_GbailB", 0 );						// no bailout	
+	WRITE( "_Gbail", 0 );						// no bailout	
 
 RESULT( v[0] )	
 
@@ -147,7 +147,7 @@ v[11] = v[13] = 0;								// loans/interest accum.
 i = 0;											// clients accumulator
 
 // results with capital-good firms
-CYCLES( CAPMKTL2, cur, "Firm1" )
+CYCLES( CAPSECL2, cur, "Firm1" )
 	if ( VS( cur, "_bank1" ) == k )				// just this bank clients
 	{
 		++i;									// +1 client
@@ -160,7 +160,7 @@ CYCLES( CAPMKTL2, cur, "Firm1" )
 	}
 
 // results with consumer-good firms
-CYCLES( CONSMKTL2, cur, "Firm2" )
+CYCLES( CONSECL2, cur, "Firm2" )
 	if ( VS( cur, "_bank2" ) == k )				// just this bank clients
 	{
 		++i;									// +1 client
@@ -191,6 +191,13 @@ WRITE( "_TaxB", v[16] );						// update taxes
 RESULT( v[14] - v[15] - v[16] )					// net profit (loss)
 
 
+EQUATION( "_fB" )
+/*
+Bank effective market share (in number of customers)
+*/
+RESULT( V( "_Cl" ) / VS( PARENT, "Cl" ) )
+
+
 /*============================= DUMMY EQUATIONS ==============================*/
 
 EQUATION_DUMMY( "_Cl", "_PiB" )
@@ -211,7 +218,7 @@ Bank distributed dividends
 Updated in '_PiB'
 */
 
-EQUATION_DUMMY( "_GbailB", "_NWb" )
+EQUATION_DUMMY( "_Gbail", "_NWb" )
 /*
 Government bailout funds to bank
 When there is a bailout, it is updated in '_NWb'

@@ -80,10 +80,10 @@ Interest rate set by the central bank (prime rate)
 v[0] = CURRENT;											// last period rate
 v[1] = V( "rT" );										// target interest rate
 v[2] = V( "gammaPi" );									// inflation sensitivity
-v[3] = VLS( CONSMKTL1, "dCPI", 1 );						// inflation rate (CPI)
+v[3] = VLS( CONSECL1, "dCPI", 1 );						// inflation rate (CPI)
 v[4] = V( "piT" );										// inflation rate target
 v[5] = V( "gammaU" );									// unemployment sensitivity
-v[6] = VLS( LABMKTL1, "Ue", 1 );						// unemployment rate
+v[6] = VLS( LABSUPL1, "Ue", 1 );						// unemployment rate
 v[7] = V( "Ut" );										// unemployment target
 v[8] = V( "rAdj" );										// rate adjustment step
 
@@ -137,6 +137,16 @@ RESULT( v[1] / ( 1 + v[2] ) )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
+EQUATION( "Cl" )
+/*
+Total number of firm clients (customers) of the banking sector
+*/
+
+V( "NWb" );												// make sure it is updated
+
+RESULT( SUM( "_Cl" ) )
+
+
 EQUATION( "Depo" )
 /*
 Total banking sector reserves (deposits on Central Bank)
@@ -157,14 +167,14 @@ V( "NWb" );												// make sure it is updated
 RESULT( SUM( "_DivB" ) )								// sum-up banks dividends	
 
 
-EQUATION( "GbailB" )
+EQUATION( "Gbail" )
 /*
 Total government bailout funds to banking sector
 */
 
 V( "NWb" );												// make sure it is updated
 
-RESULT( SUM( "_GbailB" ) )								// sum-up banks bailouts
+RESULT( SUM( "_Gbail" ) )								// sum-up banks bailouts
 
 
 EQUATION( "NWb" )
@@ -180,12 +190,12 @@ Adjust the pecking order of firms according to the bank credit scores
 Also define the credit class for the firms
 */
 
-VS( CAPMKTL1, "entryExit1" );							// ensure entry-exit done
-VS( CONSMKTL1, "entryExit2" );
+VS( CAPSECL1, "entry1exit" );							// ensure entry-exit done
+VS( CONSECL1, "entry2exit" );
 
 firmLisT rank1, rank2;
 
-CYCLES( CAPMKTL1, cur, "Firm1" )						// build ranking for sector 1
+CYCLES( CAPSECL1, cur, "Firm1" )						// build ranking for sector 1
 {
 	v[1] = VS( cur, "_NW1" );							// net worth
 	v[2] = VS( cur, "_S1" );							// sales
@@ -193,7 +203,7 @@ CYCLES( CAPMKTL1, cur, "Firm1" )						// build ranking for sector 1
 	rank1.push_back( { .NWtoS = v[3], .firm = cur } );
 }
 
-CYCLES( CONSMKTL1, cur, "Firm2" )						// build ranking for sector 2
+CYCLES( CONSECL1, cur, "Firm2" )						// build ranking for sector 2
 {
 	v[1] = VS( cur, "_NW2" );							// net worth
 	v[2] = VS( cur, "_S2" );							// sales
@@ -226,8 +236,8 @@ for ( firmLisT::iterator itr = rank2.begin( ); itr != rank2.end( ); ++j, ++itr )
 }
 
 // sort the firm objects so credit is requested first by top ranking firms
-SORTS( CAPMKTL1, "Firm1", "_pOrd1", "UP" );
-SORTS( CONSMKTL1, "Firm2", "_pOrd2", "UP" );
+SORTS( CAPSECL1, "Firm1", "_pOrd1", "UP" );
+SORTS( CONSECL1, "Firm2", "_pOrd2", "UP" );
 
 RESULT( h )
 
@@ -274,7 +284,7 @@ Pick a bank randomly with probability proportional to the desired market shares
 of banks
 */
 
-//V( "banksWgtd" );										// ensure vector updated
+//V( "banksMaps" );										// ensure vector updated
 
 dblVecT *weight = & V_EXTS( PARENT, country, banksWgtd );// bank weights
 
