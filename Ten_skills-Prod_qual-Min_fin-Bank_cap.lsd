@@ -4,21 +4,21 @@ Label Root
 	Son: Country
 	Label Country
 	{
-		Son: FinancialMkt
-		Label FinancialMkt
+		Son: Financial
+		Label Financial
 		{
 			Son: Bank
 			Label Bank
 			{
-				Son: Client1
-				Label Client1
+				Son: Cli1
+				Label Cli1
 				{
 					Param: _IDc1
 
 				}
 
-				Son: Client2
-				Label Client2
+				Son: Cli2
+				Label Cli2
 				{
 					Param: _IDc2
 
@@ -31,7 +31,7 @@ Label Root
 				Var: _Cl
 				Var: _Depo
 				Var: _DivB
-				Var: _GbailB
+				Var: _Gbail
 				Var: _Loans
 				Var: _NWb
 				Var: _PiB
@@ -72,9 +72,10 @@ Label Root
 			Param: tauBchg
 			Func: banksMaps
 			Func: pickBank
+			Var: Cl
 			Var: Depo
 			Var: DivB
-			Var: GbailB
+			Var: Gbail
 			Var: NWb
 			Var: cScores
 			Var: phi
@@ -84,14 +85,20 @@ Label Root
 
 		}
 
-		Son: CapitalMkt
-		Label CapitalMkt
+		Son: Capital
+		Label Capital
 		{
+			Son: Appl1
+			Label Appl1
+			{
+
+			}
+
 			Son: Firm1
 			Label Firm1
 			{
-				Son: Client
-				Label Client
+				Son: Cli
+				Label Cli
 				{
 					Param: _IDc
 					Param: _nCan
@@ -136,6 +143,12 @@ Label Root
 
 			}
 
+			Son: Wrk1
+			Label Wrk1
+			{
+
+			}
+
 			Param: Deb10ratio
 			Param: F10
 			Param: F1max
@@ -170,10 +183,7 @@ Label Root
 			Var: JO1
 			Var: L1
 			Var: L1d
-			Var: L1ent
-			Var: L1ext
 			Var: L1rd
-			Var: L1vac
 			Var: MC1
 			Var: NW1
 			Var: PPI
@@ -181,7 +191,7 @@ Label Root
 			Var: Q1e
 			Var: Tax1
 			Var: W1
-			Var: entryExit1
+			Var: entry1exit
 			Var: dA1
 			Var: fires1
 			Var: hires1
@@ -195,27 +205,39 @@ Label Root
 
 		}
 
-		Son: ConsumerMkt
-		Label ConsumerMkt
+		Son: Consumption
+		Label Consumption
 		{
 			Son: Firm2
 			Label Firm2
 			{
-				Son: Brochure
-				Label Brochure
+				Son: Broch
+				Label Broch
 				{
 					Param: _IDs
 
 				}
 
-				Son: Vintage
-				Label Vintage
+				Son: Vint
+				Label Vint
 				{
+					Son: Wrk2
+					Label Wrk2
+					{
+
+					}
+
 					Param: _Avint
 					Param: _RS
 					Param: _IDvint
 					Param: _nVint
 					Param: _tVint
+
+				}
+
+				Son: Appl2
+				Label Appl2
+				{
 
 				}
 
@@ -261,7 +283,7 @@ Label Root
 				Var: _S2
 				Var: _Tax2
 				Var: _W2
-				Var: _c2e
+				Var: _c2
 				Var: _cred2c
 				Var: _dA2
 				Var: _dL2d
@@ -345,10 +367,7 @@ Label Root
 			Var: Kavb
 			Var: L2
 			Var: L2d
-			Var: L2ent
-			Var: L2ext
 			Var: L2larg
-			Var: L2vac
 			Var: MC2
 			Var: NW2
 			Var: Pi2rateAvg
@@ -358,7 +377,7 @@ Label Root
 			Var: Tax2
 			Var: W2
 			Var: dCPI
-			Var: entryExit2
+			Var: entry2exit
 			Var: f2critChg
 			Var: f2posChg
 			Var: fires2
@@ -388,8 +407,8 @@ Label Root
 
 		}
 
-		Son: LaborMkt
-		Label LaborMkt
+		Son: Labor
+		Label Labor
 		{
 			Son: Worker
 			Label Worker
@@ -475,7 +494,7 @@ Label Root
 			Var: wAvg
 			Var: wAvgEmp
 			Var: wCent
-			Var: wLogSDEmp
+			Var: wLogSDemp
 			Var: wMinPol
 			Var: wU
 
@@ -484,8 +503,8 @@ Label Root
 		Son: Stats
 		Label Stats
 		{
-			Son: Macro
-			Label Macro
+			Son: Mac
+			Label Mac
 			{
 				Var: DebGDP
 				Var: DefGDP
@@ -495,8 +514,8 @@ Label Root
 
 			}
 
-			Son: Sector
-			Label Sector
+			Son: Sec
+			Label Sec
 			{
 				Var: A2posChg
 				Var: A2preChg
@@ -508,7 +527,6 @@ Label Root
 				Var: Bfail
 				Var: BadDeb
 				Var: BadDebAcc
-				Var: Cl
 				Var: CIr
 				Var: EIr
 				Var: HHb
@@ -521,7 +539,6 @@ Label Root
 				Var: Inn
 				Var: K
 				Var: Kd
-				Var: L2uAvg
 				Var: Loans
 				Var: Pi1
 				Var: Pi2
@@ -532,10 +549,11 @@ Label Root
 				Var: S2
 				Var: age1avg
 				Var: age2avg
+				Var: cred1c
 				Var: cred2c
 				Var: l2norm
 				Var: mu2avg
-				Var: noWorker2
+				Var: noWrk2
 				Var: p2norm
 				Var: q2norm
 				Var: q2posChg
@@ -543,11 +561,18 @@ Label Root
 
 			}
 
-			Son: Labor
-			Label Labor
+			Son: Lab
+			Label Lab
 			{
 				Var: Lent
 				Var: Lext
+				Var: L1ent
+				Var: L1ext
+				Var: L1v
+				Var: L2ent
+				Var: L2ext
+				Var: L2u
+				Var: L2v
 				Var: TuAvg
 				Var: V
 				Var: part
@@ -573,6 +598,16 @@ Label Root
 
 			}
 
+			Param: testCtIni
+			Param: testCtEnd
+			Param: testFtIni
+			Param: testFtEnd
+			Param: testLtIni
+			Param: testLtEnd
+			Param: test1StIni
+			Param: test1StEnd
+			Param: test2StIni
+			Param: test2StEnd
 			Param: test1tIni
 			Param: test1tEnd
 			Param: test1idIni
@@ -581,6 +616,11 @@ Label Root
 			Param: test2tEnd
 			Param: test2idIni
 			Param: test2idEnd
+			Var: testCountry
+			Var: testFin
+			Var: testLabor
+			Var: test1sec
+			Var: test2sec
 			Var: test1firm
 			Var: test2firm
 
@@ -751,7 +791,7 @@ Var: initCountry 0 n + d n
 Var: regChg 0 n + n n
 Var: timeStep 0 n + n n
 
-Object: FinancialMkt C	1
+Object: Financial C	1
 Param: B 0 n + n n	10
 Param: Lambda 0 n + n n	2
 Param: LambdaChg 0 n + n n	3
@@ -781,9 +821,10 @@ Param: tauB 0 n + n n	0.13
 Param: tauBchg 0 n + n n	0.08
 Func: banksMaps 0 n + n n
 Func: pickBank 0 n + n n
+Var: Cl 0 s + n n
 Var: Depo 1 s + n n	0
 Var: DivB 0 n + n n
-Var: GbailB 1 s + n n	0
+Var: Gbail 1 s + n n	0
 Var: NWb 0 s + n n
 Var: cScores 0 n + n n
 Var: phi 1 s + n n	0
@@ -799,7 +840,7 @@ Var: _Bda 1 n + n n	0	0	0	0	0	0	0	0	0	0
 Var: _Cl 0 n + n n
 Var: _Depo 1 n + n n	0	0	0	0	0	0	0	0	0	0
 Var: _DivB 0 n + n n
-Var: _GbailB 0 n + n n
+Var: _Gbail 0 n + n n
 Var: _Loans 1 n + n n	0	0	0	0	0	0	0	0	0	0
 Var: _NWb 1 n + n n	0	0	0	0	0	0	0	0	0	0
 Var: _PiB 0 n + n N
@@ -809,13 +850,13 @@ Var: _TC2free 0 n + n n
 Var: _TaxB 0 n + n n
 Var: _fB 1 n + n n	0	0	0	0	0	0	0	0	0	0
 
-Object: Client1 C	1	1	1	1	1	1	1	1	1	1
+Object: Cli1 C	1	1	1	1	1	1	1	1	1	1
 Param: _IDc1 0 n + n n	0	0	0	0	0	0	0	0	0	0
 
-Object: Client2 C	1	1	1	1	1	1	1	1	1	1
+Object: Cli2 C	1	1	1	1	1	1	1	1	1	1
 Param: _IDc2 0 n + n n	0	0	0	0	0	0	0	0	0	0
 
-Object: CapitalMkt C	1
+Object: Capital C	1
 Param: Deb10ratio 0 n + n n	1
 Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
@@ -850,10 +891,7 @@ Var: F1 1 s + n n	0
 Var: JO1 0 n + n n
 Var: L1 1 s + n n	0
 Var: L1d 0 s + n n
-Var: L1ent 0 n + n n
-Var: L1ext 0 n + n n
 Var: L1rd 0 n + n n
-Var: L1vac 0 n + n n
 Var: MC1 1 s + n n	0
 Var: NW1 1 s + n n	0
 Var: PPI 1 s + n n	1
@@ -861,7 +899,7 @@ Var: Q1 0 s + n n
 Var: Q1e 0 s + n n
 Var: Tax1 0 n + n n
 Var: W1 0 s + n n
-Var: entryExit1 0 n + n n
+Var: entry1exit 0 n + n n
 Var: dA1 1 n + n n	0
 Var: fires1 0 n + n n
 Var: hires1 0 n + n n
@@ -872,6 +910,8 @@ Var: retires1 0 n + n n
 Var: s1avg 1 n + n n	1
 Var: sT1min 1 n + n n	1
 Var: w1avg 1 n + n n	1
+
+Object: Appl1 C	1
 
 Object: Firm1 C	20
 Param: _ID1 0 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -907,14 +947,16 @@ Var: _f1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _p1 0 s + n n
 Var: _qc1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
-Object: Client C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Object: Cli C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _IDc 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _nCan 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _nOrd 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tOrd 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tSel 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
-Object: ConsumerMkt C	1
+Object: Wrk1 C	1
+
+Object: Consumption C	1
 Param: Deb20ratio 0 n + n n	1
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
@@ -971,10 +1013,7 @@ Var: JO2 0 n + n n
 Var: Kavb 0 s + n n
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
-Var: L2ent 0 n + n n
-Var: L2ext 0 n + n n
 Var: L2larg 0 n + n n
-Var: L2vac 0 n + n n
 Var: MC2 1 s + n n	0
 Var: NW2 1 s + n n	0
 Var: Pi2rateAvg 1 n + n n	0
@@ -984,7 +1023,7 @@ Var: SIr 0 s + n n
 Var: Tax2 0 n + n n
 Var: W2 0 s + n n
 Var: dCPI 1 s + n n	0
-Var: entryExit2 0 n + n n
+Var: entry2exit 0 n + n n
 Var: f2critChg 1 n + n n	0
 Var: f2posChg 1 s + n p	0
 Var: fires2 0 n + n n
@@ -1055,7 +1094,7 @@ Var: _SId 0 s + n n
 Var: _S2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Tax2 0 s + n n
 Var: _W2 1 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: _c2e 0 s + n n
+Var: _c2 0 s + n n
 Var: _cred2c 0 s + n n
 Var: _dA2 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _dL2d 0 n + n N
@@ -1081,17 +1120,21 @@ Var: _w2avg 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	
 Var: _w2o 1 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Var: _w2realAvg 0 n + n n
 
-Object: Brochure N	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Object: Broch N	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _IDs 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
-Object: Vintage C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+Object: Vint C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _Avint 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _RS 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _IDvint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _nVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
-Object: LaborMkt C	1
+Object: Wrk2 C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+
+Object: Appl2 N	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+
+Object: Labor C	1
 Param: Gamma 0 n + n n	0
 Param: GammaCost 0 n + n n	0.1
 Param: LS0 0 n + n n	250000
@@ -1146,7 +1189,7 @@ Var: searchProb 0 n + n n
 Var: wAvg 1 s + n n	1
 Var: wAvgEmp 1 n + n n	1
 Var: wCent 1 n + n n	1
-Var: wLogSDEmp 0 n + n n
+Var: wLogSDemp 0 n + n n
 Var: wMinPol 1 s + n n	0
 Var: wU 0 n + n n
 
@@ -1177,6 +1220,16 @@ Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
 Object: Stats C	1
+Param: testCtIni 0 n + n n	1
+Param: testCtEnd 0 n + n n	10
+Param: testFtIni 0 n + n n	1
+Param: testFtEnd 0 n + n n	10
+Param: testLtIni 0 n + n n	1
+Param: testLtEnd 0 n + n n	10
+Param: test1StIni 0 n + n n	1
+Param: test1StEnd 0 n + n n	10
+Param: test2StIni 0 n + n n	1
+Param: test2StEnd 0 n + n n	10
 Param: test1tIni 0 n + n n	1
 Param: test1tEnd 0 n + n n	10
 Param: test1idIni 0 n + n n	1
@@ -1185,17 +1238,22 @@ Param: test2tIni 0 n + n n	1
 Param: test2tEnd 0 n + n n	10
 Param: test2idIni 0 n + n n	1
 Param: test2idEnd 0 n + n n	1
+Var: testCountry 0 n + n n
+Var: testFin 0 n + n n
+Var: testLabor 0 n + n n
+Var: test1sec 0 n + n n
+Var: test2sec 0 n + n n
 Var: test1firm 0 n + n n
 Var: test2firm 0 n + n n
 
-Object: Macro C	1
+Object: Mac C	1
 Var: DebGDP 0 s + n n
 Var: DefGDP 0 s + n n
 Var: GDI 0 s + n n
 Var: Gini 0 s + n n
 Var: TC 0 s + n n
 
-Object: Sector C	1
+Object: Sec C	1
 Var: A2posChg 0 s + n n
 Var: A2preChg 0 s + n n
 Var: A2sd 0 s + n n
@@ -1206,7 +1264,6 @@ Var: Bda 0 s + n n
 Var: Bfail 0 s + n n
 Var: BadDeb 0 s + n n
 Var: BadDebAcc 0 n + n n
-Var: Cl 0 s + n n
 Var: CIr 0 s + n n
 Var: EIr 0 s + n n
 Var: HHb 0 s + n n
@@ -1219,7 +1276,6 @@ Var: Imi 0 s + n n
 Var: Inn 0 s + n n
 Var: K 0 s + n n
 Var: Kd 0 s + n n
-Var: L2uAvg 0 s + n n
 Var: Loans 0 s + n n
 Var: Pi1 0 s + n n
 Var: Pi2 0 s + n n
@@ -1230,18 +1286,26 @@ Var: S1 0 s + n n
 Var: S2 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
+Var: cred1c 0 s + n n
 Var: cred2c 0 s + n n
 Var: l2norm 0 s + n n
 Var: mu2avg 0 s + n p
-Var: noWorker2 0 s + n n
+Var: noWrk2 0 s + n n
 Var: p2norm 0 s + n n
 Var: q2norm 0 s + n n
 Var: q2posChg 0 s + n n
 Var: q2preChg 0 s + n n
 
-Object: Labor C	1
+Object: Lab C	1
 Var: Lent 0 s + n n
 Var: Lext 0 s + n n
+Var: L1ent 0 n + n n
+Var: L1ext 0 n + n n
+Var: L1v 0 n + n n
+Var: L2ent 0 n + n n
+Var: L2ext 0 n + n n
+Var: L2u 0 s + n n
+Var: L2v 0 n + n n
 Var: TuAvg 0 s + n n
 Var: V 0 s + n p
 Var: part 0 s + n n
@@ -1878,8 +1942,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Object_FinancialMkt
-Financial market object
+Object_Financial
+Financial sector object
 _INIT_
 
 END_DESCRIPTION
@@ -2085,6 +2149,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_Cl
+Total number of firm clients (customers) of the banking sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Depo
 Total banking sector reserves (deposits on Central Bank)
 _INIT_
@@ -2097,7 +2167,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_GbailB
+Variable_Gbail
 Total government bailout funds to banking sector
 _INIT_
 All 1 instances equal to 0.
@@ -2190,7 +2260,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__GbailB
+Variable__Gbail
 Government bailout funds to bank
 _INIT_
 
@@ -2244,7 +2314,7 @@ _INIT_
 All 10 instances equal to 0.
 END_DESCRIPTION
 
-Object_Client1
+Object_Cli1
 Client of bank in capital-good sector
 
 HOOK(0): capital-good client (Firm1)
@@ -2258,7 +2328,7 @@ _INIT_
 All 10 instances equal to 0.
 END_DESCRIPTION
 
-Object_Client2
+Object_Cli2
 Client of bank in consumer-good sector
 
 HOOK(0): consumer-good client (Firm2)
@@ -2272,8 +2342,8 @@ _INIT_
 All 10 instances equal to 0.
 END_DESCRIPTION
 
-Object_CapitalMkt
-Capital-good market object
+Object_Capital
+Capital-good sector object
 _INIT_
 
 END_DESCRIPTION
@@ -2507,29 +2577,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L1ent
-Entry rate of labor in capital-good sector
-Hires over labor employed
-_INIT_
-
-END_DESCRIPTION
-
-Variable_L1ext
-Exit rate of labor in capital-good sector
-Fires+quits over labor employed
-_INIT_
-
-END_DESCRIPTION
-
 Variable_L1rd
 R&D labor demand in capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_L1vac
-Vacancy rate of labor in capital-good sector
-Unfilled positions over labor employed
 _INIT_
 
 END_DESCRIPTION
@@ -2576,7 +2625,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_entryExit1
+Variable_entry1exit
 Perform the entry and exit process in capital-good sector
 _INIT_
 
@@ -2642,11 +2691,17 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Object_Appl1
+Job application from workers to firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Object_Firm1
 Capital-good firm object
 
 HOOK(0): associated bank (Bank)
-HOOK(1): bank client list (Client1)
+HOOK(1): bank client list (Cli1)
 _INIT_
 
 END_DESCRIPTION
@@ -2844,7 +2899,7 @@ _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
 
-Object_Client
+Object_Cli
 Historical (previous period) client of firm in capital-good sector
 
 HOOK(0): consumer-good client (Firm2)
@@ -2883,8 +2938,14 @@ _INIT_
 All 20 instances equal to 0.
 END_DESCRIPTION
 
-Object_ConsumerMkt
-Consumer-good market object
+Object_Wrk1
+Workers in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Object_Consumption
+Consumer-good sector object
 _INIT_
 
 END_DESCRIPTION
@@ -3267,29 +3328,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L2ent
-Entry rate of labor in consumption-good sector
-Hires over labor employed
-_INIT_
-
-END_DESCRIPTION
-
-Variable_L2ext
-Exit rate of labor in consumption-good sector
-Fires+quits over labor employed
-_INIT_
-
-END_DESCRIPTION
-
 Variable_L2larg
 Number of workers of largest firm in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_L2vac
-Vacancy rate of labor in consumption-good sector
-Unfilled positions over labor employed
 _INIT_
 
 END_DESCRIPTION
@@ -3349,7 +3389,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_entryExit2
+Variable_entry2exit
 Perform the entry and exit process in consumption-good sector
 _INIT_
 
@@ -3518,8 +3558,9 @@ Object_Firm2
 Consumption-good firm object
 
 HOOK(0): associated bank (Bank)
-HOOK(1): bank client list (Client2)
-HOOK(2): current machine supplier (Brochure)
+HOOK(1): bank client list (Cli2)
+HOOK(2): current machine supplier (Broch)
+HOOK(3): to vintage in use (Vint)
 _INIT_
 
 END_DESCRIPTION
@@ -3778,8 +3819,8 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
-Variable__c2e
-Effective average unit cost for firm in consumption-good sector
+Variable__c2
+Average unit cost for firm in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3933,11 +3974,11 @@ _INIT_
 
 END_DESCRIPTION
 
-Object_Brochure
+Object_Broch
 Known machine supplier firm from capital-good sector
 
 HOOK(0): machine supplier (Firm1)
-HOOK(1): supplier's customer list (Client)
+HOOK(1): supplier's customer list (Cli)
 _INIT_
 
 END_DESCRIPTION
@@ -3948,7 +3989,7 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
-Object_Vintage
+Object_Vint
 Individual machine vintage in consumer-good firm object
 _INIT_
 
@@ -3987,8 +4028,20 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
-Object_LaborMkt
-Labor market object
+Object_Wrk2
+Workers using vintage in firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Object_Appl2
+Job application from workers to firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Object_Labor
+Labor supply object
 _INIT_
 
 END_DESCRIPTION
@@ -4355,7 +4408,7 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Variable_wLogSDEmp
+Variable_wLogSDemp
 Standard deviation of log wage of employed workers
 Exclude unemployment benefits but include bonuses
 _INIT_
@@ -4377,6 +4430,8 @@ END_DESCRIPTION
 Object_Worker
 Individual worker/consumer object
 May represent a group of workers if 'Lscale' is different than 1
+
+HOOK(0): to vintage in use (Vint)
 _INIT_
 
 END_DESCRIPTION
@@ -4533,10 +4588,75 @@ _INIT_
 END_DESCRIPTION
 
 Object_Stats
-Container for statistics-only variables.
-Computation of this object may be disabled without effect on model results.
+Statistics-only variables
+Computation of this object may be disabled to speed-up model without effect on model results
 _INIT_
 
+END_DESCRIPTION
+
+Parameter_testCtIni
+First period for 'testCountry'
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_testCtEnd
+Last period for 'testCountry'
+Set to zero to disable 'testCountry'
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
+Parameter_testFtIni
+First period for 'testFin'
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_testFtEnd
+Last period for 'testFin'
+Set to zero to disable 'testFin'
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
+Parameter_testLtIni
+First period for 'testLabor'
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_testLtEnd
+Last period for 'testLabor'
+Set to zero to disable 'testLabor'
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
+Parameter_test1StIni
+First period for 'test1sec'
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_test1StEnd
+Last period for 'test1sec'
+Set to zero to disable 'test1sec'
+_INIT_
+All 1 instances equal to 10.
+END_DESCRIPTION
+
+Parameter_test2StIni
+First period for 'test2sec'
+_INIT_
+All 1 instances equal to 1.
+END_DESCRIPTION
+
+Parameter_test2StEnd
+Last period for 'test2sec'
+Set to zero to disable 'test2sec'
+_INIT_
+All 1 instances equal to 10.
 END_DESCRIPTION
 
 Parameter_test1tIni
@@ -4591,6 +4711,41 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_testCountry
+Print detailed statistics of country macro (!=0 if error is found)
+Set the time range in 'testCtIni' and 'testCtEnd'
+_INIT_
+
+END_DESCRIPTION
+
+Variable_testFin
+Print detailed statistics of financial sector (!=0 if error is found)
+Set the time range in 'testFtIni' and 'testFtEnd'
+_INIT_
+
+END_DESCRIPTION
+
+Variable_testLabor
+Print detailed statistics of the labor supply (!=0 if error is found)
+Set the time range in 'testLtIni' and 'testLtEnd'
+_INIT_
+
+END_DESCRIPTION
+
+Variable_test1sec
+Print detailed statistics of capital-good sector (!=0 if error is found)
+Set the time range in 'test1StIni' and 'test1StEnd'
+_INIT_
+
+END_DESCRIPTION
+
+Variable_test2sec
+Print detailed statistics of consumption-good sector (!=0 if error is found)
+Set the time range in 'test1StIni' and 'test1StEnd'
+_INIT_
+
+END_DESCRIPTION
+
 Variable_test1firm
 Print detailed statistics of firms in capital-good sector
 Set the firm range by firm _ID1 in 'test1idIni' and 'test1idEnd'
@@ -4609,7 +4764,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Object_Macro
+Object_Mac
 Macroeconomic statistics
 _INIT_
 
@@ -4646,7 +4801,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Object_Sector
+Object_Sec
 Sectoral statistics
 _INIT_
 
@@ -4711,12 +4866,6 @@ END_DESCRIPTION
 Variable_BadDebAcc
 Bank accumulated losses from bad debt
 Can be negative because of proceedings from healthy exiting firms
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Cl
-Total number of firm clients (customers) of the banking sector
 _INIT_
 
 END_DESCRIPTION
@@ -4794,13 +4943,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L2uAvg
-Average labor utilization in consumption-good sector
-Weighted by number of workers
-_INIT_
-
-END_DESCRIPTION
-
 Variable_Loans
 Total banking sector loans (not defaulted)
 _INIT_
@@ -4861,6 +5003,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_cred1c
+Total credit constraint of firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_cred2c
 Total credit constraint of firms in consumer-good sector
 _INIT_
@@ -4879,7 +5027,7 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_noWorker2
+Variable_noWrk2
 Share of operating firms with no worker in consumption-good sector
 _INIT_
 
@@ -4911,8 +5059,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Object_Labor
-Labor statistics
+Object_Lab
+Labor supply statistics
 _INIT_
 
 END_DESCRIPTION
@@ -4927,6 +5075,55 @@ END_DESCRIPTION
 Variable_Lext
 Exit rate of workers in labor market
 Fires plus quits over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L1ent
+Entry rate of labor in capital-good sector
+Hires over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L1ext
+Exit rate of labor in capital-good sector
+Fires+quits over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L1v
+Vacancy rate of labor in capital-good sector
+Unfilled positions over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2ent
+Entry rate of labor in consumption-good sector
+Hires over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2ext
+Exit rate of labor in consumption-good sector
+Fires+quits over labor employed
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2u
+Average labor utilization in consumption-good sector
+Weighted by number of workers
+_INIT_
+
+END_DESCRIPTION
+
+Variable_L2v
+Vacancy rate of labor in consumption-good sector
+Unfilled positions over labor employed
 _INIT_
 
 END_DESCRIPTION
