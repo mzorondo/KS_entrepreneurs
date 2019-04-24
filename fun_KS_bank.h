@@ -147,30 +147,28 @@ v[11] = v[13] = 0;								// loans/interest accum.
 i = 0;											// clients accumulator
 
 // results with capital-good firms
-CYCLES( CAPSECL2, cur, "Firm1" )
-	if ( VS( cur, "_bank1" ) == k )				// just this bank clients
-	{
-		++i;									// +1 client
-		v[10] += VLS( cur, "_NW1", 1 );			// firm net worth (cash)
-		
-		// compute the firm-specific interest expense
-		j = VLS( cur, "_qc1", 1 );				// firm credit class
-		v[11] += v[12] = VLS( cur, "_Deb1", 1 );// firm debt
-		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
-	}
+CYCLE( cur, "Cli1" )
+{
+	++i;										// +1 client
+	v[10] += VLS( cur, "_NW1", 1 );				// firm net worth (cash)
+	
+	// compute the firm-specific interest expense
+	j = VLS( cur, "_qc1", 1 );					// firm credit class
+	v[11] += v[12] = VLS( cur, "_Deb1", 1 );	// firm debt
+	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
+}
 
 // results with consumer-good firms
-CYCLES( CONSECL2, cur, "Firm2" )
-	if ( VS( cur, "_bank2" ) == k )				// just this bank clients
-	{
-		++i;									// +1 client
-		v[10] += VLS( cur, "_NW2", 1 );			// firm net worth (cash)
-		
-		// compute the firm-specific interest expense
-		j = VLS( cur, "_qc2", 1 );					// firm credit class
-		v[11] += v[12] = VLS( cur, "_Deb2", 1 );// firm debt
-		v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );	// interest paid
-	}
+CYCLE( cur, "Cli2" )
+{
+	++i;										// +1 client
+	v[10] += VLS( cur, "_NW2", 1 );				// firm net worth (cash)
+	
+	// compute the firm-specific interest expense
+	j = VLS( cur, "_qc2", 1 );					// firm credit class
+	v[11] += v[12] = VLS( cur, "_Deb2", 1 );	// firm debt
+	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
+}
 
 v[14] = ( v[4] - v[3] ) * v[10] + v[13] - v[2];	// gross profit (loss)
 
