@@ -764,14 +764,8 @@ EQUATION( "V" )
 /*
 Effective vacancy rate (unfilled positions over total labor supply)
 */
-
-if ( t == 1 )
-	v[0] = 0;									// ignore initial vacancy
-else
-	v[0] = ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
-		   VS( LABSUPL2, "Ls" ) ;
-
-RESULT( v[0] )
+RESULT( t > 1 ? ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
+				VS( LABSUPL2, "Ls" ) : 0 )
 
 
 EQUATION( "part" )

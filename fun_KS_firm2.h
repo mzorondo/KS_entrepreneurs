@@ -1236,6 +1236,8 @@ Effective potential production with current workers for a firm in
 consumption-good sector
 */
 
+VS( PARENT, "hires2" );							// ensure hires are done
+
 v[0] = 0;										// accumulator
 
 CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
@@ -1246,7 +1248,7 @@ RESULT( v[0] )
 
 EQUATION( "_Q2pe" )
 /*
-Expected potential production with current workers for a firm in 
+Expected potential production with remaining workers for a firm in 
 consumption-good sector
 */
 
@@ -1335,7 +1337,7 @@ else
 	if ( V( "_life2cycle" ) == 0 )				// is firm entering?
 		v[0] = v[1];							// start from zero
 	else
-		v[0] = v[1] - V( "_Q2p" );				// estimate required change
+		v[0] = v[1] - V( "_Q2pe" );				// estimate required change
 
 RESULT( v[0] )
 

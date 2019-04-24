@@ -161,22 +161,21 @@ v[12] = V( "Def" );								// public deficit
 
 // macro variables are computed by simple aggregation of micro-level data
 
-v[13] = V( "GDP" );								// gross domestic product
-v[14] = VS( LABSUPL0, "Ue" );					// effective unemployment
+v[13] = V( "GDPnom" );							// nominal gross domestic product
 
 // entry and exit happens in both sectors, entries are not related to exits,
 // and banks adjust credit scores of firms and define the credit pecking order
 
-v[15] = V( "entryExit" );						// net entry of firms
+v[14] = V( "entryExit" );						// net entry of firms
 
 // banks compute bad debt, profits, credit available and
 
-v[16] = VS( FINSECL0, "PiB" );					// profits of banking sector
+v[15] = VS( FINSECL0, "PiB" );					// profits of banking sector
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly
 
-v[18] = VS( FINSECL0, "rDeb" );					// interest rate on debt
+v[16] = VS( FINSECL0, "rDeb" );					// interest rate on debt
 
 RESULT( t )
 

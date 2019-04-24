@@ -273,9 +273,8 @@ Also updates:
 	TeAvg: Average number of periods in the current job
 */
 
-v[1] = V( "L" );								// working guys
-v[2] = V( "Ls" );								// available workers
-v[3] = V( "Lscale" );							// labor scaling
+v[1] = V( "Ls" );								// available workers
+v[2] = V( "Lscale" );							// labor scaling
 
 h = i = j = k = 0;								// count unemployed by type
 CYCLE( cur, "Worker" )
@@ -292,11 +291,11 @@ CYCLE( cur, "Worker" )
 	else
 		k += VS( cur, "_Te" );					// add time in job
 
-WRITE( "U", 1 - ( v[1] + h * v[3] ) / v[2] );
-WRITE( "Us", 1 - ( v[1] + j * v[3] ) / ( v[2] - ( h - j ) ) );
-WRITE( "TeAvg", h == 0 ? 0 : k / ( v[2] - h ) )
+WRITE( "U", h * v[2] / v[1] );
+WRITE( "Us", j * v[2] / ( v[1] - ( h - j ) ) );
+WRITE( "TeAvg", k / ( v[1] - h ) );
 	
-RESULT( 1 - ( v[1] + ( h - i ) * v[3] ) / ( v[2] - i ) )
+RESULT( ( h - i ) * v[2] / ( v[1] - i ) )
 
 
 EQUATION( "applAvg" )
@@ -484,19 +483,19 @@ Workers vintage skills standard deviation in all sectors
 Updated in 'sAvg'
 */
 
-EQUATION_DUMMY( "TeAvg", "Ue" )
+EQUATION_DUMMY( "TeAvg", "" )
 /*
 Average number of periods in the current job
 Updated in 'Ue'
 */
 
-EQUATION_DUMMY( "U", "Ue" )
+EQUATION_DUMMY( "U", "" )
 /*
 Unemployment rate including discouraged workers
 Updated in 'Ue'
 */
 
-EQUATION_DUMMY( "Us", "Ue" )
+EQUATION_DUMMY( "Us", "" )
 /*
 Short term unemployment rate (workers unemployed for less than 1 period)
 Updated in 'Ue'

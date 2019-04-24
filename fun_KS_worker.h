@@ -189,17 +189,13 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 if ( V( "_age" ) == 1 )							// just "born"?
 	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
 
-v[1] = VS( PARENT, "tauT" );					// tenure learning rate
-v[2] = VS( PARENT, "tauU" );					// unemployment de-learning rate
-v[3] = VS( PARENT, "tauG" );					// gov-training learning rate
-
 switch ( ( int ) V( "_employed" ) )				// employment status
 {
 	case 0:										// not employed
 		if ( VS( PARENT, "Gamma" ) > RND )		// under training this period?
-			v[0] = CURRENT * ( 1 + v[3] );		// training-increased skills
-		else
-			v[0] = CURRENT / ( 1 + v[2] );		// unemployment-decreased skills
+			v[0] = CURRENT * ( 1 + VS( PARENT, "tauG" ) );// training increase
+		else									// unemployment-decreased skills
+			v[0] = CURRENT / ( 1 + VS( PARENT, "tauU" ) );
 		break;
 	case 1:										// sector 1
 		switch ( ( int ) VS( GRANDPARENT, "flagLearn1" ) )
@@ -208,11 +204,11 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 			default:
 				v[0] = CURRENT;					// keep skills
 				break;
-			case 1:
-				v[0] = CURRENT / ( 1 + v[2] );	// decrease skills as unemployed
+			case 1:								// decrease skills as unemployed
+				v[0] = CURRENT / ( 1 + VS( PARENT, "tauU" ) );
 				break;
-			case 2:
-				v[0] = CURRENT * ( 1 + v[1] );	// increase skills
+			case 2:								// increase skills
+				v[0] = CURRENT * ( 1 + VS( PARENT, "tauT" ) );
 				break;
 			case 3:
 				v[0] = VLS( CAPSECL2, "sT1min", 1 );// minimum skills in sector 1
@@ -225,8 +221,8 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 				cur = V_EXT( extWorker, employer2 );// pointer to employer
 				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
 		}
-		else									// already working
-			v[0] = CURRENT  * ( 1 + v[1] );		// increase skills
+		else									// already working, just increase
+			v[0] = CURRENT  * ( 1 + VS( PARENT, "tauT" ) );
 }
 
 RESULT( max( v[0], VLS( PARENT, "sTmin", 1 ) ) )// minimum skills is current min
@@ -482,7 +478,7 @@ Result is scaled according to the defined scale.
 
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
     END_EQUATION( 0 );							// no production
-
+	
 RESULT( V( "_s" ) * VS( HOOK( VINT ), "_Avint" ) * VS( PARENT, "Lscale" ) )
 
 

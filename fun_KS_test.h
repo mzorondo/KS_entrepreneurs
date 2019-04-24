@@ -357,11 +357,13 @@ if ( t == v[1] )
 
 // scan workers for severe problems
 int Tr = VS( LABSUPL1, "Tr" );					// time for retirement
+double tauT = VS( LABSUPL1, "tauT" );			// tenure skills acc. factor
 double wMinPol = VS( LABSUPL1, "wMinPol" );		// minimum wage
 double wU = VS( LABSUPL1, "wU" );				// unemployment benefit
 k = v[0] = 0;									// worker accumulator and error flag
 v[4] = v[5] = v[6] = 0;							// accumulators
-objVecT Qerr, ageErr, hirErr, srchErr, wzErr, wlErr;// vectors to save error workers
+objVecT Qerr, ageErr, hirErr, srchErr, wzErr, 
+		wlErr, sTerr;							// vectors to save error workers
 
 CYCLES( LABSUPL1, cur, "Worker" )
 {
@@ -369,11 +371,14 @@ CYCLES( LABSUPL1, cur, "Worker" )
 	v[5] += VS( cur, "_Q" );
 	v[6] += VS( cur, "_w" );
 	
-	if ( VS( cur, "_Qp" ) <= 0 )
+	if ( VS( cur, "_employed" ) == 2 && VS( cur, "_Qp" ) <= 0 )
 		Qerr.push_back( cur );
 	
 	if ( Tr > 0 && VS( cur, "_age" ) > Tr )
 		ageErr.push_back( cur );
+	
+	if ( VS( cur, "_sT" ) > pow( 1 + tauT, VS( cur, "_age" ) + 1 ) )
+		sTerr.push_back( cur );
 	
 	if ( VS( cur, "_justHired" ) && VS( cur, "_employed" ) == 0 )
 		hirErr.push_back( cur );
@@ -397,10 +402,10 @@ double Gtrain = VS( LABSUPL1, "Gtrain" );
 double L = VS( LABSUPL1, "L" );
 double Ls = VS( LABSUPL1, "Ls" );
 double Ltrain = VS( LABSUPL1, "Ltrain" );
-double TeAvg = VS( LABSUPL1, "TeAvg" );
-double U = VS( LABSUPL1, "U" );
 double Ue = VS( LABSUPL1, "Ue" );
 double Us = VS( LABSUPL1, "Us" );
+double U = VS( LABSUPL1, "U" );
+double TeAvg = VS( LABSUPL1, "TeAvg" );
 double applAvg = VS( LABSUPL1, "applAvg" );
 double dUe = VS( LABSUPL1, "dUe" );
 double quits = VS( LABSUPL1, "quits" );
@@ -438,9 +443,9 @@ double W2 = VS( CONSECL1, "W2" );
 
 double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, quits, retires, sTsd, 
 					 sVsd, wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, 
-					 wMin, wrLogSD, wsLogSD, W1, Q2e, W2 };
+					 wMin, wrLogSD, wsLogSD, W1, Q2e, W2, TuAvg };
 double posit[ ] = { L, Ls, applAvg, sAvg, sTavg, sTmax, sTmin, sVavg, 
-					searchProb, wAvgEmp, wCent, TuAvg, part, w2oMin, wAvgReal, 
+					searchProb, wAvgEmp, wCent, part, w2oMin, wAvgReal, 
 					wGini, wrAvg, wsAvg };
 double finite[ ] = { dUe };
 
@@ -449,7 +454,7 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // employment summary
-LOG( "\n  ++ (t=%d) Ls=%d L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g dUe=%.2g", 
+LOG( "\n  ++ (t=%d) Ls=%g L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g dUe=%.2g", 
 	 t, Ls, L, Ltrain, Vac, U, Us, Ue, dUe );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
@@ -520,8 +525,8 @@ if ( srchErr.size( ) > 0 )
 }
 
 // productivity and production
-LOG( "\n   + sAvg=%.2g sVavg=%.2g sVsd=%.2g sTavg=%.2g sTmin=%.2g sTmax=%.2g", 
-	 sAvg, sVavg, sVsd, sTavg, sTmin, sTmax );
+LOG( "\n   + sAvg=%.2g sVavg=%.2g sVsd=%.2g sTavg=%.2g sTsd=%.2g Qp=%.3g Q=%.3g", 
+	 sAvg, sVavg, sVsd, sTavg, sTsd, v[4], v[5] );
 	
 if ( v[5] > v[4] || Q2e > v[4] || Q2e < 0.99 * v[5] || Q2e > 1.01 * v[5] )
 {
@@ -535,6 +540,12 @@ if ( Qerr.size( ) > 0 )
 	v[0] = 9;
 }
 
+if ( sTerr.size( ) > 0 )
+{
+	LOG( " EXCESS-SKILL-WORKERS(%d)", ( int ) sTerr.size( ) );
+	v[0] = 10;
+}
+
 // wages
 LOG( "\n   + wAvg=%.2g wAvgEmp=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g", 
 	 wAvg, wAvgEmp, wMin, wMax, wrAvg, wsAvg );
@@ -542,13 +553,13 @@ LOG( "\n   + wAvg=%.2g wAvgEmp=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g",
 if ( ( W1 + W2 ) < 0.99 * v[6] || ( W1 + W2 ) > 1.01 * v[6] )
 {
 	LOG( " INCONSISTENT-PAYROLL" );
-	v[0] = 10;
+	v[0] = 11;
 }
 
 if ( wAvg > wAvgEmp || wrAvg < wsAvg )
 {
 	LOG( " INCONSISTENT-WAGES" );
-	v[0] = 11;
+	v[0] = 12;
 }
 
 if ( t == v[2] )
