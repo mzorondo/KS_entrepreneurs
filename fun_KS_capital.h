@@ -146,7 +146,7 @@ k = max( 0, ceil( F1 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
 						 omicron * min( max( v[6], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
-k -= RND * Fstick * ( ( F1 - j ) / F10 - 1 ) * F10;
+k -= min( RND * Fstick * ( ( F1 - j ) / F10 - 1 ) * F10, k );
 
 // ensure limits are enforced to the number of entrants
 if ( F1 - j + k < F1min )
