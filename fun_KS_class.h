@@ -40,12 +40,6 @@ struct setElem									// element of set of objects
 
 typedef list < setElem > setT;					// doubly-linked list of element
 
-struct extWorker								// extensions to Worker object
-{
-	object *employer2;							// pointer to sector 2 employer
-	setT targetFirms;							// set of target firms
-};
-
 struct extFirm2									// extensions to Firm2 object
 {
 	setT candidates;							// set of candidate workers

@@ -737,7 +737,6 @@ k = 1;
 CYCLES( cur4, cur, "Worker" )
 {
 	ADDHOOKS( cur, WORKERHK );					// add object hooks
-	ADDEXTS( cur, extWorker );					// add extended data
 	
 	v[8] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
 	v[9] = pow( 1 + tauT0, v[8] - 1 );			// worker tenure skills at t = 0

@@ -18,15 +18,13 @@ If 0 < omega/omegaU < 1, use the value to draw the probability to apply
 at least for one firm.
 */
 
-EXEC_EXT( extWorker, targetFirms, clear );		// clear existing targets list
-
 k = V( "_employed" );							// employment status
 
 // select the correct parameter values for post-change type of firms
 i = 1;											// assume pre-change firm
 if ( k == 2 )									// employed in sector 2?
 {												// handle post-change
-	cur = V_EXT( extWorker, employer2 );		// pointer to employer
+	cur = HOOK( EMPL );							// pointer to employer
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[1] = VS( PARENT, "omega" );			// # firms to queue for employed
@@ -75,11 +73,12 @@ else
 	WRITE( "_discouraged", 0 );					// not discouraged
 
 // apply to each queue, until all are done, skipping repeated firms
+setT targetFirms;								// set of target firms
 dblVecT *weight = & V_EXTS( GRANDPARENT, country, firms2wgtd );// firms weights
 i = 0; 											// number of iterations limiter
 j = weight->size( );							// number of operating firms
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
-while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
+while ( targetFirms.size( ) < ( unsigned int ) h )
 {
 	// see which firm is in that position for accumulated market share
 	// in practice, it draws firms with probability proportional to m.s.
@@ -95,10 +94,10 @@ while ( EXEC_EXT( extWorker, targetFirms, size ) < ( unsigned int ) h )
 	{
 		// add firm to targets list
 		const setElem target = { .ID = firm, .ptr = cur1, .attr1 = 0 };
-		EXEC_EXT( extWorker, targetFirms, push_back, target );
+		targetFirms.push_back( target );
 		
 		// but remove previous instance if firm is repeated
-		EXEC_EXT( extWorker, targetFirms, unique, sameID );
+		targetFirms.unique( sameID );
 	}
 	
 	++i;										// count iterations
@@ -119,9 +118,9 @@ if ( h > 0 && k != 1 )
 												// sector 1 queue pool
 
 // insert worker application in the selected firms' queues (if any)
-v[7] = EXEC_EXT( extWorker, targetFirms, size );// number of applications
+v[7] = targetFirms.size( );						// number of applications
 if ( v[7] > 0 )
-	CYCLE_EXT( its, extWorker, targetFirms )
+	for( its = targetFirms.begin( ); its != targetFirms.end( ); ++its )
 		// add application to the job queue of corresponding firm in sector 2
 		EXEC_EXTS( its->ptr, extFirm2, candidates, push_back, applic );
 
@@ -217,10 +216,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		break;
 	case 2:										// sector 2
 		if ( V( "_Te" ) == 0 )					// just hired in firm?
-		{		
-				cur = V_EXT( extWorker, employer2 );// pointer to employer
-				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
-		}
+			v[0] = VLS( HOOK( EMPL ), "_sT2min", 1 );// firm minimum skills
 		else									// already working, just increase
 			v[0] = CURRENT  * ( 1 + VS( PARENT, "tauT" ) );
 }
@@ -262,13 +258,13 @@ Adjust employed workers wages according to indexation rules.
 */
 
 h = V( "_employed" );							// employment situation
+cur = HOOK( EMPL );								// pointer to employer in sec. 2
 v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
 
 // select the correct parameter values for post-change type of firms
 i = 1;											// assume pre-change firm
 if ( h == 2 )									// employed in sector 2?
 {												// handle post-change
-	cur = V_EXT( extWorker, employer2 );		// pointer to employer
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );	// wage indexation mode
@@ -303,10 +299,7 @@ else
 		END_EQUATION( VS( PARENT, "wCent" ) );	// single wage centrally defined
 
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
-	{
-		cur = V_EXT( extWorker, employer2 );	// pointer to employer
 		END_EQUATION( VS( cur, "_w2o" ) );		// use current offered wage
-	}
 	
 	v[1] = VS( PARENT, "psi1" );				// inflation adjust. parameter
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
@@ -319,9 +312,9 @@ else
 	if ( h == 1 )								// worker in sector 1?
 		v[8] = VLS( CAPSECL2, "dA1", 1 );		// sector 1 productivity variat.
 	else										// sector 2 workers
-	{
-		cur = V_EXT( extWorker, employer2 );	// pointer to employer
-		if ( VS( cur, "_life2cycle" ) == 0 )		// handle entrants
+	{ 	
+		k = VS( cur, "_life2cycle" );			// employer status
+		if ( k == 0 )							// handle entrants
 			v[8] = 0;
 		else
 			if ( v[14] == 1 )					// how consider productivity?
@@ -341,7 +334,7 @@ else
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && cur != NULL && VS( cur, "_life2cycle" ) > 0 )
+	if ( h == 2 && v[16] == 1 && cur != NULL && k > 0 )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
@@ -442,10 +435,8 @@ Bonus received in the period by worker
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no bonus
 
-cur = V_EXT( extWorker, employer2 );			// pointer to employer
-
-v[1] = VS( cur, "_W2" );						// total wages paid by firm
-v[2] = VS( cur, "_B2" );						// total bonuses paid by firm
+v[1] = VS( HOOK( EMPL ), "_W2" );				// total wages paid by firm
+v[2] = VS( HOOK( EMPL ), "_B2" );				// total bonuses paid by firm
 
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
@@ -466,7 +457,7 @@ Result is already scaled from Qp.
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no consumer-good production
 
-RESULT( V( "_Qp" ) * VS( V_EXT( extWorker, employer2 ), "_L2u" ) )
+RESULT( V( "_Qp" ) * VS( HOOK( EMPL ), "_L2u" ) )
 
 
 EQUATION( "_Qp" )

@@ -54,7 +54,6 @@ for ( ; h < j ; h += k ) 						// add missing workers
 {	
 	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
 	ADDHOOKS( cur, WORKERHK );					// add object hooks
-	ADDEXTS( cur, extWorker );					// allocate extended data
 	
 	WRITES( cur, "_ID", ++i );					// new ID
 	WRITES( cur, "_Tc", v[2] );					// set work contract term,

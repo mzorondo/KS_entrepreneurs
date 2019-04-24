@@ -66,7 +66,6 @@ void hire_worker( object *worker, object *firm, double wage )
 	object *vint;
 	
 	WRITE_HOOKS( worker, EMPL, firm );			// save pointer to firm in sec 2
-	WRITE_EXTS( worker, extWorker, employer2, firm );
 	
 	if ( firm == NULL )							// sector 1?
 		sec = 1;								// job in sector 1
@@ -125,15 +124,14 @@ void quit_worker( object *worker )
 	else										// no: assume sector 2
 	{
 		// get pointer to current employer
-		object *firm = V_EXTS( worker, extWorker, employer2 );
+		object *firm = HOOKS( worker, EMPL );
 		// get pointer in current employer workers list
 		it = find_elem( &( P_EXTS( firm, extFirm2 )->workers ), 
 						( int ) VS( worker, "_ID" ) );
 		// remove from previous employer's workers list, if found
 		if ( it != EXEC_EXTS( firm, extFirm2, workers, end ) )
 		{
-			object *cur = V_EXTS( worker, extWorker, employer2 );
-			INCRS( cur, "_quits2", k );
+			INCRS( firm, "_quits2", k );
 			EXEC_EXTS( firm, extFirm2, workers, erase, it );
 		}
 	}
