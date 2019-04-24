@@ -642,6 +642,12 @@ CYCLES( cur1, cur, "Firm1" )
 WRITES( cur1, "lastID1", k - 1 );				// save last assigned ID
 INIT_TSEARCHTS( cur1, "Firm1", k - 1 );			// prepare turbo search (indexing)
 
+// remove empty instances on 'Firm1'
+cur7 = SEARCHS( cur1, "Wrk1" );
+DELETE( cur7 );
+cur8 = SEARCHS( cur1, "Appl1" );
+DELETE( cur8 );
+
 k = V( "lastID2" ) + 1;
 CYCLES( cur2, cur, "Firm2" )
 {	
@@ -686,7 +692,7 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITES( cur, "_bank2", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 	
-	cur5 = ADDOBJS( cur5, "Cli2" );			// add to bank client list
+	cur5 = ADDOBJS( cur5, "Cli2" );				// add to bank client list
 	ADDHOOKS( cur5, CLIBHK );
 	WRITES( cur5, "_IDc2", k );					// update object
 	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
@@ -715,6 +721,12 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITES( cur9, "_nVint", j );				// number of machines
 	WRITE_HOOKS( cur, TOPVINT, cur9 );			// save pointer to top vintage
 	
+	// remove empty instances
+	cur5 = SEARCHS( cur9, "Wrk2" );				// 'Wrk2' on 'Vint'
+	DELETE( cur5 );
+	cur5 = SEARCHS( cur, "Appl2" );				// 'Appl2' on 'Firm2'
+	DELETE( cur5 );
+
 	++k;
 }
 

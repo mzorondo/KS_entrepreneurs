@@ -1072,9 +1072,11 @@ if ( v[2] + v[3] > v[4] )
 		cur1 = HOOKS( HOOK( SUPPL ), FIRM1 );	// pointer to supplier
 		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
 		WRITES( cur, "_Avint", VS( cur1, "_Atau" ) );// vintage productivity
-				
 		WRITES( cur, "_nVint", h );				// number of machines in vintage
 		WRITES( cur, "_tVint", t );				// vintage build time
+		
+		cur2 = SEARCHS( cur, "Wrk2" );			// remove empty instance
+		DELETE( cur2 );
 	}
 }
 

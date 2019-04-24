@@ -106,13 +106,14 @@ setT::iterator find_elem( setT *blist, int tID )
 /*========================= HOOK-RELATED DEFINITIONS =========================*/
 
 // number of hooks per object type
-#define FIRM1HK 2
-#define FIRM2HK 4
-#define CLIHK 2
-#define CLIBHK 1
-#define BROCHHK 2
-#define VINTHK 2
-#define WORKERHK 2
+#define FIRM1HK 2			// Firm1
+#define FIRM2HK 4			// Firm2
+#define WORKERHK 2			// Worker
+#define CLIBHK 1			// Cli1/Cli2 (in Bank)
+#define CLIHK 2				// Cli (in Firm1)
+#define BROCHHK 2			// Broch (in Firm2)
+#define VINTHK 2			// Vint (in Firm2)
+#define WRKSHK 1			// Wrk1/Wrk2 (in Capital/Vint-Firm2)
 
 // hooks names
 #define BANK 0				// from Firm1/Firm2 to Bank
