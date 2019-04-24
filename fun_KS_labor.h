@@ -47,6 +47,8 @@ j = h * ( 1 + v[0] );							// grow population
 
 v[1] = V( "wU" );								// unemployed wage (benefit)
 v[2] = V( "Tc" );								// contract term
+v[3] = V( "sigma" );							// public vintage skills
+v[4] = VS( PARENT, "flagWorkerLBU" );			// learning mode
 	
 for ( ; h < j ; h += k ) 						// add missing workers
 {	
@@ -55,7 +57,10 @@ for ( ; h < j ; h += k ) 						// add missing workers
 	ADDEXTS( cur, extWorker );					// allocate extended data
 	
 	WRITES( cur, "_ID", ++i );					// new ID
-	WRITES( cur, "_employed", 0 );				// unemployed
+	WRITES( cur, "_Tc", v[2] );					// set work contract term,
+	WRITES( cur, "_wRes", v[1] );				// reservation wage
+	WRITES( cur, "_employed", 0 );
+	
 	if ( t > 4 )								// set wage lags
 		WRITELS( cur, "_w", v[1], t - 4 );
 	if ( t > 3 )
@@ -64,8 +69,15 @@ for ( ; h < j ; h += k ) 						// add missing workers
 		WRITELS( cur, "_w", v[1], t - 2 );	
 	if ( t > 1 )
 		WRITELS( cur, "_w", v[1], t - 1 );	
-	WRITES( cur, "_wRes", v[1] );				// reservation wage
-	WRITES( cur, "_Tc", v[2] );					// set work contract term
+	
+	if ( v[4] == 1 || v[4] == 3 )				// vintage skills in use?
+		v[5] = v[3];							// get public skills
+	else
+		v[5] = 1;
+	
+	WRITES( cur, "_sV", v[5] );
+	WRITES( cur, "_s", v[5] );
+	
 }
 
 RESULT( h )
@@ -91,7 +103,7 @@ for ( i = 0, its = workers->begin( ); its != workers->end( ); )
 
 	if ( VS( worker, "_w" ) <= v[1] )			// wage under unemp. benefit?
 	{
-		WRITES( worker, "_employed", 0 );		// register quit
+		fire_worker( worker );					// register quit
 		workers->erase( its1 );					// remove from workers pool
 		++i;									// scaled equivalent fires
 	}
@@ -110,8 +122,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 
 		if ( VS( worker, "_w" ) <= v[1] )		// wage under unemp. benefit?
 		{
-			WRITES( worker, "_employed", 0 );	// register quit
-			update_worker_vintage( worker );	// set vintage (none)
+			fire_worker( worker );				// register quit
 			EXEC_EXTS( cur, extFirm2, workers, erase, its1 );
 			++h;								// scaled equivalent fires
 		}
@@ -143,7 +154,7 @@ for ( i = 0, its = workers->begin(); its != workers->end(); )
 
 	if ( VS( worker, "_age" ) == 1 )			// is a "reborn"?
 	{		
-		WRITES( worker, "_employed", 0 );		// register retirement
+		fire_worker( worker );					// register retirement
 		workers->erase( its1 );					// remove from workers pool
 		++i;									// scaled equivalent fires
 	}
@@ -158,12 +169,11 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		  its != EXEC_EXTS( cur, extFirm2, workers, end ); )
 	{
 		object *worker = its->ptr;
-		its1 = its++;								// save current, points next
+		its1 = its++;							// save current, points next
 
 		if ( VS( worker, "_age" ) == 1 )		// is a "reborn"?
 		{		
-			WRITES( worker, "_employed", 0 );	// register fire
-			update_worker_vintage( worker );	// set vintage (none)
+			fire_worker( worker );				// register retirement
 			EXEC_EXTS( cur, extFirm2, workers, erase, its1 );
 			++h;								// scaled equivalent fires
 		}

@@ -253,7 +253,7 @@ for ( i = 0, its = workers->begin( ); i < j && its != workers->end( ); )
 	if ( Te < VS( worker, "_Tc" ) )				// contract not finished?
 		continue;								// go to next worker
 
-	WRITES( worker, "_employed", 0 );			// register fire
+	fire_worker( worker );						// register fire
 	workers->erase( its1 );						// remove from workers pool
 	++i;										// scaled equivalent fires
 }
@@ -299,11 +299,7 @@ while ( j > 0 && candidates->size() > 0 )
 			quit_worker( cur );
 
 		// flag hiring and set wage, employer and vintage to be used by worker
-		WRITES( cur, "_justHired", 1 );
-		WRITES( cur, "_employed", 1 );			// job in sector 1
-		WRITES( cur, "_w", v[1] );				// update worker object	
-		WRITE_EXTS( cur, extWorker, employer2, NULL );// not applicable
-		update_worker_vintage( cur );			// set vintage (none)
+		hire_worker( cur, NULL, v[1] );			// set firm, vintage & wage
 
 		// add worker to the sector 1 worker pool
 		EXEC_EXTS( PARENT, country, firms1workers, push_back, candidate );

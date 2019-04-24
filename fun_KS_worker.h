@@ -216,7 +216,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		}
 		break;
 	case 2:										// sector 2
-		if ( V( "_justHired" ) )				// just hired in firm?
+		if ( V( "_Te" ) == 0 )					// just hired in firm?
 		{		
 				cur = V_EXT( extWorker, employer2 );// pointer to employer
 				v[0] = VLS( cur, "_sT2min", 1 );// firm minimum skills
@@ -484,21 +484,9 @@ RESULT( V( "_s" ) * VS( HOOK( VINT ), "_Avint" ) * VS( PARENT, "Lscale" ) )
 
 EQUATION( "_Te" )
 /*
-Number of periods of employment in current firm (0 if just hired)
+Number of periods of employment in current firm (0 if just hired, not calc. here)
 */
-
-if ( ! V( "_employed" ) )						// unemployed?
-	v[0] = 0.0;									// yes: zero
-else											// no: update periods
-	if ( V( "_justHired" ) )					// just hired?
-	{
-		v[0] = 0.0;								// yes: reset counting
-		WRITE( "_justHired", 0 );				// no longer just hired
-	}
-	else
-		v[0] = CURRENT + 1;						// no: keep counting
-
-RESULT( v[0] )
+RESULT( V( "_employed" ) ? CURRENT + 1 : 0 )
 
 
 EQUATION( "_Tu" )
@@ -564,10 +552,4 @@ EQUATION_DUMMY( "_employed", "" )
 Flag to indicate if worker is employed at a firm in sector 1 (=1), 
 sector 2 (=2) or unemployed (=0).
 Updated in 'firing' and 'hiring'. 
-*/
-
-EQUATION_DUMMY( "_justHired", "" )
-/*
-Flag to indicate the worker was hired in this period (=1) or not (=0) (no re-hire).
-Updated in 'hiring'. 
 */

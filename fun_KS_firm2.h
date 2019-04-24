@@ -137,7 +137,7 @@ Effective expansion investment of firm in consumption-good sector
 
 V( "_Q2" );										// make sure production decided
 V( "_supplier" );								// ensure supplier is selected
-cur = HOOKS( HOOK( SUPPLIER ), FIRM1 );			// pointer to new supplier
+cur = HOOKS( HOOK( SUPPL ), FIRM1 );			// pointer to new supplier
 
 v[1] = V( "_EId" );								// desired expansion investment
 
@@ -368,7 +368,7 @@ if ( v[1] == 0 )
 v[2] = V( "_cred2" );							// available credit
 v[3] = V( "_NW2" );								// net worth (cash available)
 v[4] = VS( PARENT, "m2" );						// machine output per period
-v[5] = VS( HOOKS( HOOK( SUPPLIER ), FIRM1 ), "_p1" );// new machine price
+v[5] = VS( HOOKS( HOOK( SUPPL ), FIRM1 ), "_p1" );// new machine price
 
 v[6] = v[5] * v[1] / v[4];						// substitution investment cost
 
@@ -418,7 +418,7 @@ v[2] = VS( PARENT, "b" );						// max payback period
 v[3] = VS( PARENT, "m2" );						// machine output per period
 
 V( "_supplier" );								// ensure supplier is selected
-cur = HOOKS( HOOK( SUPPLIER ), FIRM1 );			// pointer to new supplier
+cur = HOOKS( HOOK( SUPPL ), FIRM1 );			// pointer to new supplier
 
 v[4] = VS( cur, "_p1" );						// new machine price
 v[5] = VS( cur, "_Atau" );						// new machine productivity
@@ -533,7 +533,7 @@ v[4] = VL( "_w2avg", 1 );						// average firm wage
 if ( v[1] == 0 )								// nothing to produce?
 	v[1] = v[2];								// just compute for all vintages
 
-h = max( floor( v[2] / v[3] ) - ceil( v[1] / v[3] ), 0 );	// unused machines
+h = max( floor( v[2] / v[3] ) - ceil( v[1] / v[3] ), 0 );// unused machines
 
 j = v[0] = v[5] = 0;							// machine/cost/prod accumulators
 CYCLE( cur, "Vint" )							// choose vintages to use
@@ -557,7 +557,7 @@ CYCLE( cur, "Vint" )							// choose vintages to use
 if ( j == 0 )									// no machine?
 {
 	V( "_supplier" );							// ensure supplier is selected
-	cur1 = HOOKS( HOOK( SUPPLIER ), FIRM1 );	// pointer to supplier
+	cur1 = HOOKS( HOOK( SUPPL ), FIRM1 );		// pointer to supplier
 	
 	j = 1;										// 1 notional machine
 	v[6] = VS( cur1, "_Atau" );					// new machines productivity
@@ -832,7 +832,7 @@ else											// no brochure received
 	WRITE_HOOKS( cur2, BROCH, cur3 );			// pointer to client brochure list
 }
 
-WRITE_HOOK( SUPPLIER, cur3 );					// pointer to current brochure
+WRITE_HOOK( SUPPL, cur3 );						// pointer to current brochure
 
 RESULT( i )
 
@@ -1005,7 +1005,7 @@ EQUATION( "_CI" )
 Canceled investment of firm in consumption-good sector
 */
 
-cur = HOOK( SUPPLIER );							// pointer to current supplier
+cur = HOOK( SUPPL );							// pointer to current supplier
 VS( HOOKS( cur, FIRM1 ), "_Q1e" );				// make sure supplier produced
 h = VS( HOOKS( cur, CLIENT ), "_nCan" );		// canceled machine number
 k = VS( HOOKS( cur, CLIENT ), "_tOrd" );		// time of canceled order
@@ -1069,7 +1069,7 @@ if ( v[2] + v[3] > v[4] )
 		cur = ADDOBJ( "Vint" );					// create new vintage
 		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
 		
-		cur1 = HOOKS( HOOK( SUPPLIER ), FIRM1 );// pointer to supplier
+		cur1 = HOOKS( HOOK( SUPPL ), FIRM1 );	// pointer to supplier
 		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
 		WRITES( cur, "_Avint", VS( cur1, "_Atau" ) );// vintage productivity
 				

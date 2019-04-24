@@ -272,7 +272,7 @@ for ( ; k > 0; --k )
 	WRITE_HOOKS( cur5, FIRM1, cur3 );			// pointer to supplier
 	WRITE_HOOKS( cur5, CLIENT, cur4 );			// pointer to supplier client list
 	WRITE_HOOKS( cur4, BROCH, cur5 );			// pointer to client brochure list
-	WRITE_HOOKS( cur, SUPPLIER, cur5 );			// pointer to current supplier
+	WRITE_HOOKS( cur, SUPPL, cur5 );			// pointer to current supplier
 	
 	// initial capital
 	v[5] = uniform( Phi1, Phi2 ) * Kavg;		// around average capital
@@ -369,18 +369,15 @@ for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 		cur1 = candidate.ptr;					// pointer to current worker
 
 		// candidate not yet hired in this period and offered wage ok?
-		if ( ! VS( cur1, "_justHired" ) && VS( cur1, "_wR" ) <= v[1] )
+		v[2] = VS( cur1, "_employed" );
+		if ( ! ( v[2] && VS( cur1, "_Te" ) == 0 ) && VS( cur1, "_wR" ) <= v[1] )
 		{
 			// already employed? First quit current job
-			if ( VS( cur1, "_employed" ) )
+			if ( v[2] )
 				quit_worker( cur1 );
 
 			// flag hiring and set wage, employer and vintage to be used by worker
-			WRITES( cur1, "_justHired", 1 );
-			WRITES( cur1, "_employed", 2 );		// job in sector 2
-			WRITES( cur1, "_w", v[1] );			// update worker object
-			WRITE_EXTS( cur1, extWorker, employer2, its->ptr );
-			update_worker_vintage( cur1 );		// set vintage
+			hire_worker( cur1, its->ptr, v[1] );// set firm, vintage & wage
 			
 			// add worker to the firm's worker list
 			EXEC_EXTS( cur, extFirm2, workers, push_back, candidate );

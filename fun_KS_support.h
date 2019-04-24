@@ -25,7 +25,85 @@ void shuffle_list( setT *list )
 }
 
 
-// support function for equation 'hires1" and 'hires2'
+// support function to update worker after machine vintage change
+void update_worker_vintage( object *worker )
+{
+	double sV;
+	int sec;
+	object *vint, *firm = HOOKS( worker, EMPL );
+	
+	if ( firm == NULL )							// unemployed or sector 1?
+	{
+		vint = NULL;							// no vintage in use
+		sV = VS( worker->up, "sigma" );			// public skills
+	}
+	else
+	{
+		int learning_mode = VS( worker->up->up, "flagWorkerLBU" );
+		vint = HOOKS( firm, TOPVINT );			// top vintage
+		
+		if ( learning_mode != 0 && learning_mode != 2 )
+		{
+			// start with the vintage-specific public skills
+			int IDvint = VS( vint, "_IDvint" );		// vintage ID
+			sV = V_EXTS( worker->up->up, country, vintProd[ IDvint ].sVp );
+		}
+		else
+			sV = 1;
+	}
+	
+	WRITE_HOOKS( worker, VINT, vint );
+	WRITES( worker, "_sV", sV );
+	WRITES( worker, "_CQ", 0 );					// no production yet
+}
+
+
+// support function to update a worker after hiring
+void hire_worker( object *worker, object *firm, double wage )
+{
+	double sV;
+	int sec;
+	object *vint;
+	
+	WRITE_HOOKS( worker, EMPL, firm );			// save pointer to firm in sec 2
+	WRITE_EXTS( worker, extWorker, employer2, firm );
+	
+	if ( firm == NULL )							// sector 1?
+		sec = 1;								// job in sector 1
+	else
+	{
+		sec = 2;								// job in sector 2
+		update_worker_vintage( worker );		// set current vintage
+	}
+	
+	WRITES( worker, "_employed", sec );
+	WRITES( worker, "_Te", 0 );
+	WRITES( worker, "_w", wage );	
+}
+
+
+// support function to update a worker after firing
+void fire_worker( object *worker )
+{
+	WRITES( worker, "_employed", 0 );			// register fire
+	WRITES( worker, "_Te", 0 );
+	RECALCS( worker, "_w" );					// recalc. wage if already done
+	
+	if ( HOOKS( worker, EMPL ) == NULL )		// sector 1?
+	{
+		
+	}
+	else
+	{
+		WRITE_HOOKS( worker, EMPL, NULL );
+		WRITE_HOOKS( worker, VINT, NULL );
+	}
+	
+	update_worker_vintage( worker );			// reset current vintage
+}
+
+
+// support function to perform worker quitting from current firm
 void quit_worker( object *worker )
 {
 	setT::iterator it;
@@ -59,6 +137,8 @@ void quit_worker( object *worker )
 			EXEC_EXTS( firm, extFirm2, workers, erase, it );
 		}
 	}
+	
+	fire_worker( worker );						// register fire
 }
 
 
@@ -101,7 +181,7 @@ void update_debt2( object *firm, double desired, double loan )
 void send_order( object *firm, int nMach )
 {
 	// find firm entry on supplier client list
-	object *cur = HOOKS( HOOKS( firm, SUPPLIER ), CLIENT );
+	object *cur = HOOKS( HOOKS( firm, SUPPL ), CLIENT );
 	
 	int k = VS( cur, "_tOrd" );					// last order time
 	
@@ -113,39 +193,6 @@ void send_order( object *firm, int nMach )
 	}
 	else
 		INCRS( cur, "_nOrd", nMach );			// increase existing order size
-}
-
-
-// support function to update a worker to use the firm current top machine vintage
-void update_worker_vintage( object *worker )
-{
-	double sV;
-	object *vint;
-	
-	if ( VS( worker, "_employed" ) != 2 )		// unemployed or sector 1?
-	{
-		vint = NULL;							// no vintage in use
-		sV = VS( worker->up, "sigma" );			// public skills
-	}
-	else
-	{
-		int learning_mode = VS( worker->up->up, "flagWorkerLBU" );
-		object *firm = V_EXTS( worker, extWorker, employer2 );// employer
-		vint = HOOKS( firm, TOPVINT );			// top vintage
-		
-		if ( learning_mode != 0 && learning_mode != 2 )
-		{
-			// start with the vintage-specific public skills
-			int IDvint = VS( vint, "_IDvint" );		// vintage ID
-			sV = V_EXTS( worker->up->up, country, vintProd[ IDvint ].sVp );
-		}
-		else
-			sV = 1;
-	}
-	
-	WRITE_HOOKS( worker, VINT, vint );
-	WRITES( worker, "_sV", sV );
-	WRITES( worker, "_CQ", 0 );					// no production yet
 }
 
 
@@ -322,8 +369,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 		if ( fire )								// if marked, process firing
 		{
-			WRITES( worker, "_employed", 0 );	// register fire
-			update_worker_vintage( worker );	// set vintage (none)
+			fire_worker( worker );				// register fire
 			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
 			EXEC_EXTS( firm, extFirm2, workers, erase, it1 );
 			++i;								// scaled equivalent fires

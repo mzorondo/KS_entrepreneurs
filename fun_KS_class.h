@@ -112,18 +112,19 @@ setT::iterator find_elem( setT *blist, int tID )
 #define CLIBHK 1
 #define BROCHHK 2
 #define VINTHK 2
-#define WORKERHK 1
+#define WORKERHK 2
 
 // hooks names
 #define BANK 0				// from Firm1/Firm2 to Bank
 #define BCLIENT 1			// from Firm1/Firm2 to Cli1/Cli2 (in Bank)
-#define SUPPLIER 2			// from Firm2 to Broch (in Firm2)
+#define SUPPL 2				// from Firm2 to Broch (in Firm2)
 #define TOPVINT 3			// from Firm2 to Vint (in Firm2)
 #define FIRM1 0				// from Broch/Cli1 (in Firm2/Bank to Firm1)
 #define FIRM2 0				// from Cli/Cli2 (in Firm1/Bank) to Firm2
 #define CLIENT 1			// from Broch (in Firm2) to Cli (Firm1)
 #define BROCH 1				// from Cli (in Firm1) to Broch (Firm2)
-#define VINT 0				// from Worker to Vint (in Firm2)
+#define EMPL 0				// from Worker to Firm2
+#define VINT 1				// from Worker to Vint (in Firm2)
 
 
 /*======================= OBJECT-LOCATION DEFINITIONS ========================*/

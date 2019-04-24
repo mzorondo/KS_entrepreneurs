@@ -380,7 +380,7 @@ CYCLES( LABSUPL1, cur, "Worker" )
 	if ( VS( cur, "_sT" ) > pow( 1 + tauT, VS( cur, "_age" ) + 1 ) )
 		sTerr.push_back( cur );
 	
-	if ( VS( cur, "_justHired" ) && VS( cur, "_employed" ) == 0 )
+	if ( VS( cur, "_Te" ) > 0 && VS( cur, "_employed" ) == 0 )
 		hirErr.push_back( cur );
 	
 	if ( VS( cur, "_searchProb" ) <= 0 )

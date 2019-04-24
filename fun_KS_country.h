@@ -706,7 +706,7 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITE_HOOKS( cur8, FIRM1, cur6 );			// pointer to supplier
 	WRITE_HOOKS( cur8, CLIENT, cur7 );			// pointer to supplier client list
 	WRITE_HOOKS( cur7, BROCH, cur8 );			// pointer to client brochure list
-	WRITE_HOOKS( cur, SUPPLIER, cur8 );			// pointer to current supplier
+	WRITE_HOOKS( cur, SUPPL, cur8 );			// pointer to current supplier
 	
 	// set first machine vintage
 	cur9 = SEARCHS( cur, "Vint" );
@@ -731,9 +731,10 @@ CYCLES( cur4, cur, "Worker" )
 	v[9] = pow( 1 + tauT0, v[8] - 1 );			// worker tenure skills at t = 0
 	
 	WRITES( cur, "_ID", k );
+	WRITES( cur, "_Tc", Tc );
 	WRITES( cur, "_age", v[8] );
 	WRITES( cur, "_wRes", phiT );				// reservation wage
-	WRITES( cur, "_Tc", Tc );
+	WRITES( cur, "_employed", 0 );
 	WRITELS( cur, "_sV", sV0, -1 );
 	WRITELS( cur, "_sT", v[9], -1 );
 	WRITELS( cur, "_s", sV0 * v[9] / sTavg0, -1 );// compound skills
