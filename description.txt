@@ -235,7 +235,6 @@ Hiring order (parameters flagHireOrder1, flagHireOrder2)
 6 = lower payback period workers first
 7 = old hired workers first
 8 = recent hired workers first
-9 = do not reorder (test only)
 
 Firing order (parameters flagFireOrder1, flagFireOrder2)
 ------------

@@ -65,7 +65,6 @@ struct country
 	
 	// country lists
 	setT firms2wo;								// list of wage offers
-	setT firms1workers;							// pool of sector 1 workers
 	setT firms1candidates;						// queue sector 1 job candidates
 };
 

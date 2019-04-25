@@ -856,7 +856,7 @@ else
 {
 	// handle different wage offer strategies
 	int wOffer = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
-									VS( GRANDPARENT, "flagWageOffer" );
+								   VS( GRANDPARENT, "flagWageOffer" );
 	if ( wOffer == 0 )							// wage premium mode?
 	{
 		if ( h == 0 )							// if entrant
@@ -912,7 +912,7 @@ else
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
 										VS( GRANDPARENT, "flagHireOrder2" );
-		order_workers( hOrder, & P_EXT( extFirm2 ) -> candidates );
+		order_workers( hOrder, OBJ_APPL2, p, & P_EXT( extFirm2 ) -> candidates );
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter

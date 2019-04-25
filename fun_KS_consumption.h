@@ -302,9 +302,11 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_NW2", v[11] );				// firm initial net worth
 	WRITES( cur, "_Deb2", v[11] * Deb20ratio );	// firm initial debt
 		
-	// remove empty vintage instance
-	cur6 = SEARCHS( cur, "Vint" );
+	// remove empty instances
+	cur6 = SEARCHS( cur, "Vint" );			
 	DELETE( cur6 );
+	cur7 = SEARCHS( cur, "Appl2" );
+	DELETE( cur7 );
 }
 
 // update the firm mapping vectors
@@ -341,6 +343,10 @@ As result, the variable contains the total number of hires
 
 VS( CAPSECL1, "hires1" );						// make sure sector 1 is done
 
+v[1] = V( "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) : 
+						 VS( PARENT, "flagWageOffer" );
+v[2] = VS( PARENT, "flagHeterWage" );
+						   
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 setT *offers = & V_EXTS( PARENT, country, firms2wo );// wage offers list
 
@@ -352,15 +358,17 @@ order_offers( h, offers );
 for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 {
 	cur = its->ptr;								// pointer to current firm
-	
-	// sort firm's candidate list according to the defined strategy
-	int hOrder = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
-										 VS( PARENT, "flagHireOrder2" );
-	order_workers( hOrder, & P_EXTS( cur, extFirm2 ) -> candidates );
-
 	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
-	v[1] = VS( cur, "_w2o" );					// current wage offer
+	v[3] = VS( cur, "_w2o" );					// current wage offer
 
+	if ( v[1] == 0 || v[2] == 0 )				// centralized or premium modes?
+	{
+		// sort firm's candidate list according to the defined strategy
+		int hOrder = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
+											 VS( PARENT, "flagHireOrder2" );
+		order_workers( hOrder, OBJ_APPL2, cur, & P_EXTS( cur, extFirm2 ) -> candidates );
+	}
+	
 	// hire the ordered candidates until queue is exhausted
 	h = 0;										// firm hiring counter
 	while ( j > 0 && EXEC_EXTS( cur, extFirm2, candidates, size ) > 0 )
@@ -370,15 +378,15 @@ for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 		cur1 = candidate.ptr;					// pointer to current worker
 
 		// candidate not yet hired in this period and offered wage ok?
-		v[2] = VS( cur1, "_employed" );
-		if ( ! ( v[2] && VS( cur1, "_Te" ) == 0 ) && VS( cur1, "_wR" ) <= v[1] )
+		v[4] = VS( cur1, "_employed" );
+		if ( ! ( v[4] && VS( cur1, "_Te" ) == 0 ) && VS( cur1, "_wR" ) <= v[3] )
 		{
 			// already employed? First quit current job
-			if ( v[2] )
+			if ( v[4] )
 				quit_worker( cur1 );
 
 			// flag hiring and set wage, employer and vintage to be used by worker
-			hire_worker( cur1, 2, its->ptr, v[1] );// set firm, vintage & wage
+			hire_worker( cur1, 2, its->ptr, v[3] );// set firm, vintage & wage
 			
 			// add worker to the firm's worker list
 			EXEC_EXTS( cur, extFirm2, workers, push_back, candidate );

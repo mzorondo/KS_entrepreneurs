@@ -230,8 +230,10 @@ v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 
+///////////////// TO DELETE /////////////////////
 // pointer to workers pool (s.1)
-setT *workers = & V_EXTS( PARENT, country, firms1workers );
+setT workers;
+/////////////////////////////////////////////////
 
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
@@ -241,23 +243,21 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 j = floor( ( VL( "L1", 1 ) - ( v[3] + v[2] ) ) / k );
 
 // order firing list
-update_workers( workers );						// update workers attributes
-order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), workers );
+update_workers( OBJ_WRK1, p, &workers );		// update workers attributes
+order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p, &workers );
 
 // then check firing worker by worker in sector 1 pool
-for ( i = 0, its = workers->begin( ); i < j && its != workers->end( ); )
-{
-	object *worker = its->ptr;
-	its1 = its++;								// save current, points next
-	int Te = VLS( worker, "_Te", 1 ) + 1;
-
-	if ( Te < VS( worker, "_Tc" ) )				// contract not finished?
-		continue;								// go to next worker
-
-	fire_worker( worker );						// register fire
-	workers->erase( its1 );						// remove from workers pool
-	++i;										// scaled equivalent fires
-}
+i = 0;
+CYCLE_SAFE( cur, "Wrk1" )
+	if ( i < j )
+	{
+		cur1 = HOOKS( cur, WORKER );			// pointer to Worker object
+		if ( VLS( cur1, "_Te", 1 ) + 1 < VS( cur1, "_Tc" ) )// contract not over?
+			continue;							// go to next worker
+		
+		fire_worker( cur1 );					// register fire
+		++i;									// scaled equivalent fires
+	}
 
 RESULT( i * k )
 
@@ -282,14 +282,14 @@ setT *candidates = & V_EXTS( PARENT, country, firms1candidates );
 v[1] = VS( CONSECL1, "w2oMax" );
 
 // sort sector 1 candidate list according to the defined mode
-order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), candidates );
+order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), OBJ_APPL1, p, candidates );
 
 // hire the ordered candidates until queue is exhausted
 i = 0;											// counter to hired workers
 while ( j > 0 && candidates->size( ) > 0 )
 {
 	// get the candidate worker object element and a pointer to it
-	setElem candidate = candidates->front();
+	setElem candidate = candidates->front( );
 	cur = candidate.ptr;						// pointer to current worker
 
 	// offered wage ok?
@@ -302,9 +302,6 @@ while ( j > 0 && candidates->size( ) > 0 )
 		// flag hiring and set wage, employer and vintage to be used by worker
 		hire_worker( cur, 1, p, v[1] );			// set firm, vintage & wage
 
-		// add worker to the sector 1 worker pool
-		EXEC_EXTS( PARENT, country, firms1workers, push_back, candidate );
-		
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
@@ -428,13 +425,10 @@ EQUATION( "W1" )
 Total wages paid by firms in capital-good sector
 */
 
-if ( EXEC_EXTS( PARENT, country, firms1workers, size ) <= 0 )
-	END_EQUATION( 0 );							// no worker in sector
-
 v[0] = 0;										// wage accumulator
-for ( its = EXEC_EXTS( PARENT, country, firms1workers, begin ); 
-	  its != EXEC_EXTS( PARENT, country, firms1workers, end ); ++its )
-	v[0] += VS( its->ptr, "_w" );
+
+CYCLE( cur, "Wrk1" )
+	v[0] += VS( HOOKS( cur, WORKER ), "_w" );	// go through all workers
 
 RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
@@ -464,14 +458,12 @@ Average workers compound skills in capital-good sector
 if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 	
-// pointer to workers pool (sector 1)
-setT *workers = & V_EXTS( PARENT, country, firms1workers );
-
 v[0] = i = 0;									// accumulators
-for ( its = workers->begin( ); its != workers->end( ); ++its )
+
+CYCLE( cur, "Wrk1" )
 {
-	v[0] += VS( its->ptr, "_s" );				// worker current compound skills
-	i++;				
+	v[0] += VS( HOOKS( cur, WORKER ), "_s" );	// worker current compound skills
+	++i;				
 }
 
 RESULT( i > 0 ? v[0] / i : VS( LABSUPL1, "sAvg" ) )
@@ -486,13 +478,11 @@ i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
 if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// skills = 1
 	
-// pointer to workers pool (capital-good sector)
-setT *workers = & V_EXTS( PARENT, country, firms1workers );
-
 v[0] = DBL_MAX;									// current minimum
-for ( its = workers->begin( ); its != workers->end( ); ++its )
+
+CYCLE( cur, "Wrk1" )
 {
-	v[1] = VS( its->ptr, "_sT" );				// worker current tenure skills
+	v[1] = VS( HOOKS( cur, WORKER ), "_sT" );	// worker current tenure skills
 	if ( v[1] < v[0] )
 		v[0] = v[1];							// save minimum					
 }
@@ -513,9 +503,8 @@ if ( v[1] == 0 )
 	v[0] =  VS( CONSECL1, "w2avg" );			// use sector 2 wage as proxy
 else
 {
-	for ( its = EXEC_EXTS( PARENT, country, firms1workers, begin ); 
-		  its != EXEC_EXTS( PARENT, country, firms1workers, end ); ++its )
-		v[0] += VS( its->ptr, "_w" );
+	CYCLE( cur, "Wrk1" )
+		v[0] += VS( HOOKS( cur, WORKER ), "_w" );
 	
 	v[0] *= k / v[1];							// compute average
 }

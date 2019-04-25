@@ -94,19 +94,14 @@ k = V( "Lscale" );								// labor scaling
 v[1] = V( "wU" );								// unemployment benefit in t
 
 // first process sector 1 workers pool
-setT *workers = & V_EXTS( PARENT, country, firms1workers );
-for ( i = 0, its = workers->begin( ); its != workers->end( ); )
-{
-	object *worker = its->ptr;
-	its1 = its++;								// save current, points next
-
-	if ( VS( worker, "_w" ) <= v[1] )			// wage under unemp. benefit?
+i = 0;
+CYCLE_SAFE( cur, "Wrk1" )
+	if ( VS( HOOKS( cur, WORKER ), "_w" ) <= v[1] )// wage under unemp. benefit?
 	{
-		fire_worker( worker );					// register quit
-		workers->erase( its1 );					// remove from workers pool
+		fire_worker( HOOKS( cur, WORKER ) );	// register quit
 		++i;									// scaled equivalent fires
 	}
-}
+
 WRITES( CAPSECL1, "quits1", i * k );			// account sector quitting
 
 // then process sector 2 workers firm by firm
@@ -145,19 +140,14 @@ if ( V( "Tr" ) == 0 )							// retirement disabled?
 k = V( "Lscale" );								// labor scaling
 
 // first process sector 1 workers pool
-setT *workers = & V_EXTS( PARENT, country, firms1workers );
-for ( i = 0, its = workers->begin(); its != workers->end(); )
-{
-	object *worker = its->ptr;
-	its1 = its++;								// save current, points next
-
-	if ( VS( worker, "_age" ) == 1 )			// is a "reborn"?
-	{		
-		fire_worker( worker );					// register retirement
-		workers->erase( its1 );					// remove from workers pool
+i = 0;
+CYCLE_SAFE( cur, "Wrk1" )
+	if ( VS( HOOKS( cur, WORKER ), "_age" ) == 1 )// is a "reborn"?
+	{
+		fire_worker( HOOKS( cur, WORKER ) );	// register retirement
 		++i;									// scaled equivalent fires
 	}
-}
+
 WRITES( CAPSECL1, "retires1", i * k );			// account sector retiring
 
 // then process sector 2 workers firm by firm

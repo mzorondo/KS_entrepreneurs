@@ -121,17 +121,7 @@ void quit_worker( object *worker )
 	int k = VS( worker->up, "Lscale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
-	{
-		// get pointer in existing workers pool
-		setT *workers = & V_EXTS( worker->up->up, country, firms1workers );	
-		it = find_elem( workers, ( int ) VS( worker, "_ID" ) );
-		// remove from sector 1 workers pool, if found
-		if ( it != workers->end( ) )
-		{
-			INCRS( SEARCHS( worker->up->up, "Capital" ), "quits1", k );
-			workers->erase( it );
-		}
-	}
+		INCRS( P_EXTS( worker->up->up, country )->capSec, "quits1", k );
 	else										// no: assume sector 2
 	{
 		// get pointer to current employer
@@ -258,14 +248,42 @@ void order_offers( int order, setT *offers )
 #define MODE_IPROT 4							// fire non protected workers
 #define MODE_EXIT 5								// fire all when firm exiting
 
+#define OBJ_WRK1 0								// operate on sector 1 workers
+#define OBJ_WRK2 1								// operate on sector 2 workers
+#define OBJ_APPL1 2								// operate on sector 1 applicants
+#define OBJ_APPL2 3								// operate on sector 2 applicants
+
+const char *wrkName[ ] = { "Wrk1", "Wrk2", "Appl1", "Appl2" }, 
+		   *wName[ ] = { "_w1", "_w2", "_wR1", "_wR2" }, 
+		   *sName[ ] = { "_s1", "_s2", "_sO1", "_sO2" }, 
+		   *wsName[ ] = { "_pb1", "_pb2", "_pbO1", "_pbO2" }, 
+		   *TeName[ ] = { "_Te1", "_Te2", "_TeO1", "_TeO2" }, 
+		   *rndName[ ] = { "_rnd1", "_rnd2", "_rnd1a", "_rnd2a" };		
 
 // update workers attributes in firm' worker list
-void update_workers( setT *workers )
+void update_workers( int obj, object *firm, setT *workers )
 {
+	double w, s;
+	object *wrk, *worker;
+	
+	CYCLES( firm, wrk, wrkName[ obj ] )
+	{
+		worker = HOOKS( wrk, WORKER );			// pointer to current worker
+		w = VS( worker, "_w" );
+		s = VLS( worker, "_s", 1 );
+		
+		WRITES( wrk, wName[ obj ], w );			// copy attributes to bridge obj
+		WRITES( wrk, sName[ obj ], s );
+		WRITES( wrk, wsName[ obj ], w / s );
+		WRITES( wrk, TeName[ obj ], VLS( worker, "_Te", 1 ) );
+		WRITES( wrk, rndName[ obj ], RND );		// random value for sorting
+	}
+	
 	for ( setT::iterator it = workers->begin( ); it != workers->end( ); ++it )
 	{
-		double w = VS( it->ptr, "_w" );
-		double s = VLS( it->ptr, "_s", 1 );
+		w = VS( it->ptr, "_w" );
+		s = VLS( it->ptr, "_s", 1 );
+		
 		it->attr1 = w;							// save wage,
 		it->attr2 = s;							// compound skills,
 		it->attr3 = w / s;						// payback,
@@ -275,40 +293,62 @@ void update_workers( setT *workers )
 
 
 // order firing list for firm in sector 2
-void order_workers( int order, setT *workers )
+void order_workers( int order, int obj, object *firm, setT *workers )
 {
+	char key[ 6 ], dir[ 5 ];
+	
 	switch ( order )
 	{
+		default:
 		case 0:									// random order
+			strcpy( key, rndName[ obj ] );
+			strcpy( dir, "UP" );
 			shuffle_list( workers );
 			break;
 		case 1:									// higher wage first order
+			strcpy( key, wName[ obj ] );
+			strcpy( dir, "DOWN" );
 			workers->sort( descend1 );
 			break;
 		case 2:									// lower wage first order
+			strcpy( key, wName[ obj ] );
+			strcpy( dir, "UP" );
 			workers->sort( ascend1 );
 			break;
 		case 3:									// higher skills first order
+			strcpy( key, sName[ obj ] );
+			strcpy( dir, "DOWN" );
 			workers->sort( descend2 );
 			break;
 		case 4:									// lower skills first order
+			strcpy( key, sName[ obj ] );
+			strcpy( dir, "UP" );
 			workers->sort( ascend2 );
 			break;
 		case 5: 								// higher payback first order
+			strcpy( key, wsName[ obj ] );
+			strcpy( dir, "DOWN" );
 			workers->sort( descend3 );
 			break;
 		case 6: 								// lower payback first order
+			strcpy( key, wsName[ obj ] );
+			strcpy( dir, "UP" );
 			workers->sort( ascend3 );
 			break;
 		case 7:									// old hires first order
+			strcpy( key, TeName[ obj ] );
+			strcpy( dir, "DOWN" );
 			workers->sort( descend4 );
 			break;
 		case 8:									// recent hires first order
+			strcpy( key, TeName[ obj ] );
+			strcpy( dir, "UP" );
 			workers->sort( ascend4 );
 			break;
-		default:								// don't reorder
-			break;
 	}
+	
+if ( obj < 2 )
+	SORTS( firm, wrkName[ obj ], key, dir );	// sort the bridge objects
 }
 
 
@@ -330,8 +370,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
 	// update workers attributes
-	update_workers( & P_EXTS( firm, extFirm2 ) -> workers );
-	order_workers( fOrder, & P_EXTS( firm, extFirm2 ) -> workers );
+	update_workers( OBJ_WRK2, firm , & P_EXTS( firm, extFirm2 ) -> workers );
+	order_workers( fOrder, OBJ_WRK2, firm, & P_EXTS( firm, extFirm2 ) -> workers );
 	
 	// check firing worker by worker: firm desired adjustments
 	for ( it = EXEC_EXTS( firm, extFirm2, workers, begin );
