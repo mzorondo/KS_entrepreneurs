@@ -23,14 +23,6 @@ struct firmRank									// element of pecking order rank
 	object *firm;
 };
 
-typedef pair < int, object * > firmPairT;		// firm-to-object pair template
-typedef map < int, object * > firmMapT;			// firm-to-object map template
-typedef map < int, vintElem > vintMapT;			// ID-to-vintage map template
-typedef list < firmRank > firmLisT;				// ranked-firms list
-
-
-/*===================== LABOR MARKET EXTENSION CLASSES =======================*/
-
 struct setElem									// element of set of objects
 {
 	int ID;										// object ID number
@@ -38,6 +30,10 @@ struct setElem									// element of set of objects
 	double attr1, attr2, attr3, attr4;			// ordering attributes
 };
 
+typedef pair < int, object * > firmPairT;		// firm-to-object pair template
+typedef map < int, object * > firmMapT;			// firm-to-object map template
+typedef map < int, vintElem > vintMapT;			// ID-to-vintage map template
+typedef list < firmRank > firmLisT;				// ranked-firms list
 typedef list < setElem > setT;					// doubly-linked list of element
 
 struct extFirm2									// extensions to Firm2 object
@@ -102,14 +98,14 @@ setT::iterator find_elem( setT *blist, int tID )
 // number of hooks per object type
 #define FIRM1HK 2			// Firm1
 #define FIRM2HK 4			// Firm2
-#define WORKERHK 2			// Worker
-#define CLIBHK 1			// Cli1/Cli2 (in Bank)
+#define WORKERHK 3			// Worker
+#define BCLIHK 1			// Cli1/Cli2 (in Bank)
 #define CLIHK 2				// Cli (in Firm1)
 #define BROCHHK 2			// Broch (in Firm2)
 #define VINTHK 2			// Vint (in Firm2)
-#define WRKSHK 1			// Wrk1/Wrk2 (in Capital/Vint-Firm2)
+#define FWRKHK 1			// Wrk1/Wrk2 (in Capital/Vint (Firm2))
 
-// hooks names
+// hook names
 #define BANK 0				// from Firm1/Firm2 to Bank
 #define BCLIENT 1			// from Firm1/Firm2 to Cli1/Cli2 (in Bank)
 #define SUPPL 2				// from Firm2 to Broch (in Firm2)
@@ -118,8 +114,10 @@ setT::iterator find_elem( setT *blist, int tID )
 #define FIRM2 0				// from Cli/Cli2 (in Firm1/Bank) to Firm2
 #define CLIENT 1			// from Broch (in Firm2) to Cli (Firm1)
 #define BROCH 1				// from Cli (in Firm1) to Broch (Firm2)
+#define WORKER 0			// from Wkr1/Wrkr2 (in Capital/Vint) to Worker
 #define EMPL 0				// from Worker to Firm2
 #define VINT 1				// from Worker to Vint (in Firm2)
+#define FWRK 2				// from Worker to Wkr1/Wrkr2 (in Capital/Vint)
 
 
 /*======================= OBJECT-LOCATION DEFINITIONS ========================*/

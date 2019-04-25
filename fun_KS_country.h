@@ -626,8 +626,8 @@ CYCLES( cur1, cur, "Firm1" )
 	WRITES( cur, "_bank1", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 
-	cur5 = ADDOBJS( cur5, "Cli1" );			// add to bank client list
-	ADDHOOKS( cur5, CLIBHK );
+	cur5 = ADDOBJS( cur5, "Cli1" );				// add to bank client list
+	ADDHOOKS( cur5, BCLIHK );
 	WRITES( cur5, "_IDc1", k );					// update object
 	WRITE_HOOKS( cur5, FIRM1, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
@@ -693,14 +693,14 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITE_HOOKS( cur, BANK, cur5 );
 	
 	cur5 = ADDOBJS( cur5, "Cli2" );				// add to bank client list
-	ADDHOOKS( cur5, CLIBHK );
+	ADDHOOKS( cur5, BCLIHK );
 	WRITES( cur5, "_IDc2", k );					// update object
 	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
 	// draw current machine supplier
 	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
-	cur7 = ADDOBJS( cur6, "Cli" );			// add to supplier client list
+	cur7 = ADDOBJS( cur6, "Cli" );				// add to supplier client list
 	ADDHOOKS( cur7, CLIHK );
 	WRITES( cur7, "_IDc", k );					// update object
 	WRITES( cur7, "_tSel", 1 );

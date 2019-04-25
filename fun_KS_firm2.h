@@ -1106,9 +1106,8 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 			else
 			{
 				// move all workers from this vintage to the newest
-				CYCLE_EXT( its, extFirm2, workers )// run over all firm's workers
-					if ( HOOKS( its->ptr, VINT ) == cur )// vintage being removed?
-						update_worker_vintage( its->ptr );// replace by new vintage
+				CYCLE2_SAFES( cur, cur1, "Wrk2" )		// all workers on vintage
+					update_worker_vintage( HOOKS( cur1, WORKER ), 2, p );
 				
 				DELETE( cur );					// remove vintage from capital
 				k -= i;							// update to do scrapping

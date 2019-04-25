@@ -357,19 +357,33 @@ if ( t == v[1] )
 
 // scan workers for severe problems
 int Tr = VS( LABSUPL1, "Tr" );					// time for retirement
+double Lscale = VS( LABSUPL1, "Lscale" );		// labor scaling factor
 double tauT = VS( LABSUPL1, "tauT" );			// tenure skills acc. factor
 double wMinPol = VS( LABSUPL1, "wMinPol" );		// minimum wage
 double wU = VS( LABSUPL1, "wU" );				// unemployment benefit
 k = v[0] = 0;									// worker accumulator and error flag
-v[4] = v[5] = v[6] = 0;							// accumulators
+v[4] = v[5] = v[6] = v[7] = v[8] = v[10] = 0;	// accumulators
 objVecT Qerr, ageErr, hirErr, srchErr, wzErr, 
-		wlErr, sTerr;							// vectors to save error workers
+		wlErr, sTerr, VintErr;					// vectors to save error workers
 
 CYCLES( LABSUPL1, cur, "Worker" )
 {
 	v[4] += VS( cur, "_Qp" );
 	v[5] += VS( cur, "_Q" );
 	v[6] += VS( cur, "_w" );
+	
+	if ( VS( cur, "_employed" ) > 0 )
+	{
+		if ( HOOKS( cur, EMPL ) == NULL )
+			++v[7];
+		else
+		{
+			++v[8];
+			
+			if ( HOOKS( cur, EMPL ) != HOOKS( cur, VINT )->up )
+				VintErr.push_back( cur );
+		}
+	}
 	
 	if ( VS( cur, "_employed" ) == 2 && VS( cur, "_Qp" ) <= 0 )
 		Qerr.push_back( cur );
@@ -398,6 +412,12 @@ CYCLES( LABSUPL1, cur, "Worker" )
 	++k;
 }
 
+// count worker bridge objects in both sectors
+v[9] = COUNTS( CAPSECL1, "Wrk1" );
+CYCLES( CONSECL1, cur, "Firm2" )
+	CYCLES( cur, cur1, "Vint" )
+		v[10] += COUNTS( cur1, "Wrk2" );
+		
 double Gtrain = VS( LABSUPL1, "Gtrain" );
 double L = VS( LABSUPL1, "L" );
 double Ls = VS( LABSUPL1, "Ls" );
@@ -437,13 +457,17 @@ double wrLogSD = VS( LABSTAL1, "wrLogSD" );
 double wsAvg = VS( LABSTAL1, "wsAvg" );
 double wsLogSD = VS( LABSTAL1, "wsLogSD" );
 
+double L1 = VS( CAPSECL1, "L1" );
 double W1 = VS( CAPSECL1, "W1" );
+double L2 = VS( CONSECL1, "L2" );		// total workers before firm exits
 double Q2e = VS( CONSECL1, "Q2e" );
 double W2 = VS( CONSECL1, "W2" );
 
+v[11] = SUMS( CONSECL1, "_L2" );		// total workers after firm exits
+
 double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, quits, retires, sTsd, 
 					 sVsd, wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, 
-					 wMin, wrLogSD, wsLogSD, W1, Q2e, W2, TuAvg };
+					 wMin, wrLogSD, wsLogSD, L1, W1, L2, Q2e, W2, TuAvg };
 double posit[ ] = { L, Ls, applAvg, sAvg, sTavg, sTmax, sTmin, sVavg, 
 					searchProb, wAvgEmp, wCent, part, w2oMin, wAvgReal, 
 					wGini, wrAvg, wsAvg };
@@ -484,22 +508,34 @@ if ( Ls < L || Ls < Ltrain )
 	v[0] = 1;
 }
 
+if ( L1 != v[7] * Lscale || L1 != v[9] * Lscale )
+{
+	LOG( " INCONSISTENT-LABOR-S1" );
+	v[0] = 2;
+}
+
+if ( L2 < v[8] * Lscale || v[8] != v[10] || v[11] != v[10] * Lscale )
+{
+	LOG( " INCONSISTENT-LABOR-S2" );
+	v[0] = 3;
+}
+
 if ( Us > Ue || Ue > U )
 {
 	LOG( " INCONSISTENT-UNEMPLOYMENT" );
-	v[0] = 2;
+	v[0] = 4;
 }
 
 if ( wzErr.size( ) > 0 )
 {
 	LOG( " ZERO-WAGE-WORKERS(%d)", ( int ) wzErr.size( ) );
-	v[0] = 3;
+	v[0] = 5;
 }
 
 if ( wlErr.size( ) > 0 )
 {
 	LOG( " LOW-WAGE-WORKERS(%d)", ( int ) wlErr.size( ) );
-	v[0] = 4;
+	v[0] = 6;
 }
 
 // labor market
@@ -509,19 +545,19 @@ LOG( "\n   + TeAvg=%g TuAvg=%g applAvg=%.2g quits=%g retires=%g",
 if ( ageErr.size( ) > 0 )
 {
 	LOG( " UNRETIRED-WORKERS(%d)", ( int ) ageErr.size( ) );
-	v[0] = 5;
+	v[0] = 7;
 }
 
 if ( hirErr.size( ) > 0 )
 {
 	LOG( " FAILED-HIRE-WORKERS(%d)", ( int ) hirErr.size( ) );
-	v[0] = 6;
+	v[0] = 8;
 }
 
 if ( srchErr.size( ) > 0 )
 {
 	LOG( " NOT-SEARCH-WORKERS(%d)", ( int ) srchErr.size( ) );
-	v[0] = 7;
+	v[0] = 9;
 }
 
 // productivity and production
@@ -531,19 +567,25 @@ LOG( "\n   + sAvg=%.2g sVavg=%.2g sVsd=%.2g sTavg=%.2g sTsd=%.2g Qp=%.3g Q=%.3g"
 if ( v[5] > v[4] || Q2e > v[4] || Q2e < 0.99 * v[5] || Q2e > 1.01 * v[5] )
 {
 	LOG( " INCONSISTENT-PRODUCTION" );
-	v[0] = 8;
+	v[0] = 10;
 }
 
 if ( Qerr.size( ) > 0 )
 {
 	LOG( " ZERO-PROD-WORKERS(%d)", ( int ) Qerr.size( ) );
-	v[0] = 9;
+	v[0] = 11;
 }
 
 if ( sTerr.size( ) > 0 )
 {
 	LOG( " EXCESS-SKILL-WORKERS(%d)", ( int ) sTerr.size( ) );
-	v[0] = 10;
+	v[0] = 12;
+}
+
+if ( VintErr.size( ) > 0 )
+{
+	LOG( " EXCESS-SKILL-WORKERS(%d)", ( int ) VintErr.size( ) );
+	v[0] = 13;
 }
 
 // wages
@@ -553,13 +595,13 @@ LOG( "\n   + wAvg=%.2g wAvgEmp=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g",
 if ( ( W1 + W2 ) < 0.99 * v[6] || ( W1 + W2 ) > 1.01 * v[6] )
 {
 	LOG( " INCONSISTENT-PAYROLL" );
-	v[0] = 11;
+	v[0] = 14;
 }
 
 if ( wAvg > wAvgEmp || wrAvg < wsAvg )
 {
 	LOG( " INCONSISTENT-WAGES" );
-	v[0] = 12;
+	v[0] = 15;
 }
 
 if ( t == v[2] )

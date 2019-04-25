@@ -115,6 +115,7 @@ CYCLE_SAFE( cur, "Firm1" )
 			
 			// leave supplier lists of sector 2 firms and bank
 			DELETE( HOOKS( cur, BCLIENT ) );
+			
 			CYCLES( cur, cur1, "Cli" )
 				DELETE( HOOKS( cur1, BROCH ) );	// delete from client brochure list
 				
@@ -177,7 +178,7 @@ for ( ; k > 0; --k )
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
 	cur2 = ADDOBJS( cur1, "Cli1" );			// add to bank client list
-	ADDHOOKS( cur2, CLIBHK );
+	ADDHOOKS( cur2, BCLIHK );
 	WRITES( cur2, "_IDc1", i );					// update object
 	WRITE_HOOKS( cur2, FIRM1, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
@@ -285,7 +286,7 @@ order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), candidates );
 
 // hire the ordered candidates until queue is exhausted
 i = 0;											// counter to hired workers
-while ( j > 0 && candidates->size() > 0 )
+while ( j > 0 && candidates->size( ) > 0 )
 {
 	// get the candidate worker object element and a pointer to it
 	setElem candidate = candidates->front();
@@ -299,7 +300,7 @@ while ( j > 0 && candidates->size() > 0 )
 			quit_worker( cur );
 
 		// flag hiring and set wage, employer and vintage to be used by worker
-		hire_worker( cur, NULL, v[1] );			// set firm, vintage & wage
+		hire_worker( cur, 1, p, v[1] );			// set firm, vintage & wage
 
 		// add worker to the sector 1 worker pool
 		EXEC_EXTS( PARENT, country, firms1workers, push_back, candidate );

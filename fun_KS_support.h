@@ -26,23 +26,38 @@ void shuffle_list( setT *list )
 
 
 // support function to update worker after machine vintage change
-void update_worker_vintage( object *worker )
+void update_worker_vintage( object *worker, int sec, object *firm )
 {
+	bool employed = true;
 	double sV;
-	int sec;
-	object *vint, *firm = HOOKS( worker, EMPL );
+	object *vint, *wrk;
 	
-	if ( firm == NULL )							// unemployed or sector 1?
+	// if already has a bridge object, destroy it first
+	if ( HOOKS( worker, FWRK ) != NULL )
+	{
+		DELETE( HOOKS( worker, FWRK ) );
+		WRITE_HOOKS( worker, FWRK, NULL );
+	}
+	
+	// then handle the case at hand, setting vintage and bridge objects
+	if ( sec < 2 )								// unemployed or sector 1?
 	{
 		vint = NULL;							// no vintage in use
 		sV = VS( worker->up, "sigma" );			// public skills
+		
+		if ( sec == 1 )
+		{
+			// add bridge objects between 'Wrk1' (in Capital) to 'Worker' objects
+			wrk = ADDOBJS( firm, "Wrk1" );
+			WRITES( wrk, "_IDw1", VS( worker, "_ID" ) );
+		}
 	}
 	else
 	{
-		int learning_mode = VS( worker->up->up, "flagWorkerLBU" );
+		int flagWorkerLBU = VS( worker->up->up, "flagWorkerLBU" );
 		vint = HOOKS( firm, TOPVINT );			// top vintage
 		
-		if ( learning_mode != 0 && learning_mode != 2 )
+		if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
 		{
 			// start with the vintage-specific public skills
 			int IDvint = VS( vint, "_IDvint" );		// vintage ID
@@ -50,6 +65,17 @@ void update_worker_vintage( object *worker )
 		}
 		else
 			sV = 1;
+		
+		// add bridge-objects between 'Wrk1'/'Wrk2' (in firms) to 'Worker' objects
+		wrk = ADDOBJS( HOOKS( firm, TOPVINT ), "Wrk2" );
+		WRITES( wrk, "_IDw2", VS( worker, "_ID" ) );// register ID
+	}
+	
+	if ( sec > 0 )
+	{
+		ADDHOOKS( wrk, FWRKHK );
+		WRITE_HOOKS( wrk, WORKER, worker );		// pointer to worker from firm
+		WRITE_HOOKS( worker, FWRK, wrk );		// pointer to firm from worker
 	}
 	
 	WRITE_HOOKS( worker, VINT, vint );
@@ -59,25 +85,18 @@ void update_worker_vintage( object *worker )
 
 
 // support function to update a worker after hiring
-void hire_worker( object *worker, object *firm, double wage )
+void hire_worker( object *worker, int sec, object *firm, double wage )
 {
-	double sV;
-	int sec;
-	object *vint;
-	
-	WRITE_HOOKS( worker, EMPL, firm );			// save pointer to firm in sec 2
-	
-	if ( firm == NULL )							// sector 1?
-		sec = 1;								// job in sector 1
-	else
-	{
-		sec = 2;								// job in sector 2
-		update_worker_vintage( worker );		// set current vintage
-	}
-	
 	WRITES( worker, "_employed", sec );
 	WRITES( worker, "_Te", 0 );
 	WRITES( worker, "_w", wage );	
+	
+	if ( sec == 2 )
+		WRITE_HOOKS( worker, EMPL, firm );		// save pointer to firm in sec 2
+	else
+		WRITE_HOOKS( worker, EMPL, NULL );		// no pointer to firm
+
+	update_worker_vintage( worker, sec, firm );	// set current vintage
 }
 
 
@@ -88,17 +107,9 @@ void fire_worker( object *worker )
 	WRITES( worker, "_Te", 0 );
 	RECALCS( worker, "_w" );					// recalc. wage if already done
 	
-	if ( HOOKS( worker, EMPL ) == NULL )		// sector 1?
-	{
-		
-	}
-	else
-	{
-		WRITE_HOOKS( worker, EMPL, NULL );
-		WRITE_HOOKS( worker, VINT, NULL );
-	}
+	WRITE_HOOKS( worker, EMPL, NULL );
 	
-	update_worker_vintage( worker );			// reset current vintage
+	update_worker_vintage( worker, 0, NULL );	// reset current vintage
 }
 
 

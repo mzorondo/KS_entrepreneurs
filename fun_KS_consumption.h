@@ -184,6 +184,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			
 			// leave bank and supplier lists of sector 2 firms
 			DELETE( HOOKS( cur, BCLIENT ) );
+			
 			CYCLES( cur, cur1, "Broch" )
 				DELETE( HOOKS( cur1, CLIENT ) );// delete from supplier client list
 			
@@ -252,15 +253,15 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_bank2", i );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
-	cur2 = ADDOBJS( cur1, "Cli2" );			// add to bank client list
-	ADDHOOKS( cur2, CLIBHK );
+	cur2 = ADDOBJS( cur1, "Cli2" );				// add to bank client list
+	ADDHOOKS( cur2, BCLIHK );
 	WRITES( cur2, "_IDc2", j );					// update object
 	WRITE_HOOKS( cur2, FIRM2, cur );			// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
 	
 	// draw current machine supplier
 	cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );	// draw a supplier
-	cur4 = ADDOBJS( cur3, "Cli" );			// add to supplier client list
+	cur4 = ADDOBJS( cur3, "Cli" );				// add to supplier client list
 	ADDHOOKS( cur4, CLIHK );
 	WRITES( cur4, "_IDc", j );					// update object
 	WRITES( cur4, "_tSel", t );
@@ -268,7 +269,7 @@ for ( ; k > 0; --k )
 	
 	cur5 = SEARCHS( cur, "Broch" );				// add to firm brochure list
 	ADDHOOKS( cur5, BROCHHK );
-	WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );// update object
+	WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );	// update object
 	WRITE_HOOKS( cur5, FIRM1, cur3 );			// pointer to supplier
 	WRITE_HOOKS( cur5, CLIENT, cur4 );			// pointer to supplier client list
 	WRITE_HOOKS( cur4, BROCH, cur5 );			// pointer to client brochure list
@@ -377,7 +378,7 @@ for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 				quit_worker( cur1 );
 
 			// flag hiring and set wage, employer and vintage to be used by worker
-			hire_worker( cur1, its->ptr, v[1] );// set firm, vintage & wage
+			hire_worker( cur1, 2, its->ptr, v[1] );// set firm, vintage & wage
 			
 			// add worker to the firm's worker list
 			EXEC_EXTS( cur, extFirm2, workers, push_back, candidate );
