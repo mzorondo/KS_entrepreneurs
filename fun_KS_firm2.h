@@ -921,8 +921,8 @@ else
 		v[0] = 0;								// highest wage found
 		CYCLE_EXT( its, firm2, candidates )	// run over enough candidates
 		{
-			if ( its->attr1 > v[0] )			// new high wage request?
-				v[0] = its->attr1;				// i-th worker wage
+			if ( its->w > v[0] )			// new high wage request?
+				v[0] = its->w;				// i-th worker wage
 				
 			if ( ++i >= j )
 				break;							// stop when enough workers
@@ -964,9 +964,8 @@ if ( h > 0 )
 v[0] = max( v[0], max( VS( LABSUPL2, "wU" ), VS( LABSUPL2, "wMinPol" ) ) );
 
 // save offer in global offers set
-setElem offer = { .ID = ( int ) V( "_ID2" ), .ptr = p, 
-				  .attr1 = v[0], .attr2 = VL( "_L2", 1 ) };
-EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, offer );
+const wageOffer o = { .offer = v[0], .workers = ( int ) VL( "_L2", 1 ), .firm = p };
+EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, o );
 
 RESULT( v[0] )
 

@@ -173,7 +173,7 @@ for ( ; k > 0; --k )
 	
 	// select associated bank
 	j = VS( FINSECL1, "pickBank" );				// draw bank
-	cur1 = V_EXTS( PARENT, country, banksPtr [ j - 1 ] );// bank object
+	cur1 = V_EXTS( PARENT, country, bankPtr [ j - 1 ] );// bank object
 	WRITES( cur, "_bank1", j );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
@@ -232,7 +232,7 @@ v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 
 ///////////////// TO DELETE /////////////////////
 // pointer to workers pool (s.1)
-setT workers;
+applT workers;
 /////////////////////////////////////////////////
 
 // split possible labor shortage proportionally (to avoid crashes)
@@ -276,7 +276,7 @@ VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
-setT *candidates = & V_EXTS( PARENT, country, firm1candidates );
+applT *candidates = & V_EXTS( PARENT, country, firm1candidates );
 												// pointer to candidates pool
 // get current top wage offered
 v[1] = VS( CONSECL1, "w2oMax" );
@@ -289,22 +289,22 @@ i = 0;											// counter to hired workers
 while ( j > 0 && candidates->size( ) > 0 )
 {
 	// get the candidate worker object element and a pointer to it
-	setElem candidate = candidates->front( );
-	cur = candidate.ptr;						// pointer to current worker
+	const application candidate = candidates->front( );
 
 	// offered wage ok?
-	if ( VS( cur, "_wR" ) <= v[1] )
+	if ( candidate.w <= v[1] )
 	{
 		// already employed? First quit current job
-		if ( VS( cur, "_employed" ) )
-			quit_worker( cur );
+		if ( VS( candidate.wrk, "_employed" ) )
+			quit_worker( candidate.wrk );
 
 		// flag hiring and set wage, employer and vintage to be used by worker
-		hire_worker( cur, 1, p, v[1] );			// set firm, vintage & wage
+		hire_worker( candidate.wrk, 1, p, v[1] );// set firm, vintage & wage
 
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
+	
 	// remove worker from candidate queue
 	candidates->pop_front();
 }

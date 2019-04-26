@@ -8,9 +8,17 @@
  
  ******************************************************************************/
 
-/*================== LABOR SUPPLY (L2) SUPPORT C FUNCTIONS ===================*/
+/*================ FINANCIAL SECTOR (L1) SUPPORT C FUNCTIONS =================*/
 
-// support function to update worker after machine vintage change
+// comparison function for sort method in equation 'cScores'
+
+bool rank_desc_NWtoS( firmRank e1, firmRank e2 ) { return e1.NWtoS > e2.NWtoS; };
+
+
+/*================ LABOR SUPPLY (L1/L2) SUPPORT C FUNCTIONS ==================*/
+
+// update worker after machine vintage change in equation '_K'
+
 void update_worker_vintage( object *worker, int sec, object *firm )
 {
 	bool employed = true;
@@ -69,7 +77,8 @@ void update_worker_vintage( object *worker, int sec, object *firm )
 }
 
 
-// support function to update a worker after hiring
+// update a worker after hiring in equations 'hire1', 'hire2'
+
 void hire_worker( object *worker, int sec, object *firm, double wage )
 {
 	WRITES( worker, "_employed", sec );
@@ -85,7 +94,9 @@ void hire_worker( object *worker, int sec, object *firm, double wage )
 }
 
 
-// support function to update a worker after firing
+// update a worker after firing in equations 'fires1', '_fires2', 'entry2exit', 
+// 'quits', 'retires' 
+
 void fire_worker( object *worker )
 {
 	WRITES( worker, "_employed", 0 );			// register fire
@@ -98,11 +109,10 @@ void fire_worker( object *worker )
 }
 
 
-// support function to perform worker quitting from current firm
+// perform worker quitting from current firm in equations 'hires1', 'hires2'
+
 void quit_worker( object *worker )
 {
-	setT::iterator it;
-	
 	int k = VS( worker->up, "Lscale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
@@ -116,7 +126,8 @@ void quit_worker( object *worker )
 
 /*=================== FIRM LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
-// support functions for equation '_Tax1'
+// update firm debt in equation 'Q1', '_Tax1'
+
 void update_debt1( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
@@ -133,7 +144,8 @@ void update_debt1( object *firm, double desired, double loan )
 }
 
 
-// support functions for equations '_Q2', '_EI', '_SI', '_Tax2'
+// update firm debt in equations '_Q2', '_EI', '_SI', '_Tax2'
+
 void update_debt2( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb2", loan );				// increment firm's debt stock
@@ -149,6 +161,8 @@ void update_debt2( object *firm, double desired, double loan )
 		WRITES( cur, "_TC2free", max( TC2free - loan, 0 ) );
 }
 
+
+// send new machine order in equations '_EI', '_SI'
 
 void send_order( object *firm, int nMach )
 {
@@ -168,76 +182,74 @@ void send_order( object *firm, int nMach )
 }
 
 
-// support function for functions 'order_offers' and 'order_workers'
-void shuffle_list( setT *list )
+// order wage offers in equation 'hires2'
+
+bool wo_asc_wrk( wageOffer e1, wageOffer e2 ) { return e1.workers < e2.workers; };
+bool wo_desc_off( wageOffer e1, wageOffer e2 ) { return e1.offer > e2.offer; };
+
+void shuffle_offers( woLisT *offers )
 {
-	if ( list->size() == 0 )					// prevent empty lists
-		return;
-		
 	// make a copy of the workers list into a vector 
-	vector < setElem > temp( list->size() );
-	copy( list->begin(), list->end(), temp.begin() );
+	vector < wageOffer > temp( offers->size( ) );
+	copy( offers->begin( ), offers->end( ), temp.begin( ) );
 	
 	// shuffle firms to choose hiring order
-	random_shuffle( temp.begin(), temp.end() );
+	random_shuffle( temp.begin( ), temp.end( ) );
 	
 	// and copy it back to a list
-	copy( temp.begin(), temp.end(), list->begin() );
+	copy( temp.begin( ), temp.end( ), offers->begin( ) );
 }
 
-
-// support function for equation 'hires2'
-void order_offers( int order, setT *offers )
+void order_offers( int order, woLisT *offers )
 {
 	int i;
-	setT noWorker;
-	setT::iterator it;
+	woLisT noWorker;
+	woLisT::iterator it;
 	
 	if ( order == 2 || order == 3 )				// no worker firms priority?
 	{
-		offers->sort( ascend2 );				// sort by number of workers
+		offers->sort( wo_asc_wrk );				// sort by number of workers
+		
 		// find first firm with employers
-		for ( i = 0, it = offers->begin(); 
-			  it->attr2 == 0 && it != offers->end(); ++i, ++it );
-		if ( i > 0 && it != offers->end() )		// at least one no worker firm?
+		for ( i = 0, it = offers->begin( ); 
+			  it->workers == 0 && it != offers->end( ); ++i, ++it );
+			  
+		if ( i > 0 && it != offers->end( ) )	// at least one no worker firm?
 			// move no worker firm(s) to separate list
-			noWorker.splice( noWorker.begin(), *offers, offers->begin(), it );
+			noWorker.splice( noWorker.begin( ), *offers, offers->begin( ), it );
 	}
 
 	switch( order )
 	{
 		default:
 		case 0:									// random order
-			shuffle_list( offers );
+			shuffle_offers( offers );
 			break;
+			
 		case 1:									// higher offers first
-			offers->sort( descend1 );			// sort by higher offers first
+			offers->sort( wo_desc_off );			// sort by higher offers first
 			break;
+			
 		case 2:									// no worker first + random
 			
-			shuffle_list( & noWorker );			// shuffle noWorker firm(s)
-			shuffle_list( offers );				// shuffle the rest of the list
+			shuffle_offers( & noWorker );		// shuffle noWorker firm(s)
+			shuffle_offers( offers );			// shuffle the rest of the list
 			// insert the shuffled list of no worker firm(s) at the beginning
 			offers->splice( offers->begin(), noWorker, 
 							noWorker.begin(), noWorker.end() );
 			break;
+			
 		case 3:									// no worker first + higher off.
-			noWorker.sort( descend1 );			// sort noWorker firm(s)
-			offers->sort( descend1 );			// sort the rest of the list
+			noWorker.sort( wo_desc_off );		// sort noWorker firm(s)
+			offers->sort( wo_desc_off );		// sort the rest of the list
 			// insert the shuffled list of no worker firm(s) at the beginning
-			offers->splice( offers->begin(), noWorker, 
-							noWorker.begin(), noWorker.end() );
+			offers->splice( offers->begin( ), noWorker, 
+							noWorker.begin( ), noWorker.end( ) );
 	}
 }
 
 
-// support functions for dealing with worker bridges and lists
-
-#define MODE_ALL 1								// fire all workers
-#define MODE_ADJ 2								// fire only for adjustment
-#define MODE_PBACK 3							// fire negative paybacks
-#define MODE_IPROT 4							// fire non protected workers
-#define MODE_EXIT 5								// fire all when firm exiting
+// update worker attributes in bridge objects in equations 'fires1'
 
 #define OBJ_WRK1 0								// operate on sector 1 workers
 #define OBJ_WRK2 1								// operate on sector 2 workers
@@ -251,8 +263,7 @@ const char *wrkName[ ] = { "Wrk1", "Wrk2", "Appl1", "Appl2" },
 		   *TeName[ ] = { "_Te1", "_Te2", "_TeO1", "_TeO2" }, 
 		   *rndName[ ] = { "_rnd1", "_rnd2", "_rnd1a", "_rnd2a" };		
 
-// update workers attributes in firm's worker bridge object instances
-void update_workers( int obj, object *firm, setT *workers )
+void update_workers( int obj, object *firm, applT *workers )
 {
 	double w, s;
 	object *wrk, *worker;
@@ -272,24 +283,35 @@ void update_workers( int obj, object *firm, setT *workers )
 
 //////////////// TO REMOVE ///////////////
 if ( obj > 1 )
-	for ( setT::iterator it = workers->begin( ); it != workers->end( ); ++it )
+	for ( applT::iterator it = workers->begin( ); it != workers->end( ); ++it )
 	{
-		w = VS( it->ptr, "_w" );
-		s = VLS( it->ptr, "_s", 1 );
+		w = VS( it->wrk, "_w" );
+		s = VLS( it->wrk, "_s", 1 );
 		
-		it->attr1 = w;							// save wage,
-		it->attr2 = s;							// compound skills,
-		it->attr3 = w / s;						// payback,
-		it->attr4 = VLS( it->ptr, "_Te", 1 );	// and time in job to list
+		it->w = w;							// save wage,
+		it->s = s;							// compound skills,
+		it->ws = w / s;						// payback,
+		it->Te = VLS( it->wrk, "_Te", 1 );	// and time in job to list
 	}
 //////////////////////////////////////////
 }
 
 
-// order workers in firm's worker bridge object instances
-void order_workers( int order, int obj, object *firm, setT *workers )
+// update worker attributes in bridge objects in equations 'fires1'
+
+bool appl_asc_w( application e1, application e2 ) { return e1.w < e2.w; };
+bool appl_desc_w( application e1, application e2 ) { return e1.w > e2.w; };
+bool appl_asc_s( application e1, application e2 ) { return e1.s < e2.s; };
+bool appl_desc_s( application e1, application e2 ) { return e1.s > e2.s; };
+bool appl_asc_ws( application e1, application e2 ) { return e1.ws < e2.ws; };
+bool appl_desc_ws( application e1, application e2 ) { return e1.ws > e2.ws; };
+bool appl_asc_Te( application e1, application e2 ) { return e1.Te < e2.Te; };
+bool appl_desc_Te( application e1, application e2 ) { return e1.Te > e2.Te; };
+
+void order_workers( int order, int obj, object *firm, applT *workers )
 {
 	char key[ 6 ], dir[ 5 ];
+	vector < application > temp( workers->size( ) );
 	
 	switch ( order )
 	{
@@ -297,47 +319,54 @@ void order_workers( int order, int obj, object *firm, setT *workers )
 		case 0:									// random order
 			strcpy( key, rndName[ obj ] );
 			strcpy( dir, "UP" );
-			shuffle_list( workers );
+			
+			if ( workers->size( ) == 0 )		// prevent empty lists
+				return;
+				
+			// make a copy of list to a vector, shuffle, and copy back
+			copy( workers->begin( ), workers->end( ), temp.begin( ) );
+			random_shuffle( temp.begin( ), temp.end( ) );
+			copy( temp.begin( ), temp.end( ), workers->begin( ) );
 			break;
 		case 1:									// higher wage first order
 			strcpy( key, wName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( descend1 );
+			workers->sort( appl_desc_w );
 			break;
 		case 2:									// lower wage first order
 			strcpy( key, wName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( ascend1 );
+			workers->sort( appl_asc_w );
 			break;
 		case 3:									// higher skills first order
 			strcpy( key, sName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( descend2 );
+			workers->sort( appl_desc_s );
 			break;
 		case 4:									// lower skills first order
 			strcpy( key, sName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( ascend2 );
+			workers->sort( appl_asc_s );
 			break;
 		case 5: 								// higher payback first order
 			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( descend3 );
+			workers->sort( appl_desc_ws );
 			break;
 		case 6: 								// lower payback first order
 			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( ascend3 );
+			workers->sort( appl_asc_ws );
 			break;
 		case 7:									// old hires first order
 			strcpy( key, TeName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( descend4 );
+			workers->sort( appl_desc_Te );
 			break;
 		case 8:									// recent hires first order
 			strcpy( key, TeName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( ascend4 );
+			workers->sort( appl_asc_Te );
 			break;
 	}
 	
@@ -348,11 +377,13 @@ if ( obj < 2 )
 }
 
 
-// update workers attributes in firm' worker list
-void create_worker_list( int order, object *firm, setT *workers )
+// update workers attributes in firm' worker list and sort it in equation 'fires2'
+
+void create_worker_list( int order, object *firm, applT *workers )
 {
 	double w, s;
 	object *vint, *wrk, *worker;
+	vector < application > temp( workers->size( ) );
 	
 	// copy all workers data to the list
 	CYCLES( firm, vint, "Vint" )
@@ -362,9 +393,9 @@ void create_worker_list( int order, object *firm, setT *workers )
 			w = VS( worker, "_w" );
 			s = VLS( worker, "_s", 1 );
 			
-			const setElem e = { .ID = ( int ) VS( worker, "_ID" ), .ptr = worker, 
-								.attr1 = w, .attr2 = s, .attr3 = w / s,
-								.attr4 = VLS( worker, "_Te", 1 ) };
+			const application e = { .w = w, .s = s, .ws = w / s, 
+									.Te = VLS( worker, "_Te", 1 ), 
+									.wrk = worker };
 			
 			workers->push_back( e );			// copy data to disk
 		}
@@ -372,42 +403,56 @@ void create_worker_list( int order, object *firm, setT *workers )
 	// sort list
 	switch ( order )
 	{
-		default:
 		case 0:									// random order
-			shuffle_list( workers );
+			if ( workers->size( ) == 0 )		// prevent empty lists
+				return;
+
+			// make a copy of list to a vector, shuffle, and copy back
+			copy( workers->begin( ), workers->end( ), temp.begin( ) );
+			random_shuffle( temp.begin( ), temp.end( ) );
+			copy( temp.begin( ), temp.end( ), workers->begin( ) );
 			break;
 		case 1:									// higher wage first order
-			workers->sort( descend1 );
+			workers->sort( appl_desc_w );
 			break;
 		case 2:									// lower wage first order
-			workers->sort( ascend1 );
+			workers->sort( appl_asc_w );
 			break;
 		case 3:									// higher skills first order
-			workers->sort( descend2 );
+			workers->sort( appl_desc_s );
 			break;
 		case 4:									// lower skills first order
-			workers->sort( ascend2 );
+			workers->sort( appl_asc_s );
 			break;
 		case 5: 								// higher payback first order
-			workers->sort( descend3 );
+			workers->sort( appl_desc_ws );
 			break;
 		case 6: 								// lower payback first order
-			workers->sort( ascend3 );
+			workers->sort( appl_asc_ws );
 			break;
 		case 7:									// old hires first order
-			workers->sort( descend4 );
+			workers->sort( appl_desc_Te );
 			break;
 		case 8:									// recent hires first order
-			workers->sort( ascend4 );
+			workers->sort( appl_asc_Te );
+			break;
+		default:								// no sort
 			break;
 	}
 }
 
 
-// realize firing for firm in sector 2
+// realize firing for firm in equation 'fires2'
+
+#define MODE_ALL 1								// fire all workers
+#define MODE_ADJ 2								// fire only for adjustment
+#define MODE_PBACK 3							// fire negative paybacks
+#define MODE_IPROT 4							// fire non protected workers
+#define MODE_EXIT 5								// fire all when firm exiting
+
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
-	setT workers;								// ranked list of workers
+	applT workers;								// ranked list of workers
 	
 	object *cnt = firm->up->up;				// pointers to objects
 	object *lab = V_EXTS( cnt, country, labSup );
@@ -427,12 +472,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	create_worker_list( fOrder, firm, & workers );
 	
 	// check firing worker by worker: firm desired adjustments
-	for ( setT::iterator it = workers.begin( ); it != workers.end( ); ++it )
+	for ( applT::iterator it = workers.begin( ); it != workers.end( ); ++it )
 	{
 		bool fire = false;
 
 		// contract not finished and firm not exiting market?
-		if ( it->attr4 + 1 < VS( it->ptr, "_Tc" ) && mode != MODE_EXIT )
+		if ( it->Te + 1 < VS( it->wrk, "_Tc" ) && mode != MODE_EXIT )
 			continue;						// go to next worker
 			
 		switch ( mode )							// handle different modes
@@ -444,7 +489,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			case MODE_IPROT:					// fire only unprotected
 				if ( *redCap < xsCap )			// not enough fires?
 				{
-					if ( it->attr4 + 1 <= Tp )	// is worker yet unprotected
+					if ( it->Te + 1 <= Tp )	// is worker yet unprotected
 						fire = true;
 				}
 				else
@@ -452,7 +497,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 				break;
 			case MODE_PBACK:					// fire negative paybacks
 				// negative payback (attrib.) or required labor reduction
-				if ( it->attr3 < 0 )
+				if ( it->ws < 0 )
 					fire = true;
 				// no 'break' here, even if payback is positive, fire if excess
 			case MODE_ADJ:						// fire only for adjustment
@@ -467,8 +512,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 		if ( fire )								// if marked, process firing
 		{
-			fire_worker( it->ptr );				// register fire
-			*redCap += VLS( it->ptr, "_Qp", 1 );// potential fired capacity
+			fire_worker( it->wrk );				// register fire
+			*redCap += VLS( it->wrk, "_Qp", 1 );// potential fired capacity
 			++i;								// scaled equivalent fires
 		}
 	}

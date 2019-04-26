@@ -571,10 +571,10 @@ WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
 WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
 
 // reserve space for country-level non-initialized vectors
-EXEC_EXT( country, firms2ptr, reserve, ( int ) F2max );	// sector 2 firm objects
-EXEC_EXT( country, firms2wgtd, reserve, ( int ) F2max );
-EXEC_EXT( country, banksPtr, reserve, ( int ) B );		// bank objects
-EXEC_EXT( country, banksWgtd, reserve, ( int ) B );
+EXEC_EXT( country, firm2ptr, reserve, ( int ) F2max );	// sector 2 firm objects
+EXEC_EXT( country, firm2wgtd, reserve, ( int ) F2max );
+EXEC_EXT( country, bankPtr, reserve, ( int ) B );		// bank objects
+EXEC_EXT( country, bankWgtd, reserve, ( int ) B );
 
 // set LSD objects special initial values and legacy lagged values
 
@@ -622,7 +622,7 @@ CYCLES( cur1, cur, "Firm1" )
 
 	// select associated bank
 	h = VS( cur3, "pickBank" );					// draw bank
-	cur5 = V_EXT( country, banksPtr[ h - 1 ] ); // bank object
+	cur5 = V_EXT( country, bankPtr[ h - 1 ] ); // bank object
 	WRITES( cur, "_bank1", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 
@@ -688,7 +688,7 @@ CYCLES( cur2, cur, "Firm2" )
 	
 	// select associated bank
 	h = VS( cur3, "pickBank" );					// draw bank
-	cur5 = V_EXT( country, banksPtr[ h - 1 ] );	// bank object
+	cur5 = V_EXT( country, bankPtr[ h - 1 ] );	// bank object
 	WRITES( cur, "_bank2", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 	

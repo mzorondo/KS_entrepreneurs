@@ -10,7 +10,7 @@
 
 /*============================= GENERAL CLASSES ==============================*/
 
-struct vintElem									// element of map of vintages
+struct vintage									// element of map of vintages
 {
 	double sVp;									// public skills for vintage
 	double sVavg, sVavgLag;						// average skills for vintage
@@ -19,24 +19,35 @@ struct vintElem									// element of map of vintages
 
 struct firmRank									// element of pecking order rank
 {
-	double NWtoS;
-	object *firm;
+	double NWtoS;								// net-wealth-to-sales ratio
+	object *firm;								// pointer to firm
 };
 
-struct setElem									// element of set of objects
+struct wageOffer								// element of wage offer list
 {
-	int ID;										// object ID number
-	object *ptr;								// pointer to the real object
-	double attr1, attr2, attr3, attr4;			// ordering attributes
+	double offer;								// wage offer value_comp
+	int workers;								// workers in firm
+	object *firm;								// pointer to firm
 };
 
 typedef pair < int, object * > firmPairT;		// firm-to-object pair template
 typedef map < int, object * > firmMapT;			// firm-to-object map template
-typedef map < int, vintElem > vintMapT;			// ID-to-vintage map template
-typedef list < firmRank > firmLisT;				// ranked-firms list
-typedef list < setElem > setT;					// doubly-linked list of element
+typedef set < object * > firmSeT;				// firm-set template
+typedef map < int, vintage > vintMapT;			// ID-to-vintage map template
+typedef list < firmRank > firmLisT;				// ranked-firms list template
+typedef list < wageOffer > woLisT;				// ranked-wage-offer list
 typedef vector < double > dblVecT;				// vector of doubles template
 typedef vector < object * > objVecT;			// vector of objects template
+
+/////////////////// TO REMOVE ///////////////////
+struct application								// element of application list
+{
+	double w, s, ws, Te;						// ordering attributes
+	object *wrk;								// pointer to worker
+};
+
+typedef list < application > applT;				// job-application list
+/////////////////////////////////////////////////
 
 
 /*======================== COUNTRY EXTENSION CLASS ===========================*/
@@ -47,50 +58,32 @@ struct country
 	object *finSec, *capSec, *conSec, *labSup, *macSta, *secSta, *labSta;
 
 	// country speed-up vectors
-	dblVecT banksWgtd;							// m. s. cum. weights in banking
-	dblVecT firms2wgtd;							// m. s. cum. weights in sector 2
-	objVecT banksPtr;							// pointers to banks
-	objVecT firms2ptr;							// pointers to firms in sector 2
+	dblVecT bankWgtd;							// m. s. cum. weights in banking
+	dblVecT firm2wgtd;							// m. s. cum. weights in sector 2
+	objVecT bankPtr;							// pointers to banks
+	objVecT firm2ptr;							// pointers to firms in sector 2
 									
 	// country speed-up maps
-	firmMapT firms2map;							// ID to pointer map for sector 2
+	firmMapT firm2map;							// ID to pointer map for sector 2
 	vintMapT vintProd;							// vintage productivities & skills
 	
 	// country lists
-	setT firm2wo;								// list of wage offers
-	setT firm1candidates;						// queue sector 1 job candidates
+	woLisT firm2wo;								// list of wage offers
+	
+	/////////////////// TO REMOVE ///////////////////
+	applT firm1candidates;						// queue sector 1 job candidates
+	/////////////////////////////////////////////////
 };
 
 
+/////////////////// TO REMOVE ///////////////////
 /*=========================== FIRM EXTENSION CLASS ===========================*/
 
 struct firm2									// extensions to Firm2 object
 {
-	setT candidates;							// set of candidate workers
+	applT candidates;							// set of candidate workers
 };
-
-
-/*============================ SUPPORT FUNCTIONS =============================*/
-
-// set comparison predicates for searching and ordering set/list elements
-bool sameID( setElem el1, setElem el2 ) { return el1.ID == el2.ID; };
-bool ascend1( setElem el1, setElem el2 ) { return el1.attr1 < el2.attr1; };
-bool descend1( setElem el1, setElem el2 ) { return el1.attr1 > el2.attr1; };
-bool ascend2( setElem el1, setElem el2 ) { return el1.attr2 < el2.attr2; };
-bool descend2( setElem el1, setElem el2 ) { return el1.attr2 > el2.attr2; };
-bool ascend3( setElem el1, setElem el2 ) { return el1.attr3 < el2.attr3; };
-bool descend3( setElem el1, setElem el2 ) { return el1.attr3 > el2.attr3; };
-bool ascend4( setElem el1, setElem el2 ) { return el1.attr4 < el2.attr4; };
-bool descend4( setElem el1, setElem el2 ) { return el1.attr4 > el2.attr4; };
-bool descend_rank( firmRank el1, firmRank el2 ) { return el1.NWtoS > el2.NWtoS; };
-
-// define list finder function
-setT::iterator find_elem( setT *blist, int tID )
-{
-	setT::iterator it;
-	for ( it = blist->begin(); it != blist->end() && it->ID != tID; ++it );
-	return it;
-};
+/////////////////////////////////////////////////
 
 
 /*========================= HOOK-RELATED DEFINITIONS =========================*/

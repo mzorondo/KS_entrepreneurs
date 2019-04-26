@@ -30,7 +30,9 @@
 #undef EQ_USER_VARS
 #define EQ_USER_VARS dblVecT::iterator itd, itd1; \
 					 objVecT::iterator ito, ito1; \
-					 setT::iterator its, its1; 	// general purpose iterators
+					 applT::iterator its, its1; \
+					 woLisT::iterator itw, itw1;// general purpose iterators
+//////////////////// TO REMOVE its, its1 ////////////////////////
 
 /*============================ GENERAL EQUATIONS =============================*/
 

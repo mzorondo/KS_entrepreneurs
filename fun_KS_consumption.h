@@ -189,7 +189,7 @@ CYCLE_SAFE( cur, "Firm2" )
 				DELETE( HOOKS( cur1, CLIENT ) );// delete from supplier client list
 			
 			// update firm map before removing LSD object
-			EXEC_EXTS( PARENT, country, firms2map, erase, VS( cur, "_ID2" ) );
+			EXEC_EXTS( PARENT, country, firm2map, erase, VS( cur, "_ID2" ) );
 				
 			DELETE( cur );
 			
@@ -249,7 +249,7 @@ for ( ; k > 0; --k )
 	
 	// select associated bank
 	i = VS( FINSECL1, "pickBank" );				// draw bank
-	cur1 = V_EXTS( PARENT, country, banksPtr[ i - 1 ] );// bank object
+	cur1 = V_EXTS( PARENT, country, bankPtr[ i - 1 ] );// bank object
 	WRITES( cur, "_bank2", i );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
@@ -348,57 +348,60 @@ v[1] = V( "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) :
 v[2] = VS( PARENT, "flagHeterWage" );
 						   
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
-setT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
+woLisT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
 // define the firms order for hiring (random if homogeneous wages)
 h =  VS( PARENT, "flagHeterWage" ) == 0 ? 0 : VS( PARENT, "flagHireSeq" );
 order_offers( h, offers );
 
 // firms hire employees according to the selected hiring order
-for ( i = 0, its = offers->begin( ); its != offers->end( ); ++its )
+for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 {
-	cur = its->ptr;								// pointer to current firm
-	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
-	v[3] = VS( cur, "_w2o" );					// current wage offer
+	j = ceil( VS( itw->firm, "_JO2" ) / k );	// firm's jobs open (scaled)
 
 	if ( v[1] == 0 || v[2] == 0 )				// centralized or premium modes?
 	{
 		// sort firm's candidate list according to the defined strategy
-		int hOrder = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
-											 VS( PARENT, "flagHireOrder2" );
-		order_workers( hOrder, OBJ_APPL2, cur, & P_EXTS( cur, firm2 ) -> candidates );
+		int hOrder = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
+												   VS( PARENT, "flagHireOrder2" );
+		order_workers( hOrder, OBJ_APPL2, itw->firm, 
+					   & P_EXTS( itw->firm, firm2 )->candidates );
 	}
 	
 	// hire the ordered candidates until queue is exhausted
 	h = 0;										// firm hiring counter
-	while ( j > 0 && EXEC_EXTS( cur, firm2, candidates, size ) > 0 )
+	
+	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, candidates, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
-		setElem candidate = EXEC_EXTS( cur, firm2, candidates, front );
-		cur1 = candidate.ptr;					// pointer to current worker
+		const application candidate = EXEC_EXTS( itw->firm, firm2, candidates, front );
 
 		// candidate not yet hired in this period and offered wage ok?
-		v[4] = VS( cur1, "_employed" );
-		if ( ! ( v[4] && VS( cur1, "_Te" ) == 0 ) && VS( cur1, "_wR" ) <= v[3] )
+		v[3] = VS( candidate.wrk, "_employed" );
+		if ( ! ( v[3] && VS( candidate.wrk, "_Te" ) == 0 ) && 
+			 VS( candidate.wrk, "_wR" ) <= itw->offer )
 		{
 			// already employed? First quit current job
-			if ( v[4] )
-				quit_worker( cur1 );
+			if ( v[3] )
+				quit_worker( candidate.wrk );
 
 			// flag hiring and set wage, employer and vintage to be used by worker
-			hire_worker( cur1, 2, its->ptr, v[3] );// set firm, vintage & wage
+			hire_worker( candidate.wrk, 2, itw->firm, itw->offer );
 			
 			++i;								// scaled count hire (total)
 			++h;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
 		}
+		
 		// remove worker from candidate queue
-		EXEC_EXTS( cur, firm2, candidates, pop_front );
+		EXEC_EXTS( itw->firm, firm2, candidates, pop_front );
 	}
-	WRITES( cur, "_hires2", h * k );			// update hires count for firm
-	EXEC_EXTS( cur, firm2, candidates, clear );// clear job application queue
+	
+	WRITES( itw->firm, "_hires2", h * k );		// update hires count for firm
+	EXEC_EXTS( itw->firm, firm2, candidates, clear );// clear application queue
 }
 
+V( "w2oMax" );									// ensure it's computed
 offers->clear( );								// clear offers set
 
 RESULT( i * k )
@@ -914,16 +917,24 @@ RESULT( AVE( "_w2o" ) )							// compute average offered wage
 EQUATION( "w2oMax" )
 /*
 Highest wage offered by a firm in consumption-good sector
+Also updates 'w2oMin'
 */
 
-setT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
+woLisT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
-v[0] = 0;										// current maximum
-for ( its = offers->begin(); its != offers->end(); ++its )
-	if ( its->attr1 > v[0] )
-		v[0] = its->attr1;
+v[0] = 0;										// maximum offer so far
+v[1] = DBL_MAX;									// minimum offer so far
 
-RESULT( v[0] )									// best offer value
+for ( itw = offers->begin( ); itw != offers->end( ); ++itw )
+	if ( itw->offer > v[0] )					// highest so far?
+		v[0] = itw->offer;
+	else
+		if ( itw->offer < v[1] )				// lowest so far?
+			v[1] = itw->offer;
+			
+WRITE( "w2oMin", v[1] );
+
+RESULT( v[0] )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
@@ -967,22 +978,22 @@ Only to be called if firm objects in sector 2 are created or destroyed
 v[1] = V( "f2min" );							// market exit threshold
 
 // clear vectors
-EXEC_EXTS( PARENT, country, firms2ptr, clear );
-EXEC_EXTS( PARENT, country, firms2map, clear );
-EXEC_EXTS( PARENT, country, firms2wgtd, clear );
+EXEC_EXTS( PARENT, country, firm2ptr, clear );
+EXEC_EXTS( PARENT, country, firm2map, clear );
+EXEC_EXTS( PARENT, country, firm2wgtd, clear );
 
 i = 0;											// firm index in vector
 v[0] = v[2] = 0;								// cumulative market share
 
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 {
-	EXEC_EXTS( PARENT, country, firms2ptr, push_back, cur );// pointer to firm
-	EXEC_EXTS( PARENT, country, firms2map, insert, 
+	EXEC_EXTS( PARENT, country, firm2ptr, push_back, cur );// pointer to firm
+	EXEC_EXTS( PARENT, country, firm2map, insert, 
 			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );// save in firm's map
 			   
 	// transform market share
 	v[2] += v[3] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
-	EXEC_EXTS( PARENT, country, firms2wgtd, push_back, v[3] );
+	EXEC_EXTS( PARENT, country, firm2wgtd, push_back, v[3] );
 	
 	++i;
 }
@@ -993,11 +1004,11 @@ v[3] = 1.0 / i;									// fair share
 for ( j = 0; j < i; ++j )
 {
 	if ( v[2] > 0 )								// active firms?
-		v[0] += V_EXTS( PARENT, country, firms2wgtd [ j ] ) / v[2];
+		v[0] += V_EXTS( PARENT, country, firm2wgtd [ j ] ) / v[2];
 	else										// distribute on existing firms
 		v[0] += v[3];							// with same probability 
 	
-	WRITE_EXTS( PARENT, country, firms2wgtd[ j ], min( v[0], 1 ) );
+	WRITE_EXTS( PARENT, country, firm2wgtd[ j ], min( v[0], 1 ) );
 }
 
 RESULT( i )
@@ -1046,4 +1057,10 @@ EQUATION_DUMMY( "w2avgLarg", "" )
 /*
 Average wage paid by largest firm in consumption-good sector
 Updated in 'w2avg'
+*/
+
+EQUATION_DUMMY( "w2oMin", "w2oMax" )
+/*
+Lowest wage offered by a firm in consumption-good sector
+Updated in 'w2oMax'
 */

@@ -100,7 +100,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	if ( ! isfinite( *it ) )
 {
-	LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+	LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 	v[0] = - ( it - all.begin( ) ) - 201;
 }
 	
@@ -263,7 +263,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	if ( ! isfinite( *it ) )
 {
-	LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+	LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 	v[0] = - ( it - all.begin( ) ) - 201;
 }
 
@@ -498,7 +498,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	if ( ! isfinite( *it ) )
 {
-	LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+	LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 	v[0] = - ( it - all.begin( ) ) - 201;
 }
 
@@ -715,7 +715,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	if ( ! isfinite( *it ) )
 {
-	LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+	LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 	v[0] = - ( it - all.begin( ) ) - 201;
 }
 
@@ -934,7 +934,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	if ( ! isfinite( *it ) )
 {
-	LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+	LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 	v[0] = - ( it - all.begin( ) ) - 201;
 }
 
@@ -1185,7 +1185,7 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 		if ( ! isfinite( *it ) )
 	{
-		LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+		LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 		v[0] = - ( it - all.begin( ) ) - 201;
 	}
 
@@ -1372,7 +1372,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 		if ( ! isfinite( *it ) )
 	{
-		LOG( " NON-FINITE-VALUE(%d)", it - all.begin( ) + 1 );
+		LOG( " NON-FINITE-VALUE(%d)", ( int ) ( it - all.begin( ) + 1 ) );
 		v[0] = - ( it - all.begin( ) ) - 201;
 	}
 

@@ -662,21 +662,6 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
 
 
-EQUATION( "w2oMin" )
-/*
-Lowest wage offered by a firm in consumption-good sector
-*/
-
-setT *offers = & V_EXTS( GRANDPARENT, country, firm2wo );// wage offers list
-
-v[0] = DBL_MAX;									// current maximum
-for ( its = offers->begin(); its != offers->end(); ++its )
-	if ( its->attr1 < v[0] )
-		v[0] = its->attr1;						// worse offer value yet
-
-RESULT( v[0] )
-
-
 EQUATION( "w2realPosChg" )
 /*
 Weighted average real wage paid by post-change firms in consumption-good sector

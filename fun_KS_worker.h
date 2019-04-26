@@ -73,8 +73,8 @@ else
 	WRITE( "_discouraged", 0 );					// not discouraged
 
 // apply to each queue, until all are done, skipping repeated firms
-setT targetFirms;								// set of target firms
-dblVecT *weight = & V_EXTS( GRANDPARENT, country, firms2wgtd );// firms weights
+firmSeT targetFirms;							// set of target firms
+dblVecT *weight = & V_EXTS( GRANDPARENT, country, firm2wgtd );// firms weights
 i = 0; 											// number of iterations limiter
 j = weight->size( );							// number of operating firms
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
@@ -84,21 +84,11 @@ while ( targetFirms.size( ) < ( unsigned int ) h )
 	// in practice, it draws firms with probability proportional to m.s.
 	itd = upper_bound( weight->begin( ), weight->end( ), RND );
 
-	// calculate position (index) in the array (same as firm ID - 1)
-	int firm = itd - weight->begin( ) + 1;
-	
 	// target firm pointer
-	cur1 = V_EXTS( GRANDPARENT, country, firms2ptr[ firm - 1 ] );
+	cur1 = V_EXTS( GRANDPARENT, country, firm2ptr[ itd - weight->begin( ) ] );
 	
-	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer
-	{
-		// add firm to targets list
-		const setElem target = { .ID = firm, .ptr = cur1, .attr1 = 0 };
-		targetFirms.push_back( target );
-		
-		// but remove previous instance if firm is repeated
-		targetFirms.unique( sameID );
-	}
+	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer		
+		targetFirms.insert( cur1 );				// add firm to targets list
 	
 	++i;										// count iterations
 	if ( i > j || weight->at( 0 ) >= 1 )		// probably too few firms?
@@ -108,9 +98,8 @@ while ( targetFirms.size( ) < ( unsigned int ) h )
 // set application as a list item
 v[5] = V( "_wR" );
 v[6] = VL( "_s", 1 );
-const setElem applic = { .ID = ( int ) V( "_ID" ), .ptr = p, .attr1 = v[5], 
-						 .attr2 = v[6], .attr3 = v[5] / v[6],
-						 .attr4 = VL( "_Te", 1 ) };
+const application applic = { .w = v[5], .s = v[6], .ws = v[5] / v[6], 
+							 .Te = VL( "_Te", 1 ), .wrk = p };
 
 // apply to setor 1 if not there			 
 if ( h > 0 && k != 1 )							
@@ -120,9 +109,10 @@ if ( h > 0 && k != 1 )
 // insert worker application in the selected firms' queues (if any)
 v[7] = targetFirms.size( );						// number of applications
 if ( v[7] > 0 )
-	for( its = targetFirms.begin( ); its != targetFirms.end( ); ++its )
+	for( firmSeT::iterator it = targetFirms.begin( ); 
+		 it != targetFirms.end( ); ++it )
 		// add application to the job queue of corresponding firm in sector 2
-		EXEC_EXTS( its->ptr, firm2, candidates, push_back, applic );
+		EXEC_EXTS( ( *it ), firm2, candidates, push_back, applic );
 
 RESULT( v[7] )
 

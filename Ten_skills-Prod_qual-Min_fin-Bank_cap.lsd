@@ -428,6 +428,7 @@ Label Root
 			Var: w2avgLarg
 			Var: w2oAvg
 			Var: w2oMax
+			Var: w2oMin
 
 		}
 
@@ -599,7 +600,6 @@ Label Root
 				Var: TuAvg
 				Var: V
 				Var: part
-				Var: w2oMin
 				Var: w2realPosChg
 				Var: w2realPreChg
 				Var: wAvgReal
@@ -1085,6 +1085,7 @@ Var: w2avg 1 n + n n	1
 Var: w2avgLarg 0 n + n n
 Var: w2oAvg 1 s + n n	1
 Var: w2oMax 0 n + n n
+Var: w2oMin 0 n + n n
 
 Object: Firm2 C	200
 Param: _ID2 0 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1355,7 +1356,6 @@ Var: L2v 0 n + n n
 Var: TuAvg 0 s + n n
 Var: V 0 s + n p
 Var: part 0 s + n n
-Var: w2oMin 0 n + n n
 Var: w2realPosChg 0 s + n n
 Var: w2realPreChg 0 s + n n
 Var: wAvgReal 0 n + n n
@@ -3674,6 +3674,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_w2oMin
+Lowest wage offered by a firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Object_Firm2
 Consumption-good firm object
 
@@ -5338,12 +5344,6 @@ END_DESCRIPTION
 Variable_part
 Participation rate of the work force
 Employed workers plus looking for jobs over labor force
-_INIT_
-
-END_DESCRIPTION
-
-Variable_w2oMin
-Lowest wage offered by a firm in consumption-good sector
 _INIT_
 
 END_DESCRIPTION

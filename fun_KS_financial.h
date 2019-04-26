@@ -212,8 +212,8 @@ CYCLES( CONSECL1, cur, "Firm2" )						// build ranking for sector 2
 }
 
 // order rankings in descending order
-rank1.sort( descend_rank );
-rank2.sort( descend_rank );
+rank1.sort( rank_desc_NWtoS );
+rank2.sort( rank_desc_NWtoS );
 
 h = i = rank1.size( );									// # of firms in sector 1
 j = 0; 													// firm counter
@@ -251,8 +251,8 @@ choosing a bank
 */
 
 // clear vectors
-EXEC_EXTS( PARENT, country, banksPtr, clear );
-EXEC_EXTS( PARENT, country, banksWgtd, clear );
+EXEC_EXTS( PARENT, country, bankPtr, clear );
+EXEC_EXTS( PARENT, country, bankWgtd, clear );
 
 // add-up market share
 i = 0;													// bank index in vector
@@ -260,10 +260,10 @@ v[0] = v[1] = 0;										// cumulative market share
 
 CYCLE( cur, "Bank" )
 {
-	EXEC_EXTS( PARENT, country, banksPtr, push_back, cur );// pointer to bank
+	EXEC_EXTS( PARENT, country, bankPtr, push_back, cur );// pointer to bank
 	
 	v[1] += v[2] = max( VS( cur, "_fd" ), 0 );
-	EXEC_EXTS( PARENT, country, banksWgtd, push_back, v[2] );
+	EXEC_EXTS( PARENT, country, bankWgtd, push_back, v[2] );
 	
 	++i;
 }
@@ -271,8 +271,8 @@ CYCLE( cur, "Bank" )
 // rescale the shares to 1 (just in case) and accumulate them
 for ( j = 0; j < i; ++j )
 {
-	v[0] += V_EXTS( PARENT, country, banksWgtd[ j ] ) / v[1];
-	WRITE_EXTS( PARENT, country, banksWgtd[ j ], min( v[0], 1 ) );
+	v[0] += V_EXTS( PARENT, country, bankWgtd[ j ] ) / v[1];
+	WRITE_EXTS( PARENT, country, bankWgtd[ j ], min( v[0], 1 ) );
 }
 
 RESULT( i )
@@ -286,7 +286,7 @@ of banks
 
 //V( "banksMaps" );										// ensure vector updated
 
-dblVecT *weight = & V_EXTS( PARENT, country, banksWgtd );// bank weights
+dblVecT *weight = & V_EXTS( PARENT, country, bankWgtd );// bank weights
 
 // see which bank is in the RND position for accumulated market share
 // in practice, it draws banks with probability proportional to m.s.

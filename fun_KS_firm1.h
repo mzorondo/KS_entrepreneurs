@@ -157,7 +157,7 @@ Number of new client firms in the period.
 Also creates the client-supplier connecting objects.
 */
 
-firmMapT firms = V_EXTS( GRANDPARENT, country, firms2map );// list with all firms
+firmMapT firms = V_EXTS( GRANDPARENT, country, firm2map );// list with all firms
 h = firms.size( );								// number of firms in sector 2
 k = V( "_HC" );									// number of historical clients
 j = V( "_ID1" );								// current firm ID
