@@ -660,7 +660,7 @@ if ( V( "_life2cycle" ) > 0 )					// operating firm?
 	
 	// pick the appropriate firing rule
 	int fRule = V( "_postChg" ) ? VS( GRANDPARENT, "flagFireRuleChg" ) : 
-								   VS( GRANDPARENT, "flagFireRule" );
+								  VS( GRANDPARENT, "flagFireRule" );
 	switch ( fRule )
 	{
 		case 0:									// never fire (exc. retirement)
@@ -776,11 +776,13 @@ Equal to the average of the log tenure skills of workers
 */
 
 v[0] = i = 0;									// accumulators
-CYCLE_EXT( its, extFirm2, workers )				// run through all employees
-{
-	v[0] += VS( its->ptr, "_sT" );
-	i++;
-}
+
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		v[0] += VS( HOOKS( cur1, WORKER ), "_sT" );
+		++i;
+	}
 
 RESULT( i > 0 ? v[0] / i : 1 )
 
@@ -844,7 +846,7 @@ Wage offer to workers in queue of firm in consumption-good sector
 
 if ( V( "_dL2d" ) <= 0 )						// nobody to hire?
 {
-	EXEC_EXT( extFirm2, candidates, clear );	// clear existing applic. queue
+	EXEC_EXT( firm2, candidates, clear );	// clear existing applic. queue
 	END_EQUATION( VLS( PARENT, "w2oAvg", 1 ) );	// minimum pro-forma offer
 }
 	
@@ -911,13 +913,13 @@ else
 												// number of workers (scaled)
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
-										VS( GRANDPARENT, "flagHireOrder2" );
-		order_workers( hOrder, OBJ_APPL2, p, & P_EXT( extFirm2 ) -> candidates );
+									   VS( GRANDPARENT, "flagHireOrder2" );
+		order_workers( hOrder, OBJ_APPL2, p, & P_EXT( firm2 ) -> candidates );
 
 		// search candidates set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
 		v[0] = 0;								// highest wage found
-		CYCLE_EXT( its, extFirm2, candidates )	// run over enough candidates
+		CYCLE_EXT( its, firm2, candidates )	// run over enough candidates
 		{
 			if ( its->attr1 > v[0] )			// new high wage request?
 				v[0] = its->attr1;				// i-th worker wage
@@ -964,7 +966,7 @@ v[0] = max( v[0], max( VS( LABSUPL2, "wU" ), VS( LABSUPL2, "wMinPol" ) ) );
 // save offer in global offers set
 setElem offer = { .ID = ( int ) V( "_ID2" ), .ptr = p, 
 				  .attr1 = v[0], .attr2 = VL( "_L2", 1 ) };
-EXEC_EXTS( GRANDPARENT, country, firms2wo, push_back, offer );
+EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, offer );
 
 RESULT( v[0] )
 
@@ -1138,7 +1140,12 @@ Result is scaled according to the defined scale
 
 VS( PARENT, "hires2" );							// make sure hiring done
 
-RESULT( EXEC_EXT( extFirm2, workers, size ) * VS( LABSUPL2, "Lscale" ) )
+i = 0;
+
+CYCLE( cur, "Vint" )
+	i += COUNTS( cur, "Wrk2" );
+	
+RESULT( i * VS( LABSUPL2, "Lscale" ) )
 
 
 EQUATION( "_L2d" )
@@ -1241,8 +1248,9 @@ VS( PARENT, "hires2" );							// ensure hires are done
 
 v[0] = 0;										// accumulator
 
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-	v[0] += VS( its->ptr, "_Qp" );				// add worker current potential
+CYCLE( cur, "Vint" )							// run over all vintage's workers
+	CYCLES( cur, cur1, "Wrk2" )
+		v[0] += VS( HOOKS( cur1, WORKER ), "_Qp" );// add current potential
 
 RESULT( v[0] )
 
@@ -1255,8 +1263,9 @@ consumption-good sector
 
 v[0] = 0;										// accumulator
 
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-	v[0] += VLS( its->ptr, "_Qp", 1 );			// add worker existing potential
+CYCLE( cur, "Vint" )							// run over all vintage's workers
+	CYCLES( cur, cur1, "Wrk2" )
+		v[0] += VLS( HOOKS( cur1, WORKER ), "_Qp", 1 );// add existing potential
 
 RESULT( v[0] )
 
@@ -1286,12 +1295,11 @@ EQUATION( "_W2" )
 Total wages paid by firm in sector 2
 */
 
-if ( EXEC_EXT( extFirm2, workers, size ) <= 0 )	// no worker in firm?
-	END_EQUATION( 0 );
-
 v[0] = 0;										// wage accumulator
-CYCLE_EXT( its, extFirm2, workers )				// run through all employees
-	v[0] += VS( its->ptr, "_w" );				// adding wages
+
+CYCLE( cur, "Vint" )							// run through all employees
+	CYCLES( cur, cur1, "Wrk2" )
+		v[0] += VS( HOOKS( cur1, WORKER ), "_w" );// adding wages
 
 RESULT( v[0] * VS( LABSUPL2, "Lscale" ) )		// consider labor scaling
 
@@ -1389,13 +1397,16 @@ i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 	
-v[0] = DBL_MAX;									// current minimum
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-{
-	v[1] = VS( its->ptr, "_sT" );				// worker current skills
-	if ( v[1] < v[0] )
-		v[0] = v[1];							// keep minimum					
-}
+v[0] = DBL_MAX;		
+							// current minimum
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		v[1] = VS( HOOKS( cur1, WORKER ), "_sT" );
+		
+		if ( v[1] < v[0] )
+			v[0] = v[1];						// keep minimum					
+	}
 
 RESULT( v[0] == DBL_MAX ? CURRENT : v[0] )		// handle the no worker case
 
@@ -1409,11 +1420,13 @@ if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no learning ?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = i = 0;									// accumulators
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-{
-	v[0] += VS( its->ptr, "_s" );				// add worker compound skills
-	i++;
-}
+
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		v[0] += VS( HOOKS( cur1, WORKER ), "_s" );
+		++i;
+	}
 
 RESULT( ( i > 0 ) ? v[0] / i : 1 )				// handle the no worker case
 
@@ -1423,19 +1436,17 @@ EQUATION( "_w2avg" )
 Average wage paid by firm in consumption-good sector
 */
 
-j = EXEC_EXT( extFirm2, workers, size );		// workers in firm
+v[0] = i = 0;									// accumulators
 
-if ( j == 0 ) 									// if no worker in firm
-	v[0] = VLS( PARENT, "w2avg", 1 );			// use sector average
-else
-{
-	v[0] = 0;									// wage accumulator
-	CYCLE_EXT( its, extFirm2, workers )			// run through all employees
-		v[0] += VS( its->ptr, "_w" );			// adding wages
-	v[0] /= j;
-}
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		v[0] += VS( HOOKS( cur1, WORKER ), "_w" );
+		++i;
+	}
 
-RESULT( v[0] )
+
+RESULT( i > 0 ? v[0] / i : VLS( PARENT, "w2avg", 1 ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

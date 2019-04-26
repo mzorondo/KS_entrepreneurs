@@ -652,7 +652,7 @@ k = V( "lastID2" ) + 1;
 CYCLES( cur2, cur, "Firm2" )
 {	
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, extFirm2 );					// allocate extended data
+	ADDEXTS( cur, firm2 );					// allocate extended data
 	
 	// initial number of machines and net wealth
 	v[6] = Phi1 + RND * ( Phi2 - Phi1 );		// firm random multiple on avg

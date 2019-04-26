@@ -8,22 +8,7 @@
  
  ******************************************************************************/
 
-/*================== MARKET LEVEL (L1) SUPPORT C FUNCTIONS ===================*/
-
-// support function for functions 'order_offers' and 'order_workers'
-void shuffle_list( setT *list )
-{
-	if ( list->size() == 0 )					// prevent empty lists
-		return;
-	// make a copy of the workers list into a vector 
-	vector < setElem > temp( list->size() );
-	copy( list->begin(), list->end(), temp.begin() );
-	// shuffle firms to choose hiring order
-	random_shuffle( temp.begin(), temp.end() );
-	// and copy it back to a list
-	copy( temp.begin(), temp.end(), list->begin() );
-}
-
+/*================== LABOR SUPPLY (L2) SUPPORT C FUNCTIONS ===================*/
 
 // support function to update worker after machine vintage change
 void update_worker_vintage( object *worker, int sec, object *firm )
@@ -121,21 +106,9 @@ void quit_worker( object *worker )
 	int k = VS( worker->up, "Lscale" );			// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
-		INCRS( P_EXTS( worker->up->up, country )->capSec, "quits1", k );
+		INCRS( V_EXTS( worker->up->up, country, capSec ), "quits1", k );
 	else										// no: assume sector 2
-	{
-		// get pointer to current employer
-		object *firm = HOOKS( worker, EMPL );
-		// get pointer in current employer workers list
-		it = find_elem( &( P_EXTS( firm, extFirm2 )->workers ), 
-						( int ) VS( worker, "_ID" ) );
-		// remove from previous employer's workers list, if found
-		if ( it != EXEC_EXTS( firm, extFirm2, workers, end ) )
-		{
-			INCRS( firm, "_quits2", k );
-			EXEC_EXTS( firm, extFirm2, workers, erase, it );
-		}
-	}
+		INCRS( HOOKS( worker, EMPL ), "_quits2", k );
 	
 	fire_worker( worker );						// register fire
 }
@@ -195,6 +168,24 @@ void send_order( object *firm, int nMach )
 }
 
 
+// support function for functions 'order_offers' and 'order_workers'
+void shuffle_list( setT *list )
+{
+	if ( list->size() == 0 )					// prevent empty lists
+		return;
+		
+	// make a copy of the workers list into a vector 
+	vector < setElem > temp( list->size() );
+	copy( list->begin(), list->end(), temp.begin() );
+	
+	// shuffle firms to choose hiring order
+	random_shuffle( temp.begin(), temp.end() );
+	
+	// and copy it back to a list
+	copy( temp.begin(), temp.end(), list->begin() );
+}
+
+
 // support function for equation 'hires2'
 void order_offers( int order, setT *offers )
 {
@@ -240,7 +231,7 @@ void order_offers( int order, setT *offers )
 }
 
 
-// support functions for equations 'fires1' and '_fires2'
+// support functions for dealing with worker bridges and lists
 
 #define MODE_ALL 1								// fire all workers
 #define MODE_ADJ 2								// fire only for adjustment
@@ -260,7 +251,7 @@ const char *wrkName[ ] = { "Wrk1", "Wrk2", "Appl1", "Appl2" },
 		   *TeName[ ] = { "_Te1", "_Te2", "_TeO1", "_TeO2" }, 
 		   *rndName[ ] = { "_rnd1", "_rnd2", "_rnd1a", "_rnd2a" };		
 
-// update workers attributes in firm' worker list
+// update workers attributes in firm's worker bridge object instances
 void update_workers( int obj, object *firm, setT *workers )
 {
 	double w, s;
@@ -278,7 +269,9 @@ void update_workers( int obj, object *firm, setT *workers )
 		WRITES( wrk, TeName[ obj ], VLS( worker, "_Te", 1 ) );
 		WRITES( wrk, rndName[ obj ], RND );		// random value for sorting
 	}
-	
+
+//////////////// TO REMOVE ///////////////
+if ( obj > 1 )
 	for ( setT::iterator it = workers->begin( ); it != workers->end( ); ++it )
 	{
 		w = VS( it->ptr, "_w" );
@@ -289,10 +282,11 @@ void update_workers( int obj, object *firm, setT *workers )
 		it->attr3 = w / s;						// payback,
 		it->attr4 = VLS( it->ptr, "_Te", 1 );	// and time in job to list
 	}
+//////////////////////////////////////////
 }
 
 
-// order firing list for firm in sector 2
+// order workers in firm's worker bridge object instances
 void order_workers( int order, int obj, object *firm, setT *workers )
 {
 	char key[ 6 ], dir[ 5 ];
@@ -347,43 +341,98 @@ void order_workers( int order, int obj, object *firm, setT *workers )
 			break;
 	}
 	
+//////////////// TO REMOVE ///////////////
 if ( obj < 2 )
+//////////////////////////////////////////
 	SORTS( firm, wrkName[ obj ], key, dir );	// sort the bridge objects
+}
+
+
+// update workers attributes in firm' worker list
+void create_worker_list( int order, object *firm, setT *workers )
+{
+	double w, s;
+	object *vint, *wrk, *worker;
+	
+	// copy all workers data to the list
+	CYCLES( firm, vint, "Vint" )
+		CYCLES( vint, wrk, "Wrk2" )
+		{
+			worker = HOOKS( wrk, WORKER );		// pointer to current worker
+			w = VS( worker, "_w" );
+			s = VLS( worker, "_s", 1 );
+			
+			const setElem e = { .ID = ( int ) VS( worker, "_ID" ), .ptr = worker, 
+								.attr1 = w, .attr2 = s, .attr3 = w / s,
+								.attr4 = VLS( worker, "_Te", 1 ) };
+			
+			workers->push_back( e );			// copy data to disk
+		}
+
+	// sort list
+	switch ( order )
+	{
+		default:
+		case 0:									// random order
+			shuffle_list( workers );
+			break;
+		case 1:									// higher wage first order
+			workers->sort( descend1 );
+			break;
+		case 2:									// lower wage first order
+			workers->sort( ascend1 );
+			break;
+		case 3:									// higher skills first order
+			workers->sort( descend2 );
+			break;
+		case 4:									// lower skills first order
+			workers->sort( ascend2 );
+			break;
+		case 5: 								// higher payback first order
+			workers->sort( descend3 );
+			break;
+		case 6: 								// lower payback first order
+			workers->sort( ascend3 );
+			break;
+		case 7:									// old hires first order
+			workers->sort( descend4 );
+			break;
+		case 8:									// recent hires first order
+			workers->sort( ascend4 );
+			break;
+	}
 }
 
 
 // realize firing for firm in sector 2
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
-	setT::iterator it, it1;						// iterators to list sets	
-	object *cur = firm->up->up;					// pointers to objects
-	object *cur3 = SEARCHS( cur, "Labor" );
+	setT workers;								// ranked list of workers
+	
+	object *cnt = firm->up->up;				// pointers to objects
+	object *lab = V_EXTS( cnt, country, labSup );
+	
 	int i = 0;									// fired workers counter
-	int k = VS( cur3, "Lscale" );				// labor scaling
 	*redCap = 0;								// reduced capacity accumulator
-	xsCap *= 1 - VS( cur3, "theta" );			// create slack (extra workers)
-	int Tp = VS( cur3, "Tp" );					// time for protected workers
+	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
+	int Tp = VS( lab, "Tp" );					// time for protected workers
 	
 	// order workers to fire according firm preference
-	int fOrder = VS( firm, "_postChg" ) ? VS( cur, "flagFireOrder2Chg" ) : 
-										   VS( cur, "flagFireOrder2" );
+	int fOrder = VS( firm, "_postChg" ) ? VS( cnt, "flagFireOrder2Chg" ) : 
+										  VS( cnt, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
-	// update workers attributes
-	update_workers( OBJ_WRK2, firm , & P_EXTS( firm, extFirm2 ) -> workers );
-	order_workers( fOrder, OBJ_WRK2, firm, & P_EXTS( firm, extFirm2 ) -> workers );
+		
+	// create sorted list of workers according to the chosen attributes
+	create_worker_list( fOrder, firm, & workers );
 	
 	// check firing worker by worker: firm desired adjustments
-	for ( it = EXEC_EXTS( firm, extFirm2, workers, begin );
-		  it != EXEC_EXTS( firm, extFirm2, workers, end ); )
+	for ( setT::iterator it = workers.begin( ); it != workers.end( ); ++it )
 	{
 		bool fire = false;
-		object *worker = it->ptr;
-		it1 = it++;								// save current, points next
-		int Te = VLS( worker, "_Te", 1 ) + 1;
 
 		// contract not finished and firm not exiting market?
-		if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
+		if ( it->attr4 + 1 < VS( it->ptr, "_Tc" ) && mode != MODE_EXIT )
 			continue;						// go to next worker
 			
 		switch ( mode )							// handle different modes
@@ -395,7 +444,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			case MODE_IPROT:					// fire only unprotected
 				if ( *redCap < xsCap )			// not enough fires?
 				{
-					if ( Te <= Tp )				// is worker yet unprotected
+					if ( it->attr4 + 1 <= Tp )	// is worker yet unprotected
 						fire = true;
 				}
 				else
@@ -418,13 +467,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 		if ( fire )								// if marked, process firing
 		{
-			fire_worker( worker );				// register fire
-			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
-			EXEC_EXTS( firm, extFirm2, workers, erase, it1 );
+			fire_worker( it->ptr );				// register fire
+			*redCap += VLS( it->ptr, "_Qp", 1 );// potential fired capacity
 			++i;								// scaled equivalent fires
 		}
 	}
 
 	done:
-	return i * k;
+	return i * VS( lab, "Lscale" );
 }

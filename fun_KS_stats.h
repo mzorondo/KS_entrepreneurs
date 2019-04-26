@@ -667,7 +667,7 @@ EQUATION( "w2oMin" )
 Lowest wage offered by a firm in consumption-good sector
 */
 
-setT *offers = & V_EXTS( GRANDPARENT, country, firms2wo );// wage offers list
+setT *offers = & V_EXTS( GRANDPARENT, country, firm2wo );// wage offers list
 
 v[0] = DBL_MAX;									// current maximum
 for ( its = offers->begin(); its != offers->end(); ++its )
@@ -805,18 +805,15 @@ Income includes wages and bonuses.
 */
 
 int scale = VS( LABSUPL2, "Lscale" );			// workers per object
-h = i = j = k = 0;
+i = k = 0;
 v[1] = v[2] = v[3] = v[4] = 0;
 v[11] = v[12] = v[13] = v[14] = 0;
 v[21] = v[22] = v[23] = v[24] = 0;
 v[5] = v[15] = v[25] = DBL_MAX;					// minimum registers
 
-CYCLES( LABSUPL2, cur, "Worker" )				// count scaled workers
-	++j;
-CYCLES( CAPSECL2, cur, "Firm1" )				// count firms (after entry-exit)
-	++h;
-CYCLES( CONSECL2, cur, "Firm2" )
-	++h;
+j = COUNTS( LABSUPL2, "Worker" );				// count scaled workers
+h = COUNTS( CAPSECL2, "Firm1" );				// count firms (after entry-exit)
+h += COUNTS( CONSECL2, "Firm2" );
 h += j * scale;									// number of worker+firm objects
 	
 double *rank1 = new double[ j ];				// allocate space for rank
@@ -953,11 +950,14 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 
 v[0] = v[1] = 0;
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-{
-	v[1] += v[2] = VS( its->ptr, "_Q" );		// worker current production
-	v[0] += VS( its->ptr, "_sT" ) * v[2] ;		// add worker potential
-}
+
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		cur2 = HOOKS( cur1, WORKER );
+		v[1] += v[2] = VS( cur2, "_Q" );		// worker current production
+		v[0] += VS( cur2, "_sT" ) * v[2] ;		// add worker potential
+	}
 	
 RESULT( v[1] == 0 ? 0 : v[0] / v[1] )			// handle the no production case
 
@@ -972,11 +972,14 @@ if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = v[1] = 0;
-CYCLE_EXT( its, extFirm2, workers )				// run over all firm's workers
-{
-	v[1] += v[2] = VS( its->ptr, "_Q" );		// worker current production
-	v[0] += VS( its->ptr, "_sV" ) * v[2] ;		// add worker potential
-}
+
+CYCLE( cur, "Vint" )
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		cur2 = HOOKS( cur1, WORKER );
+		v[1] += v[2] = VS( cur2, "_Q" );		// worker current production
+		v[0] += VS( cur2, "_sV" ) * v[2] ;		// add worker potential
+	}
 
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {

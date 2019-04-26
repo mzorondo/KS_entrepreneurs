@@ -8,7 +8,7 @@
  
  ******************************************************************************/
 
-/*================== INDUSTRIAL MARKETS EXTENSION CLASSES ====================*/
+/*============================= GENERAL CLASSES ==============================*/
 
 struct vintElem									// element of map of vintages
 {
@@ -35,18 +35,11 @@ typedef map < int, object * > firmMapT;			// firm-to-object map template
 typedef map < int, vintElem > vintMapT;			// ID-to-vintage map template
 typedef list < firmRank > firmLisT;				// ranked-firms list
 typedef list < setElem > setT;					// doubly-linked list of element
-
-struct extFirm2									// extensions to Firm2 object
-{
-	setT candidates;							// set of candidate workers
-	setT workers;								// set of effective workers
-};
+typedef vector < double > dblVecT;				// vector of doubles template
+typedef vector < object * > objVecT;			// vector of objects template
 
 
 /*======================== COUNTRY EXTENSION CLASS ===========================*/
-
-typedef vector < double > dblVecT;				// vector of doubles template
-typedef vector < object * > objVecT;			// vector of objects template
 
 struct country
 {
@@ -64,8 +57,16 @@ struct country
 	vintMapT vintProd;							// vintage productivities & skills
 	
 	// country lists
-	setT firms2wo;								// list of wage offers
-	setT firms1candidates;						// queue sector 1 job candidates
+	setT firm2wo;								// list of wage offers
+	setT firm1candidates;						// queue sector 1 job candidates
+};
+
+
+/*=========================== FIRM EXTENSION CLASS ===========================*/
+
+struct firm2									// extensions to Firm2 object
+{
+	setT candidates;							// set of candidate workers
 };
 
 

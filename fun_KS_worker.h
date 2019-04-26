@@ -114,7 +114,7 @@ const setElem applic = { .ID = ( int ) V( "_ID" ), .ptr = p, .attr1 = v[5],
 
 // apply to setor 1 if not there			 
 if ( h > 0 && k != 1 )							
-	EXEC_EXTS( GRANDPARENT, country, firms1candidates, push_back, applic );	
+	EXEC_EXTS( GRANDPARENT, country, firm1candidates, push_back, applic );	
 												// sector 1 queue pool
 
 // insert worker application in the selected firms' queues (if any)
@@ -122,7 +122,7 @@ v[7] = targetFirms.size( );						// number of applications
 if ( v[7] > 0 )
 	for( its = targetFirms.begin( ); its != targetFirms.end( ); ++its )
 		// add application to the job queue of corresponding firm in sector 2
-		EXEC_EXTS( its->ptr, extFirm2, candidates, push_back, applic );
+		EXEC_EXTS( its->ptr, firm2, candidates, push_back, applic );
 
 RESULT( v[7] )
 

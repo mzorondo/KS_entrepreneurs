@@ -239,7 +239,7 @@ for ( ; k > 0; --k )
 	cur = ADDOBJ( "Firm2" );					// add object, don't recalc in t
 	j = INCR( "lastID2", 1 );					// firm ID
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, extFirm2 );					// allocate extended data
+	ADDEXTS( cur, firm2 );					// allocate extended data
 	WRITES( cur, "_ID2", j );					// save firm ID
 	WRITES( cur, "_t2ent", t );					// save time of entry
 	WRITES( cur, "_life2cycle", 0 );			// mark as pre-operational firm
@@ -348,14 +348,14 @@ v[1] = V( "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) :
 v[2] = VS( PARENT, "flagHeterWage" );
 						   
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
-setT *offers = & V_EXTS( PARENT, country, firms2wo );// wage offers list
+setT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
 // define the firms order for hiring (random if homogeneous wages)
 h =  VS( PARENT, "flagHeterWage" ) == 0 ? 0 : VS( PARENT, "flagHireSeq" );
 order_offers( h, offers );
 
 // firms hire employees according to the selected hiring order
-for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
+for ( i = 0, its = offers->begin( ); its != offers->end( ); ++its )
 {
 	cur = its->ptr;								// pointer to current firm
 	j = ceil( VS( cur, "_JO2" ) / k );			// firm's jobs open (scaled)
@@ -366,15 +366,15 @@ for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
 											 VS( PARENT, "flagHireOrder2" );
-		order_workers( hOrder, OBJ_APPL2, cur, & P_EXTS( cur, extFirm2 ) -> candidates );
+		order_workers( hOrder, OBJ_APPL2, cur, & P_EXTS( cur, firm2 ) -> candidates );
 	}
 	
 	// hire the ordered candidates until queue is exhausted
 	h = 0;										// firm hiring counter
-	while ( j > 0 && EXEC_EXTS( cur, extFirm2, candidates, size ) > 0 )
+	while ( j > 0 && EXEC_EXTS( cur, firm2, candidates, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
-		setElem candidate = EXEC_EXTS( cur, extFirm2, candidates, front );
+		setElem candidate = EXEC_EXTS( cur, firm2, candidates, front );
 		cur1 = candidate.ptr;					// pointer to current worker
 
 		// candidate not yet hired in this period and offered wage ok?
@@ -388,18 +388,15 @@ for ( i = 0, its = offers->begin(); its != offers->end(); ++its )
 			// flag hiring and set wage, employer and vintage to be used by worker
 			hire_worker( cur1, 2, its->ptr, v[3] );// set firm, vintage & wage
 			
-			// add worker to the firm's worker list
-			EXEC_EXTS( cur, extFirm2, workers, push_back, candidate );
-			
 			++i;								// scaled count hire (total)
 			++h;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
 		}
 		// remove worker from candidate queue
-		EXEC_EXTS( cur, extFirm2, candidates, pop_front );
+		EXEC_EXTS( cur, firm2, candidates, pop_front );
 	}
 	WRITES( cur, "_hires2", h * k );			// update hires count for firm
-	EXEC_EXTS( cur, extFirm2, candidates, clear );// clear job application queue
+	EXEC_EXTS( cur, firm2, candidates, clear );// clear job application queue
 }
 
 offers->clear( );								// clear offers set
@@ -919,7 +916,7 @@ EQUATION( "w2oMax" )
 Highest wage offered by a firm in consumption-good sector
 */
 
-setT *offers = & V_EXTS( PARENT, country, firms2wo );// wage offers list
+setT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
 v[0] = 0;										// current maximum
 for ( its = offers->begin(); its != offers->end(); ++its )

@@ -108,20 +108,18 @@ WRITES( CAPSECL1, "quits1", i * k );			// account sector quitting
 j = 0;
 CYCLES( CONSECL1, cur, "Firm2" )
 {
-	for ( h = 0, its = EXEC_EXTS( cur, extFirm2, workers, begin );
-		  its != EXEC_EXTS( cur, extFirm2, workers, end ); )
-	{
-		object *worker = its->ptr;
-		its1 = its++;							// save current, points next
-
-		if ( VS( worker, "_w" ) <= v[1] )		// wage under unemp. benefit?
-		{
-			fire_worker( worker );				// register quit
-			EXEC_EXTS( cur, extFirm2, workers, erase, its1 );
-			++h;								// scaled equivalent fires
-		}
-	}
+	h = 0;
+	
+	CYCLES( cur, cur1, "Vint" )
+		CYCLE_SAFES( cur1, cur2, "Wrk2" )
+			if ( VS( HOOKS( cur2, WORKER ), "_w" ) <= v[1] )// under unemp. ben.?
+			{
+				fire_worker( HOOKS( cur2, WORKER ) );
+				++h;
+			}
+	
 	WRITES( cur, "_quits2", h * k );			// account firm quitting
+	
 	j += h;
 }
 
@@ -141,6 +139,7 @@ k = V( "Lscale" );								// labor scaling
 
 // first process sector 1 workers pool
 i = 0;
+
 CYCLE_SAFE( cur, "Wrk1" )
 	if ( VS( HOOKS( cur, WORKER ), "_age" ) == 1 )// is a "reborn"?
 	{
@@ -152,24 +151,24 @@ WRITES( CAPSECL1, "retires1", i * k );			// account sector retiring
 
 // then process sector 2 workers firm by firm
 j = 0;
+
 CYCLES( CONSECL1, cur, "Firm2" )
 {
-	for ( h = 0, its = EXEC_EXTS( cur, extFirm2, workers, begin );
-		  its != EXEC_EXTS( cur, extFirm2, workers, end ); )
-	{
-		object *worker = its->ptr;
-		its1 = its++;							// save current, points next
-
-		if ( VS( worker, "_age" ) == 1 )		// is a "reborn"?
-		{		
-			fire_worker( worker );				// register retirement
-			EXEC_EXTS( cur, extFirm2, workers, erase, its1 );
-			++h;								// scaled equivalent fires
-		}
-	}
+	h = 0;
+	
+	CYCLES( cur, cur1, "Vint" )
+		CYCLE_SAFES( cur1, cur2, "Wrk2" )
+			if ( VS( HOOKS( cur2, WORKER ), "_age" ) == 1 )// is a "reborn"?
+			{
+				fire_worker( HOOKS( cur2, WORKER ) );
+				++h;
+			}
+	
 	WRITES( cur, "_retires2", h * k );			// account firm retiring
+	
 	j += h;
 }
+
 WRITES( CONSECL1, "retires2", j * k );			// account sector retiring
 
 RESULT( ( i + j ) * k )

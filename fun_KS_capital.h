@@ -276,7 +276,7 @@ VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
-setT *candidates = & V_EXTS( PARENT, country, firms1candidates );
+setT *candidates = & V_EXTS( PARENT, country, firm1candidates );
 												// pointer to candidates pool
 // get current top wage offered
 v[1] = VS( CONSECL1, "w2oMax" );
