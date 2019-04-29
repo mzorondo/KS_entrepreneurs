@@ -230,11 +230,6 @@ v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 
-///////////////// TO DELETE /////////////////////
-// pointer to workers pool (s.1)
-applT workers;
-/////////////////////////////////////////////////
-
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// apply scaling factor
@@ -243,8 +238,8 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 j = floor( ( VL( "L1", 1 ) - ( v[3] + v[2] ) ) / k );
 
 // order firing list
-update_workers( OBJ_WRK1, p, &workers );		// update workers attributes
-order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p, &workers );
+update_workers( OBJ_WRK1, p );					// update workers attributes
+order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p );
 
 // then check firing worker by worker in sector 1 pool
 i = 0;
@@ -276,20 +271,20 @@ VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
 j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
-applT *candidates = & V_EXTS( PARENT, country, firm1candidates );
-												// pointer to candidates pool
+appLisT *appl = & V_EXTS( PARENT, country, firm1appl );
+												// pointer to applications pool
 // get current top wage offered
 v[1] = VS( CONSECL1, "w2oMax" );
 
 // sort sector 1 candidate list according to the defined mode
-order_workers( ( int ) VS( PARENT, "flagHireOrder1" ), OBJ_APPL1, p, candidates );
+order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
 
-// hire the ordered candidates until queue is exhausted
+// hire the ordered applications until queue is exhausted
 i = 0;											// counter to hired workers
-while ( j > 0 && candidates->size( ) > 0 )
+while ( j > 0 && appl->size( ) > 0 )
 {
 	// get the candidate worker object element and a pointer to it
-	const application candidate = candidates->front( );
+	const application candidate = appl->front( );
 
 	// offered wage ok?
 	if ( candidate.w <= v[1] )
@@ -306,10 +301,10 @@ while ( j > 0 && candidates->size( ) > 0 )
 	}
 	
 	// remove worker from candidate queue
-	candidates->pop_front();
+	appl->pop_front();
 }
 
-candidates->clear( );							// clear job application queue
+appl->clear( );									// clear job application queue
 
 RESULT( i * k )
 

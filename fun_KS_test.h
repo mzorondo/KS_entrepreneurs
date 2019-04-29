@@ -1278,7 +1278,7 @@ if ( t == v[1] )
 	{
 		firms2 = fopen( TEST2FILE, "w" );		// (re)create the file
 		fprintf( firms2, "%s,%s,%s,%s\n",		// file header
-				 "t,ID2,t2ent,Broch,Vint,Appl",
+				 "t,ID2,t2ent,Broch,Vint",
 				 "Kd,Kavb,EId,SId,EI,SI,CI,K,Q2d,Q2,Q2e,L2d,L2,c2,s2avg",
 				 "Pi2,NW2,Deb2,Deb2max,cred2,cred2c",
 				 "mu2,p2,D2,S2,f2,N" );
@@ -1301,8 +1301,6 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	
 	v[7] = COUNTS( cur, "Broch" );
 	v[8] = COUNTS( cur, "Vint" );
-	v[9] = COUNTS( cur, "Appl2" );
-	
 	
 	double _Kavb = VS( cur, "_Kavb" );
 	double _SId = VS( cur, "_SId" );
@@ -1351,9 +1349,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		prevK[ k ] = 0;
 	}
 	
-	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g #Appl=%g:", t, j, h, 
-		 v[7], v[8], v[9] );
-	fprintf( firms2, "%d,%d,%d,%g,%g,%g", t, j, h, v[7], v[8], v[9] );
+	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g:", t, j, h, 
+		 v[7], v[8] );
+	fprintf( firms2, "%d,%d,%d,%g,%g", t, j, h, v[7], v[8] );
 	
 	for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 		if ( nonNeg[ i ] < 0 )

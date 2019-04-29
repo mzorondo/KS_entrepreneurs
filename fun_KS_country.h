@@ -645,8 +645,6 @@ INIT_TSEARCHTS( cur1, "Firm1", k - 1 );			// prepare turbo search (indexing)
 // remove empty instances on 'Firm1'
 cur7 = SEARCHS( cur1, "Wrk1" );
 DELETE( cur7 );
-cur8 = SEARCHS( cur1, "Appl1" );
-DELETE( cur8 );
 
 k = V( "lastID2" ) + 1;
 CYCLES( cur2, cur, "Firm2" )
@@ -723,8 +721,6 @@ CYCLES( cur2, cur, "Firm2" )
 	
 	// remove empty instances
 	cur5 = SEARCHS( cur9, "Wrk2" );				// 'Wrk2' on 'Vint'
-	DELETE( cur5 );
-	cur5 = SEARCHS( cur, "Appl2" );				// 'Appl2' on 'Firm2'
 	DELETE( cur5 );
 
 	++k;

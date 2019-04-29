@@ -30,24 +30,21 @@ struct wageOffer								// element of wage offer list
 	object *firm;								// pointer to firm
 };
 
-typedef pair < int, object * > firmPairT;		// firm-to-object pair template
-typedef map < int, object * > firmMapT;			// firm-to-object map template
-typedef set < object * > firmSeT;				// firm-set template
-typedef map < int, vintage > vintMapT;			// ID-to-vintage map template
-typedef list < firmRank > firmLisT;				// ranked-firms list template
-typedef list < wageOffer > woLisT;				// ranked-wage-offer list
-typedef vector < double > dblVecT;				// vector of doubles template
-typedef vector < object * > objVecT;			// vector of objects template
-
-/////////////////// TO REMOVE ///////////////////
 struct application								// element of application list
 {
 	double w, s, ws, Te;						// ordering attributes
 	object *wrk;								// pointer to worker
 };
 
-typedef list < application > applT;				// job-application list
-/////////////////////////////////////////////////
+typedef pair < int, object * > firmPairT;		// firm-to-object pair template
+typedef map < int, object * > firmMapT;			// firm-to-object map template
+typedef set < object * > firmSeT;				// firm-set template
+typedef map < int, vintage > vintMapT;			// ID-to-vintage map template
+typedef list < firmRank > firmLisT;				// ranked-firms list template
+typedef list < wageOffer > woLisT;				// ranked-wage-offer list
+typedef list < application > appLisT;				// job-application list
+typedef vector < double > dblVecT;				// vector of doubles template
+typedef vector < object * > objVecT;			// vector of objects template
 
 
 /*======================== COUNTRY EXTENSION CLASS ===========================*/
@@ -69,21 +66,16 @@ struct country
 	
 	// country lists
 	woLisT firm2wo;								// list of wage offers
-	
-	/////////////////// TO REMOVE ///////////////////
-	applT firm1candidates;						// queue sector 1 job candidates
-	/////////////////////////////////////////////////
+	appLisT firm1appl;							// sector 1 job applications
 };
 
 
-/////////////////// TO REMOVE ///////////////////
 /*=========================== FIRM EXTENSION CLASS ===========================*/
 
 struct firm2									// extensions to Firm2 object
 {
-	applT candidates;							// set of candidate workers
+	appLisT appl;									// firm job applications
 };
-/////////////////////////////////////////////////
 
 
 /*========================= HOOK-RELATED DEFINITIONS =========================*/

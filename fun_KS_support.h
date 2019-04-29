@@ -249,21 +249,74 @@ void order_offers( int order, woLisT *offers )
 }
 
 
-// update worker attributes in bridge objects in equations 'fires1'
+// sort job applications in equations 'hires1', 'hires2'
+
+bool appl_asc_w( application e1, application e2 ) { return e1.w < e2.w; };
+bool appl_desc_w( application e1, application e2 ) { return e1.w > e2.w; };
+bool appl_asc_s( application e1, application e2 ) { return e1.s < e2.s; };
+bool appl_desc_s( application e1, application e2 ) { return e1.s > e2.s; };
+bool appl_asc_ws( application e1, application e2 ) { return e1.ws < e2.ws; };
+bool appl_desc_ws( application e1, application e2 ) { return e1.ws > e2.ws; };
+bool appl_asc_Te( application e1, application e2 ) { return e1.Te < e2.Te; };
+bool appl_desc_Te( application e1, application e2 ) { return e1.Te > e2.Te; };
+
+void order_applications( int order, appLisT *appls )
+{
+	if ( appls->size( ) == 0 )					// prevent empty lists
+		return;
+				
+	vector < application > temp( appls->size( ) );
+	
+	switch ( order )
+	{
+		default:
+		case 0:									// random order
+			// make a copy of list to a vector, shuffle, and copy back
+			copy( appls->begin( ), appls->end( ), temp.begin( ) );
+			random_shuffle( temp.begin( ), temp.end( ) );
+			copy( temp.begin( ), temp.end( ), appls->begin( ) );
+			break;
+		case 1:									// higher wage first order
+			appls->sort( appl_desc_w );
+			break;
+		case 2:									// lower wage first order
+			appls->sort( appl_asc_w );
+			break;
+		case 3:									// higher skills first order
+			appls->sort( appl_desc_s );
+			break;
+		case 4:									// lower skills first order
+			appls->sort( appl_asc_s );
+			break;
+		case 5: 								// higher payback first order
+			appls->sort( appl_desc_ws );
+			break;
+		case 6: 								// lower payback first order
+			appls->sort( appl_asc_ws );
+			break;
+		case 7:									// old hires first order
+			appls->sort( appl_desc_Te );
+			break;
+		case 8:									// recent hires first order
+			appls->sort( appl_asc_Te );
+			break;
+	}
+}
+
+
+// update worker attributes in bridge objects in equation 'fires1'
 
 #define OBJ_WRK1 0								// operate on sector 1 workers
 #define OBJ_WRK2 1								// operate on sector 2 workers
-#define OBJ_APPL1 2								// operate on sector 1 applicants
-#define OBJ_APPL2 3								// operate on sector 2 applicants
 
-const char *wrkName[ ] = { "Wrk1", "Wrk2", "Appl1", "Appl2" }, 
-		   *wName[ ] = { "_w1", "_w2", "_wR1", "_wR2" }, 
-		   *sName[ ] = { "_s1", "_s2", "_sO1", "_sO2" }, 
-		   *wsName[ ] = { "_pb1", "_pb2", "_pbO1", "_pbO2" }, 
-		   *TeName[ ] = { "_Te1", "_Te2", "_TeO1", "_TeO2" }, 
-		   *rndName[ ] = { "_rnd1", "_rnd2", "_rnd1a", "_rnd2a" };		
+const char *wrkName[ ] = { "Wrk1", "Wrk2" }, 
+		   *wName[ ] = { "_w1", "_w2" }, 
+		   *sName[ ] = { "_s1", "_s2" }, 
+		   *wsName[ ] = { "_pb1", "_pb2" }, 
+		   *TeName[ ] = { "_Te1", "_Te2" }, 
+		   *rndName[ ] = { "_rnd1", "_rnd2" };		
 
-void update_workers( int obj, object *firm, applT *workers )
+void update_workers( int obj, object *firm )
 {
 	double w, s;
 	object *wrk, *worker;
@@ -280,38 +333,14 @@ void update_workers( int obj, object *firm, applT *workers )
 		WRITES( wrk, TeName[ obj ], VLS( worker, "_Te", 1 ) );
 		WRITES( wrk, rndName[ obj ], RND );		// random value for sorting
 	}
-
-//////////////// TO REMOVE ///////////////
-if ( obj > 1 )
-	for ( applT::iterator it = workers->begin( ); it != workers->end( ); ++it )
-	{
-		w = VS( it->wrk, "_w" );
-		s = VLS( it->wrk, "_s", 1 );
-		
-		it->w = w;							// save wage,
-		it->s = s;							// compound skills,
-		it->ws = w / s;						// payback,
-		it->Te = VLS( it->wrk, "_Te", 1 );	// and time in job to list
-	}
-//////////////////////////////////////////
 }
 
 
 // update worker attributes in bridge objects in equations 'fires1'
 
-bool appl_asc_w( application e1, application e2 ) { return e1.w < e2.w; };
-bool appl_desc_w( application e1, application e2 ) { return e1.w > e2.w; };
-bool appl_asc_s( application e1, application e2 ) { return e1.s < e2.s; };
-bool appl_desc_s( application e1, application e2 ) { return e1.s > e2.s; };
-bool appl_asc_ws( application e1, application e2 ) { return e1.ws < e2.ws; };
-bool appl_desc_ws( application e1, application e2 ) { return e1.ws > e2.ws; };
-bool appl_asc_Te( application e1, application e2 ) { return e1.Te < e2.Te; };
-bool appl_desc_Te( application e1, application e2 ) { return e1.Te > e2.Te; };
-
-void order_workers( int order, int obj, object *firm, applT *workers )
+void order_workers( int order, int obj, object *firm )
 {
 	char key[ 6 ], dir[ 5 ];
-	vector < application > temp( workers->size( ) );
 	
 	switch ( order )
 	{
@@ -319,67 +348,48 @@ void order_workers( int order, int obj, object *firm, applT *workers )
 		case 0:									// random order
 			strcpy( key, rndName[ obj ] );
 			strcpy( dir, "UP" );
-			
-			if ( workers->size( ) == 0 )		// prevent empty lists
-				return;
-				
-			// make a copy of list to a vector, shuffle, and copy back
-			copy( workers->begin( ), workers->end( ), temp.begin( ) );
-			random_shuffle( temp.begin( ), temp.end( ) );
-			copy( temp.begin( ), temp.end( ), workers->begin( ) );
 			break;
 		case 1:									// higher wage first order
 			strcpy( key, wName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( appl_desc_w );
 			break;
 		case 2:									// lower wage first order
 			strcpy( key, wName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( appl_asc_w );
 			break;
 		case 3:									// higher skills first order
 			strcpy( key, sName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( appl_desc_s );
 			break;
 		case 4:									// lower skills first order
 			strcpy( key, sName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( appl_asc_s );
 			break;
 		case 5: 								// higher payback first order
 			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( appl_desc_ws );
 			break;
 		case 6: 								// lower payback first order
 			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( appl_asc_ws );
 			break;
 		case 7:									// old hires first order
 			strcpy( key, TeName[ obj ] );
 			strcpy( dir, "DOWN" );
-			workers->sort( appl_desc_Te );
 			break;
 		case 8:									// recent hires first order
 			strcpy( key, TeName[ obj ] );
 			strcpy( dir, "UP" );
-			workers->sort( appl_asc_Te );
 			break;
 	}
 	
-//////////////// TO REMOVE ///////////////
-if ( obj < 2 )
-//////////////////////////////////////////
 	SORTS( firm, wrkName[ obj ], key, dir );	// sort the bridge objects
 }
 
 
 // update workers attributes in firm' worker list and sort it in equation 'fires2'
 
-void create_worker_list( int order, object *firm, applT *workers )
+void create_worker_list( int order, object *firm, appLisT *workers )
 {
 	double w, s;
 	object *vint, *wrk, *worker;
@@ -452,7 +462,7 @@ void create_worker_list( int order, object *firm, applT *workers )
 
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
-	applT workers;								// ranked list of workers
+	appLisT workers;								// ranked list of workers
 	
 	object *cnt = firm->up->up;				// pointers to objects
 	object *lab = V_EXTS( cnt, country, labSup );
@@ -472,7 +482,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	create_worker_list( fOrder, firm, & workers );
 	
 	// check firing worker by worker: firm desired adjustments
-	for ( applT::iterator it = workers.begin( ); it != workers.end( ); ++it )
+	for ( appLisT::iterator it = workers.begin( ); it != workers.end( ); ++it )
 	{
 		bool fire = false;
 

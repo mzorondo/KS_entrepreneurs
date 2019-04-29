@@ -305,8 +305,6 @@ for ( ; k > 0; --k )
 	// remove empty instances
 	cur6 = SEARCHS( cur, "Vint" );			
 	DELETE( cur6 );
-	cur7 = SEARCHS( cur, "Appl2" );
-	DELETE( cur7 );
 }
 
 // update the firm mapping vectors
@@ -364,17 +362,16 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
 												   VS( PARENT, "flagHireOrder2" );
-		order_workers( hOrder, OBJ_APPL2, itw->firm, 
-					   & P_EXTS( itw->firm, firm2 )->candidates );
+		order_applications( hOrder, & V_EXTS( itw->firm, firm2, appl ) );
 	}
 	
-	// hire the ordered candidates until queue is exhausted
+	// hire the ordered applications until queue is exhausted
 	h = 0;										// firm hiring counter
 	
-	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, candidates, size ) > 0 )
+	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, appl, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
-		const application candidate = EXEC_EXTS( itw->firm, firm2, candidates, front );
+		const application candidate = EXEC_EXTS( itw->firm, firm2, appl, front );
 
 		// candidate not yet hired in this period and offered wage ok?
 		v[3] = VS( candidate.wrk, "_employed" );
@@ -394,11 +391,11 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		}
 		
 		// remove worker from candidate queue
-		EXEC_EXTS( itw->firm, firm2, candidates, pop_front );
+		EXEC_EXTS( itw->firm, firm2, appl, pop_front );
 	}
 	
 	WRITES( itw->firm, "_hires2", h * k );		// update hires count for firm
-	EXEC_EXTS( itw->firm, firm2, candidates, clear );// clear application queue
+	EXEC_EXTS( itw->firm, firm2, appl, clear );	// clear application queue
 }
 
 V( "w2oMax" );									// ensure it's computed

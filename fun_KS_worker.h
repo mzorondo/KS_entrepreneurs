@@ -72,13 +72,19 @@ if ( ! k && h <= 0 )							// unemployed and not searching?
 else
 	WRITE( "_discouraged", 0 );					// not discouraged
 
+if ( h <= 0 )
+	END_EQUATION( 0 );
+
 // apply to each queue, until all are done, skipping repeated firms
 firmSeT targetFirms;							// set of target firms
+firmSeT::iterator it;							// iterator to firm set
 dblVecT *weight = & V_EXTS( GRANDPARENT, country, firm2wgtd );// firms weights
 i = 0; 											// number of iterations limiter
 j = weight->size( );							// number of operating firms
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
-while ( targetFirms.size( ) < ( unsigned int ) h )
+
+// select firms to apply in sector 2
+while ( ( int ) targetFirms.size( ) < h - 1 )
 {
 	// see which firm is in that position for accumulated market share
 	// in practice, it draws firms with probability proportional to m.s.
@@ -89,7 +95,7 @@ while ( targetFirms.size( ) < ( unsigned int ) h )
 	
 	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer		
 		targetFirms.insert( cur1 );				// add firm to targets list
-	
+		
 	++i;										// count iterations
 	if ( i > j || weight->at( 0 ) >= 1 )		// probably too few firms?
 		break;									// stop searching
@@ -98,23 +104,17 @@ while ( targetFirms.size( ) < ( unsigned int ) h )
 // set application as a list item
 v[5] = V( "_wR" );
 v[6] = VL( "_s", 1 );
-const application applic = { .w = v[5], .s = v[6], .ws = v[5] / v[6], 
-							 .Te = VL( "_Te", 1 ), .wrk = p };
-
-// apply to setor 1 if not there			 
-if ( h > 0 && k != 1 )							
-	EXEC_EXTS( GRANDPARENT, country, firm1candidates, push_back, applic );	
-												// sector 1 queue pool
-
+const application a = { .w = v[5], .s = v[6], .ws = v[5] / v[6], 
+						.Te = VL( "_Te", 1 ), .wrk = p };
+// apply to sector 1
+EXEC_EXTS( GRANDPARENT, country, firm1appl, push_back, a );// sector 1 queue
+											
 // insert worker application in the selected firms' queues (if any)
-v[7] = targetFirms.size( );						// number of applications
-if ( v[7] > 0 )
-	for( firmSeT::iterator it = targetFirms.begin( ); 
-		 it != targetFirms.end( ); ++it )
-		// add application to the job queue of corresponding firm in sector 2
-		EXEC_EXTS( ( *it ), firm2, candidates, push_back, applic );
+for( i = 1, it = targetFirms.begin( ); it != targetFirms.end( ); ++i, ++it )
+	// add application to the job queue of corresponding firm in sector 2
+	EXEC_EXTS( ( *it ), firm2, appl, push_back, a );
 
-RESULT( v[7] )
+RESULT( i )
 
 
 EQUATION( "_s" )

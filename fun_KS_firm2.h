@@ -846,7 +846,7 @@ Wage offer to workers in queue of firm in consumption-good sector
 
 if ( V( "_dL2d" ) <= 0 )						// nobody to hire?
 {
-	EXEC_EXT( firm2, candidates, clear );	// clear existing applic. queue
+	EXEC_EXT( firm2, appl, clear );				// clear existing applic. queue
 	END_EQUATION( VLS( PARENT, "w2oAvg", 1 ) );	// minimum pro-forma offer
 }
 	
@@ -914,15 +914,15 @@ else
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
 									   VS( GRANDPARENT, "flagHireOrder2" );
-		order_workers( hOrder, OBJ_APPL2, p, & P_EXT( firm2 ) -> candidates );
+		order_applications( hOrder, & V_EXT( firm2, appl ) );
 
-		// search candidates set (increasing wage requests) for enough workers
+		// search applications set (increasing wage requests) for enough workers
 		i = 0;									// workers counter
 		v[0] = 0;								// highest wage found
-		CYCLE_EXT( its, firm2, candidates )	// run over enough candidates
+		CYCLE_EXT( its, firm2, appl )			// run over enough applications
 		{
-			if ( its->w > v[0] )			// new high wage request?
-				v[0] = its->w;				// i-th worker wage
+			if ( its->w > v[0] )				// new high wage request?
+				v[0] = its->w;					// i-th worker wage
 				
 			if ( ++i >= j )
 				break;							// stop when enough workers
