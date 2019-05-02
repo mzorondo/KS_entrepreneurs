@@ -24,7 +24,7 @@ k = V( "_employed" );							// employment status
 i = 1;											// assume pre-change firm
 if ( k == 2 )									// employed in sector 2?
 {												// handle post-change
-	cur = HOOK( EMPL );							// pointer to employer
+	cur = HOOK( FWRK )->up;						// pointer to employer
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[1] = VS( PARENT, "omega" );			// # firms to queue for employed
@@ -158,7 +158,7 @@ i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 
-if ( HOOK( VINT ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
+if ( HOOK( FWRK ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
 	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
 	
 RESULT( CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / VL( "_CQ", 1 ) ) * 
@@ -206,7 +206,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 		break;
 	case 2:										// sector 2
 		if ( V( "_Te" ) == 0 )					// just hired in firm?
-			v[0] = VLS( HOOK( EMPL ), "_sT2min", 1 );// firm minimum skills
+			v[0] = VLS( HOOK( FWRK )->up, "_sT2min", 1 );// firm minimum skills
 		else									// already working, just increase
 			v[0] = CURRENT  * ( 1 + VS( PARENT, "tauT" ) );
 }
@@ -248,13 +248,14 @@ Adjust employed workers wages according to indexation rules.
 */
 
 h = V( "_employed" );							// employment situation
-cur = HOOK( EMPL );								// pointer to employer in sec. 2
 v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
 
 // select the correct parameter values for post-change type of firms
 i = 1;											// assume pre-change firm
 if ( h == 2 )									// employed in sector 2?
 {												// handle post-change
+	cur = HOOK( FWRK )->up;						// pointer to employer in sec. 2
+	
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
 		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );	// wage indexation mode
@@ -324,7 +325,7 @@ else
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && cur != NULL && k > 0 )
+	if ( h == 2 && v[16] == 1 && k > 0 )
 	{
 		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
 		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
@@ -425,8 +426,8 @@ Bonus received in the period by worker
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no bonus
 
-v[1] = VS( HOOK( EMPL ), "_W2" );				// total wages paid by firm
-v[2] = VS( HOOK( EMPL ), "_B2" );				// total bonuses paid by firm
+v[1] = VS( HOOK( FWRK )->up, "_W2" );			// total wages paid by firm
+v[2] = VS( HOOK( FWRK )->up, "_B2" );			// total bonuses paid by firm
 
 RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
@@ -447,7 +448,7 @@ Result is already scaled from Qp.
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no consumer-good production
 
-RESULT( V( "_Qp" ) * VS( HOOK( EMPL ), "_L2u" ) )
+RESULT( V( "_Qp" ) * VS( HOOK( FWRK )->up, "_L2u" ) )
 
 
 EQUATION( "_Qp" )
@@ -457,10 +458,10 @@ If not using any technology, assume public vintage skills in top firm vintage
 Result is scaled according to the defined scale.
 */
 
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+if ( HOOK( VWRK ) == NULL )						// disalloc., unempl. or sec. 1?
     END_EQUATION( 0 );							// no production
 	
-RESULT( V( "_s" ) * VS( HOOK( VINT ), "_Avint" ) * VS( PARENT, "Lscale" ) )
+RESULT( V( "_s" ) * VS( HOOK( VWRK )->up, "_Avint" ) * VS( PARENT, "Lscale" ) )
 
 
 EQUATION( "_Te" )
@@ -478,7 +479,7 @@ Number of periods of unemployment (0 if employed)
 if ( ! V( "_employed" ) )						// unemployed?
 	v[0] = CURRENT + 1;							// yes: one period more
 else
-	v[0] = 0.0;									// no: zero periods
+	v[0] = 0;									// no: zero periods
 
 RESULT( v[0] )
 

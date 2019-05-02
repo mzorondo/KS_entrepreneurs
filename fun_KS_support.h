@@ -17,63 +17,71 @@ bool rank_desc_NWtoS( firmRank e1, firmRank e2 ) { return e1.NWtoS > e2.NWtoS; }
 
 /*================ LABOR SUPPLY (L1/L2) SUPPORT C FUNCTIONS ==================*/
 
-// update worker after machine vintage change in equation '_K'
+// update worker on hires, fires and after machine vintage change 
+// in equations 'hires1', 'hires2', 'fires1', 'fires2', '_K'
 
 void update_worker_vintage( object *worker, int sec, object *firm )
 {
 	bool employed = true;
+	int flagWorkerLBU, IDvint, ID = VS( worker, "_ID" );
 	double sV;
-	object *vint, *wrk;
+	object *vint, *wrk, *wrkV;
 	
 	// if already has a bridge object, destroy it first
 	if ( HOOKS( worker, FWRK ) != NULL )
 	{
 		DELETE( HOOKS( worker, FWRK ) );
 		WRITE_HOOKS( worker, FWRK, NULL );
+		
+		// and also destroy vintage bridge object 
+		if ( HOOKS( worker, VWRK ) != NULL )
+		{
+			DELETE( HOOKS( worker, VWRK ) );
+			WRITE_HOOKS( worker, VWRK, NULL );
+		}
 	}
 	
 	// then handle the case at hand, setting vintage and bridge objects
 	if ( sec < 2 )								// unemployed or sector 1?
 	{
-		vint = NULL;							// no vintage in use
+		wrk = wrkV = NULL;						// no Firm2 or Vint in use
 		sV = VS( worker->up, "sigma" );			// public skills
 		
 		if ( sec == 1 )
 		{
-			// add bridge objects between 'Wrk1' (in Capital) to 'Worker' objects
+			// add bridge objects between 'Wrk1' (in Capital) to 'Worker'
 			wrk = ADDOBJS( firm, "Wrk1" );
-			WRITES( wrk, "_IDw1", VS( worker, "_ID" ) );
+			WRITE_SHOOKS( wrk, worker );		// pointer to worker from firm
+			WRITES( wrk, "_IDw1", ID );
 		}
 	}
 	else
 	{
-		int flagWorkerLBU = VS( worker->up->up, "flagWorkerLBU" );
+		flagWorkerLBU = VS( worker->up->up, "flagWorkerLBU" );
 		vint = HOOKS( firm, TOPVINT );			// top vintage
 		
 		if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
 		{
 			// start with the vintage-specific public skills
-			int IDvint = VS( vint, "_IDvint" );		// vintage ID
+			IDvint = VS( vint, "_IDvint" );		// vintage ID
 			sV = V_EXTS( worker->up->up, country, vintProd[ IDvint ].sVp );
 		}
 		else
 			sV = 1;
 		
-		// add bridge-objects between 'Wrk1'/'Wrk2' (in firms) to 'Worker' objects
-		wrk = ADDOBJS( HOOKS( firm, TOPVINT ), "Wrk2" );
-		WRITES( wrk, "_IDw2", VS( worker, "_ID" ) );// register ID
+		// add bridge-objects between 'Wrk2'/'WrkV' (in Firm2/Vint) to 'Worker'
+		wrk = ADDOBJS( firm, "Wrk2" );
+		wrkV = ADDOBJS( HOOKS( firm, TOPVINT ), "WrkV" );
+		WRITE_SHOOKS( wrk, worker );			// pointer to worker from firm
+		WRITE_SHOOKS( wrkV, worker );			// pointer to worker from vint.
+		WRITES( wrk, "_IDw2", ID );				// register worker ID ID
+		WRITES( wrkV, "_IDwV", ID );
 	}
 	
-	if ( sec > 0 )
-	{
-		ADDHOOKS( wrk, FWRKHK );
-		WRITE_HOOKS( wrk, WORKER, worker );		// pointer to worker from firm
-		WRITE_HOOKS( worker, FWRK, wrk );		// pointer to firm from worker
-	}
-	
-	WRITE_HOOKS( worker, VINT, vint );
+	WRITE_HOOKS( worker, FWRK, wrk );			// pointer to firm from worker
+	WRITE_HOOKS( worker, VWRK, wrkV );			// pointer to vint. from worker
 	WRITES( worker, "_sV", sV );
-	WRITES( worker, "_CQ", 0 );					// no production yet
+	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
 }
 
 
@@ -85,11 +93,6 @@ void hire_worker( object *worker, int sec, object *firm, double wage )
 	WRITES( worker, "_Te", 0 );
 	WRITES( worker, "_w", wage );	
 	
-	if ( sec == 2 )
-		WRITE_HOOKS( worker, EMPL, firm );		// save pointer to firm in sec 2
-	else
-		WRITE_HOOKS( worker, EMPL, NULL );		// no pointer to firm
-
 	update_worker_vintage( worker, sec, firm );	// set current vintage
 }
 
@@ -102,8 +105,6 @@ void fire_worker( object *worker )
 	WRITES( worker, "_employed", 0 );			// register fire
 	WRITES( worker, "_Te", 0 );
 	RECALCS( worker, "_w" );					// recalc. wage if already done
-	
-	WRITE_HOOKS( worker, EMPL, NULL );
 	
 	update_worker_vintage( worker, 0, NULL );	// reset current vintage
 }
@@ -118,7 +119,7 @@ void quit_worker( object *worker )
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
 		INCRS( V_EXTS( worker->up->up, country, capSec ), "quits1", k );
 	else										// no: assume sector 2
-		INCRS( HOOKS( worker, EMPL ), "_quits2", k );
+		INCRS( HOOKS( worker, FWRK )->up, "_quits2", k );
 	
 	fire_worker( worker );						// register fire
 }
@@ -135,12 +136,12 @@ void update_debt1( object *firm, double desired, double loan )
 	if ( loan > 0 )								// ignore loan repayment
 		WRITES( firm, "_cred1c", desired - loan );// credit constraint
 	
-	object *cur = HOOKS( firm, BANK );			// firm's bank
-	double TC1free = VS( cur, "_TC1free" );		// available credit at firm's bank
+	object *bank = HOOKS( firm, BANK );			// firm's bank
+	double TC1free = VS( bank, "_TC1free" );	// available credit at firm's bank
 	
 	// if credit limit active, adjust bank's available credit
 	if ( TC1free > -0.1 )
-		WRITES( cur, "_TC1free", max( TC1free - loan, 0 ) );
+		WRITES( bank, "_TC1free", max( TC1free - loan, 0 ) );
 }
 
 
@@ -153,12 +154,27 @@ void update_debt2( object *firm, double desired, double loan )
 	if ( loan > 0 )								// ignore loan repayment
 		WRITES( firm, "_cred2c", desired - loan );// credit constraint
 	
-	object *cur = HOOKS( firm, BANK );			// firm's bank
-	double TC2free = VS( cur, "_TC2free" );		// available credit at firm's bank
+	object *bank = HOOKS( firm, BANK );			// firm's bank
+	double TC2free = VS( bank, "_TC2free" );	// available credit at firm's bank
 	
 	// if credit limit active, adjust bank's available credit
 	if ( TC2free > -0.1 )
-		WRITES( cur, "_TC2free", max( TC2free - loan, 0 ) );
+		WRITES( bank, "_TC2free", max( TC2free - loan, 0 ) );
+}
+
+
+// scrap a machine vintage, reallocating workers to other vintages 
+// in equations '_Kavb', '_K'
+
+void scrap_vintage( object *firm, object *vint )
+{
+	object *cyccur2, *worker;
+	
+	// move all workers from this vintage to the newest
+	CYCLE2_SAFES( vint, worker, "WrkV" )		// all workers on vintage
+		update_worker_vintage( SHOOKS( worker ), 2, firm );
+				
+	DELETE( vint );
 }
 
 
@@ -167,18 +183,18 @@ void update_debt2( object *firm, double desired, double loan )
 void send_order( object *firm, int nMach )
 {
 	// find firm entry on supplier client list
-	object *cur = HOOKS( HOOKS( firm, SUPPL ), CLIENT );
+	object *cli = SHOOKS( HOOKS( firm, SUPPL ) );
 	
-	int k = VS( cur, "_tOrd" );					// last order time
+	int k = VS( cli, "_tOrd" );					// last order time
 	
 	if ( k < t )								// if first order in period
 	{
-		WRITES( cur, "_nOrd", nMach );			// set new order size
-		WRITES( cur, "_tOrd", t );				// set order time
-		WRITES( cur, "_nCan", 0 );				// no machine canceled yet
+		WRITES( cli, "_nOrd", nMach );			// set new order size
+		WRITES( cli, "_tOrd", t );				// set order time
+		WRITES( cli, "_nCan", 0 );				// no machine canceled yet
 	}
 	else
-		INCRS( cur, "_nOrd", nMach );			// increase existing order size
+		INCRS( cli, "_nOrd", nMach );			// increase existing order size
 }
 
 
@@ -304,151 +320,71 @@ void order_applications( int order, appLisT *appls )
 }
 
 
-// update worker attributes in bridge objects in equation 'fires1'
+// sort worker bridge objects in equation 'fires1', 'fires2'
 
 #define OBJ_WRK1 0								// operate on sector 1 workers
 #define OBJ_WRK2 1								// operate on sector 2 workers
 
 const char *wrkName[ ] = { "Wrk1", "Wrk2" }, 
-		   *wName[ ] = { "_w1", "_w2" }, 
-		   *sName[ ] = { "_s1", "_s2" }, 
-		   *wsName[ ] = { "_pb1", "_pb2" }, 
-		   *TeName[ ] = { "_Te1", "_Te2" }, 
-		   *rndName[ ] = { "_rnd1", "_rnd2" };		
-
-void update_workers( int obj, object *firm )
-{
-	double w, s;
-	object *wrk, *worker;
-	
-	CYCLES( firm, wrk, wrkName[ obj ] )
-	{
-		worker = HOOKS( wrk, WORKER );			// pointer to current worker
-		w = VS( worker, "_w" );
-		s = VLS( worker, "_s", 1 );
-		
-		WRITES( wrk, wName[ obj ], w );			// copy attributes to bridge obj
-		WRITES( wrk, sName[ obj ], s );
-		WRITES( wrk, wsName[ obj ], w / s );
-		WRITES( wrk, TeName[ obj ], VLS( worker, "_Te", 1 ) );
-		WRITES( wrk, rndName[ obj ], RND );		// random value for sorting
-	}
-}
-
-
-// update worker attributes in bridge objects in equations 'fires1'
-
+		   *keyName[ ] = { "_key1", "_key2" };
+		   
 void order_workers( int order, int obj, object *firm )
 {
-	char key[ 6 ], dir[ 5 ];
+	char keyN[ 4 ], dir[ 5 ];
+	double keyV;
+	object *wrk;
 	
-	switch ( order )
+	switch ( order )							// handle selected sort scheme
 	{
-		default:
 		case 0:									// random order
-			strcpy( key, rndName[ obj ] );
 			strcpy( dir, "UP" );
 			break;
 		case 1:									// higher wage first order
-			strcpy( key, wName[ obj ] );
+			strcpy( keyN, "_wR" );
 			strcpy( dir, "DOWN" );
 			break;
 		case 2:									// lower wage first order
-			strcpy( key, wName[ obj ] );
+			strcpy( keyN, "_wR" );
 			strcpy( dir, "UP" );
 			break;
 		case 3:									// higher skills first order
-			strcpy( key, sName[ obj ] );
+			strcpy( keyN, "_s" );
 			strcpy( dir, "DOWN" );
 			break;
 		case 4:									// lower skills first order
-			strcpy( key, sName[ obj ] );
+			strcpy( keyN, "_s" );
 			strcpy( dir, "UP" );
 			break;
 		case 5: 								// higher payback first order
-			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "DOWN" );
 			break;
 		case 6: 								// lower payback first order
-			strcpy( key, wsName[ obj ] );
 			strcpy( dir, "UP" );
 			break;
 		case 7:									// old hires first order
-			strcpy( key, TeName[ obj ] );
+			strcpy( keyN, "_Te" );
 			strcpy( dir, "DOWN" );
 			break;
 		case 8:									// recent hires first order
-			strcpy( key, TeName[ obj ] );
+			strcpy( keyN, "_Te" );
 			strcpy( dir, "UP" );
-			break;
 	}
 	
-	SORTS( firm, wrkName[ obj ], key, dir );	// sort the bridge objects
-}
-
-
-// update workers attributes in firm' worker list and sort it in equation 'fires2'
-
-void create_worker_list( int order, object *firm, appLisT *workers )
-{
-	double w, s;
-	object *vint, *wrk, *worker;
-	vector < application > temp( workers->size( ) );
-	
-	// copy all workers data to the list
-	CYCLES( firm, vint, "Vint" )
-		CYCLES( vint, wrk, "Wrk2" )
-		{
-			worker = HOOKS( wrk, WORKER );		// pointer to current worker
-			w = VS( worker, "_w" );
-			s = VLS( worker, "_s", 1 );
-			
-			const application e = { .w = w, .s = s, .ws = w / s, 
-									.Te = VLS( worker, "_Te", 1 ), 
-									.wrk = worker };
-			
-			workers->push_back( e );			// copy data to disk
-		}
-
-	// sort list
-	switch ( order )
+	CYCLES( firm, wrk, wrkName[ obj ] )			// update all employees
 	{
-		case 0:									// random order
-			if ( workers->size( ) == 0 )		// prevent empty lists
-				return;
-
-			// make a copy of list to a vector, shuffle, and copy back
-			copy( workers->begin( ), workers->end( ), temp.begin( ) );
-			random_shuffle( temp.begin( ), temp.end( ) );
-			copy( temp.begin( ), temp.end( ), workers->begin( ) );
-			break;
-		case 1:									// higher wage first order
-			workers->sort( appl_desc_w );
-			break;
-		case 2:									// lower wage first order
-			workers->sort( appl_asc_w );
-			break;
-		case 3:									// higher skills first order
-			workers->sort( appl_desc_s );
-			break;
-		case 4:									// lower skills first order
-			workers->sort( appl_asc_s );
-			break;
-		case 5: 								// higher payback first order
-			workers->sort( appl_desc_ws );
-			break;
-		case 6: 								// lower payback first order
-			workers->sort( appl_asc_ws );
-			break;
-		case 7:									// old hires first order
-			workers->sort( appl_desc_Te );
-			break;
-		case 8:									// recent hires first order
-			workers->sort( appl_asc_Te );
-			break;
-		default:								// no sort
-			break;
+		if ( order == 0 )						// random order?
+			keyV = RND;
+		else
+			if ( order == 5 || order == 6 )
+				keyV = VS( SHOOKS( wrk ), "_wR" ) /
+					   VS( SHOOKS( wrk ), "_s" );
+			else
+				keyV = VS( SHOOKS( wrk ), keyN );
+		
+		WRITES( wrk, keyName[ obj ], keyV );	// copy key to bridge obj
 	}
+	
+	SORTS( firm, wrkName[ obj ], keyName[ obj ], dir );// sort the bridge objects
 }
 
 
@@ -462,15 +398,18 @@ void create_worker_list( int order, object *firm, appLisT *workers )
 
 double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 {
-	appLisT workers;								// ranked list of workers
+	bool fire;
+	int Te;
+	object *cyccur, *wrk, *worker;
 	
-	object *cnt = firm->up->up;				// pointers to objects
+	object *cnt = firm->up->up;					// pointers to objects
 	object *lab = V_EXTS( cnt, country, labSup );
 	
 	int i = 0;									// fired workers counter
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
 	int Tp = VS( lab, "Tp" );					// time for protected workers
+	double w2avg = VLS( firm->up, "w2avg", 1 );	// average wage
 	
 	// order workers to fire according firm preference
 	int fOrder = VS( firm, "_postChg" ) ? VS( cnt, "flagFireOrder2Chg" ) : 
@@ -479,16 +418,18 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		fOrder = 0;								// ignore order set
 		
 	// create sorted list of workers according to the chosen attributes
-	create_worker_list( fOrder, firm, & workers );
+	order_workers( fOrder, OBJ_WRK2, firm );	// sort bridge objects
 	
 	// check firing worker by worker: firm desired adjustments
-	for ( appLisT::iterator it = workers.begin( ); it != workers.end( ); ++it )
+	CYCLE_SAFES( firm, wrk, "Wrk2" )
 	{
-		bool fire = false;
-
+		fire = false;
+		worker = SHOOKS( wrk );
+		Te = VLS( worker, "_Te", 1 ) + 1;
+		
 		// contract not finished and firm not exiting market?
-		if ( it->Te + 1 < VS( it->wrk, "_Tc" ) && mode != MODE_EXIT )
-			continue;						// go to next worker
+		if ( Te < VS( worker, "_Tc" ) && mode != MODE_EXIT )
+			continue;							// go to next worker
 			
 		switch ( mode )							// handle different modes
 		{
@@ -499,7 +440,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			case MODE_IPROT:					// fire only unprotected
 				if ( *redCap < xsCap )			// not enough fires?
 				{
-					if ( it->Te + 1 <= Tp )	// is worker yet unprotected
+					if ( Te <= Tp )				// is worker yet unprotected
 						fire = true;
 				}
 				else
@@ -507,7 +448,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 				break;
 			case MODE_PBACK:					// fire negative paybacks
 				// negative payback (attrib.) or required labor reduction
-				if ( it->ws < 0 )
+				if ( VS( worker, "_wR" ) / w2avg / VS( worker, "_s" ) > 1 )
 					fire = true;
 				// no 'break' here, even if payback is positive, fire if excess
 			case MODE_ADJ:						// fire only for adjustment
@@ -522,8 +463,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 		if ( fire )								// if marked, process firing
 		{
-			fire_worker( it->wrk );				// register fire
-			*redCap += VLS( it->wrk, "_Qp", 1 );// potential fired capacity
+			fire_worker( worker );				// register fire
+			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
 			++i;								// scaled equivalent fires
 		}
 	}

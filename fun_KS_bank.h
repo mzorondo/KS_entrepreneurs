@@ -150,11 +150,11 @@ i = 0;											// clients accumulator
 CYCLE( cur, "Cli1" )
 {
 	++i;										// +1 client
-	v[10] += VLS( cur, "_NW1", 1 );				// firm net worth (cash)
+	v[10] += VLS( SHOOKS( cur ), "_NW1", 1 );	// firm net worth (cash)
 	
 	// compute the firm-specific interest expense
-	j = VLS( cur, "_qc1", 1 );					// firm credit class
-	v[11] += v[12] = VLS( cur, "_Deb1", 1 );	// firm debt
+	j = VLS( SHOOKS( cur ), "_qc1", 1 );		// firm credit class
+	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb1", 1 );// firm debt
 	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
 }
 
@@ -162,11 +162,11 @@ CYCLE( cur, "Cli1" )
 CYCLE( cur, "Cli2" )
 {
 	++i;										// +1 client
-	v[10] += VLS( cur, "_NW2", 1 );				// firm net worth (cash)
+	v[10] += VLS( SHOOKS( cur ), "_NW2", 1 );	// firm net worth (cash)
 	
 	// compute the firm-specific interest expense
-	j = VLS( cur, "_qc2", 1 );					// firm credit class
-	v[11] += v[12] = VLS( cur, "_Deb2", 1 );	// firm debt
+	j = VLS( SHOOKS( cur ), "_qc2", 1 );		// firm credit class
+	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb2", 1 );// firm debt
 	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
 }
 

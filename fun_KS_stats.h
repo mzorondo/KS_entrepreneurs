@@ -30,9 +30,9 @@ Gross domestic income (real terms)
 */
 RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
 		  VS( SECSTAL2, "Pi1" ) + VS( SECSTAL2, "Pi2" ) + 
-		  VS( FINSECL2, "PiB" ) + ( VS( GRANDPARENT, "G" ) - 
+		  VS( SECSTAL2, "PiB" ) + ( VS( GRANDPARENT, "G" ) - 
 		  VS( GRANDPARENT, "Tax" ) ) ) / VS( CONSECL2, "CPI" ) + 
-		  VS( SECSTAL2, "SIr" ) )
+		  VS( CONSECL2, "SIr" ) )
 
 
 /*========================= FINANCIAL SECTOR STATS ===========================*/
@@ -48,7 +48,7 @@ EQUATION( "BadDebAcc" )
 /*
 Bank accumulated losses from bad debt
 */
-RESULT( CURRENT + VS( FINSECL2, "BadDeb" ) )
+RESULT( CURRENT + VS( SECSTAL2, "BadDeb" ) )
 
 
 EQUATION( "Bda" )
@@ -336,7 +336,7 @@ Standard deviation of log productivity of post-change firms in consumption-good
 sector
 */
 
-v[1] = VS( CONSECL2, "A2posChg" );				// average productivity
+v[1] = VS( SECSTAL2, "A2posChg" );				// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
@@ -364,7 +364,7 @@ Standard deviation of log productivity of pre-change firms in consumption-good
 sector
 */
 
-v[1] = VS( CONSECL2, "A2preChg" );				// average productivity
+v[1] = VS( SECSTAL2, "A2preChg" );				// average productivity
 if ( v[1] <= 0 )
 	END_EQUATION( 0 );							// probably no firm left
 
@@ -443,14 +443,6 @@ CYCLES( CONSECL2, cur, "Firm2" )
 	v[0] += fabs( VLS( cur, "_f2", 1 ) - VS( cur, "_f2" ) );// sum share changes
 
 RESULT( v[0] )	
-
-
-EQUATION( "K" )
-/*
-Total capital accumulated by firms in consumption-good sector
-After new machine orders are delivered
-*/
-RESULT( SUMS( CONSECL2, "_K" ) )
 
 
 EQUATION( "Kd" )
@@ -936,13 +928,12 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 
 v[0] = v[1] = 0;
 
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		cur2 = HOOKS( cur1, WORKER );
-		v[1] += v[2] = VS( cur2, "_Q" );		// worker current production
-		v[0] += VS( cur2, "_sT" ) * v[2] ;		// add worker potential
-	}
+CYCLE( cur, "Wrk2" )
+{
+	cur1 = SHOOKS( cur );
+	v[1] += v[2] = VS( cur1, "_Q" );			// worker current production
+	v[0] += VS( cur1, "_sT" ) * v[2] ;			// add worker potential
+}
 	
 RESULT( v[1] == 0 ? 0 : v[0] / v[1] )			// handle the no production case
 
@@ -958,13 +949,12 @@ if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	
 v[0] = v[1] = 0;
 
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		cur2 = HOOKS( cur1, WORKER );
-		v[1] += v[2] = VS( cur2, "_Q" );		// worker current production
-		v[0] += VS( cur2, "_sV" ) * v[2] ;		// add worker potential
-	}
+CYCLE( cur, "Wrk2" )
+{
+	cur1 = SHOOKS( cur );
+	v[1] += v[2] = VS( cur1, "_Q" );			// worker current production
+	v[0] += VS( cur1, "_sV" ) * v[2] ;			// add worker potential
+}
 
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {

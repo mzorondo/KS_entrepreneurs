@@ -478,43 +478,47 @@ else
 
 // prepare data required to set initial conditions
 double Deb10ratio = VS( cur1, "Deb10ratio" );	// bank debt ratio in sector 1
-double F10 = VS( cur1, "F10" );					// initial firms in sector 1
-double F1max = VS( cur1, "F1max" );				// max firms in sector 1
-double NW10 = VS( cur1, "NW10" );				// average initial capital
-double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double Deb20ratio = VS( cur2, "Deb20ratio" );	// bank debt ratio in sector 2
+double F10 = VS( cur1, "F10" );					// initial firms in sector 1
 double F20 = VS( cur2, "F20" );					// initial firms in sector 2
+double F1max = VS( cur1, "F1max" );				// max firms in sector 1
 double F2max = VS( cur2, "F2max" );				// max firms in sector 2
 double K0 = VS( cur2, "K0" );					// initial capital in sector 2
+double NW10 = VS( cur1, "NW10" );				// average initial capital
 double NW20 = VS( cur2, "NW20" );				// average initial capital
 double Phi1 = VS( cur2, "Phi1" );				// lower support for capital share
 double Phi2 = VS( cur2, "Phi2" );				// upper support for capital share
 double b0 = VS( cur2, "b" );					// pre-change payback
+double d1 = VS( cur1, "d1" );					// dividend share of profits s.1
+double d2 = VS( cur2, "d2" );					// dividend share of profits s.2
 double iota = VS( cur2, "iota" );				// desired inventories factor
-double u = VS( cur2, "u" );						// desired capital utilization
-double m1 = VS( cur1, "m1" );					// machine output per period
+double m1 = VS( cur1, "m1" );					// labor output factor
 double m2 = VS( cur2, "m2" );					// machine output per period
+double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
-double sigma = VS( cur2, "sigma" );				// public vintage skills
-double tauT = VS( cur2, "tauT" );				// tenure learning rate
+double nu = VS( cur1, "nu" );					// R&D share of revenue
+double u = VS( cur2, "u" );						// desired capital utilization
 double B = VS( cur3, "B" );						// number of banks
 double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
 double alphaB = VS( cur3, "alphaB" );			// bank size distrib. parameter
 double phiT = VS( cur3, "phiT" );				// unemployed benefit rate target
 double rT = VS( cur3, "rT" );					// prime rate target
 double tauB = VS( cur3, "tauB" );				// capital adequacy rate
+double LS0 = VS( cur4, "LS0" );					// initial labor supply
+double sigma = VS( cur4, "sigma" );				// public vintage skills
 double Tc = VS( cur4, "Tc" );					// work-contract term
 double Tr = VS( cur4, "Tr" );					// work-life duration
+double tauT = VS( cur4, "tauT" );				// tenure learning rate
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
 double f10 = 1 / F10;							// initial market share sector 1
 double f20 = 1 / F20;							// initial market share sector 2
 double p20 = 1 + mu20;							// initial price sector 2
-double RD0 = V( "nu" ) * p10 * F20 / F10;		// initial R&D
-double D20 = ( ( V( "flagTax" ) ? 1 - V( "tr" ) : 1 ) * VS( cur4, "LS0" ) +
-			   VS( cur2, "d2" ) * F20 * mu20 * K0 / 2 +
-			   VS( cur1, "d1" ) * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
+double RD0 = nu * p10 * F20 / F10;				// initial R&D
+double D20 = ( ( V( "flagTax" ) ? 1 - V( "tr" ) : 1 ) * LS0 +
+			   d2 * F20 * mu20 * K0 / 2 + 
+			   d1 * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
 												// initial demand per sector 2 firm
 double N0 = iota * D20;							// initial inventories per firm
 double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
@@ -604,7 +608,8 @@ CYCLES( cur3, cur, "Bank" )
 
 VS( cur3, "banksMaps" );						// update the mapping vectors
 
-k = V( "lastID1" ) + 1;
+k = VS( cur1, "lastID1" ) + 1;
+
 CYCLES( cur1, cur, "Firm1" )
 {
 	ADDHOOKS( cur, FIRM1HK );					// add object hooks
@@ -622,14 +627,13 @@ CYCLES( cur1, cur, "Firm1" )
 
 	// select associated bank
 	h = VS( cur3, "pickBank" );					// draw bank
-	cur5 = V_EXT( country, bankPtr[ h - 1 ] ); // bank object
+	cur5 = V_EXT( country, bankPtr[ h - 1 ] ); 	// bank object
 	WRITES( cur, "_bank1", h );
 	WRITE_HOOKS( cur, BANK, cur5 );
 
 	cur5 = ADDOBJS( cur5, "Cli1" );				// add to bank client list
-	ADDHOOKS( cur5, BCLIHK );
 	WRITES( cur5, "_IDc1", k );					// update object
-	WRITE_HOOKS( cur5, FIRM1, cur );			// pointer back to client
+	WRITE_SHOOKS( cur5, cur );					// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
 	// remove empty client instance
@@ -646,11 +650,12 @@ INIT_TSEARCHTS( cur1, "Firm1", k - 1 );			// prepare turbo search (indexing)
 cur7 = SEARCHS( cur1, "Wrk1" );
 DELETE( cur7 );
 
-k = V( "lastID2" ) + 1;
+k = VS( cur2, "lastID2" ) + 1;
+
 CYCLES( cur2, cur, "Firm2" )
 {	
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, firm2 );					// allocate extended data
+	ADDEXTS( cur, firm2 );						// allocate extended data
 	
 	// initial number of machines and net wealth
 	v[6] = Phi1 + RND * ( Phi2 - Phi1 );		// firm random multiple on avg
@@ -691,25 +696,20 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITE_HOOKS( cur, BANK, cur5 );
 	
 	cur5 = ADDOBJS( cur5, "Cli2" );				// add to bank client list
-	ADDHOOKS( cur5, BCLIHK );
 	WRITES( cur5, "_IDc2", k );					// update object
-	WRITE_HOOKS( cur5, FIRM2, cur );			// pointer back to client
+	WRITE_SHOOKS( cur5, cur );					// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
 		
 	// draw current machine supplier
 	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
 	cur7 = ADDOBJS( cur6, "Cli" );				// add to supplier client list
-	ADDHOOKS( cur7, CLIHK );
 	WRITES( cur7, "_IDc", k );					// update object
 	WRITES( cur7, "_tSel", 1 );
-	WRITE_HOOKS( cur7, FIRM2, cur );			// pointer back to client
 	
 	cur8 = SEARCHS( cur, "Broch" );				// add to firm brochure list
-	ADDHOOKS( cur8, BROCHHK );
 	WRITES( cur8, "_IDs", VS( cur6, "_ID1" ) );	// update object
-	WRITE_HOOKS( cur8, FIRM1, cur6 );			// pointer to supplier
-	WRITE_HOOKS( cur8, CLIENT, cur7 );			// pointer to supplier client list
-	WRITE_HOOKS( cur7, BROCH, cur8 );			// pointer to client brochure list
+	WRITE_SHOOKS( cur8, cur7 );					// pointer to supplier client list
+	WRITE_SHOOKS( cur7, cur8 );					// pointer to client brochure list
 	WRITE_HOOKS( cur, SUPPL, cur8 );			// pointer to current supplier
 	
 	// set first machine vintage
@@ -720,7 +720,9 @@ CYCLES( cur2, cur, "Firm2" )
 	WRITE_HOOKS( cur, TOPVINT, cur9 );			// save pointer to top vintage
 	
 	// remove empty instances
-	cur5 = SEARCHS( cur9, "Wrk2" );				// 'Wrk2' on 'Vint'
+	cur5 = SEARCHS( cur, "Wrk2" );
+	DELETE( cur5 );
+	cur5 = SEARCHS( cur9, "WrkV" );
 	DELETE( cur5 );
 
 	++k;
@@ -756,26 +758,16 @@ CYCLES( cur3, cur, "Bank" )
 	v[10] = VS( cur, "_fd" );					// desired market share
 	v[11] = v[12] = 0;							// loans and deposits accumulator
 	
-	k = 1;
-	CYCLES( cur1, cur5, "Firm1" )
+	CYCLES( cur, cur5, "Cli1" )
 	{
-		if ( VS( cur5, "_bank1" ) == h )		// just this bank clients
-		{
-			v[11] += VLS( cur5, "Deb1", 1 );	// firm debt
-			v[12] += VLS( cur5, "NW1", 1 );		// firm net wealth
-		}
-		++k;
+		v[11] += VLS( SHOOKS( cur5 ), "_Deb1", 1 );// firm debt
+		v[12] += VLS( SHOOKS( cur5 ), "_NW1", 1 );// firm net wealth
 	}
 
-	k = 1;
-	CYCLES( cur2, cur5, "Firm2" )
+	CYCLES( cur2, cur6, "Cli2" )
 	{
-		if ( VS( cur5, "_bank2" ) == h )		// just this bank clients
-		{
-			v[11] += VLS( cur5, "Deb2", 1 );	// firm debt
-			v[12] += VLS( cur5, "NW2", 1 );		// firm net wealth
-		}
-		++k;
+		v[11] += VLS( SHOOKS( cur6 ), "_Deb2", 1 );// firm debt
+		v[12] += VLS( SHOOKS( cur6 ), "_NW2", 1 );// firm net wealth
 	}
 
 	WRITELS( cur, "_Loans",  v[11], -1 );		// bank loans

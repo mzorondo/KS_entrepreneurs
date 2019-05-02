@@ -185,18 +185,14 @@ for ( ; i > 0; --i )
 	firmPairT client = targets[ h ];			// retrieve drawn map pair
 	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
 
-	cur1 = ADDOBJ( "Cli" );					// add object to new client
-	ADDHOOKS( cur1, CLIHK );					// add object hooks
+	cur1 = ADDOBJ( "Cli" );						// add object to new client
 	WRITES( cur1, "_IDc", client.first );		// update client ID
 	WRITES( cur1, "_tSel", t );					// update selection time
-	WRITE_HOOKS( cur1, FIRM2, client.second );	// and object pointer to client
 
 	cur2 = ADDOBJS( client.second, "Broch" );	// add brochure to client
-	ADDHOOKS( cur2, BROCHHK );
 	WRITES( cur2, "_IDs", j );					// update supplier ID
-	WRITE_HOOKS( cur2, FIRM1, p );				// and pointer to supplier
-	WRITE_HOOKS( cur2, CLIENT, cur1 );			// pointer to supplier client list
-	WRITE_HOOKS( cur1, BROCH, cur2 );			// pointer to client brochure list
+	WRITE_SHOOKS( cur2, cur1 );					// pointer to supplier client list
+	WRITE_SHOOKS( cur1, cur2 );					// pointer to client brochure list
 }
 
 RESULT( v[0] )
@@ -422,16 +418,15 @@ j = V( "_ID1" );								// current firm ID
 
 i = 0;											// client counter
 CYCLE_SAFE( cur, "Cli" )						// remove old clients
-	if ( HOOKS( cur, BROCH ) != NULL )
+{
+	if ( VS( cur, "_tSel" ) < t - 1 )			// last selection is old?
 	{
-		if ( VS( cur, "_tSel" ) < t - 1 )		// last selection is old?
-		{
-			DELETE( HOOKS( cur, BROCH ) );		// remove supplier entry
-			DELETE( cur );						// remove client entry
-		}
-		else
-			++i;
+		DELETE( SHOOKS( cur ) );				// remove supplier brochure entry
+		DELETE( cur );							// remove client entry
 	}
+	else
+		++i;
+}
 
 RESULT( i )
 

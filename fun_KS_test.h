@@ -374,13 +374,14 @@ CYCLES( LABSUPL1, cur, "Worker" )
 	
 	if ( VS( cur, "_employed" ) > 0 )
 	{
-		if ( HOOKS( cur, EMPL ) == NULL )
+		if ( HOOKS( cur, FWRK ) == NULL )
 			++v[7];
 		else
 		{
 			++v[8];
 			
-			if ( HOOKS( cur, EMPL ) != HOOKS( cur, VINT )->up )
+			if ( HOOKS( cur, VWRK ) != NULL && 
+				 HOOKS( cur, FWRK )->up != HOOKS( cur, VWRK )->up->up )
 				VintErr.push_back( cur );
 		}
 	}
@@ -415,8 +416,7 @@ CYCLES( LABSUPL1, cur, "Worker" )
 // count worker bridge objects in both sectors
 v[9] = COUNTS( CAPSECL1, "Wrk1" );
 CYCLES( CONSECL1, cur, "Firm2" )
-	CYCLES( cur, cur1, "Vint" )
-		v[10] += COUNTS( cur1, "Wrk2" );
+	v[10] += COUNTS( cur, "Wrk2" );
 		
 double Gtrain = VS( LABSUPL1, "Gtrain" );
 double L = VS( LABSUPL1, "L" );
@@ -446,7 +446,6 @@ double wLogSDemp = VS( LABSUPL1, "wLogSDemp" );
 double TuAvg = VS( LABSTAL1, "TuAvg" );
 double Vac = VS( LABSTAL1, "V" );
 double part = VS( LABSTAL1, "part" );
-double w2oMin = VS( LABSTAL1, "w2oMin" );
 double wAvgReal = VS( LABSTAL1, "wAvgReal" );
 double wGini = VS( LABSTAL1, "wGini" );
 double wLogSD = VS( LABSTAL1, "wLogSD" );
@@ -462,6 +461,8 @@ double W1 = VS( CAPSECL1, "W1" );
 double L2 = VS( CONSECL1, "L2" );		// total workers before firm exits
 double Q2e = VS( CONSECL1, "Q2e" );
 double W2 = VS( CONSECL1, "W2" );
+double w2oMax = VS( CONSECL1, "w2oMax" );
+double w2oMin = VS( CONSECL1, "w2oMin" );
 
 v[11] = SUMS( CONSECL1, "_L2" );		// total workers after firm exits
 
@@ -469,7 +470,7 @@ double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, quits, retires, sTsd,
 					 sVsd, wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, 
 					 wMin, wrLogSD, wsLogSD, L1, W1, L2, Q2e, W2, TuAvg };
 double posit[ ] = { L, Ls, applAvg, sAvg, sTavg, sTmax, sTmin, sVavg, 
-					searchProb, wAvgEmp, wCent, part, w2oMin, wAvgReal, 
+					searchProb, wAvgEmp, wCent, part, w2oMax, w2oMin, wAvgReal, 
 					wGini, wrAvg, wsAvg };
 double finite[ ] = { dUe };
 
@@ -854,6 +855,7 @@ double Deb2 = VS( CONSECL1, "Deb2" );
 double Div2 = VS( CONSECL1, "Div2" );
 double F2 = VS( CONSECL1, "F2" );
 double JO2 = VS( CONSECL1, "JO2" );
+double K = VS( CONSECL1, "K" );
 double Kavb = VS( CONSECL1, "Kavb" );
 double L2 = VS( CONSECL1, "L2" );
 double L2d = VS( CONSECL1, "L2d" );
@@ -887,7 +889,6 @@ double CIr = VS( SECSTAL1, "CIr" );
 double EIr = VS( SECSTAL1, "EIr" );
 double HH2 = VS( SECSTAL1, "HH2" );
 double HP2 = VS( SECSTAL1, "HP2" );
-double K = VS( SECSTAL1, "K" );
 double Kd = VS( SECSTAL1, "Kd" );
 double Pi2 = VS( SECSTAL1, "Pi2" );
 double Q2d = VS( SECSTAL1, "Q2d" );

@@ -66,6 +66,7 @@ PARAMETER;										// execute only once
 USE_NAN;										// allow "Not a Number" values
 DEFAULT_RESULT( NAN );							// default equation result
 USE_ZERO_INSTANCE;								// allow zero-instance objects
+NO_SEARCH;										// don't perform variable search
 
 if ( cur_sim == 1 )								// first run only
 {
@@ -153,7 +154,7 @@ v[9] = VS( CONSECL0, "D2" );					// fulfilled demand in sector 2
 // if possible and required
 
 v[10] = VS( CAPSECL0, "Tax1" );					// tax paid by sector 1
-v[11] = VS( CONSECL0, "Tax2" );				// tax paid by sector 2
+v[11] = VS( CONSECL0, "Tax2" );					// tax paid by sector 2
 
 // government collects taxes and decide about expenditure, public deficit or
 // superavit form and its financed by public debt
@@ -171,7 +172,7 @@ v[14] = V( "entryExit" );						// net entry of firms
 
 // banks compute bad debt, profits, credit available and
 
-v[15] = VS( FINSECL0, "PiB" );					// profits of banking sector
+v[15] = VS( FINSECL0, "NWb" );					// liquid assets of banks
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly

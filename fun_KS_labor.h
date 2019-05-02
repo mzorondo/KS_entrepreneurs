@@ -95,10 +95,11 @@ v[1] = V( "wU" );								// unemployment benefit in t
 
 // first process sector 1 workers pool
 i = 0;
+
 CYCLE_SAFE( cur, "Wrk1" )
-	if ( VS( HOOKS( cur, WORKER ), "_w" ) <= v[1] )// wage under unemp. benefit?
+	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// wage under unemp. benefit?
 	{
-		fire_worker( HOOKS( cur, WORKER ) );	// register quit
+		fire_worker( SHOOKS( cur ) );			// register quit
 		++i;									// scaled equivalent fires
 	}
 
@@ -106,17 +107,17 @@ WRITES( CAPSECL1, "quits1", i * k );			// account sector quitting
 
 // then process sector 2 workers firm by firm
 j = 0;
+
 CYCLES( CONSECL1, cur, "Firm2" )
 {
 	h = 0;
 	
-	CYCLES( cur, cur1, "Vint" )
-		CYCLE_SAFES( cur1, cur2, "Wrk2" )
-			if ( VS( HOOKS( cur2, WORKER ), "_w" ) <= v[1] )// under unemp. ben.?
-			{
-				fire_worker( HOOKS( cur2, WORKER ) );
-				++h;
-			}
+	CYCLE_SAFES( cur, cur1, "Wrk2" )
+		if ( VS( SHOOKS( cur1 ), "_w" ) <= v[1] )// under unemp. ben.?
+		{
+			fire_worker( SHOOKS( cur1 ) );
+			++h;
+		}
 	
 	WRITES( cur, "_quits2", h * k );			// account firm quitting
 	
@@ -141,9 +142,9 @@ k = V( "Lscale" );								// labor scaling
 i = 0;
 
 CYCLE_SAFE( cur, "Wrk1" )
-	if ( VS( HOOKS( cur, WORKER ), "_age" ) == 1 )// is a "reborn"?
+	if ( VS( SHOOKS( cur ), "_age" ) == 1 )		// is a "reborn"?
 	{
-		fire_worker( HOOKS( cur, WORKER ) );	// register retirement
+		fire_worker( SHOOKS( cur ) );			// register retirement
 		++i;									// scaled equivalent fires
 	}
 
@@ -156,13 +157,12 @@ CYCLES( CONSECL1, cur, "Firm2" )
 {
 	h = 0;
 	
-	CYCLES( cur, cur1, "Vint" )
-		CYCLE_SAFES( cur1, cur2, "Wrk2" )
-			if ( VS( HOOKS( cur2, WORKER ), "_age" ) == 1 )// is a "reborn"?
-			{
-				fire_worker( HOOKS( cur2, WORKER ) );
-				++h;
-			}
+	CYCLE_SAFES( cur, cur1, "Wrk2" )
+		if ( VS( SHOOKS( cur1 ), "_age" ) == 1 )// is a "reborn"?
+		{
+			fire_worker( SHOOKS( cur1 ) );
+			++h;
+		}
 	
 	WRITES( cur, "_retires2", h * k );			// account firm retiring
 	

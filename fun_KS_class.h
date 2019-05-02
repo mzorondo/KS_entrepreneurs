@@ -42,7 +42,7 @@ typedef set < object * > firmSeT;				// firm-set template
 typedef map < int, vintage > vintMapT;			// ID-to-vintage map template
 typedef list < firmRank > firmLisT;				// ranked-firms list template
 typedef list < wageOffer > woLisT;				// ranked-wage-offer list
-typedef list < application > appLisT;				// job-application list
+typedef list < application > appLisT;			// job-application list
 typedef vector < double > dblVecT;				// vector of doubles template
 typedef vector < object * > objVecT;			// vector of objects template
 
@@ -74,35 +74,24 @@ struct country
 
 struct firm2									// extensions to Firm2 object
 {
-	appLisT appl;									// firm job applications
+	appLisT appl;								// firm job applications
 };
 
 
 /*========================= HOOK-RELATED DEFINITIONS =========================*/
 
-// number of hooks per object type
+// number of dynamic hooks per object type
 #define FIRM1HK 2			// Firm1
 #define FIRM2HK 4			// Firm2
-#define WORKERHK 3			// Worker
-#define BCLIHK 1			// Cli1/Cli2 (in Bank)
-#define CLIHK 2				// Cli (in Firm1)
-#define BROCHHK 2			// Broch (in Firm2)
-#define VINTHK 2			// Vint (in Firm2)
-#define FWRKHK 1			// Wrk1/Wrk2 (in Capital/Vint (Firm2))
+#define WORKERHK 2			// Worker
 
-// hook names
+// dynamic hook name to number
 #define BANK 0				// from Firm1/Firm2 to Bank
 #define BCLIENT 1			// from Firm1/Firm2 to Cli1/Cli2 (in Bank)
 #define SUPPL 2				// from Firm2 to Broch (in Firm2)
 #define TOPVINT 3			// from Firm2 to Vint (in Firm2)
-#define FIRM1 0				// from Broch/Cli1 (in Firm2/Bank to Firm1)
-#define FIRM2 0				// from Cli/Cli2 (in Firm1/Bank) to Firm2
-#define CLIENT 1			// from Broch (in Firm2) to Cli (Firm1)
-#define BROCH 1				// from Cli (in Firm1) to Broch (Firm2)
-#define WORKER 0			// from Wkr1/Wrkr2 (in Capital/Vint) to Worker
-#define EMPL 0				// from Worker to Firm2
-#define VINT 1				// from Worker to Vint (in Firm2)
-#define FWRK 2				// from Worker to Wkr1/Wrkr2 (in Capital/Vint)
+#define FWRK 0				// from Worker to Wkr1/Wrkr2 (in Capital/Firm2)
+#define VWRK 1				// from Worker to WrkV (in Vint in Firm2)
 
 
 /*======================= OBJECT-LOCATION DEFINITIONS ========================*/

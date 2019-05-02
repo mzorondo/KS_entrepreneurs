@@ -137,7 +137,7 @@ Effective expansion investment of firm in consumption-good sector
 
 V( "_Q2" );										// make sure production decided
 V( "_supplier" );								// ensure supplier is selected
-cur = HOOKS( HOOK( SUPPL ), FIRM1 );			// pointer to new supplier
+cur = SHOOKS( HOOK( SUPPL ) )->up;				// pointer to new supplier
 
 v[1] = V( "_EId" );								// desired expansion investment
 
@@ -260,7 +260,7 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 		break;
 	}
 	
-	DELETE( cur );								// remove vintage from capital
+	scrap_vintage( p, cur );					// move workers and delete vint.
 	j -= i;										// update to do scrapping
 }
 
@@ -368,7 +368,7 @@ if ( v[1] == 0 )
 v[2] = V( "_cred2" );							// available credit
 v[3] = V( "_NW2" );								// net worth (cash available)
 v[4] = VS( PARENT, "m2" );						// machine output per period
-v[5] = VS( HOOKS( HOOK( SUPPL ), FIRM1 ), "_p1" );// new machine price
+v[5] = VS( SHOOKS( HOOK( SUPPL ) )->up, "_p1" );// new machine price
 
 v[6] = v[5] * v[1] / v[4];						// substitution investment cost
 
@@ -418,7 +418,7 @@ v[2] = VS( PARENT, "b" );						// max payback period
 v[3] = VS( PARENT, "m2" );						// machine output per period
 
 V( "_supplier" );								// ensure supplier is selected
-cur = HOOKS( HOOK( SUPPL ), FIRM1 );			// pointer to new supplier
+cur = SHOOKS( HOOK( SUPPL ) )->up;				// pointer to new supplier
 
 v[4] = VS( cur, "_p1" );						// new machine price
 v[5] = VS( cur, "_Atau" );						// new machine productivity
@@ -557,7 +557,7 @@ CYCLE( cur, "Vint" )							// choose vintages to use
 if ( j == 0 )									// no machine?
 {
 	V( "_supplier" );							// ensure supplier is selected
-	cur1 = HOOKS( HOOK( SUPPL ), FIRM1 );		// pointer to supplier
+	cur1 = SHOOKS( HOOK( SUPPL ) )->up;			// pointer to supplier
 	
 	j = 1;										// 1 notional machine
 	v[6] = VS( cur1, "_Atau" );					// new machines productivity
@@ -777,12 +777,11 @@ Equal to the average of the log tenure skills of workers
 
 v[0] = i = 0;									// accumulators
 
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		v[0] += VS( HOOKS( cur1, WORKER ), "_sT" );
-		++i;
-	}
+CYCLE( cur, "Wrk2" )
+{
+	v[0] += VS( SHOOKS( cur ), "_sT" );
+	++i;
+}
 
 RESULT( i > 0 ? v[0] / i : 1 )
 
@@ -797,18 +796,16 @@ cur = NULL;
 v[1] = DBL_MAX;									// supplier price/cost ratio
 CYCLE( cur1, "Broch" )							// use brochures to find supplier
 {
-	cur2 = HOOKS( cur1, FIRM1 );				// pointer to supplier object	
-	if ( cur2 != NULL )							// skip first empty object
+	cur2 = SHOOKS( cur1 )->up;					// pointer to supplier object	
+	
+	// compare price to productivity ratios
+	v[2] = VS( cur2, "_p1" ) / VS( cur2, "_Atau" );
+	if ( v[2] < v[1] )							// best so far?
 	{
-		// compare price to productivity ratios
-		v[2] = VS( cur2, "_p1" ) / VS( cur2, "_Atau" );
-		if ( v[2] < v[1] )						// best so far?
-		{
-			v[1] = v[2];						// save current best supplier
-			i = VS( cur2, "_ID1" );				// supplier ID
-			cur = HOOKS( cur1, CLIENT );		// own entry on supplier list
-			cur3 = cur1;						// best supplier brochure
-		}
+		v[1] = v[2];							// save current best supplier
+		i = VS( cur2, "_ID1" );					// supplier ID
+		cur = SHOOKS( cur1 );					// own entry on supplier list
+		cur3 = cur1;							// best supplier brochure
 	}
 }
 
@@ -820,18 +817,14 @@ else											// no brochure received
 	cur = RNDDRAW_FAIRS( CAPSECL2, "Firm1" );	// draw new supplier
 	i = VS( cur, "_ID1" );
 	
-	cur2 = ADDOBJS( cur, "Cli" );			// add object to new supplier
-	ADDHOOKS( cur2, CLIHK );					// add object hooks
+	cur2 = ADDOBJS( cur, "Cli" );				// add object to new supplier
 	WRITES( cur2, "_IDc", V( "_ID2" ) );		// update client ID
 	WRITES( cur2, "_tSel", t );					// update selection time
-	WRITE_HOOKS( cur2, FIRM2, p );				// and object pointer to client
 	
 	cur3 = ADDOBJ( "Broch" );					// add brochure
-	ADDHOOKS( cur3, BROCHHK );
 	WRITES( cur3, "_IDs", v[0] );				// update supplier ID
-	WRITE_HOOKS( cur3, FIRM1, cur );			// and pointer to supplier
-	WRITE_HOOKS( cur3, CLIENT, cur2 );			// pointer to supplier client list
-	WRITE_HOOKS( cur2, BROCH, cur3 );			// pointer to client brochure list
+	WRITE_SHOOKS( cur3, cur2 );					// pointer to supplier client list
+	WRITE_SHOOKS( cur2, cur3 );					// pointer to client brochure list
 }
 
 WRITE_HOOK( SUPPL, cur3 );						// pointer to current brochure
@@ -857,9 +850,9 @@ if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 else
 {
 	// handle different wage offer strategies
-	int wOffer = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
-								   VS( GRANDPARENT, "flagWageOffer" );
-	if ( wOffer == 0 )							// wage premium mode?
+	k = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
+						  VS( GRANDPARENT, "flagWageOffer" );
+	if ( k == 0 )								// wage premium mode?
 	{
 		if ( h == 0 )							// if entrant
 			v[0] = VLS( PARENT, "w2oAvg", 1 );	// use market average as base
@@ -1007,16 +1000,16 @@ Canceled investment of firm in consumption-good sector
 */
 
 cur = HOOK( SUPPL );							// pointer to current supplier
-VS( HOOKS( cur, FIRM1 ), "_Q1e" );				// make sure supplier produced
-h = VS( HOOKS( cur, CLIENT ), "_nCan" );		// canceled machine number
-k = VS( HOOKS( cur, CLIENT ), "_tOrd" );		// time of canceled order
+VS( SHOOKS( cur )->up, "_Q1e" );				// make sure supplier produced
+h = VS( SHOOKS( cur ), "_nCan" );				// canceled machine number
+k = VS( SHOOKS( cur ), "_tOrd" );				// time of canceled order
 
 if ( k == t && h > 0 )
 {	
 	v[1] = VS( PARENT, "m2" );					// machine output per period
 	v[2] = V( "_SI" ) / v[1];					// machines to substitute
 	v[3] = V( "_EI" ) / v[1];					// machines to expand
-	v[4] = VS( HOOKS( cur, FIRM1 ), "_p1" );	// machine price
+	v[4] = VS( SHOOKS( cur )->up, "_p1" );		// machine price
 	
 	if ( h > v[2] )								// no space for substitution?
 	{
@@ -1070,13 +1063,13 @@ if ( v[2] + v[3] > v[4] )
 		cur = ADDOBJ( "Vint" );					// create new vintage
 		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
 		
-		cur1 = HOOKS( HOOK( SUPPL ), FIRM1 );	// pointer to supplier
+		cur1 = SHOOKS( HOOK( SUPPL ) )->up;		// pointer to supplier
 		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
 		WRITES( cur, "_Avint", VS( cur1, "_Atau" ) );// vintage productivity
 		WRITES( cur, "_nVint", h );				// number of machines in vintage
 		WRITES( cur, "_tVint", t );				// vintage build time
 		
-		cur2 = SEARCHS( cur, "Wrk2" );			// remove empty instance
+		cur2 = SEARCHS( cur, "WrkV" );			// remove empty worker object
 		DELETE( cur2 );
 	}
 }
@@ -1106,13 +1099,8 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 			}
 			else
 			{
-				// move all workers from this vintage to the newest
-				CYCLE2_SAFES( cur, cur1, "Wrk2" )		// all workers on vintage
-					update_worker_vintage( HOOKS( cur1, WORKER ), 2, p );
-				
-				DELETE( cur );					// remove vintage from capital
+				scrap_vintage( p, cur );		// move workers and remove vint.
 				k -= i;							// update to do scrapping
-				
 				continue;						// don't consider for old vintage
 			}
 		}
@@ -1139,12 +1127,7 @@ Result is scaled according to the defined scale
 
 VS( PARENT, "hires2" );							// make sure hiring done
 
-i = 0;
-
-CYCLE( cur, "Vint" )
-	i += COUNTS( cur, "Wrk2" );
-	
-RESULT( i * VS( LABSUPL2, "Lscale" ) )
+RESULT( COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" ) )
 
 
 EQUATION( "_L2d" )
@@ -1247,9 +1230,8 @@ VS( PARENT, "hires2" );							// ensure hires are done
 
 v[0] = 0;										// accumulator
 
-CYCLE( cur, "Vint" )							// run over all vintage's workers
-	CYCLES( cur, cur1, "Wrk2" )
-		v[0] += VS( HOOKS( cur1, WORKER ), "_Qp" );// add current potential
+CYCLE( cur, "Wrk2" )
+	v[0] += VS( SHOOKS( cur ), "_Qp" );			// add current potential
 
 RESULT( v[0] )
 
@@ -1262,9 +1244,8 @@ consumption-good sector
 
 v[0] = 0;										// accumulator
 
-CYCLE( cur, "Vint" )							// run over all vintage's workers
-	CYCLES( cur, cur1, "Wrk2" )
-		v[0] += VLS( HOOKS( cur1, WORKER ), "_Qp", 1 );// add existing potential
+CYCLE( cur, "Wrk2" )
+	v[0] += VLS( SHOOKS( cur ), "_Qp", 1 );		// add existing potential
 
 RESULT( v[0] )
 
@@ -1296,9 +1277,8 @@ Total wages paid by firm in sector 2
 
 v[0] = 0;										// wage accumulator
 
-CYCLE( cur, "Vint" )							// run through all employees
-	CYCLES( cur, cur1, "Wrk2" )
-		v[0] += VS( HOOKS( cur1, WORKER ), "_w" );// adding wages
+CYCLE( cur, "Wrk2" )
+	v[0] += VS( SHOOKS( cur ), "_w" );			// adding wages
 
 RESULT( v[0] * VS( LABSUPL2, "Lscale" ) )		// consider labor scaling
 
@@ -1398,14 +1378,13 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	
 v[0] = DBL_MAX;		
 							// current minimum
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		v[1] = VS( HOOKS( cur1, WORKER ), "_sT" );
-		
-		if ( v[1] < v[0] )
-			v[0] = v[1];						// keep minimum					
-	}
+CYCLE( cur, "Wrk2" )
+{
+	v[1] = VS( SHOOKS( cur ), "_sT" );
+	
+	if ( v[1] < v[0] )
+		v[0] = v[1];						// keep minimum					
+}
 
 RESULT( v[0] == DBL_MAX ? CURRENT : v[0] )		// handle the no worker case
 
@@ -1420,12 +1399,11 @@ if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no learning ?
 	
 v[0] = i = 0;									// accumulators
 
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		v[0] += VS( HOOKS( cur1, WORKER ), "_s" );
-		++i;
-	}
+CYCLE( cur, "Wrk2" )
+{
+	v[0] += VS( SHOOKS( cur ), "_s" );
+	++i;
+}
 
 RESULT( ( i > 0 ) ? v[0] / i : 1 )				// handle the no worker case
 
@@ -1437,12 +1415,11 @@ Average wage paid by firm in consumption-good sector
 
 v[0] = i = 0;									// accumulators
 
-CYCLE( cur, "Vint" )
-	CYCLES( cur, cur1, "Wrk2" )
-	{
-		v[0] += VS( HOOKS( cur1, WORKER ), "_w" );
-		++i;
-	}
+CYCLE( cur, "Wrk2" )
+{
+	v[0] += VS( SHOOKS( cur ), "_w" );
+	++i;
+}
 
 
 RESULT( i > 0 ? v[0] / i : VLS( PARENT, "w2avg", 1 ) )

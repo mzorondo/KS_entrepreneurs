@@ -104,7 +104,7 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 
 double A2 = V( "A2" );							// productivity of sector 2
 double Deb20ratio = V( "Deb20ratio" );			// bank finance to equity ratio
-double Fstick = V( "Fstick" );					// stickiness in number of firms
+double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F2 = V( "F2" );							// current number of firms
 double F20 = V( "F20" );						// initial number of firms
 double F2max = V( "F2max" );					// max firms in sector 2
@@ -186,7 +186,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			DELETE( HOOKS( cur, BCLIENT ) );
 			
 			CYCLES( cur, cur1, "Broch" )
-				DELETE( HOOKS( cur1, CLIENT ) );// delete from supplier client list
+				DELETE( SHOOKS( cur1 ) );		// delete from supplier client list
 			
 			// update firm map before removing LSD object
 			EXEC_EXTS( PARENT, country, firm2map, erase, VS( cur, "_ID2" ) );
@@ -254,25 +254,20 @@ for ( ; k > 0; --k )
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
 	cur2 = ADDOBJS( cur1, "Cli2" );				// add to bank client list
-	ADDHOOKS( cur2, BCLIHK );
 	WRITES( cur2, "_IDc2", j );					// update object
-	WRITE_HOOKS( cur2, FIRM2, cur );			// pointer back to client
+	WRITE_SHOOKS( cur2, cur );					// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
 	
 	// draw current machine supplier
 	cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );	// draw a supplier
 	cur4 = ADDOBJS( cur3, "Cli" );				// add to supplier client list
-	ADDHOOKS( cur4, CLIHK );
 	WRITES( cur4, "_IDc", j );					// update object
 	WRITES( cur4, "_tSel", t );
-	WRITE_HOOKS( cur4, FIRM2, cur );			// pointer back to client
 	
 	cur5 = SEARCHS( cur, "Broch" );				// add to firm brochure list
-	ADDHOOKS( cur5, BROCHHK );
 	WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );	// update object
-	WRITE_HOOKS( cur5, FIRM1, cur3 );			// pointer to supplier
-	WRITE_HOOKS( cur5, CLIENT, cur4 );			// pointer to supplier client list
-	WRITE_HOOKS( cur4, BROCH, cur5 );			// pointer to client brochure list
+	WRITE_SHOOKS( cur5, cur4 );					// pointer to supplier client list
+	WRITE_SHOOKS( cur4, cur5 );					// pointer to client brochure list
 	WRITE_HOOKS( cur, SUPPL, cur5 );			// pointer to current supplier
 	
 	// initial capital
@@ -305,6 +300,8 @@ for ( ; k > 0; --k )
 	// remove empty instances
 	cur6 = SEARCHS( cur, "Vint" );			
 	DELETE( cur6 );
+	cur7 = SEARCHS( cur, "Wrk2" );			
+	DELETE( cur7 );
 }
 
 // update the firm mapping vectors
@@ -341,9 +338,7 @@ As result, the variable contains the total number of hires
 
 VS( CAPSECL1, "hires1" );						// make sure sector 1 is done
 
-v[1] = V( "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) : 
-						 VS( PARENT, "flagWageOffer" );
-v[2] = VS( PARENT, "flagHeterWage" );
+v[1] = VS( PARENT, "flagHeterWage" );
 						   
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 woLisT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
@@ -355,9 +350,10 @@ order_offers( h, offers );
 // firms hire employees according to the selected hiring order
 for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 {
-	j = ceil( VS( itw->firm, "_JO2" ) / k );	// firm's jobs open (scaled)
+	v[2] = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) : 
+										 VS( PARENT, "flagWageOffer" );
 
-	if ( v[1] == 0 || v[2] == 0 )				// centralized or premium modes?
+	if ( v[1] == 0 || v[2] == 0 )				// avoid re-sorting the applics.
 	{
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
@@ -366,6 +362,7 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 	}
 	
 	// hire the ordered applications until queue is exhausted
+	j = ceil( VS( itw->firm, "_JO2" ) / k );	// firm's jobs open (scaled)
 	h = 0;										// firm hiring counter
 	
 	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, appl, size ) > 0 )
@@ -433,10 +430,10 @@ for( ; itm != vint->end( ); ++itm )
 v[0] = v[1] = 0;
 CYCLES( LABSUPL1, cur, "Worker" )				// scan all workers
 {
-	cur1 = HOOKS( cur, VINT );					// pointer to current vintage
-	if ( cur1 != NULL )							// discard unemployed & sector 1
+	cur1 = HOOKS( cur, VWRK );					// pointer to vintage bridge
+	if ( cur1 != NULL )							// discard disalloc. unempl. s.1
 	{
-		i = VS( cur1, "_IDvint" );				// vintage ID
+		i = VS( cur1->up, "_IDvint" );			// vintage ID
 		v[2] = VLS( cur, "_sV", 1 ) * k;		// last skills (weighted)
 		EXTS( PARENT, country ).vintProd[ i ].sVavg += v[2];
 		EXTS( PARENT, country ).vintProd[ i ].workers += k;
@@ -532,6 +529,14 @@ EQUATION( "JO2" )
 Open job positions in consumption-good sector
 */
 RESULT( SUM( "_JO2" ) )
+
+
+EQUATION( "K" )
+/*
+Total capital accumulated by firms in consumption-good sector
+After new machine orders are delivered
+*/
+RESULT( SUM( "_K" ) )
 
 
 EQUATION( "Kavb" )

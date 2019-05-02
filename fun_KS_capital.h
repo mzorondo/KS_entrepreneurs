@@ -40,12 +40,13 @@ EQUATION( "entry1exit" )
 Perform entry and exit of firms in the capital-good sector
 */
 
+VS( CONSECL1, "K" );							// ensure canceled orders acct'd
 VS( PARENT, "GDP" );							// ensure markets are closed
 
 double AtauMax = MAX( "_Atau" );				// best machine productivity
 double BtauMax = MAX( "_Btau" );				// best productivity in sector 1
 double Deb10ratio = V( "Deb10ratio" );			// bank finance to equity ratio
-double Fstick = V( "Fstick" );					// stickiness in number of firms
+double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F1 = V( "F1" );							// current number of firms
 double F10 = V( "F10" );						// initial number of firms
 double F1max = V( "F1max" );					// max firms in sector 1
@@ -117,7 +118,7 @@ CYCLE_SAFE( cur, "Firm1" )
 			DELETE( HOOKS( cur, BCLIENT ) );
 			
 			CYCLES( cur, cur1, "Cli" )
-				DELETE( HOOKS( cur1, BROCH ) );	// delete from client brochure list
+				DELETE( SHOOKS( cur1 ) );		// delete from client brochure list
 				
 			DELETE( cur );
 			
@@ -177,10 +178,9 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_bank1", j );
 	WRITE_HOOKS( cur, BANK, cur1 );
 	
-	cur2 = ADDOBJS( cur1, "Cli1" );			// add to bank client list
-	ADDHOOKS( cur2, BCLIHK );
+	cur2 = ADDOBJS( cur1, "Cli1" );				// add to bank client list
 	WRITES( cur2, "_IDc1", i );					// update object
-	WRITE_HOOKS( cur2, FIRM1, cur );			// pointer back to client
+	WRITE_SHOOKS( cur2, cur );					// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
 	
 	// initial net wealth and debt
@@ -238,7 +238,6 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 j = floor( ( VL( "L1", 1 ) - ( v[3] + v[2] ) ) / k );
 
 // order firing list
-update_workers( OBJ_WRK1, p );					// update workers attributes
 order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p );
 
 // then check firing worker by worker in sector 1 pool
@@ -246,7 +245,7 @@ i = 0;
 CYCLE_SAFE( cur, "Wrk1" )
 	if ( i < j )
 	{
-		cur1 = HOOKS( cur, WORKER );			// pointer to Worker object
+		cur1 = SHOOKS( cur );					// pointer to Worker object
 		if ( VLS( cur1, "_Te", 1 ) + 1 < VS( cur1, "_Tc" ) )// contract not over?
 			continue;							// go to next worker
 		
@@ -423,7 +422,7 @@ Total wages paid by firms in capital-good sector
 v[0] = 0;										// wage accumulator
 
 CYCLE( cur, "Wrk1" )
-	v[0] += VS( HOOKS( cur, WORKER ), "_w" );	// go through all workers
+	v[0] += VS( SHOOKS( cur ), "_w" );			// go through all workers
 
 RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
@@ -457,7 +456,7 @@ v[0] = i = 0;									// accumulators
 
 CYCLE( cur, "Wrk1" )
 {
-	v[0] += VS( HOOKS( cur, WORKER ), "_s" );	// worker current compound skills
+	v[0] += VS( SHOOKS( cur ), "_s" );			// worker current compound skills
 	++i;				
 }
 
@@ -477,7 +476,7 @@ v[0] = DBL_MAX;									// current minimum
 
 CYCLE( cur, "Wrk1" )
 {
-	v[1] = VS( HOOKS( cur, WORKER ), "_sT" );	// worker current tenure skills
+	v[1] = VS( SHOOKS( cur ), "_sT" );			// worker current tenure skills
 	if ( v[1] < v[0] )
 		v[0] = v[1];							// save minimum					
 }
@@ -499,7 +498,7 @@ if ( v[1] == 0 )
 else
 {
 	CYCLE( cur, "Wrk1" )
-		v[0] += VS( HOOKS( cur, WORKER ), "_w" );
+		v[0] += VS( SHOOKS( cur ), "_w" );
 	
 	v[0] *= k / v[1];							// compute average
 }
