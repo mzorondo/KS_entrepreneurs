@@ -78,39 +78,37 @@ Government expenditure (exogenous demand)
 */
 
 i = V( "flagGovExp" );									// type of govt. exped.
-v[1] = VS( LABSUPL0, "Gamma" );							// training coverage
-v[2] = VS( LABSUPL0, "GammaCost" );						// training rel. unit cost
-v[3] = VS( LABSUPL0, "wAvgEmp" );						// average wage
-v[4] = VS( LABSUPL0, "Ls" );							// labor available
-v[5] = VS( LABSUPL0, "L" );								// labor employed
+v[1] = VS( LABSUPL0, "wAvgEmp" );						// average wage
+v[2] = VS( LABSUPL0, "Ls" ) - VS( LABSUPL0, "L" );		// unemployed workers
+
+v[0] = VS( LABSUPL0, "Gtrain" );						// worker training cost
 
 if ( i == 0 )											// work-or-die + min
-	// minimum income plus training costs
-	v[0] = ( v[4] - v[5] ) * ( VS( LABSUPL0, "w0min" ) + v[3] * v[2] * v[1] );	
+	// minimum income
+	v[0] += v[2] * VS( LABSUPL0, "w0min" );	
 else
 {		
 	if ( i == 1 )										// growing g. expenditure
-		// do fixed public spending or minimum to cover training
-		v[0] = max( ( 1 + V( "gG" ) ) * CURRENT, 
-					( v[4] - v[5] ) * v[3] * v[2] * v[1] );
+		// do fixed public spending
+		v[0] += ( 1 + V( "gG" ) ) * ( CURRENT - VLS( LABSUPL0, "Gtrain", 1 ) );
 	else												// unemployment benefit
 	{
-		// pay unemployment benefit plus training costs
-		v[0] = ( v[4] - v[5] ) * v[3] * ( VS( FINSECL0, "phi" ) + v[2] * v[1] );
+		// pay unemployment benefit
+		v[0] += v[1] * v[2] * VS( FINSECL0, "phi" );
 		
 		// if government has an accumulated surplus, it may spend it 
-		v[6] = VL( "Deb", 1 );
-		if ( i == 3 && v[6] < 0 )
+		v[3] = VL( "Deb", 1 );
+		if ( i == 3 && v[3] < 0 )
 		{
-			v[7] = max( 0, - VL( "Def", 1 ) );			// limit to cur. superavit
-			if ( - v[6] > v[7] )
+			v[4] = max( 0, - VL( "Def", 1 ) );			// limit to cur. superavit
+			if ( - v[3] > v[4] )
 			{
-				v[0] += v[7];							// cap to current sup.
-				INCR( "Deb", v[7] );					// discount from surplus
+				v[0] += v[4];							// cap to current sup.
+				INCR( "Deb", v[4] );					// discount from surplus
 			}
 			else
 			{
-				v[0] += - v[6];							// spend all surplus
+				v[0] += - v[3];							// spend all surplus
 				WRITE( "Deb", 0 );						// zero surplus
 			}
 		}
@@ -168,12 +166,15 @@ Government current deficit (negative if superavit)
 */
 
 // force debt update, as it may have been already updated in 'C'
-RECALC( "Deb" );										
+RECALC( "Deb" );					
+
+// interest paid on public debt
+v[1] = VLS( FINSECL0, "r", 1 ) * VL( "Deb", 1 );		
 
 // interest paid by central bank on bank reserves
-v[1] = VLS( FINSECL0, "rRes", 1 ) * VLS( FINSECL0, "Depo", 1 );
+v[2] = VLS( FINSECL0, "rRes", 1 ) * VLS( FINSECL0, "Depo", 1 );
 
-RESULT( V( "G" ) + v[1] + VLS( FINSECL0, "Gbail", 1 ) - VL( "Tax", 1 ) )
+RESULT( V( "G" ) + v[1] + v[2] + VLS( FINSECL0, "Gbail", 1 ) - VL( "Tax", 1 ) )
 
 
 EQUATION( "GDP" )

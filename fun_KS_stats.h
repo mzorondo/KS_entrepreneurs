@@ -478,21 +478,6 @@ else
 RESULT( v[0] ) 
 
 
-EQUATION( "L2u" )
-/*
-Average labor utilization in firms in consumption-good sector
-Weighted by number of workers
-*/
-
-v[0] = 0;										// labor demand accumulator
-CYCLES( CONSECL2, cur, "Firm2" )
-	v[0] += VS( cur, "_L2u" ) * VS( cur, "_L2" );
-
-v[1] = VS( CONSECL2,  "L2" );
-
-RESULT( ( v[1] == 0 ) ? 0 : v[0] / v[1] )
-
-
 EQUATION( "L2v" )
 /*
 Vacancy rate of labor (unfilled positions over labor employed) in 

@@ -1113,22 +1113,6 @@ if ( v[1] == 0 )								// no production in t-1?
 RESULT( ceil( V( "_Q2" ) / v[1] ) )
 
 
-EQUATION( "_L2u" )
-/*
-Labor utilization (demanded/employed) for firm in consumption-good sector
-*/
-
-v[1] = V( "_L2d" );								// employer total labor demand
-v[2] = V( "_L2" );								// effective number of workers
-
-if ( v[2] > v[1] && v[2] != 0 )					// adjust for excess workers?
-	v[0] = v[1] / v[2];
-else
-	v[0] = 1;
-
-RESULT( v[0] )
-
-
 EQUATION( "_L2vac" )
 /*
 Net vacancy rate of labor (unfilled positions over labor employed) for firm in

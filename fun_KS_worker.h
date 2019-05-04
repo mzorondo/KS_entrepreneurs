@@ -429,7 +429,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 v[1] = VS( HOOK( FWRK )->up, "_W2" );			// total wages paid by firm
 v[2] = VS( HOOK( FWRK )->up, "_B2" );			// total bonuses paid by firm
 
-RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
+RESULT( v[1] > 0 && v[2] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
 
 EQUATION( "_CQ" )
@@ -482,22 +482,6 @@ if ( i == 0 || CURRENT < i )					// lives until retirement if any
 	v[0] = CURRENT + 1;							// simply gets older
 else
 	v[0] = 1;									// new age is 1 ("reborn")
-
-RESULT( v[0] )
-
-
-EQUATION( "_dQ" )
-/*
-Worker productivity change rate (%)
-*/
-
-v[1] = VL( "_Q", 1 );
-v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
-
-v[0] = ( v[1] != 0 ) ? V( "_Q" ) / v[1] - 1 : 0;
-
-v[0] = min( v[0], v[1] * v[2] );				// apply limit
-v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
 

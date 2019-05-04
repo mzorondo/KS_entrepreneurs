@@ -850,10 +850,11 @@ Also updates total quits to account for workers quitting because of better offer
 
 V( "L2" );										// ensure labor market is done
 
-i = SUM( "_quits2" );							// count updated quits in sec. 2
+i = SUM( "_quits2" ) + V( "quits2exit" );		// count updated quits in sec. 2
+
 WRITES( LABSUPL1, "quits", VS( CAPSECL1, "quits1" ) + i );
 												// update already computed quits
-RESULT( i + V( "quits2exit" ) )
+RESULT( i )
 
 
 EQUATION( "s2avg" )
