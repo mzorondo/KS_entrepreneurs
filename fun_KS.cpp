@@ -47,6 +47,7 @@ MODELBEGIN
 #include "fun_KS_firm1.h"						// Firm1 objects equations
 #include "fun_KS_consumption.h"					// Consumption object equations
 #include "fun_KS_firm2.h"						// Firm2 objects equations
+#include "fun_KS_vintage.h"						// Vint objects equations
 #include "fun_KS_labor.h"						// Labor object equations
 #include "fun_KS_worker.h"						// Worker objects equations
 #include "fun_KS_stats.h"						// statistics only equations
@@ -63,7 +64,7 @@ Also configures LSD main flags.
 
 PARAMETER;										// execute only once
 
-USE_NAN;										// allow "Not a Number" values
+//USE_NAN;										// allow "Not a Number" values
 DEFAULT_RESULT( NAN );							// default equation result
 USE_ZERO_INSTANCE;								// allow zero-instance objects
 NO_SEARCH;										// don't perform variable search
@@ -115,69 +116,68 @@ this equation is likely unnecessary
 // incorporate new and scrap old machines
 
 v[1] = VS( CONSECL0, "D2e" );					// expected demand for goods
-v[2] = VS( CONSECL0, "Kavb" );					// available capital to produce
 
 // sector 1 firms do R&D, set prices and send machine brochures, and sector 2  
 // firms choose suppliers
 
-v[3] = VS( CAPSECL0, "D1" );					// total demand for new machines
+v[2] = VS( CAPSECL0, "D1" );					// total demand for new machines
 
 // define expected demand, desired and planned production and capital, labor 
 // demand, investment and credit required for sector 2 firms
 
-v[4] = VS( CONSECL0, "SIr" );					// planned investment sector 2
+v[3] = VS( CONSECL0, "SIr" );					// planned investment sector 2
 
 // sector 1 define machine production, total unbounded labor demand and
 // required credit
 
 
-v[5] = VS( CAPSECL0, "Q1" );					// planned production sector 1
+v[4] = VS( CAPSECL0, "Q1" );					// planned production sector 1
 
 // adjust labor demand, investment and production in all sectors according to 
 // the effective labor available to firms
 
-v[6] = VS( LABSUPL0, "L" );						// employed labor force
+v[5] = VS( LABSUPL0, "L" );						// employed labor force
 
 // adjust investment, capital and number of employed machines in sector 2 
 // according to the finance and labor available and update productivity and 
 // cost structures
 
-v[7] = VS( CAPSECL0, "Q1e" );					// effective production sector 1
-v[8] = VS( CONSECL0, "Q2e" );					// effective production sector 2
+v[6] = VS( CAPSECL0, "Q1e" );					// effective production sector 1
+v[7] = VS( CONSECL0, "Q2e" );					// effective production sector 2
 
 // sector 2 set prices, consumers choose suppliers and existing demand is
 // matched to available supply of goods, producing inventories or forced savings
 
-v[9] = VS( CONSECL0, "D2" );					// fulfilled demand in sector 2
+v[8] = VS( CONSECL0, "D2" );					// fulfilled demand in sector 2
 
 // firms determine profits, cash flows, taxes and net wealths, using credit
 // if possible and required
 
-v[10] = VS( CAPSECL0, "Tax1" );					// tax paid by sector 1
-v[11] = VS( CONSECL0, "Tax2" );					// tax paid by sector 2
+v[9] = VS( CAPSECL0, "Tax1" );					// tax paid by sector 1
+v[10] = VS( CONSECL0, "Tax2" );					// tax paid by sector 2
 
 // government collects taxes and decide about expenditure, public deficit or
 // superavit form and its financed by public debt
 
-v[12] = V( "Def" );								// public deficit
+v[11] = V( "Def" );								// public deficit
 
 // macro variables are computed by simple aggregation of micro-level data
 
-v[13] = V( "GDPnom" );							// nominal gross domestic product
+v[12] = V( "GDPnom" );							// nominal gross domestic product
 
 // entry and exit happens in both sectors, entries are not related to exits,
 // and banks adjust credit scores of firms and define the credit pecking order
 
-v[14] = V( "entryExit" );						// net entry of firms
+v[13] = V( "entryExit" );						// net entry of firms
 
 // banks compute bad debt, profits, credit available and
 
-v[15] = VS( FINSECL0, "NWb" );					// liquid assets of banks
+v[14] = VS( FINSECL0, "NWb" );					// liquid assets of banks
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly
 
-v[16] = VS( FINSECL0, "rDeb" );					// interest rate on debt
+v[15] = VS( FINSECL0, "rDeb" );					// interest rate on debt
 
 RESULT( t )
 

@@ -17,15 +17,57 @@ bool rank_desc_NWtoS( firmRank e1, firmRank e2 ) { return e1.NWtoS > e2.NWtoS; }
 
 /*================ LABOR SUPPLY (L1/L2) SUPPORT C FUNCTIONS ==================*/
 
-// update worker on hires, fires and after machine vintage change 
-// in equations 'hires1', 'hires2', 'fires1', 'fires2', '_K'
+// update a worker after hiring in equations 'hire1', 'hire2'
 
-void update_worker_vintage( object *worker, int sec, object *firm )
+void hire_worker( object *worker, int sec, object *firm, double wage )
 {
-	bool employed = true;
-	int flagWorkerLBU, IDvint, ID = VS( worker, "_ID" );
-	double sV;
-	object *vint, *wrk, *wrkV;
+	int flagWorkerLBU, ID = VS( worker, "_ID" );
+	object *wrk;
+	
+	WRITES( worker, "_employed", sec );
+	WRITES( worker, "_Te", 0 );
+	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
+	WRITES( worker, "_w", wage );	
+	
+	flagWorkerLBU = VS( worker->up->up, "flagWorkerLBU" );
+	if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
+		WRITES( worker, "_sV", VS( worker->up, "sigma" ) );// public skills
+	else
+		WRITES( worker, "_sV", 1 );
+
+	// then handle the case at hand, setting vintage and bridge objects
+	if ( sec < 2 )								// unemployed or sector 1?
+	{
+		wrk = NULL;								// no Firm2 in use
+		
+		if ( sec == 1 )
+		{
+			// add bridge object between 'Wrk1' (in Capital) to 'Worker'
+			wrk = ADDOBJS( firm, "Wrk1" );
+			WRITE_SHOOKS( wrk, worker );		// pointer to worker from firm
+			WRITES( wrk, "_IDw1", ID );
+		}
+	}
+	else
+	{
+		// add bridge-object between 'Wrk2' (in Firm2) to 'Worker'
+		wrk = ADDOBJS( firm, "Wrk2" );
+		WRITE_SHOOKS( wrk, worker );			// pointer to worker from firm
+		WRITES( wrk, "_IDw2", ID );				// register worker ID ID
+	}
+	
+	WRITE_HOOKS( worker, FWRK, wrk );			// pointer to firm from worker
+}
+
+
+// update a worker after firing in equations 'fires1', '_fires2', 'entry2exit', 
+// 'quits', 'retires' 
+
+void fire_worker( object *worker )
+{
+	WRITES( worker, "_employed", 0 );			// register fire
+	WRITES( worker, "_Te", 0 );
+	RECALCS( worker, "_w" );					// recalc. wage if already done
 	
 	// if already has a bridge object, destroy it first
 	if ( HOOKS( worker, FWRK ) != NULL )
@@ -40,73 +82,6 @@ void update_worker_vintage( object *worker, int sec, object *firm )
 			WRITE_HOOKS( worker, VWRK, NULL );
 		}
 	}
-	
-	// then handle the case at hand, setting vintage and bridge objects
-	if ( sec < 2 )								// unemployed or sector 1?
-	{
-		wrk = wrkV = NULL;						// no Firm2 or Vint in use
-		sV = VS( worker->up, "sigma" );			// public skills
-		
-		if ( sec == 1 )
-		{
-			// add bridge objects between 'Wrk1' (in Capital) to 'Worker'
-			wrk = ADDOBJS( firm, "Wrk1" );
-			WRITE_SHOOKS( wrk, worker );		// pointer to worker from firm
-			WRITES( wrk, "_IDw1", ID );
-		}
-	}
-	else
-	{
-		flagWorkerLBU = VS( worker->up->up, "flagWorkerLBU" );
-		vint = HOOKS( firm, TOPVINT );			// top vintage
-		
-		if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
-		{
-			// start with the vintage-specific public skills
-			IDvint = VS( vint, "_IDvint" );		// vintage ID
-			sV = V_EXTS( worker->up->up, country, vintProd[ IDvint ].sVp );
-		}
-		else
-			sV = 1;
-		
-		// add bridge-objects between 'Wrk2'/'WrkV' (in Firm2/Vint) to 'Worker'
-		wrk = ADDOBJS( firm, "Wrk2" );
-		wrkV = ADDOBJS( HOOKS( firm, TOPVINT ), "WrkV" );
-		WRITE_SHOOKS( wrk, worker );			// pointer to worker from firm
-		WRITE_SHOOKS( wrkV, worker );			// pointer to worker from vint.
-		WRITES( wrk, "_IDw2", ID );				// register worker ID ID
-		WRITES( wrkV, "_IDwV", ID );
-	}
-	
-	WRITE_HOOKS( worker, FWRK, wrk );			// pointer to firm from worker
-	WRITE_HOOKS( worker, VWRK, wrkV );			// pointer to vint. from worker
-	WRITES( worker, "_sV", sV );
-	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
-}
-
-
-// update a worker after hiring in equations 'hire1', 'hire2'
-
-void hire_worker( object *worker, int sec, object *firm, double wage )
-{
-	WRITES( worker, "_employed", sec );
-	WRITES( worker, "_Te", 0 );
-	WRITES( worker, "_w", wage );	
-	
-	update_worker_vintage( worker, sec, firm );	// set current vintage
-}
-
-
-// update a worker after firing in equations 'fires1', '_fires2', 'entry2exit', 
-// 'quits', 'retires' 
-
-void fire_worker( object *worker )
-{
-	WRITES( worker, "_employed", 0 );			// register fire
-	WRITES( worker, "_Te", 0 );
-	RECALCS( worker, "_w" );					// recalc. wage if already done
-	
-	update_worker_vintage( worker, 0, NULL );	// reset current vintage
 }
 
 
@@ -137,8 +112,8 @@ void update_debt1( object *firm, double desired, double loan )
 		WRITES( firm, "_cred1c", desired - loan );// credit constraint
 	
 	object *bank = HOOKS( firm, BANK );			// firm's bank
-	double TC1free = VS( bank, "_TC1free" );	// available credit at firm's bank
-	
+	double TC1free = VS( bank, "_TC1free" );	// available credit firm's bank
+
 	// if credit limit active, adjust bank's available credit
 	if ( TC1free > -0.1 )
 		WRITES( bank, "_TC1free", max( TC1free - loan, 0 ) );
@@ -160,21 +135,6 @@ void update_debt2( object *firm, double desired, double loan )
 	// if credit limit active, adjust bank's available credit
 	if ( TC2free > -0.1 )
 		WRITES( bank, "_TC2free", max( TC2free - loan, 0 ) );
-}
-
-
-// scrap a machine vintage, reallocating workers to other vintages 
-// in equations '_Kavb', '_K'
-
-void scrap_vintage( object *firm, object *vint )
-{
-	object *cyccur2, *worker;
-	
-	// move all workers from this vintage to the newest
-	CYCLE2_SAFES( vint, worker, "WrkV" )		// all workers on vintage
-		update_worker_vintage( SHOOKS( worker ), 2, firm );
-				
-	DELETE( vint );
 }
 
 
@@ -437,38 +397,43 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 			case MODE_EXIT:						// firm exiting market
 				fire = true;					// simply fire
 				break;
+				
 			case MODE_IPROT:					// fire only unprotected
-				if ( *redCap < xsCap )			// not enough fires?
+				// vintage-unallocated worker or not enough fires?
+				if ( HOOKS( worker, VWRK ) == NULL || *redCap < xsCap )
 				{
 					if ( Te <= Tp )				// is worker yet unprotected
 						fire = true;
 				}
-				else
-					goto done;
+				
 				break;
+				
 			case MODE_PBACK:					// fire negative paybacks
-				// negative payback (attrib.) or required labor reduction
+				// insufficient payback
 				if ( VS( worker, "_wR" ) / w2avg / VS( worker, "_s" ) > 1 )
 					fire = true;
-				// no 'break' here, even if payback is positive, fire if excess
+				// no 'break' here, even if payback is ok, fire if excess
+				
 			case MODE_ADJ:						// fire only for adjustment
-				if ( *redCap < xsCap )			// not enough fires?
+				// vintage-unallocated worker or not enough fires?
+				if ( HOOKS( worker, VWRK ) == NULL || *redCap < xsCap )
 					fire = true;
-				else
-					goto done;
+				
 				break;
-			default:							// all other cases: do nothing
-				goto done;
+				
+			default:							// all other cases
+				// just fire vintage-unallocated workers?
+				if ( HOOKS( worker, VWRK ) == NULL )
+					fire = true;
 		}
 
 		if ( fire )								// if marked, process firing
 		{
 			fire_worker( worker );				// register fire
-			*redCap += VLS( worker, "_Qp", 1 );	// potential fired capacity
+			*redCap += VLS( worker, "_Q", 1 );	// potential fired capacity
 			++i;								// scaled equivalent fires
 		}
 	}
 
-	done:
 	return i * VS( lab, "Lscale" );
 }

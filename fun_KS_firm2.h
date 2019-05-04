@@ -193,7 +193,7 @@ Desired expansion investment of firm in consumption-good sector
 */
 
 v[1] = V( "_Kd" );								// desired capital
-v[2] = V( "_Kavb" );							// available capital stock
+v[2] = VL( "_K", 1 );							// available capital stock
 v[3] = VS( PARENT, "m2" );						// machine output per period
 
 if ( v[2] < v[3] )								// no capital yet?
@@ -214,57 +214,6 @@ else
 	v[0] = 0;									// no expansion investment
 
 RESULT( v[0] )
-
-
-EQUATION( "_Kavb" )
-/*
-Capital available after age scrapping for firm in consumption-good sector
-*/
-
-v[1] = V( "_Kd" );								// desired capital
-v[2] = VL( "_K", 1 );							// existing capital stock
-v[3] = VS( PARENT, "m2" );						// machine output per period
-
-switch( ( int ) VS( GRANDPARENT, "flagScrap" ) )// old machines scrapping
-{
-	case 0:										// no scrapping without substitution
-	default:
-		END_EQUATION( v[2] );					// no scrapping
-		
-	case 1:										// scrap if not required
-		if ( v[1] >= v[2] )						// all machines used?
-			END_EQUATION( v[2] );				// no scrapping
-		
-		k = floor( ( v[2] - v[1] ) / v[3] );	// max machines to scrap
-		k = j = min( k, floor( v[2] / v[3] ) - 1 );	// leave at least one machine
-		break;
-		
-	case 2:
-		k = j = floor( v[2] / v[3] ) - 1;		// scrap up to all but last machine
-}
-
-h = VS( PARENT, "eta" );						// technical life time of machines
-
-CYCLE_SAFE( cur, "Vint" )						// search from older vintages
-{
-	if ( VS( cur, "_tVint" ) > t - h )			// still in technical life?
-		break;									// others are newer, stop
-		
-	i = VS( cur, "_nVint" );					// number of machines in vintage
-	if ( i > j )								// more than needed?
-	{
-		i -= j;									// just reduce vintage
-		WRITES( cur, "_nVint", i );
-		
-		j = 0;									// scrapping done
-		break;
-	}
-	
-	scrap_vintage( p, cur );					// move workers and delete vint.
-	j -= i;										// update to do scrapping
-}
-
-RESULT( v[2] - ( k - j ) * v[3] )				// adjust capital after scrapping
 
 
 EQUATION( "_Kd" )
@@ -348,7 +297,7 @@ else
 	// desired production with slack, based on expectations, considering inventories
 	// and limited to the available capital stock
 	v[0] = min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ),
-				V( "_Kavb" ) * VS( PARENT, "m2" ) );
+				VL( "_K", 1 ) * VS( PARENT, "m2" ) );
 
 RESULT( floor( v[0] ) )
 
@@ -381,7 +330,7 @@ else
 {
 	if ( v[6] <= v[3] - 1 + v[2] )				// possible to finance all?
 	{
-		v[0] = v[1];							// expand as planned
+		v[0] = v[1];							// substitute as planned
 		v[7] = v[8] = v[6] - v[3] + 1;			// finance the difference
 		v[3] = 1;								// keep minimum cash
 	}
@@ -413,34 +362,19 @@ EQUATION( "_SId" )
 Desired substitution investment of firm in consumption-good sector
 */
 
-v[1] = VL( "_w2avg", 1 );						// average firm wage
-v[2] = VS( PARENT, "b" );						// max payback period
-v[3] = VS( PARENT, "m2" );						// machine output per period
+i = 0;											// scrapped machine accumulator
 
-V( "_supplier" );								// ensure supplier is selected
-cur = SHOOKS( HOOK( SUPPL ) )->up;				// pointer to new supplier
-
-v[4] = VS( cur, "_p1" );						// new machine price
-v[5] = VS( cur, "_Atau" );						// new machine productivity
-
-v[0] = 0;										// investment accumulator
-CYCLE( cur1, "Vint" )							// search costlier vintages
+CYCLE( cur1, "Vint" )							// search last vintage to scrap
 {
-	// calculate the payback period of replacing current vintage
-	v[6] = v[1] / VS( cur1, "_Avint" ) - v[1] / v[5];// unit cost advantage of new
-	if ( v[6] <= 0 )							// if not better, next vintage
-		continue;
+	j = VS( cur1, "_RS" );						// number of machines to scrap 
 	
-	v[7] = v[4] / v[3] / v[6];					// unit price over unit cost gain
-	
-	if ( v[7] <= v[2] )							// scrap vintage?
-	{
-		WRITES( cur1, "_RS", 1 );				// mark vintage to scrap
-		v[0] += v[3] * VS( cur1, "_nVint" );	// real investment required
-	}
+	if ( j == 0 );								// nothing else to do
+		break;
+		
+	i += j;										// accumulate vintage
 }
 
-RESULT( v[0] )
+RESULT( i * VS( PARENT, "m2" ) )
 
 
 EQUATION( "_Tax2" )
@@ -454,7 +388,7 @@ v[2] = VS( GRANDPARENT, "tr" );					// tax rate
 
 if ( v[1] > 0 )									// profits?
 {
-	v[5] = V( "_Kavb" );						// available capital in period
+	v[5] = VL( "_K", 1 );						// available capital in period
 	
 	v[0] = v[1] * v[2];							// tax to government
 	
@@ -520,13 +454,58 @@ else											// pay debt with available cash
 RESULT( v[0] )
 
 
+EQUATION( "_alloc2" )
+/*
+Allocate unallocated workers to vintages, prioritizing newer vintages
+*/
+
+VS( PARENT, "hires2" );							// ensure hiring is done
+
+h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+bool lbv = ( h != 0 && h != 2 );				// learning-by-vintage in use?
+
+v[1] = 1;										// no skill factor
+i = 0;											// allocations counter
+cur = HOOK( TOPVINT );							// start with top vintage
+
+CYCLE( cur1, "Wrk2" )							// search for unallocated worker
+	if ( HOOKS( SHOOKS( cur1 ), VWRK ) == NULL )
+	{
+		while ( VS( cur, "_dLdVint" ) == 0 )	// find vintage with open posit.
+		{
+			cur = SHOOKS( cur );				// so go to the previous one
+			if ( cur == NULL )					// was already in oldest
+				goto end;						// not possible to allocate more
+		}
+		
+		if ( lbv )								// learning-by-vintage mode?
+		{										// worker has public skills
+			j = VS( cur, "_IDvint" );
+			v[1] = V_EXTS( GRANDPARENT, country, vintProd[ j ].sVp );
+		}
+		
+		cur2 = ADDOBJS( cur, "WrkV" );			// add worker-bridge object
+		WRITE_SHOOKS( cur2, SHOOKS( cur1 ) );	// save pointer to work object
+		WRITE_HOOKS( SHOOKS( cur1 ), VWRK, cur2 );// register vint. in worker
+		
+		WRITES( cur2, "_IDwV", VS( SHOOKS( cur1 ), "_ID" ) );
+		WRITES( SHOOKS( cur1 ), "_sV", v[1] );	// set vintage skills
+		WRITES( SHOOKS( cur1 ), "_CQ", 0 );		// no cumulated production yet
+		
+		++i;
+	}
+
+end:
+RESULT( i )
+
+
 EQUATION( "_c2" )
 /*
 Average unit cost for firm in consumption-good sector
 */
 
 v[1] = V( "_Q2d" );								// desired production
-v[2] = V( "_Kavb" );							// available capital stock
+v[2] = VL( "_K", 1 );							// available capital stock
 v[3] = VS( PARENT, "m2" );						// machine output per period
 v[4] = VL( "_w2avg", 1 );						// average firm wage
 
@@ -612,7 +591,7 @@ v[1] = V( "_dQ2d" );								// incremental production
 if ( i == 0 || v[1] > 0 )							// entrant or growing/hiring?
 	v[0] = v[1] / V( "_A2p" );						// yes:use expected productivity
 else
-	v[0] = v[1] / VL( "_A2e", 1 );					// no: use past productivity
+	v[0] = v[1] / VL( "_A2", 1 );					// no: use past productivity
 
 // fire all but not more
 v[0] = floor( max( v[0], i == 0 ? 0 : - VL( "_L2", 1 ) ) );
@@ -653,7 +632,7 @@ if ( V( "_life2cycle" ) > 0 )					// operating firm?
 	v[1] = max( V( "_Q2pe" ) - V( "_Q2d" ), 0 );// expected extra capacity
 
 	// check if would fire too many workers because of scaling (# of "modules")
-	v[2] = VS( LABSUPL2, "Lscale" ) * VL( "_A2e", 1 );
+	v[2] = VS( LABSUPL2, "Lscale" ) * VL( "_A2", 1 );
 												// prod.-adjusted module size
 	v[1] /= v[2];		 						// # of modules to fire
 	v[1] = floor( v[1] ) * v[2];				// rounded down capacity shrink
@@ -683,7 +662,7 @@ if ( V( "_life2cycle" ) > 0 )					// operating firm?
 				v[0] = 0;
 			break;
 		case 4:									// fire if payback is achieved
-			// fire negative payback workers
+			// fire insufficient payback workers
 			v[0] = fire_workers( p, MODE_PBACK, v[1], &v[2] );
 			break;
 		case 5:									// fire when contract ends
@@ -944,7 +923,7 @@ if ( h > 0 && v[13] > 0 )
 // check if non-entrant firm is able to pay wage
 if ( h > 0 )
 {
-	v[10] = VL( "_p2", 1 ) * VL( "_A2e", 1 );	
+	v[10] = VL( "_p2", 1 ) * VL( "_A2", 1 );	
 												// max wage for minimum markup
 	if ( v[10] > 0 && v[0] > v[10] )			// over max?
 		v[0] = v[10];
@@ -972,26 +951,7 @@ Productivity of firm in consumption-good sector
 
 i = V( "_L2" );
 
-RESULT( i > 0 ? V( "_Q2" ) / i : 0 )
-
-
-EQUATION( "_A2e" )
-/*
-Labor effective potential productivity for firm in consumption-good sector
-*/
-
-if ( t == 1 )									// handle initial condition
-	END_EQUATION( CURRENT );
-
-v[1] = V( "_L2" );								// effective number of workers
-v[2] = V( "_Q2p" );								// effective capacity
-
-if ( v[1] == 0 || v[2] == 0 )					// invalid data?
-	v[0] = V( "_A2p" );							// new workers productivity
-else
-	v[0] = v[2] / v[1];							// calculate new
-
-RESULT( v[0] )
+RESULT( i > 0 ? V( "_Q2e" ) / i : 0 )
 
 
 EQUATION( "_CI" )
@@ -1061,6 +1021,7 @@ if ( v[2] + v[3] > v[4] )
 	if ( h > 0 )								// new machines to install?
 	{
 		cur = ADDOBJ( "Vint" );					// create new vintage
+		WRITE_SHOOKS( cur, HOOK( TOPVINT ) );	// save previous vintage
 		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
 		
 		cur1 = SHOOKS( HOOK( SUPPL ) )->up;		// pointer to supplier
@@ -1099,7 +1060,16 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 			}
 			else
 			{
-				scrap_vintage( p, cur );		// move workers and remove vint.
+				// move all workers out from this vintage
+				CYCLES( cur, cur1, "WrkV" )
+					WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
+				
+				// remove as previous vintage from next vintage
+				if ( SHOOKS( cur->next ) == cur )
+					WRITE_SHOOKS( cur->next, NULL );
+				
+				DELETE( cur );					// delete vintage
+
 				k -= i;							// update to do scrapping
 				continue;						// don't consider for old vintage
 			}
@@ -1191,7 +1161,7 @@ EQUATION( "_Pi2rate" )
 Profit rate (profits over capital) of firm in consumption-good sector
 */
 
-v[1] = V( "_Kavb" );							// available capital
+v[1] = VL( "_K", 1 );							// available capital
 
 RESULT( v[1] > 0 ? V( "_Pi2" ) / v[1] : 0 )		// ignore no capital firms
 
@@ -1217,23 +1187,15 @@ EQUATION( "_Q2e" )
 /*
 Effective output of firm in consumption-good sector
 */
-RESULT( min( min( V( "_Q2" ), V( "_Q2p" ) ), floor( V( "_Kavb" ) * V( "_s2avg" ) ) ) )
+RESULT( V( "_life2cycle" ) == 0 ? 0 : SUM( "_Qvint" ) )
 
 
 EQUATION( "_Q2p" )
 /*
-Effective potential production with current workers for a firm in 
+Potential production with current machines for a firm in 
 consumption-good sector
 */
-
-VS( PARENT, "hires2" );							// ensure hires are done
-
-v[0] = 0;										// accumulator
-
-CYCLE( cur, "Wrk2" )
-	v[0] += VS( SHOOKS( cur ), "_Qp" );			// add current potential
-
-RESULT( v[0] )
+RESULT( V( "_life2cycle" ) == 0 ? 0 : SUM( "_nVint" ) * VS( PARENT, "m2" ) )
 
 
 EQUATION( "_Q2pe" )
@@ -1245,17 +1207,17 @@ consumption-good sector
 v[0] = 0;										// accumulator
 
 CYCLE( cur, "Wrk2" )
-	v[0] += VLS( SHOOKS( cur ), "_Qp", 1 );		// add existing potential
+	v[0] += VLS( SHOOKS( cur ), "_Q", 1 );		// add previous production
 
 RESULT( v[0] )
 
 
 EQUATION( "_Q2u" )
 /*
-Capacity (capital+labor) utilization for a firm in consumption-good sector
+Capital utilization for a firm in consumption-good sector
 */
 
-v[1] = V( "_Q2p" );								// effective production
+v[1] = V( "_Q2p" );								// potential production
 
 RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// utilization = real / potential
 

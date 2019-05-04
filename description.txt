@@ -189,12 +189,6 @@ Distribution of outstanding firm free cash flow (parameter flagFreeCash)
 1 = distribute dividends when appropriate (according to parameters d1/d2)
 2 = distribute to a single non-worker individual per firm
 
-Old machines scrapping method (parameter flagScrap)
------------------------------
-0 = no scrapping without substitution (require new investment)
-1 = scrap old machines (age > eta) if not required for production
-2 = always scrap old machines (age > eta)
-
 Labor shortage effect on machine production (parameter flagMachDeliv)
 -------------------------------------------
 0 = labor shortage does not affect new machines delivery
@@ -246,7 +240,7 @@ Consumption-good sector firing rule operation (parameter flagFireRule)
 1 = never fires with sharing ("German mode")
 2 = only fire if firm downsizing ("French mode")
 3 = only fire if firm is at losses ("Italian mode")
-4 = fire if payback is achieved ("American mode")
+4 = fire if sufficient payback is achieved ("American mode")
 5 = always fire when contract ends ("Brazilian mode")
 6 = regime 5 until t=T and then regime Y ("increasing protection")
 

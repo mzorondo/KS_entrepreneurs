@@ -245,7 +245,6 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_life2cycle", 0 );			// mark as pre-operational firm
 	WRITES( cur, "_mu2", mu20 );
 	WRITES( cur, "_A2", A2 );
-	WRITES( cur, "_A2e", A2 );
 	
 	// select associated bank
 	i = VS( FINSECL1, "pickBank" );				// draw bank
@@ -462,7 +461,10 @@ EQUATION( "A2" )
 /*
 Productivity of consumption-good sector
 */
-RESULT( V( "Q2e" ) / V( "L2" ) )
+
+i = V( "L2" );
+
+RESULT( i > 0 ? V( "Q2e" ) / i : CURRENT )
 
 
 EQUATION( "B2" )
@@ -537,14 +539,6 @@ Total capital accumulated by firms in consumption-good sector
 After new machine orders are delivered
 */
 RESULT( SUM( "_K" ) )
-
-
-EQUATION( "Kavb" )
-/*
-Total capital available to firms in consumption-good sector
-Before new machine orders are delivered
-*/
-RESULT( SUM( "_Kavb" ) )
 
 
 EQUATION( "L2" )

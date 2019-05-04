@@ -601,7 +601,7 @@ if ( DO_EXTS( GRANDPARENT, country, Ke, v[0] ) == 0 )
 	v[1] = DO_EXTS( GRANDPARENT, country, A2, v[0] );
 else
 	v[1] = 0;
-RESULT( v[1] == 0 ? NAN : v[1] )
+RESULT( v[1] == 0 ? 0 : v[1] )
 
 EQUATION( "_B2leg" )
 /*

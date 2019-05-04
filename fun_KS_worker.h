@@ -155,7 +155,7 @@ Vintage skills are in the [0,1] range.
 */
 
 i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-if ( i == 0 || i == 2 )							// no learning by vintage mode?
+if ( i == 0 || i == 2 )							// no learning-by-vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 
 if ( HOOK( FWRK ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
@@ -172,7 +172,7 @@ Tenure skills are >= 1 and unbounded.
 */
 
 i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-if ( i == 0 || i == 1 )							// no learning by tenure mode?
+if ( i == 0 || i == 1 )							// no learning-by-tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 	
 if ( V( "_age" ) == 1 )							// just "born"?
@@ -441,20 +441,7 @@ RESULT( CURRENT + V( "_Q" ) )
 
 EQUATION( "_Q" )
 /*
-Effective consumer-good production in period (considering firm labor utilization)
-Result is already scaled from Qp.
-*/
-
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// no consumer-good production
-
-RESULT( V( "_Qp" ) * VS( HOOK( FWRK )->up, "_L2u" ) )
-
-
-EQUATION( "_Qp" )
-/*
-Potential production with current worker skills
-If not using any technology, assume public vintage skills in top firm vintage
+Production with current worker skills and vintage
 Result is scaled according to the defined scale.
 */
 
@@ -499,15 +486,15 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_dQp" )
+EQUATION( "_dQ" )
 /*
 Worker productivity change rate (%)
 */
 
-v[1] = VL( "_Qp", 1 );
+v[1] = VL( "_Q", 1 );
 v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
 
-v[0] = ( v[1] != 0 ) ? V( "_Qp" ) / v[1] - 1 : 0;
+v[0] = ( v[1] != 0 ) ? V( "_Q" ) / v[1] - 1 : 0;
 
 v[0] = min( v[0], v[1] * v[2] );				// apply limit
 v[0] = max( v[0], - v[1] * v[2] );

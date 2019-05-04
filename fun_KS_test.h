@@ -368,7 +368,6 @@ objVecT Qerr, ageErr, hirErr, srchErr, wzErr,
 
 CYCLES( LABSUPL1, cur, "Worker" )
 {
-	v[4] += VS( cur, "_Qp" );
 	v[5] += VS( cur, "_Q" );
 	v[6] += VS( cur, "_w" );
 	
@@ -386,7 +385,7 @@ CYCLES( LABSUPL1, cur, "Worker" )
 		}
 	}
 	
-	if ( VS( cur, "_employed" ) == 2 && VS( cur, "_Qp" ) <= 0 )
+	if ( HOOKS( cur, VWRK ) != NULL && VS( cur, "_Q" ) <= 0 )
 		Qerr.push_back( cur );
 	
 	if ( Tr > 0 && VS( cur, "_age" ) > Tr )
@@ -562,10 +561,10 @@ if ( srchErr.size( ) > 0 )
 }
 
 // productivity and production
-LOG( "\n   + sAvg=%.2g sVavg=%.2g sVsd=%.2g sTavg=%.2g sTsd=%.2g Qp=%.3g Q=%.3g", 
-	 sAvg, sVavg, sVsd, sTavg, sTsd, v[4], v[5] );
+LOG( "\n   + sAvg=%.2g sVavg=%.2g sVsd=%.2g sTavg=%.2g sTsd=%.2g Q=%.3g", 
+	 sAvg, sVavg, sVsd, sTavg, sTsd, v[5] );
 	
-if ( v[5] > v[4] || Q2e > v[4] || Q2e < 0.99 * v[5] || Q2e > 1.01 * v[5] )
+if ( Q2e > v[5] || Q2e < 0.99 * v[5] || Q2e > 1.01 * v[5] )
 {
 	LOG( " INCONSISTENT-PRODUCTION" );
 	v[0] = 10;
@@ -825,7 +824,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 {
 	v[4] += VS( cur, "_f2" );
 	
-	if ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_Kavb" ) <= 0 )
+	if ( VS( cur, "_life2cycle" ) > 0 && VLS( cur, "_K", 1 ) <= 0 )
 		Kerr.push_back( cur );
 	
 	if ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_Q2d" ) <= 0 )
@@ -856,7 +855,6 @@ double Div2 = VS( CONSECL1, "Div2" );
 double F2 = VS( CONSECL1, "F2" );
 double JO2 = VS( CONSECL1, "JO2" );
 double K = VS( CONSECL1, "K" );
-double Kavb = VS( CONSECL1, "Kavb" );
 double L2 = VS( CONSECL1, "L2" );
 double L2d = VS( CONSECL1, "L2d" );
 double MC2 = VS( CONSECL1, "MC2" );
@@ -884,6 +882,8 @@ double s2avg = VS( CONSECL1, "s2avg" );
 double sV2avg = VS( CONSECL1, "sV2avg" );
 double w2avg = VS( CONSECL1, "w2avg" );
 double w2oAvg = VS( CONSECL1, "w2oAvg" );
+
+double Kavb = VLS( CONSECL1, "K", 1 );
 
 double CIr = VS( SECSTAL1, "CIr" );
 double EIr = VS( SECSTAL1, "EIr" );
@@ -1303,7 +1303,6 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	v[7] = COUNTS( cur, "Broch" );
 	v[8] = COUNTS( cur, "Vint" );
 	
-	double _Kavb = VS( cur, "_Kavb" );
 	double _SId = VS( cur, "_SId" );
 	double _EI = VS( cur, "_EI" );
 	double _SI = VS( cur, "_SI" );
@@ -1331,6 +1330,8 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _f2 = VS( cur, "_f2" );
 	double _N = VS( cur, "_N" );
 
+	double _Kavb = VLS( cur, "_K", 1 );
+	
 	double nonNeg[ ] = { _Kavb, _SId, _EI, _SI, _K, _Q2d, _Q2, _Q2e, _Kd, _EId, 
 						 _s2avg, _L2d, _L2, _CI, _Deb2, _Deb2max, _cred2, 
 						 _cred2c, _D2, _S2, _N };

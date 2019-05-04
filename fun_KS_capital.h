@@ -314,7 +314,10 @@ EQUATION( "A1" )
 /*
 Productivity of capital-good sector
 */
-RESULT( V( "Q1e" ) / ( V( "L1" ) * V( "m1" ) ) )
+
+i = V( "L1" );
+
+RESULT( i > 0 ? V( "Q1e" ) / ( i * V( "m1" ) ) : CURRENT )
 
 
 EQUATION( "D1" )

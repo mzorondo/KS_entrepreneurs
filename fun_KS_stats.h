@@ -633,7 +633,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 
-RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
+RESULT( v[1] <= 0 ? 0 : v[0] / v[1] )			
 
 
 EQUATION( "q2preChg" )
@@ -651,7 +651,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 
-RESULT( v[1] <= 0 ? NAN : v[0] / v[1] )			
+RESULT( v[1] <= 0 ? 0 : v[0] / v[1] )			
 
 
 EQUATION( "w2realPosChg" )
@@ -668,12 +668,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
-if ( i <= 0 )									// no worker?
-	v[0] = NAN;
-else
-	v[0] = v[0] / i / VS( CONSECL2, "CPI" );
-
-RESULT( v[0] )			
+RESULT( i <= 0 ? 0 : v[0] / i / VS( CONSECL2, "CPI" ) )			
 
 
 EQUATION( "w2realPreChg" )
@@ -690,12 +685,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
-if ( i <= 0 )									// no worker?
-	v[0] = NAN;
-else
-	v[0] = v[0] / i / VS( CONSECL2, "CPI" );
-
-RESULT( v[0] )			
+RESULT( i <= 0 ? 0 : v[0] / i / VS( CONSECL2, "CPI" ) )			
 
 
 /*============================= LABOR STATS ==================================*/
