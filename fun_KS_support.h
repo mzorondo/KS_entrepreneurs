@@ -437,3 +437,21 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 	return i * VS( lab, "Lscale" );
 }
+
+
+/*===================== TESTING (L1) SUPPORT C FUNCTIONS =====================*/
+
+// append error messages and increment error counter
+
+void check_error( bool cond, const char* errMsg, int errCount, int *errCounter )
+{
+	if ( ! cond )
+		return;
+	
+	if ( errCount == 0 )
+		LOG( " %s", errMsg )
+	else
+		LOG( " %s(%d)", errMsg, errCount )
+	
+	++( *errCounter );
+}

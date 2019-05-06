@@ -43,7 +43,10 @@ while ( v[2] > 0.01 )
 	CYCLE( cur, "Firm2" )
 	{
 		if ( f2[ j ] == 0 )						// firm has no demand to supply
+		{
+			++j;
 			continue;							// next firm
+		}
 			
 		dem2[ j ] = v[2] * f2[ j ];				// firm demand allocation
 		
@@ -92,7 +95,7 @@ EQUATION( "MC2" )
 /*
 Market conditions index for entry in consumer-good sector
 */
-RESULT( log( VL( "NW2", 1 ) + 1 ) - log( VL( "Deb2", 1 ) + 1 ) )
+RESULT( log( max( VL( "NW2", 1 ), 0 ) + 1 ) - log( VL( "Deb2", 1 ) + 1 ) )
 
 
 EQUATION( "entry2exit" )
@@ -102,7 +105,8 @@ Perform entry and exit of firms in the consumer-good sector
 
 VS( PARENT, "GDP" );							// ensure markets are closed
 
-double A2 = V( "A2" );							// productivity of sector 2
+double A2 = V( "A2" );							// productivity in sector 2
+double A2pAvg = WHTAVE( "_A2p", "_f2" );		// w. avg. potential productivity
 double Deb20ratio = V( "Deb20ratio" );			// bank finance to equity ratio
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F2 = V( "F2" );							// current number of firms
@@ -113,6 +117,8 @@ double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
 double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
 double Phi1 = V( "Phi1" );						// lower support for K share
 double Phi2 = V( "Phi2" );						// upper support for K share
+double c2avg = WHTAVE( "_c2", "_f2" );			// w. avg. planned unit cost
+double c2eAvg = WHTAVE( "_c2e", "_f2" );		// w. avg. effective unit cost
 double f2min = V( "f2min" );					// min market share in sector 2
 double iota = V( "iota" );						// desired inventories factor
 double mu20 = V( "mu20" );						// initial mark-up in sector 2
@@ -245,6 +251,9 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_life2cycle", 0 );			// mark as pre-operational firm
 	WRITES( cur, "_mu2", mu20 );
 	WRITES( cur, "_A2", A2 );
+	WRITES( cur, "_A2p", A2pAvg );
+	WRITES( cur, "_c2", c2avg );
+	WRITES( cur, "_c2e", c2eAvg );
 	
 	// select associated bank
 	i = VS( FINSECL1, "pickBank" );				// draw bank
@@ -295,6 +304,8 @@ for ( ; k > 0; --k )
 	
 	WRITES( cur, "_NW2", v[11] );				// firm initial net worth
 	WRITES( cur, "_Deb2", v[11] * Deb20ratio );	// firm initial debt
+	RECALCS( cur, "_Deb2max" );					// pridential credit limit
+	VS( cur, "_cred2" );						// update available credit
 		
 	// remove empty instances
 	cur6 = SEARCHS( cur, "Vint" );			
@@ -303,14 +314,14 @@ for ( ; k > 0; --k )
 	DELETE( cur7 );
 }
 
-// update the firm mapping vectors
-V( "firms2maps" );
-
 INCR( "F2", v[0] );								// update the number of firms
 INCRS( PARENT, "cEntry", v[3] );				// account equity cost of entry
 INCRS( PARENT, "cExit", v[4] );					// account exit credits
 WRITE( "fires2exit", v[1] );					// register fires
 WRITE( "quits2exit", v[2] );					// register quits
+
+V( "f2rescale" );								// redistribute exiting m.s.
+V( "firm2maps" );								// update firm mapping vectors
 
 RESULT( v[0] )
 
@@ -478,6 +489,9 @@ EQUATION( "CPI" )
 /*
 Consumer price index
 */
+
+V( "f2rescale" );								// ensure m.s. computed/rescaled
+
 RESULT( WHTAVE( "_p2", "_f2" ) )
 
 
@@ -647,7 +661,8 @@ Joint market share hold by all firms of post-change type in consumption-good
 sector
 */
 
-V( "f2avg" );									// ensure m.s. add to 1
+V( "entry2exit" );								// ensure m.s. are final
+
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_postChg" ) )				// is a post-change firm?
@@ -857,19 +872,6 @@ WRITES( LABSUPL1, "quits", VS( CAPSECL1, "quits1" ) + i );
 RESULT( i )
 
 
-EQUATION( "s2avg" )
-/*
-Average weighted firms' workers compound skills in consumption-good sector
-*/
-
-if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
-	END_EQUATION( 1 );							// skills = 1
-	
-v[0] = WHTAVE( "_s2avg", "_f2" );
-
-RESULT( v[0] > 0 ? v[0] : VS( LABSUPL1, "sAvg" ) )
-
-
 EQUATION( "w2avg" )
 /*
 Weighted average wage paid by firms in consumption-good sector
@@ -936,10 +938,10 @@ RESULT( v[0] )
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
-EQUATION( "f2avg" )
+EQUATION( "f2rescale" )
 /*
-Average market share of firms in consumption-good sector
-Rescale market shares to ensure adding to 1.
+Rescale market shares in consumption-good sector to ensure adding to 1
+To be called after market shares are changed in '_f2' and 'entry2exit'
 */
 
 v[0] = v[1] = j = 0;							// accumulators
@@ -960,10 +962,10 @@ CYCLE( cur, "Firm2" )							// do first rescale round
 	else
 		WRITES( cur, "_f2", 0 );				// make sure m.s. is zero
 
-RESULT( j > 0 ? v[0] / j : -1 )					// indicate error if no op. firm
+RESULT( v[0] )
 
 
-EQUATION( "firms2maps" )
+EQUATION( "firm2maps" )
 /*
 Updates the static maps of firms in consumption-good sector
 Also updates the table of log transformed market share cumulative weights, used by 
@@ -973,6 +975,7 @@ Only to be called if firm objects in sector 2 are created or destroyed
 */
 
 v[1] = V( "f2min" );							// market exit threshold
+v[2] = max( 1 / VL( "F2", 1 ), 1.01 * v[1] );	// entrant bounded fair share
 
 // clear vectors
 EXEC_EXTS( PARENT, country, firm2ptr, clear );
@@ -980,7 +983,7 @@ EXEC_EXTS( PARENT, country, firm2map, clear );
 EXEC_EXTS( PARENT, country, firm2wgtd, clear );
 
 i = 0;											// firm index in vector
-v[0] = v[2] = 0;								// cumulative market share
+v[3] = 0;										// cumulative market share
 
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 {
@@ -988,24 +991,23 @@ CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 	EXEC_EXTS( PARENT, country, firm2map, insert, 
 			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );// save in firm's map
 			   
-	// transform market share
-	v[2] += v[3] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
-	EXEC_EXTS( PARENT, country, firm2wgtd, push_back, v[3] );
+	// log transform market share
+	if ( VS( cur, "_life2cycle" ) == 0 && VS( cur, "_K" ) > 0 )
+		// fair share lower-bounded slightly above exit threshold
+		v[3] += v[4] = max( log( ( v[2] / v[1] ) + 1 ), 0 );
+	else
+		v[3] += v[4] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
+	
+	EXEC_EXTS( PARENT, country, firm2wgtd, push_back, v[4] );
 	
 	++i;
 }
 
-v[3] = 1.0 / i;									// fair share
-
 // rescale the transformed shares to 1 and accumulate them
-for ( j = 0; j < i; ++j )
+for ( v[5] = 0, j = 0; j < i; ++j )
 {
-	if ( v[2] > 0 )								// active firms?
-		v[0] += V_EXTS( PARENT, country, firm2wgtd [ j ] ) / v[2];
-	else										// distribute on existing firms
-		v[0] += v[3];							// with same probability 
-	
-	WRITE_EXTS( PARENT, country, firm2wgtd[ j ], min( v[0], 1 ) );
+	v[5] += V_EXTS( PARENT, country, firm2wgtd [ j ] ) / v[3];
+	WRITE_EXTS( PARENT, country, firm2wgtd[ j ], min( v[5], 1 ) );
 }
 
 RESULT( i )

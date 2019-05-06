@@ -103,7 +103,7 @@ while ( ( int ) targetFirms.size( ) < h - 1 )
 
 // set application as a list item
 v[5] = V( "_wR" );
-v[6] = VL( "_s", 1 );
+v[6] = V( "_s" );
 const application a = { .w = v[5], .s = v[6], .ws = v[5] / v[6], 
 						.Te = VL( "_Te", 1 ), .wrk = p };
 // apply to sector 1
@@ -258,8 +258,8 @@ if ( h == 2 )									// employed in sector 2?
 	
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
-		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );	// wage indexation mode
-		v[16] = VS( GRANDPARENT, "flagFireRuleChg" );	// firm firing rule
+		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );// wage indexation mode
+		v[16] = VS( GRANDPARENT, "flagFireRuleChg" );// firm firing rule
 		i = 0;									// correct assumption
 	}
 }
@@ -345,8 +345,6 @@ if ( v[11] > 0 )
 	{
 		v[14] = v[0];
 		v[0] = v[12] < 1 ? CURRENT / v[11] : CURRENT * v[11];
-		LOG( "\n Large wage change (t=%d/worker=%d): w=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
-			 t, ( int ) V( "_ID" ), CURRENT, v[14], v[13], v[0] );
 	}
 }
 
@@ -384,8 +382,6 @@ if ( CURRENT > 0 && v[1] > 0 )
 	{
 		v[4] = v[0];
 		v[0] = v[2] < 1 ? CURRENT / v[1] : CURRENT * v[1];
-		LOG( "\n Large wage change (t=%d/worker=%d): wr=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
-			 t, ( int ) V( "_ID" ), CURRENT, v[4], v[3], v[0] );
 	}
 }
 

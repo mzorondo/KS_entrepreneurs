@@ -437,8 +437,13 @@ Labor employed by firm in capital-good sector
 Includes R&D labor
 */
 
+v[1] = VS( PARENT, "L1d" );
+
+if ( v[1] == 0 )								// sector not producing?
+	END_EQUATION( 0 );
+
 // total workers in firm after possible shortage
-v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / VS( PARENT, "L1d" ) );
+v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / v[1] );
 			  
 // adjust R&D count if supply is very limiter (< L1rd)
 if ( v[0] < V( "_L1rd" ) )
@@ -536,8 +541,12 @@ RESULT( VLS( PARENT, "w1avg", 1 ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) )
 EQUATION( "_f1" )
 /*
 Market share of firm in capital-good sector
+Keep market share if sector didn't produce
 */
-RESULT( V( "_Q1e" ) / VS( PARENT, "Q1e" ) )
+
+v[1] = VS( PARENT, "Q1e" );
+
+RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : CURRENT )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

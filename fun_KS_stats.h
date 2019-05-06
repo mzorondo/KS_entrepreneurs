@@ -260,6 +260,25 @@ Total credit constraint of firms in capital-good sector
 RESULT( SUMS( CAPSECL2, "_cred1c" ) )
 
 
+EQUATION( "s1avg" )
+/*
+Average workers compound skills in capital-good sector
+*/
+
+if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+	END_EQUATION( 1 );							// skills = 1
+	
+v[0] = i = 0;									// accumulators
+
+CYCLES( CAPSECL2, cur, "Wrk1" )
+{
+	v[0] += VS( SHOOKS( cur ), "_s" );			// worker current compound skills
+	++i;				
+}
+
+RESULT( i > 0 ? v[0] / i : 0 )
+
+
 /*======================= CONSUMER-GOOD SECTOR STATS =========================*/
 
 EQUATION( "A2posChg" )
@@ -637,6 +656,17 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	}
 
 RESULT( v[1] <= 0 ? 0 : v[0] / v[1] )			
+
+
+EQUATION( "s2avg" )
+/*
+Average weighted firms' workers compound skills in consumption-good sector
+*/
+
+if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+	END_EQUATION( 1 );							// skills = 1
+	
+RESULT( WHTAVES( CONSECL2, "_s2avg", "_f2" ) )
 
 
 EQUATION( "w2realPosChg" )

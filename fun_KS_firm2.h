@@ -222,14 +222,14 @@ Desired capital stock of firm in consumption-good sector
 */
 
 if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
-	END_EQUATION( CURRENT )						// keep initially desired capital
-else
-	// desired capital with slack
-	v[0] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
-		   VS( PARENT, "u" );
-	
+	END_EQUATION( CURRENT );					// keep initially desired capital
+
 v[1] = VS( PARENT, "m2" );						// machine output per period
 
+// desired capital with slack
+v[0] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
+	   VS( PARENT, "u" );
+	
 RESULT( ceil( v[0] / v[1] ) * v[1] )			// round up to m2 units
 
 
@@ -292,14 +292,12 @@ Desired output of firm in consumption-good sector
 */
 
 if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
-	v[0] = 0;									// not yet producing
-else
-	// desired production with slack, based on expectations, considering inventories
-	// and limited to the available capital stock
-	v[0] = min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ),
-				VL( "_K", 1 ) * VS( PARENT, "m2" ) );
+	END_EQUATION( 0 );							// not yet producing
 
-RESULT( floor( v[0] ) )
+// desired production with slack, based on expectations, considering inventories
+// and limited to the available capital stock
+RESULT( floor( min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - 
+						 VL( "_N", 1 ), 0 ), VL( "_K", 1 ) ) ) )
 
 
 EQUATION( "_SI" )
@@ -368,7 +366,7 @@ CYCLE( cur1, "Vint" )							// search last vintage to scrap
 {
 	j = VS( cur1, "_RS" );						// number of machines to scrap 
 	
-	if ( j == 0 );								// nothing else to do
+	if ( j == 0 )								// nothing else to do
 		break;
 		
 	i += j;										// accumulate vintage
@@ -459,7 +457,7 @@ EQUATION( "_alloc2" )
 Allocate unallocated workers to vintages, prioritizing newer vintages
 */
 
-VS( PARENT, "hires2" );							// ensure hiring is done
+V( "_L2" );										// ensure hiring is done
 
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 bool lbv = ( h != 0 && h != 2 );				// learning-by-vintage in use?
@@ -501,7 +499,7 @@ RESULT( i )
 
 EQUATION( "_c2" )
 /*
-Average unit cost for firm in consumption-good sector
+Planned average unit cost of firm in consumption-good sector
 */
 
 v[1] = V( "_Q2d" );								// desired production
@@ -527,8 +525,8 @@ CYCLE( cur, "Vint" )							// choose vintages to use
 	
 	j += i - h;									// add used machines
 	v[6] = VS( cur, "_Avint" );					// vintage notional productivity
-	v[0] += ( i - h ) * v[4] / v[6];			// add used machines cost
 	v[5] += ( i - h ) * v[6];					// add productivities
+	v[0] += ( i - h ) * v[4] / v[6];			// add used machines cost
 
 	h = 0;										// no more machine not to use
 }
@@ -539,40 +537,13 @@ if ( j == 0 )									// no machine?
 	cur1 = SHOOKS( HOOK( SUPPL ) )->up;			// pointer to supplier
 	
 	j = 1;										// 1 notional machine
-	v[6] = VS( cur1, "_Atau" );					// new machines productivity
-	v[0] = v[4] / v[6];							// machine unit cost
-	
-	WRITE( "_A2p", v[6] );
+	v[5] = VS( cur1, "_Atau" );					// new machines productivity
+	v[0] = v[4] / v[5];							// machine unit cost
 }
-else
-	WRITE( "_A2p", v[5] / j );					// potential productivity
+
+WRITE( "_A2p", v[5] / j );						// potential productivity
 
 RESULT( v[0] / j / VL( "_s2avg", 1 ) )			// skill-adjusted avg. unit cost
-
-
-EQUATION( "_cred2" )
-/*
-Bank credit available (new debt) to firm in consumer-good sector
-Function called multiple times in single time step
-*/
-
-v[1] = V( "_Deb2" );							// current firm debt
-v[2] = V( "_Deb2max" );							// maximum prudential credit
-
-if ( v[2] > v[1] )								// more credit possible?
-{
-	v[0] = v[2] - v[1];							// potential free credit
-	
-	cur = HOOK( BANK );							// firm's bank
-	v[3] = VS( cur, "_TC2free" );				// bank's available credit
-	
-	if ( v[3] > -0.1 )							// credit limit active
-		v[0] = min( v[0], v[3] );				// take just what is possible
-}
-else
-	v[0] = 0;									// no credit available
-
-RESULT( v[0] )
 
 
 EQUATION( "_dL2d" )
@@ -603,19 +574,30 @@ EQUATION( "_f2" )
 /*
 Market share of firm in consumption-good sector
 It is computed using a replicator equation over the relative competitiveness 
-of the firm.
+of the firm
+Because of entrants, market shares may add-up to more than one, so 'f2rescale'
+must be used before '_f2' is used
 */
 
-if ( V( "_life2cycle" ) == 0 )
-	END_EQUATION( 0 );							// non-producing entrant
+switch( ( int ) V( "_life2cycle" ) )				// entrant firm state
+{
+	case 0:											// non-producing entrant
+		END_EQUATION( 0 );
 
-// replicator equation					
-v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) * 
-						  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
+	case 1:											// first-period entrant
+		// fair share lower-bounded slightly above exit threshold
+		END_EQUATION( max( 1 / VLS( PARENT, "F2", 1 ), 
+						   1.01 * VS( PARENT, "f2min" ) ) )
 
-// limit to 1 (upper) and slightly below (multi-period) exit threshold
+	default:										// incumbent
+		// replicator equation					
+		v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) * 
+								  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
+}
+
+// lower-bounded slightly below (multi-period) exit threshold
 // to ensure firm sells production before leaving the market
-RESULT( max( min( v[0], 1 ), 0.99 * VS( PARENT, "f2min" ) / VS( PARENT, "n2" ) ) )
+RESULT( max( v[0], 0.99 * VS( PARENT, "f2min" ) / VS( PARENT, "n2" ) ) )
 
 
 EQUATION( "_fires2" )
@@ -915,8 +897,6 @@ if ( h > 0 && v[13] > 0 )
 	{
 		v[16] = v[0];
 		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-		LOG( "\n Large wage change (t=%d/firm2=%d): wo2=%.2lf->%.2lf (%.1lfx) cap=%.2lf",
-			 t, ( int ) V( "_ID2" ), CURRENT, v[16], v[15], v[0] );
 	}
 }
 
@@ -947,11 +927,12 @@ RESULT( v[0] )
 EQUATION( "_A2" )
 /*
 Productivity of firm in consumption-good sector
+If not producing assume potential productivity
 */
 
 i = V( "_L2" );
 
-RESULT( i > 0 ? V( "_Q2e" ) / i : 0 )
+RESULT( i > 0 ? V( "_Q2e" ) / i : V( "_A2p" ) )
 
 
 EQUATION( "_CI" )
@@ -1086,7 +1067,7 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 
 WRITE( "_oldVint", h );
 
-RESULT( SUM( "_nVint" ) * v[1] )				// installed real capital
+RESULT( h == 0 ? 0 : SUM( "_nVint" ) * v[1] )	// handle zero capital entrant
 
 
 EQUATION( "_L2" )
@@ -1104,13 +1085,7 @@ EQUATION( "_L2d" )
 /*
 Labor demand of firm in consumption-good sector
 */
-
-v[1] = VL( "_A2", 1 );							// previous period productivity
-
-if ( v[1] == 0 )								// no production in t-1?
-	v[1] = V( "_A2p" );							// potential productivity of
-												// current machinery
-RESULT( ceil( V( "_Q2" ) / v[1] ) )
+RESULT( ceil( V( "_Q2" ) / V( "_A2p" ) ) )
 
 
 EQUATION( "_L2vac" )
@@ -1221,12 +1196,25 @@ EQUATION( "_W2" )
 Total wages paid by firm in sector 2
 */
 
+V( "_L2" );										// ensure hiring is done
+
 v[0] = 0;										// wage accumulator
 
 CYCLE( cur, "Wrk2" )
 	v[0] += VS( SHOOKS( cur ), "_w" );			// adding wages
 
 RESULT( v[0] * VS( LABSUPL2, "Lscale" ) )		// consider labor scaling
+
+
+EQUATION( "_c2e" )
+/*
+Effective average unit cost of firm in consumption-good sector
+Use expected cost if firm is not producing
+*/
+
+i = V( "_L2" );
+
+RESULT( i > 0 ? V( "_Q2e" ) / i : V( "_c2" ) )
 
 
 EQUATION( "_dA2" )
@@ -1309,8 +1297,10 @@ RESULT( v[0] )
 EQUATION( "_p2" )
 /*
 Price of good of firm in consumption-good sector
+Entrants notional price are the market average
 */
-RESULT( ( 1 + V( "_mu2" ) ) * V( "_c2" ) )
+RESULT( V( "_life2cycle" ) == 0 ? VLS( PARENT, "p2avg", 1 ) : 
+								  ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
 
 
 EQUATION( "_sT2min" )
@@ -1369,6 +1359,33 @@ CYCLE( cur, "Wrk2" )
 
 
 RESULT( i > 0 ? v[0] / i : VLS( PARENT, "w2avg", 1 ) )
+
+
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+EQUATION( "_cred2" )
+/*
+Bank credit available (new debt) to firm in consumer-good sector
+Function called multiple times in single time step
+*/
+
+v[1] = V( "_Deb2" );							// current firm debt
+v[2] = V( "_Deb2max" );							// maximum prudential credit
+
+if ( v[2] > v[1] )								// more credit possible?
+{
+	v[0] = v[2] - v[1];							// potential free credit
+	
+	cur = HOOK( BANK );							// firm's bank
+	v[3] = VS( cur, "_TC2free" );				// bank's available credit
+	
+	if ( v[3] > -0.1 )							// credit limit active
+		v[0] = min( v[0], v[3] );				// take just what is possible
+}
+else
+	v[0] = 0;									// no credit available
+
+RESULT( v[0] )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

@@ -20,3 +20,4 @@ R/run-EE.sh
 *.sh
 elements.txt
 *.ses
+log.txt

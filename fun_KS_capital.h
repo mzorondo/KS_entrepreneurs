@@ -32,7 +32,7 @@ EQUATION( "MC1" )
 /*
 Market conditions index for entry in capital-good sector
 */
-RESULT( log( VL( "NW1", 1 ) + 1 ) - log( VL( "Deb1", 1 ) + 1 ) )
+RESULT( log( max( VL( "NW1", 1 ), 0 ) + 1 ) - log( VL( "Deb1", 1 ) + 1 ) )
 
 
 EQUATION( "entry1exit" )
@@ -445,25 +445,6 @@ v[0] = min( v[0], v[1] * v[2] );				// apply bounds
 v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
-
-
-EQUATION( "s1avg" )
-/*
-Average workers compound skills in capital-good sector
-*/
-
-if ( VS( PARENT, "flagWorkerLBU" ) == 0 )		// no worker-level learning?
-	END_EQUATION( 1 );							// skills = 1
-	
-v[0] = i = 0;									// accumulators
-
-CYCLE( cur, "Wrk1" )
-{
-	v[0] += VS( SHOOKS( cur ), "_s" );			// worker current compound skills
-	++i;				
-}
-
-RESULT( i > 0 ? v[0] / i : VS( LABSUPL1, "sAvg" ) )
 
 
 EQUATION( "sT1min" )

@@ -512,6 +512,7 @@ double Tr = VS( cur4, "Tr" );					// work-life duration
 double tauT = VS( cur4, "tauT" );				// tenure learning rate
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 
+int nPreChg0 = F20;								// initial pre-change firms
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
 double f10 = 1 / F10;							// initial market share sector 1
 double f20 = 1 / F20;							// initial market share sector 2
@@ -541,19 +542,14 @@ switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 		tauT0 = tauT;
 }
 
-double sTavg0 = pow( 1 + tauT0, ( 1 + Tr ) / 2 - 1 );// avg. tenure skills @ t=0
-int nPreChg0 = F20;
-
 // initialize lagged variables depending on parameters
 WRITEL( "G", G0, -1 );
 WRITELS( cur1, "PPI", p10, -1 );
-WRITELS( cur1, "s1avg", sV0, -1 );
 WRITELS( cur2, "CPI", p20, -1 );
 WRITELS( cur3, "phi", phiT, -1 );
 WRITELS( cur3, "rDeb", rT, -1 );				// interest rate structure 
 WRITELS( cur3, "rRes", rT, -1 );				// to be defined later
 WRITELS( cur4, "sAvg", sV0, -1 );
-WRITELS( cur4, "sTavg", sTavg0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
 
 WRITES( cur2, "f2critChg", 0 );					// critical threshold not met
@@ -730,7 +726,7 @@ CYCLES( cur2, cur, "Firm2" )
 }
 
 WRITES( cur2, "lastID2", k - 1 );				// save last assigned ID
-VS( cur2, "firms2maps" );						// update the mapping vectors
+VS( cur2, "firm2maps" );						// update the mapping vectors
 
 k = 1;
 CYCLES( cur4, cur, "Worker" )
@@ -738,16 +734,12 @@ CYCLES( cur4, cur, "Worker" )
 	ADDHOOKS( cur, WORKERHK );					// add object hooks
 	
 	v[8] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
-	v[9] = pow( 1 + tauT0, v[8] - 1 );			// worker tenure skills at t = 0
 	
 	WRITES( cur, "_ID", k );
 	WRITES( cur, "_Tc", Tc );
 	WRITES( cur, "_age", v[8] );
 	WRITES( cur, "_wRes", phiT );				// reservation wage
 	WRITES( cur, "_employed", 0 );
-	WRITELS( cur, "_sV", sV0, -1 );
-	WRITELS( cur, "_sT", v[9], -1 );
-	WRITELS( cur, "_s", sV0 * v[9] / sTavg0, -1 );// compound skills
 	
 	++k;
 }
