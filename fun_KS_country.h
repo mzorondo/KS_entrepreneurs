@@ -661,7 +661,7 @@ CYCLES( cur2, cur, "Firm2" )
 	v[8] = v[7] + p10 * j + p20 * N0;			// total initial expenses
  
 	WRITES( cur, "_ID2", k );
-	WRITES( cur, "_life2cycle", 2 );			// incumbent firm
+	WRITES( cur, "_life2cycle", 3 );			// incumbent firm
 	WRITELS( cur, "_f2", f20, -1 );
 	WRITELS( cur, "_f2", f20, -2 );
 	WRITELS( cur, "_mu2", mu20, -1 );

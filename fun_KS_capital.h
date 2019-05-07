@@ -44,7 +44,9 @@ VS( CONSECL1, "K" );							// ensure canceled orders acct'd
 VS( PARENT, "GDP" );							// ensure markets are closed
 
 double AtauMax = MAX( "_Atau" );				// best machine productivity
+double AtauMin = MIN( "_Atau" );				// worse machine productivity
 double BtauMax = MAX( "_Btau" );				// best productivity in sector 1
+double BtauMin = MIN( "_Btau" );				// worse productivity in sector 1
 double Deb10ratio = V( "Deb10ratio" );			// bank finance to equity ratio
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F1 = V( "F1" );							// current number of firms
@@ -189,12 +191,16 @@ for ( ; k > 0; --k )
 	
 	WRITES( cur, "_NW1", v[3] );				// initial cash
 	WRITES( cur, "_Deb1", v[3] * Deb10ratio );	// capital to borrow
+	RECALCS( cur, "_Deb1max" );					// prudential credit limit
+	VS( cur, "_cred1" );						// update available credit
 	
 	// initial technological & market conditions (imitation from best firm)
 	v[4] = beta( alpha2, beta2 );				// draw from Beta(alpha,beta)
 	v[5] = AtauMax * v[4] * ( 1 + x5 );			// fraction of top firm
+	v[5] = max( v[5], AtauMin );				// bounded by the worse firm
 	v[6] = beta( alpha2, beta2 );				// draw from Beta(alpha,beta)
 	v[7] = BtauMax * v[6] * ( 1 + x5 );			// fraction of top firm
+	v[7] = max( v[7], BtauMin );				// bounded by the worse firm
 	v[8] = w1avg / ( v[7] * m1 );				// unit cost
 	v[9] = ( 1 + mu1 ) * v[8];					// unit price
 	

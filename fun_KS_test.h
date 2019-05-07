@@ -721,6 +721,7 @@ double NW2 = VS( CONSECL1, "NW2" );
 double Pi2rateAvg = VS( CONSECL1, "Pi2rateAvg" );
 double Q2 = VS( CONSECL1, "Q2" );
 double Q2e = VS( CONSECL1, "Q2e" );
+double Q2u = VS( CONSECL1, "Q2u" );
 double SIr = VS( CONSECL1, "SIr" );
 double Tax2 = VS( CONSECL1, "Tax2" );
 double W2 = VS( CONSECL1, "W2" );
@@ -750,7 +751,6 @@ double HP2 = VS( SECSTAL1, "HP2" );
 double Kd = VS( SECSTAL1, "Kd" );
 double Pi2 = VS( SECSTAL1, "Pi2" );
 double Q2d = VS( SECSTAL1, "Q2d" );
-double Q2u = VS( SECSTAL1, "Q2u" );
 double S2 = VS( SECSTAL1, "S2" );
 double age2avg = VS( SECSTAL1, "age2avg" );
 double cred2c = VS( SECSTAL1, "cred2c" );
@@ -1064,7 +1064,7 @@ if ( t == v[1] )
 	{
 		firms2 = fopen( TEST2FILE, "w" );		// (re)create the file
 		fprintf( firms2, "%s,%s,%s,%s\n",		// file header
-				 "t,ID2,t2ent,Broch,Vint",
+				 "t,ID2,t2ent,Broch,Vint,Wrk",
 				 "Kd,Kavb,EId,SId,EI,SI,CI,K,Q2d,Q2,Q2e,L2d,L2,c2,s2avg",
 				 "Pi2,NW2,Deb2,Deb2max,cred2,cred2c",
 				 "mu2,p2,D2,S2,f2,N" );
@@ -1094,17 +1094,23 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _L2 = VS( cur, "_L2" );
 	double _Q2e = VS( cur, "_Q2e" );
 	
-	v[7] = v[8] = v[9] = 0;						// accumulators
+	v[7] = v[8] = v[9] = v[10] = v[11] = 0;						// accumulators
 	objVecT IDerr, tVintErr, LvintErr, QvintErr;// vectors to save error firms
 
 	CYCLES( cur, cur1, "Vint" )
 	{
-		v[10] = COUNTS( cur1, "WrkV" );
-		v[10] = isnan( v[10] ) ? 0 : v[10];
+		v[15] = COUNTS( cur1, "WrkV" );
+		v[15] = isnan( v[15] ) ? 0 : v[15];
 		
 		v[7] += VS( cur1, "_nVint" );
 		v[8] += VS( cur1, "_Qvint" );
-		v[9] += v[10]; 
+		v[9] += v[15]; 
+		
+		CYCLES( cur1, cur2, "WrkV" )
+		{
+			v[10] += VS( SHOOKS( cur2 ), "_Q" );
+			v[11] += VS( SHOOKS( cur2 ), "_s" );
+		}
 		
 		if ( VS( cur1, "_IDvint" ) < h )
 			IDerr.push_back( cur1 );
@@ -1112,18 +1118,21 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		if ( VS( cur1, "_tVint" ) < h || VS( cur1, "_tVint" ) > t )
 			tVintErr.push_back( cur1 );
 		
-		if ( v[10] < 0 || v[10] > _L2 )
+		if ( v[15] < 0 || v[15] > _L2 )
 			LvintErr.push_back( cur1 );
 		
 		if ( VS( cur1, "_Qvint" ) < 0 || VS( cur1, "_Qvint" ) > _Q2e ||
-			 ( v[10] > 0 && VS( cur1, "_Qvint" ) <= 0 ) )
+			 ( v[15] > 0 && VS( cur1, "_Qvint" ) <= 0 ) ||
+			 VS( cur1, "_Qvint" ) != v[10] )
 			QvintErr.push_back( cur1 );
 	}
 	
-	v[10] = COUNTS( cur, "Broch" );
-	v[10] = isnan( v[10] ) ? 0 : v[10];
-	v[11] = COUNTS( cur, "Vint" );
-	v[11] = isnan( v[11] ) ? 0 : v[11];
+	v[12] = COUNTS( cur, "Broch" );
+	v[12] = isnan( v[12] ) ? 0 : v[12];
+	v[13] = COUNTS( cur, "Vint" );
+	v[13] = isnan( v[13] ) ? 0 : v[13];
+	v[14] = COUNTS( cur, "Wrk2" );
+	v[14] = isnan( v[14] ) ? 0 : v[14];
 	
 	double _SId = VS( cur, "_SId" );
 	double _EI = VS( cur, "_EI" );
@@ -1176,9 +1185,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		prevK[ k ] = 0;
 	}
 	
-	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g:", t, j, h, 
-		 v[10], v[11] );
-	fprintf( firms2, "%d,%d,%d,%g,%g", t, j, h, v[10], v[11] );
+	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g: #Wrk=%g", t, j, h, 
+		 v[12], v[13], v[14] );
+	fprintf( firms2, "%d,%d,%d,%g,%g", t, j, h, v[12], v[13], v[14] );
 	
 	for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 		check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -1221,12 +1230,16 @@ CYCLES( CONSECL1, cur, "Firm2" )
 
 	check_error( _L2d > 0 && _L2 == 0, "NO-WORKER", 0, & errors );
 
-	check_error( v[9] > _L2, "INCONSISTENT-WORKER", 0, & errors );
+	check_error( v[9] > _L2 || v[9] > v[14], "INCONSISTENT-WORKER", 0, & errors );
 
 	check_error( LvintErr.size( ) > 0, "INVALID-LABOR-VINT", LvintErr.size( ), & errors ); 
 	
 	check_error( _life2cycle > 0 && ( _c2 == 0 || _c2e == 0 ), 
 				 "INCONSISTENT-COST", 0, & errors );
+
+	check_error( v[9] > 0 && ( v[11] / v[9] < _s2avg * ( 1 - TOL ) || 
+							   v[11] / v[9] > _s2avg * ( 1 + TOL ) ), 
+				 "INCONSISTENT-SKILLS", 0, & errors );
 
 	check_error( _w2o == _w2oPast * wCap || _w2o == _w2oPast / wCap, 
 				 "LARGE-WAGE-OFFER-CHANGE", 0, & errors );

@@ -50,10 +50,11 @@ if ( bernoulli( v[13] ) )						// imitation succeeded?
 {
 	k = VS( PARENT, "F1" );						// number of firms in sector 1
 	dblVecT imiProb( k );						// vector for tech distance
-	v[14] = i = 0;								// inverse distance/firm accum.	
+	v[14] = i = 0;								// inverse distance/firm accum.
+	
 	CYCLES( PARENT, cur, "Firm1" )				// 1st run: abs. inv. distance
 		if ( cur == p )
-			imiProb[ i++ ] = 0;
+			imiProb[ i++ ] = 0;					// can't self-imitate
 		else
 		{
 			v[15] = sqrt( max( pow( VLS( cur, "_Btau", 1 ) - v[0], 2 ) +
@@ -79,7 +80,7 @@ if ( bernoulli( v[13] ) )						// imitation succeeded?
 			
 			v[17] = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
 			v[18] = VLS( cur, "_Btau", 1 );
-			v[19] = v[17] * v[18];
+			v[19] = v[17] * v[18];				// and meta-productivity
 		}
 		else
 			v[17] = v[18] = v[19] = 0;			// imitation failure
@@ -93,11 +94,11 @@ else
 // select the best option between the three options
 v[20] = CURRENT;								// current machine productivities
 v[21] = v[0];
-v[22] = v[20] * v[21];
+v[22] = v[20] * v[21];							// and meta-productivity
 
 if ( v[12] > v[22] || v[19] > v[22] )			// superior meta-prod. found?
 {
-	if ( v[12] > v[18] )						// pick best between inn./imi.
+	if ( v[12] > v[19] )						// pick best between inn./imi.
 	{
 		v[20] = v[10];
 		v[21] = v[11];

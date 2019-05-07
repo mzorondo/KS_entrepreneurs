@@ -521,13 +521,6 @@ Total profits of consumer-good sector
 RESULT( SUMS( CONSECL2, "_Pi2" ) )
 
 
-EQUATION( "Q2u" )
-/*
-Average capacity utilization of consumption-good sector
-*/
-RESULT( AVES( CONSECL2, "_Q2u" ) )
-
-
 EQUATION( "Q2d" )
 /*
 Total desired real output of consumption-good sector

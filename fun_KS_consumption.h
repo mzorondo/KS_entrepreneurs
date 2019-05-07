@@ -108,6 +108,7 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 double A2 = V( "A2" );							// productivity in sector 2
 double A2pAvg = WHTAVE( "_A2p", "_f2" );		// w. avg. potential productivity
 double Deb20ratio = V( "Deb20ratio" );			// bank finance to equity ratio
+double Eavg = V( "Eavg" );						// average competitiveness
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F2 = V( "F2" );							// current number of firms
 double F20 = V( "F20" );						// initial number of firms
@@ -117,6 +118,7 @@ double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
 double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
 double Phi1 = V( "Phi1" );						// lower support for K share
 double Phi2 = V( "Phi2" );						// upper support for K share
+double Q2u = V( "Q2u" );						// capacity utilization
 double c2avg = WHTAVE( "_c2", "_f2" );			// w. avg. planned unit cost
 double c2eAvg = WHTAVE( "_c2e", "_f2" );		// w. avg. effective unit cost
 double f2min = V( "f2min" );					// min market share in sector 2
@@ -125,10 +127,13 @@ double mu20 = V( "mu20" );						// initial mark-up in sector 2
 double m2 = V( "m2" );							// machine output per period
 double n2 = V( "n2" );							// market participation period
 double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond.
+double p2avg = V( "p2avg" );					// average price
+double q2avg = V( "q2avg" );					// average quality
 double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
 double u = V( "u" );							// desired capital utilization
 double w2avg = V( "w2avg" );					// average wage in sector 2
+double w2realAvg = AVE( "_w2realAvg" );			// average real wage in sector 2
 
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
 
@@ -141,7 +146,7 @@ vector < bool > quit( h, false );				// vector of firms' quit status
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
 CYCLE( cur, "Firm2" )
 {
-	if ( VS( cur, "_life2cycle" ) == 2 )
+	if ( VS( cur, "_life2cycle" ) > 1 )
 	{
 		for ( v[6] = j = 0; j < n2; ++j )
 			v[6] += VLS( cur, "_f2", j );		// n2 periods market share
@@ -171,7 +176,7 @@ CYCLE_SAFE( cur, "Firm2" )
 	{
 		if ( h > 0 || i != k )					// firm must exit?
 		{
-			WRITES( cur, "_life2cycle", 3 );	// mark as exiting firm
+			WRITES( cur, "_life2cycle", 4 );	// mark as exiting firm
 			
 			// fire all workers
 			v[1] += fire_workers( cur, MODE_EXIT, 0, &v[2] );
@@ -245,15 +250,21 @@ for ( ; k > 0; --k )
 	cur = ADDOBJ( "Firm2" );					// add object, don't recalc in t
 	j = INCR( "lastID2", 1 );					// firm ID
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, firm2 );					// allocate extended data
+	ADDEXTS( cur, firm2 );						// allocate extended data
 	WRITES( cur, "_ID2", j );					// save firm ID
 	WRITES( cur, "_t2ent", t );					// save time of entry
 	WRITES( cur, "_life2cycle", 0 );			// mark as pre-operational firm
 	WRITES( cur, "_mu2", mu20 );
+	WRITES( cur, "_p2", p2avg );
+	WRITES( cur, "_q2", q2avg );
+	WRITES( cur, "_E", Eavg );
 	WRITES( cur, "_A2", A2 );
 	WRITES( cur, "_A2p", A2pAvg );
 	WRITES( cur, "_c2", c2avg );
 	WRITES( cur, "_c2e", c2eAvg );
+	WRITES( cur, "_Q2u", Q2u );
+	WRITES( cur, "_w2avg", w2avg );
+	WRITES( cur, "_w2realAvg", w2realAvg );
 	
 	// select associated bank
 	i = VS( FINSECL1, "pickBank" );				// draw bank
@@ -281,16 +292,10 @@ for ( ; k > 0; --k )
 	// initial capital
 	v[5] = uniform( Phi1, Phi2 ) * Kavg;		// around average capital
 	v[5] = ceil( v[5] / m2 ) * m2;				// desired cap. rounded to #mach.
+	v[6] = u * v[5];							// expected demand for initial K
 	
 	WRITES( cur, "_Kd", v[5] );
-	
-	// set past demand perceived to form expectations
-	v[6] = u * v[5];							// expected demand for initial K
-	for ( i = 0; i <= 4; ++i )
-	{
-		WRITELLS( cur, "_D2", v[6], t, i );
-		WRITELLS( cur, "_D2p", v[6], t, i );
-	}
+	WRITES( cur, "_D2e", v[6] );
 	
 	// define entrant initial free cash (1 period wages or default minimum)
 	v[7] = ( 1 + iota ) * v[6];					// desired production
@@ -304,7 +309,7 @@ for ( ; k > 0; --k )
 	
 	WRITES( cur, "_NW2", v[11] );				// firm initial net worth
 	WRITES( cur, "_Deb2", v[11] * Deb20ratio );	// firm initial debt
-	RECALCS( cur, "_Deb2max" );					// pridential credit limit
+	RECALCS( cur, "_Deb2max" );					// prudential credit limit
 	VS( cur, "_cred2" );						// update available credit
 		
 	// remove empty instances
@@ -606,6 +611,20 @@ Total effective output of firms in consumption-good sector
 RESULT( SUM( "_Q2e" ) )
 
 
+EQUATION( "Q2p" )
+/*
+Potential production with current machines in consumption-good sector
+*/
+RESULT( SUM( "_Q2p" ) )
+
+
+EQUATION( "Q2u" )
+/*
+Capacity utilization of consumption-good sector
+*/
+RESULT( V( "Q2e" ) / V( "Q2p" ) )
+
+
 EQUATION( "SIr" )
 /*
 Total real substitution investment in consumption-good sector
@@ -680,60 +699,23 @@ RESULT( SUM( "_fires2" ) + V( "fires2exit" ) )
 
 EQUATION( "l2avg" )
 /*
-Average unfilled demand of firms in sector 2. It can be weighted by effective 
-production according to the competitiveness equation mode in place.
+Weighted average unfilled demand in consumption-good sector
 */
-
-h = VS( PARENT, "flagCompetEq" );				// competitiveness equation mode
-
-v[0] = v[1] = i = 0;
-CYCLE( cur, "Firm2" )
-{
-	if ( VS( cur, "_life2cycle" ) == 0 )
-		continue;								// ignore entrants
-	
-	v[1] += v[2] = VS( cur, "_l2" );			// firm unfilled demand
-	v[0] += ( h == 0 ) ? v[2] : v[2] * VS( cur, "_Q2e" );
-
-	++i;
-}
-
-v[2] = ( h == 0 ) ? i : V( "Q2e" );				// total weights sum
-v[0] = v[2] > 0 ? v[0] / v[2] : v[1] / i;		// calculate average
-
-RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
+RESULT( WHTAVE( "_l2", "_Q2e" ) / V( "Q2e" ) )
 
 
 EQUATION( "l2max" )
 /*
-Maximum unfilled demand of a firm in sector 2
+Maximum unfilled demand of a firm in consumption-good sector
 */
-
-v[0] = 1;
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_l2" );
-	if ( v[1] > v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] )
+RESULT( MAX( "_l2" ) )
 
 
 EQUATION( "l2min" )
 /*
-Minimum unfilled demand of a firm in sector 2
+Minimum unfilled demand of a firm in consumption-good sector
 */
-
-v[0] = DBL_MAX;
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_l2" );
-	if ( v[1] < v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] == DBL_MAX ? 1 : v[0] )
+RESULT( MIN( "_l2" ) )
 
 
 EQUATION( "oldVint" )
@@ -745,116 +727,44 @@ RESULT( MIN( "_oldVint" ) )
 
 EQUATION( "p2avg" )
 /*
-Average price charged by firms in sector 2. It can be weighted by effective 
-production according to the competitiveness equation mode in place.
+Weighted average price charged in consumption-good sector
 */
-
-h = VS( PARENT, "flagCompetEq" );				// competitiveness equation mode
-
-v[0] = i = 0;
-CYCLE( cur, "Firm2" )
-{
-	if ( VS( cur, "_life2cycle" ) == 0 )
-		continue;								// ignore entrants
-	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
-	v[0] += VS( cur, "_p2" ) * v[1];			// compute weighted sum
-	i++;
-}
-
-v[2] = ( h == 0 ) ? i : V( "Q2" );				// total weights sum
-v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
-
-RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
+RESULT( WHTAVE( "_p2", "_Q2e" ) / V( "Q2e" ) )
 
 
 EQUATION( "p2max" )
 /*
-Maximum price of a firm in sector 2
+Maximum price of a firm in consumption-good sector
 */
-
-v[0] = 1e-9;									// don't start from zero
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_p2" );
-	if ( v[1] > v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] )
+RESULT( MAX( "_p2" ) )
 
 
 EQUATION( "p2min" )
 /*
-Minimum price of a firm in sector 2
+Minimum price of a firm in consumption-good sector
 */
-
-v[0] = DBL_MAX;
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_p2" );
-	if ( v[1] < v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] == DBL_MAX ? 1e-9 : v[0] )
+RESULT( MIN( "_p2" ) )
 
 
 EQUATION( "q2avg" )
 /*
-Average product quality offered by firms in sector 2. It can be weighted by 
-effective production according to the competitiveness equation mode in place.
+Weighted average product quality in consumer-good sector
 */
-
-h = VS( PARENT, "flagCompetEq" );				// competitiveness equation mode
-
-v[0] = i = 0;
-CYCLE( cur, "Firm2" )
-{
-	if ( VS( cur, "_life2cycle" ) == 0 )
-		continue;								// ignore entrants
-	
-	v[1] = ( h == 0 ) ? 1 : VS( cur, "_Q2e" );	// select weight to use
-	v[0] += VS( cur, "_q2" ) * v[1];			// compute weighted sum
-	i++;
-}
-
-v[2] = ( h == 0 ) ? i : V( "Q2" );				// total weights sum
-v[0] = v[2] > 0 ? v[0] / v[2] : 0;				// calculate average
-
-RESULT( v[0] != 0 ? v[0] : 1e-9 )				// prevent zero average
+RESULT( WHTAVE( "_q2", "_Q2e" ) / V( "Q2e" )  )
 
 
 EQUATION( "q2max" )
 /*
-Maximum product quality of a firm in sector 2
+Maximum product quality of a firm in consumption-good sector
 */
-
-v[0] = 1;
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_q2" );
-	if ( v[1] > v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] )
+RESULT( MAX( "_q2" ) )
 
 
 EQUATION( "q2min" )
 /*
-Minimum product quality of a firm in sector 2
+Minimum product quality of a firm in consumption-good sector
 */
-
-v[0] = DBL_MAX;
-CYCLE( cur, "Firm2" )
-{
-	v[1] = VS( cur, "_q2" );
-	if ( v[1] < v[0] && VS( cur, "_life2cycle" ) != 0 )// ignore entrants
-		v[0] = v[1];
-}
-
-RESULT( v[0] == DBL_MAX ? 1 : v[0] )
+RESULT( MIN( "_q2" ) )
 
 
 EQUATION( "quits2" )
@@ -944,23 +854,15 @@ Rescale market shares in consumption-good sector to ensure adding to 1
 To be called after market shares are changed in '_f2' and 'entry2exit'
 */
 
-v[0] = v[1] = j = 0;							// accumulators
-CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only operating firms
-		v[1] += VS( cur, "_f2" );				// check if m.s. adds up to 1	
-	else
-		VS( cur, "_f2" );						// simply make sure updating now
+v[1] = SUM( "_f2" );							// add-up market shares
 
-CYCLE( cur, "Firm2" )							// do first rescale round
-	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only operating firms
-	{
-		v[2] = VS( cur, "_f2" ) / v[1];			// rescaled market share
-		WRITES( cur, "_f2", v[2] );				// save updated m.s.
-		v[0] += v[2];							// check adding up to 1 again
-		j++;
-	}
-	else
-		WRITES( cur, "_f2", 0 );				// make sure m.s. is zero
+v[0] = 0;										// accumulator
+
+CYCLE( cur, "Firm2" )							// rescale to add-up to 1
+{
+	v[0] += v[2] = VS( cur, "_f2" ) / v[1];		// rescaled market share
+	WRITES( cur, "_f2", v[2] );					// save updated m.s.
+}
 
 RESULT( v[0] )
 

@@ -169,12 +169,6 @@ Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 0 = only a fraction of new firms at t=TregChg change
 1 = all firms change at t=TregChg
 
-Competitiveness equation format (flagCompetEq)
--------------------------------
-0 = use JEDC2010 non-weighted averages to normalize components
-1 = use production weighted averages to normalize components
-2 = use rescaled to [0,1] components (required for using product quality)
-
 Firm expectation in consumption-good sector (parameter flagExpect)
 -------------------------------------------
 0 = myopic expectations with 1-period memory

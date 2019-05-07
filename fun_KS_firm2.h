@@ -31,6 +31,10 @@ EQUATION( "_D2e" )
 Adaptive demand expectation of firm in consumer-good sector
 */
 
+if ( V( "_life2cycle" ) < 3 )					// entrant?
+	// myopic-optimistic expectations
+	END_EQUATION( max( VL( "_D2p", 1 ), CURRENT ) );
+
 v[10] = VS( PARENT, "e0" );						// animal spirits parameter
 
 // compute the 4-period demand moving average, balanced between then
@@ -38,7 +42,7 @@ v[10] = VS( PARENT, "e0" );						// animal spirits parameter
 for ( i = 1; i <= 4; ++i )
 	v[ i ] = ( 1 - v[10] ) * VL( "_D2", i ) + v[10] * VL( "_D2p", i );
 
-switch( ( int ) VS( GRANDPARENT, "flagExpect" ) )
+switch ( ( int ) VS( GRANDPARENT, "flagExpect" ) )
 {
 	//  myopic expectations with 1-period memory
 	case 0:
@@ -96,36 +100,28 @@ unfilled demand and the quality of the product for the consumer
 if ( V( "_life2cycle" ) == 0 )
 	END_EQUATION( VLS( PARENT, "Eavg", 1 ) );	// non-producing entrant
 
-v[10] = VS( PARENT, "omega1" );					// competitiveness weights
-v[11] = VS( PARENT, "omega2" );
-v[12] = VS( PARENT, "omega3" );
+v[1] = VS( PARENT, "p2min" );					// market parameters
+v[2] = VS( PARENT, "p2max" );
+v[3] = VLS( PARENT, "l2min", 1 );
+v[4] = VLS( PARENT, "l2max", 1 );
+v[5] = VS( PARENT, "q2min" );
+v[6] = VS( PARENT, "q2max" );
+v[7] = VS( PARENT, "omega1" );					// competitiveness weights
+v[8] = VS( PARENT, "omega2" );
+v[9] = VS( PARENT, "omega3" );
 
-if ( VS( GRANDPARENT, "flagCompetEq") == 2 )	// use rescaled weights?
-{
-	v[1] = VS( PARENT, "p2min" );
-	v[2] = VS( PARENT, "p2max" );
-	v[3] = VLS( PARENT, "l2min", 1 );
-	v[4] = VLS( PARENT, "l2max", 1 );
-	v[5] = VS( PARENT, "q2min" );
-	v[6] = VS( PARENT, "q2max" );
+// rescaled to [0,1] price
+v[10] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
 
-	// rescaled to [0,1] price
-	v[7] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
-	// rescaled to [0,1] unfilled demand in past period
-	v[8] = v[4] > v[3] ? ( VL( "_l2", 1 ) - v[3] ) / ( v[4] - v[3] ) : 0;
-	// rescaled to [0,1] quality
-	v[9] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
+// rescaled to [0,1] unfilled demand in past period
+v[11] = v[4] > v[3] ? ( VL( "_l2", 1 ) - v[3] ) / ( v[4] - v[3] ) : 0;
 
-	// competitivity rescaled to [0,1]
-	v[0] = ( v[10] + v[11] - v[10] * v[7] - v[11] * v[8] + v[12] * v[9] ) / 
-		   ( v[10] + v[11] + v[12] );
-}
-else											// no: just so simple normaliz.
-{
-	v[0] = - v[10] * V( "_p2" ) / VS( PARENT, "p2avg" )
-		   - v[11] * VL( "_l2", 1 ) / VLS( PARENT, "l2avg", 1 )
-		   + v[12] * V( "_q2" ) / VS( PARENT, "q2avg" );
-}
+// rescaled to [0,1] quality
+v[12] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
+
+// competitivity rescaled to [0,1]
+v[0] = ( v[7] * ( 1 - v[10] ) + v[8] * ( 1 - v[11] ) + v[9] * v[12] ) / 
+	   ( v[7] + v[8] + v[9] );
 
 RESULT( v[0] )
 
@@ -494,7 +490,7 @@ CYCLE( cur1, "Wrk2" )							// search for unallocated worker
 	}
 
 end:
-RESULT( i )
+RESULT( i * VS( LABSUPL2, "Lscale" ) )
 
 
 EQUATION( "_c2" )
@@ -579,17 +575,29 @@ Because of entrants, market shares may add-up to more than one, so 'f2rescale'
 must be used before '_f2' is used
 */
 
+v[1] = VS( PARENT, "f2min" );						// minimum share to stay
+
 switch( ( int ) V( "_life2cycle" ) )				// entrant firm state
 {
 	case 0:											// non-producing entrant
+	default:										// exiting incumbent
 		END_EQUATION( 0 );
 
 	case 1:											// first-period entrant
 		// fair share lower-bounded slightly above exit threshold
-		END_EQUATION( max( 1 / VLS( PARENT, "F2", 1 ), 
-						   1.01 * VS( PARENT, "f2min" ) ) )
-
-	default:										// incumbent
+		END_EQUATION( max( 1 / VLS( PARENT, "F2", 1 ), 1.01 * v[1] ) )
+		
+	case 2:											// 2nd-4th-period entrant
+		// replicator equation					
+		v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) * 
+								  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
+								  
+		// ensure entrant stay in the market for 4 periods
+		if ( v[0] < v[1] )
+			v[0] = 1.01 * v[1];
+		break;
+		
+	case 3:											// incumbent
 		// replicator equation					
 		v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) * 
 								  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
@@ -597,7 +605,7 @@ switch( ( int ) V( "_life2cycle" ) )				// entrant firm state
 
 // lower-bounded slightly below (multi-period) exit threshold
 // to ensure firm sells production before leaving the market
-RESULT( max( v[0], 0.99 * VS( PARENT, "f2min" ) / VS( PARENT, "n2" ) ) )
+RESULT( max( v[0], 0.99 * v[1] / VS( PARENT, "n2" ) ) )
 
 
 EQUATION( "_fires2" )
@@ -735,6 +743,9 @@ EQUATION( "_q2" )
 Product quality of a firm in consumption-good sector
 Equal to the average of the log tenure skills of workers
 */
+
+if ( V( "_life2cycle" ) == 0 )
+	END_EQUATION( VLS( PARENT, "q2avg", 1 ) );
 
 v[0] = i = 0;									// accumulators
 
@@ -1146,7 +1157,7 @@ EQUATION( "_Q2e" )
 /*
 Effective output of firm in consumption-good sector
 */
-RESULT( V( "_life2cycle" ) == 0 ? 0 : SUM( "_Qvint" ) )
+RESULT( V( "_life2cycle" ) > 0 ? SUM( "_Qvint" ) : 0 )
 
 
 EQUATION( "_Q2p" )
@@ -1154,7 +1165,7 @@ EQUATION( "_Q2p" )
 Potential production with current machines for a firm in 
 consumption-good sector
 */
-RESULT( V( "_life2cycle" ) == 0 ? 0 : SUM( "_nVint" ) * VS( PARENT, "m2" ) )
+RESULT( V( "_life2cycle" ) > 0 ? SUM( "_nVint" ) * VS( PARENT, "m2" ) : 0 )
 
 
 EQUATION( "_Q2pe" )
@@ -1173,12 +1184,10 @@ RESULT( v[0] )
 
 EQUATION( "_Q2u" )
 /*
-Capital utilization for a firm in consumption-good sector
+Capacity utilization for a firm in consumption-good sector
 */
-
-v[1] = V( "_Q2p" );								// potential production
-
-RESULT( v[1] == 0 ? 0 : V( "_Q2e" ) / v[1] )	// utilization = real / potential
+RESULT( V( "_life2cycle" ) > 0 ? V( "_Q2e" ) / V( "_Q2p" ) :
+								 VLS( PARENT, "Q2u", 1 ) )
 
 
 EQUATION( "_S2" )
@@ -1269,27 +1278,34 @@ EQUATION( "_life2cycle" )
 Stage in life cycle of firm in consumer-good sector:
 0 = pre-operational entrant firm
 1 = operating entrant firm (first period producing)
-2 = incumbent firm
-3 = exiting firm
+2.x = operating entrant firm (x=2nd-4th period producing)
+3 = incumbent firm
+4 = exiting firm
 */
 
-if ( CURRENT < 2 )								// don't touch 2 and 3 status
-	switch( ( int ) CURRENT )
-	{
-		case 0:									// pre-operational entrant
-		default:
-			if ( VL( "_K", 1 ) > 0 )			// firm has capital available?	
-				v[0] = 1;						// turn into operational entrant
-			else
-				v[0] = 0;						// keep as pre-op. entrant
-			break;
-			
-		case 1:									// operating entrant
-			v[0] = 2;							// turn into incumbent
-			PARAMETER;							// and no longer compute
-	}
-else
-	v[0] = CURRENT;
+switch( ( int ) CURRENT )
+{
+	case 0:									// pre-operational entrant
+		if ( VL( "_K", 1 ) > 0 )			// firm has capital available?	
+			v[0] = 1;						// turn into operational entrant
+		else
+			v[0] = 0;						// keep as pre-op. entrant
+		break;
+		
+	case 1:									// operating entrant
+		v[0] = 2.2;							// turn into running entrant
+		break;
+		
+	case 2:									// running entrant
+		v[0] = CURRENT + 0.1;
+		if ( v[0] > 2.4001 )				// handle rounding error
+			v[0] = 3;						// turn into incumbent
+		break;
+		
+	default:								// incumbent/exiting
+		v[0] = CURRENT;						// keep as it is
+		PARAMETER;							// but no longer compute
+}
 
 RESULT( v[0] )
 
