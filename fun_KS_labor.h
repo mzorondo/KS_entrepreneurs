@@ -95,7 +95,6 @@ v[1] = V( "wU" );								// unemployment benefit in t
 
 // first process sector 1 workers pool
 i = 0;
-
 CYCLE_SAFE( cur, "Wrk1" )
 	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// wage under unemp. benefit?
 	{
@@ -111,7 +110,6 @@ j = 0;
 CYCLES( CONSECL1, cur, "Firm2" )
 {
 	h = 0;
-	
 	CYCLE_SAFES( cur, cur1, "Wrk2" )
 		if ( VS( SHOOKS( cur1 ), "_w" ) <= v[1] )// under unemp. ben.?
 		{
@@ -140,7 +138,6 @@ k = V( "Lscale" );								// labor scaling
 
 // first process sector 1 workers pool
 i = 0;
-
 CYCLE_SAFE( cur, "Wrk1" )
 	if ( VS( SHOOKS( cur ), "_age" ) == 1 )		// is a "reborn"?
 	{
@@ -156,7 +153,6 @@ j = 0;
 CYCLES( CONSECL1, cur, "Firm2" )
 {
 	h = 0;
-	
 	CYCLE_SAFES( cur, cur1, "Wrk2" )
 		if ( VS( SHOOKS( cur1 ), "_age" ) == 1 )// is a "reborn"?
 		{
@@ -333,7 +329,6 @@ Also updates other worker level wage statistics at once:
 
 i = j = 0;										// counters
 v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-
 CYCLE( cur, "Worker" )							// consider all workers
 {
 	v[0] = VS( cur, "_w" );						// current wage or un. benefit

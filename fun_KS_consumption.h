@@ -15,18 +15,17 @@ EQUATION( "D2" )
 Demand fulfilled by firms in consumption-good sector
 */
 
-v[1] = V( "CPI" );								// consumer price index
-v[2] = VS( PARENT, "C" ) / v[1];				// real desired consumption
+v[1] = VS( PARENT, "Cr" );						// real desired consumption
+k = V( "F2" );									// number of firms
 
 // create and fill temporary share and supply vectors & initialize firm demand
-k = COUNT( "Firm2" );
 dblVecT f2( k ), sup2( k ), dem2( k );
 
 j = 0;
 CYCLE( cur, "Firm2" )
 {
 	f2[ j ] = VS( cur, "_f2" );					// firm market share
-	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm supply
+	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm available supply
 	
 	WRITES( cur, "_D2p", 0 );					// potential demand accumulator
 	WRITES( cur, "_D2", 0 );					// demand fulfilled accumulator
@@ -37,53 +36,50 @@ CYCLE( cur, "Firm2" )
 
 // cycle through firms until all demand is allocated or no more product to sell
 v[0] = 0;										// fulfilled demand accumulator
-while ( v[2] > 0.01 )
+while ( v[1] > 1 )
 {
-	v[3] = j = 0;								// shares yet unallocated
+	v[2] = j = 0;								// shares yet unallocated
 	CYCLE( cur, "Firm2" )
 	{
-		if ( f2[ j ] == 0 )						// firm has no demand to supply
-		{
-			++j;
-			continue;							// next firm
-		}
-			
-		dem2[ j ] = v[2] * f2[ j ];				// firm demand allocation
-		
-		if ( sup2[ j ] > 0 )					// product to supply?
-		{
-			if ( dem2[ j ] <= sup2[ j ] )		// can supply all demanded?
+		if ( f2[ j ] > 0 )						// firm has demand to supply
+		{	
+			if ( sup2[ j ] > 0 )				// product to supply?
 			{
-				INCRS( cur, "_D2p", dem2[ j ] );// potential fulfilled
-				INCRS( cur, "_D2", dem2[ j ] );	// supply all demanded
-				v[0] += dem2[ j ];				// accumulate to total demand
-				v[2] -= dem2[ j ];				// discount from desired demand
-				v[3] += f2[ j ];				// save share yet to allocate
-				sup2[ j ] -= dem2[ j ];			// make supplied unavailable
+				dem2[ j ] = v[1] * f2[ j ];		// firm demand allocation
+			
+				if ( dem2[ j ] <= sup2[ j ] )	// can supply all demanded?
+				{
+					INCRS( cur, "_D2p", dem2[ j ] );// potential fulfilled
+					INCRS( cur, "_D2", dem2[ j ] );// supply all demanded
+					v[0] += dem2[ j ];			// accumulate to total demand
+					v[1] -= dem2[ j ];			// discount from desired demand
+					v[2] += f2[ j ];			// save share yet to allocate
+					sup2[ j ] -= dem2[ j ];		// make supplied unavailable
+				}
+				else
+				{
+					INCRS( cur, "_D2p", dem2[ j ] );// potential part. fulfilled
+					INCRS( cur, "_D2", sup2[ j ] );// supply all available
+					INCRS( cur, "_l2", dem2[ j ] - sup2[ j ] );// unfilled demand
+					v[0] += sup2[ j ];			// accumulate to total demand
+					v[1] -= sup2[ j ];			// discount from desired demand
+					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
+				}
 			}
 			else
 			{
-				INCRS( cur, "_D2p", dem2[ j ] );// potential partially fulfilled
-				INCRS( cur, "_D2", sup2[ j ] );	// supply all available
-				INCRS( cur, "_l2", dem2[ j ] - sup2[ j ] );// unfilled demand
-				v[0] += sup2[ j ];				// accumulate to total demand
-				v[2] -= sup2[ j ];				// discount from desired demand
-				f2[ j ] = sup2[ j ] = 0;		// nothing else to supply
+				INCRS( cur, "_D2p", dem2[ j ] );// potential unfulfilled
+				INCRS( cur, "_l2", dem2[ j ] );	// all is unfilled demand
+				f2[ j ] = 0;					// nothing else to supply
 			}
 		}
-		else
-		{
-			INCRS( cur, "_D2p", dem2[ j ] );	// potential unfulfilled
-			INCRS( cur, "_l2", dem2[ j ] );		// all is unfilled demand
-			f2[ j ] = 0;						// nothing else to supply
-		}
-		
+
 		++j;
 	}
 	
-	if ( v[3] > 0 )								// unallocated shares remaining?
+	if ( v[2] > 0 )								// unallocated shares remaining?
 		for ( j = 0; j < k; ++j )
-			f2[ j ] /= v[3];					// rescale share remaining firms
+			f2[ j ] /= v[2];					// rescale share remaining firms
 	else
 		break;									// nothing else to supply
 }
@@ -135,15 +131,13 @@ double u = V( "u" );							// desired capital utilization
 double w2avg = V( "w2avg" );					// average wage in sector 2
 double w2realAvg = AVE( "_w2realAvg" );			// average real wage in sector 2
 
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-
-v[5] = k = 0;									// best firm registers
-i = 0;											// firm counter
 h = F2;											// initial number of firms
-
 vector < bool > quit( h, false );				// vector of firms' quit status
 
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+v[5] = k = 0;									// best firm registers
+i = 0;											// firm counter
 CYCLE( cur, "Firm2" )
 {
 	if ( VS( cur, "_life2cycle" ) > 1 )
@@ -167,9 +161,8 @@ CYCLE( cur, "Firm2" )
 	++i;
 }	
 
-i = j = 0;										// firm counters
-
 // quit candidate firms exit, except the best one if all going to quit
+i = j = 0;										// firm counters
 CYCLE_SAFE( cur, "Firm2" )
 {
 	if ( quit[ i ] )
@@ -242,7 +235,7 @@ if ( F2 + k > F2max )
 v[0] = k - j;									// net number of entrants
 
 WRITE( "n2ext", j );
-WRITE( "n2ent", v[0] );
+WRITE( "n2ent", k );
 
 // add entrant firms (end of period, don't try to sell)
 for ( ; k > 0; --k )
@@ -468,7 +461,7 @@ for( itm = vint->begin( ); itm != vint->end( ); ++itm )
 		itm->second.sVavg = itm->second.sVp;
 }
 
-RESULT( v[1] == 0 ? 0 : v[0] / v[1] )
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -530,7 +523,6 @@ Weighted average competitiveness of firms in consumption-good sector
 */
 
 v[0] = 0;
-
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only non-entrants
 		v[0] += VS( cur, "_E" ) * VLS( cur, "_f2", 1 );
@@ -589,7 +581,6 @@ sector
 */
 
 v[0] = 0;										// accumulator
-
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only non-entrants
 		v[0] += VS( cur, "_Pi2rate" ) * VS( cur, "_f2" );
@@ -625,12 +616,11 @@ Capacity utilization of consumption-good sector
 RESULT( V( "Q2e" ) / V( "Q2p" ) )
 
 
-EQUATION( "SIr" )
+EQUATION( "SI" )
 /*
-Total real substitution investment in consumption-good sector
+Total substitution investment in consumption-good sector
 */
-// add up firms substitution investment and adjust to the machine-to-product ratio
-RESULT( SUM( "_SI" ) / V( "m2" ) )	
+RESULT( SUM( "_SI" ) )	
 
 
 EQUATION( "Tax2" )
@@ -791,11 +781,6 @@ Also updates:
 */
 
 v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
-v[3] = V( "L2" );								// workers in sector 2
-
-if ( v[3] <= 0 )								// no worker
-	END_EQUATION( VS( LABSUPL1, "wMinPol" ) );	// use minimum as proxy
-
 CYCLE( cur, "Firm2" )							// scan all firms
 {
 	v[4] = VS( cur, "_w2avg" );
@@ -809,7 +794,7 @@ CYCLE( cur, "Firm2" )							// scan all firms
 	}
 }
 
-v[0] /= v[3];
+v[0] /= V( "L2" );
 WRITE( "L2larg", v[1] );						// save largest worker number
 WRITE( "w2avgLarg", v[2] );						// save largest average wage
 
@@ -857,7 +842,6 @@ To be called after market shares are changed in '_f2' and 'entry2exit'
 v[1] = SUM( "_f2" );							// add-up market shares
 
 v[0] = 0;										// accumulator
-
 CYCLE( cur, "Firm2" )							// rescale to add-up to 1
 {
 	v[0] += v[2] = VS( cur, "_f2" ) / v[1];		// rescaled market share
@@ -886,7 +870,6 @@ EXEC_EXTS( PARENT, country, firm2wgtd, clear );
 
 i = 0;											// firm index in vector
 v[3] = 0;										// cumulative market share
-
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 {
 	EXEC_EXTS( PARENT, country, firm2ptr, push_back, cur );// pointer to firm

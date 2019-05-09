@@ -126,11 +126,10 @@ Overall productivity
 */
 
 // labor in production
-v[1] = VS( LABSUPL0, "L" ) - SUMS( CAPSECL0, "_L1rd" );	// production labor	
+v[1] = VS( LABSUPL0, "L" ) - VS( CAPSECL0, "L1rd" );	// production labor	
 v[2] = VS( CAPSECL0, "m1" );							// worker output scale
 
 v[0] = 0;												// productivity accum.
-
 CYCLES( CAPSECL0, cur, "Firm1" )						// capital-good firms
 {
 	v[3] = VS( cur, "_L1" ) - VS( cur, "_L1rd" );		// production workers
@@ -188,21 +187,14 @@ EQUATION( "GDPnom" )
 /*
 Gross domestic product (nominal/currency terms)
 */
-RESULT( V( "C" ) - V( "Sav" ) + V( "I" ) + V( "dNnom" ) )
+RESULT( V( "C" ) - V( "Sav" ) + V( "Inom" ) + V( "dNnom" ) )
 
 
-EQUATION( "I" )
+EQUATION( "Inom" )
 /*
 Aggregated investment (nominal/currency terms)
 */
 RESULT( SUMS( CAPSECL0, "_S1" ) )
-
-
-EQUATION( "Ir" )
-/*
-Real aggregated investment
-*/
-RESULT( VS( CAPSECL0, "Q1e" ) )
 
 
 EQUATION( "N" )
@@ -222,7 +214,7 @@ v[0] = V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
 
 INCR( "SavAcc", v[0] );									// update accumulated
 
-RESULT( V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" ) )
+RESULT( v[0] )
 
 
 EQUATION( "Tax" )
@@ -241,7 +233,7 @@ if ( i >= 2 )											// tax capitalists' income?
 	v[1] += VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" );
 
 // compute household's taxes plus firms' taxes
-v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );								// apply tax to all
+v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );
 
 RESULT( v[0] )
 
@@ -578,13 +570,11 @@ EXEC_EXT( country, bankPtr, reserve, ( int ) B );		// bank objects
 EXEC_EXT( country, bankWgtd, reserve, ( int ) B );
 
 // set LSD objects special initial values and legacy lagged values
-
 k = 1;
 i = 0;											// bank clients accumulator
-
-// draw banks expected number of clients
 CYCLES( cur3, cur, "Bank" )
 {
+	// draw banks expected number of clients
 	i += j = pareto( 1, alphaB );				// draw the number of clients
 	
 	WRITES( cur, "_IDb", k );					// set bank ID			
@@ -606,7 +596,6 @@ CYCLES( cur3, cur, "Bank" )
 VS( cur3, "banksMaps" );						// update the mapping vectors
 
 k = VS( cur1, "lastID1" ) + 1;
-
 CYCLES( cur1, cur, "Firm1" )
 {
 	ADDHOOKS( cur, FIRM1HK );					// add object hooks
@@ -648,7 +637,6 @@ cur7 = SEARCHS( cur1, "Wrk1" );
 DELETE( cur7 );
 
 k = VS( cur2, "lastID2" ) + 1;
-
 CYCLES( cur2, cur, "Firm2" )
 {	
 	ADDHOOKS( cur, FIRM2HK );					// add object hooks

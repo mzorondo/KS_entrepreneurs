@@ -30,9 +30,10 @@ Gross domestic income (real terms)
 */
 RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
 		  VS( SECSTAL2, "Pi1" ) + VS( SECSTAL2, "Pi2" ) + 
-		  VS( SECSTAL2, "PiB" ) + ( VS( GRANDPARENT, "G" ) - 
-		  VS( GRANDPARENT, "Tax" ) ) ) / VS( CONSECL2, "CPI" ) + 
-		  VS( CONSECL2, "SIr" ) )
+		  VS( SECSTAL2, "PiB" ) + VS( GRANDPARENT, "G" ) - 
+		  VS( GRANDPARENT, "Tax" ) + 
+		  VS( CAPSECL2, "PPI" ) * VS( CONSECL2, "SI" ) / VS( CONSECL2, "m2" ) ) / 
+		  VS( CONSECL2, "CPI" ) )
 
 
 /*========================= FINANCIAL SECTOR STATS ===========================*/
@@ -191,7 +192,7 @@ Entry rate of labor (hires over labor employed) in capital-good sector
 
 v[1] = VS( CAPSECL2, "L1" );
 
-RESULT( ( v[1] > 0 ) ? VS( CAPSECL2, "hires1" ) / v[1] : 0 )
+RESULT( v[1] > 0 ? VS( CAPSECL2, "hires1" ) / v[1] : 0 )
 
 
 EQUATION( "L1ext" )
@@ -269,7 +270,6 @@ if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = i = 0;									// accumulators
-
 CYCLES( CAPSECL2, cur, "Wrk1" )
 {
 	v[0] += VS( SHOOKS( cur ), "_s" );			// worker current compound skills
@@ -299,7 +299,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 		}
 	}
 
-RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )		// sum (prod*output)/output
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )			// sum (prod*output)/output
 
 
 EQUATION( "A2preChg" )
@@ -320,7 +320,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 		}
 	}
 
-RESULT( ( v[1] > 0 ) ? v[0] / v[1] : 0 )		// sum (prod*output)/output
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )			// sum (prod*output)/output
 
 
 EQUATION( "A2sd" )
@@ -346,7 +346,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 	}
 }
 
-RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
+RESULT( i > 0 ? sqrt( v[0] / i ) : 0 )
 
 
 EQUATION( "A2sdPosChg" )
@@ -374,7 +374,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 		}
 	}
 
-RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
+RESULT( i > 0 ? sqrt( v[0] / i ) : 0 )
 
 
 EQUATION( "A2sdPreChg" )
@@ -402,7 +402,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 		}
 	}
 
-RESULT( ( i > 0 ) ? sqrt( v[0] / i ) : 0 )
+RESULT( i > 0 ? sqrt( v[0] / i ) : 0 )
 
 
 EQUATION( "B2payers" )
@@ -418,18 +418,18 @@ CYCLES( CONSECL2, cur, "Firm2" )
 RESULT( i )
 
 
-EQUATION( "CIr" )
+EQUATION( "CI" )
 /*
-Total real canceled investment in consumption-good sector
+Total canceled investment in consumption-good sector
 */
-RESULT( SUMS( CONSECL2, "_CI" ) / VS( CONSECL2, "m2" ) )	
+RESULT( SUMS( CONSECL2, "_CI" ) )	
 
 
-EQUATION( "EIr" )
+EQUATION( "EI" )
 /*
-Total real expansion investment in consumption-good sector
+Total expansion investment in consumption-good sector
 */
-RESULT( SUMS( CONSECL2, "_EI" ) / VS( CONSECL2, "m2" ) )	
+RESULT( SUMS( CONSECL2, "_EI" ) )	
 
 
 EQUATION( "HH2" )
@@ -464,6 +464,13 @@ CYCLES( CONSECL2, cur, "Firm2" )
 RESULT( v[0] )	
 
 
+EQUATION( "I" )
+/*
+Total (real) investment in consumption-good sector
+*/
+RESULT( VS( CONSECL2, "SI" ) + V( "EI" ) )	
+
+
 EQUATION( "Kd" )
 /*
 Total desired capital stock of firms in consumption-good sector
@@ -478,7 +485,7 @@ Entry rate of labor (hires over labor employed) in consumption-good sector
 
 v[1] = VS( CONSECL2, "L2" );
 
-RESULT( ( v[1] > 0 ) ? VS( CONSECL2, "hires2" ) / v[1] : 0 )
+RESULT( v[1] > 0 ? VS( CONSECL2, "hires2" ) / v[1] : 0 )
 
 
 EQUATION( "L2ext" )
@@ -554,18 +561,6 @@ Total credit constraint of firms in consumer-good sector
 RESULT( SUMS( CONSECL2, "_cred2c" ) )
 
 
-EQUATION( "l2norm" )
-/*
-Average (weighted by effective production) unfilled demand
-competitiveness of firms in consumption-good sector rescaled to the [0,1] range
-*/
-
-v[1] = VS( CONSECL2, "l2min" );
-v[2] = VS( CONSECL2, "l2max" );
-
-RESULT( v[2] > v[1] ? ( VS( CONSECL2, "l2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
 EQUATION( "mu2avg" )
 /*
 Weighted average mark-up of consumption-good sector
@@ -578,41 +573,12 @@ EQUATION( "noWrk2" )
 Share of operating firms with no worker hired in consumption-good sector
 */
 
-v[0] = v[1] = 0;								// no worker firm accumulator
+i = 0;											// no worker firm accumulator
 CYCLES( CONSECL2, cur, "Firm2" )
-	if ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_L2" ) == 0 )
-	{
-		v[0]++;
-		v[1] += VS( cur, "_f2" );
-	}
-	
-v[0] /= VS( CONSECL2, "F2" );
+	if ( VS( cur, "_L2" ) == 0 && VS( cur, "_life2cycle" ) > 0 )
+		++i;
 
-RESULT( v[0] )
-
-
-EQUATION( "p2norm" )
-/*
-Average (weighted by effective production) price competitiveness of 
-firms in consumption-good sector rescaled to the [0,1] range
-*/
-
-v[1] = VS( CONSECL2, "p2min" );
-v[2] = VS( CONSECL2, "p2max" );
-
-RESULT( v[2] > v[1] ? ( VS( CONSECL2, "p2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
-
-
-EQUATION( "q2norm" )
-/*
-Average (weighted by effective production) product quality
-competitiveness of firms in consumption-good sector rescaled to the [0,1] range
-*/
-
-v[1] = VS( CONSECL2, "q2min" );
-v[2] = VS( CONSECL2, "q2max" );
-
-RESULT( v[2] > v[1] ? ( VS( CONSECL2, "q2avg" ) - v[1] ) / ( v[2] - v[1] ) : 0 )
+RESULT( i / VS( CONSECL2, "F2" ) )
 
 
 EQUATION( "q2posChg" )
@@ -622,7 +588,6 @@ of post-change firms
 */
 
 v[0] = v[1] = 0;								// quality/production accum.
-
 CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
@@ -630,7 +595,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 
-RESULT( v[1] <= 0 ? 0 : v[0] / v[1] )			
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )			
 
 
 EQUATION( "q2preChg" )
@@ -640,7 +605,6 @@ of pre-change firms
 */
 
 v[0] = v[1] = 0;								// quality/production accum.
-
 CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
@@ -648,7 +612,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] += VS( cur, "_q2" ) * v[2];
 	}
 
-RESULT( v[1] <= 0 ? 0 : v[0] / v[1] )			
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )			
 
 
 EQUATION( "s2avg" )
@@ -668,7 +632,6 @@ Weighted average real wage paid by post-change firms in consumption-good sector
 */
 
 i = v[0] = 0;									// worker counter/wage average
-
 CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( VS( cur, "_postChg" ) )				// post-change?
 	{
@@ -676,7 +639,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
-RESULT( i <= 0 ? 0 : v[0] / i / VS( CONSECL2, "CPI" ) )			
+RESULT( i > 0 ? v[0] / i / VS( CONSECL2, "CPI" ) : 0 )			
 
 
 EQUATION( "w2realPreChg" )
@@ -685,7 +648,6 @@ Weighted average real wage paid by pre-change firms in consumption-good sector
 */
 
 i = v[0] = 0;									// worker counter/wage average
-
 CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 	if ( ! VS( cur, "_postChg" ) )				// pre-change?
 	{
@@ -693,7 +655,7 @@ CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
 		v[0] +=  VS( cur, "_w2avg" ) * j;
 	}
 
-RESULT( i <= 0 ? 0 : v[0] / i / VS( CONSECL2, "CPI" ) )			
+RESULT( i > 0 ? v[0] / i / VS( CONSECL2, "CPI" ) : 0 )			
 
 
 /*============================= LABOR STATS ==================================*/
@@ -724,7 +686,6 @@ Average number of periods of unemployment for unemployed workers
 */
 
 i = j = 0;										// counters
-
 CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	if ( ! VS( cur, "_employed" ) )				// but account only unemployed
 	{
@@ -732,7 +693,7 @@ CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 		j += VS( cur, "_Tu" );					// add unemployment periods
 	}
 
-RESULT( ( i > 0 ) ? j / ( double ) i : 0 )
+RESULT( i > 0 ? j / ( double ) i : 0 )
 
 
 EQUATION( "V" )
@@ -749,7 +710,6 @@ Participation rate of the work force (employed + looking for jobs)
 */
 
 i = 0;
-
 CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	// but account only employed or searching workers
 	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
@@ -780,11 +740,6 @@ Income includes wages and bonuses.
 */
 
 int scale = VS( LABSUPL2, "Lscale" );			// workers per object
-i = k = 0;
-v[1] = v[2] = v[3] = v[4] = 0;
-v[11] = v[12] = v[13] = v[14] = 0;
-v[21] = v[22] = v[23] = v[24] = 0;
-v[5] = v[15] = v[25] = DBL_MAX;					// minimum registers
 
 j = COUNTS( LABSUPL2, "Worker" );				// count scaled workers
 h = COUNTS( CAPSECL2, "Firm1" );				// count firms (after entry-exit)
@@ -794,6 +749,11 @@ h += j * scale;									// number of worker+firm objects
 double *rank1 = new double[ j ];				// allocate space for rank
 double *rank2 = new double[ h ];				// allocate space for indiv. rank
 
+i = k = 0;
+v[1] = v[2] = v[3] = v[4] = 0;
+v[11] = v[12] = v[13] = v[14] = 0;
+v[21] = v[22] = v[23] = v[24] = 0;
+v[5] = v[15] = v[25] = DBL_MAX;					// minimum registers
 CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 {
 	v[0] = VS( cur, "_w" ) + VS( cur, "_B" );	// current wage + bonus
@@ -892,7 +852,6 @@ Also updates other worker level wage statistics at once:
 i = 0;
 v[1] = v[2] = 0;
 v[3] = DBL_MAX;									// minimum register
-
 CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	if ( VS( cur, "_employed" ) )				// account only employed
 	{
@@ -925,7 +884,6 @@ if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 
 v[0] = v[1] = 0;
-
 CYCLE( cur, "Wrk2" )
 {
 	cur1 = SHOOKS( cur );
@@ -933,7 +891,7 @@ CYCLE( cur, "Wrk2" )
 	v[0] += VS( cur1, "_sT" ) * v[2] ;			// add worker potential
 }
 	
-RESULT( v[1] == 0 ? 0 : v[0] / v[1] )			// handle the no production case
+RESULT( v[1] > 0 ? v[0] / v[1] : 0 )			// handle the no production case
 
 
 EQUATION( "_sV2avg" )
@@ -946,7 +904,6 @@ if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = v[1] = 0;
-
 CYCLE( cur, "Wrk2" )
 {
 	cur1 = SHOOKS( cur );

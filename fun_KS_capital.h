@@ -67,15 +67,13 @@ double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
 double x5 = V( "x5" );							// entrant upper advantage
 double w1avg = V( "w1avg" );					// average wage in sector 1
 
-v[1] = v[2] = 0;								// exit credits/equity accum.
-
-j = k = 0;										// best firm registers
-i = 0;											// firm counter
 h = F1;											// initial number of firms
-
 vector < bool > quit( h, false );				// vector of firms' quit status
 
 // mark bankrupt and market-share-irrelevant firms to quit the market
+j = k = 0;										// best firm registers
+i = 0;											// firm counter
+v[1] = v[2] = 0;								// exit credits/equity accum.
 CYCLE( cur, "Firm1" )
 {
 	for ( v[3] = j = 0; j < n1; ++j )
@@ -96,9 +94,8 @@ CYCLE( cur, "Firm1" )
 	++i;
 }	
 
-i = j = 0;										// firm counters
-
 // quit candidate firms exit, except the best one if all going to quit
+i = j = 0;										// firm counters
 CYCLE_SAFE( cur, "Firm1" )
 {
 	if ( quit[ i ] )
@@ -162,7 +159,7 @@ if ( F1 + k > F1max )
 v[0] = k - j;									// net number of entrants
 
 WRITE( "n1ext", j );
-WRITE( "n1ent", v[0] );
+WRITE( "n1ent", k );
 
 // add entrant firms (end of period, don't try to sell)
 for ( ; k > 0; --k )
@@ -321,7 +318,7 @@ EQUATION( "A1" )
 Productivity of capital-good sector
 */
 
-i = V( "L1" );
+i = V( "L1" ) - V( "L1rd" );
 
 RESULT( i > 0 ? V( "Q1e" ) / ( i * V( "m1" ) ) : CURRENT )
 
@@ -363,14 +360,9 @@ Work force (labor) size employed by capital-good sector
 Result is scaled according to the defined scale
 */
 
-VS( CONSECL1, "hires2" );						// make sure hires are done
+V( "hires1" );									// make sure hires are done
 
-i = 0;											// count the worker objects
-CYCLES( LABSUPL1, cur, "Worker" )
-	if ( VS( cur, "_employed" ) == 1 )			// allocated in sector 1?
-		++i;
-
-RESULT( i * VS( LABSUPL1, "Lscale" ) )			// adjust for scale
+RESULT( COUNT( "Wrk1" ) * VS( LABSUPL1, "Lscale" ) )
 
 
 EQUATION( "L1d" )
@@ -429,7 +421,6 @@ Total wages paid by firms in capital-good sector
 */
 
 v[0] = 0;										// wage accumulator
-
 CYCLE( cur, "Wrk1" )
 	v[0] += VS( SHOOKS( cur ), "_w" );			// go through all workers
 
@@ -463,7 +454,6 @@ if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = DBL_MAX;									// current minimum
-
 CYCLE( cur, "Wrk1" )
 {
 	v[1] = VS( SHOOKS( cur ), "_sT" );			// worker current tenure skills
@@ -471,7 +461,7 @@ CYCLE( cur, "Wrk1" )
 		v[0] = v[1];							// save minimum					
 }
 
-RESULT( v[0] == DBL_MAX ? 1 : v[0] )
+RESULT( v[0] < DBL_MAX ? v[0] : 1 )
 
 
 EQUATION( "w1avg" )
@@ -479,18 +469,17 @@ EQUATION( "w1avg" )
 Average wage paid by firms in capital-good sector
 */
 
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
-v[0] = 0;										// wage accumulator
 v[1] = V( "L1" );								// workers in sector 1
 
 if ( v[1] == 0 )
 	v[0] =  VS( CONSECL1, "w2avg" );			// use sector 2 wage as proxy
 else
 {
+	v[0] = 0;									// wage accumulator
 	CYCLE( cur, "Wrk1" )
 		v[0] += VS( SHOOKS( cur ), "_w" );
 	
-	v[0] *= k / v[1];							// compute average
+	v[0] *= VS( LABSUPL1, "Lscale" ) / v[1];	// compute average
 }
 
 RESULT( v[0] )

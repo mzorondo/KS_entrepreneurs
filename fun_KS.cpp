@@ -125,7 +125,7 @@ v[2] = VS( CAPSECL0, "D1" );					// total demand for new machines
 // define expected demand, desired and planned production and capital, labor 
 // demand, investment and credit required for sector 2 firms
 
-v[3] = VS( CONSECL0, "SIr" );					// planned investment sector 2
+v[3] = VS( CONSECL0, "SI" );					// planned investment sector 2
 
 // sector 1 define machine production, total unbounded labor demand and
 // required credit

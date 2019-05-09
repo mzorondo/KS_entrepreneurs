@@ -51,7 +51,7 @@ double G = VS( PARENT, "G" );
 double GDP = VS( PARENT, "GDP" );
 double GDPnom = VS( PARENT, "GDPnom" );
 double I = VS( PARENT, "I" );
-double Ir = VS( PARENT, "Ir" );
+double Inom = VS( PARENT, "Inom" );
 double N = VS( PARENT, "N" );
 double Sav = VS( PARENT, "Sav" );
 double SavAcc = VS( PARENT, "SavAcc" );
@@ -61,6 +61,7 @@ double cExit = VS( PARENT, "cExit" );
 double dA = VS( PARENT, "dA" );
 double dGDP = VS( PARENT, "dGDP" );
 double dN = VS( PARENT, "dN" );
+double dNnom = VS( PARENT, "dNnom" );
 double entryExit = VS( PARENT, "entryExit" );
 
 double PPI = VS( CAPSECL1, "PPI" );
@@ -73,9 +74,9 @@ double Q2e = VS( CONSECL1, "Q2e" );
 
 double GDI = VS( MACSTAL1, "GDI" );
 
-double nonNeg[ ] = { G, I, Ir, N, Sav, SavAcc, Tax, cEntry, cExit };
+double nonNeg[ ] = { G, I, Inom, N, Sav, SavAcc, Tax, cEntry, cExit };
 double posit[ ] = { A, C, Cr, GDP, GDPnom, PPI, A1, Q1e, CPI, A2, Q2e, GDI };
-double finite[ ] = { dA, dGDP, dN };
+double finite[ ] = { dA, dGDP, dN, dNnom };
 
 dblVecT all ( nonNeg, END_ARR( nonNeg ) ); 
 all.insert( all.end( ), posit, END_ARR( posit ) );
@@ -92,7 +93,7 @@ if ( t == v[1] )
 	
 // national accounting
 LOG( "\n  @@ (t=%d) dA=%.2g dGDP=%.2g C=%.2g I=%.2g G=%.2g dN=%.2g Tax=%.2g", t, 
-	  dA, dGDP, C / GDP, I / GDP, G / GDP, dN / GDP, Tax / GDP );
+	  dA, dGDP, C / GDPnom, Inom / GDPnom, G / GDPnom, dN / GDP, Tax / GDPnom );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -108,8 +109,8 @@ check_error( A <= 0 || dA < 0, "INVALID-PRODUCTIVITY", 0, & errors );
 check_error( A < min( A1, A2 ) || A > max( A1, A2 ), 
 			 "INCONSISTENT-PRODUCTIVITY", 0, & errors );
 			 
-check_error( GDP > ( 1 + TOL ) * ( C + I + G + dN ) / CPI ||
-			 GDP < ( 1 - TOL ) * ( C + I + G + dN ) / CPI, 
+check_error( GDPnom > ( 1 + TOL ) * ( C + Inom + G + dNnom ) / CPI ||
+			 GDPnom < ( 1 - TOL ) * ( C + Inom + G + dNnom ) / CPI, 
 			 "INCONSISTENT-GDP", 0, & errors );
 			 
 check_error( GDPnom > ( 1 + TOL ) * ( Q1e * PPI + Q2e * CPI ) ||
@@ -122,13 +123,14 @@ check_error( GDP > ( 1 + TOL ) * GDI ||
 
 // forced savings, public debt, firms equity and dynamics
 LOG( "\n   @ Sav=%.2g Def=%.2g Deb=%.2g cEntry=%.2g cExit=%.2g entryExit=%g", 
-	  Sav / GDP, Def / GDP, Deb / GDP, cEntry / GDP, cExit / GDP, entryExit );
+	  Sav / GDPnom, Def / GDPnom, Deb / GDPnom, cEntry / GDPnom, cExit / GDPnom, 
+	  entryExit );
 
-check_error( Sav / GDP > 2 * TOL, "HIGH-SAVINGS", 0, & errors );
+check_error( Sav / GDPnom > 2 * TOL, "HIGH-SAVINGS", 0, & errors );
 
-check_error( cEntry / GDP > TOL, "HIGH-EQUITY", 0, & errors );
+check_error( cEntry / GDPnom > TOL, "HIGH-EQUITY", 0, & errors );
 
-check_error( Deb / GDP > 100 * TOL, "EXPLOSIVE-DEBT", 0, & errors );
+check_error( Deb / GDPnom > 100 * TOL, "EXPLOSIVE-DEBT", 0, & errors );
 
 // last period actions
 if ( t == v[2] )
@@ -176,10 +178,9 @@ if ( t == v[1] )
 	LOG( "\n $$$$ TESTING OF FINANCIAL SECTOR STARTED" );
 
 // scan banks for severe problems
+objVecT TCerr;									// vector to save TC error banks
 int errors = 0;									// error counter
 k = v[4] = v[5] = v[6] = v[7] = 0;				// accumulators
-objVecT TCerr;									// vector to save TC error banks
-
 CYCLES( FINSECL1, cur, "Bank" )
 {
 	v[4] += COUNTS( cur, "Cli1" );
@@ -305,11 +306,11 @@ double wCap = VS( LABSUPL1, "wCap" );			// wage cap
 double wMinPol = VS( LABSUPL1, "wMinPol" );		// minimum wage
 double wU = VS( LABSUPL1, "wU" );				// unemployment benefit
 
-int errors = 0;									// error counter
-k = v[4] = v[5] = v[6] = v[7] = v[8] = v[10] = 0;// accumulators
 objVecT Qerr, ageErr, hirErr, srchErr, wzErr, 	// vectors to save error workers
 		wlErr, wChgErr, wRerr, sTerr, VintErr;
 
+int errors = 0;									// error counter
+k = v[4] = v[5] = v[6] = v[7] = v[8] = v[10] = 0;// accumulators
 CYCLES( LABSUPL1, cur, "Worker" )
 {
 	v[5] += VS( cur, "_Q" );
@@ -521,10 +522,9 @@ if ( t == v[1] )
 	LOG( "\n ^^^ TESTING OF CAPITAL-GOOD SECTOR STARTED" );
 
 // scan firms for severe problems
+objVecT Aerr, RDerr, c1err, CliErr;				// vectors to save error firms
 int errors = 0;									// error counter
 k = v[4] = 0;									// accumulators
-objVecT Aerr, RDerr, c1err, CliErr;				// vectors to save error firms
-
 CYCLES( CAPSECL1, cur, "Firm1" )
 {
 	v[4] += VS( cur, "_f1" );
@@ -669,11 +669,11 @@ if ( t == v[1] )
 double mu20 = VS( CONSECL1, "mu20" );			// initial mark-up
 double wCap = VS( LABSUPL1, "wCap" );			// wage cap
 
-int errors = 0;									// error counter
-k = v[4] = v[5] = 0;							// accumulators
 objVecT Kerr, D2err, Q2err, L2err, c2err, 		// vectors to save error firms
 		mu2err, w2oErr;	
-
+		
+int errors = 0;									// error counter
+k = v[4] = v[5] = 0;							// accumulators
 CYCLES( CONSECL1, cur, "Firm2" )
 {
 	v[4] += VS( cur, "_f2" );
@@ -722,7 +722,7 @@ double Pi2rateAvg = VS( CONSECL1, "Pi2rateAvg" );
 double Q2 = VS( CONSECL1, "Q2" );
 double Q2e = VS( CONSECL1, "Q2e" );
 double Q2u = VS( CONSECL1, "Q2u" );
-double SIr = VS( CONSECL1, "SIr" );
+double SI = VS( CONSECL1, "SI" );
 double Tax2 = VS( CONSECL1, "Tax2" );
 double W2 = VS( CONSECL1, "W2" );
 double dCPI = VS( CONSECL1, "dCPI" );
@@ -744,8 +744,8 @@ double w2oAvg = VS( CONSECL1, "w2oAvg" );
 
 double Kavb = VLS( CONSECL1, "K", 1 );
 
-double CIr = VS( SECSTAL1, "CIr" );
-double EIr = VS( SECSTAL1, "EIr" );
+double CI = VS( SECSTAL1, "CI" );
+double EI = VS( SECSTAL1, "EI" );
 double HH2 = VS( SECSTAL1, "HH2" );
 double HP2 = VS( SECSTAL1, "HP2" );
 double Kd = VS( SECSTAL1, "Kd" );
@@ -756,15 +756,12 @@ double age2avg = VS( SECSTAL1, "age2avg" );
 double cred2c = VS( SECSTAL1, "cred2c" );
 double mu2avg = VS( SECSTAL1, "mu2avg" );
 double noWrk2 = VS( SECSTAL1, "noWrk2" );//
-double l2norm = VS( SECSTAL1, "l2norm" );
-double p2norm = VS( SECSTAL1, "p2norm" );
-double q2norm = VS( SECSTAL1, "q2norm" );
 double s2avg = VS( SECSTAL1, "s2avg" );
 
 double nonNeg[ ] = { B2, CPI, D2, D2e, Deb2, Div2, JO2, Kavb, L2, L2d, Q2, Q2e, 
-					 SIr, Tax2, W2, fires2, hires2, quits2, retires2, l2max, 
-					 l2min, CIr, EIr, HH2, HP2, K, Kd, Q2d, Q2u, S2, cred2c, 
-					 noWrk2, l2norm, p2norm, q2norm };
+					 SI, Tax2, W2, fires2, hires2, quits2, retires2, l2max, 
+					 l2min, CI, EI, HH2, HP2, K, Kd, Q2d, Q2u, S2, cred2c, 
+					 noWrk2 };
 double posit[ ] = { A2, F2, Pi2rateAvg, oldVint, p2max, p2min, q2max, q2min, 
 					s2avg, sV2avg, w2avg, w2oAvg, age2avg, mu2avg };
 double finite[ ] = { NW2, dCPI, entry2exit, Pi2 };
@@ -774,8 +771,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // capital and investment
-LOG( "\n  && (t=%d) Kd=%.3g Kavb=%.3g EIr=%.3g SIr=%.3g CIr=%.3g K=%.3g", 
-	 t, Kd, Kavb, EIr, SIr, CIr, K );
+LOG( "\n  && (t=%d) Kd=%.3g Kavb=%.3g EI=%.3g SI=%.3g CI=%.3g K=%.3g", 
+	 t, Kd, Kavb, EI, SI, CI, K );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -786,7 +783,7 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( dblVecT::iterator it = all.begin( ); it != all.end( ); ++it )
 	check_error( ! isfinite( *it ), "NON-FINITE-VALUE", it - all.begin( ) + 1, & errors );
 
-check_error( SIr > Kavb || K > Kavb + EIr + SIr - CIr, 
+check_error( SI > Kavb || K > Kavb + EI + SI - CI, 
 			 "INCONSISTENT-CAPITAL", 0, & errors );
 		 
 check_error( Kerr.size( ) > 0, "NO-CAPITAL-FIRMS", Kerr.size( ), & errors ); 
@@ -843,8 +840,8 @@ check_error( mu2err.size( ) > 0, "BAD-MARKUP-FIRMS", mu2err.size( ), & errors );
 // competition
 LOG( "\n   & age2avg=%g MC2=%.2g entry2exit=%g HH2=%.2g HP2=%.2g", 
 	 age2avg, MC2, entry2exit, HH2, HP2 );
-LOG( "\n   & q2min=%.2g q2max=%.2g q2norm=%.2g l2min=%.2g l2max=%.2g l2norm=%.2g", 
-	 q2min, q2max, q2norm, l2min, l2max, l2norm );
+LOG( "\n   & q2min=%.2g q2max=%.2g l2min=%.2g l2max=%.2g", 
+	 q2min, q2max, l2min, l2max );
 
 check_error( v[4] < 1 - TOL / 10 || v[4] > 1 + TOL / 10, 
 			 "INCONSISTENT-SHARES", 0, & errors );
@@ -1093,10 +1090,10 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	// scan vintages for severe problems
 	double _L2 = VS( cur, "_L2" );
 	double _Q2e = VS( cur, "_Q2e" );
-	
-	v[7] = v[8] = v[9] = v[10] = v[11] = 0;						// accumulators
-	objVecT IDerr, tVintErr, LvintErr, QvintErr;// vectors to save error firms
 
+	objVecT IDerr, tVintErr, LvintErr, QvintErr;// vectors to save error firms
+	
+	v[7] = v[8] = v[9] = v[10] = v[11] = 0;		// accumulators
 	CYCLES( cur, cur1, "Vint" )
 	{
 		v[15] = COUNTS( cur1, "WrkV" );
@@ -1187,7 +1184,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	
 	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g: #Wrk=%g", t, j, h, 
 		 v[12], v[13], v[14] );
-	fprintf( firms2, "%d,%d,%d,%g,%g", t, j, h, v[12], v[13], v[14] );
+	fprintf( firms2, "%d,%d,%d,%g,%g,%g", t, j, h, v[12], v[13], v[14] );
 	
 	for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 		check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );

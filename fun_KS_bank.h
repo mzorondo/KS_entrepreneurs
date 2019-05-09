@@ -143,10 +143,9 @@ v[9] = VLS( GRANDPARENT, "SavAcc", 1 );			// acc. worker savings
 
 v[10] = v[1] * v[9];							// workers deposits
 
+// results with capital-good firms
 v[11] = v[13] = 0;								// loans/interest accum.
 i = 0;											// clients accumulator
-
-// results with capital-good firms
 CYCLE( cur, "Cli1" )
 {
 	++i;										// +1 client
@@ -155,7 +154,7 @@ CYCLE( cur, "Cli1" )
 	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc1", 1 );		// firm credit class
 	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb1", 1 );// firm debt
-	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
+	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest received
 }
 
 // results with consumer-good firms
@@ -167,7 +166,7 @@ CYCLE( cur, "Cli2" )
 	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc2", 1 );		// firm credit class
 	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb2", 1 );// firm debt
-	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest paid
+	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest received
 }
 
 v[14] = ( v[4] - v[3] ) * v[10] + v[13] - v[2];	// gross profit (loss)

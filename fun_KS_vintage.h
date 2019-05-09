@@ -44,7 +44,6 @@ v[1] = V( "_Avint" ) * VS( LABSUPL3, "Lscale" );// vintage notional productivity
 v[2] = V( "_nVint" ) * VS( GRANDPARENT, "m2" );	// machine physical capacity
 
 v[0] = v[3] = v[4] = 0;							// accumulators
-
 CYCLE( cur, "WrkV" )
 {
 	v[3] += v[4] = VS( SHOOKS( cur ), "_s" );	// add current workers skills
@@ -89,7 +88,6 @@ It is capped by the machines physical capacity
 VS( PARENT, "_alloc2" );						// ensure allocation is done
 
 v[0] = 0;										// accumulator
-
 CYCLE( cur, "WrkV" )
 	v[0] += VS( SHOOKS( cur ), "_s" );			// add current workers skills
 

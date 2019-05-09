@@ -461,7 +461,9 @@ Label Root
 			Var: Pi2rateAvg
 			Var: Q2
 			Var: Q2e
-			Var: SIr
+			Var: Q2p
+			Var: Q2u
+			Var: SI
 			Var: Tax2
 			Var: W2
 			Var: dCPI
@@ -522,14 +524,15 @@ Label Root
 				Var: Bfail
 				Var: BadDeb
 				Var: BadDebAcc
-				Var: CIr
-				Var: EIr
+				Var: CI
+				Var: EI
 				Var: HHb
 				Var: HH1
 				Var: HH2
 				Var: HPb
 				Var: HP1
 				Var: HP2
+				Var: I
 				Var: Imi
 				Var: Inn
 				Var: Kd
@@ -538,18 +541,14 @@ Label Root
 				Var: Pi2
 				Var: PiB
 				Var: Q2d
-				Var: Q2u
 				Var: S1
 				Var: S2
 				Var: age1avg
 				Var: age2avg
 				Var: cred1c
 				Var: cred2c
-				Var: l2norm
 				Var: mu2avg
 				Var: noWrk2
-				Var: p2norm
-				Var: q2norm
 				Var: q2posChg
 				Var: q2preChg
 				Var: s1avg
@@ -676,8 +675,7 @@ Label Root
 		Var: G
 		Var: GDP
 		Var: GDPnom
-		Var: I
-		Var: Ir
+		Var: Inom
 		Var: N
 		Var: Sav
 		Var: SavAcc
@@ -764,8 +762,7 @@ Var: Def 1 s + n n	0
 Var: G 1 s + n n	0
 Var: GDP 1 s + n n	1
 Var: GDPnom 0 s + n n
-Var: I 0 s + n n
-Var: Ir 0 s + n n
+Var: Inom 0 s + n n
 Var: N 1 s + n n	0
 Var: Sav 0 s + n n
 Var: SavAcc 1 s + n n	0
@@ -1089,7 +1086,9 @@ Var: NW2 1 s + n n	0
 Var: Pi2rateAvg 1 n + n n	0
 Var: Q2 0 s + n n
 Var: Q2e 0 s + n n
-Var: SIr 0 s + n n
+Var: Q2p 0 s + n n
+Var: Q2u 1 s + n n	0
+Var: SI 0 s + n n
 Var: Tax2 0 n + n n
 Var: W2 0 s + n n
 Var: dCPI 1 s + n n	0
@@ -1253,14 +1252,15 @@ Var: Bda 0 s + n n
 Var: Bfail 0 s + n n
 Var: BadDeb 0 s + n n
 Var: BadDebAcc 0 n + n n
-Var: CIr 0 s + n n
-Var: EIr 0 s + n n
+Var: CI 0 s + n n
+Var: EI 0 s + n n
 Var: HHb 0 s + n n
 Var: HH1 0 s + n n
 Var: HH2 0 s + n n
 Var: HPb 0 s + n n
 Var: HP1 0 s + n n
 Var: HP2 0 s + n n
+Var: I 0 s + n n
 Var: Imi 0 s + n n
 Var: Inn 0 s + n n
 Var: Kd 0 s + n n
@@ -1269,18 +1269,14 @@ Var: Pi1 0 s + n n
 Var: Pi2 0 s + n n
 Var: PiB 0 s + n n
 Var: Q2d 0 s + n n
-Var: Q2u 0 s + n n
 Var: S1 0 s + n n
 Var: S2 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
 Var: cred1c 0 s + n n
 Var: cred2c 0 s + n n
-Var: l2norm 0 s + n n
 Var: mu2avg 0 s + n p
 Var: noWrk2 0 s + n n
-Var: p2norm 0 s + n n
-Var: q2norm 0 s + n n
 Var: q2posChg 0 s + n n
 Var: q2preChg 0 s + n n
 Var: s1avg 0 s + n n
@@ -1809,14 +1805,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_I
+Variable_Inom
 Aggregated investment (nominal/currency terms)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Ir
-Real aggregated investment
 _INIT_
 
 END_DESCRIPTION
@@ -3856,8 +3846,20 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_SIr
-Total real substitution investment in consumption-good sector
+Variable_Q2p
+Potential production with current machines in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Q2u
+Capacity utilization in consumption-good sector
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_SI
+Total substitution investment in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4843,14 +4845,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_CIr
-Total real canceled investment in consumption-good sector
+Variable_CI
+Total canceled investment in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_EIr
-Total real expansion investment in consumption-good sector
+Variable_EI
+Total expansion investment in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4887,6 +4889,12 @@ END_DESCRIPTION
 
 Variable_HP2
 Hymer-Pashigian index for consumption-good sector (sum of market share changes)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_I
+Total (real) investment in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -4939,12 +4947,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_Q2u
-Capacity utilization in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_S1
 Total sales of capital-good sector
 _INIT_
@@ -4981,12 +4983,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_l2norm
-Weighted average unfilled demand in consumption-good sector rescaled to [0,1]
-_INIT_
-
-END_DESCRIPTION
-
 Variable_mu2avg
 Weighted average mark-up of consumption-good sector
 _INIT_
@@ -4995,18 +4991,6 @@ END_DESCRIPTION
 
 Variable_noWrk2
 Share of operating firms with no worker in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_p2norm
-Weighted average price in consumption-good sector rescaled to [0,1]
-_INIT_
-
-END_DESCRIPTION
-
-Variable_q2norm
-Weighted average product quality in consumption-good sector rescaled to [0,1]
 _INIT_
 
 END_DESCRIPTION

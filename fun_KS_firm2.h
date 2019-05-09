@@ -357,7 +357,6 @@ Desired substitution investment of firm in consumption-good sector
 */
 
 i = 0;											// scrapped machine accumulator
-
 CYCLE( cur1, "Vint" )							// search last vintage to scrap
 {
 	j = VS( cur1, "_RS" );						// number of machines to scrap 
@@ -458,10 +457,9 @@ V( "_L2" );										// ensure hiring is done
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 bool lbv = ( h != 0 && h != 2 );				// learning-by-vintage in use?
 
-v[1] = 1;										// no skill factor
 i = 0;											// allocations counter
+v[1] = 1;										// no skill factor
 cur = HOOK( TOPVINT );							// start with top vintage
-
 CYCLE( cur1, "Wrk2" )							// search for unallocated worker
 	if ( HOOKS( SHOOKS( cur1 ), VWRK ) == NULL )
 	{
@@ -748,7 +746,6 @@ if ( V( "_life2cycle" ) == 0 )
 	END_EQUATION( VLS( PARENT, "q2avg", 1 ) );
 
 v[0] = i = 0;									// accumulators
-
 CYCLE( cur, "Wrk2" )
 {
 	v[0] += VS( SHOOKS( cur ), "_sT" );
@@ -1034,7 +1031,6 @@ else
 
 j = t + 1;										// oldest vintage so far
 h = 0;											// oldest vintage ID
-
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
 	if ( VS( cur, "_RS" ) )						// market for scrapping?
@@ -1078,7 +1074,7 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 
 WRITE( "_oldVint", h );
 
-RESULT( h == 0 ? 0 : SUM( "_nVint" ) * v[1] )	// handle zero capital entrant
+RESULT( h > 0 ? SUM( "_nVint" ) * v[1] : 0 )	// handle zero capital entrant
 
 
 EQUATION( "_L2" )
@@ -1175,7 +1171,6 @@ consumption-good sector
 */
 
 v[0] = 0;										// accumulator
-
 CYCLE( cur, "Wrk2" )
 	v[0] += VLS( SHOOKS( cur ), "_Q", 1 );		// add previous production
 
@@ -1208,7 +1203,6 @@ Total wages paid by firm in sector 2
 V( "_L2" );										// ensure hiring is done
 
 v[0] = 0;										// wage accumulator
-
 CYCLE( cur, "Wrk2" )
 	v[0] += VS( SHOOKS( cur ), "_w" );			// adding wages
 
@@ -1285,26 +1279,26 @@ Stage in life cycle of firm in consumer-good sector:
 
 switch( ( int ) CURRENT )
 {
-	case 0:									// pre-operational entrant
-		if ( VL( "_K", 1 ) > 0 )			// firm has capital available?	
-			v[0] = 1;						// turn into operational entrant
+	case 0:										// pre-operational entrant
+		if ( VL( "_K", 1 ) > 0 )				// firm has capital available?	
+			v[0] = 1;							// turn into operational entrant
 		else
-			v[0] = 0;						// keep as pre-op. entrant
+			v[0] = 0;							// keep as pre-op. entrant
 		break;
 		
-	case 1:									// operating entrant
-		v[0] = 2.2;							// turn into running entrant
+	case 1:										// operating entrant
+		v[0] = 2.2;								// turn into running entrant
 		break;
 		
-	case 2:									// running entrant
+	case 2:										// running entrant
 		v[0] = CURRENT + 0.1;
-		if ( v[0] > 2.4001 )				// handle rounding error
-			v[0] = 3;						// turn into incumbent
+		if ( v[0] > 2.4001 )					// handle rounding error
+			v[0] = 3;							// turn into incumbent
 		break;
 		
-	default:								// incumbent/exiting
-		v[0] = CURRENT;						// keep as it is
-		PARAMETER;							// but no longer compute
+	default:									// incumbent/exiting
+		v[0] = CURRENT;							// keep as it is
+		PARAMETER;								// but no longer compute
 }
 
 RESULT( v[0] )
@@ -1328,17 +1322,16 @@ i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no learning by tenure mode?
 	END_EQUATION( 1 );							// skills = 1
 	
-v[0] = DBL_MAX;		
-							// current minimum
+v[0] = DBL_MAX;									// current minimum
 CYCLE( cur, "Wrk2" )
 {
 	v[1] = VS( SHOOKS( cur ), "_sT" );
 	
 	if ( v[1] < v[0] )
-		v[0] = v[1];						// keep minimum					
+		v[0] = v[1];							// keep minimum					
 }
 
-RESULT( v[0] == DBL_MAX ? CURRENT : v[0] )		// handle the no worker case
+RESULT( v[0] < DBL_MAX ? v[0] : CURRENT )		// handle the no worker case
 
 
 EQUATION( "_s2avg" )
@@ -1350,14 +1343,13 @@ if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no learning ?
 	END_EQUATION( 1 );							// skills = 1
 	
 v[0] = i = 0;									// accumulators
-
 CYCLE( cur, "Wrk2" )
 {
 	v[0] += VS( SHOOKS( cur ), "_s" );
 	++i;
 }
 
-RESULT( ( i > 0 ) ? v[0] / i : 1 )				// handle the no worker case
+RESULT( i > 0 ? v[0] / i : 1 )					// handle the no worker case
 
 
 EQUATION( "_w2avg" )
@@ -1366,7 +1358,6 @@ Average wage paid by firm in consumption-good sector
 */
 
 v[0] = i = 0;									// accumulators
-
 CYCLE( cur, "Wrk2" )
 {
 	v[0] += VS( SHOOKS( cur ), "_w" );

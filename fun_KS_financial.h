@@ -257,7 +257,6 @@ EXEC_EXTS( PARENT, country, bankWgtd, clear );
 // add-up market share
 i = 0;													// bank index in vector
 v[0] = v[1] = 0;										// cumulative market share
-
 CYCLE( cur, "Bank" )
 {
 	EXEC_EXTS( PARENT, country, bankPtr, push_back, cur );// pointer to bank

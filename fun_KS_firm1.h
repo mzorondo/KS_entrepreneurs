@@ -50,8 +50,8 @@ if ( bernoulli( v[13] ) )						// imitation succeeded?
 {
 	k = VS( PARENT, "F1" );						// number of firms in sector 1
 	dblVecT imiProb( k );						// vector for tech distance
-	v[14] = i = 0;								// inverse distance/firm accum.
 	
+	v[14] = i = 0;								// inverse distance/firm accum.
 	CYCLES( PARENT, cur, "Firm1" )				// 1st run: abs. inv. distance
 		if ( cur == p )
 			imiProb[ i++ ] = 0;					// can't self-imitate
@@ -249,7 +249,10 @@ else
 		// shrink or cancel all pending orders
 		CYCLE( cur, "Cli" )
 			if ( VS( cur, "_tOrd" ) == t )		// order in this period?
-				WRITES( cur, "_nCan", VS( cur, "_nOrd" ) * v[10] );
+			{
+				v[1] -= v[11] = round( VS( cur, "_nOrd" ) * v[10] );
+				WRITES( cur, "_nCan", v[11] );
+			}
 	}
 	
 	update_debt1( p, v[9], v[8] );				// update firm debt
@@ -392,7 +395,7 @@ EQUATION( "_D1" )
 Potential demand (orders) received by a firm in capital-good sector
 */
 
-VS( CONSECL2, "SIr" );							// make sure all orders are sent
+VS( CONSECL2, "SI" );							// make sure all orders are sent
 
 i = j = 0;										// active customer/machine count
 CYCLE( cur, "Cli" )
@@ -494,24 +497,27 @@ EQUATION( "_Q1e" )
 Effective output of firm in capital-good sector
 */
 
-v[1] = V( "_Q1" );								// planned production
-v[2] = V( "_L1d" );								// desired total workers
-v[3] = V( "_L1rd" );							// workers not in production
+i = V( "_Q1" );									// planned production
+j = V( "_L1" );									// effective labor available
+k = V( "_L1d" );								// desired total workers
 
-if ( v[2] > v[3] )								// compute labor shortage factor
-	v[4] = 1 - ( V( "_L1" ) - v[3] ) / ( v[2] - v[3] );
-else
-	v[4] = 1;
+if ( j >= k || 									// required labor available?
+	 VS( GRANDPARENT, "flagMachDeliv" ) == 0 )
+	END_EQUATION( i );							// produce as planned
+	
+v[1] = V( "_L1rd" );							// workers not in production
 
-v[0] = floor( v[1] * ( 1 - v[4] ) );			// possible production
+v[2] = 1 - ( j - v[1] ) / ( k - v[1] );			// adjustment factor
 
-if ( v[1] > v[0] && VS( GRANDPARENT, "flagMachDeliv" ) )// must adjust orders?
-	// adjust all pending orders, supplying at least one machine
-	CYCLE( cur, "Cli" )
-		if ( VS( cur, "_tOrd" ) == t )			// order in this period?
-			WRITES( cur, "_nCan", max( ceil( VS( cur, "_nOrd" ) * v[4] ), 1 ) );
-
-RESULT( v[0] )
+// adjust all pending orders, supplying at least one machine
+CYCLE( cur, "Cli" )
+	if ( VS( cur, "_tOrd" ) == t )			// order in this period?
+	{
+		i -= h = max( round( VS( cur, "_nOrd" ) * v[2] ), 1 );
+		WRITES( cur, "_nCan", h );
+	}
+	
+RESULT( i )
 
 
 EQUATION( "_S1" )
