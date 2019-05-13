@@ -61,7 +61,7 @@ void hire_worker( object *worker, int sec, object *firm, double wage )
 
 
 // update a worker after firing in equations 'fires1', '_fires2', 'entry2exit', 
-// 'quits', 'retires' 
+// 'quits1', 'retires1', '_quits2', '_retires2' 
 
 void fire_worker( object *worker )
 {
@@ -100,6 +100,30 @@ void quit_worker( object *worker )
 }
 
 
+// move worker to a different vintage in equation 'alloc2'
+
+void move_worker( object *worker, object *vint, bool vint_learn )
+{
+	double sV;
+	object *wrkV;
+	
+	if ( vint_learn )							// learning-by-vintage mode?
+	{											// worker has public skills
+		int v = VS( vint, "_IDvint" );
+		sV = V_EXTS( vint->up->up, country, vintProd[ v ].sVp );
+	}
+	else
+		sV = 1;
+	
+	wrkV = ADDOBJS( vint, "WrkV" );				// add worker-bridge object
+	WRITE_SHOOKS( wrkV, worker );				// save pointer to work object
+	WRITE_HOOKS( worker, VWRK, wrkV );			// register vint. in worker
+	
+	WRITES( wrkV, "_IDwV", VS( worker, "_ID" ) );
+	WRITES( worker, "_sV", sV );				// set vintage skills
+	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
+}
+
 /*=================== FIRM LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
 
 // update firm debt in equation 'Q1', '_Tax1'
@@ -107,7 +131,7 @@ void quit_worker( object *worker )
 void update_debt1( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
-	
+
 	if ( loan > 0 )								// ignore loan repayment
 		WRITES( firm, "_cred1c", desired - loan );// credit constraint
 	

@@ -50,29 +50,30 @@ double Def = VS( PARENT, "Def" );
 double G = VS( PARENT, "G" );
 double GDP = VS( PARENT, "GDP" );
 double GDPnom = VS( PARENT, "GDPnom" );
-double I = VS( PARENT, "I" );
-double Inom = VS( PARENT, "Inom" );
-double N = VS( PARENT, "N" );
 double Sav = VS( PARENT, "Sav" );
 double SavAcc = VS( PARENT, "SavAcc" );
 double Tax = VS( PARENT, "Tax" );
 double cEntry = VS( PARENT, "cEntry" );
 double cExit = VS( PARENT, "cExit" );
-double dA = VS( PARENT, "dA" );
 double dGDP = VS( PARENT, "dGDP" );
-double dN = VS( PARENT, "dN" );
-double dNnom = VS( PARENT, "dNnom" );
 double entryExit = VS( PARENT, "entryExit" );
 
 double PPI = VS( CAPSECL1, "PPI" );
 double A1 = VS( CAPSECL1, "A1" );
 double Q1e = VS( CAPSECL1, "Q1e" );
 
-double CPI = VS( CONSECL1, "CPI" );
 double A2 = VS( CONSECL1, "A2" );
+double CPI = VS( CONSECL1, "CPI" );
+double Inom = VS( CONSECL1, "Inom" );
+double N = VS( CONSECL1, "N" );
 double Q2e = VS( CONSECL1, "Q2e" );
+double dNnom = VS( CONSECL1, "dNnom" );
 
 double GDI = VS( MACSTAL1, "GDI" );
+double dA = VS( MACSTAL1, "dA" );
+
+double I = VS( SECSTAL1, "I" );
+double dN = VS( SECSTAL1, "dN" );
 
 double nonNeg[ ] = { G, I, Inom, N, Sav, SavAcc, Tax, cEntry, cExit };
 double posit[ ] = { A, C, Cr, GDP, GDPnom, PPI, A1, Q1e, CPI, A2, Q2e, GDI };
@@ -379,9 +380,7 @@ double Us = VS( LABSUPL1, "Us" );
 double U = VS( LABSUPL1, "U" );
 double TeAvg = VS( LABSUPL1, "TeAvg" );
 double applAvg = VS( LABSUPL1, "applAvg" );
-double dUe = VS( LABSUPL1, "dUe" );
-double quits = VS( LABSUPL1, "quits" );
-double retires = VS( LABSUPL1, "retires" );
+double dUeB = VS( LABSUPL1, "dUeB" );
 double sAvg = VS( LABSUPL1, "sAvg" );
 double sTavg = VS( LABSUPL1, "sTavg" );
 double sTmax = VS( LABSUPL1, "sTmax" );
@@ -410,29 +409,35 @@ double wsLogSD = VS( LABSTAL1, "wsLogSD" );
 
 double L1 = VS( CAPSECL1, "L1" );
 double W1 = VS( CAPSECL1, "W1" );
+double quits1 = VS( CAPSECL1, "quits1" );
+double retires1 = VS( CAPSECL1, "retires1" );
+
 double L2 = VS( CONSECL1, "L2" );		// total workers before firm exits
 double Q2e = VS( CONSECL1, "Q2e" );
 double W2 = VS( CONSECL1, "W2" );
+double quits2 = VS( CONSECL1, "quits2" );
+double retires2 = VS( CONSECL1, "retires2" );
 double w2oMax = VS( CONSECL1, "w2oMax" );
 double w2oMin = VS( CONSECL1, "w2oMin" );
 
 v[11] = SUMS( CONSECL1, "_L2" );		// total workers after firm exits
 
-double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, quits, retires, sTsd, 
-					 sVsd, wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, 
-					 wMin, wrLogSD, wsLogSD, L1, W1, L2, Q2e, W2, TuAvg };
+double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, sTsd, sVsd, 
+					 wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, wMin, 
+					 wrLogSD, wsLogSD, L1, W1, quits1, retires1, L2, Q2e, W2, 
+					 quits2, retires2, TuAvg };
 double posit[ ] = { L, Ls, applAvg, sAvg, sTavg, sTmax, sTmin, sVavg, 
 					searchProb, wAvgEmp, wCent, part, w2oMax, w2oMin, wAvgReal, 
 					wGini, wrAvg, wsAvg };
-double finite[ ] = { dUe };
+double finite[ ] = { dUeB };
 
 dblVecT all ( nonNeg, END_ARR( nonNeg ) ); 
 all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // employment summary
-LOG( "\n  ++ (t=%d) Ls=%g L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g dUe=%.2g", 
-	 t, Ls, L, Ltrain, Vac, U, Us, Ue, dUe );
+LOG( "\n  ++ (t=%d) Ls=%g L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g", 
+	 t, Ls, L, Ltrain, Vac, U, Us, Ue );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -459,7 +464,8 @@ check_error( wlErr.size( ) > 0, "LOW-WAGE-WORKERS", wlErr.size( ), & errors );
 
 // labor market
 LOG( "\n   + TeAvg=%g TuAvg=%g applAvg=%.2g quits=%g retires=%g", 
-	 round( TeAvg ), round( TuAvg ), applAvg, round( quits ), round( retires ) );
+	 round( TeAvg ), round( TuAvg ), applAvg, round( quits1 + quits2 ), 
+	 round( retires1 + retires2 ) );
 
 check_error( ageErr.size( ) > 0, "UNRETIRED-WORKERS", ageErr.size( ), & errors ); 
 
@@ -1091,13 +1097,14 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _L2 = VS( cur, "_L2" );
 	double _Q2e = VS( cur, "_Q2e" );
 
-	objVecT IDerr, tVintErr, LvintErr, QvintErr;// vectors to save error firms
+	objVecT IDerr, tVintErr, LvintErr, QvintErr, // vectors to save error firms
+			dLvintErr, noWrkVintErr;			
 	
 	v[7] = v[8] = v[9] = v[10] = v[11] = 0;		// accumulators
+	cur2 = NULL;								// last vintage
 	CYCLES( cur, cur1, "Vint" )
 	{
 		v[15] = COUNTS( cur1, "WrkV" );
-		v[15] = isnan( v[15] ) ? 0 : v[15];
 		
 		v[7] += VS( cur1, "_nVint" );
 		v[8] += VS( cur1, "_Qvint" );
@@ -1122,14 +1129,20 @@ CYCLES( CONSECL1, cur, "Firm2" )
 			 ( v[15] > 0 && VS( cur1, "_Qvint" ) <= 0 ) ||
 			 VS( cur1, "_Qvint" ) != v[10] )
 			QvintErr.push_back( cur1 );
+			
+		if ( VS( cur1, "_toUseVint" ) == 0 && VS( cur1, "_dLdVint" ) > 0 )
+			dLvintErr.push_back( cur1 );
+		
+		if ( cur2 != NULL && 
+			 VS( cur1, "_Qvint" ) > 0 && VS( cur2, "_Qvint" ) == 0 )
+			noWrkVintErr.push_back( cur1 );
+		
+		cur2 = cur1;
 	}
 	
 	v[12] = COUNTS( cur, "Broch" );
-	v[12] = isnan( v[12] ) ? 0 : v[12];
 	v[13] = COUNTS( cur, "Vint" );
-	v[13] = isnan( v[13] ) ? 0 : v[13];
 	v[14] = COUNTS( cur, "Wrk2" );
-	v[14] = isnan( v[14] ) ? 0 : v[14];
 	
 	double _SId = VS( cur, "_SId" );
 	double _EI = VS( cur, "_EI" );
@@ -1207,6 +1220,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	
 	check_error( tVintErr.size( ) > 0, "INVALID-T-VINT", tVintErr.size( ), & errors ); 
 	
+	check_error( noWrkVintErr.size( ) > 0, "INCONSISTENT-VINT-PROD", 
+				 noWrkVintErr.size( ), & errors ); 
+	
 	check_error( ( t != v[1] && _Kavb > prevK[ k ] ) || _SId > _Kavb || 
 				 _K > _Kavb + _EI + _SI - _CI || v[7] * m2 > _Kavb ||
 				 ( _life2cycle > 0 && _K == 0 ), 
@@ -1230,6 +1246,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	check_error( v[9] > _L2 || v[9] > v[14], "INCONSISTENT-WORKER", 0, & errors );
 
 	check_error( LvintErr.size( ) > 0, "INVALID-LABOR-VINT", LvintErr.size( ), & errors ); 
+	
+	check_error( dLvintErr.size( ) > 0, "INVALID-VINT-DEMAND", 
+				 dLvintErr.size( ), & errors ); 
 	
 	check_error( _life2cycle > 0 && ( _c2 == 0 || _c2e == 0 ), 
 				 "INCONSISTENT-COST", 0, & errors );

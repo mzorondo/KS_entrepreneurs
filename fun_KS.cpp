@@ -189,11 +189,14 @@ MODELEND
 
 void close_sim( void )
 {
-	object *cur, *cur1;
+	object *cur, *cur1, *cur2;
+	
 	CYCLES( root, cur, "Country" )				// scan all country objects
 	{
-		CYCLES( cur, cur1, "Firm2" )			// free Firm2 extensions
-			DELETE_EXTS( cur1, firm2 );
+		CYCLES( cur, cur1, "Consumption" )
+			CYCLES( cur1, cur2, "Firm2" )		// free Firm2 extensions
+				DELETE_EXTS( cur2, firm2 );
+
 		DELETE_EXTS( cur, country );			// reclaim allocated memory
 	}
 }

@@ -263,13 +263,14 @@ if ( h == 2 )									// employed in sector 2?
 		i = 0;									// correct assumption
 	}
 }
+
 if ( i )										// use pre-change values
 {
 	v[15] = VS( GRANDPARENT, "flagIndexWage" );	// wage indexation mode
 	v[16] = VS( GRANDPARENT, "flagFireRule" );	// firm firing rule
 }
 
-if ( ! h )										// unemployed?
+if ( h == 0 )									// unemployed?
 {	// unemployment wage available if flagGovExp == 2, 3
 	if ( ( int ) VS( GRANDPARENT, "flagGovExp" ) > 1 )
 		v[0] = VS( PARENT, "wU" );				// use benefit
@@ -297,11 +298,11 @@ else
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
 	v[5] = VLS( CONSECL2, "dCPI", 1 );			// inflation variation
-	v[6] = VLS( GRANDPARENT, "dA", 1 );			// general productivity variat.
-	v[7] = VLS( PARENT, "dUe", 1 );				// unemployment variation
+	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
+	v[7] = VLS( PARENT, "dUeB", 1 );			// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
-		v[8] = VLS( CAPSECL2, "dA1", 1 );		// sector 1 productivity variat.
+		v[8] = VLS( CAPSECL2, "dA1b", 1 );		// sector 1 productivity variat.
 	else										// sector 2 workers
 	{ 	
 		k = VS( cur, "_life2cycle" );			// employer status
@@ -309,7 +310,7 @@ else
 			v[8] = 0;
 		else
 			if ( v[14] == 1 )					// how consider productivity?
-				v[8] = VLS( cur, "_dA2", 1 );	// product. variation (firm)
+				v[8] = VLS( cur, "_dA2b", 1 );	// product. variation (firm)
 			else
 				v[8] = max( VL( "_dQp", 1 ), 0);// delta pot. prod. (worker)
 	}

@@ -36,6 +36,13 @@ RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
 		  VS( CONSECL2, "CPI" ) )
 
 
+EQUATION( "dA" )
+/*
+Overall productivity (log) growth rate
+*/
+RESULT( log( VS( GRANDPARENT, "A" ) + 1 ) - log( VLS( GRANDPARENT, "A", 1 ) + 1 ) )
+
+
 /*========================= FINANCIAL SECTOR STATS ===========================*/
 
 EQUATION( "BadDeb" )
@@ -280,6 +287,15 @@ RESULT( i > 0 ? v[0] / i : 0 )
 
 
 /*======================= CONSUMER-GOOD SECTOR STATS =========================*/
+
+EQUATION( "A2p" )
+/*
+Average potential productivity of consumption-good sector
+Considers existing workers skills and vintage productivities irrespective
+of financial and labor constraints
+*/
+RESULT( WHTAVES( CONSECL2, "_A2p", "_L2" ) / VS( LABSUPL2, "L" ) )
+
 
 EQUATION( "A2posChg" )
 /*
@@ -559,6 +575,13 @@ EQUATION( "cred2c" )
 Total credit constraint of firms in consumer-good sector
 */
 RESULT( SUMS( CONSECL2, "_cred2c" ) )
+
+
+EQUATION( "dN" )
+/*
+Change in total inventories (real terms)
+*/
+RESULT( VS( CONSECL2, "N" ) - VLS( CONSECL2, "N", 1 ) )
 
 
 EQUATION( "mu2avg" )

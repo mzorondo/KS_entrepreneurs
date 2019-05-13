@@ -82,94 +82,6 @@ for ( ; h < j ; h += k ) 						// add missing workers
 RESULT( h )
 
 
-EQUATION( "quits" )
-/*
-Process and accounts workers quits
-As a first step accounts quits because of too low wages
-Must be computed in the very beginning of each time step
-Final quits number may be updated because of better offer quits in 'quits2'
-*/
-
-k = V( "Lscale" );								// labor scaling
-v[1] = V( "wU" );								// unemployment benefit in t
-
-// first process sector 1 workers pool
-i = 0;
-CYCLE_SAFE( cur, "Wrk1" )
-	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// wage under unemp. benefit?
-	{
-		fire_worker( SHOOKS( cur ) );			// register quit
-		++i;									// scaled equivalent fires
-	}
-
-WRITES( CAPSECL1, "quits1", i * k );			// account sector quitting
-
-// then process sector 2 workers firm by firm
-j = 0;
-
-CYCLES( CONSECL1, cur, "Firm2" )
-{
-	h = 0;
-	CYCLE_SAFES( cur, cur1, "Wrk2" )
-		if ( VS( SHOOKS( cur1 ), "_w" ) <= v[1] )// under unemp. ben.?
-		{
-			fire_worker( SHOOKS( cur1 ) );
-			++h;
-		}
-	
-	WRITES( cur, "_quits2", h * k );			// account firm quitting
-	
-	j += h;
-}
-
-RESULT( ( i + j ) * k )
-
-
-EQUATION( "retires" )
-/*
-Process and accounts workers retirement.
-Must be computed in the very beginning of each time step.
-*/
-
-if ( V( "Tr" ) == 0 )							// retirement disabled?
-	END_EQUATION( 0 )
-
-k = V( "Lscale" );								// labor scaling
-
-// first process sector 1 workers pool
-i = 0;
-CYCLE_SAFE( cur, "Wrk1" )
-	if ( VS( SHOOKS( cur ), "_age" ) == 1 )		// is a "reborn"?
-	{
-		fire_worker( SHOOKS( cur ) );			// register retirement
-		++i;									// scaled equivalent fires
-	}
-
-WRITES( CAPSECL1, "retires1", i * k );			// account sector retiring
-
-// then process sector 2 workers firm by firm
-j = 0;
-
-CYCLES( CONSECL1, cur, "Firm2" )
-{
-	h = 0;
-	CYCLE_SAFES( cur, cur1, "Wrk2" )
-		if ( VS( SHOOKS( cur1 ), "_age" ) == 1 )// is a "reborn"?
-		{
-			fire_worker( SHOOKS( cur1 ) );
-			++h;
-		}
-	
-	WRITES( cur, "_retires2", h * k );			// account firm retiring
-	
-	j += h;
-}
-
-WRITES( CONSECL1, "retires2", j * k );			// account sector retiring
-
-RESULT( ( i + j ) * k )
-
-
 EQUATION( "searchProb" )
 /*
 Probability of searching for job in period (global)
@@ -199,8 +111,8 @@ if ( VS( PARENT, "flagHeterWage" ) == 0 )
 	v[2] = VS( LABSUPL2, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( LABSUPL2, "psi3" );				// unemploym. adjust. parameter
 	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
-	v[6] = VLS( PARENT, "dA", 1 );				// general productivity variat.
-	v[7] = VL( "dUe", 1 );						// unemployment variation
+	v[6] = VL( "dAb", 1 );						// general productivity variat.
+	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] = CURRENT * ( 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] );
 }
@@ -225,8 +137,8 @@ if ( v[4] != 0 )								// if minimum wage is indexed
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
-	v[6] = VLS( PARENT, "dA", 1 );				// general productivity variat.
-	v[7] = VL( "dUe", 1 );						// unemployment variation
+	v[6] = VL( "dAb", 1 );						// general productivity variat.
+	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
 }
@@ -302,7 +214,24 @@ Required to make sure all workers have applied for jobs (if applicable)
 RESULT( SUM( "_appl" ) * V( "Lscale" ) / V( "Ls" ) )
 
 
-EQUATION( "dUe" )
+EQUATION( "dAb" )
+/*
+Notional overall productivity (bounded) rate of change
+Used for wages adjustment only
+*/
+
+v[1] = VLS( PARENT, "A", 1 );					// t-1 period productivity
+v[2] = VS( PARENT, "mLim" );					// multiple to define limits
+
+v[0] = VS( PARENT, "A" ) / v[1] - 1;			// effective change
+
+v[0] = min( v[0], v[1] * v[2] );				// apply bounds
+v[0] = max( v[0], - v[1] * v[2] );
+
+RESULT( v[0] )
+
+
+EQUATION( "dUeB" )
 /*
 Notional unemployment (bounded) rate of change
 Used for wages adjustment only
@@ -317,47 +246,6 @@ v[0] = min( v[0], v[1] * v[2] );				// apply bounds
 v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
-
-
-EQUATION( "wAvg" )
-/*
-Average wages received by workers (including unemployment benefits)
-Also updates other worker level wage statistics at once:
-	wAvgEmp: average wage of employed workers (excluding unemployment benefits)
-	wLogSDemp: employed workers wage standard deviation of wage log
-*/
-
-i = j = 0;										// counters
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-CYCLE( cur, "Worker" )							// consider all workers
-{
-	v[0] = VS( cur, "_w" );						// current wage or un. benefit
-	v[1] += v[0];								// sum of wages & benefits
-	
-	if ( VS( cur, "_employed" ) )				// account only employed
-	{
-		v[2] += v[0];							// sum of wages
-		v[3] += log( v[0] + 1 );				// sum of log wages
-		v[4] += pow( log( v[0] + 1 ), 2 );		// sum of squared log wages
-		
-		++j;
-	}
-	
-	++i;
-}
-
-if ( j > 0 )
-{
-	WRITE( "wAvgEmp", v[2] / j );
-	WRITE( "wLogSDemp", sqrt( max( ( v[4] / j ) - pow( v[3] / j, 2 ), 0 ) ) );
-}
-else
-{
-	WRITE( "wAvgEmp", CURRENT );
-	WRITE( "wLogSDemp", 0 );
-}
-
-RESULT( i > 0 ? v[1] / i : CURRENT )
 
 
 EQUATION( "sAvg" )
@@ -433,6 +321,47 @@ else
 }
 	
 RESULT( v[0] / i )
+
+
+EQUATION( "wAvg" )
+/*
+Average wages received by workers (including unemployment benefits)
+Also updates other worker level wage statistics at once:
+	wAvgEmp: average wage of employed workers (excluding unemployment benefits)
+	wLogSDemp: employed workers wage standard deviation of wage log
+*/
+
+i = j = 0;										// counters
+v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+CYCLE( cur, "Worker" )							// consider all workers
+{
+	v[0] = VS( cur, "_w" );						// current wage or un. benefit
+	v[1] += v[0];								// sum of wages & benefits
+	
+	if ( VS( cur, "_employed" ) )				// account only employed
+	{
+		v[2] += v[0];							// sum of wages
+		v[3] += log( v[0] + 1 );				// sum of log wages
+		v[4] += pow( log( v[0] + 1 ), 2 );		// sum of squared log wages
+		
+		++j;
+	}
+	
+	++i;
+}
+
+if ( j > 0 )
+{
+	WRITE( "wAvgEmp", v[2] / j );
+	WRITE( "wLogSDemp", sqrt( max( ( v[4] / j ) - pow( v[3] / j, 2 ), 0 ) ) );
+}
+else
+{
+	WRITE( "wAvgEmp", CURRENT );
+	WRITE( "wLogSDemp", 0 );
+}
+
+RESULT( i > 0 ? v[1] / i : CURRENT )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

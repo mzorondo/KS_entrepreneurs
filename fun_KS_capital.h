@@ -53,6 +53,7 @@ double F1 = V( "F1" );							// current number of firms
 double F10 = V( "F10" );						// initial number of firms
 double F1max = V( "F1max" );					// max firms in sector 1
 double F1min = V( "F1min" );					// min firms in sector 1
+double NW10 = V( "NW10" );						// minimum wealth in sector 1
 double NW1avg = WHTAVE( "_NW1", "_f1" );		// w. average wealth in sector 1
 double Phi3 = V( "Phi3" );						// lower support for NW share
 double Phi4 = V( "Phi4" );						// upper support for NW share
@@ -182,8 +183,8 @@ for ( ; k > 0; --k )
 	WRITE_SHOOKS( cur2, cur );					// pointer back to client
 	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
 	
-	// initial net wealth and debt
-	v[3] = uniform( Phi3, Phi4 ) * NW1avg;		// fraction of average wealth
+	// initial net wealth (lower-bounded fraction of average) and debt
+	v[3] = max( uniform( Phi3, Phi4 ) * NW1avg, NW10 );
 	v[1] += v[3] * ( 1 - Deb10ratio );			// account public entry equity
 	
 	WRITES( cur, "_NW1", v[3] );				// initial cash
@@ -221,24 +222,30 @@ RESULT( v[0] )
 
 EQUATION( "fires1" )
 /*
-Apply the appropriate firing rule and count fires in capital-good sector
+Number of workers fired in capital-good sector
+Process required firing
 */
 
-VS( LABSUPL1, "retires" );						// process retirements
-VS( LABSUPL1, "quits" );						// process quits
+V( "retires1" );								// process retirements
+VS( CONSECL1, "retires2" );
+V( "quits1" );									// process quits
+VS( CONSECL1, "quits2" );
 
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
 v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// apply scaling factor
 
-// fires in sector 1, scaled and rounded up
-j = floor( ( VL( "L1", 1 ) - ( v[3] + v[2] ) ) / k );
+// fires in sector 1, scaled-down and rounded-up
+j = COUNT( "Wrk1" ) - ceil( ( v[3] + v[2] ) / k );
+
+if ( j <= 0 )									// nobody to fire?
+	END_EQUATION( 0 );
 
 // order firing list
 order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p );
@@ -255,6 +262,8 @@ CYCLE_SAFE( cur, "Wrk1" )
 		fire_worker( cur1 );					// register fire
 		++i;									// scaled equivalent fires
 	}
+	else
+		break;
 
 RESULT( i * k )
 
@@ -297,7 +306,6 @@ while ( j > 0 && appl->size( ) > 0 )
 
 		// flag hiring and set wage, employer and vintage to be used by worker
 		hire_worker( candidate.wrk, 1, p, v[1] );// set firm, vintage & wage
-
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
@@ -427,7 +435,7 @@ CYCLE( cur, "Wrk1" )
 RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
 
-EQUATION( "dA1" )
+EQUATION( "dA1b" )
 /*
 Notional productivity (bounded) rate of change in capital-good sector
 Used for wages adjustment only
@@ -442,6 +450,44 @@ v[0] = min( v[0], v[1] * v[2] );				// apply bounds
 v[0] = max( v[0], - v[1] * v[2] );
 
 RESULT( v[0] )
+
+
+EQUATION( "quits1" )
+/*
+Number of workers quitting jobs (not fired) in period in capital-good sector
+Updated in 'hires1' and 'hires2'
+*/
+
+v[1] = VS( LABSUPL1, "wU" );					// unemployment benefit in t
+
+i = 0;
+CYCLE_SAFE( cur, "Wrk1" )
+	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// wage under unemp. benefit?
+	{
+		fire_worker( SHOOKS( cur ) );			// register quit
+		++i;									// scaled equivalent fires
+	}
+
+RESULT( i * VS( LABSUPL1, "Lscale" ) )
+
+
+EQUATION( "retires1" )
+/*
+Workers retiring (not fired) in capital-good sector
+*/
+
+if ( VS( LABSUPL1, "Tr" ) == 0 )				// retirement disabled?
+	END_EQUATION( 0 )
+
+i = 0;
+CYCLE_SAFE( cur, "Wrk1" )
+	if ( VS( SHOOKS( cur ), "_age" ) == 1 )		// is a "reborn"?
+	{
+		fire_worker( SHOOKS( cur ) );			// register retirement
+		++i;									// scaled equivalent fires
+	}
+
+RESULT( i * VS( LABSUPL1, "Lscale" ) )
 
 
 EQUATION( "sT1min" )
@@ -499,16 +545,4 @@ EQUATION_DUMMY( "n1ext", "entry1exit" )
 /*
 Number of exiting firms in capital-good sector
 Updated in 'entry1exit'
-*/
-
-EQUATION_DUMMY( "quits1", "" )
-/*
-Number of workers quitting jobs (not fired) in period in capital-good sector
-Updated in 'quits', 'hires1' and 'hires2'
-*/
-
-EQUATION_DUMMY( "retires1", "retires" )
-/*
-Workers retiring (not fired) in capital-good sector
-Updated in 'retires'
 */

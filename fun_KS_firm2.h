@@ -452,42 +452,64 @@ EQUATION( "_alloc2" )
 Allocate unallocated workers to vintages, prioritizing newer vintages
 */
 
+cur = HOOK( TOPVINT );							// start with top vintage
+if ( cur == NULL )
+	END_EQUATION( 0 );							// no vintage, nothing to do
+
 V( "_L2" );										// ensure hiring is done
+SUM( "_dLdVint" );								// unallocate unneeded workers
 
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-bool lbv = ( h != 0 && h != 2 );				// learning-by-vintage in use?
+bool vint_learn = ( h != 0 && h != 2 );			// learning-by-vintage in use?
 
+// first, allocate unallocated workers to top vintages
+// going back from newest vintage to oldest, if needed
 i = 0;											// allocations counter
-v[1] = 1;										// no skill factor
-cur = HOOK( TOPVINT );							// start with top vintage
+k = VS( cur, "_dLdVint" );						// addt'l labor demand of vint.
 CYCLE( cur1, "Wrk2" )							// search for unallocated worker
 	if ( HOOKS( SHOOKS( cur1 ), VWRK ) == NULL )
 	{
-		while ( VS( cur, "_dLdVint" ) == 0 )	// find vintage with open posit.
+		while ( k == 0 )						// find vintage with open posit.
 		{
 			cur = SHOOKS( cur );				// so go to the previous one
-			if ( cur == NULL )					// was already in oldest
-				goto end;						// not possible to allocate more
+			if ( cur == NULL || VS( cur, "_toUseVint" ) == 0 )// oldest or done?
+				goto done_alloc2;				// not possible to allocate more
+				
+			k = VS( cur, "_dLdVint" );			// addt'l labor demand of vint.
 		}
 		
-		if ( lbv )								// learning-by-vintage mode?
-		{										// worker has public skills
-			j = VS( cur, "_IDvint" );
-			v[1] = V_EXTS( GRANDPARENT, country, vintProd[ j ].sVp );
-		}
-		
-		cur2 = ADDOBJS( cur, "WrkV" );			// add worker-bridge object
-		WRITE_SHOOKS( cur2, SHOOKS( cur1 ) );	// save pointer to work object
-		WRITE_HOOKS( SHOOKS( cur1 ), VWRK, cur2 );// register vint. in worker
-		
-		WRITES( cur2, "_IDwV", VS( SHOOKS( cur1 ), "_ID" ) );
-		WRITES( SHOOKS( cur1 ), "_sV", v[1] );	// set vintage skills
-		WRITES( SHOOKS( cur1 ), "_CQ", 0 );		// no cumulated production yet
-		
+		move_worker( SHOOKS( cur1 ), cur, vint_learn );// move worker to vintage
 		++i;
+		--k;									// update vintage worker demand
 	}
 
-end:
+// then, if needed, try to move workers from older to newer vintages
+// keep going back while not get to oldest or the last vintage in use
+CYCLE( cur1, "Vint" )							// search for unallocated worker
+{
+	j = COUNTS( cur1, "WrkV" );
+	while ( j > 0 )
+	{
+		while ( k == 0 )						// find vintage with open posit.
+		{
+			cur = SHOOKS( cur );				// so go to the previous one
+			if ( cur == NULL || cur == cur1 )	// oldest or same vintage?
+				goto done_alloc2;				// not possible to allocate more
+				
+			k = VS( cur, "_dLdVint" );			// addt'l labor demand of vint.
+		}
+		
+		cur2 = SEARCHS( cur1, "WrkV" );			// pick old vint. first worker
+		move_worker( SHOOKS( cur2 ), cur, vint_learn );// move worker to vintage
+		DELETE( cur2 );							// remove old bridge-object
+		++i;
+		--k;									// update new vintage demand
+		--j;									// one worker less in old vint.
+	}
+}
+
+done_alloc2:
+
 RESULT( i * VS( LABSUPL2, "Lscale" ) )
 
 
@@ -514,15 +536,17 @@ CYCLE( cur, "Vint" )							// choose vintages to use
 	if ( h >= i )								// none to be used in this vint.?
 	{
 		h -= i;									// less machines not to use
+		WRITES( cur, "_toUseVint", 0 );			// no machine to use for vint.
 		continue;								// next vintage
 	}
 	
-	j += i - h;									// add used machines
+	j += k = i - h;								// add to be used machines
 	v[6] = VS( cur, "_Avint" );					// vintage notional productivity
-	v[5] += ( i - h ) * v[6];					// add productivities
-	v[0] += ( i - h ) * v[4] / v[6];			// add used machines cost
+	v[5] += k * v[6];							// add productivities
+	v[0] += k * v[4] / v[6];					// add used machines cost
 
 	h = 0;										// no more machine not to use
+	WRITES( cur, "_toUseVint", k );				// number mach. to try to use
 }
 
 if ( j == 0 )									// no machine?
@@ -538,30 +562,6 @@ if ( j == 0 )									// no machine?
 WRITE( "_A2p", v[5] / j );						// potential productivity
 
 RESULT( v[0] / j / VL( "_s2avg", 1 ) )			// skill-adjusted avg. unit cost
-
-
-EQUATION( "_dL2d" )
-/*
-Expected incremental labor demand of firm in consumption-good sector for the 
-period
-Consider current technology productivity and public skills for expansion
-and current productivity for contractions
-May be different from the effective change in employed labor due to the 
-detailed firing and hiring processes that consider individual skills of workers
-*/
-
-i = V( "_life2cycle" );								// entrant firm state
-v[1] = V( "_dQ2d" );								// incremental production
-
-if ( i == 0 || v[1] > 0 )							// entrant or growing/hiring?
-	v[0] = v[1] / V( "_A2p" );						// yes:use expected productivity
-else
-	v[0] = v[1] / VL( "_A2", 1 );					// no: use past productivity
-
-// fire all but not more
-v[0] = floor( max( v[0], i == 0 ? 0 : - VL( "_L2", 1 ) ) );
-
-RESULT( v[0] )
 
 
 EQUATION( "_f2" )
@@ -608,60 +608,60 @@ RESULT( max( v[0], 0.99 * v[1] / VS( PARENT, "n2" ) ) )
 
 EQUATION( "_fires2" )
 /*
-Apply the appropriate firing rule to firms in consumption-good sector
-Firing is done using the information of the potential productivity of
-each worker
+Number of workers fired by firm in consumption-good sector
+Process required firing using the appropriate rule
 */
 
-v[0] = 0;										// workers to fire
-
-if ( V( "_life2cycle" ) > 0 )					// operating firm?
-{
-	v[1] = max( V( "_Q2pe" ) - V( "_Q2d" ), 0 );// expected extra capacity
-
-	// check if would fire too many workers because of scaling (# of "modules")
-	v[2] = VS( LABSUPL2, "Lscale" ) * VL( "_A2", 1 );
-												// prod.-adjusted module size
-	v[1] /= v[2];		 						// # of modules to fire
-	v[1] = floor( v[1] ) * v[2];				// rounded down capacity shrink
+if ( V( "_life2cycle" ) == 0 )					// entrant firm?
+	END_EQUATION( 0 );
 	
-	// pick the appropriate firing rule
-	int fRule = V( "_postChg" ) ? VS( GRANDPARENT, "flagFireRuleChg" ) : 
-								  VS( GRANDPARENT, "flagFireRule" );
-	switch ( fRule )
-	{
-		case 0:									// never fire (exc. retirement)
-		case 1:									// never fire with sharing
-		default:
+v[1] = max( V( "_Q2pe" ) - V( "_Q2d" ), 0 );	// expected extra capacity
+
+// check if would fire too many workers because of scaling (# of "modules")
+v[2] = VS( LABSUPL2, "Lscale" ) * VL( "_A2", 1 );
+												// prod.-adjusted module size
+v[1] = floor( v[1] / v[2] ) * v[2];				// rounded down capacity shrink
+
+// pick the appropriate firing rule
+int fRule = V( "_postChg" ) ? VS( GRANDPARENT, "flagFireRuleChg" ) : 
+							  VS( GRANDPARENT, "flagFireRule" );
+switch ( fRule )
+{
+	case 0:										// never fire (exc. retirement)
+	case 1:										// never fire with sharing
+	default:
+		v[0] = 0;
+		break;
+		
+	case 2:										// only fire if firm downsizing
+		// production being reduced and extra capacity is expected?
+		if ( V( "_dQ2d" ) < 0 && v[1] > 0 )		// workers have to be fired?
+			v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
+		else
 			v[0] = 0;
-			break;
-		case 2:									// only fire if firm downsizing
-			// production being reduced and extra capacity is expected?
-			if ( V( "_dQ2d" ) < 0 && v[1] > 0 )	// workers have to be fired?
-				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
-			else
-				v[0] = 0;
-			break;
-		case 3:									// only fire if firm at losses
-			// production being reduced and extra capacity is expected?
-			if ( VL( "_Pi2", 1 ) < 0 && v[1] > 0 )	// workers have to be fired?
-				v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
-			else
-				v[0] = 0;
-			break;
-		case 4:									// fire if payback is achieved
-			// fire insufficient payback workers
-			v[0] = fire_workers( p, MODE_PBACK, v[1], &v[2] );
-			break;
-		case 5:									// fire when contract ends
-			// fire all workers with finished contracts
-			v[0] = fire_workers( p, MODE_ALL, v[1], &v[2] );
-			break;
-		case 6:									// reg. 5 until t=T, then reg. Y
-			// fire non needed, non stable workers
-			v[0] = fire_workers( p, MODE_IPROT, v[1], &v[2] );
-			break;
-	}
+		break;
+		
+	case 3:										// only fire if firm at losses
+		// production being reduced and extra capacity is expected?
+		if ( VL( "_Pi2", 1 ) < 0 && v[1] > 0 )	// workers have to be fired?
+			v[0] = fire_workers( p, MODE_ADJ, v[1], &v[2] );
+		else
+			v[0] = 0;
+		break;
+		
+	case 4:										// fire if payback is achieved
+		// fire insufficient payback workers
+		v[0] = fire_workers( p, MODE_PBACK, v[1], &v[2] );
+		break;
+		
+	case 5:										// fire when contract ends
+		// fire all workers with finished contracts
+		v[0] = fire_workers( p, MODE_ALL, v[1], &v[2] );
+		break;
+		
+	case 6:										// reg. 5 until t=T, then reg. Y
+		// fire non needed, non stable workers
+		v[0] = fire_workers( p, MODE_IPROT, v[1], &v[2] );
 }
 
 RESULT( v[0] )
@@ -806,93 +806,90 @@ EQUATION( "_w2o" )
 Wage offer to workers in queue of firm in consumption-good sector
 */
 
-if ( V( "_dL2d" ) <= 0 )						// nobody to hire?
-{
-	EXEC_EXT( firm2, appl, clear );				// clear existing applic. queue
-	END_EQUATION( VLS( PARENT, "w2oAvg", 1 ) );	// minimum pro-forma offer
-}
-	
-h = V( "_life2cycle" );							// firm status
-
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
-	v[0] = VS( LABSUPL2, "wCent" );				// single wage centrally defined
-else
 {
-	// handle different wage offer strategies
-	k = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
-						  VS( GRANDPARENT, "flagWageOffer" );
-	if ( k == 0 )								// wage premium mode?
-	{
-		if ( h == 0 )							// if entrant
-			v[0] = VLS( PARENT, "w2oAvg", 1 );	// use market average as base
-		else
-			v[0] = CURRENT;
+	v[0] = VS( LABSUPL2, "wCent" );				// single wage centrally defined
+	goto end_offer;
+}
+
+h = V( "_life2cycle" );							// firm status
+k = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) : 
+					  VS( GRANDPARENT, "flagWageOffer" );
+					  
+if ( k == 0 )									// wage premium mode?
+{
+	if ( h == 0 )								// if entrant
+		v[0] = VLS( PARENT, "w2oAvg", 1 );		// use market average as base
+	else
+		v[0] = CURRENT;
+	
+	switch ( ( int ) VS( GRANDPARENT, "flagWagePremium" ) )
+	{											// define wage premium type
+		case 0:									// no premium
+		default:
+			break;
 		
-		switch ( ( int ) VS( GRANDPARENT, "flagWagePremium" ) )
-		{										// define wage premium type
-			case 0:								// no premium
-			default:
-				break;
+		case 1:									// indexed premium (WP1)
+			v[1] = VS( LABSUPL2, "psi1" );		// inflation adjust. parameter
+			v[2] = VS( LABSUPL2, "psi2" );		// general prod. adjust. param.
+			v[3] = VS( LABSUPL2, "psi3" );		// unemploym. adjust. parameter
+			v[4] = VS( LABSUPL2, "psi4" );		// firm prod. adjust. parameter
+			v[11] = VS( LABSUPL2, "psi5" );		// firm vacancy booster param.
+			v[5] = VLS( PARENT, "dCPI", 1 );	// inflation variation
+			v[6] = VLS( LABSUPL2, "dAb", 1 );	// general productivity var.
+			v[7] = VLS( LABSUPL2, "dUeB", 1 );	// unemployment variation
 			
-			case 1:								// indexed premium (WP1)
-				v[1] = VS( LABSUPL2, "psi1" );	// inflation adjust. parameter
-				v[2] = VS( LABSUPL2, "psi2" );	// general prod. adjust. param.
-				v[3] = VS( LABSUPL2, "psi3" );	// unemploym. adjust. parameter
-				v[4] = VS( LABSUPL2, "psi4" );	// firm prod. adjust. parameter
-				v[11] = VS( LABSUPL2, "psi5" );	// firm vacancy booster param.
-				v[5] = VLS( PARENT, "dCPI", 1 );// inflation variation
-				v[6] = VLS( GRANDPARENT, "dA", 1 );// general productivity var.
-				v[7] = VLS( LABSUPL2, "dUe", 1 );// unemployment variation
-				// notional productivity variation (firm), consider entrants
-				v[8] = ( h == 0 ) ? 0 : VL( "_dA2", 1 );
-				// negative product. floor?
-				if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 )
-					v[8] = max( 0, v[8] );		// apply limit if enabled
-				v[12] = VL( "_L2vac", 1 );		// previous vacancy rate
-				
-				// make sure total productivity effect is bounded to 1
-				if ( ( v[2] + v[4] ) > 1 )
-					v[2] = max( 1 - v[4], 0 );	// adjust general prod. effect
+			// notional productivity variation (firm), consider entrants
+			v[8] = ( h == 0 ) ? 0 : VL( "_dA2b", 1 );
+			
+			// negative product. floor?
+			if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 )
+				v[8] = max( 0, v[8] );			// apply limit if enabled
+			v[12] = VL( "_L2vac", 1 );			// previous vacancy rate
+			
+			// make sure total productivity effect is bounded to 1
+			if ( ( v[2] + v[4] ) > 1 )
+				v[2] = max( 1 - v[4], 0 );		// adjust general prod. effect
 
-				v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + 
-						v[4] * v[8] + v[11] * v[12];
-				break;
+			v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + 
+					v[4] * v[8] + v[11] * v[12];
+			break;
 
-			case 2:								// endogenous mechanism (WP2)
-				v[9] = VLS( PARENT, "w2oAvg", 1 );
-				if ( v[0] != 0 )				// valid  offer last period?
-					v[0] *= 1 + max( v[9] / v[0] - 1, 0 );
-				else							// no: use market average
-					v[0] = VLS( PARENT, "w2oAvg", 1 );
-				break;
-		}
+		case 2:									// endogenous mechanism (WP2)
+			v[9] = VLS( PARENT, "w2oAvg", 1 );
+			if ( v[0] != 0 )					// valid  offer last period?
+				v[0] *= 1 + max( v[9] / v[0] - 1, 0 );
+			else								// no: use market average
+				v[0] = VLS( PARENT, "w2oAvg", 1 );
 	}
-	else		
-	{											// lowest wage mode
-		VS( LABSUPL2, "applAvg" );				// ensure applications are done
-		k = VS( LABSUPL2, "Lscale" );			// labor scaling
-		j = ceil( V( "_dL2d" ) * ( 1 + VS( LABSUPL2, "theta" ) ) / k );
-												// number of workers (scaled)
-		// sort firm's candidate list according to the defined strategy
-		int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
-									   VS( GRANDPARENT, "flagHireOrder2" );
-		order_applications( hOrder, & V_EXT( firm2, appl ) );
+}
+else		
+{												// lowest wage mode
+	VS( LABSUPL2, "applAvg" );					// ensure applications are done
+	k = VS( LABSUPL2, "Lscale" );				// labor scaling
+	j = ceil( ( V( "_L2d" ) - VL( "_L2", 1 ) ) * // number of workers (scaled)
+			  ( 1 + VS( LABSUPL2, "theta" ) ) / k );
+	j = max( j, 1 );							// minimum one worker for calc.
+												
+	// sort firm's candidate list according to the defined strategy
+	int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
+								   VS( GRANDPARENT, "flagHireOrder2" );
+	order_applications( hOrder, & V_EXT( firm2, appl ) );
 
-		// search applications set (increasing wage requests) for enough workers
-		i = 0;									// workers counter
-		v[0] = 0;								// highest wage found
-		CYCLE_EXT( its, firm2, appl )			// run over enough applications
-		{
-			if ( its->w > v[0] )				// new high wage request?
-				v[0] = its->w;					// i-th worker wage
-				
-			if ( ++i >= j )
-				break;							// stop when enough workers
-		}
-		
-		if ( v[0] == 0 )						// no worker in queue
-			v[0] = CURRENT;						// keep current offer
+	// search applications set (increasing wage requests) for enough workers
+	i = 0;									// workers counter
+	v[0] = 0;								// highest wage found
+	CYCLE_EXT( its, firm2, appl )			// run over enough applications
+	{
+		if ( its->w > v[0] )				// new high wage request?
+			v[0] = its->w;					// i-th worker wage
+			
+		if ( ++i >= j )
+			break;							// stop when enough workers
 	}
+	
+	if ( v[0] == 0 )						// no worker in queue
+		v[0] = CURRENT;						// keep current offer
 }
 
 // check for abnormal change
@@ -922,6 +919,8 @@ if ( h > 0 )
 
 // under unemployment benefit or minimum wage? Adjust if necessary
 v[0] = max( v[0], max( VS( LABSUPL2, "wU" ), VS( LABSUPL2, "wMinPol" ) ) );
+
+end_offer:
 
 // save offer in global offers set
 const wageOffer o = { .offer = v[0], .workers = ( int ) VL( "_L2", 1 ), .firm = p };
@@ -978,17 +977,24 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_D2p" )
+/*
+Potential demand received by firm in consumption-good sector
+*/
+RESULT( VS( GRANDPARENT, "Cr" ) * V( "_f2" ) )
+
+
 EQUATION( "_JO2" )
 /*
 Open job positions for a firm in consumption-good sector
-It doesn't consider quits (to be replaced) in current period
 */
 
-v[1] = V( "_dL2d" );							// labor demand change
-v[2] = VS( LABSUPL2, "theta" );					// extra workers factor
+VS( CAPSECL2, "hires1" );						// ensure sector 1 is done
+V( "_fires2" );									// and fires are also done
 
-// firm current net demand for workers plus slack (s) scaled and rounded up
-RESULT( max( 0, ceil( v[1] * ( 1 + v[2] ) ) ) )
+v[1] = max( V( "_L2d" ) - COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" ), 0 );
+
+RESULT( ceil( v[1] * ( 1 + VS( LABSUPL2, "theta" ) ) ) )
 
 
 EQUATION( "_K" )
@@ -1033,34 +1039,34 @@ j = t + 1;										// oldest vintage so far
 h = 0;											// oldest vintage ID
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
-	if ( VS( cur, "_RS" ) )						// market for scrapping?
+	i = VS( cur, "_RS" );						// number of machines to scrap
+	
+	if ( i > 0 && k > 0 )						// something and more to scrap?
 	{
-		WRITES( cur, "_RS", 0 );				// scrapping request treated
-		
-		if ( k > 0 )							// more to scrap?
+		if ( i > k )							// more than needed?
 		{
-			i = VS( cur, "_nVint" );			// number of machines in vintage
-			if ( i > k )						// more than needed?
-			{
-				i -= k;							// just reduce vintage
-				k = 0;							// scrapping done
-				WRITES( cur, "_nVint", i );		
-			}
-			else
-			{
-				// move all workers out from this vintage
-				CYCLES( cur, cur1, "WrkV" )
-					WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
-				
-				// remove as previous vintage from next vintage
-				if ( SHOOKS( cur->next ) == cur )
-					WRITE_SHOOKS( cur->next, NULL );
-				
-				DELETE( cur );					// delete vintage
+			i -= k;								// just reduce vintage
+			k = 0;								// scrapping done
+			WRITES( cur, "_nVint", i );		
+		}
+		else
+		{
+			// move all workers out from this vintage
+			CYCLES( cur, cur1, "WrkV" )
+				WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
+			
+			// remove as previous vintage from next vintage
+			if ( SHOOKS( cur->next ) == cur )
+				WRITE_SHOOKS( cur->next, NULL );
+			
+///////////// TO REMOVE /////////////////
+else PLOG( "\nERROR: broken vintage back link chain" );
+/////////////////////////////////////////				
+						
+			DELETE( cur );					// delete vintage
 
-				k -= i;							// update to do scrapping
-				continue;						// don't consider for old vintage
-			}
+			k -= i;							// update to do scrapping
+			continue;						// don't consider for old vintage
 		}
 	}
 	
@@ -1220,7 +1226,7 @@ i = V( "_L2" );
 RESULT( i > 0 ? V( "_Q2e" ) / i : V( "_c2" ) )
 
 
-EQUATION( "_dA2" )
+EQUATION( "_dA2b" )
 /*
 Notional productivity (bounded) rate of change of firm in consumption-good sector
 Used for wages adjustment only
@@ -1250,21 +1256,16 @@ RESULT( V( "_p2" ) * V( "_N" ) - VL( "_p2", 1 ) * VL( "_N", 1 ) )
 
 EQUATION( "_dQ2d" )
 /*
-Desired production change (absolute) for a firm in consumption-good sector 
-considering its previous potential as base
+Desired production change (absolute) for a firm in consumption-good sector
 */
+RESULT( V( "_Q2d" ) - VL( "_Q2e", 1 ) )
 
-v[1] = V( "_Q2d" );								// desired production
 
-if ( V( "_Q2" ) < 1 )							// is firm not producing ?
-	v[0] = 0;
-else
-	if ( V( "_life2cycle" ) == 0 )				// is firm entering?
-		v[0] = v[1];							// start from zero
-	else
-		v[0] = v[1] - V( "_Q2pe" );				// estimate required change
-
-RESULT( v[0] )
+EQUATION( "_l2" )
+/*
+Unfilled demand of firm in consumption-good sector
+*/
+RESULT( V( "_D2p" ) - V( "_D2" ) )
 
 
 EQUATION( "_life2cycle" )
@@ -1311,6 +1312,44 @@ Entrants notional price are the market average
 */
 RESULT( V( "_life2cycle" ) == 0 ? VLS( PARENT, "p2avg", 1 ) : 
 								  ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
+
+
+EQUATION( "_quits2" )
+/*
+Number of workers quitting jobs (not fired) in period for firm in sector 2
+Updated in 'hires1' and 'hires2'
+*/
+
+v[1] = VS( LABSUPL2, "wU" );					// unemployment benefit in t
+
+h = 0;
+CYCLE_SAFE( cur, "Wrk2" )
+	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// under unemp. benefit?
+	{
+		fire_worker( SHOOKS( cur ) );
+		++h;
+	}
+
+RESULT( h * VS( LABSUPL2, "Lscale" ) )
+
+
+EQUATION( "_retires2" )
+/*
+Number of workers retiring from jobs (not fired) in period for firm in sector 2
+*/
+
+if ( VS( LABSUPL2, "Tr" ) == 0 )				// retirement disabled?
+	END_EQUATION( 0 )
+
+h = 0;
+CYCLE_SAFE( cur, "Wrk2" )
+	if ( VS( SHOOKS( cur ), "_age" ) == 1 )		// is a "reborn"?
+	{
+		fire_worker( SHOOKS( cur ) );
+		++h;
+	}
+
+RESULT( h * VS( LABSUPL2, "Lscale" ) )
 
 
 EQUATION( "_sT2min" )
@@ -1415,12 +1454,6 @@ Demand fulfilled by firm in consumption-good sector
 Updated in 'D2'
 */
 
-EQUATION_DUMMY( "_D2p", "D2" )
-/*
-Potential demand received by firm in consumption-good sector
-Updated in 'D2'
-*/
-
 EQUATION_DUMMY( "_Deb2", "" )
 /*
 Stock of bank debt of firm in consumption-good sector
@@ -1451,12 +1484,6 @@ Effective number of workers hired in period for firm in sector 2
 Updated in 'hires2'
 */
 
-EQUATION_DUMMY( "_l2", "D2" )
-/*
-Unfilled demand of firm in consumption-good sector
-Updated in 'D2'
-*/
-
 EQUATION_DUMMY( "_oldVint", "_K" )
 /*
 Oldest vintage (ID) in use in period by firm in consumption-good sector
@@ -1467,16 +1494,4 @@ EQUATION_DUMMY( "_qc2", "cScores" )
 /*
 Credit class of firm in sector 2 (1,2,3,4)
 Updated in 'cScores'
-*/
-
-EQUATION_DUMMY( "_quits2", "" )
-/*
-Number of workers quitting jobs (not fired) in period for firm in sector 2
-Updated in 'quits', 'hires1' and 'hires2'
-*/
-
-EQUATION_DUMMY( "_retires2", "retires" )
-/*
-Number of workers retiring from jobs (not fired) in period for firm in sector 2
-Updated in 'retires'
 */

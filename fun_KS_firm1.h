@@ -573,7 +573,7 @@ Updated in '_Atau'
 EQUATION_DUMMY( "_Deb1", "" )
 /*
 Stock of bank debt of firm in capital-good sector
-Updated in '_Q2', '_EI', '_SI', '_Pi2' and '_Tax2'
+Updated in '_Q1', '_Tax1'
 */
 
 EQUATION_DUMMY( "_Div1", "" )
@@ -597,7 +597,7 @@ Updated in '_Atau'
 EQUATION_DUMMY( "_NW1", "" )
 /*
 Net wealth (free cash) of firm in capital-good sector
-Updated in '_Q1' and '_Tax2'
+Updated in '_Q1' and '_Tax1'
 */
 
 EQUATION_DUMMY( "_cred1c", "" )

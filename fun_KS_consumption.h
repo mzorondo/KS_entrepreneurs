@@ -13,10 +13,11 @@
 EQUATION( "D2" )
 /*
 Demand fulfilled by firms in consumption-good sector
+Update '_D2'
 */
 
-v[1] = VS( PARENT, "Cr" );						// real desired consumption
 k = V( "F2" );									// number of firms
+v[1] = VS( PARENT, "Cr" );						// real desired consumption
 
 // create and fill temporary share and supply vectors & initialize firm demand
 dblVecT f2( k ), sup2( k ), dem2( k );
@@ -26,11 +27,7 @@ CYCLE( cur, "Firm2" )
 {
 	f2[ j ] = VS( cur, "_f2" );					// firm market share
 	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm available supply
-	
-	WRITES( cur, "_D2p", 0 );					// potential demand accumulator
 	WRITES( cur, "_D2", 0 );					// demand fulfilled accumulator
-	WRITES( cur, "_l2", 0 );					// unfilled demand accumulator
-	
 	++j;
 }
 
@@ -49,7 +46,6 @@ while ( v[1] > 1 )
 			
 				if ( dem2[ j ] <= sup2[ j ] )	// can supply all demanded?
 				{
-					INCRS( cur, "_D2p", dem2[ j ] );// potential fulfilled
 					INCRS( cur, "_D2", dem2[ j ] );// supply all demanded
 					v[0] += dem2[ j ];			// accumulate to total demand
 					v[1] -= dem2[ j ];			// discount from desired demand
@@ -58,20 +54,14 @@ while ( v[1] > 1 )
 				}
 				else
 				{
-					INCRS( cur, "_D2p", dem2[ j ] );// potential part. fulfilled
 					INCRS( cur, "_D2", sup2[ j ] );// supply all available
-					INCRS( cur, "_l2", dem2[ j ] - sup2[ j ] );// unfilled demand
 					v[0] += sup2[ j ];			// accumulate to total demand
 					v[1] -= sup2[ j ];			// discount from desired demand
 					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
 				}
 			}
 			else
-			{
-				INCRS( cur, "_D2p", dem2[ j ] );// potential unfulfilled
-				INCRS( cur, "_l2", dem2[ j ] );	// all is unfilled demand
 				f2[ j ] = 0;					// nothing else to supply
-			}
 		}
 
 		++j;
@@ -100,6 +90,8 @@ Perform entry and exit of firms in the consumer-good sector
 */
 
 VS( PARENT, "GDP" );							// ensure markets are closed
+SUM( "_D2p" );									// potential demand before chg
+WRITE( "quits2", SUM( "_quits2" ) );			// update before exits
 
 double A2 = V( "A2" );							// productivity in sector 2
 double A2pAvg = WHTAVE( "_A2p", "_f2" );		// w. avg. potential productivity
@@ -135,7 +127,7 @@ h = F2;											// initial number of firms
 vector < bool > quit( h, false );				// vector of firms' quit status
 
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
+v[1] = v[3] = v[4] = 0;							// accumulators
 v[5] = k = 0;									// best firm registers
 i = 0;											// firm counter
 CYCLE( cur, "Firm2" )
@@ -172,9 +164,9 @@ CYCLE_SAFE( cur, "Firm2" )
 			WRITES( cur, "_life2cycle", 4 );	// mark as exiting firm
 			
 			// fire all workers
-			v[1] += fire_workers( cur, MODE_EXIT, 0, &v[2] );
-			v[2] += VS( cur, "_quits2" );		// account quits
-		
+			v[1] += v[2] = fire_workers( cur, MODE_EXIT, 0, &v[2] );
+			INCRS( cur, "_fires2", v[2] );
+			
 			// account liquidation credit due to public, if any
 			v[5] = VS( cur, "_NW2" ) - VS( cur, "_Deb2" );
 			if ( v[5] > 0 )
@@ -313,10 +305,9 @@ for ( ; k > 0; --k )
 }
 
 INCR( "F2", v[0] );								// update the number of firms
+INCR( "fires2", v[1] );							// update fires
 INCRS( PARENT, "cEntry", v[3] );				// account equity cost of entry
 INCRS( PARENT, "cExit", v[4] );					// account exit credits
-WRITE( "fires2exit", v[1] );					// register fires
-WRITE( "quits2exit", v[2] );					// register quits
 
 V( "f2rescale" );								// redistribute exiting m.s.
 V( "firm2maps" );								// update firm mapping vectors
@@ -326,33 +317,18 @@ RESULT( v[0] )
 
 EQUATION( "hires2" )
 /*
-Effective number of workers hired by firms in consumption-good sector
-
-Run the labor market for the time step, moving workers into firms' queues and
-allocating them to the firms using the following strategy:
-
-Initially, the workers are hired by firms in sector 1. Then:
-
-If firms don't use workers info: the firm with the highest offered wage picks 
-all workers it can from its queue, hired workers are removed from other queues, 
-then second highest paying firm picks workers from its queue and so on until the 
-lowest paying firm tries to pick the remaining workers (if any) from its queue
-
-If firms use workers info: each firm hire as many workers they can (until 
-its demand for labor), the order firms hire is draw each time period
-
-As result, the variable contains the total number of hires
+Number of workers hired by firms in consumption-good sector
+Process required hiring using the appropriate rule
 */
 
-VS( CAPSECL1, "hires1" );						// make sure sector 1 is done
+VS( CAPSECL1, "hires1" );						// ensure sector 1 is done
 
-v[1] = VS( PARENT, "flagHeterWage" );
-						   
+v[1] = VS( PARENT, "flagHeterWage" );			// heterogeneous wages flag
+h = ( v[1] == 0 ) ? 0 : VS( PARENT, "flagHireSeq" );// firm hiring order
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
-woLisT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
-// define the firms order for hiring (random if homogeneous wages)
-h =  VS( PARENT, "flagHeterWage" ) == 0 ? 0 : VS( PARENT, "flagHireSeq" );
+// create pointer and sort wage offers list
+woLisT *offers = & V_EXTS( PARENT, country, firm2wo );
 order_offers( h, offers );
 
 // firms hire employees according to the selected hiring order
@@ -372,7 +348,6 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 	// hire the ordered applications until queue is exhausted
 	j = ceil( VS( itw->firm, "_JO2" ) / k );	// firm's jobs open (scaled)
 	h = 0;										// firm hiring counter
-	
 	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, appl, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
@@ -389,7 +364,6 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 
 			// flag hiring and set wage, employer and vintage to be used by worker
 			hire_worker( candidate.wrk, 2, itw->firm, itw->offer );
-			
 			++i;								// scaled count hire (total)
 			++h;								// scaled count hire (firm)
 			--j;								// adjust scaled labor demand
@@ -537,6 +511,13 @@ Number of firms in consumption-good sector
 RESULT( COUNT( "Firm2" ) )
 
 
+EQUATION( "Inom" )
+/*
+Aggregated investment (nominal/currency terms)
+*/
+RESULT( SUMS( CAPSECL1, "_S1" ) )
+
+
 EQUATION( "JO2" )
 /*
 Open job positions in consumption-good sector
@@ -565,6 +546,13 @@ Total labor demand from firms in consumption-good sector
 Includes R&D labor
 */
 RESULT( SUM( "_L2d" ) )
+
+
+EQUATION( "N" )
+/*
+Total inventories (real terms)
+*/
+RESULT( SUM( "_N" ) )
 
 
 EQUATION( "NW2" )
@@ -644,6 +632,13 @@ Consumer price index inflation (change) rate
 RESULT( V( "CPI" ) / VL( "CPI", 1 ) - 1 )
 
 
+EQUATION( "dNnom" )
+/*
+Change in total nominal inventories (currency terms)
+*/
+RESULT( SUM( "_dNnom" ) )
+
+
 EQUATION( "f2critChg" )
 /*
 Check if critical threshold for post-change firms in consumption-good sector 
@@ -684,7 +679,7 @@ EQUATION( "fires2" )
 /*
 Workers fired in consumption-good sector
 */
-RESULT( SUM( "_fires2" ) + V( "fires2exit" ) )
+RESULT( SUM( "_fires2" ) )
 
 
 EQUATION( "l2avg" )
@@ -760,16 +755,16 @@ RESULT( MIN( "_q2" ) )
 EQUATION( "quits2" )
 /*
 Workers quitting (not fired) in consumption-good sector
-Also updates total quits to account for workers quitting because of better offer
+Also updated in 'quits'
 */
+RESULT( SUM( "_quits2" ) )
 
-V( "L2" );										// ensure labor market is done
 
-i = SUM( "_quits2" ) + V( "quits2exit" );		// count updated quits in sec. 2
-
-WRITES( LABSUPL1, "quits", VS( CAPSECL1, "quits1" ) + i );
-												// update already computed quits
-RESULT( i )
+EQUATION( "retires2" )
+/*
+Workers retiring (not fired) in consumption-good sector
+*/
+RESULT( SUM( "_retires2" ) )
 
 
 EQUATION( "w2avg" )
@@ -907,12 +902,6 @@ Number of workers of largest firm in consumption-good sector
 Updated in 'w2avg'
 */
 
-EQUATION_DUMMY( "fires2exit", "" )
-/*
-Workers fired in consumption-good sector due to exiting firms
-Updated in 'entry2exit'
-*/
-
 EQUATION_DUMMY( "n2ent", "entry2exit" )
 /*
 Number of entering firms in consumption-good sector
@@ -923,18 +912,6 @@ EQUATION_DUMMY( "n2ext", "entry2exit" )
 /*
 Number of exiting firms in consumption-good sector
 Updated in 'entry2exit'
-*/
-
-EQUATION_DUMMY( "quits2exit", "" )
-/*
-Workers quitting consumption-good sector from exiting firms
-Updated in 'entry2exit'
-*/
-
-EQUATION_DUMMY( "retires2", "" )
-/*
-Workers retiring (not fired) in consumption-good sector
-Updated in 'retires'
 */
 
 EQUATION_DUMMY( "w2avgLarg", "" )

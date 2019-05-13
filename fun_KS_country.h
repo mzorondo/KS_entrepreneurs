@@ -125,24 +125,11 @@ EQUATION( "A" )
 Overall productivity
 */
 
-// labor in production
-v[1] = VS( LABSUPL0, "L" ) - VS( CAPSECL0, "L1rd" );	// production labor	
-v[2] = VS( CAPSECL0, "m1" );							// worker output scale
+v[1] = VS( CAPSECL0, "L1rd" );							// labor not producing
 
-v[0] = 0;												// productivity accum.
-CYCLES( CAPSECL0, cur, "Firm1" )						// capital-good firms
-{
-	v[3] = VS( cur, "_L1" ) - VS( cur, "_L1rd" );		// production workers
-	v[0] += VS( cur, "_Btau" ) * v[2] * v[3] / v[1];	// firm productivity
-}
-
-CYCLES( CONSECL0, cur, "Firm2" )						// consumer-good firms
-{
-	v[3] = VS( cur, "_L2" );							// production workers
-	v[0] += VS( cur, "_A2" ) * v[3] / v[1];
-}
-
-RESULT( v[0] )
+RESULT( ( VS( CAPSECL0, "A1" ) * ( VS( CAPSECL0, "L1" ) - v[1] ) + 
+		  VS( CONSECL0, "A2" ) * VS( CONSECL0, "L2" ) ) / 
+		( VS( LABSUPL0, "L" ) - v[1] ) )
 
 
 EQUATION( "Cr" )
@@ -187,21 +174,7 @@ EQUATION( "GDPnom" )
 /*
 Gross domestic product (nominal/currency terms)
 */
-RESULT( V( "C" ) - V( "Sav" ) + V( "Inom" ) + V( "dNnom" ) )
-
-
-EQUATION( "Inom" )
-/*
-Aggregated investment (nominal/currency terms)
-*/
-RESULT( SUMS( CAPSECL0, "_S1" ) )
-
-
-EQUATION( "N" )
-/*
-Total inventories (real terms)
-*/
-RESULT( SUMS( CONSECL0, "_N" ) )						// add firms inventories
+RESULT( V( "C" ) - V( "Sav" ) + VS( CONSECL0, "Inom" ) + VS( CONSECL0, "dNnom" ) )
 
 
 EQUATION( "Sav" )
@@ -238,32 +211,11 @@ v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );
 RESULT( v[0] )
 
 
-EQUATION( "dA" )
-/*
-Overall productivity (log) growth rate
-*/
-RESULT( log( V( "A" ) + 1 ) - log( VL( "A", 1 ) + 1 ) )
-
-
 EQUATION( "dGDP" )
 /*
 Gross domestic product (log) growth rate
 */
 RESULT( log( V( "GDP" ) + 1 ) - log( VL( "GDP", 1 ) + 1 ) )
-
-
-EQUATION( "dN" )
-/*
-Change in total inventories (real terms)
-*/
-RESULT( V( "N" ) - VL( "N", 1 ) )
-
-
-EQUATION( "dNnom" )
-/*
-Change in total nominal inventories (currency terms)
-*/
-RESULT( SUMS( CONSECL0, "_dNnom" ) )
 
 
 EQUATION( "entryExit" )
@@ -745,7 +697,7 @@ CYCLES( cur3, cur, "Bank" )
 		v[12] += VLS( SHOOKS( cur5 ), "_NW1", 1 );// firm net wealth
 	}
 
-	CYCLES( cur2, cur6, "Cli2" )
+	CYCLES( cur, cur6, "Cli2" )
 	{
 		v[11] += VLS( SHOOKS( cur6 ), "_Deb2", 1 );// firm debt
 		v[12] += VLS( SHOOKS( cur6 ), "_NW2", 1 );// firm net wealth
