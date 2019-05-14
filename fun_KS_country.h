@@ -16,21 +16,21 @@ EQUATION( "C" )
 Nominal (monetary terms) aggregated consumption
 */
 
-i = V( "flagTax" );										// taxation rule
-v[1] = V( "tr" );										// tax rate
+i = V( "flagTax" );								// taxation rule
+v[1] = V( "tr" );								// tax rate
 
 // workers' income (wages this period and past period bonuses)
 v[0] = VS( CAPSECL0, "W1" ) + VS( CONSECL0, "W2" ) + VLS( CONSECL0, "B2", 1 );
 
 if ( i == 1 )
-	v[0] *= 1 - v[1];									// apply tax to workers
+	v[0] *= 1 - v[1];							// apply tax to workers
 
 // capitalists' income (past period dividends)
 v[0] += VLS( CAPSECL0, "Div1", 1 ) + VLS( CONSECL0, "Div2", 1 ) + 
 		VLS( FINSECL0, "DivB", 1 );
 
 if ( i == 2 )
-	v[0] *= 1 - v[1];									// apply tax to all
+	v[0] *= 1 - v[1];							// apply tax to all
 
 // entry (equity) / exit (net cash) cost/credit incurred by the public (households)
 v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
@@ -38,11 +38,11 @@ v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
 // government expenditure
 v[0] += V( "G" );
 
-v[2] = MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );		// update savings
+v[2] = MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );// update savings
 
-switch ( ( int ) V( "flagCons" ) )						// handle past savings
+switch ( ( int ) V( "flagCons" ) )				// handle past savings
 {
-	case 0:												// ignore unfilled past demand
+	case 0:										// ignore unfilled past demand
 		break;
 		
 	case 1:												
@@ -55,17 +55,17 @@ switch ( ( int ) V( "flagCons" ) )						// handle past savings
 	default:
 		// slow spend of unfulfilled past consumption is necessary to avoid
 		// economy overheating, so recover up to a limit of current consumption
-		v[3] = v[0] * V( "Crec" );						// max recover limit
+		v[3] = v[0] * V( "Crec" );				// max recover limit
 		
-		if ( v[2] <= v[3] )								// fit in limit?
+		if ( v[2] <= v[3] )						// fit in limit?
 		{
-			v[0] += v[2];								// yes: use all savings
+			v[0] += v[2];						// yes: use all savings
 			WRITE( "SavAcc", 0);
 		}
 		else
 		{
-			v[0] += v[3];								// no: spend the limit
-			INCR( "SavAcc", - v[3] );					// update forced savings
+			v[0] += v[3];						// no: spend the limit
+			INCR( "SavAcc", - v[3] );			// update forced savings
 		}
 }
 
@@ -77,21 +77,21 @@ EQUATION( "G" )
 Government expenditure (exogenous demand)
 */
 
-i = V( "flagGovExp" );									// type of govt. exped.
-v[1] = VS( LABSUPL0, "wAvgEmp" );						// average wage
-v[2] = VS( LABSUPL0, "Ls" ) - VS( LABSUPL0, "L" );		// unemployed workers
+i = V( "flagGovExp" );							// type of govt. exped.
+v[1] = VS( LABSUPL0, "wAvgEmp" );				// average wage
+v[2] = VS( LABSUPL0, "Ls" ) - VS( LABSUPL0, "L" );// unemployed workers
 
-v[0] = VS( LABSUPL0, "Gtrain" );						// worker training cost
+v[0] = VS( LABSUPL0, "Gtrain" );				// worker training cost
 
-if ( i == 0 )											// work-or-die + min
+if ( i == 0 )									// work-or-die + min
 	// minimum income
 	v[0] += v[2] * VS( LABSUPL0, "w0min" );	
 else
 {		
-	if ( i == 1 )										// growing g. expenditure
+	if ( i == 1 )								// growing g. expenditure
 		// do fixed public spending
 		v[0] += ( 1 + V( "gG" ) ) * ( CURRENT - VLS( LABSUPL0, "Gtrain", 1 ) );
-	else												// unemployment benefit
+	else										// unemployment benefit
 	{
 		// pay unemployment benefit
 		v[0] += v[1] * v[2] * VS( FINSECL0, "phi" );
@@ -100,16 +100,16 @@ else
 		v[3] = VL( "Deb", 1 );
 		if ( i == 3 && v[3] < 0 )
 		{
-			v[4] = max( 0, - VL( "Def", 1 ) );			// limit to cur. superavit
+			v[4] = max( 0, - VL( "Def", 1 ) );	// limit to cur. superavit
 			if ( - v[3] > v[4] )
 			{
-				v[0] += v[4];							// cap to current sup.
-				INCR( "Deb", v[4] );					// discount from surplus
+				v[0] += v[4];					// cap to current sup.
+				INCR( "Deb", v[4] );			// discount from surplus
 			}
 			else
 			{
-				v[0] += - v[3];							// spend all surplus
-				WRITE( "Deb", 0 );						// zero surplus
+				v[0] += - v[3];					// spend all surplus
+				WRITE( "Deb", 0 );				// zero surplus
 			}
 		}
 	}
@@ -124,12 +124,8 @@ EQUATION( "A" )
 /*
 Overall productivity
 */
-
-v[1] = VS( CAPSECL0, "L1rd" );							// labor not producing
-
-RESULT( ( VS( CAPSECL0, "A1" ) * ( VS( CAPSECL0, "L1" ) - v[1] ) + 
-		  VS( CONSECL0, "A2" ) * VS( CONSECL0, "L2" ) ) / 
-		( VS( LABSUPL0, "L" ) - v[1] ) )
+RESULT( ( VS( CAPSECL0, "A1" ) * VS( CAPSECL0, "L1" ) + 
+		  VS( CONSECL0, "A2" ) * VS( CONSECL0, "L2" ) ) / VS( LABSUPL0, "L" ) )
 
 
 EQUATION( "Cr" )
@@ -185,7 +181,7 @@ Residual nominal consumption in period (forced savings in currency terms)
 // unfilled demand=forced savings
 v[0] = V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
 
-INCR( "SavAcc", v[0] );									// update accumulated
+INCR( "SavAcc", v[0] );							// update accumulated
 
 RESULT( v[0] )
 
@@ -195,18 +191,40 @@ EQUATION( "Tax" )
 Government tax income
 */
 
-i = V( "flagTax" );										// taxation rule
+i = V( "flagTax" );								// taxation rule
 
-v[1] = 0;												// taxable income acc.
+v[1] = 0;										// taxable income acc.
 
-if ( i >= 1 )											// tax workers' income?
+if ( i >= 1 )									// tax workers' income?
 	v[1] += VS( CAPSECL0, "W1" ) + VS( CONSECL0, "W2" ) + VS( CONSECL0, "B2" );
 
-if ( i >= 2 )											// tax capitalists' income?
+if ( i >= 2 )									// tax capitalists' income?
 	v[1] += VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" );
 
 // compute household's taxes plus firms' taxes
 v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );
+
+RESULT( v[0] )
+
+
+EQUATION( "dAb" )
+/*
+Notional overall productivity (bounded) rate of change
+Used for wages adjustment only
+*/
+
+v[1] = V( "mLim" );								// multiple to define limits
+
+for ( v[0] = i = 0; i < 4; ++i )
+{
+	v[2] = VL( "A", i + 1 );
+	v[3] = VL( "A", i ) / v[2] - 1;
+	
+	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
+	v[3] = max( v[3], - v[1] * v[2] );
+	
+	v[0] += v[3] / 4;							// compute moving average
+}
 
 RESULT( v[0] )
 

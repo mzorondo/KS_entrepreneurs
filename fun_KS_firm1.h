@@ -271,22 +271,21 @@ R&D expenditure of firm in capital-good sector
 
 v[1] = VS( PARENT, "nu" );						// rate of RD expenditure
 v[2] = VL( "_S1", 1 );							// sales in previous period
+v[3] = VLS( PARENT, "w1avg", 1 );				// average wage in sector
 
 if ( v[2] > 0 )
 	v[0] = v[1] * v[2];
 else											// no sales
-	if ( V( "_t1ent" ) == t )
-	{	// entrant expected unit cost
-		v[3] = VLS( PARENT, "w1avg", 1 ) /  VL( "_Btau", 1 ) / VS( PARENT, "m1" );
-		v[4] = ( 1 + VS( PARENT, "mu1" ) ) * v[3];// expected price
-		
-		// entrant expect selling one machine per potential client
-		v[0] = v[1] * V( "_NC" ) * v[4];	
-	}
-	else
-		v[0] = CURRENT;							// incumbent keep current expend.
+{	
+	v[4] = v[3] /  VL( "_Btau", 1 ) / VS( PARENT, "m1" );// expected unit cost
+	v[5] = ( 1 + VS( PARENT, "mu1" ) ) * v[4];	// expected price
+	
+	// entrant expect selling one machine per potential client
+	v[0] = v[1] * V( "_NC" ) * v[5];	
+}
 
-RESULT( v[0] )
+// hire at least one worker
+RESULT( max( v[0], v[3] ) )
 
 
 EQUATION( "_Tax1" )
@@ -397,19 +396,19 @@ Potential demand (orders) received by a firm in capital-good sector
 
 VS( CONSECL2, "SI" );							// make sure all orders are sent
 
-i = j = 0;										// active customer/machine count
+j = v[0] = 0;									// machine/active customer count
 CYCLE( cur, "Cli" )
 {
 	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
 	{
-		i += VS( cur, "_nOrd" );
+		v[0] += VS( cur, "_nOrd" );
 		++j;
 	}
 }
 
 WRITE( "_BC", j );
 
-RESULT( i )
+RESULT( v[0] )
 
 
 EQUATION( "_HC" )
@@ -472,7 +471,7 @@ EQUATION( "_L1rd" )
 /*
 R&D labor demand of firm in capital-good sector
 */
-RESULT( round( V( "_RD" ) / VLS( PARENT, "w1avg", 1 ) ) )
+RESULT( ceil( V( "_RD" ) / VLS( PARENT, "w1avg", 1 ) ) )
 
 
 EQUATION( "_Pi1" )
@@ -539,9 +538,7 @@ EQUATION( "_c1" )
 Unit cost of production (1 machine) of firm in capital-good sector.
 Use sectoral average (pool of sector 1 workers).
 */
-
 V( "_Atau" );									// ensure innovation process ok
-
 RESULT( VLS( PARENT, "w1avg", 1 ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) )
 
 
@@ -550,9 +547,7 @@ EQUATION( "_f1" )
 Market share of firm in capital-good sector
 Keep market share if sector didn't produce
 */
-
 v[1] = VS( PARENT, "Q1e" );
-
 RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : CURRENT )
 
 

@@ -379,7 +379,7 @@ double Ue = VS( LABSUPL1, "Ue" );
 double Us = VS( LABSUPL1, "Us" );
 double U = VS( LABSUPL1, "U" );
 double TeAvg = VS( LABSUPL1, "TeAvg" );
-double applAvg = VS( LABSUPL1, "applAvg" );
+double appl = VS( LABSUPL1, "appl" );
 double dUeB = VS( LABSUPL1, "dUeB" );
 double sAvg = VS( LABSUPL1, "sAvg" );
 double sTavg = VS( LABSUPL1, "sTavg" );
@@ -426,7 +426,7 @@ double nonNeg[ ] = { Gtrain, Ltrain, TeAvg, U, Ue, Us, sTsd, sVsd,
 					 wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, wMin, 
 					 wrLogSD, wsLogSD, L1, W1, quits1, retires1, L2, Q2e, W2, 
 					 quits2, retires2, TuAvg };
-double posit[ ] = { L, Ls, applAvg, sAvg, sTavg, sTmax, sTmin, sVavg, 
+double posit[ ] = { L, Ls, appl, sAvg, sTavg, sTmax, sTmin, sVavg, 
 					searchProb, wAvgEmp, wCent, part, w2oMax, w2oMin, wAvgReal, 
 					wGini, wrAvg, wsAvg };
 double finite[ ] = { dUeB };
@@ -463,8 +463,8 @@ check_error( wzErr.size( ) > 0, "ZERO-WAGE-WORKERS", wzErr.size( ), & errors );
 check_error( wlErr.size( ) > 0, "LOW-WAGE-WORKERS", wlErr.size( ), & errors ); 
 
 // labor market
-LOG( "\n   + TeAvg=%g TuAvg=%g applAvg=%.2g quits=%g retires=%g", 
-	 round( TeAvg ), round( TuAvg ), applAvg, round( quits1 + quits2 ), 
+LOG( "\n   + TeAvg=%g TuAvg=%g appl=%.2g quits=%g retires=%g", 
+	 round( TeAvg ), round( TuAvg ), appl, round( quits1 + quits2 ), 
 	 round( retires1 + retires2 ) );
 
 check_error( ageErr.size( ) > 0, "UNRETIRED-WORKERS", ageErr.size( ), & errors ); 
@@ -711,6 +711,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 }
 
 double A2 = VS( CONSECL1, "A2" );
+double A2p = VS( CONSECL1, "A2p" );
 double B2 = VS( CONSECL1, "B2" );
 double CPI = VS( CONSECL1, "CPI" );
 double D2 = VS( CONSECL1, "D2" );
@@ -731,6 +732,8 @@ double Q2u = VS( CONSECL1, "Q2u" );
 double SI = VS( CONSECL1, "SI" );
 double Tax2 = VS( CONSECL1, "Tax2" );
 double W2 = VS( CONSECL1, "W2" );
+double c2 = VS( CONSECL1, "c2" );
+double c2e = VS( CONSECL1, "c2e" );
 double dCPI = VS( CONSECL1, "dCPI" );
 double entry2exit = VS( CONSECL1, "entry2exit" );
 double fires2 = VS( CONSECL1, "fires2" );
@@ -768,8 +771,8 @@ double nonNeg[ ] = { B2, CPI, D2, D2e, Deb2, Div2, JO2, Kavb, L2, L2d, Q2, Q2e,
 					 SI, Tax2, W2, fires2, hires2, quits2, retires2, l2max, 
 					 l2min, CI, EI, HH2, HP2, K, Kd, Q2d, Q2u, S2, cred2c, 
 					 noWrk2 };
-double posit[ ] = { A2, F2, Pi2rateAvg, oldVint, p2max, p2min, q2max, q2min, 
-					s2avg, sV2avg, w2avg, w2oAvg, age2avg, mu2avg };
+double posit[ ] = { A2, A2p, F2, Pi2rateAvg, oldVint, p2max, p2min, q2max, 
+					q2min, s2avg, sV2avg, w2avg, w2oAvg, age2avg, mu2avg };
 double finite[ ] = { NW2, dCPI, entry2exit, Pi2 };
 
 dblVecT all ( nonNeg, END_ARR( nonNeg ) ); 
@@ -794,9 +797,17 @@ check_error( SI > Kavb || K > Kavb + EI + SI - CI,
 		 
 check_error( Kerr.size( ) > 0, "NO-CAPITAL-FIRMS", Kerr.size( ), & errors ); 
 
+// productivity
+LOG( "\n   & A2p=%.3g A2=%.3g c2=%.3g c2e=%.3g sV2avg=%.2g", 
+	 A2p, A2, c2, c2e, sV2avg );
+	 
+check_error( A2 > ( 1 + TOL ) * A2p, "INCONSISTENT-PRODUCTIVITY", 0, & errors );		 
+
+check_error( c2e < ( 1 - TOL ) * c2, "INCONSISTENT-UNIT-COST", 0, & errors );		 
+
 // production
-LOG( "\n   & A2=%.3g Q2d=%.3g Q2=%.3g Q2e=%.3g s2avg=%.2g sV2avg=%.2g", 
-	 A2, Q2d, Q2, Q2e, s2avg, sV2avg );
+LOG( "\n   & Q2d=%.3g Q2=%.3g Q2e=%.3g s2avg=%.2g", 
+	 Q2d, Q2, Q2e, s2avg );
 	 
 check_error( Q2e > Q2 || Q2 > Q2d || Q2 > D2 || Q2e > K * s2avg, 
 			 "INCONSISTENT-PRODUCTION", 0, & errors );

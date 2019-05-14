@@ -93,12 +93,27 @@ It is capped by the machines physical capacity
 
 VS( PARENT, "_alloc2" );						// ensure allocation is done
 
-v[0] = 0;										// accumulator
-CYCLE( cur, "WrkV" )
-	v[0] += VS( SHOOKS( cur ), "_s" );			// add current workers skills
+v[1] =  V( "_Avint" );							// vintage notional productivity
 
-RESULT( min( v[0] * V( "_Avint" ) * VS( LABSUPL3, "Lscale" ), 
-			 V( "_nVint" ) * VS( GRANDPARENT, "m2" ) ) )
+i = v[2] = 0;									// accumulators
+CYCLE( cur, "WrkV" )
+{
+	v[2] += VS( SHOOKS( cur ), "_s" );			// add current workers skills
+	++i;
+}
+
+v[0] = min( v[2] * v[1] * VS( LABSUPL3, "Lscale" ), 
+			V( "_nVint" ) * VS( GRANDPARENT, "m2" ) );// cap to mach. modularity
+			 
+WRITE( "_AeVint", i > 0 ? v[2] * v[1] / i : v[1] );
+
+RESULT( v[0] )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "_AeVint", "_Qvint" )
+/*
+Effective productivity of vintage
+Use potential productivity if no worker available
+*/

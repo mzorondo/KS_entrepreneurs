@@ -297,8 +297,8 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VLS( CONSECL2, "dCPI", 1 );			// inflation variation
-	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
+	v[5] = VLS( CONSECL2, "dCPIb", 1 );			// inflation variation
+	v[6] = VLS( GRANDPARENT, "dAb", 1 );		// general productivity variat.
 	v[7] = VLS( PARENT, "dUeB", 1 );			// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?

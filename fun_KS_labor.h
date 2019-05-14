@@ -14,11 +14,7 @@ EQUATION( "Gtrain" )
 /*
 Public expenditure on unemployed worker training
 */
-
-// training cost per worker
-v[1] = V( "wAvgEmp" ) * V( "GammaCost" );
-
-RESULT( V( "Ltrain" ) * v[1] )
+RESULT( V( "Ltrain" ) * V( "GammaCost" ) * V( "wAvgEmp" ) )
 
 
 EQUATION( "Ls" )
@@ -76,7 +72,6 @@ for ( ; h < j ; h += k ) 						// add missing workers
 	
 	WRITES( cur, "_sV", v[5] );
 	WRITES( cur, "_s", v[5] );
-	
 }
 
 RESULT( h )
@@ -110,8 +105,8 @@ if ( VS( PARENT, "flagHeterWage" ) == 0 )
 	v[1] = VS( LABSUPL2, "psi1" );				// inflation adjust. parameter
 	v[2] = VS( LABSUPL2, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( LABSUPL2, "psi3" );				// unemploym. adjust. parameter
-	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
-	v[6] = VL( "dAb", 1 );						// general productivity variat.
+	v[5] = VLS( CONSECL1, "dCPIb", 1 );			// inflation variation
+	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
 	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] = CURRENT * ( 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] );
@@ -136,8 +131,8 @@ if ( v[4] != 0 )								// if minimum wage is indexed
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
-	v[5] = VLS( CONSECL1, "dCPI", 1 );			// inflation variation
-	v[6] = VL( "dAb", 1 );						// general productivity variat.
+	v[5] = VLS( CONSECL1, "dCPIb", 1 );			// inflation variation
+	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
 	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
@@ -151,7 +146,7 @@ EQUATION( "wU" )
 Unemployment benefit ("wage") paid by government.
 Any change in the formula has to be matched in PROFIT (G and C calculation).
 */
-RESULT( VL( "wAvgEmp", 1 ) * VS( FINSECL1, "phi" ) )// a fraction of last t avg wage
+RESULT( VS( FINSECL1, "phi" ) * VL( "wAvgEmp", 1 ) )// fraction of last avg wage
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -204,31 +199,11 @@ WRITE( "TeAvg", k / ( v[1] - h ) );
 RESULT( ( h - i ) * v[2] / ( v[1] - i ) )
 
 
-EQUATION( "applAvg" )
+EQUATION( "appl" )
 /*
-Number of worker applications for firms in sector 2
-Required to make sure all workers have applied for jobs (if applicable)
+Number of worker applications for jobs
 */
-
-// sum ( applications ) * scale / labor supply
-RESULT( SUM( "_appl" ) * V( "Lscale" ) / V( "Ls" ) )
-
-
-EQUATION( "dAb" )
-/*
-Notional overall productivity (bounded) rate of change
-Used for wages adjustment only
-*/
-
-v[1] = VLS( PARENT, "A", 1 );					// t-1 period productivity
-v[2] = VS( PARENT, "mLim" );					// multiple to define limits
-
-v[0] = VS( PARENT, "A" ) / v[1] - 1;			// effective change
-
-v[0] = min( v[0], v[1] * v[2] );				// apply bounds
-v[0] = max( v[0], - v[1] * v[2] );
-
-RESULT( v[0] )
+RESULT( SUM( "_appl" ) * V( "Lscale" ) )
 
 
 EQUATION( "dUeB" )
@@ -237,13 +212,18 @@ Notional unemployment (bounded) rate of change
 Used for wages adjustment only
 */
 
-v[1] = VL( "Ue", 1 );							// t-1 period unemployment
-v[2] = VS( PARENT, "mLim" );					// multiple to define limits
+v[1] = VS( PARENT, "mLim" );					// multiple to define limits
 
-v[0] = ( v[1] > 0 ) ? V( "Ue" ) / v[1] - 1 : 0;
-
-v[0] = min( v[0], v[1] * v[2] );				// apply bounds
-v[0] = max( v[0], - v[1] * v[2] );
+for ( v[0] = i = 0; i < 4; ++i )
+{
+	v[2] = VL( "Ue", i + 1 );
+	v[3] = ( v[2] != 0 ) ? VL( "Ue", i ) / v[2] - 1 : 0;
+	
+	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
+	v[3] = max( v[3], - v[1] * v[2] );
+	
+	v[0] += v[3] / 4;							// compute moving average
+}
 
 RESULT( v[0] )
 

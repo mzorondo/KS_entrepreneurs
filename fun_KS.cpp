@@ -64,7 +64,6 @@ Also configures LSD main flags.
 
 PARAMETER;										// execute only once
 
-//USE_NAN;										// allow "Not a Number" values
 DEFAULT_RESULT( NAN );							// default equation result
 USE_ZERO_INSTANCE;								// allow zero-instance objects
 NO_SEARCH;										// don't perform variable search
@@ -76,7 +75,11 @@ if ( cur_sim == 1 )								// first run only
 		FAST;
 	else
 		if ( FASTMODE == 2 )
+		{
+			NO_POINTER_CHECK;					// don't check pointers
+			USE_NAN;							// don't check NaN results
 			FAST_FULL;
+		}
 		else
 			OBSERVE;
 #else

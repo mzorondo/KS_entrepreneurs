@@ -19,7 +19,7 @@ v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
-v[5] = VL( "L1", 1 );							// existing workers in sector 1
+v[5] = COUNT( "Wrk1" ) * VS( LABSUPL1, "Lscale" );// current workers
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
@@ -231,21 +231,25 @@ VS( CONSECL1, "retires2" );
 V( "quits1" );									// process quits
 VS( CONSECL1, "quits2" );
 
+k = VS( LABSUPL1, "Lscale" );					// labor scaling
 v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1rd" );								// R&D labor in sector 1
 v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
+v[5] = COUNT( "Wrk1" );							// current workers (scaled)
 
 // split possible labor shortage proportionally (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );	// apply scaling factor
+	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );
 
 // fires in sector 1, scaled-down and rounded-up
-j = COUNT( "Wrk1" ) - ceil( ( v[3] + v[2] ) / k );
+j = v[5] - ceil( ( v[3] + v[2] ) / k );
 
 if ( j <= 0 )									// nobody to fire?
 	END_EQUATION( 0 );
+
+if ( j >= v[5] )
+	j = v[5] - 1;								// keep at least 1 scaled worker
 
 // order firing list
 order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p );
@@ -276,7 +280,7 @@ Start the labor market hiring all workers needed in capital-good sector
 
 V( "fires1" );									// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
-VS( LABSUPL1, "applAvg" );						// and applications are done
+VS( LABSUPL1, "appl" );							// and applications are done
 VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
@@ -325,10 +329,8 @@ EQUATION( "A1" )
 /*
 Productivity of capital-good sector
 */
-
-i = V( "L1" ) - V( "L1rd" );
-
-RESULT( i > 0 ? V( "Q1e" ) / ( i * V( "m1" ) ) : CURRENT )
+v[1] = V( "Q1e" );
+RESULT( v[1] > 0 ? WHTAVE( "_Btau", "_Q1e" ) / v[1] : CURRENT )
 
 
 EQUATION( "D1" )
@@ -349,9 +351,7 @@ EQUATION( "Div1" )
 /*
 Total dividends paid by firms in capital-good sector
 */
-
 V( "Tax1" );									// ensure dividends are computed
-
 RESULT( SUM( "_Div1" ) )
 
 
@@ -362,14 +362,20 @@ Number of firms in capital-good sector
 RESULT( COUNT( "Firm1" ) )
 
 
+EQUATION( "Inn" )
+/*
+Innovation successes in capital-good sector
+*/
+SUM( "_Atau" );									// ensure innovation is done
+RESULT( SUM( "_Inn" ) )
+
+
 EQUATION( "L1" )
 /*
 Work force (labor) size employed by capital-good sector
 Result is scaled according to the defined scale
 */
-
 V( "hires1" );									// make sure hires are done
-
 RESULT( COUNT( "Wrk1" ) * VS( LABSUPL1, "Lscale" ) )
 
 
@@ -441,13 +447,18 @@ Notional productivity (bounded) rate of change in capital-good sector
 Used for wages adjustment only
 */
 
-v[1] = VL( "A1", 1 );							// t-1 period productivity
-v[2] = VS( PARENT, "mLim" );					// multiple to define limits
+v[1] = VS( PARENT, "mLim" );					// multiple to define limits
 
-v[0] = V( "A1" ) / v[1] - 1;					// effective change
-
-v[0] = min( v[0], v[1] * v[2] );				// apply bounds
-v[0] = max( v[0], - v[1] * v[2] );
+for ( v[0] = i = 0; i < 4; ++i )
+{
+	v[2] = VL( "A1", i + 1 );
+	v[3] = VL( "A1", i ) / v[2] - 1;
+	
+	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
+	v[3] = max( v[3], - v[1] * v[2] );
+	
+	v[0] += v[3] / 4;							// compute moving average
+}
 
 RESULT( v[0] )
 
@@ -528,7 +539,7 @@ else
 	v[0] *= VS( LABSUPL1, "Lscale" ) / v[1];	// compute average
 }
 
-RESULT( v[0] )
+RESULT( v[0] > 0 ? v[0] : CURRENT )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

@@ -94,7 +94,7 @@ SUM( "_D2p" );									// potential demand before chg
 WRITE( "quits2", SUM( "_quits2" ) );			// update before exits
 
 double A2 = V( "A2" );							// productivity in sector 2
-double A2pAvg = WHTAVE( "_A2p", "_f2" );		// w. avg. potential productivity
+double A2p = V( "A2p" );						// w. avg. potential productivity
 double Deb20ratio = V( "Deb20ratio" );			// bank finance to equity ratio
 double Eavg = V( "Eavg" );						// average competitiveness
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
@@ -107,8 +107,8 @@ double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
 double Phi1 = V( "Phi1" );						// lower support for K share
 double Phi2 = V( "Phi2" );						// upper support for K share
 double Q2u = V( "Q2u" );						// capacity utilization
-double c2avg = WHTAVE( "_c2", "_f2" );			// w. avg. planned unit cost
-double c2eAvg = WHTAVE( "_c2e", "_f2" );		// w. avg. effective unit cost
+double c2 = V( "c2" );							// w. avg. planned unit cost
+double c2e = V( "c2e" );						// w. avg. effective unit cost
 double f2min = V( "f2min" );					// min market share in sector 2
 double iota = V( "iota" );						// desired inventories factor
 double mu20 = V( "mu20" );						// initial mark-up in sector 2
@@ -244,9 +244,9 @@ for ( ; k > 0; --k )
 	WRITES( cur, "_q2", q2avg );
 	WRITES( cur, "_E", Eavg );
 	WRITES( cur, "_A2", A2 );
-	WRITES( cur, "_A2p", A2pAvg );
-	WRITES( cur, "_c2", c2avg );
-	WRITES( cur, "_c2e", c2eAvg );
+	WRITES( cur, "_A2p", A2p );
+	WRITES( cur, "_c2", c2 );
+	WRITES( cur, "_c2e", c2e );
 	WRITES( cur, "_Q2u", Q2u );
 	WRITES( cur, "_w2avg", w2avg );
 	WRITES( cur, "_w2realAvg", w2realAvg );
@@ -385,7 +385,7 @@ RESULT( i * k )
 
 EQUATION( "sV2avg" )
 /*
-Average skills for all technologies/vintages in consumption-good sector
+Average vintage skills for all technologies/vintages in consumption-good sector
 Also updates the map of vintage productivity and skill
 */
 
@@ -444,10 +444,16 @@ EQUATION( "A2" )
 /*
 Productivity of consumption-good sector
 */
+v[1] = V( "Q2e" );
+RESULT( v[1] > 0 ? WHTAVE( "_A2", "_Q2e" ) / v[1] : CURRENT )
 
-i = V( "L2" );
 
-RESULT( i > 0 ? V( "Q2e" ) / i : CURRENT )
+EQUATION( "A2p" )
+/*
+Potential notional productivity of consumption-good sector
+*/
+v[1] = V( "Q2" );
+RESULT( v[1] > 0 ? WHTAVE( "_A2p", "_Q2" ) / v[1] : CURRENT )
 
 
 EQUATION( "B2" )
@@ -461,9 +467,7 @@ EQUATION( "CPI" )
 /*
 Consumer price index
 */
-
 V( "f2rescale" );								// ensure m.s. computed/rescaled
-
 RESULT( WHTAVE( "_p2", "_f2" ) )
 
 
@@ -485,9 +489,7 @@ EQUATION( "Div2" )
 /*
 Total dividends paid by firms in consumption-good sector
 */
-
 V( "Tax2" );									// ensure dividends are computed
-
 RESULT( SUM( "_Div2" ) )
 
 
@@ -625,11 +627,48 @@ Total wages paid by all firms in sector 2
 RESULT( SUM( "_W2" ) )
 
 
+EQUATION( "c2" )
+/*
+Planned average unit cost in consumption-good sector
+*/
+v[1] = V( "Q2" );
+RESULT( v[1] > 0 ? WHTAVE( "_c2", "_Q2" ) / v[1] : CURRENT )
+
+
+EQUATION( "c2e" )
+/*
+Planned average unit cost in consumption-good sector
+*/
+v[1] = V( "Q2e" );
+RESULT( v[1] > 0 ? WHTAVE( "_c2e", "_Q2e" ) / v[1] : CURRENT )
+
+
 EQUATION( "dCPI" )
 /*
 Consumer price index inflation (change) rate
 */
 RESULT( V( "CPI" ) / VL( "CPI", 1 ) - 1 )
+
+
+EQUATION( "dCPIb" )
+/*
+Consumer price index inflation (change) rate
+*/
+
+v[1] = VS( PARENT, "mLim" );					// multiple to define limits
+
+for ( v[0] = i = 0; i < 4; ++i )
+{
+	v[2] = VL( "CPI", i + 1 );
+	v[3] = ( v[2] != 0 ) ? VL( "CPI", i ) / v[2] - 1 : 0;
+	
+	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
+	v[3] = max( v[3], - v[1] * v[2] );
+	
+	v[0] += v[3] / 4;							// compute moving average
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "dNnom" )
@@ -686,7 +725,8 @@ EQUATION( "l2avg" )
 /*
 Weighted average unfilled demand in consumption-good sector
 */
-RESULT( WHTAVE( "_l2", "_Q2e" ) / V( "Q2e" ) )
+v[1] = V( "Q2e" );
+RESULT( v[1] > 0 ? WHTAVE( "_l2", "_Q2e" ) / v[1] : CURRENT )
 
 
 EQUATION( "l2max" )
@@ -714,7 +754,8 @@ EQUATION( "p2avg" )
 /*
 Weighted average price charged in consumption-good sector
 */
-RESULT( WHTAVE( "_p2", "_Q2e" ) / V( "Q2e" ) )
+v[1] = V( "Q2e" );
+RESULT( v[1] > 0 ? WHTAVE( "_p2", "_Q2e" ) / v[1] : CURRENT )
 
 
 EQUATION( "p2max" )
@@ -735,7 +776,8 @@ EQUATION( "q2avg" )
 /*
 Weighted average product quality in consumer-good sector
 */
-RESULT( WHTAVE( "_q2", "_Q2e" ) / V( "Q2e" )  )
+v[1] = V( "Q2e" );
+RESULT( v[1] > 0 ? WHTAVE( "_q2", "_Q2e" ) / v[1] : CURRENT  )
 
 
 EQUATION( "q2max" )

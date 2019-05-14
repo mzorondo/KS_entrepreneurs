@@ -119,9 +119,7 @@ EQUATION( "Loans" )
 /*
 Total banking sector loans (non-defaulted)
 */
-
 VS( FINSECL2, "NWb" );							// make sure it is updated
-
 RESULT( SUMS( FINSECL2, "_Loans" ) )
 
 
@@ -185,20 +183,11 @@ Imitation successes in capital-good sector
 RESULT( SUMS( CAPSECL2, "_Imi" ) )
 
 
-EQUATION( "Inn" )
-/*
-Innovation successes in capital-good sector
-*/
-RESULT( SUMS( CAPSECL2, "_Inn" ) )
-
-
 EQUATION( "L1ent" )
 /*
 Entry rate of labor (hires over labor employed) in capital-good sector
 */
-
 v[1] = VS( CAPSECL2, "L1" );
-
 RESULT( v[1] > 0 ? VS( CAPSECL2, "hires1" ) / v[1] : 0 )
 
 
@@ -287,15 +276,6 @@ RESULT( i > 0 ? v[0] / i : 0 )
 
 
 /*======================= CONSUMER-GOOD SECTOR STATS =========================*/
-
-EQUATION( "A2p" )
-/*
-Average potential productivity of consumption-good sector
-Considers existing workers skills and vintage productivities irrespective
-of financial and labor constraints
-*/
-RESULT( WHTAVES( CONSECL2, "_A2p", "_L2" ) / VS( LABSUPL2, "L" ) )
-
 
 EQUATION( "A2posChg" )
 /*
@@ -498,9 +478,7 @@ EQUATION( "L2ent" )
 /*
 Entry rate of labor (hires over labor employed) in consumption-good sector
 */
-
 v[1] = VS( CONSECL2, "L2" );
-
 RESULT( v[1] > 0 ? VS( CONSECL2, "hires2" ) / v[1] : 0 )
 
 
@@ -695,11 +673,9 @@ EQUATION( "Lext" )
 /*
 Exit rate of labor (fires+quits+retires over labor employed)
 */
-
 v[1] = VS( CAPSECL2, "fires1" ) + VS( CAPSECL2, "quits1" ) + 
 	   VS( CAPSECL2, "retires1" ) + VS( CONSECL2, "fires2" ) +
 	   VS( CONSECL2, "quits2" ) + VS( CONSECL2, "retires2" );
-
 RESULT( v[1] / VS( LABSUPL2, "Ls" ) )
 
 
@@ -723,8 +699,8 @@ EQUATION( "V" )
 /*
 Effective vacancy rate (unfilled positions over total labor supply)
 */
-RESULT( t > 1 ? ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
-				VS( LABSUPL2, "Ls" ) : 0 )
+RESULT( t > 1 ? min( ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
+					   VS( LABSUPL2, "Ls" ), 1 ) : 0 )
 
 
 EQUATION( "part" )

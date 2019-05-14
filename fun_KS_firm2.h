@@ -222,11 +222,8 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 
 v[1] = VS( PARENT, "m2" );						// machine output per period
 
-// desired capital with slack
-v[0] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
-	   VS( PARENT, "u" );
-	
-RESULT( ceil( v[0] / v[1] ) * v[1] )			// round up to m2 units
+// desired capital with slack, round up to m2 units
+RESULT( ceil( V( "_Q2d" ) / VS( PARENT, "u" ) / v[1] ) * v[1] )
 
 
 EQUATION( "_Q2" )
@@ -291,9 +288,10 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 	END_EQUATION( 0 );							// not yet producing
 
 // desired production with slack, based on expectations, considering inventories
-// and limited to the available capital stock
-RESULT( floor( min( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - 
-						 VL( "_N", 1 ), 0 ), VL( "_K", 1 ) ) ) )
+v[1] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 );
+
+// limited to the available capital stock
+RESULT( floor( min( v[1], VL( "_K", 1 ) ) ) )
 
 
 EQUATION( "_SI" )
@@ -349,25 +347,6 @@ WRITE( "_NW2", v[3] );							// update the firm net worth
 send_order( p, floor( v[0] / v[4] ) );			// send order to machine supplier
 
 RESULT( v[0] )
-
-
-EQUATION( "_SId" )
-/*
-Desired substitution investment of firm in consumption-good sector
-*/
-
-i = 0;											// scrapped machine accumulator
-CYCLE( cur1, "Vint" )							// search last vintage to scrap
-{
-	j = VS( cur1, "_RS" );						// number of machines to scrap 
-	
-	if ( j == 0 )								// nothing else to do
-		break;
-		
-	i += j;										// accumulate vintage
-}
-
-RESULT( i * VS( PARENT, "m2" ) )
 
 
 EQUATION( "_Tax2" )
@@ -516,6 +495,7 @@ RESULT( i * VS( LABSUPL2, "Lscale" ) )
 EQUATION( "_c2" )
 /*
 Planned average unit cost of firm in consumption-good sector
+Also updates '_A2', '_A2p'
 */
 
 v[1] = V( "_Q2d" );								// desired production
@@ -528,12 +508,12 @@ if ( v[1] == 0 )								// nothing to produce?
 
 h = max( floor( v[2] / v[3] ) - ceil( v[1] / v[3] ), 0 );// unused machines
 
-j = v[0] = v[5] = 0;							// machine/cost/prod accumulators
+j = v[0] = v[5] = v[6] = 0;						// accumulators
 CYCLE( cur, "Vint" )							// choose vintages to use
 {
 	i = VS( cur, "_nVint" );					// number of machines in vintage
 	
-	if ( h >= i )								// none to be used in this vint.?
+	if ( h >= i )								// none to be used in the vint.?
 	{
 		h -= i;									// less machines not to use
 		WRITES( cur, "_toUseVint", 0 );			// no machine to use for vint.
@@ -541,9 +521,11 @@ CYCLE( cur, "Vint" )							// choose vintages to use
 	}
 	
 	j += k = i - h;								// add to be used machines
-	v[6] = VS( cur, "_Avint" );					// vintage notional productivity
-	v[5] += k * v[6];							// add productivities
-	v[0] += k * v[4] / v[6];					// add used machines cost
+	v[7] = VS( cur, "_Avint" );					// vintage notional productivity
+	v[8] = VLS( cur, "_AeVint", 1 );			// vintage effective product.
+	v[5] += k * v[7];							// add notional productivities
+	v[6] += k * v[8];							// add effective productivities
+	v[0] += k * v[4] / v[8];					// add used machines cost
 
 	h = 0;										// no more machine not to use
 	WRITES( cur, "_toUseVint", k );				// number mach. to try to use
@@ -555,13 +537,14 @@ if ( j == 0 )									// no machine?
 	cur1 = SHOOKS( HOOK( SUPPL ) )->up;			// pointer to supplier
 	
 	j = 1;										// 1 notional machine
-	v[5] = VS( cur1, "_Atau" );					// new machines productivity
+	v[5] = v[6] = VS( cur1, "_Atau" );			// new machines productivity
 	v[0] = v[4] / v[5];							// machine unit cost
 }
 
-WRITE( "_A2p", v[5] / j );						// potential productivity
+WRITE( "_A2p", v[5] / j );						// potential notional product.
+WRITE( "_A2", v[6] / j );						// expected productivity
 
-RESULT( v[0] / j / VL( "_s2avg", 1 ) )			// skill-adjusted avg. unit cost
+RESULT( v[0] / j )
 
 
 EQUATION( "_f2" )
@@ -618,8 +601,7 @@ if ( V( "_life2cycle" ) == 0 )					// entrant firm?
 v[1] = max( V( "_Q2pe" ) - V( "_Q2d" ), 0 );	// expected extra capacity
 
 // check if would fire too many workers because of scaling (# of "modules")
-v[2] = VS( LABSUPL2, "Lscale" ) * VL( "_A2", 1 );
-												// prod.-adjusted module size
+v[2] = VS( LABSUPL2, "Lscale" ) * V( "_A2" );	// prod.-adjusted module size
 v[1] = floor( v[1] / v[2] ) * v[2];				// rounded down capacity shrink
 
 // pick the appropriate firing rule
@@ -761,6 +743,8 @@ Selected machine supplier by firm in consumption-good sector
 Also set firm 'hook' pointers to supplier firm object
 */
 
+VS( CAPSECL2, "Inn" );							// ensure innovation is done
+
 cur = NULL;
 v[1] = DBL_MAX;									// supplier price/cost ratio
 CYCLE( cur1, "Broch" )							// use brochures to find supplier
@@ -835,8 +819,8 @@ if ( k == 0 )									// wage premium mode?
 			v[3] = VS( LABSUPL2, "psi3" );		// unemploym. adjust. parameter
 			v[4] = VS( LABSUPL2, "psi4" );		// firm prod. adjust. parameter
 			v[11] = VS( LABSUPL2, "psi5" );		// firm vacancy booster param.
-			v[5] = VLS( PARENT, "dCPI", 1 );	// inflation variation
-			v[6] = VLS( LABSUPL2, "dAb", 1 );	// general productivity var.
+			v[5] = VLS( PARENT, "dCPIb", 1 );	// inflation variation
+			v[6] = VLS( GRANDPARENT, "dAb", 1 );// general productivity var.
 			v[7] = VLS( LABSUPL2, "dUeB", 1 );	// unemployment variation
 			
 			// notional productivity variation (firm), consider entrants
@@ -865,7 +849,7 @@ if ( k == 0 )									// wage premium mode?
 }
 else		
 {												// lowest wage mode
-	VS( LABSUPL2, "applAvg" );					// ensure applications are done
+	VS( LABSUPL2, "appl" );						// ensure applications are done
 	k = VS( LABSUPL2, "Lscale" );				// labor scaling
 	j = ceil( ( V( "_L2d" ) - VL( "_L2", 1 ) ) * // number of workers (scaled)
 			  ( 1 + VS( LABSUPL2, "theta" ) ) / k );
@@ -931,15 +915,12 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_A2" )
+EQUATION( "_A2e" )
 /*
-Productivity of firm in consumption-good sector
-If not producing assume potential productivity
+Effective productivity of firm in consumption-good sector
 */
-
 i = V( "_L2" );
-
-RESULT( i > 0 ? V( "_Q2e" ) / i : V( "_A2p" ) )
+RESULT( i > 0 ? V( "_Q2e" ) / i : CURRENT )
 
 
 EQUATION( "_CI" )
@@ -992,9 +973,9 @@ Open job positions for a firm in consumption-good sector
 VS( CAPSECL2, "hires1" );						// ensure sector 1 is done
 V( "_fires2" );									// and fires are also done
 
-v[1] = max( V( "_L2d" ) - COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" ), 0 );
+v[1] = V( "_L2d" ) - COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" );
 
-RESULT( ceil( v[1] * ( 1 + VS( LABSUPL2, "theta" ) ) ) )
+RESULT( max( ceil( v[1] * ( 1 + VS( LABSUPL2, "theta" ) ) ), 0 ) )
 
 
 EQUATION( "_K" )
@@ -1006,7 +987,6 @@ v[1] = VS( PARENT, "m2" );						// machine output per period
 v[2] = V( "_SI" );								// substitution investment
 v[3] = V( "_EI" );								// expansion investment
 v[4] = V( "_CI" );								// canceled investment
-v[5] = VS( GRANDPARENT, "flagWorkerSkProd" );	// how skills affect product.?
 
 // new machines delivered only if supplier has not canceled the order
 if ( v[2] + v[3] > v[4] )
@@ -1020,8 +1000,11 @@ if ( v[2] + v[3] > v[4] )
 		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
 		
 		cur1 = SHOOKS( HOOK( SUPPL ) )->up;		// pointer to supplier
+		v[5] = VS( cur1, "_Atau" );
 		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
-		WRITES( cur, "_Avint", VS( cur1, "_Atau" ) );// vintage productivity
+		WRITES( cur, "_Avint", v[5] );			// vintage notional productivity
+		WRITES( cur, "_AeVint", v[5] );			// vintage effective product.
+		WRITELS( cur, "_AeVint", v[5], 1 );
 		WRITES( cur, "_nVint", h );				// number of machines in vintage
 		WRITES( cur, "_tVint", t );				// vintage build time
 		
@@ -1088,9 +1071,7 @@ EQUATION( "_L2" )
 Effective (absolute) number of workers for firm in consumption-good sector
 Result is scaled according to the defined scale
 */
-
 VS( PARENT, "hires2" );							// make sure hiring done
-
 RESULT( COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" ) )
 
 
@@ -1098,7 +1079,7 @@ EQUATION( "_L2d" )
 /*
 Labor demand of firm in consumption-good sector
 */
-RESULT( ceil( V( "_Q2" ) / V( "_A2p" ) ) )
+RESULT( ceil( V( "_Q2" ) / V( "_A2" ) ) )
 
 
 EQUATION( "_L2vac" )
@@ -1122,19 +1103,15 @@ EQUATION( "_N" )
 /*
 Inventories (unsold output) of firm in consumption-good sector
 */
-
 VS( PARENT, "D2" );								// ensure demand is allocated
-
-RESULT( CURRENT + V( "_Q2e" ) - V( "_D2" ) )
+RESULT( CURRENT + max( V( "_Q2e" ) - V( "_D2" ), 0 ) )
 
 
 EQUATION( "_Pi2rate" )
 /*
 Profit rate (profits over capital) of firm in consumption-good sector
 */
-
 v[1] = VL( "_K", 1 );							// available capital
-
 RESULT( v[1] > 0 ? V( "_Pi2" ) / v[1] : 0 )		// ignore no capital firms
 
 
@@ -1159,7 +1136,7 @@ EQUATION( "_Q2e" )
 /*
 Effective output of firm in consumption-good sector
 */
-RESULT( V( "_life2cycle" ) > 0 ? SUM( "_Qvint" ) : 0 )
+RESULT( V( "_life2cycle" ) > 0 ? min( V( "_Q2" ), SUM( "_Qvint" ) ) : 0 )
 
 
 EQUATION( "_Q2p" )
@@ -1195,10 +1172,27 @@ EQUATION( "_S2" )
 /*
 Sales of firm in consumption-good sector
 */
-
 VS( PARENT, "D2" );								// ensure demand is allocated
-
 RESULT( V( "_p2" ) * V( "_D2" ) )
+
+
+EQUATION( "_SId" )
+/*
+Desired substitution investment of firm in consumption-good sector
+*/
+
+i = 0;											// scrapped machine accumulator
+CYCLE( cur1, "Vint" )							// search last vintage to scrap
+{
+	j = VS( cur1, "_RS" );						// number of machines to scrap 
+	
+	if ( j == 0 )								// nothing else to do
+		break;
+		
+	i += j;										// accumulate vintage
+}
+
+RESULT( i * VS( PARENT, "m2" ) )
 
 
 EQUATION( "_W2" )
@@ -1220,10 +1214,8 @@ EQUATION( "_c2e" )
 Effective average unit cost of firm in consumption-good sector
 Use expected cost if firm is not producing
 */
-
-i = V( "_L2" );
-
-RESULT( i > 0 ? V( "_Q2e" ) / i : V( "_c2" ) )
+v[1] = V( "_Q2e" );
+RESULT( v[1] > 0 ? V( "_W2" ) / v[1] : V( "_c2" ) )
 
 
 EQUATION( "_dA2b" )
@@ -1235,13 +1227,18 @@ Used for wages adjustment only
 if ( V( "_life2cycle" ) == 0 )					// entrants have change = 0
 	END_EQUATION( 0 );
 
-v[1] = VL( "_A2", 1 );							// t-1 period productivity
-v[2] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
+v[1] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
 
-v[0] = V( "_A2" ) / v[1] - 1;					// effective change
-
-v[0] = min( v[0], v[1] * v[2] );				// apply bounds
-v[0] = max( v[0], - v[1] * v[2] );
+for ( v[0] = i = 0; i < 4; ++i )
+{
+	v[2] = VL( "_A2", i + 1 );
+	v[3] = VL( "_A2", i ) / v[2] - 1;
+	
+	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
+	v[3] = max( v[3], - v[1] * v[2] );
+	
+	v[0] += v[3] / 4;							// compute moving average
+}
 
 RESULT( v[0] )
 
@@ -1311,7 +1308,7 @@ Price of good of firm in consumption-good sector
 Entrants notional price are the market average
 */
 RESULT( V( "_life2cycle" ) == 0 ? VLS( PARENT, "p2avg", 1 ) : 
-								  ( 1 + V( "_mu2" ) ) * V( "_c2e" ) )
+								  ( 1 + V( "_mu2" ) ) * V( "_c2" ) )
 
 
 EQUATION( "_quits2" )
@@ -1436,9 +1433,15 @@ RESULT( v[0] )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "_A2p", "" )
+EQUATION_DUMMY( "_A2", "" )
 /*
-New workers potential productivity for firm in consumption-good sector
+Productivity expected for firm in consumption-good sector
+Updated in '_c2'
+*/
+
+EQUATION_DUMMY( "_A2p", "_c2" )
+/*
+Productivity potential for firm in consumption-good sector
 Updated in '_c2'
 */
 
