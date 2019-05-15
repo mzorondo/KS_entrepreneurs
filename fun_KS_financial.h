@@ -16,13 +16,7 @@ Unemployment benefit rate on average wages applied by government
 */
 
 v[1] = V( "phiT" );										// target unempl. benefit
-v[2] = VLS( PARENT, "Def", 1 );							// gov. deficit in t-1
-v[3] = VLS( PARENT, "GDPnom", 1 );						// monetary GDP in t-1
-v[4] = V( "defRule" );									// deficit rule ratio
-v[5] = VLS( PARENT, "dGDP", 1 );						// growth rate in t-1
-v[6] = VLS( PARENT, "Deb", 1 );							// gov. debt in t-1
-v[7] = V( "debRule" );									// debt rule ratio
-v[8] = V( "rAdj" );										// rate adjustment step
+v[2] = VLS( PARENT, "GDPnom", 1 );						// monetary GDP in t-1
 
 switch ( ( int ) VS( PARENT, "flagFiscalRule" ) )		// fiscal rule to use
 {
@@ -32,38 +26,39 @@ switch ( ( int ) VS( PARENT, "flagFiscalRule" ) )		// fiscal rule to use
 		break;
 
 	case 2:												// soft max deficit rule
-		if ( v[5] < 0 )									// negative GDP growth?
+		if ( VLS( PARENT, "dGDP", 1 ) < 0 )				// negative GDP growth?
 		{
 			v[0] = CURRENT;								// keep benefit
 			break;
 		}
 			
 	case 1:												// max deficit rule
-		v[11] = ( v[3] > 0 ) ? v[2] / v[3] : 0;			// deficit on GDP
-		if ( v[11] > v[4] )
-			v[0] = CURRENT - v[8];						// reduce benefit
+		v[3] = ( v[2] > 0 ) ? VLS( PARENT, "Def", 1 ) / v[2] : 0;// def. on GDP
+		if ( v[3] > V( "defRule" ) )
+			v[0] = CURRENT - V( "rAdj" );				// reduce benefit
 		else
 			if ( CURRENT < v[1] )
-				v[0] = min( CURRENT + v[8], v[1] );		// increase benefit
+				v[0] = min( CURRENT + V( "rAdj" ), v[1] );// increase benefit
 			else
 				v[0] = CURRENT;
 		break;
 		
 	case 4:												// soft debt-reduction rule
-		if ( v[5] < 0 )									// negative GDP growth?
+		if ( VLS( PARENT, "dGDP", 1 ) < 0 )				// negative GDP growth?
 		{
 			v[0] = CURRENT;								// keep benefit
 			break;
 		}
 			
 	case 3:												// debt-reduction rule
-		v[11] = ( v[3] > 0 ) ? v[2] / v[3] : 0;			// deficit on GDP
-		v[12] = ( v[3] > 0 ) ? v[6] / v[3] : 0;			// debt on GDP
-		if ( v[11] > v[4] || v[12] > v[7] )
-			v[0] = CURRENT - v[8];						// reduce benefit
+		v[3] = ( v[2] > 0 ) ? VLS( PARENT, "Def", 1 ) / v[2] : 0;// def. on GDP
+		v[4] = ( v[2] > 0 ) ? VLS( PARENT, "Deb", 1 ) / v[2] : 0;// debt on GDP
+		
+		if ( v[3] > V( "defRule" ) || v[4] > V( "debRule" ) )
+			v[0] = CURRENT - V( "rAdj" );				// reduce benefit
 		else
 			if ( CURRENT < v[1] )
-				v[0] = min( CURRENT + v[8], v[1] );		// increase benefit
+				v[0] = min( CURRENT + V( "rAdj" ), v[1] );// increase benefit
 			else
 				v[0] = CURRENT;
 		break;
@@ -78,37 +73,30 @@ Interest rate set by the central bank (prime rate)
 */
 
 v[0] = CURRENT;											// last period rate
-v[1] = V( "rT" );										// target interest rate
-v[2] = V( "gammaPi" );									// inflation sensitivity
-v[3] = VLS( CONSECL1, "dCPI", 1 );						// inflation rate (CPI)
-v[4] = V( "piT" );										// inflation rate target
-v[5] = V( "gammaU" );									// unemployment sensitivity
-v[6] = VLS( LABSUPL1, "Ue", 1 );						// unemployment rate
-v[7] = V( "Ut" );										// unemployment target
-v[8] = V( "rAdj" );										// rate adjustment step
+v[1] = V( "rAdj" );										// rate adjustment step
 
 switch ( ( int ) VS( PARENT, "flagPrimeRule" ) )		// prime rate rule
 {
 	case 0:												// fixed rate (target)
 	default:
-		v[9] = v[1];
+		v[2] = V( "rT" );
 		break;
 		
 	case 1:												// inflation target
-		v[9] = v[1] + v[2] * ( v[3] - v[4] );			// Taylor rule
+		v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPI", 1 ) - V( "piT" ) );			// Taylor rule
 		break;
 		
 	case 2:												// unemployment target
-		v[9] = v[1] + v[5] * ( v[7] - v[6] );			// Taylor rule
+		v[2] = V( "rT" ) + V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );			// Taylor rule
 		break;
 
 	case 3:												// inflation & unemployment
-		v[9] = v[1] + v[2] * ( v[3] - v[4] ) + v[5] * ( v[7] - v[6] );// Taylor rule
+		v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPI", 1 ) - V( "piT" ) ) + V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );// Taylor rule
 		break;
 }
 
-if ( abs( v[9] - v[0] ) > v[8] )						// smooth rate adjustment
-	v[0] += ( v[9] > v[0] ) ? v[8] : - v[8];
+if ( abs( v[2] - v[0] ) > v[1] )						// smooth rate adjustment
+	v[0] += ( v[2] > v[0] ) ? v[1] : - v[1];
 
 RESULT( max( v[0], 0 ) )								// no negative interest
 
@@ -117,22 +105,14 @@ EQUATION( "rDeb" )
 /*
 Interest rate charged by banks on debt
 */
-
-v[1] = V( "r" );										// central bank rate
-v[2] = V( "muDeb" );									// bank mark-up on debt
-
-RESULT( v[1] * ( 1 + v[2] ) )
+RESULT( V( "r" ) * ( 1 + V( "muDeb" ) ) )
 
 
 EQUATION( "rRes" )
 /*
 Interest rate paid by central bank to banks' reserves
 */
-
-v[1] = V( "r" );										// central bank rate
-v[2] = V( "muRes" );									// central bank mark-up
-
-RESULT( v[1] / ( 1 + v[2] ) )
+RESULT( V( "r" ) / ( 1 + V( "muRes" ) ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/

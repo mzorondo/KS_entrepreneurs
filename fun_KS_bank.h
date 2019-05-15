@@ -29,13 +29,9 @@ Total credit supply provided by bank to firms.
 Negative value (-1) means unlimited credit.
 */
 
-v[1] = VS( PARENT, "tauB" );					// capital adequacy rate
-v[2] = VS( PARENT, "betaB" );					// banks sensitivity to fragility	
-v[3] = V( "_NWb" );								// banks net equity
-v[4] = V( "_Bda" );								// banks financial fragility
-
 if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
-	v[0] = v[3] / ( v[1] * ( 1 + v[2] * v[4] ) );// Basel-like credit rule
+	v[0] = V( "_NWb" ) / ( VS( PARENT, "tauB" ) * // Basel-like credit rule
+						   ( 1 + VS( PARENT, "betaB" ) * V( "_Bda" ) ) );
 else
 	v[0] = -1;									// no-limit rule	
 
@@ -50,13 +46,10 @@ Updated in 'update_debt1' support function
 
 if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 {
-	v[1] = V( "_TC" );							// bank credit supply
-	v[2] = VL( "_Loans", 1 );					// current bank loans
-	v[3] = VS( CAPSECL2, "F1" );				// # firms in sector 1
-	v[4] = VS( CONSECL2, "F2" );				// # firms in sector 2
+	v[1] = VS( CAPSECL2, "F1" );				// # firms in sector 1
 
-	v[5] = v[3] / ( v[3] + v[4] );				// credit allocation for sector 1
-	v[0] = v[5] * max( 0, v[1] - v[2] );		// free cash supply to lend
+	v[2] = v[1] / ( v[1] + VS( CONSECL2, "F2" ) );// credit allocation for s. 1
+	v[0] = v[2] * max( 0, V( "_TC" ) - VL( "_Loans", 1 ) );// free cash to lend
 }
 else
 	v[0] = -1;									// no limit
@@ -71,13 +64,10 @@ Maximum bank total credit supply to firms in sector 2
 
 if ( VS( GRANDPARENT, "flagCreditRule" ) == 1 )
 {
-	v[1] = V( "_TC" );							// bank credit supply
-	v[2] = VL( "_Loans", 1 );					// current bank loans
-	v[3] = VS( CAPSECL2, "F1" );				// # firms in sector 1
-	v[4] = VS( CONSECL2, "F2" );				// # firms in sector 2
+	v[1] = VS( CONSECL2, "F2" );				// # firms in sector 2
 
-	v[5] = v[4] / ( v[3] + v[4] );				// credit allocation for sector 2
-	v[0] = v[5] * max( 0, v[1] - v[2] );		// free cash supply to lend
+	v[2] = v[1] / ( VS( CAPSECL2, "F1" ) + v[1] );// credit allocation for s. 2
+	v[0] = v[2] * max( 0, V( "_TC" ) - VL( "_Loans", 1 ) );// free cash to lend
 }
 else
 	v[0] = -1;									// no limit
@@ -100,24 +90,18 @@ EQUATION( "_NWb" )
 Bank net worth (liquid assets)
 */
 
-v[1] = V( "_PiB" );								// net profit (loss)
-
-v[0] = CURRENT + v[1];							// update net worth
+v[0] = CURRENT + V( "_PiB" );					// update net worth
 
 // government rescue bank when equity is below minimum
 if ( v[0] < 0 )
 {
-	v[2] = V( "_fd" );							// desired market share
-	v[3] = V( "_Loans" );						// bank loans
-	v[4] = VS( PARENT, "NWb0" );				// initial banks capital
-	v[5] = VS( PARENT, "tauB" );				// capital adequacy rate
-	v[6] = VLS( CAPSECL2, "PPI", 1 );			// producer price index
+	v[1] = V( "_fd" ) * VS( PARENT, "NWb0" ) * 
+		   VLS( CAPSECL2, "PPI", 1 ) / VS( CAPSECL2, "PPI0" ) + 
+		   VS( PARENT, "tauB" ) * V( "_Loans" );// capital requirements
+	v[2] = - v[0] + v[1];						// government bailout
+	v[0] = v[1];								// assets after bailout
 	
-	v[7] = v[2] * v[4] * v[6] + v[5] * v[3];	// capital requirements
-	v[8] = - v[0] + v[7];						// government bailout
-	v[0] = v[7];								// assets after bailout
-	
-	WRITE( "_Gbail", v[8] );					// register bailout
+	WRITE( "_Gbail", v[2] );					// register bailout
 }
 else
 	WRITE( "_Gbail", 0 );						// no bailout	
@@ -130,62 +114,56 @@ EQUATION( "_PiB" )
 Bank profits (losses)
 */
 
-k = V( "_IDb" );								// bank ID
-v[1] = V( "_fd" );								// desired market share
-v[2] = VL( "_BadDeb", 1 );						// bad debt in period
-v[3] = VS( PARENT, "rD" );						// interest on deposits
-v[4] = VLS( PARENT, "rRes", 1 );				// interest on reserves
-v[5] = VLS( PARENT, "rDeb", 1 );				// interest on debt
-v[6] = VS( PARENT, "dB" );						// dividend rate
-v[7] = VS( PARENT, "kB" );						// interest scaling
-v[8] = VS( GRANDPARENT, "tr" );					// tax rate
-v[9] = VLS( GRANDPARENT, "SavAcc", 1 );			// acc. worker savings
-
-v[10] = v[1] * v[9];							// workers deposits
+v[1] = VLS( PARENT, "rDeb", 1 );				// interest on debt
+v[2] = VS( PARENT, "kB" );						// interest scaling
+v[3] = V( "_fd" ) * VLS( GRANDPARENT, "SavAcc", 1 );// workers deposits
 
 // results with capital-good firms
-v[11] = v[13] = 0;								// loans/interest accum.
+v[4] = v[5] = 0;								// loans/interest accum.
 i = 0;											// clients accumulator
 CYCLE( cur, "Cli1" )
 {
 	++i;										// +1 client
-	v[10] += VLS( SHOOKS( cur ), "_NW1", 1 );	// firm net worth (cash)
+	v[3] += VLS( SHOOKS( cur ), "_NW1", 1 );	// firm net worth (cash)
 	
 	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc1", 1 );		// firm credit class
-	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb1", 1 );// firm debt
-	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest received
+	v[4] += v[6] = VLS( SHOOKS( cur ), "_Deb1", 1 );// firm debt
+	v[5] += v[6] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
 }
 
 // results with consumer-good firms
 CYCLE( cur, "Cli2" )
 {
 	++i;										// +1 client
-	v[10] += VLS( SHOOKS( cur ), "_NW2", 1 );	// firm net worth (cash)
+	v[3] += VLS( SHOOKS( cur ), "_NW2", 1 );	// firm net worth (cash)
 	
 	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc2", 1 );		// firm credit class
-	v[11] += v[12] = VLS( SHOOKS( cur ), "_Deb2", 1 );// firm debt
-	v[13] += v[12] * v[5] * ( 1 + ( j - 1 ) * v[7] );// interest received
+	v[4] += v[6] = VLS( SHOOKS( cur ), "_Deb2", 1 );// firm debt
+	v[5] += v[6] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
 }
 
-v[14] = ( v[4] - v[3] ) * v[10] + v[13] - v[2];	// gross profit (loss)
+v[7] = ( VLS( PARENT, "rRes", 1 ) - VS( PARENT, "rD" ) ) * v[3] + v[5] - 
+	   VL( "_BadDeb", 1 );						// gross profit (loss)
 
-if ( v[14] > 0 )
+if ( v[7] > 0 )
 {
-	v[15] = v[6] * v[14] * ( 1 - v[8] );		// paid dividends
-	v[16] = v[8] * v[14];						// paid taxes
+	v[8] = VS( GRANDPARENT, "tr" );				// tax rate
+	
+	v[9] = VS( PARENT, "dB" ) * v[7] * ( 1 - v[8] );// paid dividends
+	v[10] = v[8] * v[7];						// paid taxes
 }
 else
-	v[15] = v[16] = 0;							// no dividends/taxes
+	v[9] = v[10] = 0;							// no dividends/taxes
 
-WRITE( "_Depo", v[10] );						// update deposits
-WRITE( "_Loans", v[11] );						// update loans
+WRITE( "_Depo", v[3] );							// update deposits
+WRITE( "_Loans", v[4] );						// update loans
 WRITE( "_Cl", i );								// update clients #
-WRITE( "_DivB", v[15] );						// update dividends
-WRITE( "_TaxB", v[16] );						// update taxes
+WRITE( "_DivB", v[9] );							// update dividends
+WRITE( "_TaxB", v[10] );						// update taxes
 
-RESULT( v[14] - v[15] - v[16] )					// net profit (loss)
+RESULT( v[7] - v[9] - v[10] )					// net profit (loss)
 
 
 EQUATION( "_fB" )

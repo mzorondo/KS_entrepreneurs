@@ -132,8 +132,8 @@ void update_debt1( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
 
-	if ( loan > 0 )								// ignore loan repayment
-		WRITES( firm, "_cred1c", desired - loan );// credit constraint
+	if ( loan > 0 && desired > loan )			// ignore loan repayment
+		INCRS( firm, "_cred1c", desired - loan );// credit constraint
 	
 	object *bank = HOOKS( firm, BANK );			// firm's bank
 	double TC1free = VS( bank, "_TC1free" );	// available credit firm's bank
@@ -150,8 +150,8 @@ void update_debt2( object *firm, double desired, double loan )
 {
 	INCRS( firm, "_Deb2", loan );				// increment firm's debt stock
 	
-	if ( loan > 0 )								// ignore loan repayment
-		WRITES( firm, "_cred2c", desired - loan );// credit constraint
+	if ( loan > 0 && desired > loan )			// ignore loan repayment
+		INCRS( firm, "_cred2c", desired - loan );// credit constraint
 	
 	object *bank = HOOKS( firm, BANK );			// firm's bank
 	double TC2free = VS( bank, "_TC2free" );	// available credit at firm's bank

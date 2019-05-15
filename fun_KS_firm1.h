@@ -146,8 +146,10 @@ v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW1", 1 ),
 									   VL( "_S1", 1 ) - VL( "_W1", 1 ) );
 		   
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINSECL2, "LambdaMin" ) * VLS( PARENT, "PPI", 1 ) / 
-			( ( 1 + VS( PARENT, "mu1" ) ) / VS( PARENT, "m1" ) ) );
+v[0] = max( v[5], VS( FINSECL2, "Lambda0" ) * VLS( PARENT, "PPI", 1 ) / 
+				  VS( PARENT, "PPI0" ) );
+			
+WRITE( "_cred1c", 0 );							// reset constraint for period
 
 RESULT( v[0] )
 		
@@ -329,7 +331,7 @@ if ( v[6] < 0 )									// must finance losses?
 		}
 		else
 		{
-			update_debt1( p, v[9], v[8] );		// take what is possible
+			update_debt1( p, v[8], v[8] );		// take what is possible
 			INCR( "_NW1", v[6] - v[8] );		// let negative NW (bankruptcy exit)
 		}					
 	}
@@ -351,32 +353,7 @@ else											// pay debt with available cash
 	else
 		INCR( "_NW1", v[6] );					// save all
 }
-
-RESULT( v[0] )
-
-
-EQUATION( "_cred1" )
-/*
-Bank credit available (new debt) to firm in capital-good sector
-Function called multiple times in single time step
-*/
-
-v[1] = V( "_Deb1" );							// current firm debt
-v[2] = V( "_Deb1max" );							// maximum prudential credit
-
-if ( v[2] > v[1] )								// more credit possible?
-{
-	v[0] = v[2] - v[1];							// potential free credit
-	
-	cur = HOOK( BANK );							// firm's bank
-	v[3] = VS( cur, "_TC1free" );				// bank's available credit
-	
-	if ( v[3] > -0.1 )							// credit limit active
-		v[0] = min( v[0], v[3] );				// take just what is possible
-}
-else
-	v[0] = 0;									// no credit available
-
+		
 RESULT( v[0] )
 
 
@@ -551,6 +528,33 @@ v[1] = VS( PARENT, "Q1e" );
 RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : CURRENT )
 
 
+/*========================== SUPPORT LSD FUNCTIONS ===========================*/
+
+EQUATION( "_cred1" )
+/*
+Bank credit available (new debt) to firm in capital-good sector
+Function called multiple times in single time step
+*/
+
+v[1] = V( "_Deb1" );							// current firm debt
+v[2] = V( "_Deb1max" );							// maximum prudential credit
+
+if ( v[2] > v[1] )								// more credit possible?
+{
+	v[0] = v[2] - v[1];							// potential free credit
+	
+	cur = HOOK( BANK );							// firm's bank
+	v[3] = VS( cur, "_TC1free" );				// bank's available credit
+	
+	if ( v[3] > -0.1 )							// credit limit active
+		v[0] = min( v[0], v[3] );				// take just what is possible
+}
+else
+	v[0] = 0;									// no credit available
+
+RESULT( v[0] )
+
+
 /*============================= DUMMY EQUATIONS ==============================*/
 
 EQUATION_DUMMY( "_BC", "" )
@@ -574,7 +578,7 @@ Updated in '_Q1', '_Tax1'
 EQUATION_DUMMY( "_Div1", "" )
 /*
 Dividends paid by firm in capital-good sector
-Updated in '_Tax2'
+Updated in '_Tax1'
 */
 
 EQUATION_DUMMY( "_Imi", "" )
@@ -598,7 +602,7 @@ Updated in '_Q1' and '_Tax1'
 EQUATION_DUMMY( "_cred1c", "" )
 /*
 Credit constraint for firm in capital-good sector
-Updated in '_Q1'
+Updated in '_Deb1max', '_Q1'
 */
 
 EQUATION_DUMMY( "_qc1", "cScores" )

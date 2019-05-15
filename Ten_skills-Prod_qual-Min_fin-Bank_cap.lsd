@@ -46,7 +46,7 @@ Label Root
 			Param: B
 			Param: Lambda
 			Param: LambdaChg
-			Param: LambdaMin
+			Param: Lambda0
 			Param: NWb0
 			Param: Sav0
 			Param: Ut
@@ -239,6 +239,7 @@ Label Root
 			Param: F1min
 			Param: LD1max
 			Param: NW10
+			Param: PPI0
 			Param: Phi3
 			Param: Phi4
 			Param: alpha1
@@ -259,6 +260,7 @@ Label Root
 			Param: xi
 			Param: zeta1
 			Param: zeta2
+			Func: f1rescale
 			Var: A1
 			Var: D1
 			Var: Deb1
@@ -780,7 +782,7 @@ Object: Financial C	1
 Param: B 0 n + n n	10
 Param: Lambda 0 n + n n	2
 Param: LambdaChg 0 n + n n	3
-Param: LambdaMin 0 n + n n	20000
+Param: Lambda0 0 n + n n	20000
 Param: NWb0 0 n + n n	1e+006
 Param: Sav0 0 n + n n	1.1e+006
 Param: Ut 0 n + n n	0.05
@@ -928,6 +930,7 @@ Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: LD1max 0 n + n n	0.2
 Param: NW10 0 n + n n	10000
+Param: PPI0 0 n + n n	0
 Param: Phi3 0 n + n n	0.1
 Param: Phi4 0 n + n n	0.9
 Param: alpha1 0 n + n n	3
@@ -948,6 +951,7 @@ Param: x5 0 n + n n	0.3
 Param: xi 0 n + n n	0.5
 Param: zeta1 0 n + n n	0.3
 Param: zeta2 0 n + n n	0.3
+Func: f1rescale 0 n + n n
 Var: A1 4 s + n n	1	1	1	1
 Var: D1 0 s + n n
 Var: Deb1 1 s + n n	0
@@ -1317,8 +1321,8 @@ Var: wsLogSD 0 n + n n
 Var: wsMax 0 n + n n
 Var: wsMin 0 n + n n
 
-SIM_NUM 1
-SEED 1
+SIM_NUM 10
+SEED 11
 MAX_STEP 500
 EQUATION fun_KS.cpp
 MODELREPORT modelreport.html
@@ -1905,7 +1909,7 @@ _INIT_
 All 1 instances equal to 3.
 END_DESCRIPTION
 
-Parameter_LambdaMin
+Parameter_Lambda0
 Credit limit absolute floor
 (>=0)
 _INIT_
@@ -2846,6 +2850,13 @@ _INIT_
 All 1 instances equal to 10000.
 END_DESCRIPTION
 
+Parameter_PPI0
+Initial producer price index
+(computed during simulation)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
 Parameter_Phi3
 Lower support for entrant net wealth share in capital-good sector
 (0 < Phi3 < Phi4 <= 1)
@@ -2983,6 +2994,12 @@ Average productivity gain of R&D expense in imitation
 (>0)
 _INIT_
 All 1 instances equal to 0.3.
+END_DESCRIPTION
+
+Function_f1rescale
+Rescale market shares in capital-good sector to ensure adding to 1
+_INIT_
+
 END_DESCRIPTION
 
 Variable_A1

@@ -93,34 +93,20 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 SUM( "_D2p" );									// potential demand before chg
 WRITE( "quits2", SUM( "_quits2" ) );			// update before exits
 
-double A2 = V( "A2" );							// productivity in sector 2
-double A2p = V( "A2p" );						// w. avg. potential productivity
-double Deb20ratio = V( "Deb20ratio" );			// bank finance to equity ratio
-double Eavg = V( "Eavg" );						// average competitiveness
-double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double F2 = V( "F2" );							// current number of firms
 double F20 = V( "F20" );						// initial number of firms
 double F2max = V( "F2max" );					// max firms in sector 2
 double F2min = V( "F2min" );					// min firms in sector 2
+double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
+double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "PPI0" );
+												// minimum wealth in sector 2
 double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
-double Phi1 = V( "Phi1" );						// lower support for K share
-double Phi2 = V( "Phi2" );						// upper support for K share
-double Q2u = V( "Q2u" );						// capacity utilization
-double c2 = V( "c2" );							// w. avg. planned unit cost
-double c2e = V( "c2e" );						// w. avg. effective unit cost
 double f2min = V( "f2min" );					// min market share in sector 2
-double iota = V( "iota" );						// desired inventories factor
-double mu20 = V( "mu20" );						// initial mark-up in sector 2
-double m2 = V( "m2" );							// machine output per period
 double n2 = V( "n2" );							// market participation period
 double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond.
-double p2avg = V( "p2avg" );					// average price
-double q2avg = V( "q2avg" );					// average quality
 double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
-double u = V( "u" );							// desired capital utilization
-double w2avg = V( "w2avg" );					// average wage in sector 2
 double w2realAvg = AVE( "_w2realAvg" );			// average real wage in sector 2
 
 h = F2;											// initial number of firms
@@ -195,8 +181,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			if ( h == 0 && i == k )				// best firm must get new equity
 			{
 				// new equity required
-				v[6] = V( "NW20" ) * V( "PPI" ) + VS( cur, "_Deb2" ) - 
-					   VS( cur, "_NW2" );
+				v[6] = NW20u + VS( cur, "_Deb2" ) - VS( cur, "_NW2" );
 				v[3] += v[6];					// accumulate "entry" equity cost
 				
 				WRITES( cur, "_Deb2", 0 );		// reset debt
@@ -229,79 +214,99 @@ v[0] = k - j;									// net number of entrants
 WRITE( "n2ext", j );
 WRITE( "n2ent", k );
 
-// add entrant firms (end of period, don't try to sell)
-for ( ; k > 0; --k )
+if ( k > 0 )									// are there entering firms?
 {
-	cur = ADDOBJ( "Firm2" );					// add object, don't recalc in t
-	j = INCR( "lastID2", 1 );					// firm ID
-	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, firm2 );						// allocate extended data
-	WRITES( cur, "_ID2", j );					// save firm ID
-	WRITES( cur, "_t2ent", t );					// save time of entry
-	WRITES( cur, "_life2cycle", 0 );			// mark as pre-operational firm
-	WRITES( cur, "_mu2", mu20 );
-	WRITES( cur, "_p2", p2avg );
-	WRITES( cur, "_q2", q2avg );
-	WRITES( cur, "_E", Eavg );
-	WRITES( cur, "_A2", A2 );
-	WRITES( cur, "_A2p", A2p );
-	WRITES( cur, "_c2", c2 );
-	WRITES( cur, "_c2e", c2e );
-	WRITES( cur, "_Q2u", Q2u );
-	WRITES( cur, "_w2avg", w2avg );
-	WRITES( cur, "_w2realAvg", w2realAvg );
-	
-	// select associated bank
-	i = VS( FINSECL1, "pickBank" );				// draw bank
-	cur1 = V_EXTS( PARENT, country, bankPtr[ i - 1 ] );// bank object
-	WRITES( cur, "_bank2", i );
-	WRITE_HOOKS( cur, BANK, cur1 );
-	
-	cur2 = ADDOBJS( cur1, "Cli2" );				// add to bank client list
-	WRITES( cur2, "_IDc2", j );					// update object
-	WRITE_SHOOKS( cur2, cur );					// pointer back to client
-	WRITE_HOOKS( cur, BCLIENT, cur2 );			// pointer to bank client list
-	
-	// draw current machine supplier
-	cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );	// draw a supplier
-	cur4 = ADDOBJS( cur3, "Cli" );				// add to supplier client list
-	WRITES( cur4, "_IDc", j );					// update object
-	WRITES( cur4, "_tSel", t );
-	
-	cur5 = SEARCHS( cur, "Broch" );				// add to firm brochure list
-	WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );	// update object
-	WRITE_SHOOKS( cur5, cur4 );					// pointer to supplier client list
-	WRITE_SHOOKS( cur4, cur5 );					// pointer to client brochure list
-	WRITE_HOOKS( cur, SUPPL, cur5 );			// pointer to current supplier
-	
-	// initial capital
-	v[5] = uniform( Phi1, Phi2 ) * Kavg;		// around average capital
-	v[5] = ceil( v[5] / m2 ) * m2;				// desired cap. rounded to #mach.
-	v[6] = u * v[5];							// expected demand for initial K
-	
-	WRITES( cur, "_Kd", v[5] );
-	WRITES( cur, "_D2e", v[6] );
-	
-	// define entrant initial free cash (1 period wages or default minimum)
-	v[7] = ( 1 + iota ) * v[6];					// desired production
-	v[8] = w2avg / VS( cur3, "_Atau" );			// unit cost
-	v[9] = uniform( Phi1, Phi2 );				// draw from U(Phi1,Phi2)
-	v[10] = max( v[7] * v[8], v[9] * NW2avg );	// free cash
-	
-	// initial net worth allows financing initial capital and pay wages
-	v[11] = VS( cur3, "_p1" ) * v[5] / m2 + v[10];
-	v[3] += v[11] * ( 1 - Deb20ratio );			// accumulated equity
-	
-	WRITES( cur, "_NW2", v[11] );				// firm initial net worth
-	WRITES( cur, "_Deb2", v[11] * Deb20ratio );	// firm initial debt
-	RECALCS( cur, "_Deb2max" );					// prudential credit limit
-	VS( cur, "_cred2" );						// update available credit
+	double A2 = V( "A2" );						// productivity in sector 2
+	double A2p = V( "A2p" );					// w. avg. potential product.
+	double Deb20ratio = V( "Deb20ratio" );		// bank finance to equity ratio
+	double Eavg = V( "Eavg" );					// average competitiveness
+	double Phi1 = V( "Phi1" );					// lower support for K share
+	double Phi2 = V( "Phi2" );					// upper support for K share
+	double Q2u = V( "Q2u" );					// capacity utilization
+	double c2 = V( "c2" );						// w. avg. planned unit cost
+	double c2e = V( "c2e" );					// w. avg. effective unit cost
+	double iota = V( "iota" );					// desired inventories factor
+	double mu20 = V( "mu20" );					// initial mark-up in sector 2
+	double m2 = V( "m2" );						// machine output per period
+	double p2avg = V( "p2avg" );				// average price
+	double q2avg = V( "q2avg" );				// average quality
+	double u = V( "u" );						// desired capital utilization
+	double w2avg = V( "w2avg" );				// average wage in sector 2
+
+	// add entrant firms (end of period, don't try to sell)
+	for ( ; k > 0; --k )
+	{
+		cur = ADDOBJ( "Firm2" );				// add object, don't recalc in t
+		j = INCR( "lastID2", 1 );				// firm ID
+		ADDHOOKS( cur, FIRM2HK );				// add object hooks
+		ADDEXTS( cur, firm2 );					// allocate extended data
+		WRITES( cur, "_ID2", j );				// save firm ID
+		WRITES( cur, "_t2ent", t );				// save time of entry
+		WRITES( cur, "_life2cycle", 0 );		// mark as pre-operational firm
+		WRITES( cur, "_mu2", mu20 );
+		WRITES( cur, "_p2", p2avg );
+		WRITES( cur, "_q2", q2avg );
+		WRITES( cur, "_E", Eavg );
+		WRITES( cur, "_A2", A2 );
+		WRITES( cur, "_A2p", A2p );
+		WRITES( cur, "_c2", c2 );
+		WRITES( cur, "_c2e", c2e );
+		WRITES( cur, "_Q2u", Q2u );
+		WRITES( cur, "_w2avg", w2avg );
+		WRITES( cur, "_w2realAvg", w2realAvg );
 		
-	// remove empty instances
-	cur6 = SEARCHS( cur, "Vint" );			
-	DELETE( cur6 );
-	cur7 = SEARCHS( cur, "Wrk2" );			
-	DELETE( cur7 );
+		// select associated bank
+		i = VS( FINSECL1, "pickBank" );			// draw bank
+		cur1 = V_EXTS( PARENT, country, bankPtr[ i - 1 ] );// bank object
+		WRITES( cur, "_bank2", i );
+		WRITE_HOOKS( cur, BANK, cur1 );
+		
+		cur2 = ADDOBJS( cur1, "Cli2" );			// add to bank client list
+		WRITES( cur2, "_IDc2", j );				// update object
+		WRITE_SHOOKS( cur2, cur );				// pointer back to client
+		WRITE_HOOKS( cur, BCLIENT, cur2 );		// pointer to bank client list
+		
+		// draw current machine supplier
+		cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );// draw a supplier
+		cur4 = ADDOBJS( cur3, "Cli" );			// add to supplier client list
+		WRITES( cur4, "_IDc", j );				// update object
+		WRITES( cur4, "_tSel", t );
+		
+		cur5 = SEARCHS( cur, "Broch" );			// add to firm brochure list
+		WRITES( cur5, "_IDs", VS( cur3, "_ID1" ) );// update object
+		WRITE_SHOOKS( cur5, cur4 );				// pointer to supplier cli. list
+		WRITE_SHOOKS( cur4, cur5 );				// pointer to client broch. list
+		WRITE_HOOKS( cur, SUPPL, cur5 );		// pointer to current supplier
+		
+		// initial capital
+		v[5] = uniform( Phi1, Phi2 ) * Kavg;	// around average capital
+		v[5] = ceil( v[5] / m2 ) * m2;			// desired cap. rounded to #mach
+		v[6] = u * v[5];						// expected demand for initial K
+		
+		WRITES( cur, "_Kd", v[5] );
+		WRITES( cur, "_D2e", v[6] );
+		
+		// define entrant initial free cash (1 period wages or default minimum)
+		v[7] = ( 1 + iota ) * v[6] * w2avg / VS( cur3, "_Atau" );// desired prod
+		v[8] = uniform( Phi1, Phi2 );           // draw from U(Phi1,Phi2)
+		v[9] = max( v[7], v[8] * NW2avg );		// desired free cash
+		v[9] = max( v[9], NW20u );				// free cash floor
+		
+		// initial net worth allows financing initial capital and pay wages
+		v[10] = VS( cur3, "_p1" ) * v[5] / m2 + v[9];
+		v[3] += v[10] * ( 1 - Deb20ratio );			// accumulated equity
+		
+		WRITES( cur, "_NW2", v[10] );			// firm initial net worth
+		WRITES( cur, "_Deb2", v[10] * Deb20ratio );// firm initial debt
+		RECALCS( cur, "_Deb2max" );				// prudential credit limit
+		VS( cur, "_cred2" );					// update available credit
+			
+		// remove empty instances
+		cur6 = SEARCHS( cur, "Vint" );			
+		DELETE( cur6 );
+		cur7 = SEARCHS( cur, "Wrk2" );			
+		DELETE( cur7 );
+	}
 }
 
 INCR( "F2", v[0] );								// update the number of firms
@@ -445,7 +450,7 @@ EQUATION( "A2" )
 Productivity of consumption-good sector
 */
 v[1] = V( "Q2e" );
-RESULT( v[1] > 0 ? WHTAVE( "_A2", "_Q2e" ) / v[1] : CURRENT )
+RESULT( v[1] > 0 ? WHTAVE( "_A2", "_Q2e" ) / v[1] : AVE( "_A2" ) )
 
 
 EQUATION( "A2p" )
@@ -603,7 +608,8 @@ EQUATION( "Q2u" )
 /*
 Capacity utilization of consumption-good sector
 */
-RESULT( V( "Q2e" ) / V( "Q2p" ) )
+v[1] = V( "Q2p" );
+RESULT( v[1] > 0 ? V( "Q2e" ) / v[1] : 0 )
 
 
 EQUATION( "SI" )
@@ -878,11 +884,26 @@ To be called after market shares are changed in '_f2' and 'entry2exit'
 
 v[1] = SUM( "_f2" );							// add-up market shares
 
+if ( v[1] > 0.9999 && v[1] < 1.0001 )			// ignore rounding errors
+	END_EQUATION( v[1] );
+
 v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )							// rescale to add-up to 1
+
+if ( v[1] > 0 )									// production ok?
+	CYCLE( cur, "Firm2" )						// rescale to add-up to 1
+	{
+		v[0] += v[2] = VS( cur, "_f2" ) / v[1];	// rescaled market share
+		WRITES( cur, "_f2", v[2] );				// save updated m.s.
+	}
+else
 {
-	v[0] += v[2] = VS( cur, "_f2" ) / v[1];		// rescaled market share
-	WRITES( cur, "_f2", v[2] );					// save updated m.s.
+	v[2] = 1 / COUNT( "Firm2" );				// firm fair share
+	
+	CYCLE( cur, "Firm2" )						// rescale to add-up to 1
+	{
+		v[0] += v[2];
+		WRITES( cur, "_f2", v[2] );
+	}
 }
 
 RESULT( v[0] )

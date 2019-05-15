@@ -313,7 +313,7 @@ Financial market parameters (object FinancialMkt)
 ---------------------------
 B = number of heterogeneous banks (>=1)
 Lambda/LambdaChg = multiple of net assets or sales for credit limit (pre/post-change) (>0)
-LambdaMin = credit limit absolute floor (>=0)
+Lambda0 = credit limit initial absolute floor (>=0)
 NWb0 = initial net worth (equity) of banks (>0)
 Sav0 = initial consumer past savings (>=0)
 Ut = target unemployment rate for Central Bank's Taylor rule (>0)

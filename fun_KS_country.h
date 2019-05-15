@@ -507,6 +507,7 @@ switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 // initialize lagged variables depending on parameters
 WRITEL( "G", G0, -1 );
 WRITELS( cur1, "PPI", p10, -1 );
+WRITELS( cur1, "PPI0", p10, -1 );
 WRITELS( cur2, "CPI", p20, -1 );
 WRITELS( cur3, "phi", phiT, -1 );
 WRITELS( cur3, "rDeb", rT, -1 );				// interest rate structure 

@@ -20,8 +20,10 @@ v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW2", 1 ),
 									   VL( "_S2", 1 ) - VL( "_W2", 1 ) );
 		   
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINSECL2, "LambdaMin" ) * VLS( CAPSECL2, "PPI", 1 ) / 
-			( ( 1 + VS( CAPSECL2, "mu1" ) ) / VS( CAPSECL2, "m1" ) ) );
+v[0] = max( v[5], VS( FINSECL2, "Lambda0" ) * VLS( CAPSECL2, "PPI", 1 ) / 
+				  VS( CAPSECL2, "PPI0" ) );
+
+WRITE( "_cred2c", 0 );							// reset constraint for period
 
 RESULT( v[0] )
 		
@@ -400,7 +402,7 @@ if ( v[6] < 0 )									// must finance losses?
 		}
 		else
 		{
-			update_debt2( p, v[9], v[8] );		// take what is possible
+			update_debt2( p, v[8], v[8] );		// take what is possible
 			INCR( "_NW2", v[6] - v[8] );		// let negative NW (bankruptcy)
 		}					
 	}
@@ -1041,10 +1043,6 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 			// remove as previous vintage from next vintage
 			if ( SHOOKS( cur->next ) == cur )
 				WRITE_SHOOKS( cur->next, NULL );
-			
-///////////// TO REMOVE /////////////////
-else PLOG( "\nERROR: broken vintage back link chain" );
-/////////////////////////////////////////				
 						
 			DELETE( cur );					// delete vintage
 
@@ -1079,7 +1077,7 @@ EQUATION( "_L2d" )
 /*
 Labor demand of firm in consumption-good sector
 */
-RESULT( ceil( V( "_Q2" ) / V( "_A2" ) ) )
+RESULT( V( "_life2cycle" ) > 0 ? ceil( V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
 EQUATION( "_L2vac" )
@@ -1478,7 +1476,7 @@ Updated in '_Q2', '_EI', '_SI' and '_Tax2'
 EQUATION_DUMMY( "_cred2c", "" )
 /*
 Credit constraint for firm in consumption-good sector
-Updated in '_Q2', '_EI' and '_SI'
+Updated in '_Deb2max', '_Q2', '_EI' and '_SI'
 */
 
 EQUATION_DUMMY( "_hires2", "hires2" )
