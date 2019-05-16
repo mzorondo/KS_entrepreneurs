@@ -14,14 +14,16 @@ EQUATION( "DebGDP" )
 /*
 Government debt on GDP ratio
 */
-RESULT( VS( GRANDPARENT, "Deb" ) / VS( GRANDPARENT, "GDP" ) )
+v[1] = VS( GRANDPARENT, "GDP" );
+RESULT( v[1] > 0 ? VS( GRANDPARENT, "Deb" ) / v[1] : CURRENT )
 
 
 EQUATION( "DefGDP" )
 /*
 Government deficit on GDP ratio
 */
-RESULT( VS( GRANDPARENT, "Def" ) / VS( GRANDPARENT, "GDP" ) )
+v[1] = VS( GRANDPARENT, "GDP" );
+RESULT( v[1] > 0 ? VS( GRANDPARENT, "Def" ) / v[1] : CURRENT )
 
 
 EQUATION( "GDI" )
@@ -498,6 +500,13 @@ else
 RESULT( v[0] ) 
 
 
+EQUATION( "L2larg" )
+/*
+Number of workers of largest firm in consumption-good sector
+*/
+RESULT( MAXS( CONSECL2, "_L2" ) )
+
+
 EQUATION( "L2v" )
 /*
 Vacancy rate of labor (unfilled positions over labor employed) in 
@@ -625,6 +634,35 @@ if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
 	END_EQUATION( 1 );							// skills = 1
 	
 RESULT( WHTAVES( CONSECL2, "_s2avg", "_f2" ) )
+
+
+EQUATION( "w2avgLarg" )
+/*
+Average wage paid by largest firm in consumption-good sector
+*/
+
+v[0] = v[1] = 0;								// max accumulator
+CYCLES( CONSECL2, cur, "Firm2" )				// scan all firms
+{
+	v[2] = VS( cur, "_w2avg" );
+	v[3] =  VS( cur, "_L2" );
+	
+	if ( v[3] > v[1] )							// largest firm yet?
+	{
+		v[1] = v[3];
+		v[0] = v[2];							// average wage of largest
+	}
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "w2oMin" )
+/*
+Lowest wage offered by a firm in consumption-good sector
+Updated in 'w2oMax'
+*/
+RESULT( MINS( CONSECL2, "_w2o" ) )
 
 
 EQUATION( "w2realPosChg" )
@@ -871,7 +909,15 @@ WRITE( "wMinEmp", v[3] );
 RESULT( v[4] / VS( CONSECL2, "CPI" ) )
 
 
-/*============================ FIRM-LEVEL STATS ==============================*/
+/*============================ AGENT-LEVEL STATS =============================*/
+
+EQUATION( "_A2e" )
+/*
+Effective productivity of firm in consumption-good sector
+*/
+i = V( "_L2" );
+RESULT( i > 0 ? V( "_Q2e" ) / i : CURRENT )
+
 
 EQUATION( "_sT2avg" )
 /*
@@ -919,13 +965,6 @@ else
 	v[0] /= v[1];								// weighthed average
 
 RESULT( v[0] )
-
-
-EQUATION( "_w2realAvg" )
-/*
-Average real wage paid by firm in consumption-good sector
-*/
-RESULT( V( "_w2avg" ) / VS( PARENT, "CPI" ) )
 
 
 EQUATION( "_wReal" )

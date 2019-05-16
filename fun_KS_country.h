@@ -32,13 +32,14 @@ v[0] += VLS( CAPSECL0, "Div1", 1 ) + VLS( CONSECL0, "Div2", 1 ) +
 if ( i == 2 )
 	v[0] *= 1 - v[1];							// apply tax to all
 
-// entry (equity) / exit (net cash) cost/credit incurred by the public (households)
-v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
-
 // government expenditure
 v[0] += V( "G" );
 
-v[2] = MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );// update savings
+// interest on past savings
+MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );// update savings
+
+// entry (equity) / exit (net cash) cost/credit incurred by households
+v[2] = INCR( "SavAcc", - VL( "cEntry", 1 ) + VL( "cExit", 1 ) );
 
 switch ( ( int ) V( "flagCons" ) )				// handle past savings
 {
@@ -46,7 +47,7 @@ switch ( ( int ) V( "flagCons" ) )				// handle past savings
 		break;
 		
 	case 1:												
-		// spend all savings, deducted from entry/exit public costs
+		// spend all savings, deducted from entry/exit public cost/credit
 		v[0] += v[2];
 		WRITE( "SavAcc", 0 );
 		break;
@@ -60,7 +61,7 @@ switch ( ( int ) V( "flagCons" ) )				// handle past savings
 		if ( v[2] <= v[3] )						// fit in limit?
 		{
 			v[0] += v[2];						// yes: use all savings
-			WRITE( "SavAcc", 0);
+			WRITE( "SavAcc", 0 );
 		}
 		else
 		{

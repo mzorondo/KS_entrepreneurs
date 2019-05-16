@@ -38,11 +38,17 @@ RESULT( log( max( VL( "NW1", 1 ), 0 ) + 1 ) - log( VL( "Deb1", 1 ) + 1 ) )
 EQUATION( "entry1exit" )
 /*
 Perform entry and exit of firms in the capital-good sector
+All relevant aggregate variables in sector must be computed before existing
+firms are deleted, so all active firms in period are considered
 */
 
 VS( CONSECL1, "K" );							// ensure canceled orders acct'd
 VS( PARENT, "GDP" );							// ensure markets are closed
 
+double AtauMax = MAX( "_Atau" );				// best machine productivity
+double AtauMin = MIN( "_Atau" );				// worse machine productivity
+double BtauMax = MAX( "_Btau" );				// best productivity in sector 1
+double BtauMin = MIN( "_Btau" );				// worse productivity in s. 1
 double F1 = V( "F1" );							// current number of firms
 double F10 = V( "F10" );						// initial number of firms
 double F1max = V( "F1max" );					// max firms in sector 1
@@ -54,6 +60,7 @@ double n1 = V( "n1" );							// market participation period
 double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond
 double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
+double w1avg = V( "w1avg" );					// average wage in sector 1
 
 h = F1;											// initial number of firms
 vector < bool > quit( h, false );				// vector of firms' quit status
@@ -150,10 +157,6 @@ WRITE( "n1ent", k );
 
 if ( k > 0 )									// are there entering firms?
 {
-	double AtauMax = MAX( "_Atau" );			// best machine productivity
-	double AtauMin = MIN( "_Atau" );			// worse machine productivity
-	double BtauMax = MAX( "_Btau" );			// best productivity in sector 1
-	double BtauMin = MIN( "_Btau" );			// worse productivity in s. 1
 	double Deb10ratio = V( "Deb10ratio" );		// bank finance to equity ratio
 	double Phi3 = V( "Phi3" );					// lower support for NW share
 	double Phi4 = V( "Phi4" );					// upper support for NW share
@@ -162,7 +165,6 @@ if ( k > 0 )									// are there entering firms?
 	double mu1 = V( "mu1" );					// mark-up in sector 1
 	double m1 = V( "m1" );						// worker production scale
 	double x5 = V( "x5" );						// entrant upper advantage
-	double w1avg = V( "w1avg" );				// average wage in sector 1
 
 	// add entrant firms (end of period, don't try to sell)
 	for ( ; k > 0; --k )

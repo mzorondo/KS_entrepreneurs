@@ -459,7 +459,6 @@ Label Root
 			Var: K
 			Var: L2
 			Var: L2d
-			Var: L2larg
 			Var: MC2
 			Var: N
 			Var: NW2
@@ -497,10 +496,9 @@ Label Root
 			Var: retires2
 			Var: sV2avg
 			Var: w2avg
-			Var: w2avgLarg
 			Var: w2oAvg
 			Var: w2oMax
-			Var: w2oMin
+			Var: w2realAvg
 
 		}
 
@@ -574,10 +572,13 @@ Label Root
 				Var: L1v
 				Var: L2ent
 				Var: L2ext
+				Var: L2larg
 				Var: L2v
 				Var: TuAvg
 				Var: V
 				Var: part
+				Var: w2avgLarg
+				Var: w2oMin
 				Var: w2realPosChg
 				Var: w2realPreChg
 				Var: wAvgReal
@@ -929,7 +930,7 @@ Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: LD1max 0 n + n n	0.2
-Param: NW10 0 n + n n	10000
+Param: NW10 0 n + n n	5000
 Param: PPI0 0 n + n n	0
 Param: Phi3 0 n + n n	0.1
 Param: Phi4 0 n + n n	0.9
@@ -1083,7 +1084,6 @@ Var: JO2 0 n + n n
 Var: K 1 s + n n	0
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
-Var: L2larg 0 n + n n
 Var: MC2 1 s + n n	0
 Var: N 1 s + n n	0
 Var: NW2 1 s + n n	0
@@ -1121,10 +1121,9 @@ Var: quits2 0 s + n n
 Var: retires2 0 s + n n
 Var: sV2avg 0 n + n n
 Var: w2avg 1 n + n n	1
-Var: w2avgLarg 0 n + n n
 Var: w2oAvg 1 s + n n	1
 Var: w2oMax 0 n + n n
-Var: w2oMin 0 n + n n
+Var: w2realAvg 0 n + n n
 
 Object: Firm2 C	200
 Param: _ID2 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1298,10 +1297,13 @@ Var: L1ext 0 n + n n
 Var: L1v 0 n + n n
 Var: L2ent 0 n + n n
 Var: L2ext 0 n + n n
+Var: L2larg 0 n + n n
 Var: L2v 0 n + n n
 Var: TuAvg 0 s + n n
 Var: V 0 s + n p
 Var: part 0 s + n n
+Var: w2avgLarg 0 n + n n
+Var: w2oMin 0 n + n n
 Var: w2realPosChg 0 s + n n
 Var: w2realPreChg 0 s + n n
 Var: wAvgReal 0 s + n n
@@ -1322,7 +1324,7 @@ Var: wsMax 0 n + n n
 Var: wsMin 0 n + n n
 
 SIM_NUM 10
-SEED 11
+SEED 1
 MAX_STEP 500
 EQUATION fun_KS.cpp
 MODELREPORT modelreport.html
@@ -2847,7 +2849,7 @@ Parameter_NW10
 Average initial net worth of firm in capital-good sector
 (>=0)
 _INIT_
-All 1 instances equal to 10000.
+All 1 instances equal to 5000.
 END_DESCRIPTION
 
 Parameter_PPI0
@@ -3815,12 +3817,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_L2larg
-Number of workers of largest firm in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_MC2
 Market conditions index for entry in consumption-good sector
 _INIT_
@@ -4048,12 +4044,6 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Variable_w2avgLarg
-Average wage paid by largest firm in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_w2oAvg
 Average wage offered in consumption-good sector
 _INIT_
@@ -4066,8 +4056,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_w2oMin
-Lowest wage offered by a firm in consumption-good sector
+Variable_w2realAvg
+Weighted real average wage paid by firms in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -5114,6 +5104,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_L2larg
+Number of workers of largest firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_L2v
 Vacancy rate of labor in consumption-good sector
 Unfilled positions over labor employed
@@ -5137,6 +5133,18 @@ END_DESCRIPTION
 Variable_part
 Participation rate of the work force
 Employed workers plus looking for jobs over labor force
+_INIT_
+
+END_DESCRIPTION
+
+Variable_w2avgLarg
+Average wage paid by largest firm in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_w2oMin
+Lowest wage offered by a firm in consumption-good sector
 _INIT_
 
 END_DESCRIPTION

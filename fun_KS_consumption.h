@@ -87,12 +87,17 @@ RESULT( log( max( VL( "NW2", 1 ), 0 ) + 1 ) - log( VL( "Deb2", 1 ) + 1 ) )
 EQUATION( "entry2exit" )
 /*
 Perform entry and exit of firms in the consumer-good sector
+All relevant aggregate variables in sector must be computed before existing
+firms are deleted, so all active firms in period are considered
 */
 
 VS( PARENT, "GDP" );							// ensure markets are closed
 SUM( "_D2p" );									// potential demand before chg
 WRITE( "quits2", SUM( "_quits2" ) );			// update before exits
 
+double A2 = V( "A2" );							// productivity in sector 2
+double A2p = V( "A2p" );						// w. avg. potential product.
+double Eavg = V( "Eavg" );						// average competitiveness
 double F2 = V( "F2" );							// current number of firms
 double F20 = V( "F20" );						// initial number of firms
 double F2max = V( "F2max" );					// max firms in sector 2
@@ -102,12 +107,18 @@ double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
 double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "PPI0" );
 												// minimum wealth in sector 2
 double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
+double Q2u = V( "Q2u" );						// capacity utilization
 double f2min = V( "f2min" );					// min market share in sector 2
+double c2 = V( "c2" );							// w. avg. planned unit cost
+double c2e = V( "c2e" );						// w. avg. effective unit cost
 double n2 = V( "n2" );							// market participation period
-double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond.
+double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond
+double p2avg = V( "p2avg" );					// average price
+double q2avg = V( "q2avg" );					// average quality
 double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
-double w2realAvg = AVE( "_w2realAvg" );			// average real wage in sector 2
+double w2avg = V( "w2avg" );					// average wage in sector 2
+double w2realAvg = V( "w2realAvg" );			// average real wage in s. 2
 
 h = F2;											// initial number of firms
 vector < bool > quit( h, false );				// vector of firms' quit status
@@ -216,22 +227,13 @@ WRITE( "n2ent", k );
 
 if ( k > 0 )									// are there entering firms?
 {
-	double A2 = V( "A2" );						// productivity in sector 2
-	double A2p = V( "A2p" );					// w. avg. potential product.
 	double Deb20ratio = V( "Deb20ratio" );		// bank finance to equity ratio
-	double Eavg = V( "Eavg" );					// average competitiveness
 	double Phi1 = V( "Phi1" );					// lower support for K share
 	double Phi2 = V( "Phi2" );					// upper support for K share
-	double Q2u = V( "Q2u" );					// capacity utilization
-	double c2 = V( "c2" );						// w. avg. planned unit cost
-	double c2e = V( "c2e" );					// w. avg. effective unit cost
 	double iota = V( "iota" );					// desired inventories factor
 	double mu20 = V( "mu20" );					// initial mark-up in sector 2
 	double m2 = V( "m2" );						// machine output per period
-	double p2avg = V( "p2avg" );				// average price
-	double q2avg = V( "q2avg" );				// average quality
 	double u = V( "u" );						// desired capital utilization
-	double w2avg = V( "w2avg" );				// average wage in sector 2
 
 	// add entrant firms (end of period, don't try to sell)
 	for ( ; k > 0; --k )
@@ -818,60 +820,32 @@ RESULT( SUM( "_retires2" ) )
 EQUATION( "w2avg" )
 /*
 Weighted average wage paid by firms in consumption-good sector
-Also updates:
-	L2larg: number of workers of largest firm in consumption-good sector
-	w2avgLarg: average wage paid by largest firm in consumption-good sector
 */
-
-v[0] = v[1] = v[2] = 0;							// wage average/max accumulator
-CYCLE( cur, "Firm2" )							// scan all firms
-{
-	v[4] = VS( cur, "_w2avg" );
-	v[5] =  VS( cur, "_L2" );
-	v[0] += v[4] * v[5];
-	
-	if ( v[5] > v[1] )							// largest firm yet?
-	{
-		v[1] = v[5];
-		v[2] = v[4];							// average wage of largest
-	}
-}
-
-v[0] /= V( "L2" );
-WRITE( "L2larg", v[1] );						// save largest worker number
-WRITE( "w2avgLarg", v[2] );						// save largest average wage
-
-RESULT( v[0] )									// compute average
+v[1] = WHTAVE( "_w2avg", "_L2" );
+RESULT( v[1] > 0 ? v[1] / V( "L2" ) : CURRENT )
 
 
 EQUATION( "w2oAvg" )
 /*
-Average wage offered by firms in consumption-good sector
+Weighted average wage offered by firms in consumption-good sector
 */
-RESULT( AVE( "_w2o" ) )							// compute average offered wage
+v[1] = WHTAVE( "_w2o", "_L2d" );
+RESULT( v[1] > 0 ? v[1] / V( "L2d" ) : CURRENT )
 
 
 EQUATION( "w2oMax" )
 /*
 Highest wage offered by a firm in consumption-good sector
-Also updates 'w2oMin'
 */
+RESULT( MAX( "_w2o" ) )
 
-woLisT *offers = & V_EXTS( PARENT, country, firm2wo );// wage offers list
 
-v[0] = 0;										// maximum offer so far
-v[1] = DBL_MAX;									// minimum offer so far
-
-for ( itw = offers->begin( ); itw != offers->end( ); ++itw )
-	if ( itw->offer > v[0] )					// highest so far?
-		v[0] = itw->offer;
-	else
-		if ( itw->offer < v[1] )				// lowest so far?
-			v[1] = itw->offer;
-			
-WRITE( "w2oMin", v[1] );
-
-RESULT( v[0] )
+EQUATION( "w2realAvg" )
+/*
+Weighted real average wage paid by firms in consumption-good sector
+*/
+v[1] = WHTAVE( "_w2realAvg", "_L2" );
+RESULT( v[1] > 0 ? v[1] / V( "L2" ) : CURRENT )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
@@ -959,12 +933,6 @@ RESULT( i )
 /*============================= DUMMY EQUATIONS ==============================*/
 
 
-EQUATION_DUMMY( "L2larg", "" )
-/*
-Number of workers of largest firm in consumption-good sector
-Updated in 'w2avg'
-*/
-
 EQUATION_DUMMY( "n2ent", "entry2exit" )
 /*
 Number of entering firms in consumption-good sector
@@ -975,16 +943,4 @@ EQUATION_DUMMY( "n2ext", "entry2exit" )
 /*
 Number of exiting firms in consumption-good sector
 Updated in 'entry2exit'
-*/
-
-EQUATION_DUMMY( "w2avgLarg", "" )
-/*
-Average wage paid by largest firm in consumption-good sector
-Updated in 'w2avg'
-*/
-
-EQUATION_DUMMY( "w2oMin", "w2oMax" )
-/*
-Lowest wage offered by a firm in consumption-good sector
-Updated in 'w2oMax'
 */

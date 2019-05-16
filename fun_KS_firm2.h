@@ -917,14 +917,6 @@ RESULT( v[0] )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_A2e" )
-/*
-Effective productivity of firm in consumption-good sector
-*/
-i = V( "_L2" );
-RESULT( i > 0 ? V( "_Q2e" ) / i : CURRENT )
-
-
 EQUATION( "_CI" )
 /*
 Canceled investment of firm in consumption-good sector
@@ -1102,7 +1094,7 @@ EQUATION( "_N" )
 Inventories (unsold output) of firm in consumption-good sector
 */
 VS( PARENT, "D2" );								// ensure demand is allocated
-RESULT( CURRENT + max( V( "_Q2e" ) - V( "_D2" ), 0 ) )
+RESULT( CURRENT + V( "_Q2e" ) - V( "_D2" ) )
 
 
 EQUATION( "_Pi2rate" )
@@ -1398,8 +1390,14 @@ CYCLE( cur, "Wrk2" )
 	++i;
 }
 
-
 RESULT( i > 0 ? v[0] / i : VLS( PARENT, "w2avg", 1 ) )
+
+
+EQUATION( "_w2realAvg" )
+/*
+Average real wage paid by firm in consumption-good sector
+*/
+RESULT( V( "_w2avg" ) / VS( PARENT, "CPI" ) )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
