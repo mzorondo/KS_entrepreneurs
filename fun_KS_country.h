@@ -35,20 +35,15 @@ if ( i == 2 )
 // government expenditure
 v[0] += V( "G" );
 
-// interest on past savings
-MULT( "SavAcc", 1 + VS( FINSECL0, "rD" ) );// update savings
-
-// entry (equity) / exit (net cash) cost/credit incurred by households
-v[2] = INCR( "SavAcc", - VL( "cEntry", 1 ) + VL( "cExit", 1 ) );
-
-switch ( ( int ) V( "flagCons" ) )				// handle past savings
+// handle accumulated forced savings from the past
+switch ( ( int ) V( "flagCons" ) )
 {
 	case 0:										// ignore unfilled past demand
 		break;
 		
 	case 1:												
 		// spend all savings, deducted from entry/exit public cost/credit
-		v[0] += v[2];
+		v[0] += V( "SavAcc" );
 		WRITE( "SavAcc", 0 );
 		break;
 		
@@ -56,6 +51,7 @@ switch ( ( int ) V( "flagCons" ) )				// handle past savings
 	default:
 		// slow spend of unfulfilled past consumption is necessary to avoid
 		// economy overheating, so recover up to a limit of current consumption
+		v[2] = V( "SavAcc" );					// accumulated forced savings
 		v[3] = v[0] * V( "Crec" );				// max recover limit
 		
 		if ( v[2] <= v[3] )						// fit in limit?
@@ -115,6 +111,21 @@ else
 		}
 	}
 }
+
+RESULT( v[0] )
+
+
+EQUATION( "SavAcc" )
+/*
+Accumulated nominal consumption from previous periods (forced savings)
+Also updated in 'C', 'Sav'
+*/
+
+// apply interest to the savings balance
+v[0] = CURRENT * ( 1 + VS( FINSECL0, "rD" ) );// update savings
+
+// add entry (equity) / exit (net cash) cost/credit incurred by households
+v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
 
 RESULT( v[0] )
 
@@ -182,7 +193,8 @@ Residual nominal consumption in period (forced savings in currency terms)
 // unfilled demand=forced savings
 v[0] = V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
 
-INCR( "SavAcc", v[0] );							// update accumulated
+V( "SavAcc" );									// ensure up-to-date before
+INCR( "SavAcc", v[0] );							// updating accumulated
 
 RESULT( v[0] )
 
@@ -452,6 +464,8 @@ double NW10 = VS( cur1, "NW10" );				// average initial capital
 double NW20 = VS( cur2, "NW20" );				// average initial capital
 double Phi1 = VS( cur2, "Phi1" );				// lower support for capital share
 double Phi2 = VS( cur2, "Phi2" );				// upper support for capital share
+double Phi3 = VS( cur1, "Phi3" );				// lower support for wealth share
+double Phi4 = VS( cur1, "Phi4" );				// upper support for wealth share
 double b0 = VS( cur2, "b" );					// pre-change payback
 double d1 = VS( cur1, "d1" );					// dividend share of profits s.1
 double d2 = VS( cur2, "d2" );					// dividend share of profits s.2
@@ -572,7 +586,9 @@ CYCLES( cur1, cur, "Firm1" )
 {
 	ADDHOOKS( cur, FIRM1HK );					// add object hooks
 
-	v[7] = RND * NW10;							// net wealth
+	// initial net wealth
+	v[6] = Phi3 + RND * ( Phi4 - Phi3 );		// firm random multiple on avg
+	v[7] = v[6] * NW10;							// net wealth
 	
 	WRITES( cur, "_ID1", k );
 	WRITELS( cur, "_f1", f10, -1 );
@@ -751,12 +767,6 @@ RESULT( 1 )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
-
-EQUATION_DUMMY( "SavAcc", "" )
-/*
-Accumulated nominal consumption from previous periods (forced savings)
-Updated in 'C', 'Sav'
-*/
 
 EQUATION_DUMMY( "cEntry", "" )
 /*

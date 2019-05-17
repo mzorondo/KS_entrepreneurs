@@ -30,6 +30,8 @@ if ( V( "_tVint" ) > t - VS( GRANDPARENT, "eta" ) )	// still in technical life?
 		 VS( cur, "_p1" ) / VS( GRANDPARENT, "m2" ) / v[2] > VS( GRANDPARENT, "b" ) )
 		END_EQUATION( 0 );						// nothing to scrap		
 }
+else
+	WRITE( "_endVint", 1 );						// mark as end of life
 
 RESULT( V( "_nVint" ) )							// scrap all machines in vintage
 

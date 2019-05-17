@@ -156,6 +156,13 @@ Total banking sector net worth (liquid assets)
 RESULT( SUM( "_NWb" ) )									// sum-up banks net worth
 
 
+EQUATION( "PiB" )
+/*
+Total banking sector profits (losses)
+*/
+RESULT( SUM( "_PiB" ) )
+
+
 EQUATION( "cScores" )
 /*
 Adjust the pecking order of firms according to the bank credit scores

@@ -576,15 +576,15 @@ double w1avg = VS( CAPSECL1, "w1avg" );
 
 double HH1 = VS( SECSTAL1, "HH1" );
 double HP1 = VS( SECSTAL1, "HP1" );
-double Imi = VS( SECSTAL1, "Imi" );
-double Inn = VS( SECSTAL1, "Inn" );
+double imi = VS( SECSTAL1, "imi" );
+double inn = VS( SECSTAL1, "inn" );
 double Pi1 = VS( SECSTAL1, "Pi1" );
 double S1 = VS( SECSTAL1, "S1" );
 double age1avg = VS( SECSTAL1, "age1avg" );
 double cred1c = VS( SECSTAL1, "cred1c" );
 
 double nonNeg[ ] = { D1, Deb1, Div1, JO1, L1, L1d, L1rd, Q1, Q1e, Tax1, W1, 
-					 fires1, hires1, quits1, retires1, HH1, HP1, Imi, Inn, S1, 
+					 fires1, hires1, quits1, retires1, HH1, HP1, imi, inn, S1, 
 					 age1avg, cred1c };
 double posit[ ] = { A1, F1, PPI, sT1min, w1avg };
 double finite[ ] = { NW1, entry1exit, Pi1 };
@@ -594,8 +594,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // innovation, productivity
-LOG( "\n  ^^ (t=%d) Inn=%g Imi=%g A1=%.3g D1=%.3g Q1=%.3g Q1e=%.3g", 
-	 t, Inn, Imi, A1, D1, Q1, Q1e );
+LOG( "\n  ^^ (t=%d) inn=%g Imi=%g A1=%.3g D1=%.3g Q1=%.3g Q1e=%.3g", 
+	 t, inn, imi, A1, D1, Q1, Q1e );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );

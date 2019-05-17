@@ -77,6 +77,7 @@ Label Root
 			Var: DivB
 			Var: Gbail
 			Var: NWb
+			Var: PiB
 			Var: cScores
 			Var: phi
 			Var: r
@@ -203,8 +204,6 @@ Label Root
 				Var: _Deb1max
 				Var: _Div1
 				Var: _HC
-				Var: _Imi
-				Var: _Inn
 				Var: _L1
 				Var: _L1d
 				Var: _L1rd
@@ -220,6 +219,8 @@ Label Root
 				Var: _c1
 				Var: _cred1c
 				Var: _f1
+				Var: _imi
+				Var: _inn
 				Var: _p1
 				Var: _qc1
 
@@ -266,7 +267,6 @@ Label Root
 			Var: Deb1
 			Var: Div1
 			Var: F1
-			Var: Inn
 			Var: JO1
 			Var: L1
 			Var: L1d
@@ -274,16 +274,20 @@ Label Root
 			Var: MC1
 			Var: NW1
 			Var: PPI
+			Var: Pi1
 			Var: Q1
 			Var: Q1e
+			Var: S1
 			Var: Tax1
 			Var: W1
+			Var: entry1
 			Var: entry1exit
+			Var: exit1
 			Var: dA1b
 			Var: fires1
 			Var: hires1
-			Var: n1ent
-			Var: n1ext
+			Var: imi
+			Var: inn
 			Var: quits1
 			Var: retires1
 			Var: sT1min
@@ -316,6 +320,7 @@ Label Root
 
 					Param: _Avint
 					Param: _IDvint
+					Param: _endVint
 					Param: _nVint
 					Param: _tVint
 					Param: _toUseVint
@@ -447,27 +452,34 @@ Label Root
 			Var: A2
 			Var: A2p
 			Var: B2
+			Var: CI
 			Var: CPI
 			Var: Deb2
 			Var: Div2
 			Var: D2
 			Var: D2e
 			Var: Eavg
+			Var: EI
 			Var: F2
+			Var: I
 			Var: Inom
 			Var: JO2
 			Var: K
+			Var: Kd
 			Var: L2
 			Var: L2d
 			Var: MC2
 			Var: N
 			Var: NW2
+			Var: Pi2
 			Var: Pi2rateAvg
 			Var: Q2
+			Var: Q2d
 			Var: Q2e
 			Var: Q2p
 			Var: Q2u
 			Var: SI
+			Var: S2
 			Var: Tax2
 			Var: W2
 			Var: c2
@@ -475,7 +487,9 @@ Label Root
 			Var: dCPI
 			Var: dCPIb
 			Var: dNnom
+			Var: entry2
 			Var: entry2exit
+			Var: exit2
 			Var: f2critChg
 			Var: f2posChg
 			Var: fires2
@@ -483,8 +497,6 @@ Label Root
 			Var: l2avg
 			Var: l2max
 			Var: l2min
-			Var: n2ent
-			Var: n2ext
 			Var: oldVint
 			Var: p2avg
 			Var: p2max
@@ -530,24 +542,13 @@ Label Root
 				Var: Bfail
 				Var: BadDeb
 				Var: BadDebAcc
-				Var: CI
-				Var: EI
 				Var: HHb
 				Var: HH1
 				Var: HH2
 				Var: HPb
 				Var: HP1
 				Var: HP2
-				Var: I
-				Var: Imi
-				Var: Kd
 				Var: Loans
-				Var: Pi1
-				Var: Pi2
-				Var: PiB
-				Var: Q2d
-				Var: S1
-				Var: S2
 				Var: age1avg
 				Var: age2avg
 				Var: cred1c
@@ -814,6 +815,7 @@ Var: Depo 1 s + n n	0
 Var: DivB 0 n + n n
 Var: Gbail 1 s + n n	0
 Var: NWb 0 s + n n
+Var: PiB 0 s + n n
 Var: cScores 0 n + n n
 Var: phi 1 s + n n	0
 Var: r 0 s + n n
@@ -930,7 +932,7 @@ Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: LD1max 0 n + n n	0.2
-Param: NW10 0 n + n n	5000
+Param: NW10 0 n + n n	1000
 Param: PPI0 0 n + n n	0
 Param: Phi3 0 n + n n	0.1
 Param: Phi4 0 n + n n	0.9
@@ -958,7 +960,6 @@ Var: D1 0 s + n n
 Var: Deb1 1 s + n n	0
 Var: Div1 0 n + n n
 Var: F1 1 s + n n	0
-Var: Inn 0 s + n n
 Var: JO1 0 n + n n
 Var: L1 1 s + n n	0
 Var: L1d 0 s + n n
@@ -966,16 +967,20 @@ Var: L1rd 0 s + n n
 Var: MC1 1 s + n n	0
 Var: NW1 1 s + n n	0
 Var: PPI 1 s + n n	1
+Var: Pi1 0 s + n n
 Var: Q1 0 s + n n
 Var: Q1e 0 s + n n
+Var: S1 0 s + n n
 Var: Tax1 0 n + n n
 Var: W1 0 s + n n
+Var: entry1 0 s + n n
 Var: entry1exit 0 n + n n
+Var: exit1 0 s + n n
 Var: dA1b 1 s + n n	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
-Var: n1ent 0 s + n n
-Var: n1ext 0 s + n n
+Var: imi 0 s + n n
+Var: inn 0 s + n n
 Var: quits1 0 s + n n
 Var: retires1 0 s + n n
 Var: sT1min 1 n + n n	1
@@ -995,8 +1000,6 @@ Var: _Deb1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _Deb1max 0 n + n n
 Var: _Div1 0 n + n n
 Var: _HC 0 n + n n
-Var: _Imi 0 n + n n
-Var: _Inn 0 n + n n
 Var: _L1 0 n + n n
 Var: _L1d 0 n + n n
 Var: _L1rd 0 n + n n
@@ -1012,6 +1015,8 @@ Var: _W1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _c1 0 n + n n
 Var: _cred1c 0 n + n n
 Var: _f1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _imi 0 n + n n
+Var: _inn 0 n + n n
 Var: _p1 0 n + n n
 Var: _qc1 1 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 
@@ -1032,7 +1037,7 @@ Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
 Param: K0 0 n + n n	800
-Param: NW20 0 n + n n	5000
+Param: NW20 0 n + n n	1000
 Param: Phi1 0 n + n n	0.1
 Param: Phi2 0 n + n n	0.9
 Param: b 0 n + n n	9
@@ -1072,27 +1077,34 @@ Func: firm2maps 0 n + n n
 Var: A2 1 s + n n	1
 Var: A2p 0 s + n n
 Var: B2 0 s + n n
+Var: CI 0 s + n n
 Var: CPI 4 s + n n	1	1	1	1
 Var: Deb2 1 s + n n	0
 Var: Div2 0 n + n n
 Var: D2 0 s + n n
 Var: D2e 0 s + n n
-Var: Eavg 1 n + n n	1
+Var: Eavg 1 s + n n	1
+Var: EI 0 s + n n
 Var: F2 1 s + n n	0
+Var: I 0 s + n n
 Var: Inom 0 s + n n
 Var: JO2 0 n + n n
 Var: K 1 s + n n	0
+Var: Kd 0 s + n n
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
 Var: MC2 1 s + n n	0
 Var: N 1 s + n n	0
 Var: NW2 1 s + n n	0
+Var: Pi2 0 s + n n
 Var: Pi2rateAvg 1 n + n n	0
 Var: Q2 0 s + n n
+Var: Q2d 0 s + n n
 Var: Q2e 0 s + n n
 Var: Q2p 0 s + n n
 Var: Q2u 1 s + n n	0
 Var: SI 0 s + n n
+Var: S2 0 s + n n
 Var: Tax2 0 n + n n
 Var: W2 0 s + n n
 Var: c2 0 s + n n
@@ -1100,16 +1112,16 @@ Var: c2e 0 s + n n
 Var: dCPI 1 s + n n	0
 Var: dCPIb 1 s + n n	0
 Var: dNnom 0 s + n n
+Var: entry2 0 s + n n
 Var: entry2exit 0 n + n n
+Var: exit2 0 s + n p
 Var: f2critChg 1 n + n n	0
 Var: f2posChg 1 s + n p	0
 Var: fires2 0 s + n n
 Var: hires2 0 s + n n
-Var: l2avg 1 s + n n	0
+Var: l2avg 0 s + n n
 Var: l2max 1 n + n n	0
 Var: l2min 1 n + n n	0
-Var: n2ent 0 s + n n
-Var: n2ext 0 s + n n
 Var: oldVint 1 n + n n	1
 Var: p2avg 0 s + n n
 Var: p2max 0 n + n n
@@ -1198,6 +1210,7 @@ Param: _IDs 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 Object: Vint C	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _Avint 0 n + n n	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
 Param: _IDvint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Param: _endVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _nVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _tVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Param: _toUseVint 0 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -1259,24 +1272,13 @@ Var: Bda 0 s + n n
 Var: Bfail 0 s + n n
 Var: BadDeb 0 s + n n
 Var: BadDebAcc 0 n + n n
-Var: CI 0 s + n n
-Var: EI 0 s + n n
 Var: HHb 0 s + n n
 Var: HH1 0 s + n n
 Var: HH2 0 s + n n
 Var: HPb 0 s + n n
 Var: HP1 0 s + n n
 Var: HP2 0 s + n n
-Var: I 0 s + n n
-Var: Imi 0 s + n n
-Var: Kd 0 s + n n
 Var: Loans 0 s + n n
-Var: Pi1 0 s + n n
-Var: Pi2 0 s + n n
-Var: PiB 0 s + n n
-Var: Q2d 0 s + n n
-Var: S1 0 s + n n
-Var: S2 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
 Var: cred1c 0 s + n n
@@ -1323,7 +1325,7 @@ Var: wsLogSD 0 n + n n
 Var: wsMax 0 n + n n
 Var: wsMin 0 n + n n
 
-SIM_NUM 10
+SIM_NUM 30
 SEED 1
 MAX_STEP 500
 EQUATION fun_KS.cpp
@@ -2122,6 +2124,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_PiB
+Bank profits (before tax)
+_INIT_
+
+END_DESCRIPTION
+
 Variable_cScores
 Adjust the pecking order of firms according to the bank creditworthiness ranking
 _INIT_
@@ -2849,7 +2857,7 @@ Parameter_NW10
 Average initial net worth of firm in capital-good sector
 (>=0)
 _INIT_
-All 1 instances equal to 5000.
+All 1 instances equal to 1000.
 END_DESCRIPTION
 
 Parameter_PPI0
@@ -2999,7 +3007,7 @@ All 1 instances equal to 0.3.
 END_DESCRIPTION
 
 Function_f1rescale
-Rescale market shares in capital-good sector to ensure adding to 1
+Rescale market shares in consumption-good sector to ensure adding to 1
 _INIT_
 
 END_DESCRIPTION
@@ -3032,12 +3040,6 @@ Variable_F1
 Number of firms in capital-good sector
 _INIT_
 All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_Inn
-Number of firms that successfully innovate in capital-good sector
-_INIT_
-
 END_DESCRIPTION
 
 Variable_JO1
@@ -3082,6 +3084,12 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_Pi1
+Total profits of capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Q1
 Total planned real output (orders) of capital-good sector
 _INIT_
@@ -3090,6 +3098,12 @@ END_DESCRIPTION
 
 Variable_Q1e
 Total effective real output of capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_S1
+Total sales of capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3106,8 +3120,20 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_entry1
+Rate of entering firms in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_entry1exit
 Perform the entry and exit process in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_exit1
+Rate of exiting firms in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3131,14 +3157,14 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_n1ent
-Number of entering firms in capital-good sector
+Variable_imi
+Number of firms that successfully imitate in capital-good sector
 _INIT_
 
 END_DESCRIPTION
 
-Variable_n1ext
-Number of exiting firms in capital-good sector
+Variable_inn
+Number of firms that successfully innovate in capital-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3254,18 +3280,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable__Imi
-Imitation success (1) or failure (0) for firm in capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable__Inn
-Innovation success (1) or failure (0) for firm in capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable__L1
 Labor employed by firm in capital-good sector
 _INIT_
@@ -3354,6 +3368,18 @@ Variable__f1
 Market share of firm in capital-good sector
 _INIT_
 All 20 instances equal to 0.
+END_DESCRIPTION
+
+Variable__imi
+Imitation success (1) or failure (0) for firm in capital-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable__inn
+Innovation success (1) or failure (0) for firm in capital-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable__p1
@@ -3472,7 +3498,7 @@ Parameter_NW20
 Average initial net worth of firm in consumption-good sector
 (>=0)
 _INIT_
-All 1 instances equal to 5000.
+All 1 instances equal to 1000.
 END_DESCRIPTION
 
 Parameter_Phi1
@@ -3743,6 +3769,12 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_CI
+Total canceled investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_CPI
 Consumer price index
 _INIT_
@@ -3780,10 +3812,22 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Variable_EI
+Total expansion investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_F2
 Number of firms in consumption-good sector
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_I
+Total (real) investment in consumption-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable_Inom
@@ -3803,6 +3847,12 @@ Total capital accumulated by firms in consumption-good sector
 (after new machine orders are delivered)
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Kd
+Total desired capital stock of firms in consumption-good sector
+_INIT_
+
 END_DESCRIPTION
 
 Variable_L2
@@ -3835,6 +3885,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Pi2
+Total profits of consumer-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_Pi2rateAvg
 Weighted average profit rate in consumption-good sector
 Weighted by market share
@@ -3844,6 +3900,12 @@ END_DESCRIPTION
 
 Variable_Q2
 Total planned output before labor/financial constraints in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_Q2d
+Total desired real output of consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3868,6 +3930,12 @@ END_DESCRIPTION
 
 Variable_SI
 Total substitution investment in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
+Variable_S2
+Total sales of consumption-good sector
 _INIT_
 
 END_DESCRIPTION
@@ -3915,14 +3983,26 @@ _INIT_
 
 END_DESCRIPTION
 
+Variable_entry2
+Rate of entering firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_entry2exit
 Perform the entry and exit process in consumption-good sector
 _INIT_
 
 END_DESCRIPTION
 
+Variable_exit2
+Rate of exiting firms in consumption-good sector
+_INIT_
+
+END_DESCRIPTION
+
 Variable_f2critChg
-Threshold 'f2trdChg' for joint market share of post-change firms () met once?
+Threshold 'f2trdChg' for joint market share of post-change firms
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -3962,18 +4042,6 @@ Variable_l2min
 Minimum unfilled demand of a firm in consumption-good sector
 _INIT_
 All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_n2ent
-Number of entering firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_n2ext
-Number of exiting firms in consumption-good sector
-_INIT_
-
 END_DESCRIPTION
 
 Variable_oldVint
@@ -4506,6 +4574,12 @@ _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION
 
+Parameter__endVint
+Flag (=1) for technical end-of-life vintage
+_INIT_
+All 200 instances equal to 0.
+END_DESCRIPTION
+
 Parameter__nVint
 Number of machines in the vintage
 _INIT_
@@ -4873,18 +4947,6 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_CI
-Total canceled investment in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_EI
-Total expansion investment in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_HHb
 Normalized Herfindahl-Hirschman concentration index for the banking sector
 _INIT_
@@ -4921,62 +4983,8 @@ _INIT_
 
 END_DESCRIPTION
 
-Variable_I
-Total (real) investment in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Imi
-Number of firms that successfully imitate in capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Kd
-Total desired capital stock of firms in consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
 Variable_Loans
 Total banking sector loans (not defaulted)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Pi1
-Total profits of capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Pi2
-Total profits of consumer-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_PiB
-Bank profits (before tax)
-_INIT_
-
-END_DESCRIPTION
-
-Variable_Q2d
-Total desired real output of consumption-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_S1
-Total sales of capital-good sector
-_INIT_
-
-END_DESCRIPTION
-
-Variable_S2
-Total sales of consumption-good sector
 _INIT_
 
 END_DESCRIPTION

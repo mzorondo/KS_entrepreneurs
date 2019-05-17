@@ -31,8 +31,8 @@ EQUATION( "GDI" )
 Gross domestic income (real terms)
 */
 RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
-		  VS( SECSTAL2, "Pi1" ) + VS( SECSTAL2, "Pi2" ) + 
-		  VS( SECSTAL2, "PiB" ) + VS( GRANDPARENT, "G" ) - 
+		  VS( CAPSECL2, "Pi1" ) + VS( CONSECL2, "Pi2" ) + 
+		  VS( FINSECL2, "PiB" ) + VS( GRANDPARENT, "G" ) - 
 		  VS( GRANDPARENT, "Tax" ) + 
 		  VS( CAPSECL2, "PPI" ) * VS( CONSECL2, "SI" ) / VS( CONSECL2, "m2" ) ) / 
 		  VS( CONSECL2, "CPI" ) )
@@ -125,13 +125,6 @@ VS( FINSECL2, "NWb" );							// make sure it is updated
 RESULT( SUMS( FINSECL2, "_Loans" ) )
 
 
-EQUATION( "PiB" )
-/*
-Total banking sector profits (losses)
-*/
-RESULT( SUMS( FINSECL2, "_PiB" ) )
-
-
 EQUATION( "TC" )
 /*
 Total credit supply provided by banks to firms.
@@ -178,13 +171,6 @@ CYCLES( CAPSECL2, cur, "Firm1" )
 RESULT( v[0] )	
 
 
-EQUATION( "Imi" )
-/*
-Imitation successes in capital-good sector
-*/
-RESULT( SUMS( CAPSECL2, "_Imi" ) )
-
-
 EQUATION( "L1ent" )
 /*
 Entry rate of labor (hires over labor employed) in capital-good sector
@@ -224,20 +210,6 @@ else
 	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
-
-
-EQUATION( "Pi1" )
-/*
-Total profits of capital-good sector
-*/
-RESULT( SUMS( CAPSECL2, "_Pi1" ) )
-
-
-EQUATION( "S1" )
-/*
-Total sales of capital-good sector
-*/
-RESULT( SUMS( CAPSECL2, "_S1" ) )
 
 
 EQUATION( "age1avg" )
@@ -416,20 +388,6 @@ CYCLES( CONSECL2, cur, "Firm2" )
 RESULT( i )
 
 
-EQUATION( "CI" )
-/*
-Total canceled investment in consumption-good sector
-*/
-RESULT( SUMS( CONSECL2, "_CI" ) )	
-
-
-EQUATION( "EI" )
-/*
-Total expansion investment in consumption-good sector
-*/
-RESULT( SUMS( CONSECL2, "_EI" ) )	
-
-
 EQUATION( "HH2" )
 /*
 Normalized Herfindahl-Hirschman index for consumption-good sector
@@ -460,20 +418,6 @@ CYCLES( CONSECL2, cur, "Firm2" )
 	v[0] += fabs( VLS( cur, "_f2", 1 ) - VS( cur, "_f2" ) );// sum share changes
 
 RESULT( v[0] )	
-
-
-EQUATION( "I" )
-/*
-Total (real) investment in consumption-good sector
-*/
-RESULT( VS( CONSECL2, "SI" ) + V( "EI" ) )	
-
-
-EQUATION( "Kd" )
-/*
-Total desired capital stock of firms in consumption-good sector
-*/
-RESULT( SUMS( CONSECL2, "_Kd" ) )
 
 
 EQUATION( "L2ent" )
@@ -522,27 +466,6 @@ else
 	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
-
-
-EQUATION( "Pi2" )
-/*
-Total profits of consumer-good sector
-*/
-RESULT( SUMS( CONSECL2, "_Pi2" ) )
-
-
-EQUATION( "Q2d" )
-/*
-Total desired real output of consumption-good sector
-*/
-RESULT( SUMS( CONSECL2, "_Q2d" ) )
-
-
-EQUATION( "S2" )
-/*
-Total sales of consumption-good sector
-*/
-RESULT( SUMS( CONSECL2, "_S2" ) )
 
 
 EQUATION( "age2avg" )

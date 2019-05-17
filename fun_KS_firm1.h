@@ -16,59 +16,55 @@ Productivity of the current vintage of machines when employed for production.
 Also updates '_Btau'.
 */
 
-v[0] = VL( "_Btau", 1 );						// previous period productivity
-v[1] = V( "_RD" );								// R&D expenditure in period
-v[2] = VS( PARENT, "xi" );						// share of R&D for innovation
-v[3] = VS( PARENT, "zeta1" );					// weight of R&D in innov. prob. 
-v[4] = VS( PARENT, "zeta2" );					// weight of R&D in imit. prob. 
+double Btau = VL( "_Btau", 1 );					// previous period productivity
+double RD = V( "_RD" );							// R&D expenditure in period
+double xi = VS( PARENT, "xi" );					// share of R&D for innovation
 
-// innovation process
-v[5] = 1 - exp( - v[3] * v[2] * v[1] );			// innovation success probab.
+// innovation process (success probability)
+v[1] = 1 - exp( - VS( PARENT, "zeta1" ) * xi * RD );
 
-if ( bernoulli( v[5] ) )						// innovation succeeded?
+if ( bernoulli( v[1] ) )						// innovation succeeded?
 {
-	v[6] = VS( PARENT, "x1inf" );				// lower beta inno. draw support 
-	v[7] = VS( PARENT, "x1sup" );				// upper beta inno. draw support 
-	v[8] = VS( PARENT, "alpha1" );				// beta distrib. alpha parameter
-	v[9] = VS( PARENT, "beta1" );				// beta distrib. beta parameter
+	double x1inf = VS( PARENT, "x1inf" );		// lower beta inno. draw support 
+	double x1sup = VS( PARENT, "x1sup" );		// upper beta inno. draw support 
+	double alpha1 = VS( PARENT, "alpha1" );		// beta distrib. alpha parameter
+	double beta1 = VS( PARENT, "beta1" );		// beta distrib. beta parameter
 	
 	// new final productivity (A) from innovation
-	v[10] = CURRENT * ( 1 + v[6] + beta( v[8], v[9] ) * ( v[7] - v[6] ) );
+	v[2] = CURRENT * ( 1 + x1inf + beta( alpha1, beta1 ) * ( x1sup - x1inf ) );
 	
 	// new production productivity (B) from innovation
-	v[11] = v[0] * ( 1 + v[6] + beta( v[8], v[9] ) * ( v[7] - v[6] ) );
-		
-	v[12] = v[10] * v[11];						// combined meta-productivity
+	v[3] = Btau * ( 1 + x1inf + beta( alpha1, beta1 ) * ( x1sup - x1inf ) );
 }
 else
-	v[10] = v[11] = v[12] = 0;					// innovation failure
+	v[2] = v[3] = 0;									// innovation failure
 
-// imitation process
-v[13] = 1 - exp( - v[4] * ( 1 - v[2] ) * v[1] );// imitation success probability
+// imitation process (success probability)
+v[4] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * RD ); 
 
-if ( bernoulli( v[13] ) )						// imitation succeeded?
+if ( bernoulli( v[4] ) )						// imitation succeeded?
 {
 	k = VS( PARENT, "F1" );						// number of firms in sector 1
 	dblVecT imiProb( k );						// vector for tech distance
 	
-	v[14] = i = 0;								// inverse distance/firm accum.
+	v[5] = i = 0;								// inverse distance/firm accum.
 	CYCLES( PARENT, cur, "Firm1" )				// 1st run: abs. inv. distance
 		if ( cur == p )
 			imiProb[ i++ ] = 0;					// can't self-imitate
 		else
 		{
-			v[15] = sqrt( max( pow( VLS( cur, "_Btau", 1 ) - v[0], 2 ) +
+			v[6] = sqrt( max( pow( VLS( cur, "_Btau", 1 ) - Btau, 2 ) +
 							   pow( VLS( cur, "_Atau", 1 ) - CURRENT, 2 ), 0 ) );
-			v[14] += imiProb[ i++ ] = ( v[15] > 0 ) ? 1 / v[15] : 0;
+			v[5] += imiProb[ i++ ] = ( v[6] > 0 ) ? 1 / v[6] : 0;
 		}
 
-	if ( v[14] > 0 )
+	if ( v[5] > 0 )
 	{
-		v[16] = i = 0;							// probabilities/firm accum.
+		v[7] = i = 0;							// probabilities/firm accum.
 		CYCLES( PARENT, cur, "Firm1" )			// 2nd run: cumulative imi. prob.
 		{
-			v[16] += imiProb[ i ] / v[14];		// normalize to add up to 1
-			imiProb[ i++ ] = v[16];
+			v[7] += imiProb[ i ] / v[5];		// normalize to add up to 1
+			imiProb[ i++ ] = v[7];
 		}
 			
 		// draw a firm to imitate according to the distance probabilities
@@ -78,62 +74,56 @@ if ( bernoulli( v[13] ) )						// imitation succeeded?
 		{
 			cur = TSEARCHS( PARENT, "Firm1", j + 1 );// get pointer to firm
 			
-			v[17] = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
-			v[18] = VLS( cur, "_Btau", 1 );
-			v[19] = v[17] * v[18];				// and meta-productivity
+			v[8] = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
+			v[9] = VLS( cur, "_Btau", 1 );
 		}
 		else
-			v[17] = v[18] = v[19] = 0;			// imitation failure
+			v[8] = v[9] = 0;					// imitation failure
 	}
 	else
-		v[17] = v[18] = v[19] = 0;				// imitation failure
+		v[8] = v[9] = 0;						// imitation failure
 }
 else
-	v[17] = v[18] = v[19] = 0;					// imitation failure
+	v[8] = v[9] = 0;							// imitation failure
 
-// select the best option between the three options
-v[20] = CURRENT;								// current machine productivities
-v[21] = v[0];
-v[22] = v[20] * v[21];							// and meta-productivity
+// select best option between the three options (current/innovation/imitation)
+v[0] = CURRENT;									// current technology
+v[10] = Btau;
+v[11] = v[12] = 0;
 
-if ( v[12] > v[22] || v[19] > v[22] )			// superior meta-prod. found?
+if ( v[2] > v[0] && v[3] > v[10] )				// is innovation better?
 {
-	if ( v[12] > v[19] )						// pick best between inn./imi.
-	{
-		v[20] = v[10];
-		v[21] = v[11];
-		WRITE( "_Inn", 1 );						// innovation succeeded
-		WRITE( "_Imi", 0 );						// not imitation
-	}
-	else
-	{
-		v[20] = v[17];
-		v[21] = v[18];
-		WRITE( "_Imi", 1 );						// imitation succeeded
-		WRITE( "_Inn", 0 );						// not innovation
-	}
+	v[0] = v[2];								// new Atau
+	v[10] = v[3];								// new Btau
+	v[11] = 1;									// innovation succeeded
+	v[12] = 0;									// no imitation
 }
-else
+
+if ( v[8] > v[0] && v[9] > v[10] )				// is imitation better (yet)?
 {
-	WRITE( "_Inn", 0 );							// no innovation
-	WRITE( "_Imi", 0 );							// or imitation
+	v[0] = v[8];
+	v[10] = v[9];
+	v[11] = 0;									// no innovation
+	v[12] = 1;									// imitation succeeded
 }
+
+WRITE( "_Btau", v[10] );
+WRITE( "_inn", v[11] );
+WRITE( "_imi", v[12] );
 
 // add entry to the map of vintage productivity and skill
 i = V( "_ID1" );								// firm ID
 j = VNT( t, i );								// vintage ID
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// learning mode
 if ( h == 0 || h == 2 )							// no learning by using
-	v[23] = 1;									// maximum skills
+	v[13] = 1;									// maximum skills
 else
-	v[23] = VS( PARENT, "sigma" );
+	v[13] = VS( PARENT, "sigma" );
 
-WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVp, v[23] );
-WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVavg, v[23] );
+WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVp, v[13] );
+WRITE_EXTS( GRANDPARENT, country, vintProd[ j ].sVavg, v[13] );
 
-WRITE( "_Btau", v[21] );
-
-RESULT( v[20] )
+RESULT( v[0] )
 
 
 EQUATION( "_Deb1max" )
@@ -581,18 +571,6 @@ Dividends paid by firm in capital-good sector
 Updated in '_Tax1'
 */
 
-EQUATION_DUMMY( "_Imi", "" )
-/*
-Imitation success (1) or failure (0) for firm in capital-good sector
-Updated in '_Atau'
-*/
-
-EQUATION_DUMMY( "_Inn", "" )
-/*
-Innovation success (1) or failure (0) for firm in capital-good sector
-Updated in '_Atau'
-*/
-
 EQUATION_DUMMY( "_NW1", "" )
 /*
 Net wealth (free cash) of firm in capital-good sector
@@ -603,6 +581,18 @@ EQUATION_DUMMY( "_cred1c", "" )
 /*
 Credit constraint for firm in capital-good sector
 Updated in '_Deb1max', '_Q1'
+*/
+
+EQUATION_DUMMY( "_imi", "" )
+/*
+Imitation success (1) or failure (0) for firm in capital-good sector
+Updated in '_Atau'
+*/
+
+EQUATION_DUMMY( "_inn", "" )
+/*
+Innovation success (1) or failure (0) for firm in capital-good sector
+Updated in '_Atau'
 */
 
 EQUATION_DUMMY( "_qc1", "cScores" )

@@ -95,6 +95,11 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 SUM( "_D2p" );									// potential demand before chg
 WRITE( "quits2", SUM( "_quits2" ) );			// update before exits
 
+V( "CI" ); V( "Deb2" ); V( "Div2" ); V( "D2e" );// ensure aggregates in sector
+V( "I" ); V( "JO2" ); V( "K" ); V( "Kd" );		// computed before entry/exit
+V( "N" ); V( "NW2" ); V( "Pi2" ); V( "Q2d" ); V( "S2" ); V( "f2posChg" );
+V( "l2avg" ); V( "l2max" ); V( "l2min" ); V( "oldVint" ); V( "w2oAvg" );
+
 double A2 = V( "A2" );							// productivity in sector 2
 double A2p = V( "A2p" );						// w. avg. potential product.
 double Eavg = V( "Eavg" );						// average competitiveness
@@ -104,6 +109,8 @@ double F2max = V( "F2max" );					// max firms in sector 2
 double F2min = V( "F2min" );					// min firms in sector 2
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
+double MC2 = V( "MC2" );						// market conditions in sector 2
+double MC2_1 = VL( "MC2", 1 );					// market conditions in sector 2
 double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "PPI0" );
 												// minimum wealth in sector 2
 double NW2avg = WHTAVE( "_NW2", "_f2" );		// w. average wealth in sector 2
@@ -204,11 +211,10 @@ CYCLE_SAFE( cur, "Firm2" )
 }
 
 // compute the potential number of entrants
-v[5] = VL( "MC2", 1 );
-v[6] = ( v[5] == 0 ) ? 0 : V( "MC2" ) / v[5] - 1;// change in market conditions
+v[5] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;// change in market conditions
 
 k = max( 0, ceil( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
-						 omicron * min( max( v[6], x2inf ), x2sup ) ) ) );
+						 omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= min( RND * Fstick * ( ( F2 - j ) / F20 - 1 ) * F20, k );
@@ -222,8 +228,8 @@ if ( F2 + k > F2max )
 
 v[0] = k - j;									// net number of entrants
 
-WRITE( "n2ext", j );
-WRITE( "n2ent", k );
+WRITE( "exit2", j / F2 );
+WRITE( "entry2", k / F2 );
 
 if ( k > 0 )									// are there entering firms?
 {
@@ -384,7 +390,6 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 	EXEC_EXTS( itw->firm, firm2, appl, clear );	// clear application queue
 }
 
-V( "w2oMax" );									// ensure it's computed
 offers->clear( );								// clear offers set
 
 RESULT( i * k )
@@ -470,6 +475,13 @@ Total bonuses paid by firms in consumption-good sector
 RESULT( SUM( "_B2" ) )
 
 
+EQUATION( "CI" )
+/*
+Total canceled investment in consumption-good sector
+*/
+RESULT( SUM( "_CI" ) )	
+
+
 EQUATION( "CPI" )
 /*
 Consumer price index
@@ -513,11 +525,25 @@ CYCLE( cur, "Firm2" )
 RESULT( v[0] )
 
 
+EQUATION( "EI" )
+/*
+Total expansion investment in consumption-good sector
+*/
+RESULT( SUM( "_EI" ) )	
+
+
 EQUATION( "F2" )
 /*
 Number of firms in consumption-good sector
 */
 RESULT( COUNT( "Firm2" ) )
+
+
+EQUATION( "I" )
+/*
+Total (real) investment in consumption-good sector
+*/
+RESULT( V( "SI" ) + V( "EI" ) )	
 
 
 EQUATION( "Inom" )
@@ -540,6 +566,13 @@ Total capital accumulated by firms in consumption-good sector
 After new machine orders are delivered
 */
 RESULT( SUM( "_K" ) )
+
+
+EQUATION( "Kd" )
+/*
+Total desired capital stock of firms in consumption-good sector
+*/
+RESULT( SUM( "_Kd" ) )
 
 
 EQUATION( "L2" )
@@ -571,6 +604,13 @@ Total net wealth (free cash) of firms in consumption-good sector
 RESULT( SUM( "_NW2" ) )
 
 
+EQUATION( "Pi2" )
+/*
+Total profits of consumer-good sector
+*/
+RESULT( SUM( "_Pi2" ) )
+
+
 EQUATION( "Pi2rateAvg" )
 /*
 Average (weighted by market share) profit rate of firm in consumption-good 
@@ -590,6 +630,13 @@ EQUATION( "Q2" )
 Total planned output before labor/financial constraints in consumption-good sector
 */
 RESULT( SUM( "_Q2" ) )
+
+
+EQUATION( "Q2d" )
+/*
+Total desired real output of consumption-good sector
+*/
+RESULT( SUM( "_Q2d" ) )
 
 
 EQUATION( "Q2e" )
@@ -612,6 +659,13 @@ Capacity utilization of consumption-good sector
 */
 v[1] = V( "Q2p" );
 RESULT( v[1] > 0 ? V( "Q2e" ) / v[1] : 0 )
+
+
+EQUATION( "S2" )
+/*
+Total sales of consumption-good sector
+*/
+RESULT( SUM( "_S2" ) )
 
 
 EQUATION( "SI" )
@@ -711,8 +765,6 @@ EQUATION( "f2posChg" )
 Joint market share hold by all firms of post-change type in consumption-good 
 sector
 */
-
-V( "entry2exit" );								// ensure m.s. are final
 
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )
@@ -932,15 +984,14 @@ RESULT( i )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-
-EQUATION_DUMMY( "n2ent", "entry2exit" )
+EQUATION_DUMMY( "entry2", "entry2exit" )
 /*
-Number of entering firms in consumption-good sector
+Rate of entering firms in consumption-good sector
 Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "n2ext", "entry2exit" )
+EQUATION_DUMMY( "exit2", "entry2exit" )
 /*
-Number of exiting firms in consumption-good sector
+Rate of exiting firms in consumption-good sector
 Updated in 'entry2exit'
 */

@@ -745,7 +745,7 @@ Selected machine supplier by firm in consumption-good sector
 Also set firm 'hook' pointers to supplier firm object
 */
 
-VS( CAPSECL2, "Inn" );							// ensure innovation is done
+VS( CAPSECL2, "inn" );							// ensure innovation is done
 
 cur = NULL;
 v[1] = DBL_MAX;									// supplier price/cost ratio
@@ -1010,37 +1010,40 @@ if ( v[2] + v[3] > v[4] )
 if ( v[4] >= v[2] )								// if K to be subst. is canceled
 	k = 0;
 else
-	k = floor( ( v[2] - v[4] ) / v[1] );		// number of machines to subst.
+	k = floor( ( v[2] - v[4] ) / v[1] );		// number of machines substit'd
 
 j = t + 1;										// oldest vintage so far
 h = 0;											// oldest vintage ID
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
 	i = VS( cur, "_RS" );						// number of machines to scrap
+	v[5] = VS( cur, "_endVint" );				// end of technical life flag
 	
-	if ( i > 0 && k > 0 )						// something and more to scrap?
+	// something and more to scrap or end-of-life vintage?
+	if ( ( i > 0 && k > 0 ) || v[5] == 1 )
 	{
-		if ( i > k )							// more than needed?
+		if ( i > k && v[5] != 1 )				// more than needed?
 		{
 			i -= k;								// just reduce vintage
 			k = 0;								// scrapping done
 			WRITES( cur, "_nVint", i );		
 		}
 		else
-		{
-			// move all workers out from this vintage
-			CYCLES( cur, cur1, "WrkV" )
-				WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
-			
-			// remove as previous vintage from next vintage
-			if ( SHOOKS( cur->next ) == cur )
-				WRITE_SHOOKS( cur->next, NULL );
-						
-			DELETE( cur );					// delete vintage
+			if ( cur->next != NULL )			// don't remove last vintage
+			{
+				// move all workers out from this vintage
+				CYCLES( cur, cur1, "WrkV" )
+					WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
+				
+				// remove as previous vintage from next vintage
+				if ( SHOOKS( cur->next ) == cur )
+					WRITE_SHOOKS( cur->next, NULL );
+							
+				DELETE( cur );					// delete vintage
 
-			k -= i;							// update to do scrapping
-			continue;						// don't consider for old vintage
-		}
+				k -= i;							// update to do scrapping
+				continue;						// don't consider for old vint.
+			}
 	}
 	
 	i = VS( cur, "_tVint" );					// time of vintage install

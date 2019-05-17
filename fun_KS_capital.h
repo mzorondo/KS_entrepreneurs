@@ -45,6 +45,9 @@ firms are deleted, so all active firms in period are considered
 VS( CONSECL1, "K" );							// ensure canceled orders acct'd
 VS( PARENT, "GDP" );							// ensure markets are closed
 
+V( "D1" ); V( "Div1" ); V( "Deb1" ); V( "NW1" );// ensure aggregates in sector
+V( "Pi1" ); V( "Q1" ); V( "S1" );				// computed before entry/exit
+
 double AtauMax = MAX( "_Atau" );				// best machine productivity
 double AtauMin = MIN( "_Atau" );				// worse machine productivity
 double BtauMax = MAX( "_Btau" );				// best productivity in sector 1
@@ -54,6 +57,8 @@ double F10 = V( "F10" );						// initial number of firms
 double F1max = V( "F1max" );					// max firms in sector 1
 double F1min = V( "F1min" );					// min firms in sector 1
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
+double MC1 = V( "MC1" );						// market conditions in sector 1
+double MC1_1 = VL( "MC1", 1 );					// market conditions in sector 1
 double NW10u = V( "NW10" ) * V( "PPI" ) / V( "PPI0" );// minimum wealth in s. 1
 double NW1avg = WHTAVE( "_NW1", "_f1" );		// w. average wealth in sector 1
 double n1 = V( "n1" );							// market participation period
@@ -134,11 +139,10 @@ CYCLE_SAFE( cur, "Firm1" )
 }
 
 // compute the potential number of entrants
-v[5] = VL( "MC1", 1 );
-v[6] = ( v[5] == 0 ) ? 0 : V( "MC1" ) / v[5] - 1;// change in market conditions
+v[5] = ( MC1_1 == 0 ) ? 0 : MC1 / MC1_1 - 1;// change in market conditions
 
 k = max( 0, ceil( F1 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
-						 omicron * min( max( v[6], x2inf ), x2sup ) ) ) );
+						 omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= min( RND * Fstick * ( ( F1 - j ) / F10 - 1 ) * F10, k );
@@ -152,8 +156,8 @@ if ( F1 + k > F1max )
 
 v[0] = k - j;									// net number of entrants
 
-WRITE( "n1ext", j );
-WRITE( "n1ent", k );
+WRITE( "exit1", j / F1 );
+WRITE( "entry1", k / F1 );
 
 if ( k > 0 )									// are there entering firms?
 {
@@ -288,7 +292,6 @@ Start the labor market hiring all workers needed in capital-good sector
 V( "fires1" );									// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
 VS( LABSUPL1, "appl" );							// and applications are done
-VS( CONSECL1, "w2oAvg" );						// ensure firms have set offers
 
 k = VS( LABSUPL1, "Lscale" );					// labor scaling
 
@@ -369,12 +372,21 @@ Number of firms in capital-good sector
 RESULT( COUNT( "Firm1" ) )
 
 
-EQUATION( "Inn" )
+EQUATION( "imi" )
+/*
+Imitation successes in capital-good sector
+*/
+SUM( "_Atau" );									// ensure innovation is done
+VS( CONSECL1, "sV2avg" );						// ensure vintage skills updt'd
+RESULT( SUM( "_imi" ) )
+
+
+EQUATION( "inn" )
 /*
 Innovation successes in capital-good sector
 */
-SUM( "_Atau" );									// ensure innovation is done
-RESULT( SUM( "_Inn" ) )
+V( "imi" );										// ensure innovation is done
+RESULT( SUM( "_inn" ) )
 
 
 EQUATION( "L1" )
@@ -408,6 +420,13 @@ Total net wealth (free cash) of firms in capital-good sector
 RESULT( SUM( "_NW1" ) )
 
 
+EQUATION( "Pi1" )
+/*
+Total profits of capital-good sector
+*/
+RESULT( SUM( "_Pi1" ) )
+
+
 EQUATION( "PPI" )
 /*
 Producer price index
@@ -428,6 +447,13 @@ EQUATION( "Q1e" )
 Total effective real output (orders) of capital-good sector
 */
 RESULT( SUM( "_Q1e" ) )
+
+
+EQUATION( "S1" )
+/*
+Total sales of capital-good sector
+*/
+RESULT( SUM( "_S1" ) )
 
 
 EQUATION( "Tax1" )
@@ -587,14 +613,14 @@ RESULT( v[0] )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "n1ent", "entry1exit" )
+EQUATION_DUMMY( "entry1", "entry1exit" )
 /*
-Number of entering firms in capital-good sector
+Rate of entering firms in capital-good sector
 Updated in 'entry1exit'
 */
 
-EQUATION_DUMMY( "n1ext", "entry1exit" )
+EQUATION_DUMMY( "exit1", "entry1exit" )
 /*
-Number of exiting firms in capital-good sector
+Rate of exiting firms in capital-good sector
 Updated in 'entry1exit'
 */
