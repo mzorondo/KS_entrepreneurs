@@ -23,10 +23,10 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Firm-level variables to use
-firmVar <- c( "_A2", "_Q2", "_dQ2", "_w2realAvg", "_s2avg", "_postChg",
-              "_Q2e", "_L2", "_f2e" )
-addFirmVar <- c( "normO2", "normA2", "normRW2", "normSK2", "normO2grow", "normA2grow",
-                 "normRW2grow", "normSK2grow", "f2", "A2d", "lA2", "lrwAvg2" )
+firmVar <- c( "_A2", "_Q2e", "_w2realAvg", "_s2avg", "_postChg", "_L2", "_f2" )
+addFirmVar <- c( "growth2", "normO2", "normA2", "normRW2", "normSK2", "normO2grow",
+                 "normA2grow", "normRW2grow", "normSK2grow", "f2l", "A2d", "lA2",
+                 "lrwAvg2" )
 sector <- "( Consumption-goods sector )"
 
 # Temporary data file suffix
@@ -140,20 +140,20 @@ readExp <- function( exper ) {
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
       # clean size vector
-      size2 <- as.vector( mc[ i, "size2", , m ] )
-      size2 <- size2[ is.finite( size2 ) ]
-      size2 <- size2[ size2 >= 1 ]
-      mean.size2 <- mean( size2, na.rm = TRUE )
+      Q2e <- as.vector( mc[ i, "Q2e", , m ] )
+      Q2e <- Q2e[ is.finite( Q2e ) ]
+      Q2e <- Q2e[ Q2e >= 1 ]
+      mean.Q2e <- mean( Q2e, na.rm = TRUE )
 
       A2 <- as.vector( mc[ i, "A2", , m ] )
       A2 <- A2[ is.finite( A2 ) ]
       A2 <- A2[ A2 >= 1 ]
       mean.A2 <- mean( A2, na.rm = TRUE )
 
-      rwAvg2 <- as.vector( mc[ i, "rwAvg2", , m ] )
-      rwAvg2 <- rwAvg2[ is.finite( rwAvg2 ) ]
-      rwAvg2 <- rwAvg2[ rwAvg2 > 0 ]
-      mean.rwAvg2 <- mean( rwAvg2, na.rm = TRUE )
+      w2realAvg <- as.vector( mc[ i, "w2realAvg", , m ] )
+      w2realAvg <- w2realAvg[ is.finite( w2realAvg ) ]
+      w2realAvg <- w2realAvg[ w2realAvg > 0 ]
+      mean.w2realAvg <- mean( w2realAvg, na.rm = TRUE )
 
       s2avg <- as.vector( mc[ i, "s2avg", , m ] )
       s2avg <- s2avg[ is.finite( s2avg ) ]
@@ -165,32 +165,32 @@ readExp <- function( exper ) {
       tot2 <- tot2[ tot2 > 0 ]
       sum.tot2 <- sum( tot2, na.rm = TRUE )
 
-      if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
+      if( ! is.finite( mean.Q2e ) ) mean.Q2e <- 0
       if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
-      if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
+      if( ! is.finite( mean.w2realAvg ) ) mean.w2realAvg <- 0
       if( ! is.finite( mean.s2avg ) ) mean.s2avg <- 0
       if( ! is.finite( sum.tot2 ) ) sum.tot2 <- 0
 
       for( j in 1 : nFirms ){            # and all firms (instances)
 
         # Take care of entrants' first period and other data problems to avoid artifacts
-        if( is.na( mc[ i, "size2", j, m ] ) || mc[ i, "size2", j, m ] < 1 ||
+        if( is.na( mc[ i, "Q2e", j, m ] ) || mc[ i, "Q2e", j, m ] < 1 ||
             is.na( mc[ i, "A2", j, m ] ) || mc[ i, "A2", j, m ] < 1 ||
-            is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "w2realAvg", j, m ] ) || mc[ i, "w2realAvg", j, m ] <= 0 ||
             is.na( mc[ i, "s2avg", j, m ] ) || mc[ i, "s2avg", j, m ] <= 0 ||
-            is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "Q2e", j, m ] ) ||
-            is.na( mc[ i, "L2", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
+            is.na( mc[ i, "postChg", j, m ] ) || is.na( mc[ i, "Q2e", j, m ] ) ||
+            is.na( mc[ i, "L2", j, m ] ) || is.na( mc[ i, "postChg", j, m ] ) ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
           next
         }
 
         # Normalization of key variables using the period average size
-        if( mean.size2 != 0 )
-          mc[ i, "normO2", j, m ] <- mc[ i, "size2", j, m ] / mean.size2
+        if( mean.Q2e != 0 )
+          mc[ i, "normO2", j, m ] <- mc[ i, "Q2e", j, m ] / mean.Q2e
         if( mean.A2 != 0 )
           mc[ i, "normA2", j, m ] <- mc[ i, "A2", j, m ] / mean.A2
-        if( mean.rwAvg2 != 0 )
-          mc[ i, "normRW2", j, m ] <- mc[ i, "rwAvg2", j, m ] / mean.rwAvg2
+        if( mean.w2realAvg != 0 )
+          mc[ i, "normRW2", j, m ] <- mc[ i, "w2realAvg", j, m ] / mean.w2realAvg
         if( mean.s2avg != 0 )
           mc[ i, "normSK2", j, m ] <- mc[ i, "s2avg", j, m ] / mean.s2avg
 
@@ -200,18 +200,20 @@ readExp <- function( exper ) {
           mc[ i, "lA2", j, m ] <- log( mc[ i, "Q2e", j, m ] / mc[ i, "L2", j, m ] )
 
           if( sum.tot2 > 0 )
-            mc[ i, "f2", j, m ] <- mc[ i, "L2", j, m ] / sum.tot2
+            mc[ i, "f2l", j, m ] <- mc[ i, "L2", j, m ] / sum.tot2
         }
 
         # wage x productivity regression extra variable
-        if( mc[ i, "rwAvg2", j, m ] > 0 )
-          mc[ i, "lrwAvg2", j, m ] <- log( mc[ i, "rwAvg2", j, m ] )
+        if( mc[ i, "w2realAvg", j, m ] > 0 )
+          mc[ i, "lrwAvg2", j, m ] <- log( mc[ i, "w2realAvg", j, m ] )
 
         # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
-          if( is.finite( mc[ i - 1, "size2", j, m ] ) ) {
+          if( is.finite( mc[ i - 1, "Q2e", j, m ] ) ) {
 
             # Size, normalized sales and productivity growth
+            mc[ i, "growth2", j, m ] <- log( mc[ i, "Q2e", j, m ] ) -
+                                                log( mc[ i - 1, "Q2e", j, m ] )
             mc[ i, "normO2grow", j, m ] <- log( mc[ i, "normO2", j, m ] ) -
                                                 log( mc[ i - 1, "normO2", j, m ] )
             mc[ i, "normA2grow", j, m ] <- log( mc[ i, "normA2", j, m ] ) -
@@ -325,7 +327,7 @@ warmUp <- 300       # number of "warm-up" time steps
 nTstat <- -1        # last period to consider for statistics (-1=all)
 csBeg  <- 300       # beginning step for cross-section regressions and DN decomposition
 csEnd  <- 307       # last step for cross-section regressions and DN decomposition
-fShare <- "f2"      # share variable to use in decomposition ("f2"=labor/"f2e"=output)
+fShare <- "f2l"     # share variable to use in decomposition ("f2l"=labor/"f2"=output)
 prdWnd <- 8         # FHK productivity decomposition rolling window period
 csJump <- 4         # jump between multi-step cross-section regressions
 ekOrd  <- 4         # Epanechnikov kernel order on non-parametric regression
@@ -449,9 +451,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      oData <- logNA( mc[ TmaskStat, "size2", , l ] )
+      oData <- logNA( mc[ TmaskStat, "Q2e", , l ] )
       Adata <- logNA( mc[ TmaskStat, "A2", , l ] )
-      wData <- logNA( mc[ TmaskStat, "rwAvg2", , l ] )
+      wData <- logNA( mc[ TmaskStat, "w2realAvg", , l ] )
       sData <- logNA( mc[ TmaskStat, "s2avg", , l ] )
       gData <- mc[ TmaskStat, "growth2", , l ]
       ngData <- mc[ TmaskStat, "normO2grow", , l ]

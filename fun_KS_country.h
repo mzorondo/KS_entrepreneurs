@@ -159,14 +159,14 @@ EQUATION( "Def" )
 Government current deficit (negative if superavit)
 */
 
-// force debt update, as it may have been already updated in 'C'
-RECALC( "Deb" );					
-
 // interest paid on public debt
 v[1] = VLS( FINSECL0, "r", 1 ) * VL( "Deb", 1 );		
 
 // interest paid by central bank on bank reserves
 v[2] = VLS( FINSECL0, "rRes", 1 ) * VLS( FINSECL0, "Depo", 1 );
+
+// force debt update, as it may have been already updated in 'C'
+RECALC( "Deb" );					
 
 RESULT( V( "G" ) + v[1] + v[2] + VLS( FINSECL0, "Gbail", 1 ) - VL( "Tax", 1 ) )
 
@@ -225,21 +225,7 @@ EQUATION( "dAb" )
 Notional overall productivity (bounded) rate of change
 Used for wages adjustment only
 */
-
-v[1] = V( "mLim" );								// multiple to define limits
-
-for ( v[0] = i = 0; i < 4; ++i )
-{
-	v[2] = VL( "A", i + 1 );
-	v[3] = VL( "A", i ) / v[2] - 1;
-	
-	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
-	v[3] = max( v[3], - v[1] * v[2] );
-	
-	v[0] += v[3] / 4;							// compute moving average
-}
-
-RESULT( v[0] )
+RESULT( mov_avg_bound( p, "A", V( "mLim" ) ) )
 
 
 EQUATION( "dGDP" )
@@ -319,7 +305,7 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
 	}
 	
-	LOG( "\n ========================\n  Regime changed (t=%d)\n ========================", t );
+	LOG( "\n Regime changed (t=%d)", t );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
@@ -475,6 +461,7 @@ double m2 = VS( cur2, "m2" );					// machine output per period
 double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double nu = VS( cur1, "nu" );					// R&D share of revenue
+double n1 = VS( cur1, "n1" );					// maximum time without clients
 double u = VS( cur2, "u" );						// desired capital utilization
 double B = VS( cur3, "B" );						// number of banks
 double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
@@ -494,7 +481,7 @@ double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
 double f10 = 1 / F10;							// initial market share sector 1
 double f20 = 1 / F20;							// initial market share sector 2
 double p20 = 1 + mu20;							// initial price sector 2
-double RD0 = nu * p10 * F20 / F10;				// initial R&D
+double RD0 = max( n1 * nu * p10 * F20 / F10, 1 );// initial R&D
 double D20 = ( ( V( "flagTax" ) ? 1 - V( "tr" ) : 1 ) * LS0 +
 			   d2 * F20 * mu20 * K0 / 2 + 
 			   d1 * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
@@ -588,7 +575,7 @@ CYCLES( cur1, cur, "Firm1" )
 
 	// initial net wealth
 	v[6] = Phi3 + RND * ( Phi4 - Phi3 );		// firm random multiple on avg
-	v[7] = v[6] * NW10;							// net wealth
+	v[7] = max( RD0, v[6] * NW10 );				// net wealth
 	
 	WRITES( cur, "_ID1", k );
 	WRITELS( cur, "_f1", f10, -1 );

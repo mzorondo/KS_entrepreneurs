@@ -175,7 +175,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Government bank bail-out expenditure"
     units[[ stat ]] <- "Government costs to bail-out banks over GDP"
-    temp <- mcData[[k]][ TmaskStat, "GbailB", ] / mcData[[k]][ TmaskStat, "GDP", ]
+    temp <- mcData[[k]][ TmaskStat, "Gbail", ] / mcData[[k]][ TmaskStat, "GDP", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -362,7 +362,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Workers tenure"
     units[[ stat ]] <- "Average employment time in same firm (periods)"
-    temp <- mcData[[ k ]][ TmaskStat, "tenure", ]
+    temp <- mcData[[ k ]][ TmaskStat, "TeAvg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -401,7 +401,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Wages spread"
     units[[ stat ]] <- "Standard deviation of log wages"
-    temp <- mcData[[ k ]][ TmaskStat, "wSD", ]
+    temp <- mcData[[ k ]][ TmaskStat, "wLogSD", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -489,7 +489,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Innovation"
     units[[ stat ]] <- "Innovating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "Inn", ]
+    temp <- mcData[[ k ]][ TmaskStat, "inn", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -502,7 +502,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Imitation"
     units[[ stat ]] <- "Imitating firms share in sector 1"
-    temp <- mcData[[ k ]][ TmaskStat, "Imi", ]
+    temp <- mcData[[ k ]][ TmaskStat, "imi", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -515,7 +515,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Market concentration"
     units[[ stat ]] <- "Stadardized Herfindahl-Hirschman index in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "H2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "HH2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -528,7 +528,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Mark-ups"
     units[[ stat ]] <- "Weighted average mark-up in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "Mu2avg", ]
+    temp <- mcData[[ k ]][ TmaskStat, "mu2avg", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -541,8 +541,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Net entry of firms"
     units[[ stat ]] <- "Net entries in both markets"
-    temp <- mcData[[ k ]][ TmaskStat, "n1ent", ] - mcData[[ k ]][ TmaskStat, "n1ext", ] +
-      mcData[[ k ]][ TmaskStat, "n2ent", ] - mcData[[ k ]][ TmaskStat, "n2ext", ]
+    temp <- mcData[[ k ]][ TmaskStat, "entry1", ] - mcData[[ k ]][ TmaskStat, "exit1", ] +
+      mcData[[ k ]][ TmaskStat, "entry2", ] - mcData[[ k ]][ TmaskStat, "exit2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )
@@ -566,9 +566,15 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
 
   # ---- Build experiments statistics table and performance comparison chart ----
 
-  table.stats <- statsTb[ , , 1 ]
+  if( nExp > 1 ) {
+    table.stats <- statsTb[ , , 1 ]
+    perf.comp <- statsTb[ , 1, 1 ]
+  } else {
+    table.stats <- statsTb
+    perf.comp <- statsTb[ , 1 ]
+  }
+
   table.names <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
-  perf.comp <- statsTb[ , 1, 1 ]
   perf.names <- c( "Baseline[1]" )
 
   # Print whisker plots for each statistics
@@ -576,36 +582,62 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
   for( stat in 1 : numStats ) {
 
     # find max/mins for all experiments
-    LowLim <- Inf
-    upLim <- -Inf
-    for( k in 1 : nExp ) {
-      if( conf[ stat, 1, k ] < LowLim )
-        lowLim <- conf[ stat, 1, k ]
-      if( conf[ stat, 2, k ] > upLim )
-        upLim <- conf[ stat, 2, k ]
+    if ( nExp > 1 ) {
+      LowLim <- Inf
+      upLim <- -Inf
+      for( k in 1 : nExp ) {
+        if( conf[ stat, 1, k ] < LowLim )
+          lowLim <- conf[ stat, 1, k ]
+        if( conf[ stat, 2, k ] > upLim )
+          upLim <- conf[ stat, 2, k ]
+      }
+    } else {
+      lowLim <- conf[ stat, 1 ]
+      upLim <- conf[ stat, 2 ]
     }
+
     upLim <- upLim + ( upLim - lowLim )
     lowLim <- lowLim - ( upLim - lowLim )
 
     # build the outliers vectors
     outVal <- outGrp <- vector( "numeric" )
-    for( k in 1 : nExp ) {
-      if( length( out[[ stat, k ]] ) == 0 )
-        next
-      outliers <- vector( "numeric" )
-      for( i in 1 : length( out[[ stat, k ]] ) ) {
-        if( out[[ stat, k ]][ i ] < upLim &&
-            out[[ stat, k ]][ i ] > lowLim )
-          outliers <- append( outliers, out[[ stat, k ]][ i ] )
+    if ( nExp > 1 ) {
+      for( k in 1 : nExp ) {
+        if( length( out[[ stat, k ]] ) == 0 )
+          next
+        outliers <- vector( "numeric" )
+        for( i in 1 : length( out[[ stat, k ]] ) ) {
+          if( out[[ stat, k ]][ i ] < upLim &&
+              out[[ stat, k ]][ i ] > lowLim )
+            outliers <- append( outliers, out[[ stat, k ]][ i ] )
+        }
+        if( length( outliers ) > 0 ) {
+          outVal <- append( outVal, outliers )
+          outGrp <- append( outGrp, rep( k, length( outliers ) ) )
+        }
       }
-      if( length( outliers ) > 0 ) {
-        outVal <- append( outVal, outliers )
-        outGrp <- append( outGrp, rep( k, length( outliers ) ) )
+    } else {
+      if( length( out[[ stat ]] ) != 0 ) {
+        outliers <- vector( "numeric" )
+        for( i in 1 : length( out[[ stat ]] ) ) {
+          if( out[[ stat ]][ i ] < upLim &&
+              out[[ stat ]][ i ] > lowLim )
+            outliers <- append( outliers, out[[ stat ]][ i ] )
+        }
+        if( length( outliers ) > 0 ) {
+          outVal <- append( outVal, outliers )
+          outGrp <- append( outGrp, rep( k, length( outliers ) ) )
+        }
       }
     }
 
-    listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
+    if ( nExp > 1 ) {
+      listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
                     out = outVal, group = outGrp, names = legends )
+    } else {
+      listBp <- list( stats = statsBp[ stat, ], n = n[ stat ], conf = conf[ stat, ],
+                      out = outVal, group = outGrp, names = legends )
+    }
     title <- names[[ stat ]]
     subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
                                             .( nSize ), " / period = ", .( warmUpStat + 1 ), " - ",
@@ -622,7 +654,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
 
     # Create 2D stats table and performance comparison table
 
-    for(k in 2 : nExp){
+    for( k in 2 : nExp ){
 
       # Stats table
       table.stats <- cbind( table.stats, statsTb[ , , k ] )

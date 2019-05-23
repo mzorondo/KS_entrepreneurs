@@ -27,11 +27,11 @@ if ( t == 1 )
 v[1] = V( "testCtIni" );
 v[2] = V( "testCtEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
@@ -167,11 +167,11 @@ Set the time range in 'testFtIni' and 'testFtEnd'
 v[1] = V( "testFtIni" );
 v[2] = V( "testFtEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
@@ -288,11 +288,11 @@ Set the time range in 'testLtIni' and 'testLtEnd'
 v[1] = V( "testLtIni" );
 v[2] = V( "testLtEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
@@ -516,11 +516,11 @@ Set the time range in 'test1StIni' and 'test1StEnd'
 v[1] = V( "test1StIni" );
 v[2] = V( "test1StEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
@@ -660,11 +660,11 @@ Set the time range in 'test2StIni' and 'test2StEnd'
 v[1] = V( "test2StIni" );
 v[2] = V( "test2StEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
@@ -886,11 +886,11 @@ static FILE *firms1 = NULL;						// output file pointer
 v[1] = V( "test1tIni" );
 v[2] = V( "test1tEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 v[3] = V( "test1idIni" );
 v[4] = V( "test1idEnd" );
@@ -1049,11 +1049,11 @@ static FILE *firms2 = NULL;						// output file pointer
 v[1] = V( "test2tIni" );
 v[2] = V( "test2tEnd" );
 
-if ( t < v[1] )
-	END_EQUATION( 0 )
-
-if ( t == v[2] )
+if ( t >= v[2] )
 	PARAMETER;									// compute for the last time
+
+if ( t < v[1] || v[2] == 0 )
+	END_EQUATION( 0 )
 
 v[3] = V( "test2idIni" );
 v[4] = V( "test2idEnd" );

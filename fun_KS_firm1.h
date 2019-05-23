@@ -91,7 +91,7 @@ v[0] = CURRENT;									// current technology
 v[10] = Btau;
 v[11] = v[12] = 0;
 
-if ( v[2] > v[0] && v[3] > v[10] )				// is innovation better?
+if ( v[2] * v[3] > v[0] * v[10] )				// is innovation better?
 {
 	v[0] = v[2];								// new Atau
 	v[10] = v[3];								// new Btau
@@ -99,7 +99,7 @@ if ( v[2] > v[0] && v[3] > v[10] )				// is innovation better?
 	v[12] = 0;									// no imitation
 }
 
-if ( v[8] > v[0] && v[9] > v[10] )				// is imitation better (yet)?
+if ( v[8] * v[9] > v[0] * v[10] )				// is imitation better (yet)?
 {
 	v[0] = v[8];
 	v[10] = v[9];
@@ -261,23 +261,17 @@ EQUATION( "_RD" )
 R&D expenditure of firm in capital-good sector
 */
 
-v[1] = VS( PARENT, "nu" );						// rate of RD expenditure
-v[2] = VL( "_S1", 1 );							// sales in previous period
-v[3] = VLS( PARENT, "w1avg", 1 );				// average wage in sector
+v[1] = VL( "_S1", 1 );							// sales in previous period
+v[2] = VS( PARENT, "nu" );						// R&D share of sales
 
-if ( v[2] > 0 )
-	v[0] = v[1] * v[2];
+if ( v[1] > 0 )
+	v[0] = v[2] * v[1];
 else											// no sales
-{	
-	v[4] = v[3] /  VL( "_Btau", 1 ) / VS( PARENT, "m1" );// expected unit cost
-	v[5] = ( 1 + VS( PARENT, "mu1" ) ) * v[4];	// expected price
+	// keep current expenditure or a share of available cash
+	v[0] = max( CURRENT, v[2] * VL( "_NW1", 1 ) );
 	
-	// entrant expect selling one machine per potential client
-	v[0] = v[1] * V( "_NC" ) * v[5];	
-}
-
-// hire at least one worker
-RESULT( max( v[0], v[3] ) )
+// always hire at least one worker
+RESULT( max( v[0], VLS( PARENT, "w1avg", 1 ) ) )
 
 
 EQUATION( "_Tax1" )
@@ -451,7 +445,7 @@ v[2] = VS( FINSECL2, "rD" ) * VL( "_NW1", 1 );	// financial income
 
 // firm effective interest rate on debt
 v[3] = VLS( FINSECL2, "rDeb", 1 ) * ( 1 + ( VL( "_qc1", 1 ) - 1 ) * 
-	   VS( FINSECL2, "kB" ) ); 
+	   VS( FINSECL2, "kConst" ) ); 
 
 v[4] = v[3] * VL( "_Deb1", 1 );					// interest to pay
 

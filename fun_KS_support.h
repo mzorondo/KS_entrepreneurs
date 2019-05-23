@@ -463,6 +463,33 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 }
 
 
+/*======================== GENERAL SUPPORT C FUNCTIONS =======================*/
+
+// calculate the bounded, 4-period-moving-average growth rate of variable
+// if lim is zero, there is no bounding
+
+double mov_avg_bound( object *obj, const char *var, double lim )
+{
+	double prev, g, sum_g;
+	int i;
+	
+	for ( sum_g = i = 0; i < 4; ++i )
+	{
+		prev = VLS( obj, var, i + 1 );
+		g = ( prev != 0 ) ? VLS( obj, var, i ) / prev - 1 : 0;
+		
+		if ( lim > 0 )
+		{
+			g = min( g, lim );					// apply bounds
+			g = max( g, - lim );
+		}
+		
+		sum_g += g;
+	}
+
+	return sum_g / i;
+}
+
 /*===================== TESTING (L1) SUPPORT C FUNCTIONS =====================*/
 
 // append error messages and increment error counter

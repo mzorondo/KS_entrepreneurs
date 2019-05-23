@@ -148,23 +148,6 @@ switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
 RESULT( v[0] )
 
 
-EQUATION( "_sV" )
-/*
-Worker skills in last period, due to technology vintage learning-by-using.
-Vintage skills are in the [0,1] range.
-*/
-
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
-if ( i == 0 || i == 2 )							// no learning-by-vintage mode?
-	END_EQUATION( 1 );							// skills = 1
-
-if ( HOOK( FWRK ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
-	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
-	
-RESULT( CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / VL( "_CQ", 1 ) ) * 
-		CURRENT * ( 1 - CURRENT ) )
-
-
 EQUATION( "_sT" )
 /*
 Worker skills in last period, due to tenure learning-by-doing.
@@ -212,6 +195,23 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 }
 
 RESULT( max( v[0], VLS( PARENT, "sTmin", 1 ) ) )// minimum skills is current min
+
+
+EQUATION( "_sV" )
+/*
+Worker skills in last period, due to technology vintage learning-by-using.
+Vintage skills are in the [0,1] range.
+*/
+
+i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+if ( i == 0 || i == 2 )							// no learning-by-vintage mode?
+	END_EQUATION( 1 );							// skills = 1
+
+if ( HOOK( FWRK ) == NULL || V( "_age" ) == 1 )	// discard unempl./sect.1
+	END_EQUATION( VS( PARENT, "sigma" ) );		// skills = public skills
+	
+RESULT( CURRENT + VS( PARENT, "sigma" ) * ( VL( "_Q", 1 ) / VL( "_CQ", 1 ) ) * 
+		CURRENT * ( 1 - CURRENT ) )
 
 
 EQUATION( "_searchProb" )
@@ -314,6 +314,7 @@ else
 			else
 				v[8] = max( VL( "_dQp", 1 ), 0);// delta pot. prod. (worker)
 	}
+	
 	if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 ) // negative product. floor?
 		v[8] = max( 0, v[8] );					// apply limit if enabled
 

@@ -1017,12 +1017,11 @@ h = 0;											// oldest vintage ID
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
 	i = VS( cur, "_RS" );						// number of machines to scrap
-	v[5] = VS( cur, "_endVint" );				// end of technical life flag
 	
 	// something and more to scrap or end-of-life vintage?
-	if ( ( i > 0 && k > 0 ) || v[5] == 1 )
+	if ( ( i > 0 && k > 0 ) )
 	{
-		if ( i > k && v[5] != 1 )				// more than needed?
+		if ( i > k )							// more than needed?
 		{
 			i -= k;								// just reduce vintage
 			k = 0;								// scrapping done
@@ -1118,7 +1117,7 @@ v[2] = VS( FINSECL2, "rD" ) * VL( "_NW2", 1 );	// financial income
 
 // firm effective interest rate on debt
 v[3] = VLS( FINSECL2, "rDeb", 1 ) * ( 1 + ( VL( "_qc2", 1 ) - 1 ) * 
-	   VS( FINSECL2, "kB" ) ); 
+	   VS( FINSECL2, "kConst" ) ); 
 
 v[4] = v[3] * VL( "_Deb2", 1 );					// interest to pay
 
@@ -1216,24 +1215,7 @@ EQUATION( "_dA2b" )
 Notional productivity (bounded) rate of change of firm in consumption-good sector
 Used for wages adjustment only
 */
-
-if ( V( "_life2cycle" ) == 0 )					// entrants have change = 0
-	END_EQUATION( 0 );
-
-v[1] = VS( GRANDPARENT, "mLim" );				// multiple to define limits
-
-for ( v[0] = i = 0; i < 4; ++i )
-{
-	v[2] = VL( "_A2", i + 1 );
-	v[3] = VL( "_A2", i ) / v[2] - 1;
-	
-	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
-	v[3] = max( v[3], - v[1] * v[2] );
-	
-	v[0] += v[3] / 4;							// compute moving average
-}
-
-RESULT( v[0] )
+RESULT( mov_avg_bound( p, "_A2", VS( GRANDPARENT, "mLim" ) ) )
 
 
 EQUATION( "_dNnom" )

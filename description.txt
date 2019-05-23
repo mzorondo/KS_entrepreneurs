@@ -1,10 +1,10 @@
 Labor- and finance-augmented K+S Model (version 5.1)
 ====================================================
 
-Coded by Marcelo C. Pereira.
+Fully recoded by Marcelo C. Pereira.
 The K+S original code was developed by Andrea Roventini and other contributors.
 
-This is the full port of the "Schumpeter meeting Keynes" (K+S) model to LSD. Differently from previous versions, the entire legacy model was recoded as regular LSD equations.
+This is a full port of the "Schumpeter meeting Keynes" (K+S) model, plus labor and finance extensions, to LSD. Differently from previous versions, the entire legacy model was recoded as regular LSD equations.
 
 Relevant references
 -------------------
@@ -156,13 +156,6 @@ Government fiscal rule (parameter flagFiscalRule)
 2 = soft balanced budget rule with maximum deficit on GDP (only if GDP growing)
 3 = balanced budget rule with maximum debt and deficit on GDP
 4 = soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
-
-Central bank prime-interest-rate rule (parameter flagPrimeRule)
--------------------------------------
-0 = fixed interest rate
-1 = Taylor rule with inflation target only
-2 = Taylor rule with unemployment target only
-3 = Taylor rule with inflation and unemployment targets
 
 Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 -----------------------------------------------

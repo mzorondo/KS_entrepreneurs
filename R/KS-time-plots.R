@@ -19,28 +19,28 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   for( k in 1 : nExp ){
     # MC averages
     exps[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] ),
-                       log0( Adata[[ k ]]$Ireal[ TmaskPlot ] ),
-                       log0( Adata[[ k ]]$Creal[ TmaskPlot ] ) )
+                       log0( Adata[[ k ]]$I[ TmaskPlot ] ),
+                       log0( Adata[[ k ]]$Cr[ TmaskPlot ] ) )
     # minimum and maximum MC runs
     min[[ k ]] <- list( log0( mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                      log0( mdata[[ k ]]$Ireal[ TmaskPlot ] ),
-                      log0( mdata[[ k ]]$Creal[ TmaskPlot ] ) )
+                      log0( mdata[[ k ]]$I[ TmaskPlot ] ),
+                      log0( mdata[[ k ]]$Cr[ TmaskPlot ] ) )
     max[[ k ]] <- list( log0( Mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                      log0( Mdata[[ k ]]$Ireal[ TmaskPlot ] ),
-                      log0( Mdata[[ k ]]$Creal[ TmaskPlot ] ) )
+                      log0( Mdata[[ k ]]$I[ TmaskPlot ] ),
+                      log0( Mdata[[ k ]]$Cr[ TmaskPlot ] ) )
     # MC confidence interval
     lo[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] -
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Ireal[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Ireal[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Creal[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
+                     log0( Adata[[ k ]]$I[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[ k ]]$Cr[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Cr[ TmaskPlot ]  / sqrt( nSize ) ) )
     hi[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] +
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Ireal[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Ireal[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Creal[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
+                     log0( Adata[[ k ]]$I[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
+                     log0( Adata[[ k ]]$Cr[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Cr[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -343,15 +343,15 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( log0( Adata[[ k ]]$wReal[ TmaskPlot ] ) )
+    exps[[ k ]] <- list( log0( Adata[[ k ]]$wAvgReal[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( log0( mdata[[ k ]]$wReal[ TmaskPlot ] ) )
-    max[[ k ]] <- list( log0( Mdata[[ k ]]$wReal[ TmaskPlot ] ) )
+    min[[ k ]] <- list( log0( mdata[[ k ]]$wAvgReal[ TmaskPlot ] ) )
+    max[[ k ]] <- list( log0( Mdata[[ k ]]$wAvgReal[ TmaskPlot ] ) )
     # MC confidence interval
-    lo[[ k ]] <- list( log0( Adata[[ k ]]$wReal[ TmaskPlot ] -
-                           qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wReal[ TmaskPlot ] / sqrt( nSize ) ) )
-    hi[[ k ]] <- list( log0( Adata[[ k ]]$wReal[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wReal[ TmaskPlot ] / sqrt( nSize ) ) )
+    lo[[ k ]] <- list( log0( Adata[[ k ]]$wAvgReal[ TmaskPlot ] -
+                           qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wAvgReal[ TmaskPlot ] / sqrt( nSize ) ) )
+    hi[[ k ]] <- list( log0( Adata[[ k ]]$wAvgReal[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wAvgReal[ TmaskPlot ] / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -366,15 +366,15 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( Adata[[ k ]]$wSD[ TmaskPlot ] )
+    exps[[ k ]] <- list( Adata[[ k ]]$wLogSD[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( mdata[[ k ]]$wSD[ TmaskPlot ] )
-    max[[ k ]] <- list( Mdata[[ k ]]$wSD[ TmaskPlot ] )
+    min[[ k ]] <- list( mdata[[ k ]]$wLogSD[ TmaskPlot ] )
+    max[[ k ]] <- list( Mdata[[ k ]]$wLogSD[ TmaskPlot ] )
     # MC confidence interval
-    lo[[ k ]] <- list( Adata[[ k ]]$wSD[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
-    hi[[ k ]] <- list( Adata[[ k ]]$wSD[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wSD[ TmaskPlot ]  / sqrt( nSize ) )
+    lo[[ k ]] <- list( Adata[[ k ]]$wLogSD[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wLogSD[ TmaskPlot ]  / sqrt( nSize ) )
+    hi[[ k ]] <- list( Adata[[ k ]]$wLogSD[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$wLogSD[ TmaskPlot ]  / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -548,22 +548,22 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( Adata[[ k ]]$Inn[ TmaskPlot ],
-                       Adata[[ k ]]$Imi[ TmaskPlot ] )
+    exps[[ k ]] <- list( Adata[[ k ]]$inn[ TmaskPlot ],
+                       Adata[[ k ]]$imi[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( mdata[[ k ]]$Inn[ TmaskPlot ],
-                      mdata[[ k ]]$Imi[ TmaskPlot ] )
-    max[[ k ]] <- list( Mdata[[ k ]]$Inn[ TmaskPlot ],
-                      Mdata[[ k ]]$Imi[ TmaskPlot ] )
+    min[[ k ]] <- list( mdata[[ k ]]$inn[ TmaskPlot ],
+                      mdata[[ k ]]$imi[ TmaskPlot ] )
+    max[[ k ]] <- list( Mdata[[ k ]]$inn[ TmaskPlot ],
+                      Mdata[[ k ]]$imi[ TmaskPlot ] )
     # MC confidence interval
-    lo[[ k ]] <- list( Adata[[ k ]]$Inn[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Inn[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$Imi[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Imi[ TmaskPlot ] / sqrt( nSize ) )
-    hi[[ k ]] <- list( Adata[[ k ]]$Inn[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Inn[ TmaskPlot ] / sqrt( nSize ),
-                     Adata[[ k ]]$Imi[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Imi[ TmaskPlot ] / sqrt( nSize ) )
+    lo[[ k ]] <- list( Adata[[ k ]]$inn[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$inn[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[ k ]]$imi[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$imi[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[ k ]] <- list( Adata[[ k ]]$inn[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$inn[ TmaskPlot ] / sqrt( nSize ),
+                     Adata[[ k ]]$imi[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$imi[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -738,10 +738,10 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
     netEntTrd1[[ k ]] <- netEntTrd2[[ k ]] <- matrix( nrow = 0, ncol = nTsteps )
     for( j in 1 : nSize ) {   # for each MC case
       netEntTrd1[[ k ]] <- rbind( netEntTrd1[[ k ]],
-                           hpfilter( mcData[[ k ]][ , "n1ent", j ] - mcData[[ k ]][ , "n1ext", j ],
+                           hpfilter( mcData[[ k ]][ , "entry1", j ] - mcData[[ k ]][ , "exit1", j ],
                                      smoothing ) $ trend[ , 1 ] )
       netEntTrd2[[ k ]] <- rbind( netEntTrd2[[ k ]],
-                           hpfilter( mcData[[ k ]][ , "n2ent", j ] - mcData[[ k ]][ , "n2ext", j ],
+                           hpfilter( mcData[[ k ]][ , "entry2", j ] - mcData[[ k ]][ , "exit2", j ],
                                      smoothing ) $ trend[ , 1 ] )
     }
 
@@ -787,15 +787,15 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( Adata[[ k ]]$H2[ TmaskPlot ] )
+    exps[[ k ]] <- list( Adata[[ k ]]$HH2[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( mdata[[ k ]]$H2[ TmaskPlot ] )
-    max[[ k ]] <- list( Mdata[[ k ]]$H2[ TmaskPlot ] )
+    min[[ k ]] <- list( mdata[[ k ]]$HH2[ TmaskPlot ] )
+    max[[ k ]] <- list( Mdata[[ k ]]$HH2[ TmaskPlot ] )
     # MC confidence interval
-    lo[[ k ]] <- list( Adata[[ k ]]$H2[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$H2[ TmaskPlot ] / sqrt( nSize ) )
-    hi[[ k ]] <- list( Adata[[ k ]]$H2[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$H2[ TmaskPlot ] / sqrt( nSize ) )
+    lo[[ k ]] <- list( Adata[[ k ]]$HH2[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$HH2[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[ k ]] <- list( Adata[[ k ]]$HH2[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$HH2[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -811,15 +811,15 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( Adata[[ k ]]$Mu2avg[ TmaskPlot ] )
+    exps[[ k ]] <- list( Adata[[ k ]]$mu2avg[ TmaskPlot ] )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( mdata[[ k ]]$Mu2avg[ TmaskPlot ] )
-    max[[ k ]] <- list( Mdata[[ k ]]$Mu2avg[ TmaskPlot ] )
+    min[[ k ]] <- list( mdata[[ k ]]$mu2avg[ TmaskPlot ] )
+    max[[ k ]] <- list( Mdata[[ k ]]$mu2avg[ TmaskPlot ] )
     # MC confidence interval
-    lo[[ k ]] <- list( Adata[[ k ]]$Mu2avg[ TmaskPlot ] -
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Mu2avg[ TmaskPlot ] / sqrt( nSize ) )
-    hi[[ k ]] <- list( Adata[[ k ]]$Mu2avg[ TmaskPlot ] +
-                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Mu2avg[ TmaskPlot ] / sqrt( nSize ) )
+    lo[[ k ]] <- list( Adata[[ k ]]$mu2avg[ TmaskPlot ] -
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$mu2avg[ TmaskPlot ] / sqrt( nSize ) )
+    hi[[ k ]] <- list( Adata[[ k ]]$mu2avg[ TmaskPlot ] +
+                       qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$mu2avg[ TmaskPlot ] / sqrt( nSize ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,

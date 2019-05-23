@@ -21,11 +21,11 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A2", "_Q2", "_dQ2", "_w2realAvg", "_s2avg", "_postChg" )
+firmVar <- c( "_A2", "_Q2e", "_w2realAvg", "_s2avg", "_postChg" )
 addFirmVar <- c( "normO2", "lnormO2", "lnormO2match", "lnormO2matchLag", "normA2",
                  "normRW2", "normSK2", "normO2grow", "lnormO2grow", "normA2grow",
                  "normRW2grow", "normSK2grow", "normApreChg2", "normApostChg2",
-                 "normRWpreChg2", "normRWpostChg2" )
+                 "normRWpreChg2", "normRWpostChg2", "growth2" )
 sector <- "( Consumption-goods sector )"
 
 # Temporary data file suffix
@@ -139,64 +139,64 @@ readExp <- function( exper ) {
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
       # clean size vector
-      size2 <- as.vector( mc[ i, "size2", , m ] )
-      size2 <- size2[ is.finite( size2 ) ]
-      size2 <- size2[ size2 >= 1 ]
-      mean.size2 <- mean( size2, na.rm = TRUE )
-      mean.lsize2 <- mean( log( size2 ), na.rm = TRUE )
+      Q2e <- as.vector( mc[ i, "Q2e", , m ] )
+      Q2e <- Q2e[ is.finite( Q2e ) ]
+      Q2e <- Q2e[ Q2e >= 1 ]
+      mean.Q2e <- mean( Q2e, na.rm = TRUE )
+      mean.lsize2 <- mean( log( Q2e ), na.rm = TRUE )
 
       A2 <- as.vector( mc[ i, "A2", , m ] )
       A2 <- A2[ is.finite( A2 ) ]
       A2 <- A2[ A2 >= 1 ]
       mean.A2 <- mean( A2, na.rm = TRUE )
 
-      rwAvg2 <- as.vector( mc[ i, "rwAvg2", , m ] )
-      rwAvg2 <- rwAvg2[ is.finite( rwAvg2 ) ]
-      rwAvg2 <- rwAvg2[ rwAvg2 > 0 ]
-      mean.rwAvg2 <- mean( rwAvg2, na.rm = TRUE )
+      w2realAvg <- as.vector( mc[ i, "w2realAvg", , m ] )
+      w2realAvg <- w2realAvg[ is.finite( w2realAvg ) ]
+      w2realAvg <- w2realAvg[ w2realAvg > 0 ]
+      mean.w2realAvg <- mean( w2realAvg, na.rm = TRUE )
 
       s2avg <- as.vector( mc[ i, "s2avg", , m ] )
       s2avg <- s2avg[ is.finite( s2avg ) ]
       s2avg <- s2avg[ s2avg > 0 ]
       mean.s2avg <- mean( s2avg, na.rm = TRUE )
 
-      if( ! is.finite( mean.size2 ) ) mean.size2 <- 0
+      if( ! is.finite( mean.Q2e ) ) mean.Q2e <- 0
       if( ! is.finite( mean.lsize2 ) ) mean.lsize2 <- 0
       if( ! is.finite( mean.A2 ) ) mean.A2 <- 0
-      if( ! is.finite( mean.rwAvg2 ) ) mean.rwAvg2 <- 0
+      if( ! is.finite( mean.w2realAvg ) ) mean.w2realAvg <- 0
       if( ! is.finite( mean.s2avg ) ) mean.s2avg <- 0
 
       for( j in 1 : nFirms ){            # and all firms (instances)
 
         # Take care of entrants' first period and other data problems to avoid artifacts
-        if( is.na( mc[ i, "size2", j, m ] ) || mc[ i, "size2", j, m ] < 1 ||
+        if( is.na( mc[ i, "Q2e", j, m ] ) || mc[ i, "Q2e", j, m ] < 1 ||
             is.na( mc[ i, "A2", j, m ] ) || mc[ i, "A2", j, m ] < 1 ||
-            is.na( mc[ i, "rwAvg2", j, m ] ) || mc[ i, "rwAvg2", j, m ] <= 0 ||
+            is.na( mc[ i, "w2realAvg", j, m ] ) || mc[ i, "w2realAvg", j, m ] <= 0 ||
             is.na( mc[ i, "s2avg", j, m ] ) || mc[ i, "s2avg", j, m ] <= 0 ||
-            is.na( mc[ i, "postChg2", j, m ] ) || is.na( mc[ i, "postChg2", j, m ] ) ) {
+            is.na( mc[ i, "postChg", j, m ] ) || is.na( mc[ i, "postChg", j, m ] ) ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
           next
         }
 
         # Normalization of key variables using the period average size
-        if( mean.size2 != 0 )
-          mc[ i, "normO2", j, m ] <- mc[ i, "size2", j, m ] / mean.size2
+        if( mean.Q2e != 0 )
+          mc[ i, "normO2", j, m ] <- mc[ i, "Q2e", j, m ] / mean.Q2e
         if( mean.lsize2 != 0 )
-          mc[ i, "lnormO2", j, m ] <- log( mc[ i, "size2", j, m ] ) - mean.lsize2
+          mc[ i, "lnormO2", j, m ] <- log( mc[ i, "Q2e", j, m ] ) - mean.lsize2
         if( mean.A2 != 0 ) {
           mc[ i, "normA2", j, m ] <- mc[ i, "A2", j, m ] / mean.A2
           # handle separate firms groups
-          if( ! is.na( mc[ i, "postChg2", j, m ] ) )
-            if( mc[ i, "postChg2", j, m ] == 0 )
+          if( ! is.na( mc[ i, "postChg", j, m ] ) )
+            if( mc[ i, "postChg", j, m ] == 0 )
               mc[ i, "normApreChg2", j, m ] = mc[ i, "normA2", j, m ]
             else
               mc[ i, "normApostChg2", j, m ] = mc[ i, "normA2", j, m ]
         }
-        if( mean.rwAvg2 != 0 ) {
-          mc[ i, "normRW2", j, m ] <- mc[ i, "rwAvg2", j, m ] / mean.rwAvg2
+        if( mean.w2realAvg != 0 ) {
+          mc[ i, "normRW2", j, m ] <- mc[ i, "w2realAvg", j, m ] / mean.w2realAvg
           # handle separate firms groups
-          if( ! is.na( mc[ i, "postChg2", j, m ] ) )
-            if( mc[ i, "postChg2", j, m ] == 0 )
+          if( ! is.na( mc[ i, "postChg", j, m ] ) )
+            if( mc[ i, "postChg", j, m ] == 0 )
               mc[ i, "normRWpreChg2", j, m ] = mc[ i, "normRW2", j, m ]
             else
               mc[ i, "normRWpostChg2", j, m ] = mc[ i, "normRW2", j, m ]
@@ -206,9 +206,11 @@ readExp <- function( exper ) {
 
         # Growth rates and deltas are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
-          if( is.finite( mc[ i - 1, "size2", j, m ] ) ) {
+          if( is.finite( mc[ i - 1, "Q2e", j, m ] ) ) {
 
             # Size, normalized sales and productivity growth
+            mc[ i, "growth2", j, m ] <- log( mc[ i, "Q2e", j, m ] ) -
+                                                log( mc[ i - 1, "Q2e", j, m ] )
             mc[ i, "normO2grow", j, m ] <- log( mc[ i, "normO2", j, m ] ) -
                                                 log( mc[ i - 1, "normO2", j, m ] )
             mc[ i, "normA2grow", j, m ] <- log( mc[ i, "normA2", j, m ] ) -
@@ -483,7 +485,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create data & statistics vectors ------
     #
 
-    szData[[ k ]] <- as.vector( pool[ TmaskStat, "size2", ] )
+    szData[[ k ]] <- as.vector( pool[ TmaskStat, "Q2e", ] )
     oData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normO2", ] ) )
     Adata[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normA2", ] ) )
     AprData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normApreChg2", ] ) )

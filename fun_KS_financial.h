@@ -75,28 +75,14 @@ Interest rate set by the central bank (prime rate)
 v[0] = CURRENT;											// last period rate
 v[1] = V( "rAdj" );										// rate adjustment step
 
-switch ( ( int ) VS( PARENT, "flagPrimeRule" ) )		// prime rate rule
-{
-	case 0:												// fixed rate (target)
-	default:
-		v[2] = V( "rT" );
-		break;
-		
-	case 1:												// inflation target
-		v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPI", 1 ) - V( "piT" ) );			// Taylor rule
-		break;
-		
-	case 2:												// unemployment target
-		v[2] = V( "rT" ) + V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );			// Taylor rule
-		break;
-
-	case 3:												// inflation & unemployment
-		v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPI", 1 ) - V( "piT" ) ) + V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );// Taylor rule
-		break;
-}
+// Taylor rule
+v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPI", 1 ) - V( "piT" ) ) + 
+	   V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );
 
 if ( abs( v[2] - v[0] ) > v[1] )						// smooth rate adjustment
 	v[0] += ( v[2] > v[0] ) ? v[1] : - v[1];
+else
+	v[0] = v[2];
 
 RESULT( max( v[0], 0 ) )								// no negative interest
 
@@ -112,7 +98,7 @@ EQUATION( "rRes" )
 /*
 Interest rate paid by central bank to banks' reserves
 */
-RESULT( V( "r" ) / ( 1 + V( "muRes" ) ) )
+RESULT( V( "r" ) * ( 1 + V( "muRes" ) ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/

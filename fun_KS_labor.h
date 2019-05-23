@@ -211,21 +211,7 @@ EQUATION( "dUeB" )
 Notional unemployment (bounded) rate of change
 Used for wages adjustment only
 */
-
-v[1] = VS( PARENT, "mLim" );					// multiple to define limits
-
-for ( v[0] = i = 0; i < 4; ++i )
-{
-	v[2] = VL( "Ue", i + 1 );
-	v[3] = ( v[2] != 0 ) ? VL( "Ue", i ) / v[2] - 1 : 0;
-	
-	v[3] = min( v[3], v[1] * v[2] );			// apply bounds
-	v[3] = max( v[3], - v[1] * v[2] );
-	
-	v[0] += v[3] / 4;							// compute moving average
-}
-
-RESULT( v[0] )
+RESULT( mov_avg_bound( p, "Ue", VS( PARENT, "mLim" ) ) )
 
 
 EQUATION( "sAvg" )

@@ -93,11 +93,12 @@ Bank net worth (liquid assets)
 v[0] = CURRENT + V( "_PiB" );					// update net worth
 
 // government rescue bank when equity is below minimum
+// use wages inflation to adjust initial capital
 if ( v[0] < 0 )
 {
-	v[1] = V( "_fd" ) * VS( PARENT, "NWb0" ) * 
-		   VLS( CAPSECL2, "PPI", 1 ) / VS( CAPSECL2, "PPI0" ) + 
-		   VS( PARENT, "tauB" ) * V( "_Loans" );// capital requirements
+	v[1] = V( "_fd" ) * VS( PARENT, "NWb0" ) * 	// capital requirements
+		   VLS( LABSUPL2, "wAvgEmp", 1 ) / 1.0 +// initial wage is 1
+		   VS( PARENT, "tauB" ) * V( "_Loans" );
 	v[2] = - v[0] + v[1];						// government bailout
 	v[0] = v[1];								// assets after bailout
 	
@@ -115,7 +116,7 @@ Bank profits (losses)
 */
 
 v[1] = VLS( PARENT, "rDeb", 1 );				// interest on debt
-v[2] = VS( PARENT, "kB" );						// interest scaling
+v[2] = VS( PARENT, "kConst" );					// interest scaling
 v[3] = V( "_fd" ) * VLS( GRANDPARENT, "SavAcc", 1 );// workers deposits
 
 // results with capital-good firms

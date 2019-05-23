@@ -21,8 +21,8 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Firm-level variables to use
-firmVar <- c( "_A1", "_Q1", "_dQ1" )
-addFirmVar <- c( "normO1", "lnormO1", "lnormO1match", "lnormO1matchLag",
+firmVar <- c( "_Btau", "_Q1e" )
+addFirmVar <- c( "growth1", "normO1", "lnormO1", "lnormO1match", "lnormO1matchLag",
                  "normA1", "normO1grow", "lnormO1grow", "normA1grow" )
 sector <- "( Capital-goods sector )"
 
@@ -136,45 +136,47 @@ readExp <- function( exper ) {
   # Compute values for new variables, preventing infinite values
   for( m in 1 : nSize )                 # for all MC samples (files)
     for( i in 1 : nTsteps ){            # all time steps
-      size1 <- as.vector( mc[ i, "size1", , m ] )
-      size1 <- size1[ is.finite( size1 ) ]
-      size1 <- size1[ size1 >= 1 ]
-      mean.size1 <- mean( size1, na.rm = TRUE )
-      mean.lsize1 <- mean( log( size1 ), na.rm = TRUE )
+      Q1e <- as.vector( mc[ i, "Q1e", , m ] )
+      Q1e <- Q1e[ is.finite( Q1e ) ]
+      Q1e <- Q1e[ Q1e >= 1 ]
+      mean.Q1e <- mean( Q1e, na.rm = TRUE )
+      mean.lsize1 <- mean( log( Q1e ), na.rm = TRUE )
 
-      A1 <- as.vector( mc[ i, "A1", , m ] )
-      A1 <- A1[ is.finite( A1 ) ]
-      A1 <- A1[ A1 >= 1 ]
-      mean.A1 <- mean( A1, na.rm = TRUE )
+      Btau <- as.vector( mc[ i, "Btau", , m ] )
+      Btau <- Btau[ is.finite( Btau ) ]
+      Btau <- Btau[ Btau >= 1 ]
+      mean.Btau <- mean( Btau, na.rm = TRUE )
 
-      if( ! is.finite( mean.size1 ) ) mean.size1 <- 0
+      if( ! is.finite( mean.Q1e ) ) mean.Q1e <- 0
       if( ! is.finite( mean.lsize1 ) ) mean.lsize1 <- 0
-      if( ! is.finite( mean.A1 ) ) mean.A1 <- 0
+      if( ! is.finite( mean.Btau ) ) mean.Btau <- 0
 
       for( j in 1 : nFirms ){           # and all firms (instances)
 
         # Take care of entrants' first period and other data problems to avoid atifacts
-        if( is.na( mc[ i, "size1", j, m ] ) || mc[ i, "size1", j, m ] < 1 ||
-            is.na( mc[ i, "A1", j, m ] ) || mc[ i, "A1", j, m ] < 1 ) {
+        if( is.na( mc[ i, "Q1e", j, m ] ) || mc[ i, "Q1e", j, m ] < 1 ||
+            is.na( mc[ i, "Btau", j, m ] ) || mc[ i, "Btau", j, m ] < 1 ) {
           mc[ i, , j, m ] <- rep( NA, nVar )
           next
         }
 
         # Normalization of key variables using the period average size
-        if( mean.size1 != 0 )
-          mc[ i, "normO1", j, m ] <- mc[ i,"size1", j, m ] / mean.size1
+        if( mean.Q1e != 0 )
+          mc[ i, "normO1", j, m ] <- mc[ i,"Q1e", j, m ] / mean.Q1e
         if( mean.lsize1 != 0 )
-          mc[ i, "lnormO1", j, m ] <- log( mc[ i, "size1", j, m ] ) - mean.lsize1
-        if( mean.A1 != 0 )
-          mc[ i, "normA1", j, m ] <- mc[ i, "A1", j, m ] / mean.A1
+          mc[ i, "lnormO1", j, m ] <- log( mc[ i, "Q1e", j, m ] ) - mean.lsize1
+        if( mean.Btau != 0 )
+          mc[ i, "normA1", j, m ] <- mc[ i, "Btau", j, m ] / mean.Btau
 
         # Growth rates are calculated only from 2nd period and for non-entrant firms
         if( i > 1 ) {
-          if( ! is.na( mc[ i - 1, "size1", j, m ] ) ){
+          if( ! is.na( mc[ i - 1, "Q1e", j, m ] ) ){
 
             # Size, normalized sales and productivity growth
+            mc[ i, "growth1", j, m ] <- log( mc[ i, "Q1e", j, m ] ) -
+                                        log( mc[ i - 1, "Q1e", j, m ] )
             mc[ i, "normO1grow", j, m ] <- log( mc[ i, "normO1", j, m ] ) -
-                                                log( mc[ i - 1, "normO1", j, m ] )
+                                           log( mc[ i - 1, "normO1", j, m ] )
             mc[ i, "normA1grow", j, m ] <- log( mc[ i, "normA1", j, m ] ) -
                                                 log( mc[ i - 1, "normA1", j, m ] )
 
@@ -434,7 +436,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ------ Create data & statistics vectors ------
     #
 
-    szData[[ k ]] <- as.vector( pool[ TmaskStat, "size1", ] )
+    szData[[ k ]] <- as.vector( pool[ TmaskStat, "Q1e", ] )
     oData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normO1", ] ) )
     Adata[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normA1", ] ) )
     gData[[ k ]] <- as.vector( pool[ TmaskStat, "growth1", ] )
@@ -630,8 +632,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
       # ------ Update MC statistics lists ------
 
-      oData <- logNA( mc[ TmaskStat, "size1", , l ] )
-      Adata <- logNA( mc[ TmaskStat, "A1", , l ] )
+      oData <- logNA( mc[ TmaskStat, "Q1e", , l ] )
+      Adata <- logNA( mc[ TmaskStat, "Btau", , l ] )
       gData <- mc[ TmaskStat,"growth1", , l ]
       ngData <- mc[ TmaskStat,"normO1grow", , l ]
       ngAdata <- mc[ TmaskStat,"normA1grow", , l ]

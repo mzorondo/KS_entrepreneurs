@@ -30,8 +30,6 @@ if ( V( "_tVint" ) > t - VS( GRANDPARENT, "eta" ) )	// still in technical life?
 		 VS( cur, "_p1" ) / VS( GRANDPARENT, "m2" ) / v[2] > VS( GRANDPARENT, "b" ) )
 		END_EQUATION( 0 );						// nothing to scrap		
 }
-else
-	WRITE( "_endVint", 1 );						// mark as end of life
 
 RESULT( V( "_nVint" ) )							// scrap all machines in vintage
 
@@ -59,7 +57,7 @@ if ( v[2] == 0 && cur1 == NULL )				// nothing to do
 v[5] = v[4] * v[1];								// last hired worker capacity
 v[6] = v[3] * v[1]; 							// all workers capacity
 
-if ( v[6] - v[5] >= v[2] )						// is last worker in excess?
+if ( v[6] - v[5] > v[2] )						// is last worker in excess?
 {
 	WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );	// worker not in any vintage
 	DELETE( cur1 );								// remove vintage bridge-object
@@ -104,12 +102,9 @@ CYCLE( cur, "WrkV" )
 	++i;
 }
 
-v[0] = min( v[2] * v[1] * VS( LABSUPL3, "Lscale" ), 
-			V( "_nVint" ) * VS( GRANDPARENT, "m2" ) );// cap to mach. modularity
-			 
 WRITE( "_AeVint", i > 0 ? v[2] * v[1] / i : v[1] );
 
-RESULT( v[0] )
+RESULT( v[2] * v[1] * VS( LABSUPL3, "Lscale" ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

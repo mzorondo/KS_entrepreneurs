@@ -71,18 +71,22 @@ RESULT( SUMS( FINSECL2, "_Bda" ) )
 
 EQUATION( "Bfail" )
 /*
-Number of failing banks
+Rate of failing banks
 */
 
 VS( FINSECL2, "NWb" );							// make sure it is updated
 
 // add-up failed banks
-i = 0;											// bank fail counter
+i = j = 0;										// bank/fail counters
 CYCLES( FINSECL2, cur, "Bank" )
+{
 	if ( VS( cur, "_Gbail" ) > 0 )
-		++i;
+		++j;
+	
+	++i;
+}
 
-RESULT( i )
+RESULT( ( double ) j / i )
 
 
 EQUATION( "HHb" )
@@ -179,7 +183,7 @@ v[1] = VS( CAPSECL2, "L1" );
 RESULT( v[1] > 0 ? VS( CAPSECL2, "hires1" ) / v[1] : 0 )
 
 
-EQUATION( "L1ext" )
+EQUATION( "L1exit" )
 /*
 Exit rate of labor (fires+quits over labor employed) in capital-good sector
 */
@@ -428,7 +432,7 @@ v[1] = VS( CONSECL2, "L2" );
 RESULT( v[1] > 0 ? VS( CONSECL2, "hires2" ) / v[1] : 0 )
 
 
-EQUATION( "L2ext" )
+EQUATION( "L2exit" )
 /*
 Exit rate of labor (fires+quits over labor employed) in consumption-good sector
 */
@@ -630,7 +634,7 @@ RESULT( ( VS( CAPSECL2, "hires1" ) + VS( CONSECL2, "hires2" ) ) /
 		VS( LABSUPL2, "Ls" ) )
 
 
-EQUATION( "Lext" )
+EQUATION( "Lexit" )
 /*
 Exit rate of labor (fires+quits+retires over labor employed)
 */
@@ -662,6 +666,14 @@ Effective vacancy rate (unfilled positions over total labor supply)
 */
 RESULT( t > 1 ? min( ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
 					   VS( LABSUPL2, "Ls" ), 1 ) : 0 )
+
+
+EQUATION( "dw" )
+/*
+Nominal average wage growth rate
+*/
+v[1] = VLS( LABSUPL2, "wAvg", 1 );
+RESULT( v[1] > 0 ? VS( LABSUPL2, "wAvg" ) / v[1] : 0 )
 
 
 EQUATION( "part" )

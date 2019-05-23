@@ -21,8 +21,8 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
-logVars <- c( "GDP", "A", "w", "wReal" )
-aggrVars <- append( logVars, c( "dGDP", "LS", "U", "V", "Lent", "Lext",
+logVars <- c( "GDP", "A", "wAvg", "wAvgReal" )
+aggrVars <- append( logVars, c( "dGDP", "LS", "U", "V", "Lent", "Lexit",
                                 "TuAvg" ) )
 
 # Temporary data file suffix
@@ -377,11 +377,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       temp.series[ 4, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended real log wage for selected MC series
-      series <- log0( mc[ TmaskStat, "wReal", j ] )
+      series <- log0( mc[ TmaskStat, "wAvgReal", j ] )
       temp.series[ 7, ] <- series - hpfilter( series, smoothing ) $ trend
 
       # Calculates detrended nominal log wage change for selected MC series
-      series <- log0( mc[ TmaskStat, "w", j ] )
+      series <- log0( mc[ TmaskStat, "wAvg", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 8, 1 ] <- 0
       for( i in 2 : TmaxStat )
@@ -464,8 +464,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     # Calculates detrended separation rate for selected MC series
     svGap <- mean( mc[ TmaskStat, "V", mcCase ] -
-                   mc[ TmaskStat, "Lext", mcCase ] )
-    series <- log0( ( mc[ TmaskStat, "Lext", mcCase ] + svGap ) * laborForce )
+                   mc[ TmaskStat, "Lexit", mcCase ] )
+    series <- log0( ( mc[ TmaskStat, "Lexit", mcCase ] + svGap ) * laborForce )
     shimer.trend.5 <- hpfilter( series, smoothing ) $ trend
     shimer.series[ 5, , k ] <- series - shimer.trend.5
 

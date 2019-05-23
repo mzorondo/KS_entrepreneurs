@@ -59,7 +59,7 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
       for( i in ( 1 + prdWnd ) : ( nTstat - warmUp + 1 ) ) {  # all time steps
 
         # concatenate data from t-k and t
-        cols <- c( fShare, "lA2", "postChg2" )
+        cols <- c( fShare, "lA2", "postChg" )
         fd <- t( mc[ warmUp + i - 1, cols, , l ] )
         fd.1 <- t( mc[ max( warmUp + i - 1 - prdWnd, 1 ), cols, , l ] )
         cols[ 1 ] <- "f2"
@@ -85,14 +85,14 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
 
         # classify firms considering the one entering/exiting during the window
         for( j in 1 : nrow( fd ) ) {
-          if( ( is.na( fd$postChg2[ j ] ) && is.na( fd$postChg2.1[ j ] ) ) ||
-              ( ( ! is.na( fd$postChg2[ j ] ) && ! is.na( fd$postChg2.1[ j ] ) )
-                && fd$postChg2[ j ] != fd$postChg2.1[ j ] ) ||
+          if( ( is.na( fd$postChg[ j ] ) && is.na( fd$postChg.1[ j ] ) ) ||
+              ( ( ! is.na( fd$postChg[ j ] ) && ! is.na( fd$postChg.1[ j ] ) )
+                && fd$postChg[ j ] != fd$postChg.1[ j ] ) ||
               ( is.na( fd$f2[ j ] ) && is.na( fd$f2.1[ j ] ) ) )
             stop( "Firm data matrix is inconsistent" )
 
-          if( ( is.na( fd$postChg2[ j ] ) ) )
-            fd$postChg2[ j ] <- fd$postChg2.1[ j ]
+          if( ( is.na( fd$postChg[ j ] ) ) )
+            fd$postChg[ j ] <- fd$postChg.1[ j ]
 
           if( ! is.na( fd$f2[ j ] ) && ! is.na( fd$f2.1[ j ] ) )
             fd$type[ j ] <- 2              # incumbent firm
@@ -107,7 +107,7 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
           if( is.na( fd$lA2.1[ j ] ) )
             fd$f2.1[ j ] <- NA
         }
-        fd <- fd[ , ! ( names( fd ) %in% c( "postChg2.1" ) ) ]
+        fd <- fd[ , ! ( names( fd ) %in% c( "postChg.1" ) ) ]
 
         # number of firms considered
         nFirms[ k ] <- nFirms[ k ] + nrow( fd )
@@ -127,15 +127,15 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
         # number of firms (divided by number of time steps to add-up to the average)
         prdDec[[ k ]][[ l ]]$nF[ j ] <- count( ! is.na( fd$lA2 ) ) / nPer
         prdDec[[ k ]][[ l ]]$nF.pre[ j ] <-
-          count( ! is.na( fd$lA2[ fd$postChg2 == 0 ] ) ) / nPer
+          count( ! is.na( fd$lA2[ fd$postChg == 0 ] ) ) / nPer
         prdDec[[ k ]][[ l ]]$nF.pos[ j ] <-
-          count( ! is.na( fd$lA2[ fd$postChg2 == 1 ] ) ) / nPer
+          count( ! is.na( fd$lA2[ fd$postChg == 1 ] ) ) / nPer
         prdDec[[ k ]][[ l ]]$nF.inc[ j ] <-
           count( ! is.na( fd$lA2[ fd$type == 2 ] ) ) / nPer
         prdDec[[ k ]][[ l ]]$nF.inc.pre[ j ] <-
-          count( ! is.na( fd$lA2[ fd$postChg2 == 0 & fd$type == 2 ] ) ) / nPer
+          count( ! is.na( fd$lA2[ fd$postChg == 0 & fd$type == 2 ] ) ) / nPer
         prdDec[[ k ]][[ l ]]$nF.inc.pos[ j ] <-
-          count( ! is.na( fd$lA2[ fd$postChg2 == 1 & fd$type == 2 ] ) ) / nPer
+          count( ! is.na( fd$lA2[ fd$postChg == 1 & fd$type == 2 ] ) ) / nPer
 
         # weighted average productivity and growth
         prdDec[[ k ]][[ l ]]$lA2.1[ j ] <-
@@ -146,17 +146,17 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
           prdDec[[ k ]][[ l ]]$lA2[ j ] - prdDec[[ k ]][[ l ]]$lA2.1[ j ]
 
         prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] <-
-          sum( fd$f2.1[ fd$postChg2 == 0 ] * fd$lA2.1[ fd$postChg2 == 0 ],
+          sum( fd$f2.1[ fd$postChg == 0 ] * fd$lA2.1[ fd$postChg == 0 ],
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$lA2.pre[ j ] <-
-          sum( fd$f2[ fd$postChg2 == 0 ] * fd$lA2[ fd$postChg2 == 0 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 0 ] * fd$lA2[ fd$postChg == 0 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.lA2.pre[ j ] <-
           prdDec[[ k ]][[ l ]]$lA2.pre[ j ] - prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ]
 
         prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] <-
-          sum( fd$f2.1[ fd$postChg2 == 1 ] * fd$lA2.1[ fd$postChg2 == 1 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 1 ] * fd$lA2.1[ fd$postChg == 1 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$lA2.pos[ j ] <-
-          sum( fd$f2[ fd$postChg2 == 1 ] * fd$lA2[ fd$postChg2 == 1 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 1 ] * fd$lA2[ fd$postChg == 1 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.lA2.pos[ j ] <-
           prdDec[[ k ]][[ l ]]$lA2.pos[ j ] - prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ]
 
@@ -174,68 +174,68 @@ FHK_decomp <- function( mc, nExp, nSize, nTstat, nFirms, warmUp, prdWnd,
           prdDec[[ k ]][[ l ]]$lA2.inc[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.1[ j ]
 
         prdDec[[ k ]][[ l ]]$lA2.inc.pre.1[ j ] <-
-          sum( fd$f2.1[ fd$postChg2 == 0 & fd$type == 2 ] *
-                 fd$lA2.1[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 0 & fd$type == 2 ] *
+                 fd$lA2.1[ fd$postChg == 0 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$lA2.inc.pre[ j ] <-
-          sum( fd$f2[ fd$postChg2 == 0 & fd$type == 2 ] *
-                 fd$lA2[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 0 & fd$type == 2 ] *
+                 fd$lA2[ fd$postChg == 0 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.lA2.inc.pre[ j ] <-
           prdDec[[ k ]][[ l ]]$lA2.inc.pre[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.pre.1[ j ]
 
         prdDec[[ k ]][[ l ]]$lA2.inc.pos.1[ j ] <-
-          sum( fd$f2.1[ fd$postChg2 == 1 & fd$type == 2 ] *
-                 fd$lA2.1[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 1 & fd$type == 2 ] *
+                 fd$lA2.1[ fd$postChg == 1 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$lA2.inc.pos[ j ] <-
-          sum( fd$f2[ fd$postChg2 == 1 & fd$type == 2 ] *
-                 fd$lA2[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 1 & fd$type == 2 ] *
+                 fd$lA2[ fd$postChg == 1 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.lA2.inc.pos[ j ] <-
           prdDec[[ k ]][[ l ]]$lA2.inc.pos[ j ] - prdDec[[ k ]][[ l ]]$lA2.inc.pos.1[ j ]
 
         # do the FHK decomposition of delta productivity
         prdDec[[ k ]][[ l ]]$B.pre[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 ( fd$lA2.1[ fd$type == 2 & fd$postChg2 == 0 ] -
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 0 ] *
+                 ( fd$lA2.1[ fd$type == 2 & fd$postChg == 0 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$B.pos[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 ( fd$lA2.1[ fd$type == 2 & fd$postChg2 == 1 ] -
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 1 ] *
+                 ( fd$lA2.1[ fd$type == 2 & fd$postChg == 1 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$W.pre[ j ] <-
-          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 0 ] ,
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg == 0 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg == 0 ] ,
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$W.pos[ j ] <-
-          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 1 ] ,
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg == 1 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg == 1 ] ,
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$C.pre[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 0 ] ,
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 0 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg == 0 ] ,
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$C.pos[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 fd$delta.lA2[ fd$type == 2 & fd$postChg2 == 1 ] ,
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 1 ] *
+                 fd$delta.lA2[ fd$type == 2 & fd$postChg == 1 ] ,
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$N.pre[ j ] <-
-          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 0 ] *
-                 ( fd$lA2[ fd$type == 1 & fd$postChg2 == 0 ] -
+          sum( fd$f2[ fd$type == 1 & fd$postChg == 0 ] *
+                 ( fd$lA2[ fd$type == 1 & fd$postChg == 0 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$N.pos[ j ] <-
-          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 1 ] *
-                 ( fd$lA2[ fd$type == 1 & fd$postChg2 == 1 ] -
+          sum( fd$f2[ fd$type == 1 & fd$postChg == 1 ] *
+                 ( fd$lA2[ fd$type == 1 & fd$postChg == 1 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$X.pre[ j ] <-
-          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 0 ] *
-                 ( fd$lA2.1[ fd$type == 3 & fd$postChg2 == 0 ] -
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg == 0 ] *
+                 ( fd$lA2.1[ fd$type == 3 & fd$postChg == 0 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pre.1[ j ] ),
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$X.pos[ j ] <-
-          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 1 ] *
-                 ( fd$lA2.1[ fd$type == 3 & fd$postChg2 == 1 ] -
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg == 1 ] *
+                 ( fd$lA2.1[ fd$type == 3 & fd$postChg == 1 ] -
                      prdDec[[ k ]][[ l ]]$lA2.pos.1[ j ] ),
                na.rm = TRUE )
 

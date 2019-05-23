@@ -139,16 +139,16 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 # ==== Aggregated variables to use ====
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EI", "dN", "Creal", "Ireal", "Deb1", "Deb2",
+logVars <- c( "GDP", "EI", "dN", "Cr", "I", "Deb1", "Deb2",
               "NWb", "NW1", "NW2", "S1", "S2", "A", "A2preChg",
-              "A2posChg", "w", "wReal", "w2realPreChg", "w2realPosChg",
+              "A2posChg", "wAvg", "wAvgReal", "w2realPreChg", "w2realPosChg",
               "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
               "Loans", "Bda", "W1", "W2", "B2" )
 aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dA", "F1", "F2",
-                                "n1ent", "n2ent", "n1ext", "n2ext", "f2posChg",
-                                "H1", "H2", "Imi", "Inn", "Mu2avg", "r",
-                                "U", "Ue", "V", "Lent", "Lext", "part", "tenure",
-                                "dw", "wGini", "wSD", "sTavg", "sVavg",
+                                "entry1", "entry2", "exit1", "exit2", "f2posChg",
+                                "HH1", "HH2", "imi", "inn", "mu2avg", "r",
+                                "U", "Ue", "V", "Lent", "Lexit", "part", "TeAvg",
+                                "dw", "wGini", "wLogSD", "sTavg", "sVavg",
                                 "A2sdPreChg", "A2sdPosChg", "CPI", "q2avg",
                                 "q2preChg", "q2posChg" ) )
 newVars <- c( "vu", "freq_FE", "GDP_sd", "cris_llh",

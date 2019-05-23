@@ -58,10 +58,10 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
       for( i in ( csBeg + 1 ) : ( csEnd + 1 ) ) {  # all time steps
 
         # concatenate data from t-k and t
-        cols <- c( fShare, "A2d", "postChg2" )
+        cols <- c( fShare, "A2d", "postChg" )
         fd <- t( mc[ i, cols, , l ] )
         fd.1 <- t( mc[ max( i - 1, 1 ), cols, , l ] )
-        cols <- c( "f2", "A2", "postChg2" )
+        cols <- c( "f2", "A2", "postChg" )
         colnames( fd ) <- cols
         colnames( fd.1 ) <- cols
         fd <- data.frame( cbind( fd, fd.1 ) )
@@ -84,14 +84,14 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
 
         # classify firms considering the one entering/exiting during the window
         for( j in 1 : nrow( fd ) ) {
-          if( ( is.na( fd$postChg2[ j ] ) && is.na( fd$postChg2.1[ j ] ) ) ||
-              ( ( ! is.na( fd$postChg2[ j ] ) && ! is.na( fd$postChg2.1[ j ] ) )
-                && fd$postChg2[ j ] != fd$postChg2.1[ j ] ) ||
+          if( ( is.na( fd$postChg[ j ] ) && is.na( fd$postChg.1[ j ] ) ) ||
+              ( ( ! is.na( fd$postChg[ j ] ) && ! is.na( fd$postChg.1[ j ] ) )
+                && fd$postChg[ j ] != fd$postChg.1[ j ] ) ||
               ( is.na( fd$f2[ j ] ) && is.na( fd$f2.1[ j ] ) ) )
             stop( "Firm data matrix is inconsistent" )
 
-          if( ( is.na( fd$postChg2[ j ] ) ) )
-            fd$postChg2[ j ] <- fd$postChg2.1[ j ]
+          if( ( is.na( fd$postChg[ j ] ) ) )
+            fd$postChg[ j ] <- fd$postChg.1[ j ]
 
           if( ! is.na( fd$f2[ j ] ) && ! is.na( fd$f2.1[ j ] ) )
             fd$type[ j ] <- 2              # incumbent firm
@@ -106,7 +106,7 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
           if( is.na( fd$A2.1[ j ] ) )
             fd$f2.1[ j ] <- NA
         }
-        fd <- fd[ , ! ( names( fd ) %in% c( "postChg2.1" ) ) ]
+        fd <- fd[ , ! ( names( fd ) %in% c( "postChg.1" ) ) ]
 
         # number of firms considered
         nFirms[ k ] <- nFirms[ k ] + nrow( fd )
@@ -134,17 +134,17 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
 
         # pre-change firms
         prdDec[[ k ]][[ l ]]$A2.pre.1[ j ] <- A2.pre.1 <-
-          sum( fd$f2.1[ fd$postChg2 == 0 ] * fd$A2.1[ fd$postChg2 == 0 ],
+          sum( fd$f2.1[ fd$postChg == 0 ] * fd$A2.1[ fd$postChg == 0 ],
                na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$A2.pre[ j ] <- A2.pre <-
-          sum( fd$f2[ fd$postChg2 == 0 ] * fd$A2[ fd$postChg2 == 0 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 0 ] * fd$A2[ fd$postChg == 0 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.A2.pre[ j ] <- ( A2.pre - A2.pre.1 ) / A2.1
 
         # post-change firms
         prdDec[[ k ]][[ l ]]$A2.pos.1[ j ] <- A2.pos.1 <-
-          sum( fd$f2.1[ fd$postChg2 == 1 ] * fd$A2.1[ fd$postChg2 == 1 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 1 ] * fd$A2.1[ fd$postChg == 1 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$A2.pos[ j ] <- A2.pos <-
-          sum( fd$f2[ fd$postChg2 == 1 ] * fd$A2[ fd$postChg2 == 1 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 1 ] * fd$A2[ fd$postChg == 1 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.A2.pos[ j ] <- ( A2.pos - A2.pos.1 ) / A2.1
 
         # entrant firms
@@ -164,20 +164,20 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
 
         # incumbent (continuing) pre-change firms
         prdDec[[ k ]][[ l ]]$A2.inc.pre.1[ j ] <- A2.inc.pre.1 <-
-          sum( fd$f2.1[ fd$postChg2 == 0 & fd$type == 2 ] *
-                 fd$A2.1[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 0 & fd$type == 2 ] *
+                 fd$A2.1[ fd$postChg == 0 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$A2.inc.pre[ j ] <- A2.inc.pre <-
-          sum( fd$f2[ fd$postChg2 == 0 & fd$type == 2 ] *
-                 fd$A2[ fd$postChg2 == 0 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 0 & fd$type == 2 ] *
+                 fd$A2[ fd$postChg == 0 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.A2.inc.pre[ j ] <- ( A2.inc.pre - A2.inc.pre.1 ) / A2.1
 
         # incumbent (continuing) post-change firms
         prdDec[[ k ]][[ l ]]$A2.inc.pos.1[ j ] <- A2.inc.pos.1 <-
-          sum( fd$f2.1[ fd$postChg2 == 1 & fd$type == 2 ] *
-                 fd$A2.1[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2.1[ fd$postChg == 1 & fd$type == 2 ] *
+                 fd$A2.1[ fd$postChg == 1 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$A2.inc.pos[ j ] <- A2.inc.pos <-
-          sum( fd$f2[ fd$postChg2 == 1 & fd$type == 2 ] *
-                 fd$A2[ fd$postChg2 == 1 & fd$type == 2 ], na.rm = TRUE )
+          sum( fd$f2[ fd$postChg == 1 & fd$type == 2 ] *
+                 fd$A2[ fd$postChg == 1 & fd$type == 2 ], na.rm = TRUE )
         prdDec[[ k ]][[ l ]]$delta.A2.inc.pos[ j ] <- ( A2.inc.pos - A2.inc.pos.1 ) / A2.1
 
 
@@ -185,52 +185,52 @@ DN_decomp <- function( mc, nExp, nSize, nFirms, csBeg, csEnd, fShare,
 
         # incumbents within components
         prdDec[[ k ]][[ l ]]$W.pre[ j ] <-          # pre-change firms
-          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 fd$delta.A2[ fd$type == 2 & fd$postChg2 == 0 ],
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg == 0 ] *
+                 fd$delta.A2[ fd$type == 2 & fd$postChg == 0 ],
                na.rm = TRUE ) / A2.1
         prdDec[[ k ]][[ l ]]$W.pos[ j ] <-          # post-change firms
-          sum( fd$f2.1[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 fd$delta.A2[ fd$type == 2 & fd$postChg2 == 1 ],
+          sum( fd$f2.1[ fd$type == 2 & fd$postChg == 1 ] *
+                 fd$delta.A2[ fd$type == 2 & fd$postChg == 1 ],
                na.rm = TRUE ) / A2.1
 
         # incumbents between components
         prdDec[[ k ]][[ l ]]$B.pre[ j ] <-
-          sum( fd$A2.1[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ],
+          sum( fd$A2.1[ fd$type == 2 & fd$postChg == 0 ] *
+                 fd$delta.f2[ fd$type == 2 & fd$postChg == 0 ],
                na.rm = TRUE ) / A2.1
         prdDec[[ k ]][[ l ]]$B.pos[ j ] <-
-          sum( fd$A2.1[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ],
+          sum( fd$A2.1[ fd$type == 2 & fd$postChg == 1 ] *
+                 fd$delta.f2[ fd$type == 2 & fd$postChg == 1 ],
                na.rm = TRUE ) / A2.1
 
         # incumbents interaction terms
         prdDec[[ k ]][[ l ]]$C.pre[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 0 ] *
-                 fd$delta.A2[ fd$type == 2 & fd$postChg2 == 0 ],
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 0 ] *
+                 fd$delta.A2[ fd$type == 2 & fd$postChg == 0 ],
                na.rm = TRUE ) / A2.1
         prdDec[[ k ]][[ l ]]$C.pos[ j ] <-
-          sum( fd$delta.f2[ fd$type == 2 & fd$postChg2 == 1 ] *
-                 fd$delta.A2[ fd$type == 2 & fd$postChg2 == 1 ],
+          sum( fd$delta.f2[ fd$type == 2 & fd$postChg == 1 ] *
+                 fd$delta.A2[ fd$type == 2 & fd$postChg == 1 ],
                na.rm = TRUE ) / A2.1
 
         # entrants components
         prdDec[[ k ]][[ l ]]$N.pre[ j ] <-
-          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 0 ] *
-                 fd$A2[ fd$type == 1 & fd$postChg2 == 0 ],
+          sum( fd$f2[ fd$type == 1 & fd$postChg == 0 ] *
+                 fd$A2[ fd$type == 1 & fd$postChg == 0 ],
                na.rm = TRUE ) / A2.1
         prdDec[[ k ]][[ l ]]$N.pos[ j ] <-
-          sum( fd$f2[ fd$type == 1 & fd$postChg2 == 1 ] *
-                 fd$A2[ fd$type == 1 & fd$postChg2 == 1 ],
+          sum( fd$f2[ fd$type == 1 & fd$postChg == 1 ] *
+                 fd$A2[ fd$type == 1 & fd$postChg == 1 ],
                na.rm = TRUE ) / A2.1
 
         # exiting firms components
         prdDec[[ k ]][[ l ]]$X.pre[ j ] <-
-          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 0 ] *
-                 fd$A2.1[ fd$type == 3 & fd$postChg2 == 0 ],
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg == 0 ] *
+                 fd$A2.1[ fd$type == 3 & fd$postChg == 0 ],
                na.rm = TRUE ) / A2.1
         prdDec[[ k ]][[ l ]]$X.pos[ j ] <-
-          sum( fd$f2.1[ fd$type == 3 & fd$postChg2 == 1 ] *
-                 fd$A2.1[ fd$type == 3 & fd$postChg2 == 1 ],
+          sum( fd$f2.1[ fd$type == 3 & fd$postChg == 1 ] *
+                 fd$A2.1[ fd$type == 3 & fd$postChg == 1 ],
                na.rm = TRUE ) / A2.1
 
         # calculate decomposition errors
