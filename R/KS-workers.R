@@ -136,7 +136,7 @@ readExp <- function( exper ) {
   dimnames( mc )[[ 2 ]] <- newWorkerVar
 
   # Compute values for new variables, preventing infinite values
-  for( m in 1 : 1 )                   # for all MC samples (files)
+  for( m in 1 : nSize )                   # for all MC samples (files)
     for( i in 1 : nTsteps ){              # all time steps
       wReal <- as.vector( mc[ i, "wReal", , m ] )
       wReal <- wReal[ is.finite( wReal ) ]

@@ -556,25 +556,19 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
   # remove unused stats space
   numStats <- stat
   stat <- stat + 1
-  statsTb <- statsTb[ - ( stat : 99 ), , ]
-  statsBp <- statsBp[ - ( stat : 99 ), , ]
-  n <- n[ - ( stat : 99 ), ]
-  conf <- conf[ - ( stat : 99 ), , ]
-  out <- out[ - ( stat : 99 ), ]
+  statsTb <- statsTb[ - ( stat : 99 ), , , drop = FALSE ]
+  statsBp <- statsBp[ - ( stat : 99 ), , , drop = FALSE ]
+  n <- n[ - ( stat : 99 ), , drop = FALSE ]
+  conf <- conf[ - ( stat : 99 ), , , drop = FALSE ]
+  out <- out[ - ( stat : 99 ), , drop = FALSE ]
   rm( temp, x )
 
 
   # ---- Build experiments statistics table and performance comparison chart ----
 
-  if( nExp > 1 ) {
-    table.stats <- statsTb[ , , 1 ]
-    perf.comp <- statsTb[ , 1, 1 ]
-  } else {
-    table.stats <- statsTb
-    perf.comp <- statsTb[ , 1 ]
-  }
-
+  table.stats <- statsTb[ , , 1 ]
   table.names <- c( "Avg[1]", "SD[1]", "Min[1]", "Max[1]" )
+  perf.comp <- statsTb[ , 1, 1 ]
   perf.names <- c( "Baseline[1]" )
 
   # Print whisker plots for each statistics
@@ -582,62 +576,42 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
   for( stat in 1 : numStats ) {
 
     # find max/mins for all experiments
-    if ( nExp > 1 ) {
-      LowLim <- Inf
-      upLim <- -Inf
-      for( k in 1 : nExp ) {
-        if( conf[ stat, 1, k ] < LowLim )
-          lowLim <- conf[ stat, 1, k ]
-        if( conf[ stat, 2, k ] > upLim )
-          upLim <- conf[ stat, 2, k ]
-      }
-    } else {
-      lowLim <- conf[ stat, 1 ]
-      upLim <- conf[ stat, 2 ]
+    lowLim <- Inf
+    upLim <- -Inf
+    for( k in 1 : nExp ) {
+      if( conf[ stat, 1, k ] < lowLim )
+        lowLim <- conf[ stat, 1, k ]
+      if( conf[ stat, 2, k ] > upLim )
+        upLim <- conf[ stat, 2, k ]
     }
-
     upLim <- upLim + ( upLim - lowLim )
     lowLim <- lowLim - ( upLim - lowLim )
 
     # build the outliers vectors
     outVal <- outGrp <- vector( "numeric" )
-    if ( nExp > 1 ) {
-      for( k in 1 : nExp ) {
-        if( length( out[[ stat, k ]] ) == 0 )
-          next
-        outliers <- vector( "numeric" )
-        for( i in 1 : length( out[[ stat, k ]] ) ) {
-          if( out[[ stat, k ]][ i ] < upLim &&
-              out[[ stat, k ]][ i ] > lowLim )
-            outliers <- append( outliers, out[[ stat, k ]][ i ] )
-        }
-        if( length( outliers ) > 0 ) {
-          outVal <- append( outVal, outliers )
-          outGrp <- append( outGrp, rep( k, length( outliers ) ) )
-        }
+    for( k in 1 : nExp ) {
+      if( length( out[[ stat, k ]] ) == 0 )
+        next
+      outliers <- vector( "numeric" )
+      for( i in 1 : length( out[[ stat, k ]] ) ) {
+        if( out[[ stat, k ]][ i ] < upLim &&
+            out[[ stat, k ]][ i ] > lowLim )
+          outliers <- append( outliers, out[[ stat, k ]][ i ] )
       }
-    } else {
-      if( length( out[[ stat ]] ) != 0 ) {
-        outliers <- vector( "numeric" )
-        for( i in 1 : length( out[[ stat ]] ) ) {
-          if( out[[ stat ]][ i ] < upLim &&
-              out[[ stat ]][ i ] > lowLim )
-            outliers <- append( outliers, out[[ stat ]][ i ] )
-        }
-        if( length( outliers ) > 0 ) {
-          outVal <- append( outVal, outliers )
-          outGrp <- append( outGrp, rep( k, length( outliers ) ) )
-        }
+      if( length( outliers ) > 0 ) {
+        outVal <- append( outVal, outliers )
+        outGrp <- append( outGrp, rep( k, length( outliers ) ) )
       }
     }
 
-    if ( nExp > 1 ) {
+    if( nExp > 1 )
       listBp <- list( stats = statsBp[ stat, , ], n = n[ stat, ], conf = conf[ stat, , ],
-                    out = outVal, group = outGrp, names = legends )
-    } else {
-      listBp <- list( stats = statsBp[ stat, ], n = n[ stat ], conf = conf[ stat, ],
                       out = outVal, group = outGrp, names = legends )
-    }
+    else
+      listBp <- list( stats = matrix( statsBp[ stat, , ] ),
+                      n = matrix( n[ stat, ] ), conf = matrix( conf[ stat, , ] ),
+                      out = outVal, group = outGrp, names = legends )
+
     title <- names[[ stat ]]
     subTitle <- as.expression(bquote(paste( "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
                                             .( nSize ), " / period = ", .( warmUpStat + 1 ), " - ",
