@@ -85,6 +85,47 @@ Just reset once per period, updated in 'entry1exit', 'entry2exit'
 RESULT( 0 )
 
 
+EQUATION( "_Cl" )
+/*
+Number of bank clients
+*/
+RESULT( COUNT( "Cli1" ) + COUNT( "Cli2" ) )
+
+
+EQUATION( "_Depo" )
+/*
+Bank reserves (deposits on Central Bank)
+*/
+
+VS( GRANDPARENT, "Sav" );						// ensure savings are calculated
+
+v[0] = V( "_fd" ) * VS( GRANDPARENT, "SavAcc" );// workers deposits
+
+CYCLE( cur, "Cli1" )							// sector 1 deposits
+	v[0] += VS( SHOOKS( cur ), "_NW1" );
+
+CYCLE( cur, "Cli2" )
+	v[0] += VS( SHOOKS( cur ), "_NW2" );		// sector 2 deposits
+	
+RESULT( v[0] )
+
+
+EQUATION( "_Loans" )
+/*
+Bank loans (non-defaulted)
+*/
+
+v[0] = 0;										// accumulator
+
+CYCLE( cur, "Cli1" )							// sector 1 debt
+	v[0] += VS( SHOOKS( cur ), "_Deb1" );
+
+CYCLE( cur, "Cli2" )							// sector 2 debt
+	v[0] += VS( SHOOKS( cur ), "_Deb2" );
+	
+RESULT( v[0] )
+
+
 EQUATION( "_NWb" )
 /*
 Bank net worth (liquid assets)
@@ -117,54 +158,41 @@ Bank profits (losses)
 
 v[1] = VLS( PARENT, "rDeb", 1 );				// interest on debt
 v[2] = VS( PARENT, "kConst" );					// interest scaling
-v[3] = V( "_fd" ) * VLS( GRANDPARENT, "SavAcc", 1 );// workers deposits
+v[3] = VL( "_Depo", 1 );						// deposits
 
-// results with capital-good firms
-v[4] = v[5] = 0;								// loans/interest accum.
-i = 0;											// clients accumulator
-CYCLE( cur, "Cli1" )
+// compute the firm-specific interest expense
+v[5] = 0;										// interest accumulator
+CYCLE( cur, "Cli1" )							// sector 1
 {
-	++i;										// +1 client
-	v[3] += VLS( SHOOKS( cur ), "_NW1", 1 );	// firm net worth (cash)
-	
-	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc1", 1 );		// firm credit class
-	v[4] += v[6] = VLS( SHOOKS( cur ), "_Deb1", 1 );// firm debt
-	v[5] += v[6] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
+	v[4] = VLS( SHOOKS( cur ), "_Deb1", 1 );	// firm debt
+	v[5] += v[4] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
 }
 
-// results with consumer-good firms
-CYCLE( cur, "Cli2" )
+CYCLE( cur, "Cli2" )							// sector 2
 {
-	++i;										// +1 client
-	v[3] += VLS( SHOOKS( cur ), "_NW2", 1 );	// firm net worth (cash)
-	
-	// compute the firm-specific interest expense
 	j = VLS( SHOOKS( cur ), "_qc2", 1 );		// firm credit class
-	v[4] += v[6] = VLS( SHOOKS( cur ), "_Deb2", 1 );// firm debt
-	v[5] += v[6] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
+	v[4] = VLS( SHOOKS( cur ), "_Deb2", 1 );	// firm debt
+	v[5] += v[4] * v[1] * ( 1 + ( j - 1 ) * v[2] );// interest received
 }
 
-v[7] = ( VLS( PARENT, "rRes", 1 ) - VS( PARENT, "rD" ) ) * v[3] + v[5] - 
+v[6] = ( VLS( PARENT, "rRes", 1 ) - VS( PARENT, "rD" ) ) * v[3] + v[5] - 
 	   VL( "_BadDeb", 1 );						// gross profit (loss)
 
-if ( v[7] > 0 )
+if ( v[6] > 0 )									// profits?
 {
-	v[8] = VS( GRANDPARENT, "tr" );				// tax rate
+	v[7] = VS( GRANDPARENT, "tr" );				// tax rate	
 	
-	v[9] = VS( PARENT, "dB" ) * v[7] * ( 1 - v[8] );// paid dividends
-	v[10] = v[8] * v[7];						// paid taxes
+	v[8] = VS( PARENT, "dB" ) * v[6] * ( 1 - v[7] );// paid dividends
+	v[9] = v[7] * v[6];							// paid taxes
 }
 else
-	v[9] = v[10] = 0;							// no dividends/taxes
+	v[8] = v[9] = 0;							// no dividends/taxes
 
-WRITE( "_Depo", v[3] );							// update deposits
-WRITE( "_Loans", v[4] );						// update loans
-WRITE( "_Cl", i );								// update clients #
-WRITE( "_DivB", v[9] );							// update dividends
-WRITE( "_TaxB", v[10] );						// update taxes
+WRITE( "_DivB", v[8] );							// update dividends
+WRITE( "_TaxB", v[9] );							// update taxes
 
-RESULT( v[7] - v[9] - v[10] )					// net profit (loss)
+RESULT( v[6] - v[8] - v[9] )					// net profit (loss)
 
 
 EQUATION( "_fB" )
@@ -176,18 +204,6 @@ RESULT( V( "_Cl" ) / VS( PARENT, "Cl" ) )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "_Cl", "_PiB" )
-/*
-Number of bank clients
-Updated in '_PiB'
-*/
-
-EQUATION_DUMMY( "_Depo", "_PiB" )
-/*
-Bank reserves (deposits on Central Bank)
-Updated in '_PiB'
-*/
-
 EQUATION_DUMMY( "_DivB", "_PiB" )
 /*
 Bank distributed dividends
@@ -198,12 +214,6 @@ EQUATION_DUMMY( "_Gbail", "_NWb" )
 /*
 Government bailout funds to bank
 When there is a bailout, it is updated in '_NWb'
-*/
-
-EQUATION_DUMMY( "_Loans", "_PiB" )
-/*
-Bank loans (non-defaulted)
-Updated in '_PiB'
 */
 
 EQUATION_DUMMY( "_TaxB", "_PiB" )

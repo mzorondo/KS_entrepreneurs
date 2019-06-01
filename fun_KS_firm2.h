@@ -35,14 +35,14 @@ Adaptive demand expectation of firm in consumer-good sector
 
 if ( V( "_life2cycle" ) < 3 )					// entrant?
 	// myopic-optimistic expectations
-	END_EQUATION( max( VL( "_D2p", 1 ), CURRENT ) );
+	END_EQUATION( max( VL( "_D2d", 1 ), CURRENT ) );
 
 v[10] = VS( PARENT, "e0" );						// animal spirits parameter
 
 // compute the 4-period demand moving average, balanced between then
 // effective fulfilled demand and the consumer potential demand (orders)
 for ( i = 1; i <= 4; ++i )
-	v[ i ] = ( 1 - v[10] ) * VL( "_D2", i ) + v[10] * VL( "_D2p", i );
+	v[ i ] = ( 1 - v[10] ) * VL( "_D2", i ) + v[10] * VL( "_D2d", i );
 
 switch ( ( int ) VS( GRANDPARENT, "flagExpect" ) )
 {
@@ -952,11 +952,11 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_D2p" )
+EQUATION( "_D2d" )
 /*
-Potential demand received by firm in consumption-good sector
+Desired (potential) demand for firm in consumption-good sector
 */
-RESULT( VS( GRANDPARENT, "Cr" ) * V( "_f2" ) )
+RESULT( VS( PARENT, "D2d" ) * V( "_f2" ) )
 
 
 EQUATION( "_JO2" )
@@ -1237,7 +1237,7 @@ EQUATION( "_l2" )
 /*
 Unfilled demand of firm in consumption-good sector
 */
-RESULT( V( "_D2p" ) - V( "_D2" ) )
+RESULT( V( "_D2d" ) - V( "_D2" ) )
 
 
 EQUATION( "_life2cycle" )

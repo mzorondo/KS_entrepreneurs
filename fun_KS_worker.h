@@ -424,10 +424,12 @@ Bonus received in the period by worker
 if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 	END_EQUATION( 0 );							// no bonus
 
+VS( HOOK( FWRK )->up, "_Tax2" );				// ensure bonus is computed
+
 v[1] = VS( HOOK( FWRK )->up, "_W2" );			// total wages paid by firm
 v[2] = VS( HOOK( FWRK )->up, "_B2" );			// total bonuses paid by firm
 
-RESULT( v[1] > 0 && v[2] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
+RESULT( v[1] > 0 ? V( "_w" ) * v[2] / v[1] : 0 )// bonus share
 
 
 EQUATION( "_CQ" )

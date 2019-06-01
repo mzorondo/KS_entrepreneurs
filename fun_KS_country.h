@@ -32,9 +32,6 @@ v[0] += VLS( CAPSECL0, "Div1", 1 ) + VLS( CONSECL0, "Div2", 1 ) +
 if ( i == 2 )
 	v[0] *= 1 - v[1];							// apply tax to all
 
-// government expenditure
-v[0] += V( "G" );
-
 // handle accumulated forced savings from the past
 switch ( ( int ) V( "flagCons" ) )
 {
@@ -140,13 +137,6 @@ RESULT( ( VS( CAPSECL0, "A1" ) * VS( CAPSECL0, "L1" ) +
 		  VS( CONSECL0, "A2" ) * VS( CONSECL0, "L2" ) ) / VS( LABSUPL0, "L" ) )
 
 
-EQUATION( "Cr" )
-/*
-Real aggregated consumption
-*/
-RESULT( V( "C" ) / VS( CONSECL0, "CPI" ) )
-
-
 EQUATION( "Deb" )
 /*
 Accumulated government debt
@@ -182,7 +172,8 @@ EQUATION( "GDPnom" )
 /*
 Gross domestic product (nominal/currency terms)
 */
-RESULT( V( "C" ) - V( "Sav" ) + VS( CONSECL0, "Inom" ) + VS( CONSECL0, "dNnom" ) )
+RESULT( V( "C" ) - V( "Sav" ) + VS( CONSECL0, "Inom" ) + V( "G" ) + 
+		VS( CONSECL0, "dNnom" ) )
 
 
 EQUATION( "Sav" )
@@ -191,7 +182,7 @@ Residual nominal consumption in period (forced savings in currency terms)
 */
 
 // unfilled demand=forced savings
-v[0] = V( "C" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
+v[0] = ( VS( CONSECL0, "D2d" ) - VS( CONSECL0, "D2" ) ) * VS( CONSECL0, "CPI" );
 
 V( "SavAcc" );									// ensure up-to-date before
 INCR( "SavAcc", v[0] );							// updating accumulated
@@ -215,7 +206,8 @@ if ( i >= 2 )									// tax capitalists' income?
 	v[1] += VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" );
 
 // compute household's taxes plus firms' taxes
-v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" );
+v[0] = v[1] * V( "tr" ) + VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" ) + 
+	   VS( FINSECL0, "TaxB" );
 
 RESULT( v[0] )
 
@@ -239,6 +231,10 @@ EQUATION( "entryExit" )
 /*
 Perform the entry and exit process in all sectors
 */
+
+// ensure financial aggregates are computed before entry/exit
+VS( FINSECL0, "Cl" ); VS( FINSECL0, "Depo" ); VS( FINSECL0, "Loans" ); 
+VS( FINSECL0, "PiB" );
 
 // reset entry/exit cost/credit
 WRITE( "cEntry", 0 );
@@ -303,6 +299,9 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
 		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
+		
+		CYCLES( CONSECL0, cur, "Firm2" )
+			WRITES( cur, "_postChg", 1 );		// set all firms as post-change
 	}
 	
 	LOG( "\n Regime changed (t=%d)", t );
@@ -315,7 +314,7 @@ else
 RESULT( v[0] )
 
 
-/*========================= INITIALIZATION EQUATIONS =========================*/
+/*========================= INITIALIZATION EQUATION ==========================*/
 
 EQUATION( "initCountry" )
 /*
@@ -441,20 +440,19 @@ else
 // prepare data required to set initial conditions
 double Deb10ratio = VS( cur1, "Deb10ratio" );	// bank debt ratio in sector 1
 double Deb20ratio = VS( cur2, "Deb20ratio" );	// bank debt ratio in sector 2
-double F10 = VS( cur1, "F10" );					// initial firms in sector 1
-double F20 = VS( cur2, "F20" );					// initial firms in sector 2
-double F1max = VS( cur1, "F1max" );				// max firms in sector 1
-double F2max = VS( cur2, "F2max" );				// max firms in sector 2
 double K0 = VS( cur2, "K0" );					// initial capital in sector 2
 double NW10 = VS( cur1, "NW10" );				// average initial capital
 double NW20 = VS( cur2, "NW20" );				// average initial capital
+double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
 double Phi1 = VS( cur2, "Phi1" );				// lower support for capital share
 double Phi2 = VS( cur2, "Phi2" );				// upper support for capital share
 double Phi3 = VS( cur1, "Phi3" );				// lower support for wealth share
 double Phi4 = VS( cur1, "Phi4" );				// upper support for wealth share
+double alphaB = VS( cur3, "alphaB" );			// bank size distrib. parameter
 double b0 = VS( cur2, "b" );					// pre-change payback
 double d1 = VS( cur1, "d1" );					// dividend share of profits s.1
 double d2 = VS( cur2, "d2" );					// dividend share of profits s.2
+double f2trdChg = VS( cur2, "f2trdChg" );		// threshold cor post-change firms
 double iota = VS( cur2, "iota" );				// desired inventories factor
 double m1 = VS( cur1, "m1" );					// labor output factor
 double m2 = VS( cur2, "m2" );					// machine output per period
@@ -462,33 +460,36 @@ double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double nu = VS( cur1, "nu" );					// R&D share of revenue
 double n1 = VS( cur1, "n1" );					// maximum time without clients
-double u = VS( cur2, "u" );						// desired capital utilization
-double B = VS( cur3, "B" );						// number of banks
-double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
-double alphaB = VS( cur3, "alphaB" );			// bank size distrib. parameter
 double phiT = VS( cur3, "phiT" );				// unemployed benefit rate target
 double rT = VS( cur3, "rT" );					// prime rate target
-double tauB = VS( cur3, "tauB" );				// capital adequacy rate
-double LS0 = VS( cur4, "LS0" );					// initial labor supply
 double sigma = VS( cur4, "sigma" );				// public vintage skills
-double Tc = VS( cur4, "Tc" );					// work-contract term
-double Tr = VS( cur4, "Tr" );					// work-life duration
+double tauB = VS( cur3, "tauB" );				// capital adequacy rate
 double tauT = VS( cur4, "tauT" );				// tenure learning rate
+double tr = V( "tr" );							// tax rate
+double u = VS( cur2, "u" );						// desired capital utilization
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
+int B = VS( cur3, "B" );						// number of banks
+int F10 = VS( cur1, "F10" );					// initial firms in sector 1
+int F20 = VS( cur2, "F20" );					// initial firms in sector 2
+int F2max = VS( cur2, "F2max" );				// max firms in sector 2
+int LS0 = VS( cur4, "LS0" );					// initial labor supply
+int Tc = VS( cur4, "Tc" );						// work-contract term
+int Tr = VS( cur4, "Tr" );						// work-life duration
+int TregChg = V( "TregChg" ); 					// time for regime change
 
-int nPreChg0 = F20;								// initial pre-change firms
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
-double f10 = 1 / F10;							// initial market share sector 1
-double f20 = 1 / F20;							// initial market share sector 2
+double f10 = 1.0 / F10;							// initial market share sector 1
+double f20 = 1.0 / F20;							// initial market share sector 2
 double p20 = 1 + mu20;							// initial price sector 2
 double RD0 = max( n1 * nu * p10 * F20 / F10, 1 );// initial R&D
-double D20 = ( ( V( "flagTax" ) ? 1 - V( "tr" ) : 1 ) * LS0 +
+double D20 = ( ( V( "flagTax" ) ? 1 - tr : 1 ) * LS0 +
 			   d2 * F20 * mu20 * K0 / 2 + 
 			   d1 * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
 												// initial demand per sector 2 firm
 double N0 = iota * D20;							// initial inventories per firm
 double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
 double sV0 = 1, tauT0 = 0;						// initial vintage/tenure skills
+int nPreChg0 = F20;								// initial pre-change firms
 
 switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 {
@@ -516,11 +517,11 @@ WRITELS( cur3, "rDeb", rT, -1 );				// interest rate structure
 WRITELS( cur3, "rRes", rT, -1 );				// to be defined later
 WRITELS( cur4, "sAvg", sV0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
-
 WRITES( cur2, "f2critChg", 0 );					// critical threshold not met
-if ( V( "TregChg" ) == 0 )						// only if change at t=0
+
+if ( TregChg == 0 )								// only if change at t=0
 {
-	nPreChg0 *= 1 - VS( cur2, "f2trdChg" );		// number of pre-change firms
+	nPreChg0 *= 1 - f2trdChg;					// number of pre-change firms
 	WRITES( cur2, "f2critChg", 1 );				// flag critical threshold met
 }
 
@@ -537,10 +538,10 @@ WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
 WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
 
 // reserve space for country-level non-initialized vectors
-EXEC_EXT( country, firm2ptr, reserve, ( int ) F2max );	// sector 2 firm objects
-EXEC_EXT( country, firm2wgtd, reserve, ( int ) F2max );
-EXEC_EXT( country, bankPtr, reserve, ( int ) B );		// bank objects
-EXEC_EXT( country, bankWgtd, reserve, ( int ) B );
+EXEC_EXT( country, firm2ptr, reserve, F2max );	// sector 2 firm objects
+EXEC_EXT( country, firm2wgtd, reserve, F2max );
+EXEC_EXT( country, bankPtr, reserve, B );		// bank objects
+EXEC_EXT( country, bankWgtd, reserve, B );
 
 // set LSD objects special initial values and legacy lagged values
 k = 1;
@@ -641,7 +642,7 @@ CYCLES( cur2, cur, "Firm2" )
 	for ( i = 1; i <= 4; ++i )
 	{
 		WRITELS( cur, "_D2", D20, - i );
-		WRITELS( cur, "_D2p", D20, - i );
+		WRITELS( cur, "_D2d", D20, - i );
 	}
 
 	if ( k <= nPreChg0 )

@@ -17,7 +17,7 @@ Update '_D2'
 */
 
 k = V( "F2" );									// number of firms
-v[1] = VS( PARENT, "Cr" );						// real desired consumption
+v[1] = V( "D2d" );								// real desired demand
 
 // create and fill temporary share and supply vectors & initialize firm demand
 dblVecT f2( k ), sup2( k ), dem2( k );
@@ -92,21 +92,17 @@ firms are deleted, so all active firms in period are considered
 */
 
 VS( PARENT, "GDP" );							// ensure markets are closed
-SUM( "_D2p" );									// potential demand before chg
+SUM( "_D2d" );									// desired demand before chg
+SUMS( LABSUPL1, "_B" );							// register bonuses
 
 V( "CI" ); V( "Deb2" ); V( "Div2" ); V( "D2e" );// ensure aggregates in sector
 V( "I" ); V( "JO2" ); V( "K" ); V( "Kd" );		// computed before entry/exit
-V( "N" ); V( "NW2" ); V( "Pi2" ); V( "Q2d" ); V( "S2" ); V( "f2posChg" );
-V( "l2avg" ); V( "l2max" ); V( "l2min" ); V( "oldVint" ); V( "quits2" );			
-V( "w2oAvg" );
+V( "N" ); V( "NW2" ); V( "Pi2" ); V( "Q2d" ); V( "S2" ); V( "l2avg" ); 
+V( "l2max" ); V( "l2min" ); V( "oldVint" ); V( "quits2" ); V( "w2oAvg" );
 
 double A2 = V( "A2" );							// productivity in sector 2
 double A2p = V( "A2p" );						// w. avg. potential product.
 double Eavg = V( "Eavg" );						// average competitiveness
-double F2 = V( "F2" );							// current number of firms
-double F20 = V( "F20" );						// initial number of firms
-double F2max = V( "F2max" );					// max firms in sector 2
-double F2min = V( "F2min" );					// min firms in sector 2
 double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double Kavg = WHTAVE( "_K", "_f2" );			// w. avg. capital in sector 2
 double MC2 = V( "MC2" );						// market conditions in sector 2
@@ -115,6 +111,7 @@ double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "PPI0" );
 												// minimum wealth in sector 2
 double Q2u = V( "Q2u" );						// capacity utilization
 double f2min = V( "f2min" );					// min market share in sector 2
+double f2posChg = V( "f2posChg" );				// m.s. of post-change firms
 double c2 = V( "c2" );							// w. avg. planned unit cost
 double c2e = V( "c2e" );						// w. avg. effective unit cost
 double n2 = V( "n2" );							// market participation period
@@ -125,6 +122,10 @@ double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
 double w2avg = V( "w2avg" );					// average wage in sector 2
 double w2realAvg = V( "w2realAvg" );			// average real wage in s. 2
+int F2 = V( "F2" );								// current number of firms
+int F20 = V( "F20" );							// initial number of firms
+int F2max = V( "F2max" );						// max firms in sector 2
+int F2min = V( "F2min" );						// min firms in sector 2
 
 h = F2;											// initial number of firms
 vector < bool > quit( h, false );				// vector of firms' quit status
@@ -220,7 +221,7 @@ k = max( 0, ceil( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
 						 omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
-k -= min( RND * Fstick * ( ( F2 - j ) / F20 - 1 ) * F20, k );
+k -= min( RND * Fstick * ( ( double ) ( F2 - j ) / F20 - 1 ) * F20, k );
 
 // ensure limits are enforced to the number of entrants
 if ( F2 - j + k < F2min )
@@ -231,19 +232,24 @@ if ( F2 + k > F2max )
 
 v[0] = k - j;									// net number of entrants
 
-WRITE( "exit2", j / F2 );
-WRITE( "exit2fail", v[2] / F2 );
-WRITE( "entry2", k / F2 );
+WRITE( "exit2", j / ( F2 + v[0] ) );
+WRITE( "exit2fail", v[2] / ( F2 + v[0] ) );
+WRITE( "entry2", k / ( F2 + v[0] ) );
 
 if ( k > 0 )									// are there entering firms?
 {
+	bool AllFirmsChg = VS( PARENT, "flagAllFirmsChg" );// firms change at once?
+	bool f2critChg = V( "f2critChg" );			// critical change thresh. met?
 	double Deb20ratio = V( "Deb20ratio" );		// bank finance to equity ratio
 	double Phi1 = V( "Phi1" );					// lower support for K share
 	double Phi2 = V( "Phi2" );					// upper support for K share
+	double ent2HldShr = V( "ent2HldShr" );		// hold share post-change firms
+	double f2minPosChg = V( "f2minPosChg" );	// min m.s. of post-change firms
 	double iota = V( "iota" );					// desired inventories factor
 	double mu20 = V( "mu20" );					// initial mark-up in sector 2
 	double m2 = V( "m2" );						// machine output per period
 	double u = V( "u" );						// desired capital utilization
+	int TregChg = VS( PARENT, "TregChg" ); 		// time for regime change
 
 	// add entrant firms (end of period, don't try to sell)
 	for ( ; k > 0; --k )
@@ -266,6 +272,20 @@ if ( k > 0 )									// are there entering firms?
 		WRITES( cur, "_Q2u", Q2u );
 		WRITES( cur, "_w2avg", w2avg );
 		WRITES( cur, "_w2realAvg", w2realAvg );
+		
+		// choose firm type (pre/post-change)
+		if ( TregChg <= 0 || t < TregChg )		// before regime change?
+			v[5] = 0;							// it's pre-change type
+		else
+			if ( AllFirmsChg )					// all firms change at once?
+				v[5] = 1;						// it's post-change type
+			else
+				if ( ! f2critChg )				// critical threshold not met?
+					v[5] = ( RND < ent2HldShr ) ? 1 : 0;// fixed type proportion
+				else							// draw type according shares
+					v[5] = ( RND < max( f2posChg, f2minPosChg ) ) ? 1 : 0;
+			
+		WRITES( cur, "_postChg", v[5] );		// save firm type
 		
 		// select associated bank
 		i = VS( FINSECL1, "pickBank" );			// draw bank
@@ -475,6 +495,7 @@ EQUATION( "B2" )
 /*
 Total bonuses paid by firms in consumption-good sector
 */
+V( "Tax2" );									// ensure bonuses are computed
 RESULT( SUM( "_B2" ) )
 
 
@@ -491,6 +512,13 @@ Consumer price index
 */
 V( "f2rescale" );								// ensure m.s. computed/rescaled
 RESULT( WHTAVE( "_p2", "_f2" ) )
+
+
+EQUATION( "D2d" )
+/*
+Desired demand for consumption-good sector
+*/
+RESULT( ( VS( PARENT, "C" ) + VS( PARENT, "G" ) ) / V( "CPI" ) )
 
 
 EQUATION( "D2e" )
@@ -597,7 +625,8 @@ EQUATION( "N" )
 /*
 Total inventories (real terms)
 */
-RESULT( SUM( "_N" ) )
+v[1] = SUM( "_N" );
+RESULT( abs( v[1] ) > 1e-3 ? v[1] : 0 )
 
 
 EQUATION( "NW2" )
@@ -754,6 +783,8 @@ EQUATION( "f2posChg" )
 Joint market share hold by all firms of post-change type in consumption-good 
 sector
 */
+
+V( "CPI" );										// ensure m.s. are updated
 
 v[0] = 0;										// market share accumulator
 CYCLE( cur, "Firm2" )

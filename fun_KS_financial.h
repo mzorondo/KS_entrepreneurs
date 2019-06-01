@@ -107,7 +107,6 @@ EQUATION( "Cl" )
 /*
 Total number of firm clients (customers) of the banking sector
 */
-V( "NWb" );												// make sure it is updated
 RESULT( SUM( "_Cl" ) )
 
 
@@ -115,7 +114,6 @@ EQUATION( "Depo" )
 /*
 Total banking sector reserves (deposits on Central Bank)
 */
-V( "NWb" );												// make sure it is updated
 RESULT( SUM( "_Depo" ) )								// sum-up banks deposits
 
 
@@ -123,7 +121,7 @@ EQUATION( "DivB" )
 /*
 Total banking sector distributed dividends
 */
-V( "NWb" );												// make sure it is updated
+V( "PiB" );												// make sure it is updated
 RESULT( SUM( "_DivB" ) )								// sum-up banks dividends	
 
 
@@ -133,6 +131,13 @@ Total government bailout funds to banking sector
 */
 V( "NWb" );												// make sure it is updated
 RESULT( SUM( "_Gbail" ) )								// sum-up banks bailouts
+
+
+EQUATION( "Loans" )
+/*
+Total banking sector loans (non-defaulted)
+*/
+RESULT( SUM( "_Loans" ) )
 
 
 EQUATION( "NWb" )
@@ -147,6 +152,14 @@ EQUATION( "PiB" )
 Total banking sector profits (losses)
 */
 RESULT( SUM( "_PiB" ) )
+
+
+EQUATION( "TaxB" )
+/*
+Total taxes paid by banks in financial sector
+*/
+V( "PiB" );												// make sure it is updated
+RESULT( SUM( "_TaxB" ) )
 
 
 EQUATION( "cScores" )

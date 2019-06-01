@@ -121,14 +121,6 @@ CYCLES( FINSECL2, cur, "Bank" )
 RESULT( v[0] )	
 
 
-EQUATION( "Loans" )
-/*
-Total banking sector loans (non-defaulted)
-*/
-VS( FINSECL2, "NWb" );							// make sure it is updated
-RESULT( SUMS( FINSECL2, "_Loans" ) )
-
-
 EQUATION( "TC" )
 /*
 Total credit supply provided by banks to firms.
