@@ -76,18 +76,21 @@ i = 0;											// firm counter
 v[1] = v[2] = v[3] = 0;							// accumulators
 CYCLE( cur, "Firm1" )
 {
-	for ( v[4] = j = 0; j < n1; ++j )
-		v[4] += VLS( cur, "_BC", j );			// n1 periods customer number
-	
-	if ( VS( cur, "_NW1" ) < 0 || v[4] == 0 )
+	if ( t >= VS( cur, "_t1ent" ) + n1 )
 	{
-		quit[ i ] = true;						// mark for likely exit
-		--h;									// one less firm
+		for ( v[4] = j = 0; j < n1; ++j )
+			v[4] += VLS( cur, "_BC", j );		// n1 periods customer number
 		
-		if ( v[4] > j )							// best firm so far?
+		if ( VS( cur, "_NW1" ) < 0 || v[4] == 0 )
 		{
-			k = i;								// save firm index
-			j = v[4];							// and customer number
+			quit[ i ] = true;					// mark for likely exit
+			--h;								// one less firm
+			
+			if ( v[4] > j )						// best firm so far?
+			{
+				k = i;							// save firm index
+				j = v[4];						// and customer number
+			}
 		}
 	}
 	
@@ -185,7 +188,6 @@ if ( k > 0 )									// are there entering firms?
 		ADDHOOKS( cur, FIRM1HK );				// add object hooks
 		WRITES( cur, "_ID1", i );				// save firm ID
 		WRITES( cur, "_t1ent", t );				// save time of entry
-		WRITES( cur, "_BC", 1 );				// prevent early exit
 		
 		// select associated bank
 		j = VS( FINSECL1, "pickBank" );			// draw bank
@@ -384,8 +386,11 @@ RESULT( COUNT( "Firm1" ) )
 EQUATION( "imi" )
 /*
 Imitation successes in capital-good sector
+Also ensures all innovation/imitation is done, brochures are distributed and
+learning-by-doing skills are updated
 */
 SUM( "_Atau" );									// ensure innovation is done
+SUM( "_NC" );									// ensure brochures distributed
 VS( CONSECL1, "sV2avg" );						// ensure vintage skills updt'd
 RESULT( SUM( "_imi" ) )
 
@@ -393,6 +398,8 @@ RESULT( SUM( "_imi" ) )
 EQUATION( "inn" )
 /*
 Innovation successes in capital-good sector
+Also ensures all innovation/imitation is done, brochures are distributed and
+learning-by-doing skills are updated
 */
 V( "imi" );										// ensure innovation is done
 RESULT( SUM( "_inn" ) )
@@ -576,7 +583,7 @@ RESULT( v[0] > 0 ? v[0] : CURRENT )
 EQUATION( "f1rescale" )
 /*
 Rescale market shares in capital-good sector to ensure adding to 1
-To be called after market shares are changed in 'entry1exit'
+To be called after market shares are changed in '_f1' and 'entry1exit'
 */
 
 v[1] = SUM( "_f1" );							// add-up market shares

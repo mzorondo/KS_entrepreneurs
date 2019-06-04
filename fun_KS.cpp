@@ -15,23 +15,22 @@
 // disable/enable full logging (FASTMODE=0/1/2)
 #define FASTMODE 0
 
-// do not initialize LSD pointers
-//#define NOT_INIT_POINTERS
+// do not initialize and check LSD pointers
+//#define NO_POINTER_INIT
 
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
+
+// define variables to use in equations
+#define EQ_USER_VARS dblVecT::iterator itd, itd1; \
+					 objVecT::iterator ito, ito1; \
+					 appLisT::iterator its, its1; \
+					 woLisT::iterator itw, itw1;// general purpose iterators
 
 // LSD and K+S macros and objects definition and support code
 #include <fun_head_fast.h>						// LSD definitions
 #include "fun_KS_class.h"						// K+S class/macro definitions
 #include "fun_KS_support.h"						// K+S support C++ functions
-
-// define variables to use in equations
-#undef EQ_USER_VARS
-#define EQ_USER_VARS dblVecT::iterator itd, itd1; \
-					 objVecT::iterator ito, ito1; \
-					 appLisT::iterator its, its1; \
-					 woLisT::iterator itw, itw1;// general purpose iterators
 
 /*============================ GENERAL EQUATIONS =============================*/
 

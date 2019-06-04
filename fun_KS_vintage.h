@@ -13,6 +13,8 @@
 EQUATION( "_RS" )
 /*
 Number of machines to scrap in vintage of firm in consumption-good sector
+Positive values indicate non-economical machines but still in technical life
+Negative values represent machines out of technical life to be scrapped ASAP
 */
 
 VS( PARENT, "_supplier" );						// ensure supplier is selected
@@ -28,10 +30,12 @@ if ( V( "_tVint" ) > t - VS( GRANDPARENT, "eta" ) )	// still in technical life?
 	// payback period of replacing current vintage is over b
 	if ( v[2] <= 0 || 
 		 VS( cur, "_p1" ) / VS( GRANDPARENT, "m2" ) / v[2] > VS( GRANDPARENT, "b" ) )
-		END_EQUATION( 0 );						// nothing to scrap		
+		END_EQUATION( 0 );						// nothing to scrap	
+
+	END_EQUATION( V( "_nVint" ) );				// scrap if can be replaced
 }
 
-RESULT( V( "_nVint" ) )							// scrap all machines in vintage
+RESULT( - V( "_nVint" ) )						// scrap if not in use
 
 
 EQUATION( "_dLdVint" )

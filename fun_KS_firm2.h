@@ -366,8 +366,9 @@ if ( v[1] > 0 )									// profits?
 	
 	v[0] = v[1] * v[2];							// tax to government
 	
-	// pay bonus to workers only if firm has above-average profit rate
-	if ( v[5] > 0 && v[1] / v[5] > VLS( PARENT, "Pi2rateAvg", 1 ) ) 
+	// pay bonus only if firm has above-average profit rate and workers employed
+	if ( v[5] > 0 && v[1] / v[5] > VLS( PARENT, "Pi2rateAvg", 1 ) &&
+		 V( "_L2" ) > 0 ) 
 		v[3] = VS( LABSUPL2, "psi6" ) * ( v[1] - v[0] );
 	else
 		v[3] = 0;
@@ -438,6 +439,7 @@ if ( cur == NULL )
 	END_EQUATION( 0 );							// no vintage, nothing to do
 
 V( "_L2" );										// ensure hiring is done
+V( "_c2" );										// ensure machines are allocated
 SUM( "_dLdVint" );								// unallocate unneeded workers
 
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
@@ -745,39 +747,40 @@ Selected machine supplier by firm in consumption-good sector
 Also set firm 'hook' pointers to supplier firm object
 */
 
-VS( CAPSECL2, "inn" );							// ensure innovation is done
-
-cur = NULL;
+VS( CAPSECL2, "inn" );							// ensure innovation is done and
+												// brochures distributed
 v[1] = DBL_MAX;									// supplier price/cost ratio
-CYCLE( cur1, "Broch" )							// use brochures to find supplier
+i = 0;
+cur2 = cur3 = NULL;
+CYCLE( cur, "Broch" )							// use brochures to find supplier
 {
-	cur2 = SHOOKS( cur1 )->up;					// pointer to supplier object	
+	cur1 = SHOOKS( cur )->up;					// pointer to supplier object	
 	
 	// compare price to productivity ratios
-	v[2] = VS( cur2, "_p1" ) / VS( cur2, "_Atau" );
+	v[2] = VS( cur1, "_p1" ) / VS( cur1, "_Atau" );
 	if ( v[2] < v[1] )							// best so far?
 	{
 		v[1] = v[2];							// save current best supplier
-		i = VS( cur2, "_ID1" );					// supplier ID
-		cur = SHOOKS( cur1 );					// own entry on supplier list
-		cur3 = cur1;							// best supplier brochure
+		i = VS( cur1, "_ID1" );					// supplier ID
+		cur2 = SHOOKS( cur );					// own entry on supplier list
+		cur3 = cur;								// best supplier brochure
 	}
 }
 
 // if supplier is found, simply update it, if not, draw a random one
-if ( cur != NULL )
-	WRITES( cur, "_tSel", t );					// update selection time
+if ( cur2 != NULL && cur3 != NULL )
+	WRITES( cur2, "_tSel", t );					// update selection time
 else											// no brochure received
 {
-	cur = RNDDRAW_FAIRS( CAPSECL2, "Firm1" );	// draw new supplier
-	i = VS( cur, "_ID1" );
+	cur1 = RNDDRAW_FAIRS( CAPSECL2, "Firm1" );	// draw new supplier
+	i = VS( cur1, "_ID1" );
 	
-	cur2 = ADDOBJS( cur, "Cli" );				// add object to new supplier
+	cur2 = ADDOBJS( cur1, "Cli" );				// add object to new supplier
 	WRITES( cur2, "_IDc", V( "_ID2" ) );		// update client ID
 	WRITES( cur2, "_tSel", t );					// update selection time
 	
 	cur3 = ADDOBJ( "Broch" );					// add brochure
-	WRITES( cur3, "_IDs", v[0] );				// update supplier ID
+	WRITES( cur3, "_IDs", i );					// update supplier ID
 	WRITE_SHOOKS( cur3, cur2 );					// pointer to supplier client list
 	WRITE_SHOOKS( cur2, cur3 );					// pointer to client brochure list
 }
@@ -977,15 +980,16 @@ EQUATION( "_K" )
 Capital employed by firm in consumption-good sector
 */
 
+V( "_CI" );										// ensure cancel investment done
+
 v[1] = VS( PARENT, "m2" );						// machine output per period
 v[2] = V( "_SI" );								// substitution investment
 v[3] = V( "_EI" );								// expansion investment
-v[4] = V( "_CI" );								// canceled investment
 
 // new machines delivered only if supplier has not canceled the order
-if ( v[2] + v[3] > v[4] )
+if ( v[2] + v[3] > 0 )
 {
-	h = floor( ( v[2] + v[3] - v[4] ) / v[1] );	// total number of new machines
+	h = floor( ( v[2] + v[3] ) / v[1] );		// total number of new machines
 
 	if ( h > 0 )								// new machines to install?
 	{
@@ -994,11 +998,11 @@ if ( v[2] + v[3] > v[4] )
 		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
 		
 		cur1 = SHOOKS( HOOK( SUPPL ) )->up;		// pointer to supplier
-		v[5] = VS( cur1, "_Atau" );
+		v[4] = VS( cur1, "_Atau" );
 		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
-		WRITES( cur, "_Avint", v[5] );			// vintage notional productivity
-		WRITES( cur, "_AeVint", v[5] );			// vintage effective product.
-		WRITELS( cur, "_AeVint", v[5], 1 );
+		WRITES( cur, "_Avint", v[4] );			// vintage notional productivity
+		WRITES( cur, "_AeVint", v[4] );			// vintage effective product.
+		WRITELS( cur, "_AeVint", v[4], 1 );
 		WRITES( cur, "_nVint", h );				// number of machines in vintage
 		WRITES( cur, "_tVint", t );				// vintage build time
 		
@@ -1007,42 +1011,61 @@ if ( v[2] + v[3] > v[4] )
 	}
 }
 
-if ( v[4] >= v[2] )								// if K to be subst. is canceled
-	k = 0;
-else
-	k = floor( ( v[2] - v[4] ) / v[1] );		// number of machines substit'd
+// machines to remove from K (desired capital shrinkage)
+v[5] = max( VL( "_K", 1 ) + v[3] - V( "_Kd" ), 0 );
+v[6] = floor( v[5] / v[1] );
+
+v[7] = floor( v[2] / v[1] );					// machines to substitute in K
 
 j = t + 1;										// oldest vintage so far
 h = 0;											// oldest vintage ID
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
-	i = VS( cur, "_RS" );						// number of machines to scrap
+	v[8] = VS( cur, "_RS" );					// number of machines to scrap
 	
-	// something and more to scrap or end-of-life vintage?
-	if ( ( i > 0 && k > 0 ) )
+	// end-of-life vintage to scrap?
+	if ( v[8] < 0 )
 	{
-		if ( i > k )							// more than needed?
+		v[8] = - v[8];							// absolute vintage size
+		
+		if ( v[6] > 0 )							// yet capital to shrink?
 		{
-			i -= k;								// just reduce vintage
-			k = 0;								// scrapping done
-			WRITES( cur, "_nVint", i );		
+			if ( v[8] > v[6] )					// more than needed?
+			{
+				v[8] -= v[6];					// just reduce vintage
+				v[6] = 0;						// shrinkage done
+				WRITES( cur, "_nVint", v[8] );		
+			}
+			else
+			{
+				if ( scrap_vintage( cur ) > 0 )	// not last vintage?
+				{
+					v[6] -= v[8];
+					continue;					// don't consider for old vint.
+				}
+				else
+					v[8] = 0;					// last: nothing else to scrap
+			}
+		}
+	}
+	
+	// something yet to scrap and substitution to be done?
+	if ( v[8] > 0 && v[7] > 0 )
+	{
+		if ( v[8] > v[7] )						// more than needed?
+		{
+			v[8] -= v[7];						// just reduce vintage
+			v[7] = 0;							// substitution done
+			WRITES( cur, "_nVint", v[8] );		
 		}
 		else
-			if ( cur->next != NULL )			// don't remove last vintage
+		{
+			if ( scrap_vintage( cur ) > 0 )		// not last vintage?
 			{
-				// move all workers out from this vintage
-				CYCLES( cur, cur1, "WrkV" )
-					WRITE_HOOKS( SHOOKS( cur1 ), VWRK, NULL );
-				
-				// remove as previous vintage from next vintage
-				if ( SHOOKS( cur->next ) == cur )
-					WRITE_SHOOKS( cur->next, NULL );
-							
-				DELETE( cur );					// delete vintage
-
-				k -= i;							// update to do scrapping
+				v[7] -= v[8];
 				continue;						// don't consider for old vint.
 			}
+		}
 	}
 	
 	i = VS( cur, "_tVint" );					// time of vintage install
@@ -1095,8 +1118,12 @@ EQUATION( "_N" )
 /*
 Inventories (unsold output) of firm in consumption-good sector
 */
+
 VS( PARENT, "D2" );								// ensure demand is allocated
-RESULT( CURRENT + V( "_Q2e" ) - V( "_D2" ) )
+
+v[1] = CURRENT + V( "_Q2e" ) - V( "_D2" );
+
+RESULT( v[1] > 1e-6 ? v[1] : 0 )				// avoid rounding errors
 
 
 EQUATION( "_Pi2rate" )
@@ -1173,18 +1200,23 @@ EQUATION( "_SId" )
 Desired substitution investment of firm in consumption-good sector
 */
 
-i = 0;											// scrapped machine accumulator
+v[1] = VS( PARENT, "m2" );						// machine output per period
+
+v[2] = 0;										// scrapped machine accumulator
 CYCLE( cur1, "Vint" )							// search last vintage to scrap
 {
-	j = VS( cur1, "_RS" );						// number of machines to scrap 
+	v[3] = VS( cur1, "_RS" );					// number of machines to scrap 
 	
-	if ( j == 0 )								// nothing else to do
+	if ( v[3] == 0 )							// nothing else to do
 		break;
 		
-	i += j;										// accumulate vintage
+	v[2] += abs( v[3] );						// accumulate vintage
 }
 
-RESULT( i * VS( PARENT, "m2" ) )
+v[4] = max( VL( "_K", 1 ) - V( "_Kd" ), 0 );	// capital shrinkage desired?
+v[5] = floor( v[4] / v[1] );					// machines to remove from K
+
+RESULT( max( v[2] - v[5], 0 ) * v[1] )
 
 
 EQUATION( "_W2" )
@@ -1237,7 +1269,7 @@ EQUATION( "_l2" )
 /*
 Unfilled demand of firm in consumption-good sector
 */
-RESULT( V( "_D2d" ) - V( "_D2" ) )
+RESULT( max( V( "_D2d" ) - V( "_D2" ), 0 ) )
 
 
 EQUATION( "_life2cycle" )

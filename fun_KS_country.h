@@ -580,7 +580,6 @@ CYCLES( cur1, cur, "Firm1" )
 	
 	WRITES( cur, "_ID1", k );
 	WRITELS( cur, "_f1", f10, -1 );
-	WRITELS( cur, "_BC", 1, -1 );				// prevent early exit
 	WRITELS( cur, "_RD", RD0, -1 );
 	WRITELS( cur, "_NW1", v[7], -1 );
 	WRITELS( cur, "_Deb1", v[7] * Deb10ratio, -1 );
@@ -663,6 +662,7 @@ CYCLES( cur2, cur, "Firm2" )
 		
 	// draw current machine supplier
 	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
+	INCRS( cur6, "_NC", 1 );
 	cur7 = ADDOBJS( cur6, "Cli" );				// add to supplier client list
 	WRITES( cur7, "_IDc", k );					// update object
 	WRITES( cur7, "_tSel", 1 );

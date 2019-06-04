@@ -31,6 +31,9 @@ if ( k == 2 )									// employed in sector 2?
 		i = 0;									// fix assumption
 	}
 }
+else
+	cur = NULL;
+
 if ( i )										// use special pre-change value
 	v[1] = VS( PARENT, "omegaPreChg" );			// # firms to queue for employed
 
@@ -302,7 +305,10 @@ else
 	v[7] = VLS( PARENT, "dUeB", 1 );			// unemployment variation
 	
 	if ( h == 1 )								// worker in sector 1?
+	{
+		k = 4;									// just to silent comp. warning
 		v[8] = VLS( CAPSECL2, "dA1b", 1 );		// sector 1 productivity variat.
+	}
 	else										// sector 2 workers
 	{ 	
 		k = VS( cur, "_life2cycle" );			// employer status

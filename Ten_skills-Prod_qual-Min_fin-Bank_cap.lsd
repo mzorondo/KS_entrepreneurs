@@ -552,6 +552,7 @@ Label Root
 				Var: HPb
 				Var: HP1
 				Var: HP2
+				Var: RD
 				Var: age1avg
 				Var: age2avg
 				Var: cred1c
@@ -1282,6 +1283,7 @@ Var: HH2 0 s + n n
 Var: HPb 0 s + n n
 Var: HP1 0 s + n n
 Var: HP2 0 s + n n
+Var: RD 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
 Var: cred1c 0 s + n n
@@ -2126,7 +2128,6 @@ END_DESCRIPTION
 
 Variable_TaxB
 Total taxes paid by banks in financial sector
-
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -4992,6 +4993,12 @@ END_DESCRIPTION
 
 Variable_HP2
 Hymer-Pashigian index for consumption-good sector (sum of market share changes)
+_INIT_
+
+END_DESCRIPTION
+
+Variable_RD
+R&D expenditure of capital-good sector
 _INIT_
 
 END_DESCRIPTION

@@ -300,6 +300,7 @@ if ( k > 0 )									// are there entering firms?
 		
 		// draw current machine supplier
 		cur3 = RNDDRAW_FAIRS( CAPSECL1, "Firm1" );// draw a supplier
+		INCRS( cur3, "_NC", 1 );
 		cur4 = ADDOBJS( cur3, "Cli" );			// add to supplier client list
 		WRITES( cur4, "_IDc", j );				// update object
 		WRITES( cur4, "_tSel", t );
@@ -625,8 +626,7 @@ EQUATION( "N" )
 /*
 Total inventories (real terms)
 */
-v[1] = SUM( "_N" );
-RESULT( abs( v[1] ) > 1e-3 ? v[1] : 0 )
+RESULT( SUM( "_N" ) )
 
 
 EQUATION( "NW2" )

@@ -157,7 +157,7 @@ j = V( "_ID1" );								// current firm ID
 v[1] = VS( PARENT, "gamma" );					// new customer share
 v[2] = VS( PARENT, "F1" );						// firms in sector 1
 
-CYCLE( cur, "Cli" )							// remove historical clients
+CYCLE( cur, "Cli" )								// remove historical clients
 	firms.erase( ( int ) VS( cur, "_IDc" ) );
 	
 i = ceil( v[1] * k );							// new clients in period

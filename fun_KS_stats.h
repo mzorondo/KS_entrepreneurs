@@ -148,7 +148,7 @@ CYCLES( CAPSECL2, cur, "Firm1" )
 }
 
 if ( i > 1 )
-	v[0] = max( 0, ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i ) );// normalize HHI
+	v[0] = ( v[1] - 1.0 / i ) / ( 1 - 1.0 / i );// normalize HHI
 else
 	v[0] = 1;
 	
@@ -206,6 +206,13 @@ else
 	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
+
+
+EQUATION( "RD" )
+/*
+R&D expenditure of capital-good sector
+*/
+RESULT( SUMS( CAPSECL2, "_RD" ) )
 
 
 EQUATION( "age1avg" )
@@ -397,7 +404,7 @@ CYCLES( CONSECL2, cur, "Firm2" )
 }
 
 if ( j > 1 )
-	v[0] = max( 0, ( v[1] - 1.0 / j ) / ( 1 - 1.0 / j ) );// normalize HHI
+	v[0] = ( v[1] - 1.0 / j ) / ( 1 - 1.0 / j );// normalize HHI
 else
 	v[0] = 1;
 	

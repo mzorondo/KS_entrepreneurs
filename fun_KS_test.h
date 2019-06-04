@@ -110,17 +110,17 @@ check_error( A <= 0 || dA < - TOL, "INVALID-PRODUCTIVITY", 0, & errors );
 check_error( A < min( A1, A2 ) || A > max( A1, A2 ), 
 			 "INCONSISTENT-PRODUCTIVITY", 0, & errors );
 			 
-check_error( GDP > ( 1 + TOL ) * ( C - Sav + Inom + G + dNnom ) / CPI ||
-			 GDP < ( 1 - TOL ) * ( C - Sav + Inom + G + dNnom ) / CPI, 
-			 "INCONSISTENT-GDP", 0, & errors );
-			 
 check_error( GDPnom > ( 1 + TOL ) * ( Q1e * PPI + Q2e * CPI ) ||
 			 GDPnom < ( 1 - TOL ) * ( Q1e * PPI + Q2e * CPI ), 
-			 "INCONSISTENT-GDPnom", 0, & errors );
+			 "INCONSISTENT-GDP", 0, & errors );
+			 
+check_error( GDP > ( 1 + TOL ) * ( C - Sav + Inom + G + dNnom ) / CPI ||
+			 GDP < ( 1 - TOL ) * ( C - Sav + Inom + G + dNnom ) / CPI, 
+			 "GDPnom-GAP", 0, & errors );
 			 
 check_error( GDP > ( 1 + 2 * TOL ) * GDI ||
 			 GDP < ( 1 - 2 * TOL ) * GDI, 
-			 "INCONSISTENT-GDI", 0, & errors );
+			 "GDI-GAP", 0, & errors );
 
 // forced savings, public debt, firms equity and dynamics
 LOG( "\n   @ Sav%%%%=%.2g Def%%%%=%.2g Deb%%%%=%.2g cEntry%%%%=%.2g cExit%%%%=%.2g entryExit=%g", 
@@ -279,8 +279,6 @@ LOG( "\n   $$ TC=%.3g BadDeb=%.3g TaxB=%.3g PiB=%.3g NWb=%.3g",
 check_error( TC < -1, "NEGATIVE-TOTAL-CREDIT", 0, & errors );
 
 check_error( TCerr.size( ) > 0, "INCONSISTENT-TC-FREE", TCerr.size( ), & errors ); 
-
-check_error( TaxB > PiB || ( PiB < 0 && TaxB > 0 ), "INCONSISTENT-TAX", 0, & errors );
 
 if ( t == v[2] )
 	LOG( "\n $$$$ TESTING OF FINANCIAL SECTOR FINISHED" );
@@ -504,7 +502,7 @@ LOG( "\n   + wAvg=%.2g wAvgEmp=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g",
 	
 check_error( round( W1 + W2 + B2 ) < ( 1 - TOL / 10 ) * round( v[6] + v[9] ) ||
 			 round( W1 + W2 + B2 ) > ( 1 + TOL / 10 ) * round( v[6] + v[9] ), 
-			 "INCONSISTENT-PAYROLL", 0, & errors );
+			 "PAYROLL-GAP", 0, & errors );
 
 check_error( wAvg > wAvgEmp || wrAvg < wsAvg, "INCONSISTENT-WAGES", 0, & errors );
 
@@ -539,9 +537,11 @@ if ( t == v[1] )
 	LOG( "\n ^^^ TESTING OF CAPITAL-GOOD SECTOR STARTED" );
 
 // scan firms for severe problems
+double Lscale = VS( LABSUPL1, "Lscale" );		// labor scaling factor
+
 objVecT Aerr, RDerr, c1err, CliErr;				// vectors to save error firms
 int errors = 0;									// error counter
-k = v[4] = 0;									// accumulators
+k = v[4] = v[5] = 0;							// accumulators
 CYCLES( CAPSECL1, cur, "Firm1" )
 {
 	v[4] += VS( cur, "_f1" );
@@ -555,11 +555,14 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	if ( VS( cur, "_c1" ) <= 0 || VS( cur, "_p1" ) <= 0 )
 		c1err.push_back( cur );
 	
-	if ( VS( cur, "_HC" ) + VS( cur, "_NC" ) <= 0 )
+	if ( VS( cur, "_t1ent" ) > t && VS( cur, "_HC" ) + VS( cur, "_NC" ) <= 0 )
 		CliErr.push_back( cur );
 	
 	++k;
 }
+
+CYCLES( CAPSECL1, cur1, "Wrk1" )
+	v[5] += VS( SHOOKS( cur1 ), "_w" ) * Lscale;
 
 double A1 = VS( CAPSECL1, "A1" );
 double D1 = VS( CAPSECL1, "D1" );
@@ -573,13 +576,17 @@ double L1rd = VS( CAPSECL1, "L1rd" );
 double MC1 = VS( CAPSECL1, "MC1" );
 double NW1 = VS( CAPSECL1, "NW1" );
 double PPI = VS( CAPSECL1, "PPI" );
+double Pi1 = VS( CAPSECL1, "Pi1" );
 double Q1 = VS( CAPSECL1, "Q1" );
 double Q1e = VS( CAPSECL1, "Q1e" );
+double S1 = VS( CAPSECL1, "S1" );
 double Tax1 = VS( CAPSECL1, "Tax1" );
 double W1 = VS( CAPSECL1, "W1" );
 double entry1exit = VS( CAPSECL1, "entry1exit" );
 double fires1 = VS( CAPSECL1, "fires1" );
 double hires1 = VS( CAPSECL1, "hires1" );
+double imi = VS( CAPSECL1, "imi" );
+double inn = VS( CAPSECL1, "inn" );
 double quits1 = VS( CAPSECL1, "quits1" );
 double retires1 = VS( CAPSECL1, "retires1" );
 double sT1min = VS( CAPSECL1, "sT1min" );
@@ -587,15 +594,12 @@ double w1avg = VS( CAPSECL1, "w1avg" );
 
 double HH1 = VS( SECSTAL1, "HH1" );
 double HP1 = VS( SECSTAL1, "HP1" );
-double imi = VS( SECSTAL1, "imi" );
-double inn = VS( SECSTAL1, "inn" );
-double Pi1 = VS( SECSTAL1, "Pi1" );
-double S1 = VS( SECSTAL1, "S1" );
+double RD = VS( SECSTAL1, "RD" );
 double age1avg = VS( SECSTAL1, "age1avg" );
 double cred1c = VS( SECSTAL1, "cred1c" );
 
-double nonNeg[ ] = { D1, Deb1, Div1, JO1, L1, L1d, L1rd, Q1, Q1e, Tax1, W1, 
-					 fires1, hires1, quits1, retires1, HH1, HP1, imi, inn, S1, 
+double nonNeg[ ] = { D1, Deb1, Div1, JO1, L1, L1d, L1rd, Q1, Q1e, S1, Tax1, W1, 
+					 fires1, hires1, imi, inn, quits1, retires1, HH1, HP1, RD,
 					 age1avg, cred1c };
 double posit[ ] = { A1, F1, PPI, sT1min, w1avg };
 double finite[ ] = { NW1, entry1exit, Pi1 };
@@ -615,7 +619,8 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 	check_error( posit[ i ] <= 0, "NON-POSITIVE-VALUE", i + 1, & errors );
 
 for ( itd = all.begin( ); itd != all.end( ); ++itd )
-	check_error( ! isfinite( *itd ), "NON-FINITE-VALUE", itd - all.begin( ) + 1, & errors );
+	check_error( ! isfinite( *itd ), "NON-FINITE-VALUE", 
+				 itd - all.begin( ) + 1, & errors );
 
 check_error( Aerr.size( ) > 0, "ZERO-PROD-FIRMS", Aerr.size( ), & errors ); 
 
@@ -627,17 +632,16 @@ check_error( Q1e > Q1 || Q1 > D1, "INCONSISTENT-PRODUCTION", 0, & errors );
 LOG( "\n   ^ JO1=%g L1d=%g L1=%g L1rd=%g ret1=%g quit1=%g fire1=%g hire1=%g", 
 	 JO1, L1d, L1, L1rd, retires1, quits1, fires1, hires1 );
 
-check_error( L1rd > L1 || L1 > L1d || L1d < JO1 || 
-			 hires1 > L1d + quits1 + retires1, 
+check_error( L1rd > L1 || L1d < JO1 || hires1 > L1d + quits1 + retires1, 
 			 "INCONSISTENT-LABOR", 0, & errors );
 
 // cash flow
 LOG( "\n   ^ S1=%.3g W1=%.3g Tax1=%.3g Pi1=%.3g NW1=%.3g", 
 	 S1, W1, Tax1, Pi1, NW1 );
 
-check_error( Pi1 > 0 && Tax1 > Pi1, "INCONSISTENT-PROFITS", 0, & errors );
+check_error( round( W1 ) != round( v[5] ), "PAYROLL-GAP", 0, & errors ); 
 
-check_error( S1 < W1, "INCONSISTENT-WAGES", 0, & errors );
+check_error( S1 + RD < W1, "INCONSISTENT-WAGES", 0, & errors );
 
 check_error( c1err.size( ) > 0, "ZERO-COST-FIRM", c1err.size( ), & errors ); 
 
@@ -646,7 +650,7 @@ LOG( "\n   ^ Deb1=%.3g cred1c=%.3g PPI=%.2g",
 	 Deb1, cred1c, PPI );
 	
 // competition
-LOG( "\n   ^ age1avg=%g sT1min=%.2g MC1=%.2g entry1exit=%g HH1=%.2g HP1=%.2g", 
+LOG( "\n   ^ age1avg=%.3g sT1min=%.2g MC1=%.2g entry1exit=%g HH1=%.2g HP1=%.2g", 
 	 age1avg, sT1min, MC1, entry1exit, HH1, HP1 );
 
 check_error( v[4] < 1 - TOL / 10 || v[4] >  1 + TOL / 10, 
@@ -654,7 +658,7 @@ check_error( v[4] < 1 - TOL / 10 || v[4] >  1 + TOL / 10,
 
 check_error( CliErr.size( ) > 0, "NO-CLIENT-FIRMS", CliErr.size( ), & errors ); 
 
-check_error( HH1 > 1 || HP1 > 1, "INCONSISTENT-STATS", 0, & errors );
+check_error( HH1 > 1 || HP1 > 2, "INCONSISTENT-STATS", 0, & errors );
 
 if ( t == v[2] )
 	LOG( "\n ^^^ TESTING OF CAPITAL-GOOD SECTOR FINISHED" );
@@ -683,29 +687,45 @@ if ( t == v[1] )
 	LOG( "\n &&& TESTING OF CONSUMPTION-GOOD SECTOR STARTED" );
 
 // scan firms for severe problems
+double Lscale = VS( LABSUPL1, "Lscale" );		// labor scaling factor
 double mu20 = VS( CONSECL1, "mu20" );			// initial mark-up
 double wCap = VS( LABSUPL1, "wCap" );			// wage cap
 
-objVecT Kerr, D2err, Q2err, L2err, c2err, 		// vectors to save error firms
-		mu2err, w2oErr;	
+objVecT B2err, D2err, Kerr, L2err, Q2err, W2err,// vectors to save error firms
+		c2err, mu2err, w2oErr;	
 		
 int errors = 0;									// error counter
 k = v[4] = v[5] = 0;							// accumulators
 CYCLES( CONSECL1, cur, "Firm2" )
 {
 	v[4] += VS( cur, "_f2" );
-	v[5] += VS( cur, "_L2" ) == 0 ? 1 : 0;
+	v[5] += ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_L2" ) <= 0 ) ? 1 : 0;
+	
+	v[6] = v[7] = 0;
+	CYCLES( cur, cur1, "Wrk2" )
+	{
+		v[6] += VS( SHOOKS( cur1 ), "_w" ) * Lscale;
+		v[7] += VS( SHOOKS( cur1 ), "_B" ) * Lscale;
+	}
+		
+	if ( round( VS( cur, "_W2" ) ) != round( v[6] ) )
+		W2err.push_back( cur );
+	
+	if ( round( VS( cur, "_B2" ) ) != round( v[7] ) )
+		B2err.push_back( cur );
 	
 	if ( VS( cur, "_life2cycle" ) > 0 && VLS( cur, "_K", 1 ) <= 0 )
 		Kerr.push_back( cur );
 	
-	if ( VS( cur, "_life2cycle" ) > 0 && VS( cur, "_Q2d" ) <= 0 )
+	if ( VS( cur, "_life2cycle" ) > 0 && 
+		 VS( cur, "_Q2d" ) + VLS( cur, "_N", 1 ) <= 0 )
 		D2err.push_back( cur );
 	
-	if ( VS( cur, "_Q2d" ) > 0 && VS( cur, "_Q2e" ) <= 0 )
+	if ( VS( cur, "_Q2d" ) > 0 && VS( cur, "_L2" ) > 0 && 
+		 VS( cur, "_Q2e" ) <= 0 )
 		Q2err.push_back( cur );
 	
-	if ( VS( cur, "_Q2" ) > 0 && VS( cur, "_L2" ) <= 0 )
+	if ( VS( cur, "_Q2e" ) > 0 && VS( cur, "_L2" ) <= 0 )
 		L2err.push_back( cur );
 	
 	if ( VS( cur, "_c2" ) <= 0 || VS( cur, "_p2" ) <= 0 )
@@ -724,22 +744,29 @@ CYCLES( CONSECL1, cur, "Firm2" )
 double A2 = VS( CONSECL1, "A2" );
 double A2p = VS( CONSECL1, "A2p" );
 double B2 = VS( CONSECL1, "B2" );
+double CI = VS( CONSECL1, "CI" );
 double CPI = VS( CONSECL1, "CPI" );
 double D2 = VS( CONSECL1, "D2" );
+double D2d = VS( CONSECL1, "D2d" );
 double D2e = VS( CONSECL1, "D2e" );
 double Deb2 = VS( CONSECL1, "Deb2" );
 double Div2 = VS( CONSECL1, "Div2" );
+double EI = VS( CONSECL1, "EI" );
 double F2 = VS( CONSECL1, "F2" );
 double JO2 = VS( CONSECL1, "JO2" );
 double K = VS( CONSECL1, "K" );
+double Kd = VS( CONSECL1, "Kd" );
 double L2 = VS( CONSECL1, "L2" );
 double L2d = VS( CONSECL1, "L2d" );
 double MC2 = VS( CONSECL1, "MC2" );
 double NW2 = VS( CONSECL1, "NW2" );
+double Pi2 = VS( CONSECL1, "Pi2" );
 double Pi2rateAvg = VS( CONSECL1, "Pi2rateAvg" );
 double Q2 = VS( CONSECL1, "Q2" );
+double Q2d = VS( CONSECL1, "Q2d" );
 double Q2e = VS( CONSECL1, "Q2e" );
 double Q2u = VS( CONSECL1, "Q2u" );
+double S2 = VS( CONSECL1, "S2" );
 double SI = VS( CONSECL1, "SI" );
 double Tax2 = VS( CONSECL1, "Tax2" );
 double W2 = VS( CONSECL1, "W2" );
@@ -764,22 +791,16 @@ double w2oAvg = VS( CONSECL1, "w2oAvg" );
 
 double Kavb = VLS( CONSECL1, "K", 1 );
 
-double CI = VS( SECSTAL1, "CI" );
-double EI = VS( SECSTAL1, "EI" );
 double HH2 = VS( SECSTAL1, "HH2" );
 double HP2 = VS( SECSTAL1, "HP2" );
-double Kd = VS( SECSTAL1, "Kd" );
-double Pi2 = VS( SECSTAL1, "Pi2" );
-double Q2d = VS( SECSTAL1, "Q2d" );
-double S2 = VS( SECSTAL1, "S2" );
 double age2avg = VS( SECSTAL1, "age2avg" );
 double cred2c = VS( SECSTAL1, "cred2c" );
 double mu2avg = VS( SECSTAL1, "mu2avg" );
 double noWrk2 = VS( SECSTAL1, "noWrk2" );//
 double s2avg = VS( SECSTAL1, "s2avg" );
 
-double nonNeg[ ] = { B2, CPI, D2, D2e, Deb2, Div2, JO2, Kavb, L2, L2d, Q2, Q2e, 
-					 SI, Tax2, W2, fires2, hires2, quits2, retires2, l2max, 
+double nonNeg[ ] = { B2, CPI, D2, D2d, D2e, Deb2, Div2, JO2, Kavb, L2, L2d, Q2, 
+					 Q2e, SI, Tax2, W2, fires2, hires2, quits2, retires2, l2max, 
 					 l2min, CI, EI, HH2, HP2, K, Kd, Q2d, Q2u, S2, cred2c, 
 					 noWrk2 };
 double posit[ ] = { A2, A2p, F2, Pi2rateAvg, oldVint, p2max, p2min, q2max, 
@@ -791,8 +812,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // capital and investment
-LOG( "\n  && (t=%d) Kd=%.3g Kavb=%.3g EI=%.3g SI=%.3g CI=%.3g K=%.3g", 
-	 t, Kd, Kavb, EI, SI, CI, K );
+LOG( "\n  && (t=%d) Kd=%.3g Kavb=%.3g K=%.3g", 
+	 t, Kd, Kavb, K );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -803,11 +824,14 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( itd = all.begin( ); itd != all.end( ); ++itd )
 	check_error( ! isfinite( *itd ), "NON-FINITE-VALUE", itd - all.begin( ) + 1, & errors );
 
-check_error( SI > Kavb || K > Kavb + EI + SI - CI, 
-			 "INCONSISTENT-CAPITAL", 0, & errors );
-		 
 check_error( Kerr.size( ) > 0, "NO-CAPITAL-FIRMS", Kerr.size( ), & errors ); 
 
+LOG( "\n   & EI=%.3g SI=%.3g CI=%.3g", 
+	 EI, SI, CI );
+
+check_error( SI > Kavb || K > Kavb + EI + SI, 
+			 "INCONSISTENT-CAPITAL", 0, & errors );
+		 
 // productivity
 LOG( "\n   & A2p=%.3g A2=%.3g c2=%.3g c2e=%.3g sV2avg=%.2g", 
 	 A2p, A2, c2, c2e, sV2avg );
@@ -820,7 +844,7 @@ check_error( c2e < ( 1 - TOL ) * c2, "INCONSISTENT-UNIT-COST", 0, & errors );
 LOG( "\n   & Q2d=%.3g Q2=%.3g Q2e=%.3g s2avg=%.2g", 
 	 Q2d, Q2, Q2e, s2avg );
 	 
-check_error( Q2e > Q2 || Q2 > Q2d || Q2 > D2 || Q2e > K * s2avg, 
+check_error( Q2e > Q2 || Q2 > Q2d || Q2e > K * s2avg, 
 			 "INCONSISTENT-PRODUCTION", 0, & errors );
 
 check_error( c2err.size( ) > 0, "ZERO-COST-FIRMS", c2err.size( ), & errors ); 
@@ -831,35 +855,36 @@ check_error( Q2err.size( ) > 0, "NO-PROD-FIRMS", Q2err.size( ), & errors );
 LOG( "\n   & JO2=%g L2d=%g L2=%g ret2=%g quit2=%g fire2=%g hire2=%g", 
 	 JO2, L2d, L2, retires2, quits2, fires2, hires2 );
 
-check_error( L2 > L2d || L2d < JO2 || hires2 > L2d + quits2 + retires2, 
+check_error( L2d < JO2 || hires2 > L2d + quits2 + retires2, 
 			 "INCONSISTENT-LABOR", 0, & errors );
 
 check_error( L2err.size( ) > 0, "NO-LABOR-PRODUCING", L2err.size( ), & errors ); 
 
 check_error( w2oErr.size( ) > 0, "LARGE-WAGE-OFFER-CHANGE", w2oErr.size( ), & errors ); 
 
-check_error( v[5] / F2 > TOL, "MANY-NO-WORKER", 0, & errors );
-
 // cash flow
-LOG( "\n   & W2=%.3g B2=%.3g Tax2=%.3g Pi2=%.3g Pi2rAvg=%.2g NW2=%.3g", 
-	 W2, B2, Tax2, Pi2, Pi2rateAvg, NW2 );
+LOG( "\n   & W2=%.3g B2=%.3g Tax2=%.3g Pi2=%.3g Pi2rAvg=%.2g", 
+	 W2, B2, Tax2, Pi2, Pi2rateAvg );
 
-check_error( ( Pi2 > 0 && Tax2 > Pi2 ) || Pi2rateAvg > 1, 
-			 "INCONSISTENT-PROFITS", 0, & errors );
+check_error( W2err.size( ) > 0, "WAGES-GAP", W2err.size( ), & errors ); 
+
+check_error( B2err.size( ) > 0, "BONUSES-GAP", B2err.size( ), & errors ); 
+
+check_error( Pi2rateAvg > 1, "INCONSISTENT-PROFITS", 0, & errors );
 
 check_error( S2 < W2 + B2, "INCONSISTENT-WAGES", 0, & errors );
 
 // finance
-LOG( "\n   & Deb2=%.3g cred2c=%.3g CPI=%.2g noWrk2=%.2g", 
-	 Deb2, cred2c, CPI, noWrk2 );
+LOG( "\n   & NW2=%.3g Deb2=%.3g cred2c=%.3g CPI=%.2g noWrk2=%.2g", 
+	 NW2, Deb2, cred2c, CPI, noWrk2 );
 	 
-check_error( noWrk2 > 2 * TOL, "BAD-LABOR-DISTRIBUTION", 0, & errors );
+check_error( v[5] / F2 > TOL || noWrk2 > TOL, "MANY-NO-WORKER", 0, & errors );
 
 // market
 LOG( "\n   & mu2avg=%.2g p2min=%.2g p2max=%.2g D2=%.3g D2e=%.3g S2=%.3g", 
 	 mu2avg, p2min, p2max, D2, D2e, S2 );
 
-check_error( D2e > D2, "INCONSISTENT-DEMAND", 0, & errors );
+check_error( D2 > D2d, "INCONSISTENT-DEMAND", 0, & errors );
 	 
 check_error( D2err.size( ) > 0, "NO-DEMAND-FIRMS", D2err.size( ), & errors ); 
 
@@ -874,7 +899,7 @@ LOG( "\n   & q2min=%.2g q2max=%.2g l2min=%.2g l2max=%.2g",
 check_error( v[4] < 1 - TOL / 10 || v[4] > 1 + TOL / 10, 
 			 "INCONSISTENT-SHARES", 0, & errors );
 
-check_error( HH2 > 1 || HP2 > 1, "INCONSISTENT-STATS", 0, & errors );
+check_error( HH2 > 1 || HP2 > 2, "INCONSISTENT-STATS", 0, & errors );
 
 if ( t == v[2] )
 	LOG( "\n &&& TESTING OF CONSUMPTION-GOOD SECTOR FINISHED" );
@@ -909,7 +934,8 @@ v[4] = V( "test1idEnd" );
 h = v[5] = 1 + v[2] - v[1];						// number of periods
 i = v[6] = v[3] > 0 ? 1 + v[4] - v[3] : v[4];	// number of firms
 
-static dblVecT iniAtau( i ), iniBtau( i ); 
+static dblVecT iniAtau( i ), iniBtau( i );
+static firmMapT entr;
 
 if ( t == v[1] )
 {
@@ -943,10 +969,19 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	// print ID range
 	if ( v[3] > 0 && ( i < v[3] || i > v[4] ) )	
 		continue;
-	
-	// print entrants in certain period
-	if ( v[3] <= 0 && ( h < v[1] || k >= v[4] ) )
-		continue;
+	else
+		// print entrants in certain period
+		if ( v[3] <= 0 )
+		{
+			if ( entr.find( i ) == entr.end( ) )// not in list?
+			{
+				// too old or list is full?
+				if ( h < v[1] || entr.size( ) >= ( unsigned ) v[4] )
+					continue;
+				else
+					entr[ i ] = cur;			// add entrant in to show list
+			}
+		}
 	
 	j = COUNTS( cur, "Cli" );
 	
@@ -973,8 +1008,8 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	double _f1 = VS( cur, "_f1" );
 			  
 	double nonNeg[ ] = { _HC, _NC, _RD, _D1, _Q1, _Q1e, _BC, _L1d, _Deb1, _Deb1max, 
-						 _cred1, _cred1c, _S1 };
-	double posit[ ] = { _Atau, _Btau, _c1, _p1, _f1 };
+						 _cred1, _cred1c, _S1, _f1 };
+	double posit[ ] = { _Atau, _Btau, _c1, _p1 };
 	double finite[ ] = { _NW1, _Pi1 };
 
 	dblVecT all ( nonNeg, END_ARR( nonNeg ) ); 
@@ -1022,8 +1057,10 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 		 _HC, _NC, _BC, _p1, round( _S1 ), _f1 );
 	fprintf( firms1, ",%g,%g,%g,%g,%g,%g", 
 			 _HC, _NC, _BC, _p1, _S1, _f1 );
-		  
-	check_error( j != _HC + _NC, "INCONSISTENT-CLIENTS", 0, & errors );
+
+	check_error( j > _HC + _NC, "INCONSISTENT-CLIENTS", 0, & errors );
+
+	check_error( j < _BC, "INCONSISTENT-BUYERS", 0, & errors );
 
 	// last period actions
 	if ( t == v[2] )
@@ -1073,6 +1110,7 @@ h = v[5] = 1 + v[2] - v[1];						// number of periods
 i = v[6] = v[3] > 0 ? 1 + v[4] - v[3] : v[4];	// number of firms
 
 static dblVecT iniK( i ), iniNW2( i ), iniDeb2( i ), prevK( i ); 
+static firmMapT entr;
 
 if ( t == v[1] )
 {
@@ -1110,10 +1148,20 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	// print ID range
 	if ( v[3] > 0 && ( j < v[3] || j > v[4] ) )
 		continue;
+	else
+		// print entrants in certain period
+		if ( v[3] <= 0 )
+		{
+			if ( entr.find( j ) == entr.end( ) )// not in list?
+			{
+				// too old or list is full?
+				if ( h < v[1] || entr.size( ) >= ( unsigned ) v[4] )
+					continue;
+				else
+					entr[ j ] = cur;			// add entrant in to show list
+			}
+		}
 	
-	// print entrants in certain period
-	if ( v[3] <= 0 && ( h < v[1] || k >= v[4] ) )
-		continue;
 	
 	// scan vintages for severe problems
 	double _L2 = VS( cur, "_L2" );
@@ -1122,7 +1170,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	objVecT IDerr, tVintErr, LvintErr, QvintErr, // vectors to save error firms
 			dLvintErr, noWrkVintErr;			
 	
-	v[7] = v[8] = v[9] = v[10] = v[11] = 0;		// accumulators
+	v[7] = v[8] = v[9] = v[11] = 0;				// accumulators
 	cur2 = NULL;								// last vintage
 	CYCLES( cur, cur1, "Vint" )
 	{
@@ -1132,6 +1180,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		v[8] += VS( cur1, "_Qvint" );
 		v[9] += v[15]; 
 		
+		v[10] = 0;
 		CYCLES( cur1, cur2, "WrkV" )
 		{
 			v[10] += VS( SHOOKS( cur2 ), "_Q" );
@@ -1147,9 +1196,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		if ( v[15] < 0 || v[15] > _L2 )
 			LvintErr.push_back( cur1 );
 		
-		if ( VS( cur1, "_Qvint" ) < 0 || VS( cur1, "_Qvint" ) > _Q2e ||
+		if ( VS( cur1, "_Qvint" ) < 0 || 
 			 ( v[15] > 0 && VS( cur1, "_Qvint" ) <= 0 ) ||
-			 VS( cur1, "_Qvint" ) != v[10] )
+			 round( VS( cur1, "_Qvint" ) ) != round( v[10] ) )
 			QvintErr.push_back( cur1 );
 			
 		if ( VS( cur1, "_toUseVint" ) == 0 && VS( cur1, "_dLdVint" ) > 0 )
@@ -1198,10 +1247,10 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _Kavb = VLS( cur, "_K", 1 );
 	double _w2oPast = VLS( cur, "_w2o", 1 );
 	
-	double nonNeg[ ] = { _Kavb, _SId, _EI, _SI, _K, _Q2d, _Q2, _Q2e, _Kd, _EId, 
-						 _s2avg, _L2d, _L2, _CI, _Deb2, _Deb2max, _cred2, 
-						 _cred2c, _c2, _c2e, _D2, _S2, _N, _life2cycle };
-	double posit[ ] = { _mu2, _p2, _f2, _t2ent, _w2o };
+	double nonNeg[ ] = { _CI, _D2, _Deb2, _Deb2max, _EI, _EId, _K, _Kavb, _Kd, 
+						 _L2, _L2d, _N, _Q2d, _Q2, _Q2e, _S2, _SI, _SId, _cred2, 
+						 _cred2c, _c2, _c2e, _f2, _life2cycle, _s2avg };
+	double posit[ ] = { _mu2, _p2, _t2ent, _w2o };
 	double finite[ ] = { _NW2, _Pi2 };
 
 	dblVecT all ( nonNeg, END_ARR( nonNeg ) ); 
@@ -1217,7 +1266,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		prevK[ k ] = 0;
 	}
 	
-	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g: #Wrk=%g", t, j, h, 
+	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d #Broch=%g #Vint=%g #Wrk=%g", t, j, h, 
 		 v[12], v[13], v[14] );
 	fprintf( firms2, "%d,%d,%d,%g,%g,%g", t, j, h, v[12], v[13], v[14] );
 	
@@ -1230,13 +1279,13 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	for ( itd = all.begin( ); itd != all.end( ); ++itd )
 		check_error( ! isfinite( *itd ), "NON-FINITE-VALUE", itd - all.begin( ) + 1, & errors );
 
-	check_error( v[10] == 0, "NO-BROCHURE", 0, & errors ); 
+	check_error( v[12] == 0, "NO-BROCHURE", 0, & errors ); 
 	
 	// capital and investment
 	LOG( "\n   # Kd=%g Kavb=%g EId=%g SId=%g EI=%g SI=%g CI=%g K=%g", 
 		 _Kd, _Kavb, _EId, _SId, _EI, _SI, _CI, _K );
 		 
-	check_error( v[11] == 0, "NO-VINTAGE", 0, & errors ); 
+	check_error( _life2cycle > 0 && v[13] == 0, "NO-VINTAGE", 0, & errors ); 
 	
 	check_error( IDerr.size( ) > 0, "INVALID-ID-VINT", IDerr.size( ), & errors ); 
 	
@@ -1246,7 +1295,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 				 noWrkVintErr.size( ), & errors ); 
 	
 	check_error( ( t != v[1] && _Kavb > prevK[ k ] ) || _SId > _Kavb || 
-				 _K > _Kavb + _EI + _SI - _CI || v[7] * m2 > _Kavb ||
+				 _K > _Kavb + _EI + _SI || v[7] * m2 > _K ||
 				 ( _life2cycle > 0 && _K == 0 ), 
 				 "INCONSISTENT-CAPITAL", 0, & errors );
 		 
@@ -1258,7 +1307,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		 _Kd, _Kavb, _EId, _SId, _EI, _SI, _CI, _K, _Q2d, _Q2, 
 		 _Q2e, _L2d, _L2, _c2, _s2avg );
 		 
-	check_error( _Q2 > _Q2d || _Q2e > _K * _s2avg || _Q2e > _Q2 || v[8] > _Q2e, 
+	check_error( _Q2 > _Q2d || _Q2e > _K * _s2avg || _Q2e > _Q2, 
 				 "INCONSISTENT-PRODUCTION", 0, & errors );
 
 	check_error( QvintErr.size( ) > 0, "INVALID-PROD-VINT", QvintErr.size( ), & errors ); 

@@ -182,6 +182,36 @@ void send_order( object *firm, int nMach )
 }
 
 
+// scrap (remove) vintage from capital stock in equation 'K'
+
+double scrap_vintage( object *vint )
+{
+	double RS;
+	object *cur;
+	
+	if ( vint->next != NULL )					// don't remove last vintage
+	{
+		// move all workers out from this vintage
+		CYCLES( vint, cur, "WrkV" )
+			WRITE_HOOKS( SHOOKS( cur ), VWRK, NULL );
+		
+		// remove as previous vintage from next vintage
+		if ( SHOOKS( vint->next ) == vint )
+			WRITE_SHOOKS( vint->next, NULL );
+		
+		RS = abs( VS( vint, "_RS" ) );					
+		DELETE( vint );							// delete vintage
+	}
+	else
+	{
+		RS = -1;								// signal last machine
+		WRITES( vint, "_nVint", 1 );			// keep just 1 machine
+	}
+	
+	return RS;
+}
+
+
 // order wage offers in equation 'hires2'
 
 bool wo_asc_wrk( wageOffer e1, wageOffer e2 ) { return e1.workers < e2.workers; };
