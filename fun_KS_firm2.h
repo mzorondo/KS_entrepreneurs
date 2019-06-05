@@ -510,45 +510,45 @@ v[4] = VL( "_w2avg", 1 );						// average firm wage
 if ( v[1] == 0 )								// nothing to produce?
 	v[1] = v[2];								// just compute for all vintages
 
-h = max( floor( v[2] / v[3] ) - ceil( v[1] / v[3] ), 0 );// unused machines
+v[5] = max( floor( v[2] / v[3] ) - ceil( v[1] / v[3] ), 0 );// unused machines
 
-j = v[0] = v[5] = v[6] = 0;						// accumulators
+v[0] = v[6] = v[7] = v[8] = 0;					// accumulators
 CYCLE( cur, "Vint" )							// choose vintages to use
 {
-	i = VS( cur, "_nVint" );					// number of machines in vintage
+	v[9] = VS( cur, "_nVint" );					// number of machines in vintage
 	
-	if ( h >= i )								// none to be used in the vint.?
+	if ( v[5] >= v[9] )							// none to be used in the vint.?
 	{
-		h -= i;									// less machines not to use
+		v[5] -= v[9];							// less machines not to use
 		WRITES( cur, "_toUseVint", 0 );			// no machine to use for vint.
 		continue;								// next vintage
 	}
 	
-	j += k = i - h;								// add to be used machines
-	v[7] = VS( cur, "_Avint" );					// vintage notional productivity
-	v[8] = VLS( cur, "_AeVint", 1 );			// vintage effective product.
-	v[5] += k * v[7];							// add notional productivities
-	v[6] += k * v[8];							// add effective productivities
-	v[0] += k * v[4] / v[8];					// add used machines cost
+	v[6] += v[10] = v[9] - v[5];				// add to be used machines
+	v[11] = VS( cur, "_Avint" );				// vintage notional productivity
+	v[12] = VLS( cur, "_AeVint", 1 );			// vintage effective product.
+	v[7] += v[10] * v[11];						// add notional productivities
+	v[8] += v[10] * v[12];						// add effective productivities
+	v[0] += v[10] * v[4] / v[12];				// add used machines cost
 
-	h = 0;										// no more machine not to use
-	WRITES( cur, "_toUseVint", k );				// number mach. to try to use
+	v[5] = 0;									// no more machine not to use
+	WRITES( cur, "_toUseVint", v[10] );			// number mach. to try to use
 }
 
-if ( j == 0 )									// no machine?
+if ( v[6] == 0 )								// no machine?
 {
 	V( "_supplier" );							// ensure supplier is selected
 	cur1 = SHOOKS( HOOK( SUPPL ) )->up;			// pointer to supplier
 	
-	j = 1;										// 1 notional machine
-	v[5] = v[6] = VS( cur1, "_Atau" );			// new machines productivity
-	v[0] = v[4] / v[5];							// machine unit cost
+	v[6] = 1;									// 1 notional machine
+	v[7] = v[8] = VS( cur1, "_Atau" );			// new machines productivity
+	v[0] = v[4] / v[7];							// machine unit cost
 }
 
-WRITE( "_A2p", v[5] / j );						// potential notional product.
-WRITE( "_A2", v[6] / j );						// expected productivity
+WRITE( "_A2p", v[7] / v[6] );					// potential notional product.
+WRITE( "_A2", v[8] / v[6] );					// expected productivity
 
-RESULT( v[0] / j )
+RESULT( v[0] / v[6] )
 
 
 EQUATION( "_f2" )
@@ -855,9 +855,8 @@ if ( k == 0 )									// wage premium mode?
 else		
 {												// lowest wage mode
 	VS( LABSUPL2, "appl" );						// ensure applications are done
-	k = VS( LABSUPL2, "Lscale" );				// labor scaling
 	j = ceil( ( V( "_L2d" ) - VL( "_L2", 1 ) ) * // number of workers (scaled)
-			  ( 1 + VS( LABSUPL2, "theta" ) ) / k );
+			  ( 1 + VS( LABSUPL2, "theta" ) ) / VS( LABSUPL2, "Lscale" ) );
 	j = max( j, 1 );							// minimum one worker for calc.
 												
 	// sort firm's candidate list according to the defined strategy
@@ -927,27 +926,28 @@ Canceled investment of firm in consumption-good sector
 
 cur = HOOK( SUPPL );							// pointer to current supplier
 VS( SHOOKS( cur )->up, "_Q1e" );				// make sure supplier produced
-h = VS( SHOOKS( cur ), "_nCan" );				// canceled machine number
+
+v[1] = VS( SHOOKS( cur ), "_nCan" );			// canceled machine number
 k = VS( SHOOKS( cur ), "_tOrd" );				// time of canceled order
 
-if ( k == t && h > 0 )
+if ( k == t && v[1] > 0 )
 {	
-	v[1] = VS( PARENT, "m2" );					// machine output per period
-	v[2] = V( "_SI" ) / v[1];					// machines to substitute
-	v[3] = V( "_EI" ) / v[1];					// machines to expand
-	v[4] = VS( SHOOKS( cur )->up, "_p1" );		// machine price
+	v[2] = VS( PARENT, "m2" );					// machine output per period
+	v[3] = V( "_SI" ) / v[2];					// machines to substitute
+	v[4] = V( "_EI" ) / v[2];					// machines to expand
+	v[5] = VS( SHOOKS( cur )->up, "_p1" );		// machine price
 	
-	if ( h > v[2] )								// no space for substitution?
+	if ( v[1] > v[3] )							// no space for substitution?
 	{
 		WRITE( "_SI", 0 );						// reset substitution investment
-		WRITE( "_EI", ( v[3] - h + v[2] ) * v[1] );// remaining expansion inv.
+		WRITE( "_EI", ( v[4] - v[1] + v[3] ) * v[2] );// remaining expansion inv.
 	}
 	else
-		WRITE( "_SI", ( v[2] - h ) * v[1] );	// shrink substitution investm.
+		WRITE( "_SI", ( v[3] - v[1] ) * v[2] );	// shrink substitution investm.
 
-	INCR( "_NW2", v[4] * h );					// recover paid machines value
+	INCR( "_NW2", v[5] * v[1] );				// recover paid machines value
 	
-	v[0] = h * v[1];							// canceled investment
+	v[0] = v[1] * v[2];							// canceled investment
 }
 else
 	v[0] = 0;
@@ -989,31 +989,14 @@ v[3] = V( "_EI" );								// expansion investment
 // new machines delivered only if supplier has not canceled the order
 if ( v[2] + v[3] > 0 )
 {
-	h = floor( ( v[2] + v[3] ) / v[1] );		// total number of new machines
+	v[4] = floor( ( v[2] + v[3] ) / v[1] );		// total number of new machines
 
-	if ( h > 0 )								// new machines to install?
-	{
-		cur = ADDOBJ( "Vint" );					// create new vintage
-		WRITE_SHOOKS( cur, HOOK( TOPVINT ) );	// save previous vintage
-		WRITE_HOOK( TOPVINT, cur );				// save pointer to top vintage
-		
-		cur1 = SHOOKS( HOOK( SUPPL ) )->up;		// pointer to supplier
-		v[4] = VS( cur1, "_Atau" );
-		WRITES( cur, "_IDvint", VNT( t, VS( cur1, "_ID1" ) ) );// vintage ID
-		WRITES( cur, "_Avint", v[4] );			// vintage notional productivity
-		WRITES( cur, "_AeVint", v[4] );			// vintage effective product.
-		WRITELS( cur, "_AeVint", v[4], 1 );
-		WRITES( cur, "_nVint", h );				// number of machines in vintage
-		WRITES( cur, "_tVint", t );				// vintage build time
-		
-		cur2 = SEARCHS( cur, "WrkV" );			// remove empty worker object
-		DELETE( cur2 );
-	}
+	if ( v[4] > 0 )								// new machines to install?
+		add_vintage( p, v[4] );					// create new vintage
 }
 
-// machines to remove from K (desired capital shrinkage)
-v[5] = max( VL( "_K", 1 ) + v[3] - V( "_Kd" ), 0 );
-v[6] = floor( v[5] / v[1] );
+v[5] = max( VL( "_K", 1 ) + v[3] - V( "_Kd" ), 0 );// desired capital shrinkage
+v[6] = floor( v[5] / v[1] );					// machines to remove from K
 
 v[7] = floor( v[2] / v[1] );					// machines to substitute in K
 
@@ -1023,8 +1006,7 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
 	v[8] = VS( cur, "_RS" );					// number of machines to scrap
 	
-	// end-of-life vintage to scrap?
-	if ( v[8] < 0 )
+	if ( v[8] < 0 )								// end-of-life vintage to scrap?
 	{
 		v[8] = - v[8];							// absolute vintage size
 		
@@ -1036,15 +1018,18 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 				v[6] = 0;						// shrinkage done
 				WRITES( cur, "_nVint", v[8] );		
 			}
-			else
+			else								// scrap entire vintage
 			{
-				if ( scrap_vintage( cur ) > 0 )	// not last vintage?
+				if ( scrap_vintage( cur ) >= 0 )// not last vintage?
 				{
 					v[6] -= v[8];
 					continue;					// don't consider for old vint.
 				}
 				else
+				{
 					v[8] = 0;					// last: nothing else to scrap
+					v[6] -= v[8] - 1;
+				}
 			}
 		}
 	}
@@ -1058,9 +1043,9 @@ CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 			v[7] = 0;							// substitution done
 			WRITES( cur, "_nVint", v[8] );		
 		}
-		else
+		else									// scrap entire vintage
 		{
-			if ( scrap_vintage( cur ) > 0 )		// not last vintage?
+			if ( scrap_vintage( cur ) >= 0 )	// not last vintage?
 			{
 				v[7] -= v[8];
 				continue;						// don't consider for old vint.
@@ -1176,7 +1161,7 @@ v[0] = 0;										// accumulator
 CYCLE( cur, "Wrk2" )
 	v[0] += VLS( SHOOKS( cur ), "_Q", 1 );		// add previous production
 
-RESULT( v[0] )
+RESULT( v[0] * VS( LABSUPL2, "Lscale" ) )
 
 
 EQUATION( "_Q2u" )

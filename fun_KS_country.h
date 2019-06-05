@@ -335,7 +335,7 @@ i = round( VS( cur2, "m2" ) );
 j = round( VS( cur2, "K0" ) );
 if ( j % i != 0 )								// K0 has to be multiple of dim
 {
-	LOG( "\n Warning: K0 has to be a multiple of m, adjusting K0!" );
+	LOG( "\n Warning: K0 has to be a multiple of m2, adjusting K0!" );
 	j -= j % i;									// adjust downward
 }
 WRITES( cur2, "m2", i );
@@ -579,6 +579,7 @@ CYCLES( cur1, cur, "Firm1" )
 	v[7] = max( RD0, v[6] * NW10 );				// net wealth
 	
 	WRITES( cur, "_ID1", k );
+	WRITES( cur, "_t1ent", 1 );
 	WRITELS( cur, "_f1", f10, -1 );
 	WRITELS( cur, "_RD", RD0, -1 );
 	WRITELS( cur, "_NW1", v[7], -1 );
@@ -625,6 +626,7 @@ CYCLES( cur2, cur, "Firm2" )
  
 	WRITES( cur, "_ID2", k );
 	WRITES( cur, "_life2cycle", 3 );			// incumbent firm
+	WRITES( cur, "_t2ent", 1 );
 	WRITELS( cur, "_f2", f20, -1 );
 	WRITELS( cur, "_f2", f20, -2 );
 	WRITELS( cur, "_mu2", mu20, -1 );

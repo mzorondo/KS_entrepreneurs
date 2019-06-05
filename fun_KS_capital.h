@@ -253,25 +253,25 @@ VS( CONSECL1, "retires2" );
 V( "quits1" );									// process quits
 VS( CONSECL1, "quits2" );
 
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
-v[1] = VS( LABSUPL1, "Ls" );					// available labor force
-v[2] = V( "L1rd" );								// R&D labor in sector 1
-v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
-v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
-v[5] = COUNT( "Wrk1" );							// current workers (scaled)
+v[1] = VS( LABSUPL1, "Lscale" );				// labor scaling
+v[2] = VS( LABSUPL1, "Ls" );					// available labor force
+v[3] = V( "L1rd" );								// R&D labor in sector 1
+v[4] = V( "L1d" ) - v[3];						// production labor in sector 1
+v[5] = VS( CONSECL1, "L2d" );					// production labor in sector 2
+v[6] = COUNT( "Wrk1" );							// current workers (scaled)
 
 // split possible labor shortage proportionally (to avoid crashes)
-if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
-	v[3] *= ( v[1] - v[2] ) / ( v[3] + v[4] );
+if ( ( v[4] + v[5] ) > ( v[2] - v[3] ) )
+	v[4] *= ( v[2] - v[3] ) / ( v[4] + v[5] );
 
 // fires in sector 1, scaled-down and rounded-up
-j = v[5] - ceil( ( v[3] + v[2] ) / k );
+j = v[6] - ceil( ( v[4] + v[3] ) / v[1] );
 
 if ( j <= 0 )									// nobody to fire?
 	END_EQUATION( 0 );
 
-if ( j >= v[5] )
-	j = v[5] - 1;								// keep at least 1 scaled worker
+if ( j >= v[6] )
+	j = v[6] - 1;								// keep at least 1 scaled worker
 
 // order firing list
 order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, p );
@@ -291,7 +291,7 @@ CYCLE_SAFE( cur, "Wrk1" )
 	else
 		break;
 
-RESULT( i * k )
+RESULT( i * v[1] )
 
 
 EQUATION( "hires1" )
@@ -304,13 +304,13 @@ V( "fires1" );									// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
 VS( LABSUPL1, "appl" );							// and applications are done
 
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
+v[1] = VS( LABSUPL1, "Lscale" );				// labor scaling
 
-j = ceil( V( "JO1" ) / k );						// scaled open jobs in sector 1
+j = ceil( V( "JO1" ) / v[1] );					// scaled open jobs in sector 1
 appLisT *appl = & V_EXTS( PARENT, country, firm1appl );
 												// pointer to applications pool
 // get current top wage offered
-v[1] = VS( CONSECL1, "w2oMax" );
+v[2] = VS( CONSECL1, "w2oMax" );
 
 // sort sector 1 candidate list according to the defined mode
 order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
@@ -323,14 +323,14 @@ while ( j > 0 && appl->size( ) > 0 )
 	const application candidate = appl->front( );
 
 	// offered wage ok?
-	if ( candidate.w <= v[1] )
+	if ( candidate.w <= v[2] )
 	{
 		// already employed? First quit current job
 		if ( VS( candidate.wrk, "_employed" ) )
 			quit_worker( candidate.wrk );
 
 		// flag hiring and set wage, employer and vintage to be used by worker
-		hire_worker( candidate.wrk, 1, p, v[1] );// set firm, vintage & wage
+		hire_worker( candidate.wrk, 1, p, v[2] );// set firm, vintage & wage
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
@@ -341,7 +341,7 @@ while ( j > 0 && appl->size( ) > 0 )
 
 appl->clear( );									// clear job application queue
 
-RESULT( i * k )
+RESULT( i * v[1] )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/

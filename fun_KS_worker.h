@@ -448,13 +448,12 @@ RESULT( CURRENT + V( "_Q" ) )
 EQUATION( "_Q" )
 /*
 Production with current worker skills and vintage
-Result is scaled according to the defined scale.
 */
 
 if ( HOOK( VWRK ) == NULL )						// disalloc., unempl. or sec. 1?
     END_EQUATION( 0 );							// no production
 	
-RESULT( V( "_s" ) * VS( HOOK( VWRK )->up, "_Avint" ) * VS( PARENT, "Lscale" ) )
+RESULT( V( "_s" ) * VS( HOOK( VWRK )->up, "_Avint" ) )
 
 
 EQUATION( "_Te" )

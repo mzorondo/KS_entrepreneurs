@@ -362,7 +362,7 @@ VS( CAPSECL1, "hires1" );						// ensure sector 1 is done
 
 v[1] = VS( PARENT, "flagHeterWage" );			// heterogeneous wages flag
 h = ( v[1] == 0 ) ? 0 : VS( PARENT, "flagHireSeq" );// firm hiring order
-k = VS( LABSUPL1, "Lscale" );					// labor scaling
+v[2] = VS( LABSUPL1, "Lscale" );				// labor scaling
 
 // create pointer and sort wage offers list
 woLisT *offers = & V_EXTS( PARENT, country, firm2wo );
@@ -371,10 +371,10 @@ order_offers( h, offers );
 // firms hire employees according to the selected hiring order
 for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 {
-	v[2] = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) : 
+	v[3] = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) : 
 										 VS( PARENT, "flagWageOffer" );
 
-	if ( v[1] == 0 || v[2] == 0 )				// avoid re-sorting the applics.
+	if ( v[1] == 0 || v[3] == 0 )				// avoid re-sorting the applics.
 	{
 		// sort firm's candidate list according to the defined strategy
 		int hOrder = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) : 
@@ -383,7 +383,7 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 	}
 	
 	// hire the ordered applications until queue is exhausted
-	j = ceil( VS( itw->firm, "_JO2" ) / k );	// firm's jobs open (scaled)
+	j = ceil( VS( itw->firm, "_JO2" ) / v[2] );	// firm's jobs open (scaled)
 	h = 0;										// firm hiring counter
 	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, appl, size ) > 0 )
 	{
@@ -391,12 +391,12 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		const application candidate = EXEC_EXTS( itw->firm, firm2, appl, front );
 
 		// candidate not yet hired in this period and offered wage ok?
-		v[3] = VS( candidate.wrk, "_employed" );
-		if ( ! ( v[3] && VS( candidate.wrk, "_Te" ) == 0 ) && 
+		v[4] = VS( candidate.wrk, "_employed" );
+		if ( ! ( v[4] && VS( candidate.wrk, "_Te" ) == 0 ) && 
 			 VS( candidate.wrk, "_wR" ) <= itw->offer )
 		{
 			// already employed? First quit current job
-			if ( v[3] )
+			if ( v[4] )
 				quit_worker( candidate.wrk );
 
 			// flag hiring and set wage, employer and vintage to be used by worker
@@ -410,13 +410,13 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		EXEC_EXTS( itw->firm, firm2, appl, pop_front );
 	}
 	
-	WRITES( itw->firm, "_hires2", h * k );		// update hires count for firm
+	WRITES( itw->firm, "_hires2", h * v[2] );		// update hires count for firm
 	EXEC_EXTS( itw->firm, firm2, appl, clear );	// clear application queue
 }
 
 offers->clear( );								// clear offers set
 
-RESULT( i * k )
+RESULT( i * v[2] )
 
 
 EQUATION( "sV2avg" )
@@ -426,7 +426,7 @@ Also updates the map of vintage productivity and skill
 */
 
 h = T0( VL( "oldVint", 1 ) );					// time of oldest vintage
-k = VS( LABSUPL1, "Lscale" );					// workers to objects ratio
+v[1] = VS( LABSUPL1, "Lscale" );				// workers to objects ratio
 
 vintMapT *vint = & EXTS( PARENT, country ).vintProd;// vintage map
 vintMapT::iterator itm;
@@ -445,18 +445,18 @@ for( ; itm != vint->end( ); ++itm )
 }
 
 // collect worker data
-v[0] = v[1] = 0;
+v[0] = v[2] = 0;
 CYCLES( LABSUPL1, cur, "Worker" )				// scan all workers
 {
 	cur1 = HOOKS( cur, VWRK );					// pointer to vintage bridge
 	if ( cur1 != NULL )							// discard disalloc. unempl. s.1
 	{
 		i = VS( cur1->up, "_IDvint" );			// vintage ID
-		v[2] = VLS( cur, "_sV", 1 ) * k;		// last skills (weighted)
+		v[2] = VLS( cur, "_sV", 1 ) * v[1];		// last skills (weighted)
 		EXTS( PARENT, country ).vintProd[ i ].sVavg += v[2];
-		EXTS( PARENT, country ).vintProd[ i ].workers += k;
+		EXTS( PARENT, country ).vintProd[ i ].workers += v[1];
 		v[0] += v[2];
-		v[1] += k;
+		v[2] += v[1];
 	}
 }
 
@@ -471,7 +471,7 @@ for( itm = vint->begin( ); itm != vint->end( ); ++itm )
 		itm->second.sVavg = itm->second.sVp;
 }
 
-RESULT( v[1] > 0 ? v[0] / v[1] : 0 )
+RESULT( v[2] > 0 ? v[0] / v[2] : 0 )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/

@@ -457,13 +457,13 @@ EQUATION( "_Q1e" )
 Effective output of firm in capital-good sector
 */
 
-i = V( "_Q1" );									// planned production
+v[0] = V( "_Q1" );								// planned production
 j = V( "_L1" );									// effective labor available
 k = V( "_L1d" );								// desired total workers
 
 if ( j >= k || 									// required labor available?
 	 VS( GRANDPARENT, "flagMachDeliv" ) == 0 )
-	END_EQUATION( i );							// produce as planned
+	END_EQUATION( v[0] );						// produce as planned
 	
 v[1] = V( "_L1rd" );							// workers not in production
 
@@ -471,13 +471,13 @@ v[2] = 1 - ( j - v[1] ) / ( k - v[1] );			// adjustment factor
 
 // adjust all pending orders, supplying at least one machine
 CYCLE( cur, "Cli" )
-	if ( VS( cur, "_tOrd" ) == t )			// order in this period?
+	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
 	{
-		i -= h = max( round( VS( cur, "_nOrd" ) * v[2] ), 1 );
-		WRITES( cur, "_nCan", h );
+		v[0] -= v[3] = max( round( VS( cur, "_nOrd" ) * v[2] ), 1 );
+		WRITES( cur, "_nCan", v[3] );
 	}
 	
-RESULT( i )
+RESULT( v[0] )
 
 
 EQUATION( "_S1" )

@@ -710,12 +710,12 @@ Wages include unemployment benefits (if available) but not bonuses.
 Income includes wages and bonuses.
 */
 
-int scale = VS( LABSUPL2, "Lscale" );			// workers per object
+v[30] = VS( LABSUPL2, "Lscale" );				// workers per object
 
 j = COUNTS( LABSUPL2, "Worker" );				// count scaled workers
 h = COUNTS( CAPSECL2, "Firm1" );				// count firms (after entry-exit)
 h += COUNTS( CONSECL2, "Firm2" );
-h += j * scale;									// number of worker+firm objects
+h += j * v[30];									// number of worker+firm objects
 	
 double *rank1 = new double[ j ];				// allocate space for rank
 double *rank2 = new double[ h ];				// allocate space for indiv. rank
@@ -736,7 +736,7 @@ CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 	
 	rank1[ i++ ] = v[0];						// insert wage in rank array
 	
-	for ( int worker = 0; worker < scale; ++worker )
+	for ( int worker = 0; worker < v[30]; ++worker )
 		rank2[ k++ ] = v[0];					// same for income (wage+bonus)
 	
 	v[0] = VS( cur, "_wS" );					// current satisfacing wage

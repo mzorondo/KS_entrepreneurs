@@ -8,14 +8,128 @@
  
  ******************************************************************************/
 
-/*================ FINANCIAL SECTOR (L1) SUPPORT C FUNCTIONS =================*/
+/*====================== FINANCIAL SUPPORT C FUNCTIONS =======================*/
 
 // comparison function for sort method in equation 'cScores'
 
-bool rank_desc_NWtoS( firmRank e1, firmRank e2 ) { return e1.NWtoS > e2.NWtoS; };
+bool rank_desc_NWtoS( firmRank e1, firmRank e2 ) 
+{ 
+	return e1.NWtoS > e2.NWtoS; 
+}
 
 
-/*================ LABOR SUPPLY (L1/L2) SUPPORT C FUNCTIONS ==================*/
+// update firm debt in equation 'Q1', '_Tax1'
+
+void update_debt1( object *firm, double desired, double loan )
+{
+	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
+
+	if ( loan > 0 && desired > loan )			// ignore loan repayment
+		INCRS( firm, "_cred1c", desired - loan );// credit constraint
+	
+	object *bank = HOOKS( firm, BANK );			// firm's bank
+	double TC1free = VS( bank, "_TC1free" );	// available credit firm's bank
+
+	// if credit limit active, adjust bank's available credit
+	if ( TC1free > -0.1 )
+		WRITES( bank, "_TC1free", max( TC1free - loan, 0 ) );
+}
+
+
+// update firm debt in equations '_Q2', '_EI', '_SI', '_Tax2'
+
+void update_debt2( object *firm, double desired, double loan )
+{
+	INCRS( firm, "_Deb2", loan );				// increment firm's debt stock
+	
+	if ( loan > 0 && desired > loan )			// ignore loan repayment
+		INCRS( firm, "_cred2c", desired - loan );// credit constraint
+	
+	object *bank = HOOKS( firm, BANK );			// firm's bank
+	double TC2free = VS( bank, "_TC2free" );	// available credit at firm's bank
+	
+	// if credit limit active, adjust bank's available credit
+	if ( TC2free > -0.1 )
+		WRITES( bank, "_TC2free", max( TC2free - loan, 0 ) );
+}
+
+
+/*================== CAPITAL MANAGEMENT SUPPORT C FUNCTIONS ==================*/
+
+// send new machine order in equations '_EI', '_SI'
+
+void send_order( object *firm, double nMach )
+{
+	// find firm entry on supplier client list
+	object *cli = SHOOKS( HOOKS( firm, SUPPL ) );
+	
+	if ( VS( cli, "_tOrd" ) < t )				// if first order in period
+	{
+		WRITES( cli, "_nOrd", nMach );			// set new order size
+		WRITES( cli, "_tOrd", t );				// set order time
+		WRITES( cli, "_nCan", 0 );				// no machine canceled yet
+	}
+	else
+		INCRS( cli, "_nOrd", nMach );			// increase existing order size
+}
+
+
+// add new vintage to the capital stock of a firm in equation 'K'
+
+void add_vintage( object *firm, double nMach )
+{
+	double Atau;
+	object *vint, *suppl, *wrk;
+	
+	vint = ADDOBJS( firm, "Vint" );				// create new vintage
+	WRITE_SHOOKS( vint, HOOKS( firm, TOPVINT ) );// save previous vintage
+	WRITE_HOOKS( firm, TOPVINT, vint );			// save pointer to top vintage
+	
+	suppl = SHOOKS( HOOKS( firm, SUPPL ) )->up;	// pointer to supplier
+	Atau = VS( suppl, "_Atau" );
+	WRITES( vint, "_IDvint", VNT( t, VS( suppl, "_ID1" ) ) );// vintage ID
+	WRITES( vint, "_Avint", Atau );				// vintage notional productivity
+	WRITES( vint, "_AeVint", Atau );			// vintage effective product.
+	WRITELS( vint, "_AeVint", Atau, 1 );
+	WRITES( vint, "_nVint", nMach );			// number of machines in vintage
+	WRITES( vint, "_tVint", t );				// vintage build time
+	
+	wrk = SEARCHS( vint, "WrkV" );				// remove empty worker object
+	DELETE( wrk );
+}
+
+// scrap (remove) vintage from capital stock in equation 'K'
+// return -1 if last vintage (not removed but shrank to 1 machine)
+
+double scrap_vintage( object *vint )
+{
+	double RS;
+	object *cur;
+	
+	if ( vint->next != NULL )					// don't remove last vintage
+	{
+		// move all workers out from this vintage
+		CYCLES( vint, cur, "WrkV" )
+			WRITE_HOOKS( SHOOKS( cur ), VWRK, NULL );
+		
+		// remove as previous vintage from next vintage
+		if ( SHOOKS( vint->next ) == vint )
+			WRITE_SHOOKS( vint->next, NULL );
+		
+		RS = abs( VS( vint, "_RS" ) );					
+		DELETE( vint );							// delete vintage
+	}
+	else
+	{
+		RS = -1;								// signal last machine
+		WRITES( vint, "_nVint", 1 );			// keep just 1 machine
+	}
+	
+	return RS;
+}
+
+
+/*================== LABOR MANAGEMENT SUPPORT C FUNCTIONS ====================*/
 
 // update a worker after hiring in equations 'hire1', 'hire2'
 
@@ -89,12 +203,12 @@ void fire_worker( object *worker )
 
 void quit_worker( object *worker )
 {
-	int k = VS( worker->up, "Lscale" );			// labor scaling
+	double Lscale = VS( worker->up, "Lscale" );	// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
-		INCRS( V_EXTS( worker->up->up, country, capSec ), "quits1", k );
+		INCRS( V_EXTS( worker->up->up, country, capSec ), "quits1", Lscale );
 	else										// no: assume sector 2
-		INCRS( HOOKS( worker, FWRK )->up, "_quits2", k );
+		INCRS( HOOKS( worker, FWRK )->up, "_quits2", Lscale );
 	
 	fire_worker( worker );						// register fire
 }
@@ -105,12 +219,13 @@ void quit_worker( object *worker )
 void move_worker( object *worker, object *vint, bool vint_learn )
 {
 	double sV;
+	int IDv;
 	object *wrkV;
 	
 	if ( vint_learn )							// learning-by-vintage mode?
 	{											// worker has public skills
-		int v = VS( vint, "_IDvint" );
-		sV = V_EXTS( vint->up->up, country, vintProd[ v ].sVp );
+		IDv = VS( vint, "_IDvint" );
+		sV = V_EXTS( vint->up->up, country, vintProd[ IDv ].sVp );
 	}
 	else
 		sV = 1;
@@ -122,93 +237,6 @@ void move_worker( object *worker, object *vint, bool vint_learn )
 	WRITES( wrkV, "_IDwV", VS( worker, "_ID" ) );
 	WRITES( worker, "_sV", sV );				// set vintage skills
 	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
-}
-
-/*=================== FIRM LEVEL (L2) SUPPORT C FUNCTIONS ===================*/
-
-// update firm debt in equation 'Q1', '_Tax1'
-
-void update_debt1( object *firm, double desired, double loan )
-{
-	INCRS( firm, "_Deb1", loan );				// increment firm's debt stock
-
-	if ( loan > 0 && desired > loan )			// ignore loan repayment
-		INCRS( firm, "_cred1c", desired - loan );// credit constraint
-	
-	object *bank = HOOKS( firm, BANK );			// firm's bank
-	double TC1free = VS( bank, "_TC1free" );	// available credit firm's bank
-
-	// if credit limit active, adjust bank's available credit
-	if ( TC1free > -0.1 )
-		WRITES( bank, "_TC1free", max( TC1free - loan, 0 ) );
-}
-
-
-// update firm debt in equations '_Q2', '_EI', '_SI', '_Tax2'
-
-void update_debt2( object *firm, double desired, double loan )
-{
-	INCRS( firm, "_Deb2", loan );				// increment firm's debt stock
-	
-	if ( loan > 0 && desired > loan )			// ignore loan repayment
-		INCRS( firm, "_cred2c", desired - loan );// credit constraint
-	
-	object *bank = HOOKS( firm, BANK );			// firm's bank
-	double TC2free = VS( bank, "_TC2free" );	// available credit at firm's bank
-	
-	// if credit limit active, adjust bank's available credit
-	if ( TC2free > -0.1 )
-		WRITES( bank, "_TC2free", max( TC2free - loan, 0 ) );
-}
-
-
-// send new machine order in equations '_EI', '_SI'
-
-void send_order( object *firm, int nMach )
-{
-	// find firm entry on supplier client list
-	object *cli = SHOOKS( HOOKS( firm, SUPPL ) );
-	
-	int k = VS( cli, "_tOrd" );					// last order time
-	
-	if ( k < t )								// if first order in period
-	{
-		WRITES( cli, "_nOrd", nMach );			// set new order size
-		WRITES( cli, "_tOrd", t );				// set order time
-		WRITES( cli, "_nCan", 0 );				// no machine canceled yet
-	}
-	else
-		INCRS( cli, "_nOrd", nMach );			// increase existing order size
-}
-
-
-// scrap (remove) vintage from capital stock in equation 'K'
-
-double scrap_vintage( object *vint )
-{
-	double RS;
-	object *cur;
-	
-	if ( vint->next != NULL )					// don't remove last vintage
-	{
-		// move all workers out from this vintage
-		CYCLES( vint, cur, "WrkV" )
-			WRITE_HOOKS( SHOOKS( cur ), VWRK, NULL );
-		
-		// remove as previous vintage from next vintage
-		if ( SHOOKS( vint->next ) == vint )
-			WRITE_SHOOKS( vint->next, NULL );
-		
-		RS = abs( VS( vint, "_RS" ) );					
-		DELETE( vint );							// delete vintage
-	}
-	else
-	{
-		RS = -1;								// signal last machine
-		WRITES( vint, "_nVint", 1 );			// keep just 1 machine
-	}
-	
-	return RS;
 }
 
 
@@ -420,10 +448,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	object *lab = V_EXTS( cnt, country, labSup );
 	
 	int i = 0;									// fired workers counter
-	*redCap = 0;								// reduced capacity accumulator
-	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
 	int Tp = VS( lab, "Tp" );					// time for protected workers
 	double w2avg = VLS( firm->up, "w2avg", 1 );	// average wage
+	double Lscale = VS( lab, "Lscale" );		// labor scale
+	
+	*redCap = 0;								// reduced capacity accumulator
+	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
 	
 	// order workers to fire according firm preference
 	int fOrder = VS( firm, "_postChg" ) ? VS( cnt, "flagFireOrder2Chg" ) : 
@@ -484,12 +514,12 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 		if ( fire )								// if marked, process firing
 		{
 			fire_worker( worker );				// register fire
-			*redCap += VLS( worker, "_Q", 1 );	// potential fired capacity
+			*redCap += VLS( worker, "_Q", 1 ) * Lscale;// pot. fired capacity
 			++i;								// scaled equivalent fires
 		}
 	}
 
-	return i * VS( lab, "Lscale" );
+	return i * Lscale;
 }
 
 
@@ -520,7 +550,7 @@ double mov_avg_bound( object *obj, const char *var, double lim )
 	return sum_g / i;
 }
 
-/*===================== TESTING (L1) SUPPORT C FUNCTIONS =====================*/
+/*======================== TESTING SUPPORT C FUNCTIONS =======================*/
 
 // append error messages and increment error counter
 

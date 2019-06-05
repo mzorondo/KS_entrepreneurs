@@ -83,6 +83,8 @@ else
 
 		v[0] = ceil( ( v[2] - v[6] ) / v[8] );	// desired new workers to hire
 	}
+	else
+		v[0] = 0;
 
 RESULT( v[0] )
 

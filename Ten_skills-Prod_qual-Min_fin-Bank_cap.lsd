@@ -1040,11 +1040,11 @@ Param: Deb20ratio 0 n + n n	1
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
-Param: K0 0 n + n n	3000
+Param: K0 0 n + n n	2500
 Param: NW20 0 n + n n	0
 Param: Phi1 0 n + n n	0.1
 Param: Phi2 0 n + n n	0.9
-Param: b 0 n + n n	3
+Param: b 0 n + n n	9
 Param: bChg 0 n + n n	3
 Param: chi 0 n + n n	1
 Param: d2 0 n + n n	0
@@ -3499,7 +3499,7 @@ Parameter_K0
 Average initial capital stock of firm in consumption-good sector
 (>0)
 _INIT_
-All 1 instances equal to 3000.
+All 1 instances equal to 2500.
 END_DESCRIPTION
 
 Parameter_NW20
@@ -3527,7 +3527,7 @@ Parameter_b
 Number of pay-back periods (minus 1) for machine scrapping
 (>0)
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 9.
 END_DESCRIPTION
 
 Parameter_bChg
@@ -4625,9 +4625,9 @@ _INIT_
 END_DESCRIPTION
 
 Variable__RS
-Flag to indicate vintage selected by scrapping rule
-0 = do not scrap
-1 = scrap
+Number of machines to scrap according to the scrapping rule
+Positive: machines still in technical life
+Negative: machines out of technical life
 _INIT_
 All 200 instances equal to 0.
 END_DESCRIPTION

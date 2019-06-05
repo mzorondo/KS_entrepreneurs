@@ -24,13 +24,13 @@ flagAddWorkers is set to 1
 Result is scaled according to the defined scale
 */
 
-k = V( "Lscale" );								// labor scaling
+v[1] = V( "Lscale" );							// labor scaling
 
 i = 0;											// count the worker objects
 CYCLE( cur, "Worker" )
 	++i;
 
-h = i * k;										// adjust for scale
+h = i * v[1];									// adjust for scale
 	
 v[0] = V( "delta" );							// population growth rate
 
@@ -41,37 +41,37 @@ if ( VS( PARENT, "flagAddWorkers" ) == 1 &&
 	
 j = h * ( 1 + v[0] );							// grow population
 
-v[1] = V( "wU" );								// unemployed wage (benefit)
-v[2] = V( "Tc" );								// contract term
-v[3] = V( "sigma" );							// public vintage skills
-v[4] = VS( PARENT, "flagWorkerLBU" );			// learning mode
+v[2] = V( "wU" );								// unemployed wage (benefit)
+v[3] = V( "Tc" );								// contract term
+v[4] = V( "sigma" );							// public vintage skills
+v[5] = VS( PARENT, "flagWorkerLBU" );			// learning mode
 	
-for ( ; h < j ; h += k ) 						// add missing workers
+for ( ; h < j ; h += v[1] ) 					// add missing workers
 {	
 	cur = ADDOBJL( "Worker", t - 1 );			// insert object to be updated
 	ADDHOOKS( cur, WORKERHK );					// add object hooks
 	
 	WRITES( cur, "_ID", ++i );					// new ID
-	WRITES( cur, "_Tc", v[2] );					// set work contract term,
-	WRITES( cur, "_wRes", v[1] );				// reservation wage
+	WRITES( cur, "_Tc", v[3] );					// set work contract term,
+	WRITES( cur, "_wRes", v[2] );				// reservation wage
 	WRITES( cur, "_employed", 0 );
 	
 	if ( t > 4 )								// set wage lags
-		WRITELS( cur, "_w", v[1], t - 4 );
+		WRITELS( cur, "_w", v[2], t - 4 );
 	if ( t > 3 )
-		WRITELS( cur, "_w", v[1], t - 3 );	
+		WRITELS( cur, "_w", v[2], t - 3 );	
 	if ( t > 2 )
-		WRITELS( cur, "_w", v[1], t - 2 );	
+		WRITELS( cur, "_w", v[2], t - 2 );	
 	if ( t > 1 )
-		WRITELS( cur, "_w", v[1], t - 1 );	
+		WRITELS( cur, "_w", v[2], t - 1 );	
 	
-	if ( v[4] == 1 || v[4] == 3 )				// vintage skills in use?
-		v[5] = v[3];							// get public skills
+	if ( v[5] == 1 || v[5] == 3 )				// vintage skills in use?
+		v[6] = v[4];							// get public skills
 	else
-		v[5] = 1;
+		v[6] = 1;
 	
-	WRITES( cur, "_sV", v[5] );
-	WRITES( cur, "_s", v[5] );
+	WRITES( cur, "_sV", v[6] );
+	WRITES( cur, "_s", v[6] );
 }
 
 RESULT( h )
