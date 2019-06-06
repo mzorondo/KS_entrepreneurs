@@ -911,8 +911,11 @@ v[0] = max( v[0], max( VS( LABSUPL2, "wU" ), VS( LABSUPL2, "wMinPol" ) ) );
 end_offer:
 
 // save offer in global offers set
-const wageOffer o = { .offer = v[0], .workers = ( int ) VL( "_L2", 1 ), .firm = p };
-EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, o );
+wageOffer woData;
+woData.offer = v[0];
+woData.workers = VL( "_L2", 1 );
+woData.firm = p;
+EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, woData );
 
 RESULT( v[0] )
 

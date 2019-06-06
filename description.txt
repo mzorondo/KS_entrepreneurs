@@ -1,18 +1,22 @@
 Labor- and finance-augmented K+S Model (version 5.1)
 ====================================================
 
-Fully recoded by Marcelo C. Pereira.
+This version copyright by Marcelo C. Pereira.
 The K+S original code was developed by Andrea Roventini and other contributors.
 
-This is a full port of the "Schumpeter meeting Keynes" (K+S) model, plus labor and finance extensions, to LSD. Differently from previous versions, the entire legacy model was recoded as regular LSD equations. There is no guarantee this version matches the results of previous versions exactly, due to intrinsic differences between programming approaches.
+This is a full rewrite of the "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD. Differently from previous versions, the entire legacy part of the model was replaced by regular LSD equations. There is no guarantee this version matches the results of previous versions exactly, due to intrinsic differences between programming approaches.
+
+Due to the size of the model, it is strongly recommended that a 64-bit version of LSD be used. Slow execution speed and possible out-of-memory errors are to be expected when used in the legacy 32-bit version.
+
 
 Relevant references
--------------------
-Dosi, G., G. Fagiolo, and A. Roventini (2010). Schumpeter meeting Keynes: A policy-friendly model of endogenous growth and business cycles. Journal of Economic Dynamics and Control 34, 1748-1767
-Dosi, G., G. Fagiolo, M. Napoletano, A. Roventini, and T. Treibich (2015). Fiscal and monetary policies in complex evolving economies. Journal of Economic Dynamics and Control 52, 166-189
-Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2017). When more flexibility yields more fragility: the microfoundations of Keynesian aggregate unemployment. Journal of Economic Dynamics and Control 81, 162-186
-Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2018). Causes and consequences of hysteresis: aggregate demand, productivity, employment. Industrial and Corporate Change.
-Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2018). What if supply-side policies are not enough? The perverse interaction of flexibility and austerity. LEM Working Papers.
+===================
+
+Dosi, G., G. Fagiolo, and A. Roventini (2010). Schumpeter meeting Keynes: A policy-friendly model of endogenous growth and business cycles. Journal of Economic Dynamics and Control 34:1748-1767.
+Dosi, G., G. Fagiolo, M. Napoletano, A. Roventini, and T. Treibich (2015). Fiscal and monetary policies in complex evolving economies. Journal of Economic Dynamics and Control 52:166-189.
+Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2017). When more flexibility yields more fragility: the microfoundations of Keynesian aggregate unemployment. Journal of Economic Dynamics and Control 81:162-186.
+Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2018). Causes and consequences of hysteresis: aggregate demand, productivity, employment. Industrial and Corporate Change 27:1015-1044.
+Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2019). What if supply-side policies are not enough? The perverse interaction of flexibility and austerity. Journal of Economic Behavior & Organization.
 Dosi, G., R.Freeman, M. C. Pereira, A. Roventini, and M. E. Virgillito (2019). If bad money drives out good money: de-unionization and productivity slowdown. LEM Working Papers.
 
 
@@ -41,7 +45,7 @@ Workers of firms presenting above-average profits may receive a share of the pos
 
 The model is fully stock-and-flow consistent. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) workers income, according to the configuration. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. 
 
-The model supports an institutional change at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
+The model supports an institutional change (shock) at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
 
 
 Example configurations
@@ -58,6 +62,8 @@ Ten_skills-Prod_qual-Min_fin-Bank_cap.lsd = workers tenure skills, heterogeneous
 Ten_skills-Prod_qual-Fin-Bank_cap.lsd = workers tenure skills, heterogeneous quality consumer-good, active financial market (interest structure, Taylor rule prime rate, Basel-like bank credit limit), firms capital from bank debt
 
 Ten_skills-Prod_qual-Full_fin-Bank_cap.lsd = workers tenure skills, heterogeneous quality consumer-good, fully active financial market (interest structure, Taylor rule prime rate, Basel-like bank credit limit and deficit/debt active fiscal policy), firms capital from bank debt
+
+All set-ups include a regulatory shock at t=200. New, post-change entrant firms compete with the existing pre-change incumbents. The parameters affected by the shock are identified by the suffix "Chg" in the names.
 
 
 R analysis scripts
@@ -82,6 +88,10 @@ KS-elementary-effects-SA.R = Morris elementary effects sensitivity analysis of t
 KS-kriging-SA.R = Kriging meta-model fitting for global Sobol variance-based sensitivity analysis, including alternative meta-model kernels selection, meta-model estimation and validation, Sobol variance decomposition for direct and interactive effects, and surface response plotting (2D and 3D) of top-influential factors
 
 KS-polynomial-SA.R = polynomial meta-model fitting for global Sobol variance-based sensitivity analysis, including alternative meta-model order and interactive terms selection, meta-model estimation and validation, Sobol variance decomposition for direct and interactive effects, and surface response plotting (2D and 3D) of top-influential factors
+
+Other support scripts exist in the R subdirectory and are required by the above scripts. The scripts are, by default, configured to use the R subdirectory as the R working directory. Please add all the data required for the analysis (including LSD configuration files) in subdirectories inside the R working directory. 
+
+The R scripts require the following R packages (and dependencies) to be installed from the standard repositories: LSDsensitivity, tseries, normalp, nortest, mFilter, np, matrixStats, gplots, rmutil, plotrix, extrafont.
 
 
 Model regime control
@@ -294,7 +304,7 @@ The model parameters control both the initial conditions applied to lagged varia
 Country-level parameters (object Country)
 ------------------------
 Crec = unfilled past consumption recover limit (as fraction of current consumption) (0-1)
-Fstick = stickness of the number of firms (return to the average) (>=0)
+Fstick = stickiness of the number of firms (return to the average) (>=0)
 TregChg = regime change period (0=no change) (>=0)
 gG = growth rate of fixed public expenditure (>=0)
 mLim = multiple limit on delta variation on sensitive calculations (>0)

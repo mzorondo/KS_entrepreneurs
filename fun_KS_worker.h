@@ -105,17 +105,20 @@ while ( ( int ) targetFirms.size( ) < h - 1 )
 }
 
 // set application as a list item
-v[5] = V( "_wR" );
-v[6] = V( "_s" );
-const application a = { .w = v[5], .s = v[6], .ws = v[5] / v[6], 
-						.Te = VL( "_Te", 1 ), .wrk = p };
-// apply to sector 1
-EXEC_EXTS( GRANDPARENT, country, firm1appl, push_back, a );// sector 1 queue
+application applData;
+applData.w = v[5] = V( "_wR" );
+applData.s = v[6] = V( "_s" );
+applData.ws = v[5] / v[6]; 
+applData.Te = VL( "_Te", 1 );
+applData.wrk = p;
+
+// apply to sector 1 queue
+EXEC_EXTS( GRANDPARENT, country, firm1appl, push_back, applData );
 											
 // insert worker application in the selected firms' queues (if any)
 for( i = 1, it = targetFirms.begin( ); it != targetFirms.end( ); ++i, ++it )
 	// add application to the job queue of corresponding firm in sector 2
-	EXEC_EXTS( ( *it ), firm2, appl, push_back, a );
+	EXEC_EXTS( ( *it ), firm2, appl, push_back, applData );
 
 RESULT( i )
 

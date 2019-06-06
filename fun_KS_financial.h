@@ -171,22 +171,25 @@ Also define the credit class for the firms
 VS( CAPSECL1, "entry1exit" );							// ensure entry-exit done
 VS( CONSECL1, "entry2exit" );
 
+firmRank firmData;
 firmLisT rank1, rank2;
 
 CYCLES( CAPSECL1, cur, "Firm1" )						// build ranking for sector 1
 {
 	v[1] = VS( cur, "_NW1" );							// net worth
 	v[2] = VS( cur, "_S1" );							// sales
-	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank1.push_back( { .NWtoS = v[3], .firm = cur } );
+	firmData.NWtoS = ( v[2] > 0 ) ? v[1] / v[2] : v[1];	// net-worth to sales ratio
+	firmData.firm = cur;
+	rank1.push_back( firmData );
 }
 
 CYCLES( CONSECL1, cur, "Firm2" )						// build ranking for sector 2
 {
 	v[1] = VS( cur, "_NW2" );							// net worth
 	v[2] = VS( cur, "_S2" );							// sales
-	v[3] = ( v[2] > 0 ) ? v[1] / v[2] : v[1];			// net-worth to sales ratio
-	rank2.push_back( { .NWtoS = v[3], .firm = cur } );
+	firmData.NWtoS = ( v[2] > 0 ) ? v[1] / v[2] : v[1];	// net-worth to sales ratio
+	firmData.firm = cur;
+	rank2.push_back( firmData );
 }
 
 // order rankings in descending order
