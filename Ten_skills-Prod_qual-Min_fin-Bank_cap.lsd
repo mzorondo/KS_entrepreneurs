@@ -1040,7 +1040,7 @@ Param: Deb20ratio 0 n + n n	1
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
-Param: K0 0 n + n n	2500
+Param: K0 0 n + n n	2400
 Param: NW20 0 n + n n	0
 Param: Phi1 0 n + n n	0.1
 Param: Phi2 0 n + n n	0.9
@@ -1922,7 +1922,7 @@ Initial consumer past savings
 Should be enough to pay for firms entry, if not it is updated to cover those costs
 (>0)
 _INIT_
-All 1 instances equal to 1.1e+006.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_Ut
@@ -1972,14 +1972,14 @@ Parameter_gammaPi
 Central Bank's Taylor rule sensitivity to target inflation
 (>=0)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_gammaU
 Central Bank's Taylor rule sensitivity to target unemployment
 (>=0)
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_kConst
@@ -3499,7 +3499,7 @@ Parameter_K0
 Average initial capital stock of firm in consumption-good sector
 (>0)
 _INIT_
-All 1 instances equal to 2500.
+All 1 instances equal to 2400.
 END_DESCRIPTION
 
 Parameter_NW20
