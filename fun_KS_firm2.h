@@ -675,53 +675,6 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_postChg" )
-/*
-Evaluate the type of the firm in consumption-good sector in terms of the 
-reform implemented in t=TregChg
-. If type is 0, firm is of pre-change type (all firms before t=TregChg)
-. If type is 1, firm is of post-change type
-After t=TregChg, all entrant firms are of post-change type until the joint
-market share of post-change firms reach sCritChg, after that the probability
-of a entrant be of the post-change type in time t is equal to the joint share
-of post-change firms in time t-1
-If TregChg is 0, there is no change
-*/
-
-if ( CURRENT == 1 )								// already of changed type?
-	END_EQUATION( 1 );							// keep
-	
-i = VS( GRANDPARENT, "TregChg" );				// time for regime change
-if ( i == 0 || t < i )							// before regime change?
-{
-	END_EQUATION( 0 );							// it's pre-change type
-}
-else
-{
-	if ( VS( GRANDPARENT, "flagAllFirmsChg" ) )	// all firms change at once?
-	{
-		END_EQUATION( 1 );						// it's post-change type
-	}
-	else
-	{
-		if ( V( "_life2cycle" ) > 0 )			// not an entrant?
-			END_EQUATION( CURRENT );			// keep
-	}
-}
-
-if ( ! VLS( PARENT, "f2critChg", 1 ) )			// critical threshold not met?
-	// use fixed proportion of types
-	v[0] = RND < VS( PARENT, "ent2HldShr" ) ? 1 : 0;
-else
-{
-	// draw probability floor
-	v[1] = max( VLS( PARENT, "f2posChg", 1 ), VS( PARENT, "f2minPosChg" ) );
-	v[0] = RND < v[1] ? 1 : 0;					// draw type according distrib.
-}
-
-RESULT( v[0] )
-
-
 EQUATION( "_q2" )
 /*
 Product quality of a firm in consumption-good sector

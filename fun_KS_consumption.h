@@ -193,7 +193,7 @@ CYCLE_SAFE( cur, "Firm2" )
 				DELETE( SHOOKS( cur1 ) );		// delete from supplier client list
 			
 			// update firm map before removing LSD object
-			EXEC_EXTS( PARENT, country, firm2map, erase, VS( cur, "_ID2" ) );
+			EXEC_EXTS( PARENT, country, firm2map, erase, ( int ) VS( cur, "_ID2" ) );
 				
 			DELETE( cur );
 			
