@@ -8,6 +8,50 @@
  
  ******************************************************************************/
 
+/*======================== GENERAL SUPPORT C FUNCTIONS =======================*/
+
+// calculate the bounded, 4-period-moving-average growth rate of variable
+// if lim is zero, there is no bounding
+
+double mov_avg_bound( object *obj, const char *var, double lim )
+{
+	double prev, g, sum_g;
+	int i;
+	
+	for ( sum_g = i = 0; i < 4; ++i )
+	{
+		prev = VLS( obj, var, i + 1 );
+		g = ( prev != 0 ) ? VLS( obj, var, i ) / prev - 1 : 0;
+		
+		if ( lim > 0 )
+		{
+			g = min( g, lim );					// apply bounds
+			g = max( g, - lim );
+		}
+		
+		sum_g += g;
+	}
+
+	return sum_g / i;
+}
+
+
+// append error messages and increment error counter
+
+void check_error( bool cond, const char* errMsg, int errCount, int *errCounter )
+{
+	if ( ! cond )
+		return;
+	
+	if ( errCount == 0 )
+		LOG( " %s", errMsg )
+	else
+		LOG( " %s(%d)", errMsg, errCount )
+	
+	++( *errCounter );
+}
+
+
 /*====================== FINANCIAL SUPPORT C FUNCTIONS =======================*/
 
 // comparison function for sort method in equation 'cScores'
@@ -523,18 +567,20 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 }
 
 
-/*====================== ENTRY-EXIT SUPPORT C FUNCTIONS ======================*/
+/*=================== FIRM ENTRY-EXIT SUPPORT C FUNCTIONS ====================*/
 
-// add capital-good firm object(s) and required hooks in equations 'entry1exit' 
-// and 'initCountry'
+// add and configure entrant capital-good firm object(s) and required hooks 
+// in equations 'entry1exit' and 'initCountry'
 
 double entry_firm1( object *sector, int n, bool newInd )
 {
 	double Atau, AtauMax, AtauMin, Btau, BtauMax, BtauMin, F1, F2, NW1, NW10u, 
-		   RD, c1, f1, p1, w1avg, mult, equity = 0;
+		   RD, c1, f1, p1, sV, w1avg, mult, equity = 0;
 	int ID1, IDb;
-	object *firm, *bank, *cli, *cons = SEARCHS( sector->up, "Consumption" ), 
-		   *fin = SEARCHS( sector->up, "Financial" );
+	object *firm, *bank, *cli, 
+		   *cons = SEARCHS( sector->up, "Consumption" ), 
+		   *fin = SEARCHS( sector->up, "Financial" ),
+		   *lab = SEARCHS( sector->up, "Labor" );
 	
 	double Deb10ratio = VS( sector, "Deb10ratio" );// bank fin. to equity ratio
 	double Phi3 = VS( sector, "Phi3" );			// lower support for wealth share
@@ -554,6 +600,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		F2 = VS( cons, "F20" );					// initial of firms in sector 2
 		NW10u = VS( sector, "NW10" ); 			// initial wealth in sector 1
 		f1 = 1.0 / n;							// fair share
+		sV = VS( lab, "sAvg" );					// initial worker skills
 		w1avg = 1;								// initial wage
 	}
 	else
@@ -567,6 +614,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		NW10u = VS( sector, "NW10" ) * 			// minimum wealth in s. 1
 				VS( sector, "PPI" ) / VS( sector, "PPI0" );
 		f1 = 0;									// no market share
+		sV = 1;									// worker skills
 		w1avg = VS( sector, "w1avg" );			// average wage in sector 1
 		mult = 1;								// no NW multiple
 	}
@@ -629,6 +677,10 @@ double entry_firm1( object *sector, int n, bool newInd )
 			WRITELS( firm, "_RD", RD, t - 1 );
 			WRITELS( firm, "_f1", f1, t - 1 );
 			WRITELS( firm, "_qc1", 1, t - 1 );
+			
+			// initialize the map of vintage productivity and skills
+			WRITE_EXTS( sector->up, country, vintProd[ VNT( t - 1, ID1 ) ].sVp, sV );
+			WRITE_EXTS( sector->up, country, vintProd[ VNT( t - 1, ID1 ) ].sVavg, sV );
 		}
 		else
 		{
@@ -650,8 +702,8 @@ double entry_firm1( object *sector, int n, bool newInd )
 }
 
 
-// add consumer-good firm object(s) and required hooks in equations 'entry2exit'
-// and 'initCountry'
+// add and configure entrant consumer-good firm object(s) and required hooks 
+// in equations 'entry2exit' and 'initCountry'
 
 double entry_firm2( object *sector, int n, bool newInd )
 {
@@ -805,7 +857,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 	
 			// set first machine vintage
 			vint = SEARCHS( firm, "Vint" );
-			WRITES( vint, "_IDvint", VNT( t, VS( suppl, "_ID1" ) ) );
+			WRITES( vint, "_IDvint", VNT( t - 1, VS( suppl, "_ID1" ) ) );
 			WRITES( vint, "_tVint", t );		// build time
 			WRITES( vint, "_nVint", Kd / m2 );	// number of machines
 			WRITE_HOOKS( firm, TOPVINT, vint );	// save pointer to top vintage
@@ -902,49 +954,4 @@ double exit_firm2( object *firm, double *firesAcc )
 	DELETE( firm );
 
 	return max( liqVal, 0 );					// liquidation credit, if any
-}
-
-
-/*======================== GENERAL SUPPORT C FUNCTIONS =======================*/
-
-// calculate the bounded, 4-period-moving-average growth rate of variable
-// if lim is zero, there is no bounding
-
-double mov_avg_bound( object *obj, const char *var, double lim )
-{
-	double prev, g, sum_g;
-	int i;
-	
-	for ( sum_g = i = 0; i < 4; ++i )
-	{
-		prev = VLS( obj, var, i + 1 );
-		g = ( prev != 0 ) ? VLS( obj, var, i ) / prev - 1 : 0;
-		
-		if ( lim > 0 )
-		{
-			g = min( g, lim );					// apply bounds
-			g = max( g, - lim );
-		}
-		
-		sum_g += g;
-	}
-
-	return sum_g / i;
-}
-
-/*======================== TESTING SUPPORT C FUNCTIONS =======================*/
-
-// append error messages and increment error counter
-
-void check_error( bool cond, const char* errMsg, int errCount, int *errCounter )
-{
-	if ( ! cond )
-		return;
-	
-	if ( errCount == 0 )
-		LOG( " %s", errMsg )
-	else
-		LOG( " %s(%d)", errMsg, errCount )
-	
-	++( *errCounter );
 }

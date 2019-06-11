@@ -359,29 +359,25 @@ if ( COUNT( "Capital" ) > 1 || COUNT( "Consumption" ) > 1 ||
 	ABORT;
 }
 
-// adjust parameters required to be integer and positive
-WRITE( "TregChg", max( 0, ceil( V( "TregChg" ) ) ) );
-WRITES( cur1, "F10", max( 1, ceil( VS( cur1, "F10" ) ) ) );
-WRITES( cur1, "F1max", max( 1, ceil( VS( cur1, "F1max" ) ) ) );
-WRITES( cur1, "F1min", max( 1, ceil( VS( cur1, "F1min" ) ) ) );
-WRITES( cur2, "F20", max( 1, ceil( VS( cur2, "F20" ) ) ) );
-WRITES( cur2, "F2max", max( 1, ceil( VS( cur2, "F2max" ) ) ) );
-WRITES( cur2, "F2min", max( 1, ceil( VS( cur2, "F2min" ) ) ) );
-WRITES( cur2, "m2", max( 1, ceil( VS( cur2, "m2" ) ) ) );
-WRITES( cur3, "B", max( 1, ceil( VS( cur3, "B" ) ) ) );
-WRITES( cur4, "LS0", max( 1, ceil( VS( cur4, "LS0" ) ) ) );
-WRITES( cur4, "Tc", max( 1, ceil( VS( cur4, "Tc" ) ) ) );
-WRITES( cur4, "Tr", max( 0, ceil( VS( cur4, "Tr" ) ) ) );
-
-// ensure initial number of firms is consistent
-if ( VS( cur1, "F1min" ) > VS( cur1, "F10" ) || 
+// ensure initial number of industries, firms, banks or workers is consistent
+if ( VS( cur1, "F1min" ) < 1 || VS( cur1, "F1min" ) > VS( cur1, "F10" ) || 
 	 VS( cur1, "F10" ) > VS( cur1, "F1max" ) ||
-	 VS( cur2, "F2min" ) > VS( cur2, "F20" ) || 
-	 VS( cur2, "F20" ) > VS( cur2, "F2max" ) )
+	 VS( cur2, "F2min" ) < 1 || VS( cur2, "F2min" ) > VS( cur2, "F20" ) || 
+	 VS( cur2, "F20" ) > VS( cur2, "F2max" ) ||
+	 VS( cur3, "B" ) < 1 || 
+	 VS( cur4, "Lscale" ) < 1 || VS( cur4, "Lscale" ) > VS( cur4, "LS0" ) ||
+	 VS( cur4, "LS0" ) / VS( cur4, "Lscale" ) < 
+		 10 * ( VS( cur1, "F10" ) + VS( cur2, "F20" ) ) )
 {
-	PLOG( "\n Error: inconsistent number of firms (min, max, ini), aborting!" );
+	PLOG( "\n Error: inconsistent number of agents, aborting!" );
 	ABORT;
 }
+
+// adjust parameters required to be integer and positive
+WRITE( "TregChg", max( 0, ceil( V( "TregChg" ) ) ) );
+WRITES( cur2, "m2", max( 1, ceil( VS( cur2, "m2" ) ) ) );
+WRITES( cur4, "Tc", max( 1, ceil( VS( cur4, "Tc" ) ) ) );
+WRITES( cur4, "Tr", max( 0, ceil( VS( cur4, "Tr" ) ) ) );
 
 // prepare data required to set initial conditions
 double Lscale = VS( cur4, "Lscale" );			// labor scaling factor
@@ -393,9 +389,7 @@ double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double phiT = VS( cur3, "phiT" );				// unemployed benefit rate target
 double rT = VS( cur3, "rT" );					// prime rate target
-double sigma = VS( cur4, "sigma" );				// public vintage skills
 double tauB = VS( cur3, "tauB" );				// capital adequacy rate
-double tauT = VS( cur4, "tauT" );				// tenure learning rate
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 int B = VS( cur3, "B" );						// number of banks
 int F10 = VS( cur1, "F10" );					// initial firms in sector 1
@@ -408,37 +402,18 @@ int Tr = VS( cur4, "Tr" );						// work-life duration
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
 double p20 = 1 + mu20;							// initial price sector 2
 double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
-double sV0 = 1, tauT0 = 0;						// initial vintage/tenure skills
-
-switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
-{
-	case 0:										// no learning
-	default:
-		break;
-	case 1:										// vintage learning by using
-		sV0 = sigma;
-		break;
-	case 2:										// tenure learning by doing
-		tauT0 = tauT;
-		break;
-	case 3:										// vintage & tenure learning
-		sV0 = sigma;
-		tauT0 = tauT;
-}
-
-// remove empty agent instances on 'Capital' and 'Consumption'
-cur = SEARCHS( cur1, "Firm1" );
-DELETE( cur );
-cur = SEARCHS( cur1, "Wrk1" );
-DELETE( cur );
-cur = SEARCHS( cur2, "Firm2" );
-DELETE( cur );
+double sV0 = ( V( "flagWorkerLBU" ) == 0 || V( "flagWorkerLBU" ) == 2 ) ?
+			 1 : VS( cur4, "sigma" );			// initial vintage skills
 
 // reserve space for country-level non-initialized vectors
 EXEC_EXT( country, firm2ptr, reserve, F2max );	// sector 2 firm objects
 EXEC_EXT( country, firm2wgtd, reserve, F2max );
 EXEC_EXT( country, bankPtr, reserve, B );		// bank objects
 EXEC_EXT( country, bankWgtd, reserve, B );
+
+// reset serial ID counters for dynamic objects
+WRITES( cur1, "lastID1", 0 );
+WRITES( cur2, "lastID2", 0 );
 
 // initialize lagged variables depending on parameters
 WRITEL( "G", G0, -1 );
@@ -477,8 +452,15 @@ CYCLES( cur3, cur, "Bank" )
 VS( cur3, "banksMaps" );						// update the mapping vectors
 
 // create firms' objects and set initial values
-v[1] = entry_firm1( cur1, F10, true );			// capital-good firms entry
-v[1] += entry_firm2( cur2, F20, true );			// consumer-good firms entry
+cur = SEARCHS( cur1, "Firm1" );					// remove empty firm instance
+DELETE( cur );
+cur = SEARCHS( cur1, "Wrk1" );					// remove empty worker instance
+DELETE( cur );
+cur = SEARCHS( cur2, "Firm2" );					// remove empty firm instance
+DELETE( cur );
+
+v[1] = entry_firm1( cur1, F10, true );			// add capital-good firms
+v[1] += entry_firm2( cur2, F20, true );			// add consumer-good firms
 
 WRITE( "cEntry", v[1] );						// save equity cost of entry
 
@@ -527,20 +509,6 @@ CYCLES( cur3, cur, "Bank" )
 	WRITELS( cur, "_BadDeb",  0, -1 );			// no bad debt
 	WRITELS( cur, "_Bda",  0, -1 );				// no fragility
 	WRITELS( cur, "_NWb", v[10] * NWb0 + tauB * v[11], -1 );// bank capital
-}
-
-// initialize the map of vintage productivity and skills
-j = VNT( 1, i );								// intage ID
-h = V( "flagWorkerLBU" );						// learning mode
-if ( h == 0 || h == 2 )							// no learning by using
-	v[13] = 1;									// start with maximum skills
-else
-	v[13] = sigma;
-
-for ( i = 1; i <= F10; ++i )
-{
-	WRITE_EXT( country, vintProd[ j ].sVp, v[13] );
-	WRITE_EXT( country, vintProd[ j ].sVavg, v[13] );
 }
 
 RESULT( 1 )
