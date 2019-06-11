@@ -318,155 +318,84 @@ RESULT( v[0] )
 
 EQUATION( "initCountry" )
 /*
-Create the K+S country object and attach it to the LSD
-object containing this variable (that is run only once).
+Initialize the K+S country object. It is run only once per country.
 */
 
 PARAMETER;										// execute only once per country
 
-// pointers to speed-up the access to individual market containers
-cur1 = SEARCH( "Capital" );
-cur2 = SEARCH( "Consumption" );
-cur3 = SEARCH( "Financial" );
-cur4 = SEARCH( "Labor" );
+// create the new country as an extension to current 'Country' object
+ADDEXT_INIT( country );
 
-// ensure that values requiring exact multiples are ok
-i = round( VS( cur2, "m2" ) );
-j = round( VS( cur2, "K0" ) );
-if ( j % i != 0 )								// K0 has to be multiple of dim
+// country-level pointers to speed-up the access to individual containers
+WRITE_EXT( country, capSec, SEARCH( "Capital" ) );
+WRITE_EXT( country, conSec, SEARCH( "Consumption" ) );
+WRITE_EXT( country, finSec, SEARCH( "Financial" ) );
+WRITE_EXT( country, labSup, SEARCH( "Labor" ) );
+WRITE_EXT( country, macSta, SEARCH( "Mac" ) );
+WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
+WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
+
+// pointer shortcuts the access to individual market containers
+cur1 = CAPSECL0;
+cur2 = CONSECL0;
+cur3 = FINSECL0;
+cur4 = LABSUPL0;
+
+// check unwanted extra instances (only one of each is required)
+if ( COUNT( "Capital" ) > 1 || COUNT( "Consumption" ) > 1 || 
+	 COUNT( "Financial" ) > 1 || COUNT( "Labor" ) > 1 || 
+	 COUNT( "Stats" ) > 1 || COUNTS( cur1, "Firm1" ) > 1 || 
+	 COUNTS( cur1, "Wrk1" ) > 1 || COUNTS( cur2, "Firm2" ) > 1 || 
+	 COUNTS( cur3, "Bank" ) > 1 || COUNTS( cur4, "Worker" ) > 1 || 
+	 COUNTS( SEARCHS( cur1, "Firm1" ), "Cli" ) > 1 ||
+	 COUNTS( SEARCHS( cur2, "Firm2" ), "Broch" ) > 1 ||
+	 COUNTS( SEARCHS( cur2, "Firm2" ), "Vint" ) > 1 ||
+	 COUNTS( SEARCHS( cur2, "Firm2" ), "Wrk2" ) > 1 ||
+	 COUNTS( SEARCHS( cur2, "Vint" ), "WrkV" ) > 1 ||
+	 COUNTS( SEARCHS( cur3, "Bank" ), "Cli1" ) > 1 ||
+	 COUNTS( SEARCHS( cur3, "Bank" ), "Cli2" ) > 1 )
 {
-	LOG( "\n Warning: K0 has to be a multiple of m2, adjusting K0!" );
-	j -= j % i;									// adjust downward
+	PLOG( "\n Error: multiple-instance objects not allowed, aborting!" );
+	ABORT;
 }
-WRITES( cur2, "m2", i );
-WRITES( cur2, "K0", j );
 
-// round and bound object numbers to integer positive values
+// adjust parameters required to be integer and positive
+WRITE( "TregChg", max( 0, ceil( V( "TregChg" ) ) ) );
 WRITES( cur1, "F10", max( 1, ceil( VS( cur1, "F10" ) ) ) );
 WRITES( cur1, "F1max", max( 1, ceil( VS( cur1, "F1max" ) ) ) );
 WRITES( cur1, "F1min", max( 1, ceil( VS( cur1, "F1min" ) ) ) );
 WRITES( cur2, "F20", max( 1, ceil( VS( cur2, "F20" ) ) ) );
 WRITES( cur2, "F2max", max( 1, ceil( VS( cur2, "F2max" ) ) ) );
 WRITES( cur2, "F2min", max( 1, ceil( VS( cur2, "F2min" ) ) ) );
+WRITES( cur2, "m2", max( 1, ceil( VS( cur2, "m2" ) ) ) );
 WRITES( cur3, "B", max( 1, ceil( VS( cur3, "B" ) ) ) );
 WRITES( cur4, "LS0", max( 1, ceil( VS( cur4, "LS0" ) ) ) );
+WRITES( cur4, "Tc", max( 1, ceil( VS( cur4, "Tc" ) ) ) );
+WRITES( cur4, "Tr", max( 0, ceil( VS( cur4, "Tr" ) ) ) );
 
 // ensure initial number of firms is consistent
-i = min( max( VS( cur1, "F10" ), VS( cur1, "F1min" ) ), VS( cur1, "F1max" ) );
-j = min( max( VS( cur2, "F20" ), VS( cur2, "F2min" ) ), VS( cur2, "F2max" ) );
-
-// required by the legacy K+S initialization code
-if ( j % i != 0 )								// F2 has to be a multiple of F1
+if ( VS( cur1, "F1min" ) > VS( cur1, "F10" ) || 
+	 VS( cur1, "F10" ) > VS( cur1, "F1max" ) ||
+	 VS( cur2, "F2min" ) > VS( cur2, "F20" ) || 
+	 VS( cur2, "F20" ) > VS( cur2, "F2max" ) )
 {
-	LOG( "\n Warning: F20 has to be a multiple of F10, adjusting F20!" );
-	j -= j % i;									// adjust downward
-	j = max( j, i );							// no lower than F10
+	PLOG( "\n Error: inconsistent number of firms (min, max, ini), aborting!" );
+	ABORT;
 }
-
-WRITES( cur1, "F10", i );
-WRITES( cur2, "F20", j );
-WRITELS( cur1, "F1", i, -1 );
-WRITELS( cur2, "F2", j, -1 );
-
-k = COUNTS( cur1, "Firm1" );
-
-if( i == 0 )
-	WRITES( cur1, "F1max", k );
-else
-	if ( i != k )
-	{
-		LOG( "\n Warning: Firm1 object number being updated!");
-		h = 0;
-		if( i > k )
-			ADDNOBJLS( cur1, "Firm1", i - k, 0 );
-		else
-			CYCLE_SAFES( cur1, cur, "Firm1" )
-				if ( ++h > i )
-					DELETE( cur );
-	}
-	
-k = COUNTS( cur2, "Firm2" );
-
-if( j == 0 )
-	WRITES( cur2, "F2max", k );
-else
-	if ( j != k )
-	{
-		LOG( "\n Warning: Firm2 object number being updated!");
-		h = 0;
-		if( j > k )
-			ADDNOBJLS( cur2, "Firm2", j - k, 0 );
-		else
-			CYCLE_SAFES( cur2, cur, "Firm2" )
-				if ( ++h > j )
-					DELETE( cur );
-	}
-
-i = VS( cur3, "B" );
-k = COUNTS( cur3, "Bank" );
-
-if ( i != k )
-{
-	LOG( "\n Warning: Bank object number being updated!");
-	h = 0;
-	if( i > k )
-		ADDNOBJLS( cur3, "Bank", i - k, 0 );
-	else
-		CYCLE_SAFES( cur3, cur, "Bank" )
-			if ( ++h > i )
-				DELETE( cur );
-}
-
-WRITES( cur4, "Lscale", 1 );					// assume no labor scaling needed
-i = VS( cur4, "LS0" );
-k = COUNTS( cur4, "Worker" );
-
-if ( i < 1 )									// set number from existing objects
-	WRITES( cur4, "LS0", k );
-else
-	if ( i != k )								// is scaling needed?
-	{
-		LOG( "\n Warning: Labor being scaled!" );
-		if( i % k != 0 ) 						// scale has to be integer
-		{
-			LOG( " (LS0 adjusted downwards)" );
-			i -= i % k;							// adjust
-			WRITES( cur4, "LS0", i );			// and update
-		}
-		
-		WRITES( cur4, "Lscale", i / k );		// set scaling
-	}
 
 // prepare data required to set initial conditions
-double Deb10ratio = VS( cur1, "Deb10ratio" );	// bank debt ratio in sector 1
-double Deb20ratio = VS( cur2, "Deb20ratio" );	// bank debt ratio in sector 2
-double K0 = VS( cur2, "K0" );					// initial capital in sector 2
-double NW10 = VS( cur1, "NW10" );				// average initial capital
-double NW20 = VS( cur2, "NW20" );				// average initial capital
+double Lscale = VS( cur4, "Lscale" );			// labor scaling factor
 double NWb0 = VS( cur3, "NWb0" );				// initial banks capital
-double Phi1 = VS( cur2, "Phi1" );				// lower support for capital share
-double Phi2 = VS( cur2, "Phi2" );				// upper support for capital share
-double Phi3 = VS( cur1, "Phi3" );				// lower support for wealth share
-double Phi4 = VS( cur1, "Phi4" );				// upper support for wealth share
 double alphaB = VS( cur3, "alphaB" );			// bank size distrib. parameter
-double b0 = VS( cur2, "b" );					// pre-change payback
-double d1 = VS( cur1, "d1" );					// dividend share of profits s.1
-double d2 = VS( cur2, "d2" );					// dividend share of profits s.2
 double f2trdChg = VS( cur2, "f2trdChg" );		// threshold cor post-change firms
-double iota = VS( cur2, "iota" );				// desired inventories factor
 double m1 = VS( cur1, "m1" );					// labor output factor
-double m2 = VS( cur2, "m2" );					// machine output per period
 double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
-double nu = VS( cur1, "nu" );					// R&D share of revenue
-double n1 = VS( cur1, "n1" );					// maximum time without clients
 double phiT = VS( cur3, "phiT" );				// unemployed benefit rate target
 double rT = VS( cur3, "rT" );					// prime rate target
 double sigma = VS( cur4, "sigma" );				// public vintage skills
 double tauB = VS( cur3, "tauB" );				// capital adequacy rate
 double tauT = VS( cur4, "tauT" );				// tenure learning rate
-double tr = V( "tr" );							// tax rate
-double u = VS( cur2, "u" );						// desired capital utilization
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 int B = VS( cur3, "B" );						// number of banks
 int F10 = VS( cur1, "F10" );					// initial firms in sector 1
@@ -475,21 +404,11 @@ int F2max = VS( cur2, "F2max" );				// max firms in sector 2
 int LS0 = VS( cur4, "LS0" );					// initial labor supply
 int Tc = VS( cur4, "Tc" );						// work-contract term
 int Tr = VS( cur4, "Tr" );						// work-life duration
-int TregChg = V( "TregChg" ); 					// time for regime change
 
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
-double f10 = 1.0 / F10;							// initial market share sector 1
-double f20 = 1.0 / F20;							// initial market share sector 2
 double p20 = 1 + mu20;							// initial price sector 2
-double RD0 = max( n1 * nu * p10 * F20 / F10, 1 );// initial R&D
-double D20 = ( ( V( "flagTax" ) ? 1 - tr : 1 ) * LS0 +
-			   d2 * F20 * mu20 * K0 / 2 + 
-			   d1 * F10 * mu1 * F20 * K0 / ( 2 * m2 ) ) / F20;
-												// initial demand per sector 2 firm
-double N0 = iota * D20;							// initial inventories per firm
 double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
 double sV0 = 1, tauT0 = 0;						// initial vintage/tenure skills
-int nPreChg0 = F20;								// initial pre-change firms
 
 switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 {
@@ -507,6 +426,20 @@ switch ( ( int ) V( "flagWorkerLBU" ) )			// worker-level learning mode
 		tauT0 = tauT;
 }
 
+// remove empty agent instances on 'Capital' and 'Consumption'
+cur = SEARCHS( cur1, "Firm1" );
+DELETE( cur );
+cur = SEARCHS( cur1, "Wrk1" );
+DELETE( cur );
+cur = SEARCHS( cur2, "Firm2" );
+DELETE( cur );
+
+// reserve space for country-level non-initialized vectors
+EXEC_EXT( country, firm2ptr, reserve, F2max );	// sector 2 firm objects
+EXEC_EXT( country, firm2wgtd, reserve, F2max );
+EXEC_EXT( country, bankPtr, reserve, B );		// bank objects
+EXEC_EXT( country, bankWgtd, reserve, B );
+
 // initialize lagged variables depending on parameters
 WRITEL( "G", G0, -1 );
 WRITELS( cur1, "PPI", p10, -1 );
@@ -519,43 +452,18 @@ WRITELS( cur4, "sAvg", sV0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
 WRITES( cur2, "f2critChg", 0 );					// critical threshold not met
 
-if ( TregChg == 0 )								// only if change at t=0
-{
-	nPreChg0 *= 1 - f2trdChg;					// number of pre-change firms
-	WRITES( cur2, "f2critChg", 1 );				// flag critical threshold met
-}
-
-// create the new country as an extension to current 'Country' object
-ADDEXT_INIT( country );
-
-// country-level pointers to speed-up the access to individual containers
-WRITE_EXT( country, capSec, cur1 );
-WRITE_EXT( country, conSec, cur2 );
-WRITE_EXT( country, finSec, cur3 );
-WRITE_EXT( country, labSup, cur4 );
-WRITE_EXT( country, macSta, SEARCH( "Mac" ) );
-WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
-WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
-
-// reserve space for country-level non-initialized vectors
-EXEC_EXT( country, firm2ptr, reserve, F2max );	// sector 2 firm objects
-EXEC_EXT( country, firm2wgtd, reserve, F2max );
-EXEC_EXT( country, bankPtr, reserve, B );		// bank objects
-EXEC_EXT( country, bankWgtd, reserve, B );
-
-// set LSD objects special initial values and legacy lagged values
-k = 1;
+// create banks' objects and set initial values
+k = 1;											// initial bank ID
 i = 0;											// bank clients accumulator
+ADDNOBJLS( cur3, "Bank", B - 1, 0 );			// new objects recalculate in t
 CYCLES( cur3, cur, "Bank" )
 {
-	// draw banks expected number of clients
 	i += j = pareto( 1, alphaB );				// draw the number of clients
 	
-	WRITES( cur, "_IDb", k );					// set bank ID			
+	WRITES( cur, "_IDb", k );			
 	WRITES( cur, "_fd", j );
 	
-	// remove empty client instances
-	cur5 = SEARCHS( cur, "Cli1" );
+	cur5 = SEARCHS( cur, "Cli1" );				// remove empty client instances
 	cur6 = SEARCHS( cur, "Cli2" );
 	DELETE( cur5 );
 	DELETE( cur6 );
@@ -563,143 +471,28 @@ CYCLES( cur3, cur, "Bank" )
 	++k;
 }
 
-// set banks desired market shares
 CYCLES( cur3, cur, "Bank" )
-	WRITES( cur, "_fd", VS( cur, "_fd" ) / i );	// desired market share
+	WRITES( cur, "_fd", VS( cur, "_fd" ) / i );	// adjust desired market shares
 
 VS( cur3, "banksMaps" );						// update the mapping vectors
 
-k = VS( cur1, "lastID1" ) + 1;
-CYCLES( cur1, cur, "Firm1" )
-{
-	ADDHOOKS( cur, FIRM1HK );					// add object hooks
+// create firms' objects and set initial values
+v[1] = entry_firm1( cur1, F10, true );			// capital-good firms entry
+v[1] += entry_firm2( cur2, F20, true );			// consumer-good firms entry
 
-	// initial net wealth
-	v[6] = Phi3 + RND * ( Phi4 - Phi3 );		// firm random multiple on avg
-	v[7] = max( RD0, v[6] * NW10 );				// net wealth
-	
-	WRITES( cur, "_ID1", k );
-	WRITES( cur, "_t1ent", 1 );
-	WRITELS( cur, "_f1", f10, -1 );
-	WRITELS( cur, "_RD", RD0, -1 );
-	WRITELS( cur, "_NW1", v[7], -1 );
-	WRITELS( cur, "_Deb1", v[7] * Deb10ratio, -1 );
-	WRITELS( cur, "_qc1", 1, -1 );
-	INCR( "cEntry", v[7] * ( 1 - Deb10ratio ) );
+WRITE( "cEntry", v[1] );						// save equity cost of entry
 
-	// select associated bank
-	h = VS( cur3, "pickBank" );					// draw bank
-	cur5 = V_EXT( country, bankPtr[ h - 1 ] ); 	// bank object
-	WRITES( cur, "_bank1", h );
-	WRITE_HOOKS( cur, BANK, cur5 );
-
-	cur5 = ADDOBJS( cur5, "Cli1" );				// add to bank client list
-	WRITES( cur5, "_IDc1", k );					// update object
-	WRITE_SHOOKS( cur5, cur );					// pointer back to client
-	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
-		
-	// remove empty client instance
-	cur6 = SEARCHS( cur, "Cli" );
-	DELETE( cur6 );
-
-	++k;
-}
-
-WRITES( cur1, "lastID1", k - 1 );				// save last assigned ID
-INIT_TSEARCHTS( cur1, "Firm1", k - 1 );			// prepare turbo search (indexing)
-
-// remove empty instances on 'Firm1'
-cur7 = SEARCHS( cur1, "Wrk1" );
-DELETE( cur7 );
-
-k = VS( cur2, "lastID2" ) + 1;
-CYCLES( cur2, cur, "Firm2" )
-{	
-	ADDHOOKS( cur, FIRM2HK );					// add object hooks
-	ADDEXTS( cur, firm2 );						// allocate extended data
-	
-	// initial number of machines and net wealth
-	v[6] = Phi1 + RND * ( Phi2 - Phi1 );		// firm random multiple on avg
-	j = floor( max( v[6] * K0 / m2, 1 ) );		// number of machines	
-	v[7] = max( u * j * m2 * ( 1 + iota ), v[6] * NW20 );// net wealth
-	v[8] = v[7] + p10 * j + p20 * N0;			// total initial expenses
- 
-	WRITES( cur, "_ID2", k );
-	WRITES( cur, "_life2cycle", 3 );			// incumbent firm
-	WRITES( cur, "_t2ent", 1 );
-	WRITELS( cur, "_f2", f20, -1 );
-	WRITELS( cur, "_f2", f20, -2 );
-	WRITELS( cur, "_mu2", mu20, -1 );
-	WRITELS( cur, "_p2", p20, -1 );
-	WRITELS( cur, "_K", j * m2, -1 );
-	WRITELS( cur, "_N", N0, -1 );
-	WRITELS( cur, "_s2avg", sV0, -1 );
-	WRITELS( cur, "_NW2", v[7], -1 );
-	WRITELS( cur, "_Deb2", v[8] * Deb20ratio, -1 );
-	WRITELS( cur, "_qc2", 1, -1 );
-	INCR( "cEntry", v[8] * ( 1 - Deb20ratio ) );
-	
-	// set past demand perceived to form expectations
-	for ( i = 1; i <= 4; ++i )
-	{
-		WRITELS( cur, "_D2", D20, - i );
-		WRITELS( cur, "_D2d", D20, - i );
-	}
-
-	if ( k <= nPreChg0 )
-		WRITES( cur, "_postChg", 0 );			// pre change type firm
-	else
-		WRITES( cur, "_postChg", 1 );			// post change type firm
-	
-	// select associated bank
-	h = VS( cur3, "pickBank" );					// draw bank
-	cur5 = V_EXT( country, bankPtr[ h - 1 ] );	// bank object
-	WRITES( cur, "_bank2", h );
-	WRITE_HOOKS( cur, BANK, cur5 );
-	
-	cur5 = ADDOBJS( cur5, "Cli2" );				// add to bank client list
-	WRITES( cur5, "_IDc2", k );					// update object
-	WRITE_SHOOKS( cur5, cur );					// pointer back to client
-	WRITE_HOOKS( cur, BCLIENT, cur5 );			// pointer to bank client list
-		
-	// draw current machine supplier
-	cur6 = RNDDRAW_FAIRS( cur1, "Firm1" );		// draw a supplier
-	INCRS( cur6, "_NC", 1 );
-	cur7 = ADDOBJS( cur6, "Cli" );				// add to supplier client list
-	WRITES( cur7, "_IDc", k );					// update object
-	WRITES( cur7, "_tSel", 1 );
-	
-	cur8 = SEARCHS( cur, "Broch" );				// add to firm brochure list
-	WRITES( cur8, "_IDs", VS( cur6, "_ID1" ) );	// update object
-	WRITE_SHOOKS( cur8, cur7 );					// pointer to supplier client list
-	WRITE_SHOOKS( cur7, cur8 );					// pointer to client brochure list
-	WRITE_HOOKS( cur, SUPPL, cur8 );			// pointer to current supplier
-	
-	// set first machine vintage
-	cur9 = SEARCHS( cur, "Vint" );
-	WRITES( cur9, "_IDvint", VNT( 1, VS( cur6, "_ID1" ) ) );// vintage ID
-	WRITES( cur9, "_tVint", 1 );				// build time
-	WRITES( cur9, "_nVint", j );				// number of machines
-	WRITE_HOOKS( cur, TOPVINT, cur9 );			// save pointer to top vintage
-	
-	// remove empty instances
-	cur5 = SEARCHS( cur, "Wrk2" );
-	DELETE( cur5 );
-	cur5 = SEARCHS( cur9, "WrkV" );
-	DELETE( cur5 );
-
-	++k;
-}
-
-WRITES( cur2, "lastID2", k - 1 );				// save last assigned ID
+INIT_TSEARCHTS( cur1, "Firm1", k - 1 );			// prepare turbo search indexing
 VS( cur2, "firm2maps" );						// update the mapping vectors
 
-k = 1;
+// create workers' objects and set initial values
+k = 1;											// initial worker ID
+ADDNOBJLS( cur4, "Worker", ceil( LS0 / Lscale ) - 1, 0 );// recalculate in t
 CYCLES( cur4, cur, "Worker" )
 {
-	ADDHOOKS( cur, WORKERHK );					// add object hooks
-	
 	v[8] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
+	
+	ADDHOOKS( cur, WORKERHK );					// add worker hooks
 	
 	WRITES( cur, "_ID", k );
 	WRITES( cur, "_Tc", Tc );
@@ -736,7 +529,7 @@ CYCLES( cur3, cur, "Bank" )
 	WRITELS( cur, "_NWb", v[10] * NWb0 + tauB * v[11], -1 );// bank capital
 }
 
-// initialize the map of vintage productivity and skill
+// initialize the map of vintage productivity and skills
 j = VNT( 1, i );								// intage ID
 h = V( "flagWorkerLBU" );						// learning mode
 if ( h == 0 || h == 2 )							// no learning by using
@@ -751,9 +544,6 @@ for ( i = 1; i <= F10; ++i )
 }
 
 RESULT( 1 )
-
-
-/*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

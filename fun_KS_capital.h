@@ -48,24 +48,18 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 V( "A1" ); V( "D1" ); V( "Div1" ); V( "Deb1" ); // ensure aggregates in sector
 V( "NW1" ); V( "Pi1" ); V( "Q1" ); V( "S1" );	// computed before entry/exit
 
-double AtauMax = MAX( "_Atau" );				// best machine productivity
-double AtauMin = MIN( "_Atau" );				// worse machine productivity
-double BtauMax = MAX( "_Btau" );				// best productivity in sector 1
-double BtauMin = MIN( "_Btau" );				// worse productivity in s. 1
-double Fstick = VS( PARENT, "Fstick" );			// stickiness in number of firms
 double MC1 = V( "MC1" );						// market conditions in sector 1
 double MC1_1 = VL( "MC1", 1 );					// market conditions in sector 1
 double NW10u = V( "NW10" ) * V( "PPI" ) / V( "PPI0" );// minimum wealth in s. 1
 double n1 = V( "n1" );							// market participation period
 double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond
+double stick = VS( PARENT, "stick" );			// stickiness in number of firms
 double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
-double w1avg = V( "w1avg" );					// average wage in sector 1
 int F1 = V( "F1" );								// current number of firms
 int F10 = V( "F10" );							// initial number of firms
 int F1max = V( "F1max" );						// max firms in sector 1
 int F1min = V( "F1min" );						// min firms in sector 1
-int F2 = VS( CONSECL1, "F2" );					// number of firms in sector 2
 
 h = F1;											// initial number of firms
 vector < bool > quit( h, false );				// vector of firms' quit status
@@ -73,23 +67,23 @@ vector < bool > quit( h, false );				// vector of firms' quit status
 // mark bankrupt and market-share-irrelevant firms to quit the market
 j = k = 0;										// best firm registers
 i = 0;											// firm counter
-v[1] = v[2] = v[3] = 0;							// accumulators
+v[1] = v[2] = 0;								// accumulators
 CYCLE( cur, "Firm1" )
 {
 	if ( t >= VS( cur, "_t1ent" ) + n1 )
 	{
-		for ( v[4] = j = 0; j < n1; ++j )
-			v[4] += VLS( cur, "_BC", j );		// n1 periods customer number
+		for ( v[3] = j = 0; j < n1; ++j )
+			v[3] += VLS( cur, "_BC", j );		// n1 periods customer number
 		
-		if ( VS( cur, "_NW1" ) < 0 || v[4] == 0 )
+		if ( VS( cur, "_NW1" ) < 0 || v[3] == 0 )
 		{
 			quit[ i ] = true;					// mark for likely exit
 			--h;								// one less firm
 			
-			if ( v[4] > j )						// best firm so far?
+			if ( v[3] > j )						// best firm so far?
 			{
 				k = i;							// save firm index
-				j = v[4];						// and customer number
+				j = v[3];						// and customer number
 			}
 		}
 	}
@@ -105,28 +99,8 @@ CYCLE_SAFE( cur, "Firm1" )
 	{
 		if ( h > 0 || i != k )					// firm must exit?
 		{
-			v[4] = VS( cur, "_NW1" );
-			if ( v[4] < 0 )
-				++v[3];							// count bankruptcies
-			
 			// account liquidation credit due to public, if any
-			v[4] -= VS( cur, "_Deb1" );
-			if ( v[4] > 0 )
-				v[2] += v[4];					// accumulate exit credits
-			else
-			{
-				cur1 = HOOKS( cur, BANK );		// exiting firm bank
-				VS( cur1, "_BadDeb" );			// ensure reset in t
-				INCRS( cur1, "_BadDeb", - v[4] );// accumulate bank losses
-			}
-			
-			// leave supplier lists of sector 2 firms and bank
-			DELETE( HOOKS( cur, BCLIENT ) );
-			
-			CYCLES( cur, cur1, "Cli" )
-				DELETE( SHOOKS( cur1 ) );		// delete from client brochure list
-				
-			DELETE( cur );
+			v[2] += exit_firm1( cur );			// delete object and liq. val.
 			
 			++j;								// count exits
 		}
@@ -146,13 +120,13 @@ CYCLE_SAFE( cur, "Firm1" )
 }
 
 // compute the potential number of entrants
-v[4] = ( MC1_1 == 0 ) ? 0 : MC1 / MC1_1 - 1;// change in market conditions
+v[5] = ( MC1_1 == 0 ) ? 0 : MC1 / MC1_1 - 1;// change in market conditions
 
 k = max( 0, ceil( F1 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) + 
-						 omicron * min( max( v[4], x2inf ), x2sup ) ) ) );
+						 omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
 				 
 // apply return-to-the-average stickiness random shock to the number of entrants
-k -= min( RND * Fstick * ( ( double ) ( F1 - j ) / F10 - 1 ) * F10, k );
+k -= min( RND * stick * ( ( double ) ( F1 - j ) / F10 - 1 ) * F10, k );
 
 // ensure limits are enforced to the number of entrants
 if ( F1 - j + k < F1min )
@@ -162,82 +136,16 @@ if ( F1 + k > F1max )
 	k = F1max - F1 + j;
 
 v[0] = k - j;									// net number of entrants
-
-WRITE( "exit1", j / ( F1 + v[0] ) );
-WRITE( "exit1fail", v[3] / ( F1 + v[0] ) );
-WRITE( "entry1", k / ( F1 + v[0] ) );
-
-if ( k > 0 )									// are there entering firms?
-{
-	double Deb10ratio = V( "Deb10ratio" );		// bank finance to equity ratio
-	double Phi3 = V( "Phi3" );					// lower support for NW share
-	double Phi4 = V( "Phi4" );					// upper support for NW share
-	double alpha2 = V( "alpha2" );				// lower support for imitation
-	double beta2 = V( "beta2" );				// upper support for imitation
-	double mu1 = V( "mu1" );					// mark-up in sector 1
-	double m1 = V( "m1" );						// worker production scale
-	double nu = V( "nu" );						// R&D share of sales
-	double n1 = V( "n1" );						// maximum time without clients
-	double x5 = V( "x5" );						// entrant upper advantage
-
-	// add entrant firms (end of period, don't try to sell)
-	for ( ; k > 0; --k )
-	{
-		cur = ADDOBJ( "Firm1" );				// add object, don't recalc in t
-		i = INCR( "lastID1", 1 );				// firm ID
-		ADDHOOKS( cur, FIRM1HK );				// add object hooks
-		WRITES( cur, "_ID1", i );				// save firm ID
-		WRITES( cur, "_t1ent", t );				// save time of entry
-		
-		// select associated bank
-		j = VS( FINSECL1, "pickBank" );			// draw bank
-		cur1 = V_EXTS( PARENT, country, bankPtr [ j - 1 ] );// bank object
-		WRITES( cur, "_bank1", j );
-		WRITE_HOOKS( cur, BANK, cur1 );
-		
-		cur2 = ADDOBJS( cur1, "Cli1" );			// add to bank client list
-		WRITES( cur2, "_IDc1", i );				// update object
-		WRITE_SHOOKS( cur2, cur );				// pointer back to client
-		WRITE_HOOKS( cur, BCLIENT, cur2 );		// pointer to bank client list
-		
-		// initial technological & market conditions (imitation from best firm)
-		v[5] = beta( alpha2, beta2 );			// draw from Beta(alpha,beta)
-		v[5] = AtauMax * v[5] * ( 1 + x5 );		// fraction of top firm
-		v[5] = max( v[5], AtauMin );			// bounded by the worse firm
-		v[6] = beta( alpha2, beta2 );			// draw from Beta(alpha,beta)
-		v[6] = BtauMax * v[6] * ( 1 + x5 );		// fraction of top firm
-		v[6] = max( v[6], BtauMin );			// bounded by the worse firm
-		v[7] = w1avg / ( v[6] * m1 );			// unit cost
-		v[8] = ( 1 + mu1 ) * v[7];				// unit price
-		
-		WRITES( cur, "_Atau", v[5] );
-		WRITES( cur, "_Btau", v[6] );
-		WRITES( cur, "_c1", v[7] );
-		WRITES( cur, "_p1", v[8] );
-		
-		// initial net wealth to pay for initial R&D expenses
-		v[9] = max( n1 * nu * v[8] * F2 / F1, w1avg );// expected R&D initial cost 
-		v[10] = max( v[9], NW10u );				// initial cash
-		v[1] += v[10] * ( 1 - Deb10ratio );		// account public entry equity
-												
-		WRITES( cur, "_RD", v[9] );				// initial R&D
-		WRITES( cur, "_NW1", v[10] );			// initial cash
-		WRITES( cur, "_Deb1", v[10] * Deb10ratio );	// capital to borrow
-		RECALCS( cur, "_Deb1max" );				// prudential credit limit
-		VS( cur, "_cred1" );					// update available credit
-												
-		// remove empty client instance
-		cur3 = SEARCHS( cur, "Cli" );
-		DELETE( cur3 );
-	}
-}
+v[1] += entry_firm1( p, k, false );				// add entrant-firm objects
 
 i = INCR( "F1", v[0] );							// update the number of firms
 INCRS( PARENT, "cEntry", v[1] );				// account equity cost of entry
 INCRS( PARENT, "cExit", v[2] );					// account exit credits
+WRITE( "exit1", j / ( F1 + v[0] ) );
+WRITE( "entry1", k / ( F1 + v[0] ) );
 
 V( "f1rescale" );								// redistribute exiting m.s.
-INIT_TSEARCHT( "Firm1", i );					// prepare turbo search (indexing)
+INIT_TSEARCHT( "Firm1", i );					// prepare turbo search indexing
 
 RESULT( v[0] )
 

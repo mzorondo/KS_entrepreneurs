@@ -523,6 +523,388 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 }
 
 
+/*====================== ENTRY-EXIT SUPPORT C FUNCTIONS ======================*/
+
+// add capital-good firm object(s) and required hooks in equations 'entry1exit' 
+// and 'initCountry'
+
+double entry_firm1( object *sector, int n, bool newInd )
+{
+	double Atau, AtauMax, AtauMin, Btau, BtauMax, BtauMin, F1, F2, NW1, NW10u, 
+		   RD, c1, f1, p1, w1avg, mult, equity = 0;
+	int ID1, IDb;
+	object *firm, *bank, *cli, *cons = SEARCHS( sector->up, "Consumption" ), 
+		   *fin = SEARCHS( sector->up, "Financial" );
+	
+	double Deb10ratio = VS( sector, "Deb10ratio" );// bank fin. to equity ratio
+	double Phi3 = VS( sector, "Phi3" );			// lower support for wealth share
+	double Phi4 = VS( sector, "Phi4" );			// upper support for wealth share
+	double alpha2 = VS( sector, "alpha2" );		// lower support for imitation
+	double beta2 = VS( sector, "beta2" );		// upper support for imitation
+	double mu1 = VS( sector, "mu1" );			// mark-up in sector 1
+	double m1 = VS( sector, "m1" );				// worker production scale
+	double nu = VS( sector, "nu" );				// R&D share of sales
+	double n1 = VS( sector, "n1" );				// maximum time without clients
+	double x5 = VS( sector, "x5" );				// entrant upper advantage
+	
+	if ( newInd )
+	{
+		Atau = Btau = AtauMax = AtauMin = BtauMax = BtauMin = 1;
+		F1 = n;									// initial number of firms
+		F2 = VS( cons, "F20" );					// initial of firms in sector 2
+		NW10u = VS( sector, "NW10" ); 			// initial wealth in sector 1
+		f1 = 1.0 / n;							// fair share
+		w1avg = 1;								// initial wage
+	}
+	else
+	{
+		AtauMax = MAXS( sector, "_Atau" );		// best machine productivity
+		AtauMin = MINS( sector, "_Atau" );		// worse machine productivity
+		BtauMax = MAXS( sector, "_Btau" );		// best productivity in sector 1
+		BtauMin = MINS( sector, "_Btau" );		// worse productivity in s. 1
+		F1 = VS( sector, "F1" );				// current number of firms
+		F2 = VS( cons, "F2" );					// number of firms in sector 2
+		NW10u = VS( sector, "NW10" ) * 			// minimum wealth in s. 1
+				VS( sector, "PPI" ) / VS( sector, "PPI0" );
+		f1 = 0;									// no market share
+		w1avg = VS( sector, "w1avg" );			// average wage in sector 1
+		mult = 1;								// no NW multiple
+	}
+	
+	// add entrant firms (end of period, don't try to sell)
+	for ( ; n > 0; --n )
+	{
+		ID1 = INCRS( sector, "lastID1", 1 );	// new firm ID
+		
+		// create object, only recalculate in t if new industry
+		if ( newInd )
+			firm = ADDOBJLS( sector, "Firm1", t - 1 );
+		else
+			firm = ADDOBJS( sector, "Firm1" );
+		
+		ADDHOOKS( firm, FIRM1HK );				// add object hooks
+		
+		// select associated bank and create hooks to/from it
+		IDb = VS( fin, "pickBank" );			// draw bank
+		bank = V_EXTS( sector->up, country, bankPtr [ IDb - 1 ] );// bank object
+		WRITES( firm, "_bank1", IDb );
+		WRITE_HOOKS( firm, BANK, bank );		
+		cli = ADDOBJS( bank, "Cli1" );			// add to bank client list
+		WRITES( cli, "_IDc1", ID1 );
+		WRITE_SHOOKS( cli, firm );				// pointer back to client
+		WRITE_HOOKS( firm, BCLIENT, cli );		// pointer to bank client list
+		
+		// remove empty client instance
+		cli = SEARCHS( firm, "Cli" );
+		DELETE( cli );
+
+		if ( newInd )
+			mult = uniform( Phi3, Phi4 );		// NW multiple
+		else
+		{
+			// initial technological (imitation from best firm)
+			Atau = beta( alpha2, beta2 );		// draw A from Beta(alpha,beta)
+			Atau *= AtauMax * ( 1 + x5 );		// fraction of top firm
+			Atau = max( Atau, AtauMin );		// bounded by the worse firm
+			Btau = beta( alpha2, beta2 );		// draw B from Beta(alpha,beta)
+			Btau *= BtauMax * ( 1 + x5 );		// fraction of top firm
+			Btau = max( Btau, BtauMin );		// bounded by the worse firm
+		}
+		
+		// initial cost, price and net wealth to pay at least for initial R&D
+		c1 = w1avg / ( Btau * m1 );				// unit cost
+		p1 = ( 1 + mu1 ) * c1;					// unit price
+		RD = max( n1 * nu * p1 * F2 / F1, w1avg );// expected R&D initial cost 
+		NW1 = max( RD, mult * NW10u );			// initial cash
+		equity += NW1 * ( 1 - Deb10ratio );		// account public entry equity
+
+		// initialize variables
+		WRITES( firm, "_ID1", ID1 );
+		WRITES( firm, "_t1ent", t );
+		
+		if ( newInd )
+		{
+			WRITELS( firm, "_Deb1", NW1 * Deb10ratio, t - 1 );
+			WRITELS( firm, "_NW1", NW1, t - 1 );
+			WRITELS( firm, "_RD", RD, t - 1 );
+			WRITELS( firm, "_f1", f1, t - 1 );
+			WRITELS( firm, "_qc1", 1, t - 1 );
+		}
+		else
+		{
+			WRITES( firm, "_Atau", Atau );
+			WRITES( firm, "_Btau", Btau );
+			WRITES( firm, "_Deb1", NW1 * Deb10ratio );
+			WRITES( firm, "_NW1", NW1 );
+			WRITES( firm, "_RD", RD );
+			WRITES( firm, "_c1", c1 );
+			WRITES( firm, "_p1", p1 );
+			
+			// compute variables requiring calculation in t 
+			RECALCS( firm, "_Deb1max" );		// prudential credit limit
+			VS( firm, "_cred1" );				// update available credit
+		}
+	}
+	
+	return equity;								// equity cost of entry(ies)
+}
+
+
+// add consumer-good firm object(s) and required hooks in equations 'entry2exit'
+// and 'initCountry'
+
+double entry_firm2( object *sector, int n, bool newInd )
+{
+	bool postChg;
+	double A2, A2p, D2e, Eavg, K, Kd, NW2, NW2f, NW20u, Q2u, c2, c2e, f2, 
+		   f2posChg, life2cycle, p2, q2, w2avg, w2realAvg, mult, equity = 0;
+	int ID2, IDb;
+	object *firm, *bank, *cli, *suppl, *broch, *vint, *wrk,
+		   *cap = SEARCHS( sector->up, "Capital" ), 
+		   *fin = SEARCHS( sector->up, "Financial" ),
+		   *lab = SEARCHS( sector->up, "Labor" );
+
+	bool AllFirmsChg = VS( sector->up, "flagAllFirmsChg" );// change at once?
+	bool f2critChg = VS( sector, "f2critChg" );	// critical change thresh. met?
+	double Deb20ratio = VS( sector, "Deb20ratio" );// bank fin. to equity ratio
+	double Phi1 = VS( sector, "Phi1" );			// lower support for K share
+	double Phi2 = VS( sector, "Phi2" );			// upper support for K share
+	double ent2HldShr = VS( sector, "ent2HldShr" );// hold share post-chg firms
+	double f2minPosChg = VS( sector, "f2minPosChg" );// min m.s. post-chg firms
+	double iota = VS( sector, "iota" );			// desired inventories factor
+	double mu20 = VS( sector, "mu20" );			// initial mark-up in sector 2
+	double m2 = VS( sector, "m2" );				// machine output per period
+	double u = VS( sector, "u" );				// desired capital utilization
+	double sV = VS( lab, "sAvg" );				// initial worker skills
+	int TregChg = VS( sector->up, "TregChg" ); 	// time for regime change
+
+	if ( newInd )
+	{
+		A2 = A2p = Eavg = 1;					// initial productivity/compet.
+		K = VS( sector, "K0" );					// initial capital in sector 2
+		NW20u = VS( sector, "NW20" );			// initial wealth in sector 2
+		Q2u = u;								// initial capacity utilization
+		c2 = c2e = 1;							// initial unit costs
+		f2 = 1.0 / n;							// fair share
+		f2posChg = 0;							// m.s. of post-change firms
+		life2cycle = 3;							// start as incumbent
+		p2 = 1 + mu20;							// initial price
+		q2 = 1;									// initial quality
+		w2avg = w2realAvg = 1;					// initial wage
+	}
+	else
+	{
+		A2 = VS( sector, "A2" );				// productivity in sector 2
+		A2p = VS( sector, "A2p" );				// w. avg. potential product.
+		Eavg = VS( sector, "Eavg" );			// average competitiveness
+		K = WHTAVES( sector, "_K", "_f2" );		// w. avg. capital in sector 2
+		NW20u = VS( sector, "NW20" ) * VS( cap, "PPI" ) / VS( cap, "PPI0" );
+												// minimum wealth in sector 2
+		Q2u = VS( sector, "Q2u" );				// capacity utilization
+		c2 = VS( sector, "c2" );				// w. avg. planned unit cost
+		c2e = VS( sector, "c2e" );				// w. avg. effective unit cost
+		f2 = 0;									// no market share
+		f2posChg = VS( sector, "f2posChg" );	// m.s. of post-change firms
+		life2cycle = 0;							// start as pre-operat. entrant
+		p2 = VS( sector, "p2avg" );				// average price
+		q2 = VS( sector, "q2avg" );				// average quality
+		w2avg = VS( sector, "w2avg" );			// average wage in sector 2
+		w2realAvg = VS( sector, "w2realAvg" );	// average real wage in s. 2
+	}
+
+	// add entrant firms (end of period, don't try to sell)
+	for ( ; n > 0; --n )
+	{
+		ID2 = INCRS( sector, "lastID2", 1 );	// new firm ID
+		
+		// create object, only recalculate in t if new industry
+		if ( newInd )
+			firm = ADDOBJLS( sector, "Firm2", t - 1 );
+		else
+			firm = ADDOBJS( sector, "Firm2" );
+		
+		ADDHOOKS( firm, FIRM2HK );				// add object hooks
+		ADDEXTS( firm, firm2 );					// allocate extended data
+		
+		// select associated bank and create hooks to/from it
+		IDb = VS( fin, "pickBank" );			// draw bank
+		bank = V_EXTS( sector->up, country, bankPtr[ IDb - 1 ] );// bank object
+		WRITES( firm, "_bank2", IDb );
+		WRITE_HOOKS( firm, BANK, bank );
+		cli = ADDOBJS( bank, "Cli2" );			// add to bank client list
+		WRITES( cli, "_IDc2", ID2 );			// update object
+		WRITE_SHOOKS( cli, firm );				// pointer back to client
+		WRITE_HOOKS( firm, BCLIENT, cli );		// pointer to bank client list
+		
+		// draw current machine supplier and create hooks to/from it
+		suppl = RNDDRAW_FAIRS( cap, "Firm1" );	// draw a supplier
+		INCRS( suppl, "_NC", 1 );
+		cli = ADDOBJS( suppl, "Cli" );			// add to supplier client list
+		WRITES( cli, "_IDc", ID2 );				// update object
+		WRITES( cli, "_tSel", t );
+		broch = SEARCHS( firm, "Broch" );		// add to firm brochure list
+		WRITES( broch, "_IDs", VS( suppl, "_ID1" ) );// update object
+		WRITE_SHOOKS( broch, cli );				// pointer to supplier cli. list
+		WRITE_SHOOKS( cli, broch );				// pointer to client broch. list
+		WRITE_HOOKS( firm, SUPPL, broch );		// pointer to current supplier
+			
+		// remove empty worker instance
+		wrk = SEARCHS( firm, "Wrk2" );			
+		DELETE( wrk );
+		
+		// choose firm type (pre/post-change)
+		if ( TregChg <= 0 || t < TregChg )		// before regime change?
+			postChg = false;					// it's pre-change type
+		else
+			if ( AllFirmsChg )					// all firms change at once?
+				postChg = true;					// it's post-change type
+			else
+				if ( ! f2critChg || newInd )	// critical threshold not met?
+					// fixed type proportion
+					postChg = ( RND < ent2HldShr ) ? true : false;
+				else
+					// draw type according shares
+					postChg = ( RND < max( f2posChg, f2minPosChg ) ) ? true : false;
+					
+		// initial desired capital/expected demand, rounded to # of machines
+		mult = uniform( Phi1, Phi2 );
+		Kd = ceil( max( mult * K / m2, 1 ) ) * m2; 
+		D2e = u * Kd;
+		
+		// define entrant initial free cash (1 period wages or default minimum)
+		NW2f = ( 1 + iota ) * D2e * w2avg / VS( suppl, "_Atau" );
+		NW2f = max( NW2f, ( newInd ? mult : 1 ) * NW20u );
+		
+		// initial net worth allows financing initial capital and pay wages
+		NW2 = VS( suppl, "_p1" ) * Kd / m2 + NW2f;
+		equity += NW2 * ( 1 - Deb20ratio );		// accumulated equity
+		
+		// initialize variables
+		WRITES( firm, "_ID2", ID2 );
+		WRITES( firm, "_t2ent", t );
+		WRITES( firm, "_life2cycle", life2cycle );		
+		WRITES( firm, "_postChg", postChg );
+		
+		if ( newInd )
+		{
+			WRITELS( firm, "_Deb2", NW2 * Deb20ratio, t - 1 );
+			WRITELS( firm, "_K", Kd, t - 1 );
+			WRITELS( firm, "_NW2", NW2f, t - 1 );
+			WRITELS( firm, "_f2", f2, t - 1 );
+			WRITELS( firm, "_f2", f2, t - 2 );
+			WRITELS( firm, "_mu2", mu20, t - 1 );
+			WRITELS( firm, "_p2", p2, t - 1 );
+			WRITELS( firm, "_qc2", 1, t - 1 );
+			WRITELS( firm, "_s2avg", sV, t - 1 );
+			
+			for ( int i = 1; i <= 4; ++i )
+			{
+				WRITELS( firm, "_D2", D2e, t - i );
+				WRITELS( firm, "_D2d", D2e, t - i );
+			}
+	
+			// set first machine vintage
+			vint = SEARCHS( firm, "Vint" );
+			WRITES( vint, "_IDvint", VNT( t, VS( suppl, "_ID1" ) ) );
+			WRITES( vint, "_tVint", t );		// build time
+			WRITES( vint, "_nVint", Kd / m2 );	// number of machines
+			WRITE_HOOKS( firm, TOPVINT, vint );	// save pointer to top vintage
+			
+			// remove empty worker instance
+			wrk = SEARCHS( vint, "WrkV" );			
+			DELETE( wrk );
+		}
+		else
+		{
+			WRITES( firm, "_A2", A2 );
+			WRITES( firm, "_A2p", A2p );
+			WRITES( firm, "_D2e", D2e ); 
+			WRITES( firm, "_Deb2", NW2 * Deb20ratio );
+			WRITES( firm, "_E", Eavg );
+			WRITES( firm, "_Kd", Kd );
+			WRITES( firm, "_NW2", NW2 );
+			WRITES( firm, "_Q2u", Q2u );
+			WRITES( firm, "_c2", c2 );
+			WRITES( firm, "_c2e", c2e );
+			WRITES( firm, "_mu2", mu20 );
+			WRITES( firm, "_p2", p2 );
+			WRITES( firm, "_q2", q2 );
+			WRITES( firm, "_w2avg", w2avg );
+			WRITES( firm, "_w2realAvg", w2realAvg );
+
+			// compute variables requiring calculation in t 
+			RECALCS( firm, "_Deb2max" );		// prudential credit limit
+			VS( firm, "_cred2" );				// update available credit
+			
+			// remove empty vintage instance
+			vint = SEARCHS( firm, "Vint" );			
+			DELETE( vint );
+		}
+	}
+
+	return equity;								// equity cost of entry(ies)
+}
+
+
+// remove capital-good firm object and exiting hooks in equation 'entry1exit'
+
+double exit_firm1( object *firm )
+{
+	double liqVal = VS( firm, "_NW1" ) - VS( firm, "_Deb1" );
+	object *bank, *firm2;
+	
+	if ( liqVal < 0 )							// account bank losses, if any
+	{
+		bank = HOOKS( firm, BANK );				// exiting firm bank
+		VS( bank, "_BadDeb" );					// ensure reset in t
+		INCRS( bank, "_BadDeb", - liqVal );		// accumulate bank losses
+	}
+	
+	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
+	
+	CYCLES( firm, firm2, "Cli" )				// leave supplier lists of s. 2
+		DELETE( SHOOKS( firm2 ) );				// delete from firm broch. list
+		
+	DELETE( firm );
+	
+	return max( liqVal, 0 );					// liquidation credit, if any
+}
+
+
+// remove consumer-good firm object and exiting hooks in equation 'entry2exit'
+
+double exit_firm2( object *firm, double *firesAcc )
+{
+	double fires, liqVal = VS( firm, "_NW2" ) - VS( firm, "_Deb2" );
+	object *bank, *firm1;
+
+	WRITES( firm, "_life2cycle", 4 );	// mark as exiting firm
+	
+	// fire all workers
+	*firesAcc += fires = fire_workers( firm, MODE_EXIT, 0, &fires );
+	INCRS( firm, "_fires2", fires );
+	
+	if ( liqVal < 0 )							// account bank losses, if any
+	{
+		bank = HOOKS( firm, BANK );				// exiting firm bank
+		VS( bank, "_BadDeb" );					// ensure reset in t
+		INCRS( bank, "_BadDeb", - liqVal );		// accumulate bank losses
+	}
+	
+	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
+	
+	CYCLES( firm, firm1, "Broch" )				// leave client lists of s. 1
+		DELETE( SHOOKS( firm1 ) );				// delete from firm client list
+	
+	// update firm map before removing LSD object
+	EXEC_EXTS( firm->up->up, country, firm2map, erase, ( int ) VS( firm, "_ID2" ) );
+		
+	DELETE( firm );
+
+	return max( liqVal, 0 );					// liquidation credit, if any
+}
+
+
 /*======================== GENERAL SUPPORT C FUNCTIONS =======================*/
 
 // calculate the bounded, 4-period-moving-average growth rate of variable
