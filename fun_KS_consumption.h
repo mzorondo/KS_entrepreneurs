@@ -95,10 +95,28 @@ VS( PARENT, "GDP" );							// ensure markets are closed
 SUM( "_D2d" );									// desired demand before chg
 SUMS( LABSUPL1, "_B" );							// register bonuses
 
-V( "CI" ); V( "Deb2" ); V( "Div2" ); V( "D2e" );// ensure aggregates in sector
-V( "I" ); V( "JO2" ); V( "K" ); V( "Kd" );		// computed before entry/exit
-V( "N" ); V( "NW2" ); V( "Pi2" ); V( "Q2d" ); V( "S2" ); V( "l2avg" ); 
-V( "l2max" ); V( "l2min" ); V( "oldVint" ); V( "quits2" ); V( "w2oAvg" );
+V( "A2" ); V( "A2p" ); V( "B2" ); V( "CI" ); 	// ensure aggregates in industry
+V( "CPI" ); V( "D2" ); V( "D2d" ); V( "D2e" );  // computed before entry/exit
+V( "Deb2" ); V( "Div2" ); V( "Eavg" ); V( "EI" ); V( "I" ); V( "Inom" ); 
+V( "JO2" ); V( "K" ); V( "Kd" ); V( "L2" ); V( "L2d" ); V( "N" ); V( "NW2" ); 
+V( "Pi2" ); V( "Pi2rateAvg" ); V( "Q2" ); V( "Q2d" ); V( "Q2e" ); V( "Q2p" ); 
+V( "Q2u" ); V( "S2" ); V( "SI" ); V( "Tax2" ); V( "W2" ); V( "c2" ); V( "c2e" ); 
+V( "dCPI" ); V( "dCPIb" ); V( "dNnom" ); V( "f2critChg" ); V( "f2posChg" ); 
+V( "fires2" ); V( "hires2" ); V( "l2avg" ); V( "l2max" ); V( "l2min" ); 
+V( "oldVint" ); V( "p2avg" ); V( "p2max" ); V( "p2min" ); V( "q2avg" ); 
+V( "q2max" ); V( "q2min" ); V( "quits2" ); V( "retires2" ); V( "sV2avg" ); 
+V( "w2avg" ); V( "w2oAvg" ); V( "w2oMax" ); V( "w2realAvg" );
+
+VS( SECSTAL1, "A2posChg" ); VS( SECSTAL1, "A2preChg" ); VS( SECSTAL1, "A2sd" ); 
+VS( SECSTAL1, "A2sdPosChg" ); VS( SECSTAL1, "A2sdPreChg" ); 
+VS( SECSTAL1, "B2payers" ); VS( SECSTAL1, "HH2" ); VS( SECSTAL1, "HP2" ); 
+VS( SECSTAL1, "age2avg" ); VS( SECSTAL1, "cred2c" ); VS( SECSTAL1, "dN" ); 
+VS( SECSTAL1, "mu2avg" ); VS( SECSTAL1, "noWrk2" ); VS( SECSTAL1, "q2posChg" ); 
+VS( SECSTAL1, "q2preChg" ); VS( SECSTAL1, "s2avg" ); 
+VS( LABSTAL1, "L2ent" ); VS( LABSTAL1, "L2exit" ); VS( LABSTAL1, "L2larg" ); 
+VS( LABSTAL1, "L2v" ); VS( LABSTAL1, "w2avgLarg" ); VS( LABSTAL1, "w2oMin" ); 
+VS( LABSTAL1, "w2realPosChg" ); VS( LABSTAL1, "w2realPreChg" ); 
+VS( LABSTAL1, "wAvgReal" ); 
 
 double MC2 = V( "MC2" );						// market conditions in sector 2
 double MC2_1 = VL( "MC2", 1 );					// market conditions in sector 2
@@ -435,7 +453,7 @@ EQUATION( "Inom" )
 /*
 Aggregated investment (nominal/currency terms)
 */
-RESULT( SUMS( CAPSECL1, "_S1" ) )
+RESULT( VS( CAPSECL1, "S1" ) )
 
 
 EQUATION( "JO2" )

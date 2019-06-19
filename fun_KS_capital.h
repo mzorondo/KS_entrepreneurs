@@ -45,8 +45,15 @@ firms are deleted, so all active firms in period are considered
 VS( CONSECL1, "K" );							// ensure canceled orders acct'd
 VS( PARENT, "GDP" );							// ensure markets are closed
 
-V( "A1" ); V( "D1" ); V( "Div1" ); V( "Deb1" ); // ensure aggregates in sector
-V( "NW1" ); V( "Pi1" ); V( "Q1" ); V( "S1" );	// computed before entry/exit
+V( "A1" ); V( "D1" ); V( "Deb1" ); V( "Div1" );	// ensure aggregates in sector
+V( "JO1" ); V( "L1" ); V( "L1d" ); V( "L1rd" );	// computed before entry/exit
+V( "NW1" ); V( "Pi1" ); V( "Q1" ); V( "Q1e" ); V( "S1" ); V( "Tax1" ); 
+V( "W1" ); V( "dA1b" ); V( "fires1" ); V( "hires1" ); V( "imi" ); V( "inn" ); 
+V( "quits1" ); V( "retires1" ); V( "sT1min" ); V( "w1avg" );
+
+VS( SECSTAL1, "HH1" ); VS( SECSTAL1, "HP1" ); VS( SECSTAL1, "RD" ); 
+VS( SECSTAL1, "age1avg" ); VS( SECSTAL1, "cred1c" ); VS( SECSTAL1, "s1avg" ); 
+VS( LABSTAL1, "L1ent" ); VS( LABSTAL1, "L1exit" ); VS( LABSTAL1, "L1v" ); 
 
 double MC1 = V( "MC1" );						// market conditions in sector 1
 double MC1_1 = VL( "MC1", 1 );					// market conditions in sector 1
