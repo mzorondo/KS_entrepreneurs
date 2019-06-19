@@ -484,7 +484,7 @@ EQUATION( "_S1" )
 /*
 Sales of firm in capital-good sector
 */
-RESULT( V( "_p1" ) * V( "_Q1" ) )
+RESULT( V( "_p1" ) * V( "_Q1e" ) )
 
 
 EQUATION( "_W1" )
