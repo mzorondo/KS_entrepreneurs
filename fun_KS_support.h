@@ -308,6 +308,9 @@ void order_offers( int order, woLisT *offers )
 	woLisT noWorker;
 	woLisT::iterator it;
 	
+	// always shuffle orders to prevent preference when same wages are offered
+	shuffle_offers( offers );
+
 	if ( order == 2 || order == 3 )				// no worker firms priority?
 	{
 		offers->sort( wo_asc_wrk );				// sort by number of workers
@@ -324,18 +327,17 @@ void order_offers( int order, woLisT *offers )
 	switch( order )
 	{
 		default:
-		case 0:									// random order
-			shuffle_offers( offers );
+		case 0:									// random order (already none)
 			break;
 			
 		case 1:									// higher offers first
-			offers->sort( wo_desc_off );			// sort by higher offers first
+			offers->sort( wo_desc_off );		// sort by higher offers first
 			break;
 			
-		case 2:									// no worker first + random
-			
+		case 2:									// no worker first, all random
 			shuffle_offers( & noWorker );		// shuffle noWorker firm(s)
 			shuffle_offers( offers );			// shuffle the rest of the list
+			
 			// insert the shuffled list of no worker firm(s) at the beginning
 			offers->splice( offers->begin(), noWorker, 
 							noWorker.begin(), noWorker.end() );
@@ -344,6 +346,7 @@ void order_offers( int order, woLisT *offers )
 		case 3:									// no worker first + higher off.
 			noWorker.sort( wo_desc_off );		// sort noWorker firm(s)
 			offers->sort( wo_desc_off );		// sort the rest of the list
+			
 			// insert the shuffled list of no worker firm(s) at the beginning
 			offers->splice( offers->begin( ), noWorker, 
 							noWorker.begin( ), noWorker.end( ) );

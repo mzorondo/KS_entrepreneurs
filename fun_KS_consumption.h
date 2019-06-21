@@ -835,39 +835,49 @@ Market shares are rescaled based on the minimum market share and log transformed
 Only to be called if firm objects in sector 2 are created or destroyed
 */
 
-v[1] = V( "f2min" );							// market exit threshold
-v[2] = max( 1 / VL( "F2", 1 ), 1.01 * v[1] );	// entrant bounded fair share
-
 // clear vectors
-EXEC_EXTS( PARENT, country, firm2ptr, clear );
 EXEC_EXTS( PARENT, country, firm2map, clear );
+EXEC_EXTS( PARENT, country, firm2ptr, clear );
 EXEC_EXTS( PARENT, country, firm2wgtd, clear );
+
+v[1] = V( "f2min" );							// market exit threshold
+v[2] = max( 1 / VL( "F2", 1 ), 2 * v[1] );		// entrant bounded fair share
 
 i = 0;											// firm index in vector
 v[3] = 0;										// cumulative market share
 CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 {
-	EXEC_EXTS( PARENT, country, firm2ptr, push_back, cur );// pointer to firm
-	EXEC_EXTS( PARENT, country, firm2map, insert, 
-			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );// save in firm's map
-			   
-	// log transform market share
-	if ( VS( cur, "_life2cycle" ) == 0 && VS( cur, "_K" ) > 0 )
-		// fair share lower-bounded slightly above exit threshold
-		v[3] += v[4] = max( log( ( v[2] / v[1] ) + 1 ), 0 );
-	else
-		v[3] += v[4] = max( log( ( VLS( cur, "_f2", 1 ) / v[1] ) + 1 ), 0 );
+	switch ( ( int ) VS( cur, "_life2cycle" ) )
+	{
+		case 0:									// just entered, no share
+			v[4] = 0;
+			break;
+			
+		case 1:									// entrant starting operation
+			// fair share lower-bounded (twice) above exit threshold
+			v[4] = v[2];
+			break;
+			
+		default:								// operating entrant/incumbent
+			v[4] = max( VLS( cur, "_f2", 1 ), v[2] );// too small floor
+	}
 	
-	EXEC_EXTS( PARENT, country, firm2wgtd, push_back, v[4] );
+	// log transform market share
+	v[3] += v[5] = max( log( v[4] / v[1] + 1 ), 0 );		
+			   
+	EXEC_EXTS( PARENT, country, firm2wgtd, push_back, v[5] );
+	EXEC_EXTS( PARENT, country, firm2ptr, push_back, cur );// pointer to firm
+	EXEC_EXTS( PARENT, country, firm2map, insert, // save in firm's map
+			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );
 	
 	++i;
 }
 
 // rescale the transformed shares to 1 and accumulate them
-for ( v[5] = 0, j = 0; j < i; ++j )
+for ( v[6] = 0, j = 0; j < i; ++j )
 {
-	v[5] += V_EXTS( PARENT, country, firm2wgtd [ j ] ) / v[3];
-	WRITE_EXTS( PARENT, country, firm2wgtd[ j ], min( v[5], 1 ) );
+	v[6] += V_EXTS( PARENT, country, firm2wgtd [ j ] ) / v[3];
+	WRITE_EXTS( PARENT, country, firm2wgtd[ j ], min( v[6], 1 ) );
 }
 
 RESULT( i )
