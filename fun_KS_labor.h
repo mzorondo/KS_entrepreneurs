@@ -56,14 +56,8 @@ for ( ; h < j ; h += v[1] ) 					// add missing workers
 	WRITES( cur, "_wRes", v[2] );				// reservation wage
 	WRITES( cur, "_employed", 0 );
 	
-	if ( t > 4 )								// set wage lags
-		WRITELS( cur, "_w", v[2], t - 4 );
-	if ( t > 3 )
-		WRITELS( cur, "_w", v[2], t - 3 );	
-	if ( t > 2 )
-		WRITELS( cur, "_w", v[2], t - 2 );	
-	if ( t > 1 )
-		WRITELS( cur, "_w", v[2], t - 1 );	
+	for ( i = 1; i <= 8; ++i )					// lagged wage memory
+		WRITELLS( cur, "_w", v[2], t - 1, i );
 	
 	if ( v[5] == 1 || v[5] == 3 )				// vintage skills in use?
 		v[6] = v[4];							// get public skills

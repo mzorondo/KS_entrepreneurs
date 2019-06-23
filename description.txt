@@ -312,7 +312,7 @@ omicron = sensitivity of entry to market conditions (liquid assets vs. debt rati
 tr/trChg = tax rate (pre/post-change) (>=0)
 x2inf/x2sup = lower/upper support for entry draw distribution (-1<x2inf<=x2sup<1)
 
-Financial market parameters (object FinancialMkt)
+Financial market parameters (object Financial)
 ---------------------------
 B = number of heterogeneous banks (>=1)
 Lambda/LambdaChg = multiple of net assets or sales for credit limit (pre/post-change) (>0)
@@ -337,7 +337,7 @@ rD = interest rate paid on bank deposits (>=0)
 rT/rTchg = target interest (prime) rate set by Central Bank (pre/post-change) (>0)
 tauB/tauBchg = minimum bank capital adequacy rate (pre/post-change) (0-1)
 
-Capital market parameters (object CapitalMkt)
+Capital market parameters (object Capital)
 -------------------------
 Deb10ratio = debt-to-equity initial ratio in capital-good sector (0=only equity)
 F10 = initial number of firms in capital-good sector (>=F1min)
@@ -359,7 +359,7 @@ x5 = upper relative limit for productivity improvement of capital-good entrant (
 xi = share of R&D expenses allocated to innovation (0-1)
 zeta1/zeta2 = average productivity gain of R&D expense in innovation/imitation (>0)
 
-Consumer market parameters (object ConsumerMkt)
+Consumer market parameters (object Consumption)
 --------------------------
 Deb20ratio = debt-to-equity initial ratio in consumption-good sector (0=only equity)
 F20 = initial number of firms in consumption-good sector (>=F2min)
@@ -391,7 +391,7 @@ omega1/omega2/omega3 = competitiveness weight for price/unfilled demand/quality 
 u = planned utilization level of machinery in consumption-good sector (0-1)
 upsilon = sensitivity of mark-up adjustment in consumption-good sector (>0)
 
-Labor market parameters (object LaborMKt)
+Labor market parameters (object Labor)
 -----------------------
 Gamma = share of unemployed workers covered by government-supplied training (0=none)
 GammaCost = share of average wage cost per worker of government-supplied training (>=0)

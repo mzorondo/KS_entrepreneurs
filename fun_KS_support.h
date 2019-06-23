@@ -134,9 +134,9 @@ void add_vintage( object *firm, double nMach )
 	WRITES( vint, "_IDvint", VNT( t, VS( suppl, "_ID1" ) ) );// vintage ID
 	WRITES( vint, "_Avint", Atau );				// vintage notional productivity
 	WRITES( vint, "_AeVint", Atau );			// vintage effective product.
-	WRITELS( vint, "_AeVint", Atau, 1 );
 	WRITES( vint, "_nVint", nMach );			// number of machines in vintage
 	WRITES( vint, "_tVint", t );				// vintage build time
+	WRITELLS( vint, "_AeVint", Atau, t, 1 );	// lagged value
 	
 	wrk = SEARCHS( vint, "WrkV" );				// remove empty worker object
 	DELETE( wrk );
@@ -675,11 +675,11 @@ double entry_firm1( object *sector, int n, bool newInd )
 		
 		if ( newInd )
 		{
-			WRITELS( firm, "_Deb1", NW1 * Deb10ratio, t - 1 );
-			WRITELS( firm, "_NW1", NW1, t - 1 );
-			WRITELS( firm, "_RD", RD, t - 1 );
-			WRITELS( firm, "_f1", f1, t - 1 );
-			WRITELS( firm, "_qc1", 1, t - 1 );
+			WRITELS( firm, "_Deb1", NW1 * Deb10ratio, -1 );
+			WRITELS( firm, "_NW1", NW1, -1 );
+			WRITELS( firm, "_RD", RD, -1 );
+			WRITELS( firm, "_f1", f1, -1 );
+			WRITELS( firm, "_qc1", 1, -1 );
 			
 			// initialize the map of vintage productivity and skills
 			WRITE_EXTS( sector->up, country, vintProd[ VNT( t - 1, ID1 ) ].sVp, sV );
@@ -842,20 +842,20 @@ double entry_firm2( object *sector, int n, bool newInd )
 		
 		if ( newInd )
 		{
-			WRITELS( firm, "_Deb2", NW2 * Deb20ratio, t - 1 );
-			WRITELS( firm, "_K", Kd, t - 1 );
-			WRITELS( firm, "_NW2", NW2f, t - 1 );
-			WRITELS( firm, "_f2", f2, t - 1 );
-			WRITELS( firm, "_f2", f2, t - 2 );
-			WRITELS( firm, "_mu2", mu20, t - 1 );
-			WRITELS( firm, "_p2", p2, t - 1 );
-			WRITELS( firm, "_qc2", 1, t - 1 );
-			WRITELS( firm, "_s2avg", sV, t - 1 );
+			WRITELS( firm, "_Deb2", NW2 * Deb20ratio, -1 );
+			WRITELS( firm, "_K", Kd, -1 );
+			WRITELS( firm, "_NW2", NW2f, -1 );
+			WRITELS( firm, "_f2", f2, -1 );
+			WRITELS( firm, "_f2", f2, -1 );
+			WRITELS( firm, "_mu2", mu20, -1 );
+			WRITELS( firm, "_p2", p2, -1 );
+			WRITELS( firm, "_qc2", 1, -1 );
+			WRITELS( firm, "_s2avg", sV, -1 );
 			
 			for ( int i = 1; i <= 4; ++i )
 			{
-				WRITELS( firm, "_D2", D2e, t - i );
-				WRITELS( firm, "_D2d", D2e, t - i );
+				WRITELS( firm, "_D2", D2e, - i );
+				WRITELS( firm, "_D2d", D2e, - i );
 			}
 	
 			// set first machine vintage
