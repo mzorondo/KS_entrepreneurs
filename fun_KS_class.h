@@ -125,12 +125,12 @@ struct firm2									// extensions to Firm2 object
 /*============================== SUPPORT MACROS ==============================*/
 
 // macros to pack/unpack vintage (machine technological generation) data
-#define VNT( T, IDs ) \
-	( 10000 * ( int ) trunc( T ) + ( int ) trunc( IDs ) )
-#define T0( IDv ) \
-	( ( int ) round( trunc( IDv ) / 10000 ) )
+#define VNT( T0, IDsuppl ) \
+	( 10000 * ( int ) trunc( T0 ) + ( int ) trunc( IDsuppl ) )
+#define T0( IDvint ) \
+	( ( int ) round( trunc( IDvint ) / 10000 ) )
 #define SUP( IDvint ) \
-	( ( int ) trunc( IDv ) - 10000 * T0( IDv ) )
+	( ( int ) ( trunc( IDvint ) - 10000 * T0( IDvint ) ) )
 
 // macros to work with standard C arrays
 #define LEN_ARR( A ) ( ( int ) ( sizeof A / sizeof A[0] ) )

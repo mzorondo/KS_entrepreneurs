@@ -281,11 +281,12 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		EXEC_EXTS( itw->firm, firm2, appl, pop_front );
 	}
 	
-	WRITES( itw->firm, "_hires2", h * v[2] );		// update hires count for firm
+	WRITES( itw->firm, "_hires2", h * v[2] );	// update hires count for firm
 	EXEC_EXTS( itw->firm, firm2, appl, clear );	// clear application queue
 }
 
 offers->clear( );								// clear offers set
+RECALC( "quits2" );								// force update of industry quits
 
 RESULT( i * v[2] )
 
