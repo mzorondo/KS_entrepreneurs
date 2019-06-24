@@ -214,8 +214,8 @@ INCR( "F2", v[0] );								// update the number of firms
 INCR( "fires2", v[1] );							// update fires
 INCRS( PARENT, "cEntry", v[2] );				// account equity cost of entry
 INCRS( PARENT, "cExit", v[3] );					// account exit credits
-WRITE( "exit2", j / ( F2 + v[0] ) );
-WRITE( "entry2", k / ( F2 + v[0] ) );
+WRITE( "exit2", ( double ) j / F2 );
+WRITE( "entry2", ( double ) k / F2 );
 
 V( "f2rescale" );								// redistribute exiting m.s.
 V( "firm2maps" );								// update firm mapping vectors

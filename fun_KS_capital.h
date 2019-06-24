@@ -148,8 +148,8 @@ v[1] += entry_firm1( p, k, false );				// add entrant-firm objects
 i = INCR( "F1", v[0] );							// update the number of firms
 INCRS( PARENT, "cEntry", v[1] );				// account equity cost of entry
 INCRS( PARENT, "cExit", v[2] );					// account exit credits
-WRITE( "exit1", j / ( F1 + v[0] ) );
-WRITE( "entry1", k / ( F1 + v[0] ) );
+WRITE( "exit1", ( double ) j / F1 );
+WRITE( "entry1", ( double ) k / F1 );
 
 V( "f1rescale" );								// redistribute exiting m.s.
 INIT_TSEARCHT( "Firm1", i );					// prepare turbo search indexing
