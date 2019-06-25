@@ -224,8 +224,12 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 
 v[1] = VS( PARENT, "m2" );						// machine output per period
 
+// desired capacity with slack and utilization, based on expectations/inventories
+v[2] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
+	   VS( PARENT, "u" );
+
 // desired capital with slack, round up to m2 units
-RESULT( ceil( V( "_Q2d" ) / VS( PARENT, "u" ) / v[1] ) * v[1] )
+RESULT( ceil( v[2] / v[1] ) * v[1] )
 
 
 EQUATION( "_Q2" )

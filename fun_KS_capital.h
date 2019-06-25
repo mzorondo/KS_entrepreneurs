@@ -325,7 +325,7 @@ EQUATION( "L1" )
 Work force (labor) size employed by capital-good sector
 Result is scaled according to the defined scale
 */
-V( "hires1" );									// make sure hires are done
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( COUNT( "Wrk1" ) * VS( LABSUPL1, "Lscale" ) )
 
 
