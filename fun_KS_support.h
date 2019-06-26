@@ -288,6 +288,7 @@ void move_worker( object *worker, object *vint, bool vint_learn )
 
 bool wo_asc_wrk( wageOffer e1, wageOffer e2 ) { return e1.workers < e2.workers; };
 bool wo_desc_off( wageOffer e1, wageOffer e2 ) { return e1.offer > e2.offer; };
+int rand_int( int max ) { return uniform_int( 0, max - 1 ); }
 
 void shuffle_offers( woLisT *offers )
 {
@@ -296,7 +297,7 @@ void shuffle_offers( woLisT *offers )
 	copy( offers->begin( ), offers->end( ), temp.begin( ) );
 	
 	// shuffle firms to choose hiring order
-	random_shuffle( temp.begin( ), temp.end( ) );
+	random_shuffle( temp.begin( ), temp.end( ), rand_int );
 	
 	// and copy it back to a list
 	copy( temp.begin( ), temp.end( ), offers->begin( ) );
@@ -378,7 +379,7 @@ void order_applications( int order, appLisT *appls )
 		case 0:									// random order
 			// make a copy of list to a vector, shuffle, and copy back
 			copy( appls->begin( ), appls->end( ), temp.begin( ) );
-			random_shuffle( temp.begin( ), temp.end( ) );
+			random_shuffle( temp.begin( ), temp.end( ), rand_int );
 			copy( temp.begin( ), temp.end( ), appls->begin( ) );
 			break;
 		case 1:									// higher wage first order
