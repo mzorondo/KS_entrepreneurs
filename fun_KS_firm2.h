@@ -667,16 +667,22 @@ v[2] = VL( "_f2", 2 );
 v[3] = VS( PARENT, "f2min" );					// market exit share threshold
 v[4] = VL( "_Q2e", 1 );							// past periods production
 v[5] = VL( "_Q2e", 2 );
+v[6] = VS( GRANDPARENT, "mLim" );				// absolute change limit
 
 // update mark-up only if not exiting and only under normal competition and 
 // operating conditions
 if ( v[1] > v[3] && v[2] > v[3] && v[4] > 0 && v[5] > 0 && 
 	 ( ( v[1] > v[2] && v[4] > v[5] ) || ( v[1] < v[2] && v[4] < v[5] ) ) )
-	v[0] = CURRENT * ( 1 + VS( PARENT, "upsilon" ) * ( ( v[1] - v[2] ) / v[2] ) );
+{
+	v[7] = VS( PARENT, "upsilon" ) * ( ( v[1] - v[2] ) / v[2] );
+	
+	if ( v[6] > 0 )
+		v[7] = max( min( v[7], v[6] ), - v[6] );// apply bounds to change
+}
 else
-	v[0] = CURRENT;
+	v[7] = 0;
 
-RESULT( v[0] )
+RESULT( CURRENT * ( 1 + v[7] ) )
 
 
 EQUATION( "_q2" )
