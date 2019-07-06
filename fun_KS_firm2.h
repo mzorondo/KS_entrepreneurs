@@ -112,16 +112,12 @@ v[7] = VS( PARENT, "omega1" );					// competitiveness weights
 v[8] = VS( PARENT, "omega2" );
 v[9] = VS( PARENT, "omega3" );
 
-// rescaled to [0,1] price
-v[10] = v[2] > v[1] ? ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0;
+// normalize price, unfilled demand, and quality to [0.1, 0.9]
+// zero competitiveness is avoided to prevent direct exit of worst in replicator
+v[10] = v[2] > v[1] ? 0.1 + 0.8 * ( V( "_p2" ) - v[1] ) / ( v[2] - v[1] ) : 0.5;
+v[11] = v[4] > v[3] ? 0.1 + 0.8 * ( VL( "_l2", 1 ) - v[3] ) / ( v[4] - v[3] ) : 0.5;
+v[12] = v[6] > v[5] ? 0.1 + 0.8 * ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0.5;
 
-// rescaled to [0,1] unfilled demand in past period
-v[11] = v[4] > v[3] ? ( VL( "_l2", 1 ) - v[3] ) / ( v[4] - v[3] ) : 0;
-
-// rescaled to [0,1] quality
-v[12] = v[6] > v[5] ? ( V( "_q2" ) - v[5] ) / ( v[6] - v[5] ) : 0;
-
-// competitivity rescaled to [0,1]
 v[0] = ( v[7] * ( 1 - v[10] ) + v[8] * ( 1 - v[11] ) + v[9] * v[12] ) / 
 	   ( v[7] + v[8] + v[9] );
 
