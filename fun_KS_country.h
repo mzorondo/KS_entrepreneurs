@@ -72,7 +72,6 @@ Government expenditure (exogenous demand)
 */
 
 i = V( "flagGovExp" );							// type of govt. exped.
-v[1] = VS( LABSUPL0, "wAvgEmp" );				// average wage
 v[2] = VS( LABSUPL0, "Ls" ) - VS( LABSUPL0, "L" );// unemployed workers
 
 v[0] = VS( LABSUPL0, "Gtrain" );				// worker training cost
@@ -88,7 +87,7 @@ else
 	else										// unemployment benefit
 	{
 		// pay unemployment benefit
-		v[0] += v[1] * v[2] * VS( FINSECL0, "phi" );
+		v[0] += v[2] * VS( LABSUPL0, "wU" );
 		
 		// if government has an accumulated surplus, it may spend it 
 		v[3] = VL( "Deb", 1 );

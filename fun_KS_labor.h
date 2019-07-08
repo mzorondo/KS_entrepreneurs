@@ -137,8 +137,7 @@ RESULT( v[0] < v[8] ? v[8] : v[0] )
 
 EQUATION( "wU" )
 /*
-Unemployment benefit ("wage") paid by government.
-Any change in the formula has to be matched in PROFIT (G and C calculation).
+Unemployment benefit ("wage") paid by government
 */
 RESULT( VS( FINSECL1, "phi" ) * VL( "wAvgEmp", 1 ) )// fraction of last avg wage
 
