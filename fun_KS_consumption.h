@@ -433,6 +433,7 @@ EQUATION( "EI" )
 /*
 Total expansion investment in consumption-good sector
 */
+V( "CI" );										// ensure cancellations acct'd 
 RESULT( SUM( "_EI" ) )	
 
 
@@ -448,6 +449,19 @@ EQUATION( "I" )
 Total (real) investment in consumption-good sector
 */
 RESULT( V( "SI" ) + V( "EI" ) )	
+
+
+EQUATION( "Id" )
+/*
+Total desired investment in terms of output capacity (real terms)
+Don't recompute 'SI'/'EI' at this stage, to wait for order cancellations
+*/
+
+v[0] = 0;
+CYCLE( cur, "Firm2" )
+	v[0] += VS( cur, "_SI" ) + VS( cur, "_EI" );
+		
+RESULT( v[0] )	
 
 
 EQUATION( "Inom" )
@@ -576,6 +590,7 @@ EQUATION( "SI" )
 /*
 Total substitution investment in consumption-good sector
 */
+V( "CI" );										// ensure cancellations acct'd 
 RESULT( SUM( "_SI" ) )	
 
 

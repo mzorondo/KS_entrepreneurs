@@ -119,19 +119,18 @@ this equation is likely unnecessary
 
 v[1] = VS( CONSECL0, "D2e" );					// expected demand for goods
 
-// sector 1 firms do R&D, set prices and send machine brochures, and sector 2  
-// firms choose suppliers
-
-v[2] = VS( CAPSECL0, "D1" );					// total demand for new machines
-
 // define expected demand, desired and planned production and capital, labor 
 // demand, investment and credit required for sector 2 firms
 
-v[3] = VS( CONSECL0, "SI" );					// planned investment sector 2
+v[2] = VS( CONSECL0, "Id" );					// desired investment sector 2
+
+// sector 1 firms do R&D, set prices and send machine brochures, and sector 2  
+// firms choose suppliers
+
+v[3] = VS( CAPSECL0, "D1" );					// total demand for new machines
 
 // sector 1 define machine production, total unbounded labor demand and
 // required credit
-
 
 v[4] = VS( CAPSECL0, "Q1" );					// planned production sector 1
 

@@ -355,7 +355,7 @@ EQUATION( "_D1" )
 Potential demand (orders) received by a firm in capital-good sector
 */
 
-VS( CONSECL2, "SI" );							// make sure all orders are sent
+VS( CONSECL2, "Id" );							// make sure all orders are sent
 
 j = v[0] = 0;									// machine/active customer count
 CYCLE( cur, "Cli" )
