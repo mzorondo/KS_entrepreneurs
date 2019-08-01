@@ -238,12 +238,14 @@ else
 			v[3] = 1;							// keep minimum cash
 		}
 		
-		// shrink or cancel all pending orders
+		// shrink or cancel all exceeding orders
 		CYCLE( cur, "Cli" )
 			if ( VS( cur, "_tOrd" ) == t )		// order in this period?
 			{
-				v[1] -= v[11] = round( VS( cur, "_nOrd" ) * v[10] );
-				WRITES( cur, "_nCan", v[11] );
+				if ( v[10] == 1 )				// bankruptcy?
+					INCRS( cur, "_nCan", VS( cur, "_nOrd" ) );
+				else
+					INCRS( cur, "_nCan", floor( VS( cur, "_nOrd" ) * v[10] ) );
 			}
 	}
 	
@@ -465,19 +467,20 @@ if ( j >= k || 									// required labor available?
 	 VS( GRANDPARENT, "flagMachDeliv" ) == 0 )
 	END_EQUATION( v[0] );						// produce as planned
 	
-v[1] = V( "_L1rd" );							// workers not in production
+h = V( "_L1rd" );								// workers not in production
 
-v[2] = 1 - ( j - v[1] ) / ( k - v[1] );			// adjustment factor
+v[1] = 1 - ( double ) max( j - h, 0 ) / ( k - h );// adjustment factor
 
 // adjust all pending orders, supplying at least one machine
 CYCLE( cur, "Cli" )
 	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
 	{
-		v[0] -= v[3] = max( round( VS( cur, "_nOrd" ) * v[2] ), 1 );
-		WRITES( cur, "_nCan", v[3] );
+		v[2] = VS( cur, "_nOrd" ) - VS( cur, "_nCan" );// existing net orders
+		v[0] -= v[3] = min( floor( v[2] * v[1] ), v[2] - 1 );
+		INCRS( cur, "_nCan", v[3] );
 	}
 	
-RESULT( v[0] )
+RESULT( max( v[0], 0 ) )						// avoid negative in part. cases
 
 
 EQUATION( "_S1" )
