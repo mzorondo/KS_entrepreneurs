@@ -104,6 +104,7 @@ Label Root
 				Var: _Tu
 				Var: _age
 				Var: _appl
+				Var: _dQb
 				Var: _discouraged
 				Var: _employed
 				Var: _s
@@ -120,7 +121,7 @@ Label Root
 
 			Param: Gamma
 			Param: GammaCost
-			Param: LS0
+			Param: Ls0
 			Param: Lscale
 			Param: Tc
 			Param: Tp
@@ -851,7 +852,7 @@ Param: _IDc2 0 n + n n	0
 Object: Labor C	1
 Param: Gamma 0 n + n n	0
 Param: GammaCost 0 n + n n	0.1
-Param: LS0 0 n + n n	250000
+Param: Ls0 0 n + n n	250000
 Param: Lscale 0 n + n n	50
 Param: Tc 0 n + n n	1
 Param: Tp 0 n + n n	0
@@ -882,7 +883,7 @@ Param: w0min 0 n + n n	0.5
 Param: wCap 0 n + n n	11
 Var: Gtrain 1 s + n n	0
 Var: L 0 s + n n
-Var: Ls 0 s + n n
+Var: Ls 1 s + n n	0
 Var: Ltrain 0 s + n n
 Var: TeAvg 1 s + n n	0
 Var: U 0 s + n p
@@ -910,12 +911,13 @@ Param: _ID 0 n + n n	0
 Param: _wfull 0 n + n n	0
 Var: _B 0 n + n n
 Var: _CQ 1 n + n n	0
-Var: _Q 1 n + n n	0
+Var: _Q 4 n + n n	0	0	0	0
 Var: _Tc 0 n + n n
 Var: _Te 1 n + n n	0
 Var: _Tu 0 s + n n
 Var: _age 0 n + n n
 Var: _appl 0 n + n n
+Var: _dQb 0 n + n n
 Var: _discouraged 0 n + n n
 Var: _employed 0 n + n n
 Var: _s 0 s + n N
@@ -2313,7 +2315,7 @@ _INIT_
 All 1 instances equal to 0.1.
 END_DESCRIPTION
 
-Parameter_LS0
+Parameter_Ls0
 Initial number of workers in labor market (labor supply)
 (>1)
 _INIT_
@@ -2534,7 +2536,7 @@ END_DESCRIPTION
 Variable_Ls
 Labor force size (supply)
 _INIT_
-
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Ltrain
@@ -2706,7 +2708,7 @@ END_DESCRIPTION
 Variable__Q
 Worker output
 _INIT_
-All 250 instances equal to 0.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable__Tc
@@ -2740,6 +2742,12 @@ END_DESCRIPTION
 
 Variable__appl
 Number of job applications
+_INIT_
+
+END_DESCRIPTION
+
+Variable__dQb
+Notional production (bounded) rate of change of worker
 _INIT_
 
 END_DESCRIPTION
@@ -3838,6 +3846,7 @@ END_DESCRIPTION
 
 Variable_Id
 Total desired investment in terms of output capacity (real terms)
+_INIT_
 
 END_DESCRIPTION
 

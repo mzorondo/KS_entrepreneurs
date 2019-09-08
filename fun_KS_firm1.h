@@ -17,11 +17,13 @@ Also updates '_Btau'.
 */
 
 double Btau = VL( "_Btau", 1 );					// previous period productivity
-double L1rd = V( "_L1rd" );						// R&D workers in firm
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
 
+// normalized share of workers on R&D of the firm
+double L1rdShr = V( "_L1rd" ) * VS( LABSUPL2, "Ls0" ) / VLS( LABSUPL2, "Ls", 1 );
+
 // innovation process (success probability)
-v[1] = 1 - exp( - VS( PARENT, "zeta1" ) * xi * L1rd );
+v[1] = 1 - exp( - VS( PARENT, "zeta1" ) * xi * L1rdShr );
 
 if ( bernoulli( v[1] ) )						// innovation succeeded?
 {
@@ -40,7 +42,7 @@ else
 	v[2] = v[3] = 0;									// innovation failure
 
 // imitation process (success probability)
-v[4] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * L1rd ); 
+v[4] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * L1rdShr ); 
 
 if ( bernoulli( v[4] ) )						// imitation succeeded?
 {

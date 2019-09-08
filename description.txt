@@ -395,7 +395,7 @@ Labor market parameters (object Labor)
 -----------------------
 Gamma = share of unemployed workers covered by government-supplied training (0=none)
 GammaCost = share of average wage cost per worker of government-supplied training (>=0)
-LS0 = initial number of workers in labor market (labor supply) (>1)
+Ls0 = initial number of workers in labor market (labor supply) (>1)
 Lscale = scale of each Worker object in model (number of workers each object represent) (>=1)
 Tc = work contract term in periods (>=1)
 Tp = number of periods after firing is not allowed (increasing protection) (0=no protection)

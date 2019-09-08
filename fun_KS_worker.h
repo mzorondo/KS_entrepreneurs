@@ -321,7 +321,7 @@ else
 			if ( v[14] == 1 )					// how consider productivity?
 				v[8] = VLS( cur, "_dA2b", 1 );	// product. variation (firm)
 			else
-				v[8] = max( VL( "_dQp", 1 ), 0);// delta pot. prod. (worker)
+				v[8] = max( VL( "_dQb", 1 ), 0);// delta pot. prod. (worker)
 	}
 	
 	if ( VS( GRANDPARENT, "flagNegProdWage" ) == 1 ) // negative product. floor?
@@ -492,6 +492,14 @@ else
 	v[0] = 1;									// new age is 1 ("reborn")
 
 RESULT( v[0] )
+
+
+EQUATION( "_dQb" )
+/*
+Notional production (bounded) rate of change of worker
+Used for wages adjustment only
+*/
+RESULT( mov_avg_bound( p, "_Q", VS( GRANDPARENT, "mLim" ) ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

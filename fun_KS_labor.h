@@ -25,11 +25,7 @@ Result is scaled according to the defined scale
 */
 
 v[1] = V( "Lscale" );							// labor scaling
-
-i = 0;											// count the worker objects
-CYCLE( cur, "Worker" )
-	++i;
-
+i = COUNT( "Worker" );							// count the worker objects
 h = i * v[1];									// adjust for scale
 	
 v[0] = V( "delta" );							// population growth rate

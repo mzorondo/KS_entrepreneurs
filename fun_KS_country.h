@@ -364,8 +364,8 @@ if ( VS( cur1, "F1min" ) < 1 || VS( cur1, "F1min" ) > VS( cur1, "F10" ) ||
 	 VS( cur2, "F2min" ) < 1 || VS( cur2, "F2min" ) > VS( cur2, "F20" ) || 
 	 VS( cur2, "F20" ) > VS( cur2, "F2max" ) ||
 	 VS( cur3, "B" ) < 1 || 
-	 VS( cur4, "Lscale" ) < 1 || VS( cur4, "Lscale" ) > VS( cur4, "LS0" ) ||
-	 VS( cur4, "LS0" ) / VS( cur4, "Lscale" ) < 
+	 VS( cur4, "Lscale" ) < 1 || VS( cur4, "Lscale" ) > VS( cur4, "Ls0" ) ||
+	 VS( cur4, "Ls0" ) / VS( cur4, "Lscale" ) < 
 		 10 * ( VS( cur1, "F10" ) + VS( cur2, "F20" ) ) )
 {
 	PLOG( "\n Error: inconsistent number of agents, aborting!" );
@@ -394,13 +394,13 @@ int B = VS( cur3, "B" );						// number of banks
 int F10 = VS( cur1, "F10" );					// initial firms in sector 1
 int F20 = VS( cur2, "F20" );					// initial firms in sector 2
 int F2max = VS( cur2, "F2max" );				// max firms in sector 2
-int LS0 = VS( cur4, "LS0" );					// initial labor supply
+int Ls0 = VS( cur4, "Ls0" );					// initial labor supply
 int Tc = VS( cur4, "Tc" );						// work-contract term
 int Tr = VS( cur4, "Tr" );						// work-life duration
 
 double p10 = ( 1 + mu1 ) / m1;					// initial price sector 1
 double p20 = 1 + mu20;							// initial price sector 2
-double G0 = V( "gG" ) * VS( cur4, "LS0" );		// initial public spending
+double G0 = V( "gG" ) * Ls0;					// initial public spending
 double sV0 = ( V( "flagWorkerLBU" ) == 0 || V( "flagWorkerLBU" ) == 2 ) ?
 			 1 : VS( cur4, "sigma" );			// initial vintage skills
 
@@ -424,6 +424,7 @@ WRITELS( cur2, "F2", F20, -1 );
 WRITELS( cur3, "phi", phiT, -1 );
 WRITELS( cur3, "rDeb", rT, -1 );				// interest rate structure 
 WRITELS( cur3, "rRes", rT, -1 );				// to be defined later
+WRITELS( cur4, "Ls", Ls0, -1 );
 WRITELS( cur4, "sAvg", sV0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
 WRITES( cur2, "f2critChg", 0 );					// critical threshold not met
@@ -470,7 +471,7 @@ VS( cur2, "firm2maps" );						// update the mapping vectors
 
 // create workers' objects and set initial values
 k = 1;											// initial worker ID
-ADDNOBJLS( cur4, "Worker", ceil( LS0 / Lscale ) - 1, 0 );// recalculate in t
+ADDNOBJLS( cur4, "Worker", ceil( Ls0 / Lscale ) - 1, 0 );// recalculate in t
 CYCLES( cur4, cur, "Worker" )
 {
 	v[8] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
