@@ -712,7 +712,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 double entry_firm2( object *sector, int n, bool newInd )
 {
 	bool postChg;
-	double A2, A2p, D2e, Eavg, K, Kd, NW2, NW2f, NW20u, Q2u, c2, c2e, f2, 
+	double A2, D2e, Eavg, K, Kd, NW2, NW2f, NW20u, Q2u, c2, f2, 
 		   f2posChg, life2cycle, p2, q2, w2avg, w2realAvg, mult, equity = 0;
 	int ID2, IDb;
 	object *firm, *bank, *cli, *suppl, *broch, *vint, *wrk,
@@ -736,33 +736,26 @@ double entry_firm2( object *sector, int n, bool newInd )
 
 	if ( newInd )
 	{
-		A2 = A2p = Eavg = 1;					// initial productivity/compet.
+		Eavg = 1;								// initial competitiveness
 		K = VS( sector, "K0" );					// initial capital in sector 2
 		NW20u = VS( sector, "NW20" );			// initial wealth in sector 2
 		Q2u = u;								// initial capacity utilization
-		c2 = c2e = 1;							// initial unit costs
 		f2 = 1.0 / n;							// fair share
 		f2posChg = 0;							// m.s. of post-change firms
 		life2cycle = 3;							// start as incumbent
-		p2 = 1 + mu20;							// initial price
 		q2 = 1;									// initial quality
 		w2avg = w2realAvg = 1;					// initial wage
 	}
 	else
 	{
-		A2 = VS( sector, "A2" );				// productivity in sector 2
-		A2p = VS( sector, "A2p" );				// w. avg. potential product.
 		Eavg = VS( sector, "Eavg" );			// average competitiveness
 		K = WHTAVES( sector, "_K", "_f2" );		// w. avg. capital in sector 2
 		NW20u = VS( sector, "NW20" ) * VS( cap, "PPI" ) / VS( cap, "PPI0" );
 												// minimum wealth in sector 2
 		Q2u = VS( sector, "Q2u" );				// capacity utilization
-		c2 = VS( sector, "c2" );				// w. avg. planned unit cost
-		c2e = VS( sector, "c2e" );				// w. avg. effective unit cost
 		f2 = 0;									// no market share
 		f2posChg = VS( sector, "f2posChg" );	// m.s. of post-change firms
 		life2cycle = 0;							// start as pre-operat. entrant
-		p2 = VS( sector, "p2avg" );				// average price
 		q2 = VS( sector, "q2avg" );				// average quality
 		w2avg = VS( sector, "w2avg" );			// average wage in sector 2
 		w2realAvg = VS( sector, "w2realAvg" );	// average real wage in s. 2
@@ -828,7 +821,10 @@ double entry_firm2( object *sector, int n, bool newInd )
 		D2e = u * Kd;
 		
 		// define entrant initial free cash (1 period wages or default minimum)
-		NW2f = ( 1 + iota ) * D2e * w2avg / VS( suppl, "_Atau" );
+		A2 = VS( suppl, "_Atau" );				// initial productivity
+		c2 = w2avg / A2;						// initial unit costs
+		p2 = ( 1 + mu20 ) * c2;					// initial price
+		NW2f = ( 1 + iota ) * D2e * c2;
 		NW2f = max( NW2f, ( newInd ? mult : 1 ) * NW20u );
 		
 		// initial net worth allows financing initial capital and pay wages
@@ -864,6 +860,8 @@ double entry_firm2( object *sector, int n, bool newInd )
 			WRITES( vint, "_IDvint", VNT( t - 1, VS( suppl, "_ID1" ) ) );
 			WRITES( vint, "_tVint", t );		// build time
 			WRITES( vint, "_nVint", Kd / m2 );	// number of machines
+			WRITES( vint, "_Avint", A2 );
+			WRITELS( vint, "_AeVint", A2, -1 );
 			WRITE_HOOKS( firm, TOPVINT, vint );	// save pointer to top vintage
 			
 			// remove empty worker instance
@@ -873,7 +871,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		else
 		{
 			WRITES( firm, "_A2", A2 );
-			WRITES( firm, "_A2p", A2p );
+			WRITES( firm, "_A2p", A2 );
 			WRITES( firm, "_D2e", D2e ); 
 			WRITES( firm, "_Deb2", NW2 * Deb20ratio );
 			WRITES( firm, "_E", Eavg );
@@ -881,7 +879,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 			WRITES( firm, "_NW2", NW2 );
 			WRITES( firm, "_Q2u", Q2u );
 			WRITES( firm, "_c2", c2 );
-			WRITES( firm, "_c2e", c2e );
+			WRITES( firm, "_c2e", c2 );
 			WRITES( firm, "_mu2", mu20 );
 			WRITES( firm, "_p2", p2 );
 			WRITES( firm, "_q2", q2 );
