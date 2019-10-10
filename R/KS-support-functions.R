@@ -32,7 +32,7 @@ invisible( capture.output( require( mFilter, warn.conflicts = FALSE, quietly = T
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){
-  subbotoolsFolder <- "subbotools-1.3.0-cygwin64\\"
+  subbotoolsFolder <- "subbotools-1.3.0\\"
 } else{
   subbotoolsFolder <- ""
 }
