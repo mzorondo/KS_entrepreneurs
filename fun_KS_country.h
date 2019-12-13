@@ -123,7 +123,7 @@ v[0] = CURRENT * ( 1 + VS( FINSECL0, "rD" ) );// update savings
 // add entry (equity) / exit (net cash) cost/credit incurred by households
 v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
 
-RESULT( v[0] )
+RESULT( ROUND( v[0], 0 ) )						// avoid rounding errors on zero
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -223,7 +223,7 @@ EQUATION( "dGDP" )
 /*
 Gross domestic product (log) growth rate
 */
-RESULT( log( V( "GDP" ) + 1 ) - log( VL( "GDP", 1 ) + 1 ) )
+RESULT( T > 1 ? log( V( "GDP" ) + 1 ) - log( VL( "GDP", 1 ) + 1 ) : 0 )
 
 
 EQUATION( "entryExit" )
@@ -231,9 +231,13 @@ EQUATION( "entryExit" )
 Perform the entry and exit process in all sectors
 */
 
-// ensure financial aggregates are computed before entry/exit
-VS( FINSECL0, "Cl" ); VS( FINSECL0, "Depo" ); VS( FINSECL0, "Loans" ); 
-VS( FINSECL0, "PiB" );
+// ensure aggregates depending on firm objects are computed
+UPDATE;											// country variables
+UPDATES( FINSECL0 );							// financial sector variables
+UPDATES( LABSUPL0 );							// labor-supply variables
+UPDATES( MACSTAL0 );							// statistics-only variables
+UPDATES( SECSTAL0 );
+UPDATES( LABSTAL0 );
 
 // reset entry/exit cost/credit
 WRITE( "cEntry", 0 );
@@ -242,6 +246,7 @@ WRITE( "cExit", 0 );
 v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 
 VS( FINSECL0, "cScores" );						// set the credit pecking order
+RECALCS( SECSTAL0, "BadDeb" );					// update bad debt after exits
 
 RESULT( v[0] )
 
@@ -274,7 +279,7 @@ Changed parameters:
 		flagIndexWage -> flagIndexWageChg
 */
 
-if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
+if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
 	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
@@ -303,7 +308,7 @@ if ( t == ( int ) V( "TregChg" ) )				// in time, replace parameters
 			WRITES( cur, "_postChg", 1 );		// set all firms as post-change
 	}
 	
-	LOG( "\n Regime changed (t=%d)", t );
+	LOG( "\n Regime changed (t=%g)", T );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
@@ -358,20 +363,25 @@ if ( COUNT( "Capital" ) > 1 || COUNT( "Consumption" ) > 1 ||
 	ABORT;
 }
 
-// ensure initial number of industries, firms, banks or workers is consistent
-if ( VS( cur1, "F1min" ) < 1 || VS( cur1, "F1min" ) > VS( cur1, "F10" ) || 
-	 VS( cur1, "F10" ) > VS( cur1, "F1max" ) ||
-	 VS( cur2, "F2min" ) < 1 || VS( cur2, "F2min" ) > VS( cur2, "F20" ) || 
-	 VS( cur2, "F20" ) > VS( cur2, "F2max" ) ||
-	 VS( cur3, "B" ) < 1 || 
-	 VS( cur4, "Lscale" ) < 1 || VS( cur4, "Lscale" ) > VS( cur4, "Ls0" ) ||
-	 VS( cur4, "Ls0" ) / VS( cur4, "Lscale" ) < 
-		 10 * ( VS( cur1, "F10" ) + VS( cur2, "F20" ) ) )
+// ensure initial number of firms, banks and workers is consistent
+if ( VS( cur1, "F1min" ) < 1 || VS( cur2, "F2min" ) < 1 ||  VS( cur3, "B" ) < 1 ||
+	 VS( cur1, "F1max" ) < VS( cur1, "F1min" ) || 
+	 VS( cur2, "F2max" ) < VS( cur2, "F2min" ) || 
+	 VS( cur4, "Lscale" ) < 1 || VS( cur4, "Lscale" ) > VS( cur4, "Ls0" ) )
 {
-	PLOG( "\n Error: inconsistent number of agents, aborting!" );
+	PLOG( "\n Error: invalid number of agents, aborting!" );
 	ABORT;
 }
 
+WRITES( cur1, "F10", min( max( VS( cur1, "F10" ), VS( cur1, "F1min" ) ), 
+						  VS( cur1, "F1max" ) ) );
+WRITES( cur2, "F20", min( max( VS( cur2, "F20" ), VS( cur2, "F2min" ) ), 
+						  VS( cur2, "F2max" ) ) );
+						  
+if ( VS( cur4, "Ls0" ) / VS( cur4, "Lscale" ) < 
+	 10 * ( VS( cur1, "F10" ) + VS( cur2, "F20" ) ) )
+	PLOG( "\n Warning: small number of workers" );
+						  	 
 // adjust parameters required to be integer and positive
 WRITE( "TregChg", max( 0, ceil( V( "TregChg" ) ) ) );
 WRITES( cur2, "m2", max( 1, ceil( VS( cur2, "m2" ) ) ) );

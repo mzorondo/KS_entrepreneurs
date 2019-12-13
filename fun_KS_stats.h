@@ -222,7 +222,7 @@ Average age of firms in capital-good sector
 
 v[0] = 0;										// firm age accumulator
 CYCLES( CAPSECL2, cur, "Firm1" )
-	v[0] += t - VS( cur, "_t1ent" ) + 1;
+	v[0] += T - VS( cur, "_t1ent" ) + 1;
 	
 RESULT( v[0] / VS( CAPSECL2, "F1" ) )
 
@@ -478,7 +478,7 @@ Average age of firms in consumption-good sector
 
 v[0] = 0;										// firm age accumulator
 CYCLES( CONSECL2, cur, "Firm2" )
-	v[0] += t - VS( cur, "_t2ent" ) + 1;
+	v[0] += T - VS( cur, "_t2ent" ) + 1;
 	
 RESULT( v[0] / VS( CONSECL2, "F2" ) )
 
@@ -663,7 +663,7 @@ EQUATION( "V" )
 /*
 Effective vacancy rate (unfilled positions over total labor supply)
 */
-RESULT( t > 1 ? min( ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
+RESULT( T > 1 ? min( ( VS( CAPSECL2, "JO1" ) + VS( CONSECL2, "JO2" ) ) / 
 					   VS( LABSUPL2, "Ls" ), 1 ) : 0 )
 
 
@@ -672,7 +672,8 @@ EQUATION( "dw" )
 Nominal average wage growth rate
 */
 v[1] = VLS( LABSUPL2, "wAvg", 1 );
-RESULT( v[1] > 0 ? VS( LABSUPL2, "wAvg" ) / v[1] : 0 )
+v[2] = VS( LABSUPL2, "wAvg" );
+RESULT( v[1] > 0 && v[2] > 0 ? log( v[2] ) - log( v[1] ) : 0 )
 
 
 EQUATION( "part" )

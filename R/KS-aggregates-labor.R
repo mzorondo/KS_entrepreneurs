@@ -22,7 +22,7 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
 logVars <- c( "GDP", "A", "wAvg", "wAvgReal" )
-aggrVars <- append( logVars, c( "dGDP", "LS", "U", "V", "Lent", "Lexit",
+aggrVars <- append( logVars, c( "dGDP", "Ls", "U", "V", "Lent", "Lexit",
                                 "TuAvg" ) )
 
 # Temporary data file suffix
@@ -349,7 +349,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     R2.total <- -1
     for( j in 1 : nSize ){
 
-      laborForce <- mc[ TmaskStat, "LS", j ]
+      laborForce <- mc[ TmaskStat, "Ls", j ]
 
       # Find the gaps (in level) between unemployment, vacancy, entry and exit
       # This is used to force the average unemployment to be the same as
@@ -656,7 +656,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     recovery.param.mc[ 6, k ] <- sd( recovery.param[ 3, , k ], na.rm = TRUE ) / sqrt( nSize )
   }
 
-  rm( temp.series, temp.trends )
+  rm( temp.series )
 
   # Build per case curves statistics table
 

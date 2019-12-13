@@ -43,17 +43,7 @@ firms are deleted, so all active firms in period are considered
 */
 
 VS( CONSECL1, "K" );							// ensure canceled orders acct'd
-VS( PARENT, "GDP" );							// ensure markets are closed
-
-V( "A1" ); V( "D1" ); V( "Deb1" ); V( "Div1" );	// ensure aggregates in sector
-V( "JO1" ); V( "L1" ); V( "L1d" ); V( "L1rd" );	// computed before entry/exit
-V( "NW1" ); V( "Pi1" ); V( "Q1" ); V( "Q1e" ); V( "S1" ); V( "Tax1" ); 
-V( "W1" ); V( "dA1b" ); V( "fires1" ); V( "hires1" ); V( "imi" ); V( "inn" ); 
-V( "quits1" ); V( "retires1" ); V( "sT1min" ); V( "w1avg" );
-
-VS( SECSTAL1, "HH1" ); VS( SECSTAL1, "HP1" ); VS( SECSTAL1, "RD" ); 
-VS( SECSTAL1, "age1avg" ); VS( SECSTAL1, "cred1c" ); VS( SECSTAL1, "s1avg" ); 
-VS( LABSTAL1, "L1ent" ); VS( LABSTAL1, "L1exit" ); VS( LABSTAL1, "L1v" ); 
+UPDATE;											// ensure aggregates are computed
 
 double MC1 = V( "MC1" );						// market conditions in sector 1
 double MC1_1 = VL( "MC1", 1 );					// market conditions in sector 1
@@ -77,7 +67,7 @@ i = 0;											// firm counter
 v[1] = v[2] = 0;								// accumulators
 CYCLE( cur, "Firm1" )
 {
-	if ( t >= VS( cur, "_t1ent" ) + n1 )
+	if ( T >= VS( cur, "_t1ent" ) + n1 )
 	{
 		for ( v[3] = j = 0; j < n1; ++j )
 			v[3] += VLS( cur, "_BC", j );		// n1 periods customer number
@@ -232,13 +222,16 @@ order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
 
 // hire the ordered applications until queue is exhausted
 i = 0;											// counter to hired workers
+v[3] = DBL_MAX;									// minimum wage requested
+cur = NULL;										// pointer to worker asking it
+
 while ( j > 0 && appl->size( ) > 0 )
 {
 	// get the candidate worker object element and a pointer to it
 	const application candidate = appl->front( );
 
-	// offered wage ok?
-	if ( candidate.w <= v[2] )
+	// offered wage ok (ignore very small differences)?
+	if ( ROUND( candidate.w, v[2] ) <= v[2] )
 	{
 		// already employed? First quit current job
 		if ( VS( candidate.wrk, "_employed" ) )
@@ -249,10 +242,26 @@ while ( j > 0 && appl->size( ) > 0 )
 		++i;									// scaled count hire
 		--j;									// adjust scaled labor demand
 	}
+	else
+		if ( candidate.w < v[3] )
+		{
+			v[3] = candidate.w;
+			cur = candidate.wrk;
+		}
 	
 	// remove worker from candidate queue
 	appl->pop_front();
 }
+
+// try to hire at least one worker, at any wage
+if ( j > 0 && i == 0 && cur != NULL )			// none hired but someone avail?
+{
+	if ( VS( cur, "_employed" ) )				// quit job if needed
+		quit_worker( cur );
+	
+	hire_worker( cur, 1, p, v[3] );				// pay requested wage
+	++i;
+}	
 
 appl->clear( );									// clear job application queue
 
@@ -296,28 +305,6 @@ EQUATION( "F1" )
 Number of firms in capital-good sector
 */
 RESULT( COUNT( "Firm1" ) )
-
-
-EQUATION( "imi" )
-/*
-Imitation successes in capital-good sector
-Also ensures all innovation/imitation is done, brochures are distributed and
-learning-by-doing skills are updated
-*/
-SUM( "_Atau" );									// ensure innovation is done
-SUM( "_NC" );									// ensure brochures distributed
-VS( CONSECL1, "sV2avg" );						// ensure vintage skills updt'd
-RESULT( SUM( "_imi" ) )
-
-
-EQUATION( "inn" )
-/*
-Innovation successes in capital-good sector
-Also ensures all innovation/imitation is done, brochures are distributed and
-learning-by-doing skills are updated
-*/
-V( "imi" );										// ensure innovation is done
-RESULT( SUM( "_inn" ) )
 
 
 EQUATION( "L1" )
@@ -414,6 +401,28 @@ Used for wages adjustment only
 RESULT( mov_avg_bound( p, "A1", VS( PARENT, "mLim" ) ) )
 
 
+EQUATION( "imi" )
+/*
+Imitation successes in capital-good sector
+Also ensures all innovation/imitation is done, brochures are distributed and
+learning-by-doing skills are updated
+*/
+SUM( "_Atau" );									// ensure innovation is done
+SUM( "_NC" );									// ensure brochures distributed
+VS( CONSECL1, "sV2avg" );						// ensure vintage skills updt'd
+RESULT( SUM( "_imi" ) )
+
+
+EQUATION( "inn" )
+/*
+Innovation successes in capital-good sector
+Also ensures all innovation/imitation is done, brochures are distributed and
+learning-by-doing skills are updated
+*/
+V( "imi" );										// ensure innovation is done
+RESULT( SUM( "_inn" ) )
+
+
 EQUATION( "quits1" )
 /*
 Number of workers quitting jobs (not fired) in period in capital-good sector
@@ -503,7 +512,7 @@ To be called after market shares are changed in '_f1' and 'entry1exit'
 
 v[1] = SUM( "_f1" );							// add-up market shares
 
-if ( v[1] > 0.9999 && v[1] < 1.0001 )			// ignore rounding errors
+if ( ROUND( v[1], 1 ) == 1.0 )					// ignore rounding errors
 	END_EQUATION( v[1] );
 
 v[0] = 0;										// accumulator

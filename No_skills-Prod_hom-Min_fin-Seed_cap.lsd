@@ -241,7 +241,6 @@ Label Root
 			Param: F10
 			Param: F1max
 			Param: F1min
-			Param: LD1max
 			Param: NW10
 			Param: PPI0
 			Param: Phi3
@@ -646,7 +645,6 @@ Label Root
 		Param: flagFireRule
 		Param: flagFireRuleChg
 		Param: flagFiscalRule
-		Param: flagFreeCash
 		Param: flagGovExp
 		Param: flagHeterWage
 		Param: flagHireOrder1
@@ -727,7 +725,6 @@ Param: flagFireOrder2Chg 0 n + n n	5
 Param: flagFireRule 0 n + n n	3
 Param: flagFireRuleChg 0 n + n n	2
 Param: flagFiscalRule 0 n + n n	0
-Param: flagFreeCash 0 n + n n	2
 Param: flagGovExp 0 n + n n	3
 Param: flagHeterWage 0 n + n n	1
 Param: flagHireOrder1 0 n + n n	3
@@ -935,7 +932,6 @@ Param: Deb10ratio 0 n + n n	0
 Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
-Param: LD1max 0 n + n n	0.2
 Param: NW10 0 n + n n	1000
 Param: PPI0 0 n + n n	0
 Param: Phi3 0 n + n n	0.1
@@ -1475,15 +1471,6 @@ Government fiscal rule
 4 = soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
 _INIT_
 All 1 instances equal to 0.
-END_DESCRIPTION
-
-Parameter_flagFreeCash
-Distribution of outstanding firm free cash flow
-0 = do not distribute (firm accumulates it)
-1 = distribute dividends when appropriate (according to parameters d1/d2)
-3 = distribute to a single non-worker individual per firm
-_INIT_
-All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagGovExp
@@ -2852,13 +2839,6 @@ Minimum number of firms in capital-good sector
 (1 <= F1min <= F10 <= F1max)
 _INIT_
 All 1 instances equal to 1.
-END_DESCRIPTION
-
-Parameter_LD1max
-Maximum share of labor market for capital-good sector (production workers)
-(0, 1)
-_INIT_
-All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_NW10

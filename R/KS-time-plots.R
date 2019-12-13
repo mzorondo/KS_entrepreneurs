@@ -20,27 +20,27 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
     # MC averages
     exps[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] ),
                        log0( Adata[[ k ]]$I[ TmaskPlot ] ),
-                       log0( Adata[[ k ]]$Cr[ TmaskPlot ] ) )
+                       log0( Adata[[ k ]]$C[ TmaskPlot ] ) )
     # minimum and maximum MC runs
     min[[ k ]] <- list( log0( mdata[[ k ]]$GDP[ TmaskPlot ] ),
                       log0( mdata[[ k ]]$I[ TmaskPlot ] ),
-                      log0( mdata[[ k ]]$Cr[ TmaskPlot ] ) )
+                      log0( mdata[[ k ]]$C[ TmaskPlot ] ) )
     max[[ k ]] <- list( log0( Mdata[[ k ]]$GDP[ TmaskPlot ] ),
                       log0( Mdata[[ k ]]$I[ TmaskPlot ] ),
-                      log0( Mdata[[ k ]]$Cr[ TmaskPlot ] ) )
+                      log0( Mdata[[ k ]]$C[ TmaskPlot ] ) )
     # MC confidence interval
     lo[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] -
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[ k ]]$I[ TmaskPlot ] -
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Cr[ TmaskPlot ] -
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Cr[ TmaskPlot ]  / sqrt( nSize ) ) )
+                     log0( Adata[[ k ]]$C[ TmaskPlot ] -
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$C[ TmaskPlot ]  / sqrt( nSize ) ) )
     hi[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] +
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
                      log0( Adata[[ k ]]$I[ TmaskPlot ] +
                              qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
-                     log0( Adata[[ k ]]$Cr[ TmaskPlot ] +
-                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$Cr[ TmaskPlot ]  / sqrt( nSize ) ) )
+                     log0( Adata[[ k ]]$C[ TmaskPlot ] +
+                             qnorm(1 - (1 - CI ) / 2) * Sdata[[ k ]]$C[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,

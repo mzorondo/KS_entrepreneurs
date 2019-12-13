@@ -28,7 +28,7 @@ suppressPackageStartupMessages( require( matrixStats, warn.conflicts = FALSE, qu
 suppressPackageStartupMessages( require( tseries, warn.conflicts = FALSE, quietly = TRUE ) )
 suppressPackageStartupMessages( require( np, warn.conflicts = FALSE, quietly = TRUE ) )
 suppressPackageStartupMessages( require( extrafont, warn.conflicts = FALSE, quietly = TRUE ) )
-invisible( capture.output( require( mFilter, warn.conflicts = FALSE, quietly = TRUE ) ) )
+invisible( capture.output( require( mFilter, warn.conflicts = FALSE, quietly = TRUE ), type = "message" ) )
 
 # subbotools location (leave blank in linux/Mac)
 if( tolower( .Platform$OS.type ) == "windows" ){
@@ -148,6 +148,8 @@ nCores <- function( cores = 0, nStats = 0 ) {
 #
 
 exec_subbofit <- function( x, type  = "symmetric" ) {
+  # default return in case of error
+  subboFit <- c( rep( as.numeric( NA ), 7 ) )
 
   if( type == "asymmetric" )
     command <- "subboafit"
@@ -158,10 +160,12 @@ exec_subbofit <- function( x, type  = "symmetric" ) {
 
   outStr <- system2( paste0( subbotoolsFolder, command ), args = "-O 3",
                      input = as.character( x ), stdout = TRUE, stderr = FALSE )
-  try( subboFit <- scan( textConnection ( outStr ), quiet = TRUE ), silent = TRUE )
+  try( subboFit <- sapply( scan( textConnection ( outStr ), what = character( ), quiet = TRUE ),
+                           as.numeric, silent = TRUE ),
+       silent = TRUE )
 
   if( type == "asymmetric" )
-    se <- paste( subboFit[ 6 ], subboFit[7] )
+    se <- paste( subboFit[ 6 ], subboFit[ 7 ] )
   else
     se <- subboFit[ 4 ]
   cat( "done, b_se =", se, "\n" )

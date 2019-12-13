@@ -91,32 +91,9 @@ All relevant aggregate variables in sector must be computed before existing
 firms are deleted, so all active firms in period are considered
 */
 
-VS( PARENT, "GDP" );							// ensure markets are closed
 SUM( "_D2d" );									// desired demand before chg
 SUMS( LABSUPL1, "_B" );							// register bonuses
-
-V( "A2" ); V( "A2p" ); V( "B2" ); V( "CI" ); 	// ensure aggregates in industry
-V( "CPI" ); V( "D2" ); V( "D2d" ); V( "D2e" );  // computed before entry/exit
-V( "Deb2" ); V( "Div2" ); V( "Eavg" ); V( "EI" ); V( "I" ); V( "Inom" ); 
-V( "JO2" ); V( "K" ); V( "Kd" ); V( "L2" ); V( "L2d" ); V( "N" ); V( "NW2" ); 
-V( "Pi2" ); V( "Pi2rateAvg" ); V( "Q2" ); V( "Q2d" ); V( "Q2e" ); V( "Q2p" ); 
-V( "Q2u" ); V( "S2" ); V( "SI" ); V( "Tax2" ); V( "W2" ); V( "c2" ); V( "c2e" ); 
-V( "dCPI" ); V( "dCPIb" ); V( "dNnom" ); V( "f2critChg" ); V( "f2posChg" ); 
-V( "fires2" ); V( "hires2" ); V( "l2avg" ); V( "l2max" ); V( "l2min" ); 
-V( "oldVint" ); V( "p2avg" ); V( "p2max" ); V( "p2min" ); V( "q2avg" ); 
-V( "q2max" ); V( "q2min" ); V( "quits2" ); V( "retires2" ); V( "sV2avg" ); 
-V( "w2avg" ); V( "w2oAvg" ); V( "w2oMax" ); V( "w2realAvg" );
-
-VS( SECSTAL1, "A2posChg" ); VS( SECSTAL1, "A2preChg" ); VS( SECSTAL1, "A2sd" ); 
-VS( SECSTAL1, "A2sdPosChg" ); VS( SECSTAL1, "A2sdPreChg" ); 
-VS( SECSTAL1, "B2payers" ); VS( SECSTAL1, "HH2" ); VS( SECSTAL1, "HP2" ); 
-VS( SECSTAL1, "age2avg" ); VS( SECSTAL1, "cred2c" ); VS( SECSTAL1, "dN" ); 
-VS( SECSTAL1, "mu2avg" ); VS( SECSTAL1, "noWrk2" ); VS( SECSTAL1, "q2posChg" ); 
-VS( SECSTAL1, "q2preChg" ); VS( SECSTAL1, "s2avg" ); 
-VS( LABSTAL1, "L2ent" ); VS( LABSTAL1, "L2exit" ); VS( LABSTAL1, "L2larg" ); 
-VS( LABSTAL1, "L2v" ); VS( LABSTAL1, "w2avgLarg" ); VS( LABSTAL1, "w2oMin" ); 
-VS( LABSTAL1, "w2realPosChg" ); VS( LABSTAL1, "w2realPreChg" ); 
-VS( LABSTAL1, "wAvgReal" ); 
+UPDATE;											// ensure aggregates are computed
 
 double MC2 = V( "MC2" );						// market conditions in sector 2
 double MC2_1 = VL( "MC2", 1 );					// market conditions in sector 2
@@ -256,30 +233,52 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 	// hire the ordered applications until queue is exhausted
 	j = ceil( VS( itw->firm, "_JO2" ) / v[2] );	// firm's jobs open (scaled)
 	h = 0;										// firm hiring counter
+	v[4] = DBL_MAX;								// minimum wage requested
+	cur = NULL;									// pointer to worker asking it
+
 	while ( j > 0 && EXEC_EXTS( itw->firm, firm2, appl, size ) > 0 )
 	{
 		// get the candidate worker object element and a pointer to it
 		const application candidate = EXEC_EXTS( itw->firm, firm2, appl, front );
 
 		// candidate not yet hired in this period and offered wage ok?
-		v[4] = VS( candidate.wrk, "_employed" );
-		if ( ! ( v[4] && VS( candidate.wrk, "_Te" ) == 0 ) && 
-			 VS( candidate.wrk, "_wR" ) <= itw->offer )
+		v[5] = VS( candidate.wrk, "_employed" );
+		if ( ! ( v[5] && VS( candidate.wrk, "_Te" ) == 0 ) )
 		{
-			// already employed? First quit current job
-			if ( v[4] )
-				quit_worker( candidate.wrk );
+			if ( ROUND( candidate.w, itw->offer ) <= itw->offer )
+			{
+				// already employed? First quit current job
+				if ( v[5] )
+					quit_worker( candidate.wrk );
 
-			// flag hiring and set wage, employer and vintage to be used by worker
-			hire_worker( candidate.wrk, 2, itw->firm, itw->offer );
-			++i;								// scaled count hire (total)
-			++h;								// scaled count hire (firm)
-			--j;								// adjust scaled labor demand
+				// flag hiring and set wage, employer and vintage to be used by worker
+				hire_worker( candidate.wrk, 2, itw->firm, itw->offer );
+				++i;							// scaled count hire (total)
+				++h;							// scaled count hire (firm)
+				--j;							// adjust scaled labor demand
+			}
+			else
+				if ( candidate.w < v[4] )
+				{
+					v[4] = candidate.w;
+					cur = candidate.wrk;
+				}
 		}
 		
 		// remove worker from candidate queue
 		EXEC_EXTS( itw->firm, firm2, appl, pop_front );
 	}
+	
+	// try to hire at least one worker, at any wage
+	if ( j > 0 && h == 0 && cur != NULL )		// none hired but someone avail?
+	{
+		if ( VS( cur, "_employed" ) )			// quit job if needed
+			quit_worker( cur );
+		
+		hire_worker( cur, 2, itw->firm, v[4] );	// pay requested wage
+		++i;
+		++h;
+	}	
 	
 	WRITES( itw->firm, "_hires2", h * v[2] );	// update hires count for firm
 	EXEC_EXTS( itw->firm, firm2, appl, clear );	// clear application queue
@@ -534,13 +533,8 @@ EQUATION( "Pi2rateAvg" )
 Average (weighted by market share) profit rate of firm in consumption-good 
 sector
 */
-
-v[0] = 0;										// accumulator
-CYCLE( cur, "Firm2" )
-	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only non-entrants
-		v[0] += VS( cur, "_Pi2rate" ) * VS( cur, "_f2" );
-												// compute weighted average
-RESULT( v[0] )
+V( "CPI" );										// ensure m.s. are updated
+RESULT( WHTAVE( "_Pi2rate", "_f2"  ) )
 
 
 EQUATION( "Q2" )
@@ -653,7 +647,7 @@ Two criteria: 1. minimum entry holding period
 			  2. entrants jointly acquire a certain market share
 */
 
-if ( t >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) && 
+if ( T >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) && 
 	 V( "f2posChg" ) >= V( "f2trdChg" ) )
 {
 	v[0] = 1;									// threshold was met
@@ -817,7 +811,7 @@ To be called after market shares are changed in '_f2' and 'entry2exit'
 
 v[1] = SUM( "_f2" );							// add-up market shares
 
-if ( v[1] > 0.9999 && v[1] < 1.0001 )			// ignore rounding errors
+if ( ROUND( v[1], 1 ) == 1.0 )					// ignore rounding errors
 	END_EQUATION( v[1] );
 
 v[0] = 0;										// accumulator

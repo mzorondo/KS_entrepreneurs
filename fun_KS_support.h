@@ -10,7 +10,9 @@
 
 /*======================== GENERAL SUPPORT C FUNCTIONS =======================*/
 
-// calculate the bounded, 4-period-moving-average growth rate of variable
+#define MOV_AVG_PER 4							// moving average period
+
+// calculate the bounded, moving-average growth rate of variable
 // if lim is zero, there is no bounding
 
 double mov_avg_bound( object *obj, const char *var, double lim )
@@ -18,7 +20,7 @@ double mov_avg_bound( object *obj, const char *var, double lim )
 	double prev, g, sum_g;
 	int i;
 	
-	for ( sum_g = i = 0; i < 4; ++i )
+	for ( sum_g = i = 0; i < MOV_AVG_PER; ++i )
 	{
 		prev = VLS( obj, var, i + 1 );
 		g = ( prev != 0 ) ? VLS( obj, var, i ) / prev - 1 : 0;
@@ -107,10 +109,10 @@ void send_order( object *firm, double nMach )
 	// find firm entry on supplier client list
 	object *cli = SHOOKS( HOOKS( firm, SUPPL ) );
 	
-	if ( VS( cli, "_tOrd" ) < t )				// if first order in period
+	if ( VS( cli, "_tOrd" ) < T )				// if first order in period
 	{
 		WRITES( cli, "_nOrd", nMach );			// set new order size
-		WRITES( cli, "_tOrd", t );				// set order time
+		WRITES( cli, "_tOrd", T );				// set order time
 		WRITES( cli, "_nCan", 0 );				// no machine canceled yet
 	}
 	else
@@ -131,12 +133,12 @@ void add_vintage( object *firm, double nMach )
 	
 	suppl = SHOOKS( HOOKS( firm, SUPPL ) )->up;	// pointer to supplier
 	Atau = VS( suppl, "_Atau" );
-	WRITES( vint, "_IDvint", VNT( t, VS( suppl, "_ID1" ) ) );// vintage ID
+	WRITES( vint, "_IDvint", VNT( T, VS( suppl, "_ID1" ) ) );// vintage ID
 	WRITES( vint, "_Avint", Atau );				// vintage notional productivity
 	WRITES( vint, "_AeVint", Atau );			// vintage effective product.
 	WRITES( vint, "_nVint", nMach );			// number of machines in vintage
-	WRITES( vint, "_tVint", t );				// vintage build time
-	WRITELLS( vint, "_AeVint", Atau, t, 1 );	// lagged value
+	WRITES( vint, "_tVint", T );				// vintage build time
+	WRITELLS( vint, "_AeVint", Atau, T, 1 );	// lagged value
 	
 	wrk = SEARCHS( vint, "WrkV" );				// remove empty worker object
 	DELETE( wrk );
@@ -630,7 +632,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		
 		// create object, only recalculate in t if new industry
 		if ( newInd )
-			firm = ADDOBJLS( sector, "Firm1", t - 1 );
+			firm = ADDOBJLS( sector, "Firm1", T - 1 );
 		else
 			firm = ADDOBJS( sector, "Firm1" );
 		
@@ -672,7 +674,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 
 		// initialize variables
 		WRITES( firm, "_ID1", ID1 );
-		WRITES( firm, "_t1ent", t );
+		WRITES( firm, "_t1ent", T );
 		
 		if ( newInd )
 		{
@@ -683,8 +685,8 @@ double entry_firm1( object *sector, int n, bool newInd )
 			WRITELS( firm, "_qc1", 1, -1 );
 			
 			// initialize the map of vintage productivity and skills
-			WRITE_EXTS( sector->up, country, vintProd[ VNT( t - 1, ID1 ) ].sVp, sV );
-			WRITE_EXTS( sector->up, country, vintProd[ VNT( t - 1, ID1 ) ].sVavg, sV );
+			WRITE_EXTS( sector->up, country, vintProd[ VNT( T - 1, ID1 ) ].sVp, sV );
+			WRITE_EXTS( sector->up, country, vintProd[ VNT( T - 1, ID1 ) ].sVavg, sV );
 		}
 		else
 		{
@@ -768,7 +770,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		
 		// create object, only recalculate in t if new industry
 		if ( newInd )
-			firm = ADDOBJLS( sector, "Firm2", t - 1 );
+			firm = ADDOBJLS( sector, "Firm2", T - 1 );
 		else
 			firm = ADDOBJS( sector, "Firm2" );
 		
@@ -790,7 +792,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		INCRS( suppl, "_NC", 1 );
 		cli = ADDOBJS( suppl, "Cli" );			// add to supplier client list
 		WRITES( cli, "_IDc", ID2 );				// update object
-		WRITES( cli, "_tSel", t );
+		WRITES( cli, "_tSel", T );
 		broch = SEARCHS( firm, "Broch" );		// add to firm brochure list
 		WRITES( broch, "_IDs", VS( suppl, "_ID1" ) );// update object
 		WRITE_SHOOKS( broch, cli );				// pointer to supplier cli. list
@@ -802,7 +804,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		DELETE( wrk );
 		
 		// choose firm type (pre/post-change)
-		if ( TregChg <= 0 || t < TregChg )		// before regime change?
+		if ( TregChg <= 0 || T < TregChg )		// before regime change?
 			postChg = false;					// it's pre-change type
 		else
 			if ( AllFirmsChg )					// all firms change at once?
@@ -833,7 +835,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		
 		// initialize variables
 		WRITES( firm, "_ID2", ID2 );
-		WRITES( firm, "_t2ent", t );
+		WRITES( firm, "_t2ent", T );
 		WRITES( firm, "_life2cycle", life2cycle );		
 		WRITES( firm, "_postChg", postChg );
 		
@@ -857,8 +859,8 @@ double entry_firm2( object *sector, int n, bool newInd )
 	
 			// set first machine vintage
 			vint = SEARCHS( firm, "Vint" );
-			WRITES( vint, "_IDvint", VNT( t - 1, VS( suppl, "_ID1" ) ) );
-			WRITES( vint, "_tVint", t );		// build time
+			WRITES( vint, "_IDvint", VNT( T - 1, VS( suppl, "_ID1" ) ) );
+			WRITES( vint, "_tVint", T );		// build time
 			WRITES( vint, "_nVint", Kd / m2 );	// number of machines
 			WRITES( vint, "_Avint", A2 );
 			WRITELS( vint, "_AeVint", A2, -1 );

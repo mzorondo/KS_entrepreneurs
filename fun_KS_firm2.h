@@ -728,7 +728,7 @@ CYCLE( cur, "Broch" )							// use brochures to find supplier
 
 // if supplier is found, simply update it, if not, draw a random one
 if ( cur2 != NULL && cur3 != NULL )
-	WRITES( cur2, "_tSel", t );					// update selection time
+	WRITES( cur2, "_tSel", T );					// update selection time
 else											// no brochure received
 {
 	cur1 = RNDDRAW_FAIRS( CAPSECL2, "Firm1" );	// draw new supplier
@@ -736,7 +736,7 @@ else											// no brochure received
 	
 	cur2 = ADDOBJS( cur1, "Cli" );				// add object to new supplier
 	WRITES( cur2, "_IDc", V( "_ID2" ) );		// update client ID
-	WRITES( cur2, "_tSel", t );					// update selection time
+	WRITES( cur2, "_tSel", T );					// update selection time
 	
 	cur3 = ADDOBJ( "Broch" );					// add brochure
 	WRITES( cur3, "_IDs", i );					// update supplier ID
@@ -892,7 +892,7 @@ VS( SHOOKS( cur )->up, "_Q1e" );				// make sure supplier produced
 v[1] = VS( SHOOKS( cur ), "_nCan" );			// canceled machine number
 k = VS( SHOOKS( cur ), "_tOrd" );				// time of canceled order
 
-if ( k == t && v[1] > 0 )
+if ( k == T && v[1] > 0 )
 {	
 	v[2] = VS( PARENT, "m2" );					// machine output per period
 	v[3] = V( "_SI" ) / v[2];					// machines to substitute
@@ -962,7 +962,7 @@ v[6] = floor( v[5] / v[1] );					// machines to remove from K
 
 v[7] = floor( v[2] / v[1] );					// machines to substitute in K
 
-j = t + 1;										// oldest vintage so far
+j = T + 1;										// oldest vintage so far
 h = 0;											// oldest vintage ID
 CYCLE_SAFE( cur, "Vint" )						// search from older vintages
 {
@@ -1068,9 +1068,9 @@ Inventories (unsold output) of firm in consumption-good sector
 
 VS( PARENT, "D2" );								// ensure demand is allocated
 
-v[1] = CURRENT + V( "_Q2e" ) - V( "_D2" );
+v[0] = CURRENT + V( "_Q2e" ) - V( "_D2" );
 
-RESULT( v[1] > 1e-6 ? v[1] : 0 )				// avoid rounding errors
+RESULT( ROUND( v[0], 0 ) )						// avoid rounding errors on zero
 
 
 EQUATION( "_Pi2rate" )
@@ -1261,8 +1261,8 @@ EQUATION( "_p2" )
 Price of good of firm in consumption-good sector
 Entrants notional price are the market average
 */
-RESULT( V( "_life2cycle" ) == 0 ? VLS( PARENT, "p2avg", 1 ) : 
-								  ( 1 + V( "_mu2" ) ) * V( "_c2" ) )
+RESULT( ( 1 + V( "_mu2" ) ) * ( V( "_life2cycle" ) == 0 ? 
+								VLS( PARENT, "c2", 1 ) : V( "_c2" ) ) )
 
 
 EQUATION( "_quits2" )

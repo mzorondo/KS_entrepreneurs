@@ -115,7 +115,7 @@ WRITE( "_imi", v[12] );
 
 // add entry to the map of vintage productivity and skill
 i = V( "_ID1" );								// firm ID
-j = VNT( t, i );								// vintage ID
+j = VNT( T, i );								// vintage ID
 h = VS( GRANDPARENT, "flagWorkerLBU" );			// learning mode
 if ( h == 0 || h == 2 )							// no learning by using
 	v[13] = 1;									// maximum skills
@@ -182,7 +182,7 @@ for ( ; i > 0; --i )
 
 	cur1 = ADDOBJ( "Cli" );						// add object to new client
 	WRITES( cur1, "_IDc", client.first );		// update client ID
-	WRITES( cur1, "_tSel", t );					// update selection time
+	WRITES( cur1, "_tSel", T );					// update selection time
 
 	cur2 = ADDOBJS( client.second, "Broch" );	// add brochure to client
 	WRITES( cur2, "_IDs", j );					// update supplier ID
@@ -242,7 +242,7 @@ else
 		
 		// shrink or cancel all exceeding orders
 		CYCLE( cur, "Cli" )
-			if ( VS( cur, "_tOrd" ) == t )		// order in this period?
+			if ( VS( cur, "_tOrd" ) == T )		// order in this period?
 			{
 				if ( v[10] == 1 )				// bankruptcy?
 					INCRS( cur, "_nCan", VS( cur, "_nOrd" ) );
@@ -364,7 +364,7 @@ VS( CONSECL2, "Id" );							// make sure all orders are sent
 j = v[0] = 0;									// machine/active customer count
 CYCLE( cur, "Cli" )
 {
-	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
+	if ( VS( cur, "_tOrd" ) == T )				// order in this period?
 	{
 		v[0] += VS( cur, "_nOrd" );
 		++j;
@@ -387,7 +387,7 @@ j = V( "_ID1" );								// current firm ID
 i = 0;											// client counter
 CYCLE_SAFE( cur, "Cli" )						// remove old clients
 {
-	if ( VS( cur, "_tSel" ) < t - 1 )			// last selection is old?
+	if ( VS( cur, "_tSel" ) < T - 1 )			// last selection is old?
 	{
 		DELETE( SHOOKS( cur ) );				// remove supplier brochure entry
 		DELETE( cur );							// remove client entry
@@ -405,13 +405,8 @@ Labor employed by firm in capital-good sector
 Includes R&D labor
 */
 
-v[1] = VS( PARENT, "L1d" );
-
-if ( v[1] == 0 )								// sector not producing?
-	END_EQUATION( 0 );
-
 // total workers in firm after possible shortage
-v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / v[1] );
+v[0] = round( V( "_L1d" ) * VS( PARENT, "L1" ) / VS( PARENT, "L1d" ) );
 			  
 // adjust R&D count if supply is very limiter (< L1rd)
 if ( v[0] < V( "_L1rd" ) )
@@ -475,7 +470,7 @@ v[1] = 1 - ( double ) max( j - h, 0 ) / ( k - h );// adjustment factor
 
 // adjust all pending orders, supplying at least one machine
 CYCLE( cur, "Cli" )
-	if ( VS( cur, "_tOrd" ) == t )				// order in this period?
+	if ( VS( cur, "_tOrd" ) == T )				// order in this period?
 	{
 		v[2] = VS( cur, "_nOrd" ) - VS( cur, "_nCan" );// existing net orders
 		v[0] -= v[3] = min( floor( v[2] * v[1] ), v[2] - 1 );

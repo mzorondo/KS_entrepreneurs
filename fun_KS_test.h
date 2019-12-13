@@ -21,23 +21,23 @@ Print detailed statistics of country macro (!=0 if error is found)
 Set the time range in 'testCtIni' and 'testCtEnd'
 */
 
-if ( t == 1 )
+if ( T == 1 )
 	PLOG( "\n Optional statistics being computed in object 'Stats'" );
 
 v[1] = V( "testCtIni" );
 v[2] = V( "testCtEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
 static double iniGDP, iniA, iniDeb, iniSavAcc;
 
-if ( t == v[1] )
+if ( T == v[1] )
 	LOG( "\n @@@ TESTING OF COUNTRY MACRO STARTED" );
 
 int errors = 0;									// error counter
@@ -84,7 +84,7 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // first period actions
-if ( t == v[1] )
+if ( T == v[1] )
 {
 	iniGDP = GDP;
 	iniA = A;
@@ -93,7 +93,7 @@ if ( t == v[1] )
 }
 	
 // national accounting
-LOG( "\n  @@ (t=%d) dA=%.2g dGDP=%.2g C%%%%=%.2g I%%%%=%.2g G%%%%=%.2g dN%%%%=%.2g Sav%%%%=%.2g", t, 
+LOG( "\n  @@ (t=%g) dA=%.2g dGDP=%.2g C%%%%=%.2g I%%%%=%.2g G%%%%=%.2g dN%%%%=%.2g Sav%%%%=%.2g", T, 
 	  dA, dGDP, C / GDPnom, Inom / GDPnom, G / GDPnom, dNnom / GDPnom, Sav / GDPnom );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
@@ -134,7 +134,7 @@ check_error( cEntry / GDPnom > TOL, "HIGH-EQUITY", 0, & errors );
 check_error( Deb / GDPnom > 100 * TOL, "EXPLOSIVE-DEBT", 0, & errors );
 
 // last period actions
-if ( t == v[2] )
+if ( T == v[2] )
 {
 	v[4] = ( log( GDP + 1 ) - log( iniGDP + 1 ) ) / v[3]; 
 	v[5] = ( log( A ) - log( iniA ) ) / v[3];
@@ -167,15 +167,15 @@ Set the time range in 'testFtIni' and 'testFtEnd'
 v[1] = V( "testFtIni" );
 v[2] = V( "testFtEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
-if ( t == v[1] )
+if ( T == v[1] )
 	LOG( "\n $$$$ TESTING OF FINANCIAL SECTOR STARTED" );
 
 // scan banks for severe problems
@@ -238,8 +238,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // bank customers and crisis/bail-outs
-LOG( "\n  $$$ (t=%d) #Bank=%d #Client1=%g #Client2=%g Bfail=%g Gbail=%.3g phi=%.2g", 
-	 t, k, v[4], v[5], Bfail, Gbail, phi );
+LOG( "\n  $$$ (t=%g) #Bank=%d #Client1=%g #Client2=%g Bfail=%g Gbail=%.3g phi=%.2g", 
+	 T, k, v[4], v[5], Bfail, Gbail, phi );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -280,7 +280,7 @@ check_error( TC < -1, "NEGATIVE-TOTAL-CREDIT", 0, & errors );
 
 check_error( TCerr.size( ) > 0, "INCONSISTENT-TC-FREE", TCerr.size( ), & errors ); 
 
-if ( t == v[2] )
+if ( T == v[2] )
 	LOG( "\n $$$$ TESTING OF FINANCIAL SECTOR FINISHED" );
 
 RESULT( errors )
@@ -295,15 +295,15 @@ Set the time range in 'testLtIni' and 'testLtEnd'
 v[1] = V( "testLtIni" );
 v[2] = V( "testLtEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
-if ( t == v[1] )
+if ( T == v[1] )
 	LOG( "\n +++ TESTING OF LABOR SUPPLY STARTED" );
 
 // scan workers for severe problems
@@ -447,8 +447,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // employment summary
-LOG( "\n  ++ (t=%d) Ls=%g L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g", 
-	 t, Ls, L, Ltrain, Vac, U, Us, Ue );
+LOG( "\n  ++ (t=%g) Ls=%g L=%g Ltrain=%g V=%.2g U=%.2g Us=%.2g Ue=%.2g", 
+	 T, Ls, L, Ltrain, Vac, U, Us, Ue );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -459,7 +459,10 @@ for ( i = 0; i < LEN_ARR( posit ); ++i )
 for ( itd = all.begin( ); itd != all.end( ); ++itd )
 	check_error( ! isfinite( *itd ), "NON-FINITE-VALUE", itd - all.begin( ) + 1, & errors );
 
-check_error( Ls < L || Ls < Ltrain, "INCONSISTENT-LABOR", 0, & errors );
+check_error( U > 1 || Vac > 1, "INCONSISTENT-LABOR-STATS", 0, & errors );
+
+check_error( L1 + L2 != L || Ls < L || Ls < Ltrain, 
+			 "INCONSISTENT-LABOR", 0, & errors );
 
 check_error( L1 != v[7] * Lscale || L1 != v[10] * Lscale, 
 			 "INCONSISTENT-LABOR-S1", 0, & errors );
@@ -507,7 +510,7 @@ check_error( wChgErr.size( ) > 0, "LARGE-WAGE-CHANGE", wChgErr.size( ), & errors
 
 check_error( wRerr.size( ) > 0, "LARGE-REQ-WAGE-CHANGE", wRerr.size( ), & errors ); 
 
-if ( t == v[2] )
+if ( T == v[2] )
 	LOG( "\n +++ TESTING OF LABOR SUPPLY FINISHED" );
 
 RESULT( errors )
@@ -522,15 +525,15 @@ Set the time range in 'test1StIni' and 'test1StEnd'
 v[1] = V( "test1StIni" );
 v[2] = V( "test1StEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
-if ( t == v[1] )
+if ( T == v[1] )
 	LOG( "\n ^^^ TESTING OF CAPITAL-GOOD SECTOR STARTED" );
 
 // scan firms for severe problems
@@ -552,7 +555,7 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	if ( VS( cur, "_c1" ) <= 0 || VS( cur, "_p1" ) <= 0 )
 		c1err.push_back( cur );
 	
-	if ( VS( cur, "_t1ent" ) > t && VS( cur, "_HC" ) + VS( cur, "_NC" ) <= 0 )
+	if ( VS( cur, "_t1ent" ) > T && VS( cur, "_HC" ) + VS( cur, "_NC" ) <= 0 )
 		CliErr.push_back( cur );
 	
 	++k;
@@ -606,8 +609,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // innovation, productivity
-LOG( "\n  ^^ (t=%d) F1=%g inn=%g Imi=%g A1=%.3g D1=%.3g Q1=%.3g Q1e=%.3g", 
-	 t, F1, inn, imi, A1, D1, Q1, Q1e );
+LOG( "\n  ^^ (t=%g) F1=%g inn=%g Imi=%g A1=%.3g D1=%.3g Q1=%.3g Q1e=%.3g", 
+	 T, F1, inn, imi, A1, D1, Q1, Q1e );
 	 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -657,7 +660,7 @@ check_error( CliErr.size( ) > 0, "NO-CLIENT-FIRMS", CliErr.size( ), & errors );
 
 check_error( HH1 > 1 || HP1 > 2, "INCONSISTENT-STATS", 0, & errors );
 
-if ( t == v[2] )
+if ( T == v[2] )
 	LOG( "\n ^^^ TESTING OF CAPITAL-GOOD SECTOR FINISHED" );
 
 RESULT( errors )
@@ -672,15 +675,15 @@ Set the time range in 'test2StIni' and 'test2StEnd'
 v[1] = V( "test2StIni" );
 v[2] = V( "test2StEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 h = v[3] = 1 + v[2] - v[1];						// number of periods
 
-if ( t == v[1] )
+if ( T == v[1] )
 	LOG( "\n &&& TESTING OF CONSUMPTION-GOOD SECTOR STARTED" );
 
 // scan firms for severe problems
@@ -809,8 +812,8 @@ all.insert( all.end( ), posit, END_ARR( posit ) );
 all.insert( all.end( ), finite, END_ARR( finite ) );
 
 // capital and investment
-LOG( "\n  && (t=%d) F2=%g Kd=%.3g Kavb=%.3g K=%.3g", 
-	 t, F2, Kd, Kavb, K );
+LOG( "\n  && (t=%g) F2=%g Kd=%.3g Kavb=%.3g K=%.3g", 
+	 T, F2, Kd, Kavb, K );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -898,7 +901,7 @@ check_error( v[4] < 1 - TOL / 10 || v[4] > 1 + TOL / 10,
 
 check_error( HH2 > 1 || HP2 > 2, "INCONSISTENT-STATS", 0, & errors );
 
-if ( t == v[2] )
+if ( T == v[2] )
 	LOG( "\n &&& TESTING OF CONSUMPTION-GOOD SECTOR FINISHED" );
 
 RESULT( errors )
@@ -919,10 +922,10 @@ static FILE *firms1 = NULL;						// output file pointer
 v[1] = V( "test1tIni" );
 v[2] = V( "test1tEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 v[3] = V( "test1idIni" );
@@ -934,7 +937,7 @@ k = v[6] = v[3] > 0 ? 1 + v[4] - v[3] : v[4];	// number of firms
 static double iniAtau, iniBtau;
 static firmMapT entr;
 
-if ( t == v[1] )
+if ( T == v[1] )
 {
 	LOG( "\n *** TESTING OF CAPITAL-GOOD FIRMS STARTED" );
 
@@ -1013,14 +1016,14 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	all.insert( all.end( ), finite, END_ARR( finite ) );
 
 	// first period actions (single-firm analysis only)
-	if ( k == 1 && t == v[1] )
+	if ( k == 1 && T == v[1] )
 	{
 		iniAtau = _Atau;
 		iniBtau = _Btau;
 	}
 	
-	LOG( "\n  ** (t=%d) ID1=%d t1ent=%d #Client=%d:", t, i, h, j );
-	fprintf( firms1, "%d,%d,%d,%d", t, i, h, j );
+	LOG( "\n  ** (t=%g) ID1=%d t1ent=%d #Client=%d:", T, i, h, j );
+	fprintf( firms1, "%g,%d,%d,%d", T, i, h, j );
 	
 	for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 		check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -1059,7 +1062,7 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	check_error( j < _BC, "INCONSISTENT-BUYERS", 0, & errors );
 
 	// last period actions (single-firm analysis only)
-	if ( k == 1 && t == v[2] )
+	if ( k == 1 && T == v[2] )
 	{
 		LOG( "\n   * AtauGwth=%.3g BtauGwth=%.3g", 
 			 ( log( _Atau + 1 ) - log( iniAtau + 1 ) ) / v[5], 
@@ -1069,7 +1072,7 @@ CYCLES( CAPSECL1, cur, "Firm1" )
 	fputs( "\n", firms1 );
 }
 
-if ( t == v[2] )
+if ( T == v[2] )
 {
 	LOG( "\n *** TESTING OF CAPITAL-GOOD FIRMS FINISHED" );
 	fclose( firms1 );
@@ -1092,10 +1095,10 @@ static FILE *firms2 = NULL;						// output file pointer
 v[1] = V( "test2tIni" );
 v[2] = V( "test2tEnd" );
 
-if ( t >= v[2] )
+if ( T >= v[2] )
 	PARAMETER;									// compute for the last time
 
-if ( t < v[1] || v[2] == 0 )
+if ( T < v[1] || v[2] == 0 )
 	END_EQUATION( 0 )
 
 v[3] = V( "test2idIni" );
@@ -1107,7 +1110,7 @@ k = v[6] = v[3] > 0 ? 1 + v[4] - v[3] : v[4];	// number of firms
 static double iniK, iniNW2, iniDeb2; 
 static firmMapT entr;
 
-if ( t == v[1] )
+if ( T == v[1] )
 {
 	LOG( "\n ### TESTING OF CONSUMER-GOOD FIRMS STARTED" );
 	
@@ -1188,7 +1191,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		if ( VS( cur1, "_IDvint" ) < h )
 			IDerr.push_back( cur1 );
 		
-		if ( VS( cur1, "_tVint" ) < h || VS( cur1, "_tVint" ) > t )
+		if ( VS( cur1, "_tVint" ) < h || VS( cur1, "_tVint" ) > T )
 			tVintErr.push_back( cur1 );
 		
 		if ( i < 0 || i > _L2 )
@@ -1267,16 +1270,16 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	all.insert( all.end( ), finite, END_ARR( finite ) );
 
 	// first period actions (single-firm analysis only)
-	if ( k == 1 && t == v[1] )
+	if ( k == 1 && T == v[1] )
 	{
 		iniK = _K;
 		iniNW2 = _NW2;
 		iniDeb2 = _Deb2;
 	}
 	
-	LOG( "\n  ## (t=%d) ID2=%d t2ent=%d life2cycle=%g #Broch=%g #Vint=%g #Wrk=%g", 
-		 t, j, h, _life2cycle, v[18], v[19], v[20] );
-	fprintf( firms2, "%d,%d,%d,%g,%g,%g,%g", t, j, h, _life2cycle, v[18], v[19], v[20] );
+	LOG( "\n  ## (t=%g) ID2=%d t2ent=%d life2cycle=%g #Broch=%g #Vint=%g #Wrk=%g", 
+		 T, j, h, _life2cycle, v[18], v[19], v[20] );
+	fprintf( firms2, "%g,%d,%d,%g,%g,%g,%g", T, j, h, _life2cycle, v[18], v[19], v[20] );
 	
 	for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 		check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );
@@ -1360,7 +1363,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 				 "INCONSISTENT-PAYROLL", 0, & errors ); 
 
 	// last period actions (single-firm analysis only)
-	if ( k == 1 && t == v[2] )
+	if ( k == 1 && T == v[2] )
 	{
 		LOG( "\n   # Kgwth=%.3g NW2gwth=%.3g Deb2gwth=%.3g",
 			 ( log( _K + 1 ) - log( iniK + 1 ) ) / v[5], 
@@ -1371,7 +1374,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	fputs( "\n", firms2 );
 }
 
-if ( t == v[2] )
+if ( T == v[2] )
 {
 	LOG( "\n ### TESTING OF CONSUMER-GOOD FIRMS FINISHED" );
 	fclose( firms2 );

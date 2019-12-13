@@ -4,9 +4,9 @@ Labor- and finance-augmented K+S Model (version 5.1)
 This version copyright by Marcelo C. Pereira.
 The K+S original code was developed by Andrea Roventini and other contributors.
 
-This is a full rewrite of the "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD. Differently from previous versions, the entire legacy part of the model was replaced by regular LSD equations. There is no guarantee this version matches the results of previous versions exactly, due to intrinsic differences between programming approaches.
+This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD. Differently from previous versions, the entire legacy part of the model was updated to regular LSD equations. There is no guarantee this version matches the results of previous versions exactly, due to intrinsic differences between programming approaches.
 
-Due to the size of the model, it is strongly recommended that a 64-bit version of LSD be used. Slow execution speed and possible out-of-memory errors are to be expected when used in the legacy 32-bit version.
+Due to the size of the model, it is strongly recommended that 64-bit of LSD version 7.2+ be used. Slow execution speed and possible out-of-memory errors are to be expected when used in legacy 32-bit version.
 
 
 Relevant references
@@ -17,13 +17,13 @@ Dosi, G., G. Fagiolo, M. Napoletano, A. Roventini, and T. Treibich (2015). Fisca
 Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2017). When more flexibility yields more fragility: the microfoundations of Keynesian aggregate unemployment. Journal of Economic Dynamics and Control 81:162-186.
 Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2018). Causes and consequences of hysteresis: aggregate demand, productivity, employment. Industrial and Corporate Change 27:1015-1044.
 Dosi, G., M. C. Pereira, A. Roventini, and M. E. Virgillito (2019). What if supply-side policies are not enough? The perverse interaction of flexibility and austerity. Journal of Economic Behavior & Organization 162:360-388.
-Dosi, G., R.Freeman, M. C. Pereira, A. Roventini, and M. E. Virgillito (2019). If bad money drives out good money: de-unionization and productivity slowdown. LEM Working Papers.
+Dosi, G., R. Freeman, M. C. Pereira, A. Roventini, and M. E. Virgillito (2019). If bad money drives out good money: de-unionization and productivity slowdown. LEM Working Papers.
 
 
 Model description
 =================
 
-The K+S model is a general disequilibrium, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms and banks which behave according to bounded-rational rules. This experimental set-up allows for an in-depth, simultaneous analysis of the macro- and microeconomic dynamics, including the growth paths of the productivity and the GDP, and details on the coupled operation of labor and financial markets. 
+The K+S model is a general disequilibrium, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms, and banks which behave according to bounded-rational rules. This experimental set-up allows for an in-depth, simultaneous analysis of the macro- and microeconomic dynamics, including the growth paths of the productivity and the GDP, and details on the coupled operation of labor and financial markets. 
 
 The three-sector economy in the K+S model is composed by four populations of heterogeneous agents: consumers/workers, capital-good firms, consumption-good firms, and banks, plus the central bank and the government. Capital-good firms invest in R&D and produce heterogeneous machine-tools whose productivity evolves endogenously and stochastically over time. Consumption-good firms combine machines bought from capital-good firms and labor in order to produce a single, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks that take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs at a random subset of (non-bank) firms. Capital- and consumer-good firms hire workers according to their individual adaptive demand expectations. The central bank sets the prime interest rate, takes compulsory reserves from the banks and bails out failing banks. The government levies taxes on firms and banks profits, pays unemployment benefits, provides training for the unemployed, imposes a minimum wage, absorbs excess profits and losses from the central bank and keeps a non-explosive public debt trajectory in the long run. 
 
@@ -89,7 +89,7 @@ KS-kriging-SA.R = Kriging meta-model fitting for global Sobol variance-based sen
 
 KS-polynomial-SA.R = polynomial meta-model fitting for global Sobol variance-based sensitivity analysis, including alternative meta-model order and interactive terms selection, meta-model estimation and validation, Sobol variance decomposition for direct and interactive effects, and surface response plotting (2D and 3D) of top-influential factors
 
-Other support scripts exist in the R subdirectory and are required by the above scripts. The scripts are, by default, configured to use the R subdirectory as the R working directory. Please add all the data required for the analysis (including LSD configuration files) in subdirectories inside the R working directory. 
+Other support scripts exist in the R subdirectory and are required by the above scripts. The scripts are configured to use the R subdirectory as the R working directory. Please add all the data required for the analysis (including LSD configuration files) in subdirectories inside the R working directory (the default is 'data'). There is a pair of preconfigured test configurations (Sim1.lsd and Sim2.lsd in the data subdirectory) which can be executed in LSD and analyzed by the R scripts without any change. 
 
 The R scripts require the following R packages (and dependencies) to be installed from the standard repositories: LSDsensitivity, tseries, normalp, nortest, mFilter, np, matrixStats, gplots, rmutil, plotrix, extrafont.
 
@@ -144,10 +144,10 @@ Consumption composition (parameter flagCons)
 
 Government expenditure (parameter flagGovExp)
 ----------------------
-0 = no public expenditure (except net interest and bail-outs)
-1 = growing fixed government expenditure
-2 = pay unemployment benefit
-3 = pay unemployment benefit and spend government superavit if no public debt
+0 = minimum subsistency income (w0min) plus net interest and bail-outs
+1 = 0 plus growing fixed government expenditure
+2 = 1 plus unemployment benefit
+3 = 2 plus spend government superavit if no public debt
 
 Taxation (parameter flagTax)
 --------
@@ -180,12 +180,6 @@ Firm expectation in consumption-good sector (parameter flagExpect)
 3 = 1st order adaptive expectations
 4 = extrapolative-accelerating expectations
 
-Distribution of outstanding firm free cash flow (parameter flagFreeCash)
------------------------------------------------
-0 = do not distribute (firm accumulates it)
-1 = distribute dividends when appropriate (according to parameters d1/d2)
-2 = distribute to a single non-worker individual per firm
-
 Labor shortage effect on machine production (parameter flagMachDeliv)
 -------------------------------------------
 0 = labor shortage does not affect new machines delivery
@@ -193,14 +187,14 @@ Labor shortage effect on machine production (parameter flagMachDeliv)
 
 Additional (migrant) workers on full employment (parameter flagAddWorkers)
 -----------------------------------------------
-0 = no additional worker
-1 = additional workers on full employment (2%)
+0 = vegetative worker population growth (as per parameter delta)
+1 = additional growth (delta+1%) during full employment (Ue<1%) periods
 
 Job search mode (parameter flagSearchMode)
 ---------------
 0 = always search
 1 = search only if unemployed
-2 = search if wage is below average
+2 = search if unemployed or wage is below average
 
 Job search discouragement (parameter flagSearchDisc)
 -------------------------
@@ -304,11 +298,11 @@ The model parameters control both the initial conditions applied to lagged varia
 Country-level parameters (object Country)
 ------------------------
 Crec = unfilled past consumption recover limit (as fraction of current consumption) (0-1)
-stick = stickiness of the number of firms (return to the average) (>=0)
 TregChg = regime change period (0=no change) (>=0)
 gG = growth rate of fixed public expenditure (>=0)
 mLim = multiple limit on delta variation on sensitive calculations (>0)
 omicron = sensitivity of entry to market conditions (liquid assets vs. debt ratio) (0-1)
+stick = stickiness of the number of firms (return to the average) (>=0)
 tr/trChg = tax rate (pre/post-change) (>=0)
 x2inf/x2sup = lower/upper support for entry draw distribution (-1<x2inf<=x2sup<1)
 
@@ -375,15 +369,15 @@ e1/e2/e3/e4 = weight of t-1/t-2/t-3/t-4 demand on myopic expectations (0-1)
 e5 = acceleration rate on expected demand growth (0-1)
 e6 = first order adaptive expectation factor (0-1)
 e7/e8 = first/second order extrapolative expectation factors (0-1)
-ent2HldPer = periods after 'TregChg' to hold a fixed proportion of pre/post-change entrants (>=0)
+ent2HldPer = periods after 'TregChg' to hold fixed proportion of pre/post-change entrants (>=0)
 ent2HldShr = share of post-change entrants during the 'ent2HldPer' period (0-1)
 eta = technical life time of machines (>1)
 f2min = minimum market share to firm stay in consumption-good sector (0-1)
 f2minPosChg = minimum probability of new post-change-type firm (0-1)
 f2trdChg = minimum market share of post-change-type firms (0=all firms equal)
 iota = planned inventories share on output (>=0)
-kTrig = investment minimum threshold multiplicative factor (>=0)
-kTrigTop = investment maximum growth limit (>0)
+k20lux = initial average complexity of luxury goods (>1)
+kappaMax/kappaMin = capital max/min threshold share growth (0<=kappaMin<kappaMax)
 m2 = machine output (scale) in consumption-good units per period (>0)
 mu20 = initial mark-up of firms in the consumption-good sector (0-1)
 n2 = number of periods for evaluating market share in consumption-good sector (1-5)
@@ -408,7 +402,7 @@ lambda = individual intensity of discouraged workers for job searching (>0)
 omega = average number of firms employed workers apply for jobs (>0)
 omegaPreChg/omegaPosChg = avg. # of applications per worker in pre/post-change-type firms after regime change (>0)
 omegaU = average number of firms unemployed workers apply for jobs (>0)
-psi1 = share of inflation passed to wages (0-1)
+psi1 = share of inflation passed to wages (psi2 on 2010 paper) (0-1)
 psi2/psi4 = elasticity of wages to aggregate/firm-level productivity growth (>=0)
 psi3 = elasticity of wages to the unemployment rate (>=0)
 psi5 = elasticity of wages to firm's past vacancy rate (>=0)
