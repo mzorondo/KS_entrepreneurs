@@ -40,9 +40,10 @@ RESULT( ( VS( CAPSECL2, "W1" ) + VS( CONSECL2, "W2" ) +
 
 EQUATION( "dA" )
 /*
-Overall productivity (log) growth rate
+Overall productivity growth rate
 */
-RESULT( log( VS( GRANDPARENT, "A" ) + 1 ) - log( VLS( GRANDPARENT, "A", 1 ) + 1 ) )
+v[1] = VLS( GRANDPARENT, "A", 1 );
+RESULT( v[1] > 0 ? VS( GRANDPARENT, "A" ) / v[1] - 1 : 0 )
 
 
 /*========================= FINANCIAL SECTOR STATS ===========================*/
@@ -135,6 +136,13 @@ RESULT( SUMS( FINSECL2, "_TC" ) )
 
 /*======================= CAPITAL-GOOD SECTOR STATS ==========================*/
 
+EQUATION( "HCavg" )
+/*
+Number of historical clients of capital-good firms
+*/
+RESULT( AVES( CAPSECL2, "_HC" ) )
+
+
 EQUATION( "HH1" )
 /*
 Normalized Herfindahl-Hirschman index for capital-good sector
@@ -206,6 +214,13 @@ else
 	v[0] = min( v[2] / v[1], 1 );				// or calculate the regular way
 
 RESULT( v[0] )
+
+
+EQUATION( "NCavg" )
+/*
+Number of new clients of capital-good firms
+*/
+RESULT( AVES( CAPSECL2, "_NC" ) )
 
 
 EQUATION( "RD" )
@@ -502,6 +517,18 @@ EQUATION( "mu2avg" )
 Weighted average mark-up of consumption-good sector
 */
 RESULT( WHTAVES( CONSECL2, "_mu2", "_f2" ) )
+
+
+EQUATION( "nBrochAvg" )
+/*
+Average number of machine brochures available to firms in consumer-good sector
+*/
+
+v[0] = 0;
+CYCLES( CONSECL2, cur, "Firm2" )
+	v[0] += COUNTS( cur, "Broch");
+
+RESULT( v[0] / VS( CONSECL2, "F2" ) )
 
 
 EQUATION( "noWrk2" )

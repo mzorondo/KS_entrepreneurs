@@ -17,11 +17,11 @@ Positive values indicate non-economical machines but still in technical life
 Negative values represent machines out of technical life to be scrapped ASAP
 */
 
-if ( V( "_tVint" ) < T - VS( GRANDPARENT, "eta" ) )// out of technical life?
+if ( V( "_tVint" ) <= T - VS( GRANDPARENT, "eta" ) )// out of technical life?
 	END_EQUATION( - V( "_nVint" ) )				// scrap if not in use
 	
 VS( PARENT, "_supplier" );						// ensure supplier is selected
-cur = SHOOKS( HOOKS( PARENT, SUPPL ) )->up;		// pointer to new supplier
+cur = SHOOKS( HOOKS( PARENT, SUPPL ) )->up;		// pointer to supplier
 v[1] = VLS( PARENT, "_w2avg", 1 );				// average firm wage
 
 // unit cost advantage of new machines

@@ -432,6 +432,7 @@ WRITELS( cur1, "PPI0", p10, -1 );
 WRITELS( cur2, "CPI", p20, -1 );
 WRITELS( cur2, "F2", F20, -1 );
 WRITELS( cur3, "phi", phiT, -1 );
+WRITELS( cur3, "r", rT, -1 ); 
 WRITELS( cur3, "rDeb", rT, -1 );				// interest rate structure 
 WRITELS( cur3, "rRes", rT, -1 );				// to be defined later
 WRITELS( cur4, "Ls", Ls0, -1 );

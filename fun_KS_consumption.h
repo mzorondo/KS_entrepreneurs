@@ -13,7 +13,7 @@
 EQUATION( "D2" )
 /*
 Demand fulfilled by firms in consumption-good sector
-Update '_D2'
+Update '_D2', '_l2'
 */
 
 k = V( "F2" );									// number of firms
@@ -28,11 +28,12 @@ CYCLE( cur, "Firm2" )
 	f2[ j ] = VS( cur, "_f2" );					// firm market share
 	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm available supply
 	WRITES( cur, "_D2", 0 );					// demand fulfilled accumulator
+	WRITES( cur, "_l2", 0 );					// assume no unsatisfied demand
 	++j;
 }
 
 // cycle through firms until all demand is allocated or no more product to sell
-v[0] = 0;										// fulfilled demand accumulator
+v[0] = i = 0;									// fulfilled demand accumulator
 while ( v[1] > 1 )
 {
 	v[2] = j = 0;								// shares yet unallocated
@@ -58,6 +59,9 @@ while ( v[1] > 1 )
 					v[0] += sup2[ j ];			// accumulate to total demand
 					v[1] -= sup2[ j ];			// discount from desired demand
 					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
+					
+					if ( i == 0 )				// unsatisfied demand metric
+						WRITES( cur, "_l2", dem2[ j ] - sup2[ j ] );
 				}
 			}
 			else
@@ -72,6 +76,8 @@ while ( v[1] > 1 )
 			f2[ j ] /= v[2];					// rescale share remaining firms
 	else
 		break;									// nothing else to supply
+	
+	++i;
 }
 
 RESULT( v[0] )
@@ -455,12 +461,7 @@ EQUATION( "Id" )
 Total desired investment in terms of output capacity (real terms)
 Don't recompute 'SI'/'EI' at this stage, to wait for order cancellations
 */
-
-v[0] = 0;
-CYCLE( cur, "Firm2" )
-	v[0] += VS( cur, "_SI" ) + VS( cur, "_EI" );
-		
-RESULT( v[0] )	
+RESULT( SUM( "_SI" ) + SUM( "_EI" ) )	
 
 
 EQUATION( "Inom" )
