@@ -726,6 +726,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 			
 			// compute variables requiring calculation in t 
 			RECALCS( firm, "_Deb1max" );		// prudential credit limit
+			RECALCS( firm, "_NC" );				// set initial clients
 			VS( firm, "_cred1" );				// update available credit
 		}
 	}
