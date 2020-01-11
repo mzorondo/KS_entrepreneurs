@@ -181,7 +181,7 @@ Residual nominal consumption in period (forced savings in currency terms)
 */
 
 // unfilled demand=forced savings
-v[0] = ( VS( CONSECL0, "D2d" ) - VS( CONSECL0, "D2" ) ) * VS( CONSECL0, "CPI" );
+v[0] = V( "C" ) + V( "G" ) - VS( CONSECL0, "D2" ) * VS( CONSECL0, "CPI" );
 
 V( "SavAcc" );									// ensure up-to-date before
 INCR( "SavAcc", v[0] );							// updating accumulated

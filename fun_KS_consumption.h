@@ -13,44 +13,47 @@
 EQUATION( "D2" )
 /*
 Demand fulfilled by firms in consumption-good sector
-Update '_D2', '_l2'
+Update '_D2', '_D2d', '_l2'
 */
 
 k = V( "F2" );									// number of firms
-v[1] = V( "D2d" );								// real desired demand
+v[1] = ( VS( PARENT, "C" ) + VS( PARENT, "G" ) ) / V( "CPI" );// real demand
 
 // create and fill temporary share and supply vectors & initialize firm demand
-dblVecT f2( k ), sup2( k ), dem2( k );
+dblVecT f2( k ), f2adj( k ), sup2( k ), dem2( k );
 
 j = 0;
 CYCLE( cur, "Firm2" )
 {
-	f2[ j ] = VS( cur, "_f2" );					// firm market share
+	f2[ j ] = f2adj[ j ] = VS( cur, "_f2" );	// firm market share
 	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm available supply
 	WRITES( cur, "_D2", 0 );					// demand fulfilled accumulator
+	WRITES( cur, "_D2d", 0 );
 	WRITES( cur, "_l2", 0 );					// assume no unsatisfied demand
 	++j;
 }
 
 // cycle through firms until all demand is allocated or no more product to sell
 v[0] = i = 0;									// fulfilled demand accumulator
-while ( v[1] > 1 )
+while ( v[1] > 0.01 )
 {
 	v[2] = j = 0;								// shares yet unallocated
 	CYCLE( cur, "Firm2" )
 	{
-		if ( f2[ j ] > 0 )						// firm has demand to supply
+		if ( f2adj[ j ] > 0 )					// firm has demand to supply
 		{	
+			INCRS( cur, "_D2d", v[1] * f2[ j ] );// desired/potential demand	
+		
 			if ( sup2[ j ] > 0 )				// product to supply?
 			{
-				dem2[ j ] = v[1] * f2[ j ];		// firm demand allocation
+				dem2[ j ] = v[1] * f2adj[ j ];	// firm demand allocation
 			
 				if ( dem2[ j ] <= sup2[ j ] )	// can supply all demanded?
 				{
 					INCRS( cur, "_D2", dem2[ j ] );// supply all demanded
 					v[0] += dem2[ j ];			// accumulate to total demand
 					v[1] -= dem2[ j ];			// discount from desired demand
-					v[2] += f2[ j ];			// save share yet to allocate
+					v[2] += f2adj[ j ];			// save share yet to allocate
 					sup2[ j ] -= dem2[ j ];		// make supplied unavailable
 				}
 				else
@@ -58,14 +61,14 @@ while ( v[1] > 1 )
 					INCRS( cur, "_D2", sup2[ j ] );// supply all available
 					v[0] += sup2[ j ];			// accumulate to total demand
 					v[1] -= sup2[ j ];			// discount from desired demand
-					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
+					f2adj[ j ] = sup2[ j ] = 0;	// nothing else to supply
 					
 					if ( i == 0 )				// unsatisfied demand metric
 						WRITES( cur, "_l2", dem2[ j ] - sup2[ j ] );
 				}
 			}
 			else
-				f2[ j ] = 0;					// nothing else to supply
+				f2adj[ j ] = 0;					// nothing else to supply
 		}
 
 		++j;
@@ -73,7 +76,7 @@ while ( v[1] > 1 )
 	
 	if ( v[2] > 0 )								// unallocated shares remaining?
 		for ( j = 0; j < k; ++j )
-			f2[ j ] /= v[2];					// rescale share remaining firms
+			f2adj[ j ] /= v[2];					// rescale share remaining firms
 	else
 		break;									// nothing else to supply
 	
@@ -97,7 +100,6 @@ All relevant aggregate variables in sector must be computed before existing
 firms are deleted, so all active firms in period are considered
 */
 
-SUM( "_D2d" );									// desired demand before chg
 SUMS( LABSUPL1, "_B" );							// register bonuses
 UPDATE;											// ensure aggregates are computed
 
@@ -394,9 +396,9 @@ RESULT( WHTAVE( "_p2", "_f2" ) )
 
 EQUATION( "D2d" )
 /*
-Desired demand for consumption-good sector
+Desired demand for firms in consumption-good sector
 */
-RESULT( ( VS( PARENT, "C" ) + VS( PARENT, "G" ) ) / V( "CPI" ) )
+RESULT( SUM( "_D2d" ) )
 
 
 EQUATION( "D2e" )
