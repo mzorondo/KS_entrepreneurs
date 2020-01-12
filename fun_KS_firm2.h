@@ -899,6 +899,13 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_D2d" )
+/*
+Desired (potential) demand for firm in consumption-good sector
+*/
+RESULT( V( "_f2" ) * VS( PARENT, "D2d" ) )
+
+
 EQUATION( "_JO2" )
 /*
 Open job positions for a firm in consumption-good sector
@@ -1382,12 +1389,6 @@ Updated in '_Tax2'
 EQUATION_DUMMY( "_D2", "D2" )
 /*
 Demand fulfilled by firm in consumption-good sector
-Updated in 'D2'
-*/
-
-EQUATION_DUMMY( "_D2d", "D2" )
-/*
-Desired (potential) demand for firm in consumption-good sector
 Updated in 'D2'
 */
 

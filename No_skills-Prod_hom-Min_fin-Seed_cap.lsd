@@ -1054,8 +1054,8 @@ Param: b 0 n + n n	9
 Param: bChg 0 n + n n	3
 Param: chi 0 n + n n	1
 Param: d2 0 n + n n	0
-Param: e0 0 n + n n	0.5
-Param: e0Chg 0 n + n n	0.5
+Param: e0 0 n + n n	0
+Param: e0Chg 0 n + n n	0
 Param: e1 0 n + n n	1
 Param: e2 0 n + n n	1
 Param: e3 0 n + n n	1
@@ -3567,15 +3567,16 @@ END_DESCRIPTION
 Parameter_e0
 Weight of potential demand on firm expectations ("animal spirits")
 [0, 1]
+
 _INIT_
-All 1 instances equal to 0.5.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_e0Chg
 Weight of potential demand on firm expectations ("animal spirits") after regime change
 [0, 1]
 _INIT_
-All 1 instances equal to 0.5.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_e1
