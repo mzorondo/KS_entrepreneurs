@@ -231,7 +231,7 @@ while ( j > 0 && appl->size( ) > 0 )
 	const application candidate = appl->front( );
 
 	// offered wage ok (ignore very small differences)?
-	if ( ROUND( candidate.w, v[2] ) <= v[2] )
+	if ( ROUND( candidate.w, v[2], 0.01 ) <= v[2] )
 	{
 		// already employed? First quit current job
 		if ( VS( candidate.wrk, "_employed" ) )
@@ -520,7 +520,7 @@ To be called after market shares are changed in '_f1' and 'entry1exit'
 
 v[1] = SUM( "_f1" );							// add-up market shares
 
-if ( ROUND( v[1], 1 ) == 1.0 )					// ignore rounding errors
+if ( ROUND( v[1], 1, 0.001 ) == 1.0 )			// ignore rounding errors
 	END_EQUATION( v[1] );
 
 v[0] = 0;										// accumulator

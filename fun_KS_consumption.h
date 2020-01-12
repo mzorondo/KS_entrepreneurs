@@ -253,7 +253,7 @@ for ( i = 0, itw = offers->begin( ); itw != offers->end( ); ++itw )
 		v[5] = VS( candidate.wrk, "_employed" );
 		if ( ! ( v[5] && VS( candidate.wrk, "_Te" ) == 0 ) )
 		{
-			if ( ROUND( candidate.w, itw->offer ) <= itw->offer )
+			if ( ROUND( candidate.w, itw->offer, 0.01 ) <= itw->offer )
 			{
 				// already employed? First quit current job
 				if ( v[5] )
@@ -814,7 +814,7 @@ To be called after market shares are changed in '_f2' and 'entry2exit'
 
 v[1] = SUM( "_f2" );							// add-up market shares
 
-if ( ROUND( v[1], 1 ) == 1.0 )					// ignore rounding errors
+if ( ROUND( v[1], 1, 0.001 ) == 1.0 )			// ignore rounding errors
 	END_EQUATION( v[1] );
 
 v[0] = 0;										// accumulator

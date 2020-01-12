@@ -1045,7 +1045,7 @@ VS( PARENT, "D2" );								// ensure demand is allocated
 
 v[0] = CURRENT + V( "_Q2e" ) - V( "_D2" );
 
-RESULT( ROUND( v[0], 0 ) )						// avoid rounding errors on zero
+RESULT( ROUND( v[0], 0, 0.001 ) )				// avoid rounding errors on zero
 
 
 EQUATION( "_Pi2rate" )
