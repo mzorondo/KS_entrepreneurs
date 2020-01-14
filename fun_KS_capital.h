@@ -274,8 +274,8 @@ EQUATION( "A1" )
 /*
 Productivity of capital-good sector
 */
-v[1] = V( "Q1e" );
-RESULT( v[1] > 0 ? WHTAVE( "_Btau", "_Q1e" ) / v[1] : AVE( "_Btau" ) )
+V( "PPI" );										// ensure m.s. are updated
+RESULT( WHTAVE( "_Btau", "_f1" ) )
 
 
 EQUATION( "D1" )

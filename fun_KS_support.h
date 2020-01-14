@@ -607,7 +607,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 double entry_firm1( object *sector, int n, bool newInd )
 {
 	double Atau, AtauMax, AtauMin, Btau, BtauMax, BtauMin, F1, F2, L1rd, NW1, 
-		   NW10, RD, c1, f1, p1, sV, w1avg, mult, equity = 0;
+		   NW10, RD, RD0, c1, f1, p1, sV, w1avg, mult, equity = 0;
 	int ID1, IDb;
 	object *firm, *bank, *cli, 
 		   *cons = SEARCHS( sector->up, "Consumption" ), 
@@ -621,8 +621,6 @@ double entry_firm1( object *sector, int n, bool newInd )
 	double beta2 = VS( sector, "beta2" );		// upper support for imitation
 	double mu1 = VS( sector, "mu1" );			// mark-up in sector 1
 	double m1 = VS( sector, "m1" );				// worker production scale
-	double nu = VS( sector, "nu" );				// R&D share of sales
-	double n1 = VS( sector, "n1" );				// maximum time without clients
 	double x5 = VS( sector, "x5" );				// entrant upper advantage
 	
 	if ( newInd )
@@ -631,6 +629,8 @@ double entry_firm1( object *sector, int n, bool newInd )
 		F1 = n;									// initial number of firms
 		F2 = VS( cons, "F20" );					// initial of firms in sector 2
 		NW10 = VS( sector, "NW10" ); 			// initial wealth in sector 1
+		RD0 = 1 / VS( cons, "eta" ) * VS( cons, "K0" ) / VS( cons, "m2" ) * 
+			  VS( sector, "nu" ) * ( 1 + mu1 ) / m1 * F2 / F1;// initial R&D
 		f1 = 1.0 / n;							// fair share
 		sV = VS( lab, "sAvg" );					// initial worker skills
 		w1avg = 1;								// initial wage
@@ -644,6 +644,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		F1 = VS( sector, "F1" );				// current number of firms
 		F2 = VS( cons, "F2" );					// number of firms in sector 2
 		NW10 = WHTAVES( sector, "_NW1", "_f1" );// average wealth in sector 1
+		RD0 = WHTAVES( sector, "_RD", "_f1" );	// average R&D in sector 1
 		f1 = 0;									// no market share
 		sV = 1;									// worker skills
 		w1avg = VS( sector, "w1avg" );			// average wage in sector 1
@@ -688,13 +689,13 @@ double entry_firm1( object *sector, int n, bool newInd )
 		}
 		
 		// initial cost, price and net wealth to pay at least for initial R&D
-		mult = newInd ? 1 : uniform( Phi3, Phi4 );// NW multiple
 		c1 = w1avg / ( Btau * m1 );				// unit cost
 		p1 = ( 1 + mu1 ) * c1;					// unit price
-		RD = max( n1 * nu * p1 * F2 / F1, w1avg );// expected R&D initial cost 
-		L1rd = round( RD / w1avg );				// workers in R&D
-		NW1 = max( RD, mult * NW10 );			// initial cash
+		mult = newInd ? 1 : uniform( Phi3, Phi4 );// NW multiple
+		NW1 = mult * NW10;						// initial cash
 		equity += NW1 * ( 1 - Deb10ratio );		// account public entry equity
+		RD = min( mult * RD0, NW1 );			// initial R&D cost 
+		L1rd = round( RD / w1avg );				// workers in R&D
 
 		// initialize variables
 		WRITES( firm, "_ID1", ID1 );

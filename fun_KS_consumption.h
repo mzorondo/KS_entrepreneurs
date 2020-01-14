@@ -74,7 +74,7 @@ while ( v[1] > 0.01 )
 	
 	if ( v[3] > 0 )								// unallocated shares remaining?
 		for ( j = 0; j < k; ++j )
-			f2[ j ] /= v[3];					// rescale share remaining firms
+			f2[ j ] /= v[3];					// rescale remaining firms
 	else
 		break;									// nothing else to supply
 	
@@ -359,16 +359,16 @@ EQUATION( "A2" )
 /*
 Productivity of consumption-good sector
 */
-v[1] = V( "Q2e" );
-RESULT( v[1] > 0 ? WHTAVE( "_A2", "_Q2e" ) / v[1] : AVE( "_A2" ) )
+V( "CPI" );										// ensure m.s. are updated
+RESULT( WHTAVE( "_A2", "_f2" ) )
 
 
 EQUATION( "A2p" )
 /*
 Potential notional productivity of consumption-good sector
 */
-v[1] = V( "Q2" );
-RESULT( v[1] > 0 ? WHTAVE( "_A2p", "_Q2" ) / v[1] : CURRENT )
+V( "CPI" );										// ensure m.s. are updated
+RESULT( WHTAVE( "_A2p", "_f2" ) )
 
 
 EQUATION( "B2" )
