@@ -606,8 +606,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 double entry_firm1( object *sector, int n, bool newInd )
 {
-	double Atau, AtauMax, AtauMin, Btau, BtauMax, BtauMin, F1, F2, L1rd, NW1, 
-		   NW10, RD, RD0, c1, f1, p1, sV, w1avg, mult, equity = 0;
+	double Atau, AtauMax, Btau, BtauMax, F1, F2, L1rd, NW1, NW10, RD, RD0, c1, 
+		   f1, p1, sV, w1avg, mult, equity = 0;
 	int ID1, IDb;
 	object *firm, *bank, *cli, 
 		   *cons = SEARCHS( sector->up, "Consumption" ), 
@@ -625,7 +625,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 	
 	if ( newInd )
 	{
-		Atau = Btau = AtauMax = AtauMin = BtauMax = BtauMin = 1;
+		Atau = Btau = AtauMax = BtauMax = 1;
 		F1 = n;									// initial number of firms
 		F2 = VS( cons, "F20" );					// initial of firms in sector 2
 		NW10 = VS( sector, "NW10" ); 			// initial wealth in sector 1
@@ -638,9 +638,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 	else
 	{
 		AtauMax = MAXS( sector, "_Atau" );		// best machine productivity
-		AtauMin = MINS( sector, "_Atau" );		// worse machine productivity
 		BtauMax = MAXS( sector, "_Btau" );		// best productivity in sector 1
-		BtauMin = MINS( sector, "_Btau" );		// worse productivity in s. 1
 		F1 = VS( sector, "F1" );				// current number of firms
 		F2 = VS( cons, "F2" );					// number of firms in sector 2
 		NW10 = WHTAVES( sector, "_NW1", "_f1" );// average wealth in sector 1
@@ -682,10 +680,8 @@ double entry_firm1( object *sector, int n, bool newInd )
 			// initial technological (imitation from best firm)
 			Atau = beta( alpha2, beta2 );		// draw A from Beta(alpha,beta)
 			Atau *= AtauMax * ( 1 + x5 );		// fraction of top firm
-			Atau = max( Atau, AtauMin );		// bounded by the worse firm
 			Btau = beta( alpha2, beta2 );		// draw B from Beta(alpha,beta)
 			Btau *= BtauMax * ( 1 + x5 );		// fraction of top firm
-			Btau = max( Btau, BtauMin );		// bounded by the worse firm
 		}
 		
 		// initial cost, price and net wealth to pay at least for initial R&D
