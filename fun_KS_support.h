@@ -606,8 +606,8 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 
 double entry_firm1( object *sector, int n, bool newInd )
 {
-	double Atau, AtauMax, Btau, BtauMax, F1, F2, L1rd, NW1, NW10, RD, RD0, c1, 
-		   f1, p1, sV, w1avg, mult, equity = 0;
+	double Atau, AtauMax, Btau, BtauMax, L1rd, NW1, NW10, RD0, c1, f1, p1, sV, 
+		   w1avg, mult, equity = 0;
 	int ID1, IDb;
 	object *firm, *bank, *cli, 
 		   *cons = SEARCHS( sector->up, "Consumption" ), 
@@ -626,26 +626,29 @@ double entry_firm1( object *sector, int n, bool newInd )
 	if ( newInd )
 	{
 		Atau = Btau = AtauMax = BtauMax = 1;
-		F1 = n;									// initial number of firms
-		F2 = VS( cons, "F20" );					// initial of firms in sector 2
 		NW10 = VS( sector, "NW10" ); 			// initial wealth in sector 1
-		RD0 = 1 / VS( cons, "eta" ) * VS( cons, "K0" ) / VS( cons, "m2" ) * 
-			  VS( sector, "nu" ) * ( 1 + mu1 ) / m1 * F2 / F1;// initial R&D
 		f1 = 1.0 / n;							// fair share
 		sV = VS( lab, "sAvg" );					// initial worker skills
 		w1avg = 1;								// initial wage
+		
+		// initial R&D expense expectation, assuming all sector 2 firms, 
+		// 1/b replacement factor and fair share in sector 1
+		RD0 = 1 / VS( cons, "b" ) * VS( cons, "F20" ) * VS( cons, "K0" ) / 
+			  VS( cons, "m2" ) * VS( sector, "nu" ) * ( 1 + mu1 ) / m1 / n;
 	}
 	else
 	{
 		AtauMax = MAXS( sector, "_Atau" );		// best machine productivity
 		BtauMax = MAXS( sector, "_Btau" );		// best productivity in sector 1
-		F1 = VS( sector, "F1" );				// current number of firms
-		F2 = VS( cons, "F2" );					// number of firms in sector 2
-		NW10 = WHTAVES( sector, "_NW1", "_f1" );// average wealth in sector 1
-		RD0 = WHTAVES( sector, "_RD", "_f1" );	// average R&D in sector 1
+		NW10 = max( WHTAVES( sector, "_NW1", "_f1" ), VS( sector, "NW10" ) * 
+					VS( sector, "PPI" ) / VS( sector, "PPI0" ) );
 		f1 = 0;									// no market share
 		sV = 1;									// worker skills
 		w1avg = VS( sector, "w1avg" );			// average wage in sector 1
+
+		RD0 = max( 1 / VS( cons, "b" ) * VS( cons, "K" ) / VS( cons, "m2" ) * 
+				   VS( sector, "nu" ) * VS( sector, "PPI" ) / 
+				   VS( sector, "F1" ), w1avg );
 	}
 	
 	// add entrant firms (end of period, don't try to sell)
@@ -690,8 +693,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		mult = newInd ? 1 : uniform( Phi3, Phi4 );// NW multiple
 		NW1 = mult * NW10;						// initial cash
 		equity += NW1 * ( 1 - Deb10ratio );		// account public entry equity
-		RD = min( mult * RD0, NW1 );			// initial R&D cost 
-		L1rd = round( RD / w1avg );				// workers in R&D
+		L1rd = floor( RD0 / w1avg );			// workers in R&D
 
 		// initialize variables
 		WRITES( firm, "_ID1", ID1 );
@@ -702,7 +704,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 			WRITELS( firm, "_Deb1", NW1 * Deb10ratio, -1 );
 			WRITELS( firm, "_L1rd", L1rd, -1 );
 			WRITELS( firm, "_NW1", NW1, -1 );
-			WRITELS( firm, "_RD", RD, -1 );
+			WRITELS( firm, "_RD", RD0, -1 );
 			WRITELS( firm, "_f1", f1, -1 );
 			WRITELS( firm, "_qc1", 1, -1 );
 			
@@ -717,7 +719,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 			WRITES( firm, "_Deb1", NW1 * Deb10ratio );
 			WRITES( firm, "_L1rd", L1rd );
 			WRITES( firm, "_NW1", NW1 );
-			WRITES( firm, "_RD", RD );
+			WRITES( firm, "_RD", RD0 );
 			WRITES( firm, "_c1", c1 );
 			WRITES( firm, "_p1", p1 );
 			
