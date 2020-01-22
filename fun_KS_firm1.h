@@ -12,8 +12,8 @@
 
 EQUATION( "_Atau" )
 /*
-Productivity of the current vintage of machines when employed for production.
-Also updates '_Btau'.
+Productivity of the new vintage of machines when employed for production
+Also updates '_Btau'
 */
 
 double Btau = VL( "_Btau", 1 );					// previous period productivity
@@ -546,7 +546,7 @@ Updated in '_D1'
 
 EQUATION_DUMMY( "_Btau", "" )
 /*
-Productivity of labor in producing the current vintage of machines
+Productivity of labor in producing the new vintage of machines
 Updated in '_Atau'
 */
 

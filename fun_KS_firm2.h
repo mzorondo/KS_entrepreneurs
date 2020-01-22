@@ -197,16 +197,25 @@ v[3] = VS( PARENT, "m2" );						// machine output per period
 if ( v[2] < v[3] )								// no capital yet?
 	END_EQUATION( v[1] );						// no growth threshold
 
-// min rounded capital
-v[4] = ceil( ( 1 + VS( PARENT, "kappaMin" ) ) * v[2] / v[3] ) * v[3];
+v[4] = VS( PARENT, "kappaMin" );				// investment floor multiple
 
-if ( v[1] > v[4] )								// minimum capital reached?
+// min rounded capital
+v[5] = round( ( 1 + v[4] ) * v[2] / v[3] ) * v[3];
+
+if ( v[1] > v[5] )								// minimum capital reached?
 {
-	// max rounded capital
-	v[6] = ceil( ( 1 + VS( PARENT, "kappaMax" ) ) * v[2] / v[3] ) * v[3];
-	
-	v[7] = min( v[1], v[6] );					// cap desired capital, if needed
-	v[0] = max( ceil( ( v[7] - v[2] ) / v[3] ) * v[3], 0 );// rounded investment 
+	if ( v[4] > 0 )
+		v[0] = v[5] - v[2];
+	else
+	{
+		v[6] = VS( PARENT, "kappaMax" );		// investment cap multiple
+		v[7] = round( ( 1 + v[6] ) * v[2] / v[3] ) * v[3];
+		
+		if ( v[6] > 0 && v[1] > v[7] )
+			v[0] = v[7] - v[2];					// max rounded capital
+		else
+			v[0] = floor( ( v[1] - v[2] ) / v[3] ) * v[3];
+	}
 }
 else
 	v[0] = 0;									// no expansion investment
@@ -222,14 +231,9 @@ Desired capital stock of firm in consumption-good sector
 if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 	END_EQUATION( CURRENT );					// keep initially desired capital
 
-v[1] = VS( PARENT, "m2" );						// machine output per period
-
 // desired capacity with slack and utilization, based on expectations/inventories
-v[2] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
-	   VS( PARENT, "u" );
-
-// desired capital with slack, round up to m2 units
-RESULT( ceil( v[2] / v[1] ) * v[1] )
+RESULT( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) / 
+		VS( PARENT, "u" ) )
 
 
 EQUATION( "_Q2" )

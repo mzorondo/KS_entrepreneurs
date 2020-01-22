@@ -56,13 +56,13 @@ while ( v[1] > 0.01 )
 				}
 				else
 				{
+					if ( i == 0 )				// unsatisfied demand metric
+						WRITES( cur, "_l2", dem2[ j ] - sup2[ j ] );
+
 					INCRS( cur, "_D2", sup2[ j ] );// supply all available
 					v[0] += sup2[ j ];			// accumulate to total demand
 					v[2] -= sup2[ j ];			// discount from desired demand
 					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
-					
-					if ( i == 0 )				// unsatisfied demand metric
-						WRITES( cur, "_l2", dem2[ j ] - sup2[ j ] );
 				}
 			}
 			else
