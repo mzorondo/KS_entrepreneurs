@@ -789,8 +789,10 @@ double entry_firm2( object *sector, int n, bool newInd )
 	}
 	else
 	{
+		D20 = 0;								// compute later
 		Eavg = VS( sector, "Eavg" );			// average competitiveness
 		K = WHTAVES( sector, "_K", "_f2" );		// w. avg. capital in sector 2
+		N = 0;									// inventories
 		NW20 = WHTAVES( sector, "_NW2", "_f2" );// average wealth in sector 2
 		Q2u = VS( sector, "Q2u" );				// capacity utilization
 		f2 = 0;									// no market share

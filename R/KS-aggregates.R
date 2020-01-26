@@ -23,7 +23,7 @@ expVal <- c( "Fordist", "Competitive" )   # case parameter values
 firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EI", "dN", "C", "I", "Deb1", "Deb2",
+logVars <- c( "GDP", "GDPnom", "EI", "dN", "C", "I", "Deb1", "Deb2",
               "NWb", "NW1", "NW2", "S1", "S2", "A", "A2preChg",
               "A2posChg", "wAvgReal", "w2realPreChg", "w2realPosChg",
               "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb",
