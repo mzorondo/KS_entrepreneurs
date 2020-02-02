@@ -17,9 +17,14 @@ Open job positions in capital-good sector
 
 v[1] = VS( LABSUPL1, "Ls" );					// available labor force
 v[2] = V( "L1dRD" );							// R&D labor demand in sector 1
-v[3] = V( "L1d" ) - v[2];						// production labor in sector 1
+v[3] = V( "L1d" );								// production labor in sector 1
 v[4] = VS( CONSECL1, "L2d" );					// production labor in sector 2
 v[5] = COUNT( "Wrk1" ) * VS( LABSUPL1, "Lscale" );// current workers
+
+v[2] = min( v[2], v[1] );						// ignore demand over total labor
+v[3] = min( v[3], v[1] );
+
+v[3] -= v[2];									// labor used in production
 
 // split possible labor shortage proportionally up to a limit (to avoid crashes)
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
