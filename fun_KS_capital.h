@@ -444,6 +444,9 @@ Number of workers quitting jobs (not fired) in period in capital-good sector
 Updated in 'hires1' and 'hires2'
 */
 
+if ( VS( PARENT, "flagGovExp" ) < 2 )			// unemployment benefit exists?
+	END_EQUATION( 0 );
+
 v[1] = VS( LABSUPL1, "wU" );					// unemployment benefit in t
 
 i = 0;

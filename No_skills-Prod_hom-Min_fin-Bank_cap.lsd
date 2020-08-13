@@ -48,6 +48,7 @@ Label Root
 			Param: LambdaChg
 			Param: Lambda0
 			Param: NWb0
+			Param: PhiB
 			Param: Sav0
 			Param: Ut
 			Param: alphaB
@@ -791,7 +792,8 @@ Param: B 0 n + n n	10
 Param: Lambda 0 n + n n	2
 Param: LambdaChg 0 n + n n	2
 Param: Lambda0 0 n + n n	1000
-Param: NWb0 0 n + n n	1e+006
+Param: NWb0 0 n + n n	1000000
+Param: PhiB 0 n + n n	0.5
 Param: Sav0 0 n + n n	0
 Param: Ut 0 n + n n	0.05
 Param: alphaB 0 n + n n	10
@@ -941,7 +943,7 @@ Param: F10 0 n + n n	20
 Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: L1rdMax 0 n + n n	0.2
-Param: L1shortMax 0 n + n n	0.2
+Param: L1shortMax 0 n + n n	1
 Param: NW10 0 n + n n	1000
 Param: PPI0 0 n + n n	0
 Param: Phi3 0 n + n n	0.1
@@ -1920,6 +1922,14 @@ _INIT_
 All 1 instances equal to 1e+006.
 END_DESCRIPTION
 
+Parameter_PhiB
+Fraction of incumbent bank net wealth provided to bailed-out bank 
+(0<PhiB<=1)
+
+_INIT_
+All 1 instances equal to 0.5.
+END_DESCRIPTION
+
 Parameter_Sav0
 Initial consumer past savings
 Should be enough to pay for firms entry, if not it is updated to cover those costs
@@ -2868,7 +2878,7 @@ Parameter_L1shortMax
 Maximum labor shortage allowed in capital-good sector
 (0, 1)
 _INIT_
-All 1 instances equal to 0.2.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_NW10
@@ -4878,6 +4888,8 @@ END_DESCRIPTION
 
 Variable_Creal
 Real aggregated consumption
+
+_INIT_
 
 END_DESCRIPTION
 
