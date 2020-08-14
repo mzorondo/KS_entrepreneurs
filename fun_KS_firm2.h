@@ -810,12 +810,12 @@ else
 	// sort firm's candidate list according to the defined strategy
 	int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) : 
 								   VS( GRANDPARENT, "flagHireOrder2" );
-	order_applications( hOrder, & V_EXT( firm2, appl ) );
+	order_applications( hOrder, & V_EXT( firm2E, appl ) );
 
 	// search applications set (increasing wage requests) for enough workers
 	i = 0;									// workers counter
 	v[0] = 0;								// highest wage found
-	CYCLE_EXT( its, firm2, appl )			// run over enough applications
+	CYCLE_EXT( its, firm2E, appl )			// run over enough applications
 	{
 		if ( its->w > v[0] )				// new high wage request?
 			v[0] = its->w;					// i-th worker wage
@@ -863,7 +863,7 @@ wageOffer woData;
 woData.offer = v[0];
 woData.workers = VL( "_L2", 1 );
 woData.firm = p;
-EXEC_EXTS( GRANDPARENT, country, firm2wo, push_back, woData );
+EXEC_EXTS( GRANDPARENT, countryE, firm2wo, push_back, woData );
 
 RESULT( v[0] )
 

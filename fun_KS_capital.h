@@ -219,7 +219,7 @@ VS( LABSUPL1, "appl" );							// and applications are done
 v[1] = VS( LABSUPL1, "Lscale" );				// labor scaling
 
 j = ceil( V( "JO1" ) / v[1] );					// scaled open jobs in sector 1
-appLisT *appl = & V_EXTS( PARENT, country, firm1appl );
+appLisT *appl = & V_EXTS( PARENT, countryE, firm1appl );
 												// pointer to applications pool
 // get current top wage offered
 v[2] = VS( CONSECL1, "w2oMax" );

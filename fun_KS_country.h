@@ -323,16 +323,16 @@ Initialize the K+S country object. It is run only once per country.
 PARAMETER;										// execute only once per country
 
 // create the new country as an extension to current 'Country' object
-ADDEXT_INIT( country );
+ADDEXT_INIT( countryE );
 
 // country-level pointers to speed-up the access to individual containers
-WRITE_EXT( country, capSec, SEARCH( "Capital" ) );
-WRITE_EXT( country, conSec, SEARCH( "Consumption" ) );
-WRITE_EXT( country, finSec, SEARCH( "Financial" ) );
-WRITE_EXT( country, labSup, SEARCH( "Labor" ) );
-WRITE_EXT( country, macSta, SEARCH( "Mac" ) );
-WRITE_EXT( country, secSta, SEARCH( "Sec" ) );
-WRITE_EXT( country, labSta, SEARCH( "Lab" ) );
+WRITE_EXT( countryE, capSec, SEARCH( "Capital" ) );
+WRITE_EXT( countryE, conSec, SEARCH( "Consumption" ) );
+WRITE_EXT( countryE, finSec, SEARCH( "Financial" ) );
+WRITE_EXT( countryE, labSup, SEARCH( "Labor" ) );
+WRITE_EXT( countryE, macSta, SEARCH( "Mac" ) );
+WRITE_EXT( countryE, secSta, SEARCH( "Sec" ) );
+WRITE_EXT( countryE, labSta, SEARCH( "Lab" ) );
 
 // pointer shortcuts the access to individual market containers
 cur1 = CAPSECL0;
@@ -410,10 +410,10 @@ double sV0 = ( V( "flagWorkerLBU" ) == 0 || V( "flagWorkerLBU" ) == 2 ) ?
 			 1 : VS( cur4, "sigma" );			// initial vintage skills
 
 // reserve space for country-level non-initialized vectors
-EXEC_EXT( country, firm2ptr, reserve, F2max );	// sector 2 firm objects
-EXEC_EXT( country, firm2wgtd, reserve, F2max );
-EXEC_EXT( country, bankPtr, reserve, B );		// bank objects
-EXEC_EXT( country, bankWgtd, reserve, B );
+EXEC_EXT( countryE, firm2ptr, reserve, F2max );	// sector 2 firm objects
+EXEC_EXT( countryE, firm2wgtd, reserve, F2max );
+EXEC_EXT( countryE, bankPtr, reserve, B );		// bank objects
+EXEC_EXT( countryE, bankWgtd, reserve, B );
 
 // reset serial ID counters for dynamic objects
 WRITES( cur1, "lastID1", 0 );

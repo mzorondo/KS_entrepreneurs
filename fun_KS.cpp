@@ -200,8 +200,8 @@ void close_sim( void )
 	{
 		CYCLES( cur, cur1, "Consumption" )
 			CYCLES( cur1, cur2, "Firm2" )		// free Firm2 extensions
-				DELETE_EXTS( cur2, firm2 );
+				DELETE_EXTS( cur2, firm2E );
 
-		DELETE_EXTS( cur, country );			// reclaim allocated memory
+		DELETE_EXTS( cur, countryE );			// reclaim allocated memory
 	}
 }

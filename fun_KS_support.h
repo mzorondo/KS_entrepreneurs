@@ -275,7 +275,7 @@ void quit_worker( object *worker )
 	double Lscale = VS( worker->up, "Lscale" );	// labor scaling
 	
 	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
-		INCRS( V_EXTS( worker->up->up, country, capSec ), "quits1", Lscale );
+		INCRS( V_EXTS( worker->up->up, countryE, capSec ), "quits1", Lscale );
 	else										// no: assume sector 2
 		INCRS( HOOKS( worker, FWRK )->up, "_quits2", Lscale );
 	
@@ -294,7 +294,7 @@ void move_worker( object *worker, object *vint, bool vint_learn )
 	if ( vint_learn )							// learning-by-vintage mode?
 	{											// worker has public skills
 		IDv = VS( vint, "_IDvint" );
-		sV = V_EXTS( vint->up->up, country, vintProd[ IDv ].sVp );
+		sV = V_EXTS( vint->up->up, countryE, vintProd[ IDv ].sVp );
 	}
 	else
 		sV = 1;
@@ -517,7 +517,7 @@ double fire_workers( object *firm, int mode, double xsCap, double *redCap )
 	object *cyccur, *wrk, *worker;
 	
 	object *cnt = firm->up->up;					// pointers to objects
-	object *lab = V_EXTS( cnt, country, labSup );
+	object *lab = V_EXTS( cnt, countryE, labSup );
 	
 	int i = 0;									// fired workers counter
 	int Tp = VS( lab, "Tp" );					// time for protected workers
@@ -663,7 +663,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 		
 		// select associated bank and create hooks to/from it
 		IDb = VS( fin, "pickBank" );			// draw bank
-		bank = V_EXTS( sector->up, country, bankPtr [ IDb - 1 ] );// bank object
+		bank = V_EXTS( sector->up, countryE, bankPtr [ IDb - 1 ] );// bank object
 		WRITES( firm, "_bank1", IDb );
 		WRITE_HOOKS( firm, BANK, bank );		
 		cli = ADDOBJS( bank, "Cli1" );			// add to bank client list
@@ -707,8 +707,8 @@ double entry_firm1( object *sector, int n, bool newInd )
 			WRITELS( firm, "_qc1", 1, -1 );
 			
 			// initialize the map of vintage productivity and skills
-			WRITE_EXTS( sector->up, country, vintProd[ VNT( T - 1, ID1 ) ].sVp, sV );
-			WRITE_EXTS( sector->up, country, vintProd[ VNT( T - 1, ID1 ) ].sVavg, sV );
+			WRITE_EXTS( sector->up, countryE, vintProd[ VNT( T - 1, ID1 ) ].sVp, sV );
+			WRITE_EXTS( sector->up, countryE, vintProd[ VNT( T - 1, ID1 ) ].sVavg, sV );
 		}
 		else
 		{
@@ -815,13 +815,13 @@ double entry_firm2( object *sector, int n, bool newInd )
 			firm = ADDOBJS( sector, "Firm2" );
 		
 		ADDHOOKS( firm, FIRM2HK );				// add object hooks
-		ADDEXTS( firm, firm2 );					// allocate extended data
+		ADDEXTS( firm, firm2E );				// allocate extended data
 		vint = SEARCHS( firm, "Vint" );			// remove empty vintage instance		
 		DELETE( vint );
 		
 		// select associated bank and create hooks to/from it
 		IDb = VS( fin, "pickBank" );			// draw bank
-		bank = V_EXTS( sector->up, country, bankPtr[ IDb - 1 ] );// bank object
+		bank = V_EXTS( sector->up, countryE, bankPtr[ IDb - 1 ] );// bank object
 		WRITES( firm, "_bank2", IDb );
 		WRITE_HOOKS( firm, BANK, bank );
 		cli = ADDOBJS( bank, "Cli2" );			// add to bank client list
@@ -983,8 +983,9 @@ double exit_firm2( object *firm, double *firesAcc )
 		DELETE( SHOOKS( firm1 ) );				// delete from firm client list
 	
 	// update firm map before removing LSD object
-	EXEC_EXTS( firm->up->up, country, firm2map, erase, ( int ) VS( firm, "_ID2" ) );
-		
+	EXEC_EXTS( firm->up->up, countryE, firm2map, erase, ( int ) VS( firm, "_ID2" ) );
+	
+	DELETE_EXTS( firm, firm2E );
 	DELETE( firm );
 
 	return max( liqVal, 0 );					// liquidation credit, if any
