@@ -110,7 +110,7 @@ applData.w = v[5] = V( "_wR" );
 applData.s = v[6] = V( "_s" );
 applData.ws = v[5] / v[6]; 
 applData.Te = VL( "_Te", 1 );
-applData.wrk = p;
+applData.wrk = THIS;
 
 // apply to sector 1 queue
 EXEC_EXTS( GRANDPARENT, countryE, firm1appl, push_back, applData );
@@ -303,7 +303,8 @@ else
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
 	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[5] = VLS( CONSECL2, "dCPIb", 1 );			// inflation variation
+	v[17] = VS( FINSECL2, "piT" );				// expected inflation
+	v[5] = VLS( CONSECL2, "dCPIb", 1 );			// current inflation
 	v[6] = VLS( GRANDPARENT, "dAb", 1 );		// general productivity variat.
 	v[7] = VLS( PARENT, "dUeB", 1 );			// unemployment variation
 	
@@ -332,7 +333,7 @@ else
 		v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
 
 	// adjust wage by composite index
-	v[9] = 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
+	v[9] = 1 + v[17] + v[1] * ( v[5] - v[17] ) + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
 	v[0] = CURRENT * v[9];
 	
 	// labor sharing mode? (applicable only in sector 2, for non-entrants)
@@ -499,7 +500,7 @@ EQUATION( "_dQb" )
 Notional production (bounded) rate of change of worker
 Used for wages adjustment only
 */
-RESULT( mov_avg_bound( p, "_Q", VS( GRANDPARENT, "mLim" ) ) )
+RESULT( mov_avg_bound( THIS, "_Q", VS( GRANDPARENT, "mLim" ) ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
