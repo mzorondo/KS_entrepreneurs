@@ -622,11 +622,11 @@ double entry_firm1( object *sector, int n, bool newInd )
 	
 	if ( newInd )
 	{
-		Atau = Btau = AtauMax = BtauMax = 1;
+		Atau = Btau = AtauMax = BtauMax = INIPROD;// initial productivity
 		NW10 = VS( sector, "NW10" ); 			// initial wealth in sector 1
 		f1 = 1.0 / n;							// fair share
 		sV = VS( lab, "sAvg" );					// initial worker skills
-		w1avg = 1;								// initial wage
+		w1avg = INIWAGE;						// initial notional wage
 		
 		// initial demand expectation, assuming all sector 2 firms, 
 		// 1/eta replacement factor and fair share in sector 1
@@ -784,7 +784,7 @@ double entry_firm2( object *sector, int n, bool newInd )
 		life2cycle = 3;							// start as incumbent
 		q2 = 1;									// initial quality
 		t2ent = 0;								// entered before t=1
-		w2avg = w2realAvg = 1;					// initial wage
+		w2avg = w2realAvg = INIWAGE;			// initial notional wage
 	}
 	else
 	{
