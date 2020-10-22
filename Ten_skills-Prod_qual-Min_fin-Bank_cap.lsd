@@ -3033,9 +3033,11 @@ _INIT_
 END_DESCRIPTION
 
 Variable_A1
-Productivity of capital-good sector
+Labor productivity of capital-good sector
+
 _INIT_
 All 1 instances equal to 1.
+
 END_DESCRIPTION
 
 Variable_D1
@@ -4606,9 +4608,11 @@ _INIT_
 END_DESCRIPTION
 
 Parameter__Avint
-Machine vintage notional productivity
+Machine vintage notional labor productivity
+
 _INIT_
 All 200 instances equal to 1.
+
 END_DESCRIPTION
 
 Parameter__IDvint
@@ -4643,9 +4647,11 @@ All 200 instances equal to 0.
 END_DESCRIPTION
 
 Variable__AeVint
-Effective productivity of vintage
+Effective machine-level labor productivity of vintage
+
 _INIT_
 All 200 instances equal to 1.
+
 END_DESCRIPTION
 
 Variable__Qvint
@@ -4935,31 +4941,36 @@ _INIT_
 END_DESCRIPTION
 
 Variable_A2posChg
-Weighted average productivity of post-change firms in consumption-good sector
+Machine-level weighted-average labor productivity of post-change firms in consumption-good sector
+
 _INIT_
 
 END_DESCRIPTION
 
 Variable_A2preChg
-Weighted average  productivity of pre-change firms in consumption-good sector
+Machine-level weighted-average labor productivity of pre-change firms in consumption-good sector
+
 _INIT_
 
 END_DESCRIPTION
 
 Variable_A2sd
-Standard deviation of productivity in consumption-good sector
+Standard deviation of machine-level log labor productivity of firms in consumption-good sector
+
 _INIT_
 
 END_DESCRIPTION
 
 Variable_A2sdPosChg
-Standard deviation of log productivity of post-change firms in consumption-good sector
+Standard deviation of machine-level log labor productivity of post-change firms in consumption-good sector
+
 _INIT_
 
 END_DESCRIPTION
 
 Variable_A2sdPreChg
-Standard deviation of log productivity of pre-change firms in consumption-good sector
+Standard deviation of machine-level log labor productivity of pre-change firms in consumption-good sector
+
 _INIT_
 
 END_DESCRIPTION

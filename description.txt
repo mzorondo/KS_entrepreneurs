@@ -1,4 +1,4 @@
-Labor- and finance-augmented K+S Model (version 5.1.1)
+Labor- and finance-augmented K+S Model (version 5.1.2)
 ======================================================
 
 This version copyright by Marcelo C. Pereira.

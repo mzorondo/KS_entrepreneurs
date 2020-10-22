@@ -723,7 +723,7 @@ RESULT( v[4] / VS( CONSECL2, "CPI" ) )
 
 EQUATION( "_A2e" )
 /*
-Effective productivity of firm in consumption-good sector
+Machine-level effective productivity of firm in consumption-good sector
 */
 i = V( "_L2" );
 RESULT( i > 0 ? V( "_Q2e" ) / i : CURRENT )

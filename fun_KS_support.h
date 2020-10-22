@@ -622,7 +622,7 @@ double entry_firm1( object *sector, int n, bool newInd )
 	
 	if ( newInd )
 	{
-		Atau = Btau = AtauMax = BtauMax = INIPROD;// initial productivity
+		Atau = Btau = AtauMax = BtauMax = INIPROD;// initial productivities
 		NW10 = VS( sector, "NW10" ); 			// initial wealth in sector 1
 		f1 = 1.0 / n;							// fair share
 		sV = VS( lab, "sAvg" );					// initial worker skills
@@ -759,20 +759,21 @@ double entry_firm2( object *sector, int n, bool newInd )
 	double u = VS( sector, "u" );				// desired capital utilization
 	double sV = VS( lab, "sAvg" );				// initial worker skills
 	int TregChg = VS( PARENTS( sector ), "TregChg" );// time for regime change
+	int eta = VS( sector, "eta" );				// technical life of machines
 
 	if ( newInd )
 	{
 		double K0 = VS( sector, "K0" );			// initial capital in sector 2
 		double mu1 = VS( cap, "mu1" );			// mark-up in sector 1
 		double m1 = VS( cap, "m1" );			// worker output per period
+		double p10 = ( 1 + mu1 ) * INIWAGE / ( INIPROD * m1 );// mach. price
 		double phi = VS( fin, "phi" );			// unemployment benefit rate
-		double p10 = ( 1 + mu1 ) / m1;			// initial price of machines
-		double SIr0 = n * ceil( K0 / m2 ) / VS( sector, "eta");// subst. r. inv.
+		double SIr0 = n * ceil( K0 / m2 ) / eta;// substitution real investment
 		double RD0 = VS( cap, "nu" ) * SIr0 * p10;// initial R&D expense
-		
-		// fair share of initial steady state demand
-		D20 = ( ( SIr0 / m1 + RD0 ) * ( 1 - phi ) + VS( lab, "Ls0" ) * phi ) / 
-			  ( mu20 + phi ) / n;
+
+		D20 = ( ( SIr0 * INIWAGE / ( INIPROD * m1 ) + RD0 ) * ( 1 - phi ) + 
+				VS( lab, "Ls0" ) * INIWAGE * phi ) / 
+			  ( mu20 + phi ) * ( INIWAGE / INIPROD ) / n;// share of s.s. demand
 		Eavg = ( VS( sector, "omega1" ) + VS( sector, "omega2" ) + 
 				 VS( sector, "omega3" ) ) / 2;	// initial competitiveness
 		K = K0;									// initial capital in sector 2
