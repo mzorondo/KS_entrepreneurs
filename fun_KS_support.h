@@ -158,7 +158,7 @@ void add_vintage( object *firm, double nMach, bool newInd )
 	
 	// distribute machine ages at t=1 to spread initial technical substitution
 	if ( T == 1 )
-		_tVint = T - ( uniform( 1, VS( PARENTS( firm ), "eta" ) ) + 1 );
+		_tVint = T - ( uniform_int( 1, VS( PARENTS( firm ), "eta" ) ) + 1 );
 	else
 		_tVint = T;
 		
