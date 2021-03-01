@@ -11,9 +11,9 @@
 #******************************************************************
 
 folder   <- "data"                    # data files folder
-baseName <- "Sim1"                    # data files base name (same as .lsd file)
-nExp <- 1                             # number of experiments
-iniDrop <- 0                          # initial time steps to drop from analysis (0=none)
+baseName <- "Sim"                     # data files base name (same as .lsd file)
+nExp <- 2                             # number of experiments
+iniDrop <- 0                          # initial time steps to drop (0=none)
 nKeep <- -1                           # number of time steps to keep (-1=all)
 cores <- 0                            # maximum number of cores to allocate (0=all)
 savDat <- TRUE                        # save processed data files and re-use if available?
@@ -102,10 +102,12 @@ library( parallel, verbose = FALSE, quietly = TRUE )
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
   if( nExp > 1 ) {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, exper, "_[0-9]+.res" ),
+    myFiles <- list.files( path = folder,
+                           pattern = paste0( baseName, exper, "_[0-9]+.res" ),
                            full.names = TRUE )
   } else {
-    myFiles <- list.files( path = folder, pattern = paste0( baseName, "_[0-9]+.res" ),
+    myFiles <- list.files( path = folder,
+                           pattern = paste0( baseName, "_[0-9]+.res" ),
                            full.names = TRUE )
   }
 
@@ -261,6 +263,7 @@ invisible( gc( verbose = FALSE ) )
 
 bCase     <- 1      # experiment to be used as base case
 CI        <- 0.95   # desired confidence interval
+nBins     <- 15     # number of bins to use in histograms
 warmUpPlot<- 100    # number of "warm-up" runs for plots
 nTplot    <- -1     # last period to consider for plots (-1=all)
 warmUpStat<- 300    # warm-up runs to evaluate all statistics
@@ -279,7 +282,7 @@ crisisRun <- 0      # the crisis case to be plotted (0=auto)
 crisesPlt <- TRUE   # plot all the crisis plots in a separate pdf file?
 
 repName   <- ""     # report files base name (if "" same baseName)
-transMk   <- 100 #-1     # regime transition mark after warm-up (-1:none)
+transMk   <- 100    # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
 plotCols  <- 1  	  # number of plots per column in a page
@@ -313,10 +316,10 @@ if( ! exists( "log0", mode = "function" ) ||
 }
 
 # remove warnings for support functions and saved data
-# !diagnostics suppress = mc, nTsteps, nKeep, nVar, nSize
-# !diagnostics suppress = log0, t.test0, bkfilter, hpfilter, adf.test
-# !diagnostics suppress = textplot, colSds, plot_recovery, plot_bpf
-# !diagnostics suppress = time_plots, box_plots
+# !diagnostics suppress = mc, nTsteps, nKeep, nVar, nSize, log0, t.test0
+# !diagnostics suppress = bkfilter, hpfilter, adf.test, abind, textplot, colSds
+# !diagnostics suppress = plot_recovery, plot_bpf, plot_histo, corr_table
+# !diagnostics suppress = growth_stats, corr_struct, time_plots, box_plots
 
 
 # ==== Support stuff ====
@@ -378,7 +381,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
   }
 
   #
-  # ====== MC PLOTS GENERATION ======
+  # ====== Experiment comparison plots & statistics ======
   #
 
   cat( "\nProcessing experiments and generating reports...\n")
