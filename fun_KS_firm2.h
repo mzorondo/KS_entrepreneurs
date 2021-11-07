@@ -243,7 +243,10 @@ else
 		v[9] = v[6] - v[3];						// desired credit
 
 		if ( v[0] == 0 )
+		{
+			v[7] = v[3];						// keep cash
 			v[8] = 0;							// no finance
+		}
 		else
 		{
 			v[6] = v[0] * v[4];					// reduced production cost
