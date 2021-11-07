@@ -1383,7 +1383,7 @@ plot_xy <- function( x, y, quant = 0.25, xlab = "",
 plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
                            xlab = "", ylab = "", tit = "", subtit = "" ) {
 
-  y <- log0( x[ mask ] )    # log GDP series
+  y <- log0( x[ mask ] )    # log series
 
   yMin <- min( y, na.rm = TRUE )
   yMax <- max( y, na.rm = TRUE )
@@ -1418,7 +1418,7 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
            type = "l", lty = "dotted" )
   }
 
-  # replot GDP curve
+  # replot curve
   lines( x = mask - warm, y = y )
 
   # plot regime transition mark

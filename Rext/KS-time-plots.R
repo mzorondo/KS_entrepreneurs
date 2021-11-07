@@ -18,35 +18,35 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   # select data to plot
   for( k in 1 : nExp ){
     # MC averages
-    exps[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] ),
-                         log0( Adata[[ k ]]$I[ TmaskPlot ] ),
-                         log0( Adata[[ k ]]$D2[ TmaskPlot ] ) )
+    exps[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] ),
+                         log0( Adata[[ k ]]$Ireal[ TmaskPlot ] ),
+                         log0( Adata[[ k ]]$Creal[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( log0( mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                        log0( mdata[[ k ]]$I[ TmaskPlot ] ),
-                        log0( mdata[[ k ]]$D2[ TmaskPlot ] ) )
-    max[[ k ]] <- list( log0( Mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                        log0( Mdata[[ k ]]$I[ TmaskPlot ] ),
-                        log0( Mdata[[ k ]]$D2[ TmaskPlot ] ) )
+    min[[ k ]] <- list( log0( mdata[[ k ]]$GDPreal[ TmaskPlot ] ),
+                        log0( mdata[[ k ]]$Ireal[ TmaskPlot ] ),
+                        log0( mdata[[ k ]]$Creal[ TmaskPlot ] ) )
+    max[[ k ]] <- list( log0( Mdata[[ k ]]$GDPreal[ TmaskPlot ] ),
+                        log0( Mdata[[ k ]]$Ireal[ TmaskPlot ] ),
+                        log0( Mdata[[ k ]]$Creal[ TmaskPlot ] ) )
     # MC confidence interval
-    lo[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] -
+    lo[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] -
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
-                       log0( Adata[[ k ]]$I[ TmaskPlot ] -
+                               Sdata[[ k ]]$GDPreal[ TmaskPlot ] / sqrt( nSize ) ),
+                       log0( Adata[[ k ]]$Ireal[ TmaskPlot ] -
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
-                       log0( Adata[[ k ]]$D2[ TmaskPlot ] -
+                               Sdata[[ k ]]$Ireal[ TmaskPlot ] / sqrt( nSize ) ),
+                       log0( Adata[[ k ]]$Creal[ TmaskPlot ] -
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$D2[ TmaskPlot ]  / sqrt( nSize ) ) )
-    hi[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] +
+                               Sdata[[ k ]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
+    hi[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] +
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
-                       log0( Adata[[ k ]]$I[ TmaskPlot ] +
+                               Sdata[[ k ]]$GDPreal[ TmaskPlot ] / sqrt( nSize ) ),
+                       log0( Adata[[ k ]]$Ireal[ TmaskPlot ] +
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$I[ TmaskPlot ] / sqrt( nSize ) ),
-                       log0( Adata[[ k ]]$D2[ TmaskPlot ] +
+                               Sdata[[ k ]]$Ireal[ TmaskPlot ] / sqrt( nSize ) ),
+                       log0( Adata[[ k ]]$Creal[ TmaskPlot ] +
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$D2[ TmaskPlot ]  / sqrt( nSize ) ) )
+                               Sdata[[ k ]]$Creal[ TmaskPlot ]  / sqrt( nSize ) ) )
   }
 
   plot_lists( exps, min, max, lo, hi, leg = legends, mrk = transMk, col = colors,
@@ -63,33 +63,33 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   for( k in 1 : nExp ) {
 
     # create the GDP @ 100% utilization series
-    Sgdp100 <- sqrt( Sdata[[ k ]]$GDP ^ 2 + Sdata[[ k ]]$Q2u ^ 2 ) # very crude approximation
+    Sgdp100 <- sqrt( Sdata[[ k ]]$GDPreal ^ 2 + Sdata[[ k ]]$Q2u ^ 2 ) # very crude approximation
     Agdp100 <- vector( "numeric", length = nTsteps )
     for( i in 1 : nTsteps ) {
       if( is.finite( Adata[[ k ]]$Q2u[ i ] ) && Adata[[ k ]]$Q2u[ i ] != 0 )
-        Agdp100[ i ] <- Adata[[ k ]]$GDP[ i ] / Adata[[ k ]]$Q2u[ i ]
+        Agdp100[ i ] <- Adata[[ k ]]$GDPreal[ i ] / Adata[[ k ]]$Q2u[ i ]
       else
         Agdp100[ i ] <- NA
     }
     # MC averages
-    exps[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] ),
+    exps[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] ),
                          log0( Agdp100[ TmaskPlot ] ) )
     # minimum and maximum MC runs
-    min[[ k ]] <- list( log0( mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                        log0( mdata[[ k ]]$GDP[ TmaskPlot ] ) )
-    max[[ k ]] <- list( log0( Mdata[[ k ]]$GDP[ TmaskPlot ] ),
-                        log0( Mdata[[ k ]]$GDP[ TmaskPlot ] /
+    min[[ k ]] <- list( log0( mdata[[ k ]]$GDPreal[ TmaskPlot ] ),
+                        log0( mdata[[ k ]]$GDPreal[ TmaskPlot ] ) )
+    max[[ k ]] <- list( log0( Mdata[[ k ]]$GDPreal[ TmaskPlot ] ),
+                        log0( Mdata[[ k ]]$GDPreal[ TmaskPlot ] /
                                 min( Adata[[ k ]]$Q2u[ TmaskPlot ], na.rm = TRUE ) ) )
     # MC confidence interval
-    lo[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] -
+    lo[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] -
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                               Sdata[[ k ]]$GDPreal[ TmaskPlot ] / sqrt( nSize ) ),
                        log0( Agdp100[ TmaskPlot ] -
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
                                Sgdp100[ TmaskPlot ] / sqrt( nSize ) ) )
-    hi[[ k ]] <- list( log0( Adata[[ k ]]$GDP[ TmaskPlot ] +
+    hi[[ k ]] <- list( log0( Adata[[ k ]]$GDPreal[ TmaskPlot ] +
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
-                               Sdata[[ k ]]$GDP[ TmaskPlot ] / sqrt( nSize ) ),
+                               Sdata[[ k ]]$GDPreal[ TmaskPlot ] / sqrt( nSize ) ),
                        log0( Agdp100[ TmaskPlot ] +
                                qnorm( 1 - ( 1 - CI ) / 2 ) *
                                Sgdp100[ TmaskPlot ] / sqrt( nSize ) ) )
@@ -485,13 +485,13 @@ time_plots <- function( mcData, Adata, mdata, Mdata, Sdata, nExp, nSize, nTsteps
   exps <- min <- max <- lo <- hi <- list( )
   # select data to plot
   for( k in 1 : nExp ){
-    SBreal <- Sdata[[ k ]]$B2 / Adata[[ k ]]$CPI
+    SBreal <- Sdata[[ k ]]$Bon2 / Adata[[ k ]]$CPI
     ABreal <- MBreal <- mBreal <- vector( "numeric", length = nTsteps )
     for( i in 1 : nTsteps ) {
       if( is.finite( Adata[[ k ]]$CPI[ i ] ) && Adata[[ k ]]$CPI[ i ] != 0 ) {
-        ABreal[ i ] <- Adata[[ k ]]$B2[ i ] / Adata[[ k ]]$CPI[ i ]
-        MBreal[ i ] <- Mdata[[ k ]]$B2[ i ] / Adata[[ k ]]$CPI[ i ]
-        mBreal[ i ] <- mdata[[ k ]]$B2[ i ] / Adata[[ k ]]$CPI[ i ]
+        ABreal[ i ] <- Adata[[ k ]]$Bon2[ i ] / Adata[[ k ]]$CPI[ i ]
+        MBreal[ i ] <- Mdata[[ k ]]$Bon2[ i ] / Adata[[ k ]]$CPI[ i ]
+        mBreal[ i ] <- mdata[[ k ]]$Bon2[ i ] / Adata[[ k ]]$CPI[ i ]
       } else {
         ABreal[ i ] <- NA
         MBreal[ i ] <- NA

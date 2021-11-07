@@ -37,8 +37,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
         if(i == 1) {
           temp[ i - warmUpStat, j ] <- 0
         }else
-          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDP", j ] ) -
-                                          log0( mcData[[ k ]][ i - 1, "GDP", j ] ) )
+          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
+                                          log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
     # Remove +/-infinite values and replace by +/-1
     temp[ is.infinite( temp ) ] <- sign( temp[ is.infinite( temp ) ] )
     x <- colMeans( temp, na.rm = TRUE )
@@ -58,8 +58,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
         if(i == 1) {
           temp[ i - warmUpStat, j ] <- 0
         } else
-          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDP", j ] ) -
-                                          log0( mcData[[ k ]][ i - 1, "GDP", j ] ) )
+          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
+                                          log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
     # Remove +/-infinite values and replace by +/-1
     temp[ is.infinite( temp ) ] <- sign( temp[ is.infinite( temp ) ] )
     x <- colSds( temp, na.rm = TRUE )
@@ -80,8 +80,8 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
           temp[ i - warmUpStat, j ] <- 0
         }
         else{
-          if( log0( mcData[[ k ]][ i, "GDP", j ] ) -
-              log0( mcData[[ k ]][ i - 1, "GDP", j ] ) < -0.03){
+          if( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
+              log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) < -0.03){
             temp[ i - warmUpStat, j ] <- 1
           }
           else{
@@ -414,7 +414,7 @@ box_plots <- function( mcData, nExp, nSize, TmaxStat, TmaskStat, warmUpStat,
     stat <- stat + 1
     names[[ stat ]] <- "Bonus to wage ratio"
     units[[ stat ]] <- "Average bonuses over wages in sector 2"
-    temp <- mcData[[ k ]][ TmaskStat, "B2", ] / mcData[[ k ]][ TmaskStat, "W2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Bon2", ] / mcData[[ k ]][ TmaskStat, "W2", ]
     temp[ ! is.finite( temp ) ] <- NA
     x <- colMeans( temp, na.rm = TRUE )
     bPlotStats <- boxplot.stats( x, coef = bPlotCoef )

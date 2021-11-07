@@ -126,11 +126,11 @@ if( ! exists( "plot_norm", mode = "function" ) )             # already loaded?
 # ==== Aggregated variables to use ====
 
 # Aggregated variables to use
-logVars <- c( "GDP", "EI", "dN", "Cr", "I", "Deb1", "Deb2",
+logVars <- c( "GDPreal", "EI", "dN", "Creal", "Ireal", "Deb1", "Deb2",
               "NWb", "NW1", "NW2", "S1", "S2", "A", "A2preChg",
               "A2posChg", "wAvg", "wAvgReal", "w2realPreChg", "w2realPosChg",
               "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb", "TC",
-              "Loans", "Bda", "W1", "W2", "B2" )
+              "Loans", "Bda", "W1", "W2", "Bon2" )
 aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dA", "F1", "F2",
                                 "entry1", "entry2", "exit1", "exit2", "f2posChg",
                                 "HH1", "HH2", "imi", "inn", "mu2avg", "r",
@@ -218,14 +218,14 @@ eval.vars <- function( data, vars ) {
       for( i in 2 : tsteps ) {
         if( recovery ) {                                        # in a recovery?
           preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
-          if( data[ i, "GDP" ] >= preCrisisGDP ) {              # recovery is over?
+          if( data[ i, "GDPreal" ] >= preCrisisGDP ) {              # recovery is over?
             recovery <- FALSE
             if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
               recTime <- append( recTime, i - timeCrisis )
               recCost <- append( recCost, costCrisis )
             }
           } else {                                              # recovery not over
-            gap <- preCrisisGDP - data[ i, "GDP" ]              # update recovery statistics
+            gap <- preCrisisGDP - data[ i, "GDPreal" ]              # update recovery statistics
             costCrisis <- costCrisis + gap
           }
         }
@@ -233,7 +233,7 @@ eval.vars <- function( data, vars ) {
           recovery <- TRUE
           timeCrisis <- i
           costCrisis <- 0
-          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDP" ] )
+          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDPreal" ] )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
         }
       }

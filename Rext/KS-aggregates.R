@@ -23,11 +23,11 @@ expVal <- c( "Old", "New" )   # case parameter values
 firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Aggregated variables to use
-logVars <- c( "GDP", "GDPnom", "EI", "dN", "D2", "I", "Deb1", "Deb2",
+logVars <- c( "GDPreal", "GDPnom", "EI", "dN", "Creal", "Ireal", "Deb1", "Deb2",
               "NWb", "NW1", "NW2", "S1", "S2", "A", "A2preChg",
               "A2posChg", "wAvgReal", "w2realPreChg", "w2realPosChg",
               "G", "Gbail", "Gtrain", "Tax", "Deb", "Def", "BadDeb",
-              "TC", "Loans", "W1", "W2", "B2" )
+              "TC", "Loans", "W1", "W2", "Bon2" )
 aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "dA", "F1", "F2",
                                 "entry1", "entry2", "exit1", "exit2", "f2posChg",
                                 "HH1", "HH2", "imi", "inn", "mu2avg", "r",
@@ -417,8 +417,8 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ---- Bandpass filtered GDP, consumption and investment cycles graphic ----
     #
 
-    plot_bpf( list( log0( Adata[[ k ]]$GDP ), log0( Adata[[ k ]]$D2 ),
-                    log0( Adata[[ k ]]$I ), log0( Adata[[ k ]]$A ) ),
+    plot_bpf( list( log0( Adata[[ k ]]$GDPreal ), log0( Adata[[ k ]]$Creal ),
+                    log0( Adata[[ k ]]$Ireal ), log0( Adata[[ k ]]$A ) ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               mrk = transMk, col = colors, lty = lTypes,
               leg = c("GDP", "Consumption", "Investment", "Productivity" ),
@@ -444,7 +444,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     # ---- Bandpass filtered GDP and net entry ----
     #
 
-    plot_bpf( list( log0( Adata[[ k ]]$GDP ), Adata[[ k ]]$entry2 - Adata[[ k ]]$exit2 ),
+    plot_bpf( list( log0( Adata[[ k ]]$GDPreal ), Adata[[ k ]]$entry2 - Adata[[ k ]]$exit2 ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               mrk = transMk, resc = c( 0.5, NA ), col = colors, lty = lTypes,
               leg = c( "GDP", "Net entry (sector 2)" ),
@@ -460,12 +460,12 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     for( j in 1 : nSize ){  # Execute for every Monte Carlo run
 
       # Monte carlo average growth rates
-      gdp.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "GDP", j ] ) -
-                          log0( mcData[[ k ]][ warmUpStat + 1, "GDP", j ] ) ) / TmaxStat
-      cReal.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "D2", j ] ) -
-                            log0( mcData[[ k ]][ warmUpStat + 1, "D2", j ] ) ) / TmaxStat
-      iR.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "I", j ] ) -
-                         log0( mcData[[ k ]][ warmUpStat + 1, "I", j ] ) ) / TmaxStat
+      gdp.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "GDPreal", j ] ) -
+                          log0( mcData[[ k ]][ warmUpStat + 1, "GDPreal", j ] ) ) / TmaxStat
+      cReal.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "Creal", j ] ) -
+                            log0( mcData[[ k ]][ warmUpStat + 1, "Creal", j ] ) ) / TmaxStat
+      iR.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "Ireal", j ] ) -
+                         log0( mcData[[ k ]][ warmUpStat + 1, "Ireal", j ] ) ) / TmaxStat
       A.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "A", j ] ) -
                          log0( mcData[[ k ]][ warmUpStat + 1, "A", j ] ) ) / TmaxStat
       wAvgReal.growth[ j ] <- ( log0( mcData[[ k ]][ nTstat, "wAvgReal", j ] ) -
@@ -476,9 +476,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                          log0( mcData[[ k ]][ warmUpStat + 1, "TeAvg", j ] ) ) / TmaxStat
 
       # Apply Baxter-King filter to the series
-      gdp.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "GDP", j ] ), pl = lowP, pu = highP, nfix = bpfK )
-      cReal.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "D2", j ] ), pl = lowP, pu = highP, nfix = bpfK )
-      iR.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "I", j ] ), pl = lowP, pu = highP, nfix = bpfK )
+      gdp.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "GDPreal", j ] ), pl = lowP, pu = highP, nfix = bpfK )
+      cReal.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "Creal", j ] ), pl = lowP, pu = highP, nfix = bpfK )
+      iR.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "Ireal", j ] ), pl = lowP, pu = highP, nfix = bpfK )
       A.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "A", j ] ), pl = lowP, pu = highP, nfix = bpfK )
       wAvgReal.bpf <- bkfilter( log0( mcData[[ k ]][ TmaskStat, "wAvgReal", j ] ), pl = lowP, pu = highP, nfix = bpfK )
       sT.bpf <- bkfilter( mcData[[ k ]][ TmaskStat, "sTavg", j ], pl = lowP, pu = highP, nfix = bpfK )
@@ -504,11 +504,11 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
                                 pl = lowP, pu = highP, nfix = bpfK )
 
       # Augmented Dickey-Fuller tests for unit roots
-      gdp.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "GDP", j ] ) )
+      gdp.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "GDPreal", j ] ) )
       gdp.bpf.adf[[ j ]] <- adf.test(gdp.bpf$cycle[ TmaskBpf, 1 ] )
-      cReal.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "D2", j ] ) )
+      cReal.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "Creal", j ] ) )
       cReal.bpf.adf[[ j ]] <- adf.test(cReal.bpf$cycle[ TmaskBpf, 1 ] )
-      iR.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "I", j ] ) )
+      iR.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "Ireal", j ] ) )
       iR.bpf.adf[[ j ]] <- adf.test( iR.bpf$cycle[ TmaskBpf, 1 ] )
       A.adf[[ j ]] <- adf.test( log0( mcData[[ k ]][ TmaskStat, "A", j ] ) )
       A.bpf.adf[[ j ]] <- adf.test( A.bpf$cycle[ TmaskBpf, 1 ] )
@@ -899,7 +899,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
       for( i in TmaskStat ) {
         if( recovery ) {                                              # in a recovery?
           preCrisisGDP <- preCrisisGDP + gTrend                       # update pre crisis trend
-          if( log( mcData[[ k ]][ i, "GDP", j ] ) >= preCrisisGDP ) { # recovery is over?
+          if( log( mcData[[ k ]][ i, "GDPreal", j ] ) >= preCrisisGDP ) { # recovery is over?
             recovery <- FALSE
             if( i - timeCrisis > crisisLen ) { # record only crisis lasting longer than x periods
               recStart <- append( recStart, timeCrisis )
@@ -908,7 +908,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
               recCost <- append( recCost, costCrisis )
             }
           } else {                                                    # recovery not over
-            gap <- preCrisisGDP - log( mcData[[ k ]][ i, "GDP", j ] ) # update recovery statistics
+            gap <- preCrisisGDP - log( mcData[[ k ]][ i, "GDPreal", j ] ) # update recovery statistics
             depthCrisis <- max( depthCrisis, gap )
             costCrisis <- costCrisis + gap
           }
@@ -917,9 +917,9 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
           recovery <- TRUE
           timeCrisis <- i
           depthCrisis <- costCrisis <- 0
-          preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ), "GDP", j ] ) )
+          preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ), "GDPreal", j ] ) )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
-          depthCrisis <- costCrisis <- preCrisisGDP - log( mcData[[ k ]][ i, "GDP", j ] )
+          depthCrisis <- costCrisis <- preCrisisGDP - log( mcData[[ k ]][ i, "GDPreal", j ] )
         }
       }
 
@@ -1002,7 +1002,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
     if( j == 0 )                                        # no crisis?
       j <- 1                                            # pick first
 
-    plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "dGDP", j ],
+    plot_recovery( mcData[[ k ]][ , "GDPreal", j ], mcData[[ k ]][ , "dGDP", j ],
                    mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                    strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                    per = crisisPre, xlab = "Time", ylab = "Log GDP",
@@ -1049,7 +1049,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
 
     for( k in 1 : nExp )                                  # for each experiment
       for( j in 1 : nSize )                               # for each MC case
-        plot_recovery( mcData[[ k ]][ , "GDP", j ], mcData[[ k ]][ , "dGDP", j ],
+        plot_recovery( mcData[[ k ]][ , "GDPreal", j ], mcData[[ k ]][ , "dGDP", j ],
                        mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                        strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                        per = crisisPre, xlab = "Time", ylab = "Log GDP",

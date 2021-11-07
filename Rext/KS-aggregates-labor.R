@@ -21,7 +21,7 @@ savDat <- TRUE                        # save processed data files and re-use if 
 expVal <- c( "Fordist", "Competitive" )   # case parameter values
 
 # Aggregated variables to use
-logVars <- c( "GDP", "A", "wAvg", "wAvgReal" )
+logVars <- c( "GDPreal", "A", "wAvg", "wAvgReal" )
 aggrVars <- append( logVars, c( "dGDP", "Ls", "U", "V", "Lent", "Lexit",
                                 "TuAvg" ) )
 
@@ -393,7 +393,7 @@ tryCatch({    # enter error handling mode so PDF can be closed in case of error/
         temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
       # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mc[ TmaskStat, "GDP", j ] )
+      series <- log0( mc[ TmaskStat, "GDPreal", j ] )
       trend <- hpfilter( series, smoothing ) $ trend
       temp.series[ 10, 1 ] <- 0
       for( i in 2 : TmaxStat )

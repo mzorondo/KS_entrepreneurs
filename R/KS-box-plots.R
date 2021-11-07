@@ -54,8 +54,8 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
         if( i == 1 ) {
           temp[ i - warmUpStat, j ] <- 0
         } else {
-          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDP", j ] ) -
-                                           log0( mcData[[ k ]][ i - 1, "GDP", j ] ) )
+          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
+                                           log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
         }
 
     # Remove +/-infinite values and replace by +/-1
@@ -74,8 +74,8 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
         if( i == 1 ){
           temp[ i - warmUpStat, j ] <- 0
         } else {
-          if( log0( mcData[[ k ]][ i, "GDP", j ] ) -
-              log0( mcData[[ k ]][ i - 1, "GDP", j ] ) < -0.03 ){
+          if( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
+              log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) < -0.03 ){
             temp[ i - warmUpStat, j ] <- 1
           } else {
             temp[ i - warmUpStat, j ] <- 0
@@ -178,7 +178,7 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Wage spread",
                      ylab = "Standard deviation of log wage" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "B2", ] / mcData[[ k ]][ TmaskStat, "W2", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Bon2", ] / mcData[[ k ]][ TmaskStat, "W2", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Bonus to wage ratio",
