@@ -3,7 +3,7 @@
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 
-	VERSION: 5.1.2 - Full LSD version
+	VERSION: 5.1.3 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
 	It contains only the scheduling equations 'runCountry' and 'timeStep',
