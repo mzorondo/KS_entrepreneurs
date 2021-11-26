@@ -255,7 +255,7 @@ for( k in 1 : nExp ) { # Experiment k
               labVar = "Log real gross domestic product",
               leg = paste( csT ) )
 
-  plot_histo( csT, mcData[[ k ]][ , "A", ], log = 3, bins = nBins,
+  plot_histo( csT, mcData[[ k ]][ , "A", ], log = 1, bins = nBins,
               tit = paste( "Productivity distribution (",
                            legends[ k ], ")" ),
               subtit = paste( "( mean at dotted line / cross sections at (",
@@ -264,7 +264,7 @@ for( k in 1 : nExp ) { # Experiment k
               labVar = "Relative log labor productivity",
               leg = paste( csT ) )
 
-  plot_histo( csT, mcData[[ k ]][ , "wAvgReal", ], log = 3, bins = nBins,
+  plot_histo( csT, mcData[[ k ]][ , "wAvgReal", ], log = 1, bins = nBins,
               tit = paste( "Real wage distribution (",
                            legends[ k ], ")" ),
               subtit = paste( "( mean at dotted line / cross sections at (",

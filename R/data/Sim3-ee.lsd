@@ -50,6 +50,7 @@ Label Root
 				Var: _TaxB
 				Var: _fB
 				Var: _iB
+				Var: _iDb
 
 			}
 
@@ -109,6 +110,7 @@ Label Root
 			Var: Res
 			Var: TaxB
 			Var: iB
+			Var: iDb
 			Var: r
 			Var: rBonds
 			Var: rD
@@ -263,6 +265,7 @@ Label Root
 				Var: _c1
 				Var: _f1
 				Var: _i1
+				Var: _iD1
 				Var: _imi
 				Var: _inn
 				Var: _p1
@@ -335,6 +338,7 @@ Label Root
 			Var: fires1
 			Var: hires1
 			Var: i1
+			Var: iD1
 			Var: imi
 			Var: inn
 			Var: p1avg
@@ -447,6 +451,7 @@ Label Root
 				Var: _fires2
 				Var: _hires2
 				Var: _i2
+				Var: _iD2
 				Var: _l2
 				Var: _life2cycle
 				Var: _mu2
@@ -560,6 +565,7 @@ Label Root
 			Var: fires2
 			Var: hires2
 			Var: i2
+			Var: iD2
 			Var: l2avg
 			Var: l2max
 			Var: l2min
@@ -930,6 +936,7 @@ Var: PiCB 0 s + n n
 Var: Res 1 s + n n	0
 Var: TaxB 1 n + n n	0
 Var: iB 0 s + n n
+Var: iDb 0 s + n n
 Var: r 1 s + n n	0
 Var: rBonds 1 s + n n	0
 Var: rD 1 s + n n	0
@@ -963,6 +970,7 @@ Var: _TC2free 0 n + n n
 Var: _TaxB 0 n + n n
 Var: _fB 1 n + n n	0
 Var: _iB 0 n + n n
+Var: _iDb 0 n + n n
 
 Object: Cli1 C	1
 Param: __ID1 0 n + n n	0
@@ -1115,6 +1123,7 @@ Var: dA1b 1 s + n n	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
 Var: i1 0 s + n n
+Var: iD1 0 n + n n
 Var: imi 0 s + n n
 Var: inn 0 s + n n
 Var: p1avg 1 s + n n	0
@@ -1158,6 +1167,7 @@ Var: _W1 1 n + n n	0
 Var: _c1 0 n + n n
 Var: _f1 1 n + n n	0
 Var: _i1 0 n + n n
+Var: _iD1 0 n + n n
 Var: _imi 0 n + n n
 Var: _inn 0 n + n n
 Var: _p1 1 n + n n	0
@@ -1270,6 +1280,7 @@ Var: f2posChg 0 s + n p
 Var: fires2 0 s + n n
 Var: hires2 0 s + n n
 Var: i2 0 s + n n
+Var: iD2 0 n + n n
 Var: l2avg 0 s + n n
 Var: l2max 1 n + n n	0
 Var: l2min 1 n + n n	0
@@ -1343,10 +1354,11 @@ Var: _c2e 0 n + n n
 Var: _dA2b 1 n + n n	0
 Var: _dNnom 0 n + n n
 Var: _dQ2d 0 n + n n
-Var: _f2 2 n + n N	0	0
+Var: _f2 4 n + n N	0	0	0	0
 Var: _fires2 0 n + n N
 Var: _hires2 0 n + n n
 Var: _i2 0 n + n n
+Var: _iD2 0 n + n n
 Var: _l2 1 n + n n	0
 Var: _life2cycle 0 n + n n
 Var: _mu2 1 n + n n	0
@@ -2418,6 +2430,10 @@ Variable_iB
 Interest on loans received by financial sector
 END_DESCRIPTION
 
+Variable_iDb
+Interest on deposits paid by financial sector
+END_DESCRIPTION
+
 Variable_r
 Prime interest rate set by central bank
 Defined according to Taylor rule
@@ -2589,6 +2605,10 @@ END_DESCRIPTION
 
 Variable__iB
 Bank interest income from loans
+END_DESCRIPTION
+
+Variable__iDb
+Bank interest payments from deposits
 END_DESCRIPTION
 
 Object_Cli1
@@ -3454,6 +3474,10 @@ Variable_i1
 Interest paid by capital-good sector
 END_DESCRIPTION
 
+Variable_iD1
+Interest received from deposits by capital-good sector
+END_DESCRIPTION
+
 Variable_imi
 Rate of firms successfully imitating in capital-good sector
 END_DESCRIPTION
@@ -3661,6 +3685,10 @@ END_DESCRIPTION
 
 Variable__i1
 Interest paid by firm in capital-good sector
+END_DESCRIPTION
+
+Variable__iD1
+Interest received from deposits by firm in capital-good sector
 END_DESCRIPTION
 
 Variable__imi
@@ -4282,6 +4310,10 @@ Variable_i2
 Interest paid by consumption-good sector
 END_DESCRIPTION
 
+Variable_iD2
+Interest received from deposits by consumption-good sector
+END_DESCRIPTION
+
 Variable_l2avg
 Weighted average unfilled demand in consumption-good sector
 END_DESCRIPTION
@@ -4650,6 +4682,10 @@ END_DESCRIPTION
 
 Variable__i2
 Interest paid by firm in consumption-good sector
+END_DESCRIPTION
+
+Variable__iD2
+Interest received from deposits by firm in consumption-good sector
 END_DESCRIPTION
 
 Variable__l2

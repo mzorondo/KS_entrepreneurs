@@ -17,12 +17,19 @@ bad debt (loans in default) and total bank assets
 */
 
 // losses with bad debt, discarding negative losses (proceedings)
-v[1] = max( VL( "_BadDeb1", 1 ) + VL( "_BadDeb1", 1 ), 0 );
+v[1] = VL( "_BadDeb1", 1 ) + VL( "_BadDeb1", 1 );
 
 v[2] = VL( "_Loans", 1 ) + VL( "_BondsB", 1 ) +	// bank assets
 	   VL( "_Res", 1 ) + VL( "_ExRes", 1 );
 
 RESULT( v[2] > 0 ? v[1] / v[2] : 0 )
+
+
+EQUATION( "_DivB" )
+/*
+Dividends to pay by bank
+*/
+RESULT( max( VS( PARENT, "dB" ) * ( V( "_PiB" ) - V( "_TaxB" ) ), 0 ) )
 
 
 EQUATION( "_ExRes" )
@@ -206,7 +213,7 @@ Bank interest income from loans
 v[1] = VLS( PARENT, "rDeb", 1 );				// interest on debt
 v[2] = VS( PARENT, "kConst" );					// interest scaling
 
-// compute the firm-specific interest expense
+// compute the firm-specific interest income
 v[0] = 0;										// interest accumulator
 CYCLE( cur, "Cli1" )							// sector 1
 {
@@ -298,13 +305,6 @@ CYCLE( cur, "Cli2" )							// sector 2 deposits
 RESULT( max( v[0], 0 ) )
 
 
-EQUATION( "_DivB" )
-/*
-Dividends to pay by bank
-*/
-RESULT( max( VS( PARENT, "dB" ) * ( V( "_PiB" ) - V( "_TaxB" ) ), 0 ) )
-
-
 EQUATION( "_Loans" )
 /*
 Bank loans (non-defaulted)
@@ -329,10 +329,10 @@ EQUATION( "_PiB" )
 /*
 Bank gross profits (losses) before dividends/taxes
 */
-RESULT( V( "_iB" ) + VLS( PARENT, "rRes", 1 ) * VL( "_Res", 1 ) +
+RESULT( V( "_iB" ) - V( "_iDb" ) +
+		VLS( PARENT, "rRes", 1 ) * VL( "_Res", 1 ) +
 		VLS( PARENT, "rBonds", 1 ) * VL( "_BondsB", 1 ) -
 		VLS( PARENT, "r", 1 ) * VL( "_LoansCB", 1 ) -
-		VLS( PARENT, "rD", 1 ) * VL( "_Depo", 1 ) -
 		VL( "_BadDeb1", 1 ) - VL( "_BadDeb2", 1 ) )
 
 
@@ -355,6 +355,22 @@ EQUATION( "_fB" )
 Bank effective market share (in number of customers)
 */
 RESULT( V( "_Cl" ) / VS( PARENT, "Cl" ) )
+
+
+EQUATION( "_iDb" )
+/*
+Bank interest payments from deposits
+*/
+
+v[0] = V( "_fD" ) * VLS( GRANDPARENT, "SavAcc", 1 );// workers deposits
+
+CYCLE( cur, "Cli1" )							// sector 1 deposits
+	v[0] += max( VLS( SHOOKS( cur ), "_NW1", 1 ), 0 );
+
+CYCLE( cur, "Cli2" )							// sector 2 deposits
+	v[0] += max( VLS( SHOOKS( cur ), "_NW2", 1 ), 0 );
+
+RESULT( VLS( PARENT, "rD", 1 ) * v[0] )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

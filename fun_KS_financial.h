@@ -20,7 +20,7 @@ v[1] = VS( PARENT, "Def" );						// public deficit
 v[2] = VL( "DepoG", 1 );						// government deposits at c.b.
 v[3] = ( VL( "BondsB", 1 ) + VL( "BondsCB", 1 ) ) / V( "thetaBonds" );
 												// bonds maturing in period
-												
+
 if ( v[1] + v[3] < v[2] )						// no new bonds to supply?
 {
 	v[0] = 0;									// no bond issue
@@ -45,9 +45,9 @@ Interest rate set by the central bank (prime rate)
 v[0] = CURRENT;									// last period rate
 v[1] = V( "rAdj" );								// rate adjustment step
 
-// Taylor rule (with bound to prevent increasing unemployment when below target)
+// Taylor rule
 v[2] = V( "rT" ) + V( "gammaPi" ) * ( VLS( CONSECL1, "dCPIb", 1 ) - V( "piT" ) ) +
-	   V( "gammaU" ) * min( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ), 0 );
+	   V( "gammaU" ) * ( V( "Ut" ) - VLS( LABSUPL1, "Ue", 1 ) );
 
 // smooth rate adjustment
 if ( abs( v[2] - v[0] ) > 2 * v[1] )
@@ -154,7 +154,7 @@ Total sovereign bonds (residual) stock hold by central bank
 Central bank absorbs all outstanding bonds issued
 */
 V( "NWb" );										// ensure bank demand is done
-RESULT( ROUND( CURRENT * ( 1 - 1 / V( "thetaBonds" ) ) + V( "BS" ) - V( "BD" ), 
+RESULT( ROUND( CURRENT * ( 1 - 1 / V( "thetaBonds" ) ) + V( "BS" ) - V( "BD" ),
 			   0, 0.001 ) )
 
 
@@ -254,6 +254,13 @@ EQUATION( "iB" )
 Interest on loans received by financial sector
 */
 RESULT( SUM( "_iB" ) )
+
+
+EQUATION( "iDb" )
+/*
+Interest on deposits paid by financial sector
+*/
+RESULT( SUM( "_iDb" ) )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

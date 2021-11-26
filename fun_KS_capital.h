@@ -110,7 +110,7 @@ CYCLE_SAFE( cur, "Firm1" )
 			if ( VS( cur, "_NW1" ) < 0 )		// count bankruptcies
 				++v[6];
 
-			exit_firm1( var, cur );				// del obj & collect liq. value
+			exit_firm( var, cur, NULL );		// del obj & collect liq. value
 		}
 		else
 			if ( h == 0 && i == k )				// best firm must get new equity
@@ -479,6 +479,13 @@ EQUATION( "i1" )
 Interest paid by capital-good sector
 */
 RESULT( SUM( "_i1" ) )
+
+
+EQUATION( "iD1" )
+/*
+Interest received from deposits by capital-good sector
+*/
+RESULT( SUM( "_iD1" ) )
 
 
 EQUATION( "imi" )

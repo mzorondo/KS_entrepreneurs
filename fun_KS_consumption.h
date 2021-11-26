@@ -167,7 +167,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
 				++v[6];
 
-			exit_firm2( var, cur, & v[2] );		// del obj & collect liq. val.
+			exit_firm( var, cur, & v[2] );		// del obj & collect liq. val.
 		}
 		else
 			if ( h == 0 && i == k )				// best firm must get new equity
@@ -711,6 +711,13 @@ EQUATION( "i2" )
 Interest paid by consumption-good sector
 */
 RESULT( SUM( "_i2" ) )
+
+
+EQUATION( "iD2" )
+/*
+Interest received from deposits by consumption-good sector
+*/
+RESULT( SUM( "_iD2" ) )
 
 
 EQUATION( "l2avg" )

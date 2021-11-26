@@ -147,13 +147,6 @@ Real (in initial prices terms) aggregated consumption
 RESULT( VS( CONSECL0, "Q2e" ) * VS( CONSECL0, "pC0" ) )
 
 
-EQUATION( "Div" )
-/*
-Total dividends paid by firms and banks
-*/
-RESULT( VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" ) )
-
-
 EQUATION( "Deb" )
 /*
 Accumulated (gross) government debt
@@ -192,6 +185,13 @@ Government primary deficit on GDP ratio
 RESULT( V( "DefP" ) / V( "GDPnom" ) )
 
 
+EQUATION( "Div" )
+/*
+Total dividends paid by firms and banks
+*/
+RESULT( VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" ) )
+
+
 EQUATION( "Eq" )
 /*
 Total firm equity hold by workers/households
@@ -203,7 +203,7 @@ EQUATION( "GDPreal" )
 /*
 Real (in initial prices terms) gross domestic product
 */
-RESULT( VS( CONSECL0, "Ireal" ) + V( "Creal" ) )
+RESULT( max( VS( CONSECL0, "Ireal" ) + V( "Creal" ), 1 ) )
 
 
 EQUATION( "GDPnom" )
@@ -232,7 +232,7 @@ EQUATION( "Tax" )
 /*
 Government tax income
 */
-RESULT( VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" ) + VS( FINSECL0, "TaxB" ) + 
+RESULT( VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" ) + VS( FINSECL0, "TaxB" ) +
 		VS( LABSUPL0, "TaxW" ) + V( "TaxDiv" ) )
 
 
@@ -271,7 +271,7 @@ EQUATION( "dGDP" )
 /*
 Gross domestic product (log) growth rate
 */
-RESULT( T > 1 ? log( V( "GDPreal" ) + 1 ) - log( VL( "GDPreal", 1 ) + 1 ) : 0 )
+RESULT( T > 1 ? log( V( "GDPreal" ) ) - log( VL( "GDPreal", 1 ) ) : 0 )
 
 
 EQUATION( "entryExit" )
@@ -293,7 +293,7 @@ v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 RECALC( "Eq" );									// total equity after exit/entry
 RECALC( "cEntry" );								// new equity after exit/entry
 RECALC( "cExit" );								// returned equity from exits
-RECALCS( FINSECL0, "BadDeb" );					// bad debt
+RECALCS( FINSECL0, "BadDeb" );					// bad debt update after exits
 
 VS( FINSECL0, "cScores" );						// set the credit pecking order
 
@@ -379,6 +379,7 @@ Initialize the K+S country object. It is run only once per country.
 */
 
 PARAMETER;										// execute only once per country
+V( "regChg" );									// enforce change even at t=1
 
 // create the new country as an extension to current 'Country' object
 ADDEXT_INIT( countryE );
@@ -471,7 +472,6 @@ double c10 = INIWAGE / ( Btau0 * m1 );			// initial cost in sector 1
 double c20 = INIWAGE / INIPROD;					// initial cost in sector 2
 double p10 = ( 1 + mu1 ) * c10;					// initial price sector 1
 double p20 = ( 1 + mu20 ) * c20;				// initial price sector 2
-
 double trW = V( "flagTax" ) > 0 ? V( "tr" ) : 0;// tax rate on wages
 double K0 = Ls0 * INIWAGE / p20;				// full employment K required
 double D10 = K0 / ( m2 * eta );					// initial demand for sector 1
@@ -546,10 +546,8 @@ CYCLES( cur3, cur, "Bank" )
 	WRITES( cur, "_IDb", k );
 	WRITES( cur, "_fD", j );
 
-	cur5 = SEARCHS( cur, "Cli1" );				// remove empty client instances
-	cur6 = SEARCHS( cur, "Cli2" );
-	DELETE( cur5 );
-	DELETE( cur6 );
+	DELETE( SEARCHS( cur, "Cli1" ) );			// remove empty client instances
+	DELETE( SEARCHS( cur, "Cli2" ) );
 
 	++k;
 }
@@ -580,12 +578,9 @@ CYCLES( cur4, cur, "Worker" )
 }
 
 // create firms' objects and set initial values
-cur = SEARCHS( cur1, "Firm1" );					// remove empty firm instance
-DELETE( cur );
-cur = SEARCHS( cur1, "Wrk1" );					// remove empty worker instance
-DELETE( cur );
-cur = SEARCHS( cur2, "Firm2" );					// remove empty firm instance
-DELETE( cur );
+DELETE( SEARCHS( cur1, "Firm1" ) );				// remove empty instances
+DELETE( SEARCHS( cur2, "Firm2" ) );
+DELETE( SEARCHS( cur1, "Wrk1" ) );
 
 v[1] = entry_firm1( var, cur1, F10, true );		// add capital-good firms
 INIT_TSEARCHTS( cur1, "Firm1", F10 );			// prepare turbo search indexing

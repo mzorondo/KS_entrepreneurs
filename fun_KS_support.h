@@ -62,82 +62,193 @@ bool rank_desc_NWtoS( firmRank e1, firmRank e2 )
 }
 
 
-// update firm debt in equation '_Q1', '_Tax1'
+// set initial bank for entrant in equations 'entry1exit', 'entry2exit'
 
-void update_debt1( object *firm, double desired, double loan )
+const char *bankPar[ ] = { "_bank1", "_bank2" },
+		   *CliObj[ ] = { "Cli1", "Cli2" },
+		   *__IDpar[ ] = { "__ID1","__ID2" };
+
+object *set_bank( object *firm, int firmID )
 {
-	double newDebt;
+	int _IDb, sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
+	object *bank, *cli, *fin = SEARCHS( GRANDPARENTS( firm ), "Financial" );
 
-	if ( desired > 0 )							// ignore loan repayment
-	{
-		INCRS( firm, "_CD1", desired );			// desired credit
-		INCRS( firm, "_CD1c", desired - loan );	// credit constraint
-		INCRS( firm, "_CS1", loan );			// supplied credit
-	}
+	_IDb = VS( fin, "pickBank" );				// draw initial preferred bank
+	bank = V_EXTS( GRANDPARENTS( firm ), countryE, bankPtr[ _IDb - 1 ] );
+	WRITES( firm, bankPar[ sec ], _IDb );		// save bank ID
+	WRITE_HOOKS( firm, BANK, bank );
 
-	if ( loan != 0 )
-	{
-		newDebt = INCRS( firm, "_Deb1", loan );	// increment firm's debt stock
-		if ( newDebt < 0.001 )
-			WRITES( firm, "_Deb1", 0 );			// write-off very small debt
+	cli = ADDOBJS( bank, CliObj[ sec ] );		// add to bank client list
+	WRITES( cli, __IDpar[ sec ], firmID );		// update object
+	WRITE_SHOOKS( cli, firm );					// pointer back to client
+	WRITE_HOOKS( firm, BCLIENT, cli );			// pointer to bank client list
 
-		object *bank = HOOKS( firm, BANK );		// firm's bank
-		double TC1free = VS( bank, "_TC1free" );// available credit firm's bank
-
-		// if credit limit active, adjust bank's available credit
-		if ( TC1free > -0.1 )
-			WRITES( bank, "_TC1free", max( TC1free - loan, 0 ) );
-	}
+	return HOOKS( firm, BCLIENT );				// bank client list obj
 }
 
 
-// update firm debt in equations '_Q2', '_EI', '_SI', '_Tax2'
+// update firm debt in equations '_Q1', '_Tax1', '_Q2', '_EI', '_SI', '_Tax2'
 
-void update_debt2( object *firm, double desired, double loan )
+const char *_CDvar[ ] = { "_CD1", "_CD2" },
+		   *_CDcVar[ ] = { "_CD1c", "_CD2c" },
+		   *_CSvar[ ] = { "_CS1", "_CS2" },
+		   *_DebVar[ ] = { "_Deb1", "_Deb2" },
+		   *_NWvar[ ] = { "_NW1", "_NW2" },
+		   *_TCfreeVar[ ] = { "_TC1free", "_TC2free" };
+
+double update_debt( object *firm, double desired, double loan )
 {
-	double newDebt;
+	double Deb, TCfree;
+	object *bank;
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
 
 	if ( desired > 0 )							// ignore loan repayment
 	{
-		INCRS( firm, "_CD2", desired );			// desired credit
-		INCRS( firm, "_CD2c", desired - loan );	// credit constraint
-		INCRS( firm, "_CS2", loan );			// supplied credit
+		INCRS( firm, _CDvar[ sec ], desired );	// desired credit
+		INCRS( firm, _CDcVar[ sec ], desired - loan );// credit constraint
+		INCRS( firm, _CSvar[ sec ], loan );		// supplied credit
 	}
 
+	Deb = VS( firm, _DebVar[ sec ] );
+
+	// take new loan/repay debt from/to bank
 	if ( loan != 0 )
 	{
-		newDebt = INCRS( firm, "_Deb2", loan );	// increment firm's debt stock
-		if ( newDebt < 0.001 )
-			WRITES( firm, "_Deb2", 0 );			// write-off very small debt
+		if ( Deb + loan < 0.001 )				// write-off small debt?
+			Deb = WRITES( firm, _DebVar[ sec ], 0 );
+		else
+			Deb = INCRS( firm, _DebVar[ sec ], loan );
 
-		object *bank = HOOKS( firm, BANK );		// firm's bank
-		double TC2free = VS( bank, "_TC2free" );// available credit at firm's bank
+		bank = HOOKS( firm, BANK );				// firm's bank
 
 		// if credit limit active, adjust bank's available credit
-		if ( TC2free > -0.1 )
-			WRITES( bank, "_TC2free", max( TC2free - loan, 0 ) );
+		TCfree = VS( bank, _TCfreeVar[ sec ] );	// available credit firm's bank
+		if ( TCfree > -0.1 )
+			WRITES( bank, _TCfreeVar[ sec ], max( TCfree - loan, 0 ) );
 	}
+
+	return Deb;
+}
+
+
+// update firm deposits in equations '_Q1', '_Tax1', '_Q2', '_EI', '_SI', '_Tax2'
+
+double update_depo( object *firm, double depo, bool incr )
+{
+	double NW;
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
+
+	// update total firm net worth (deposits)
+	if ( incr )
+	{
+		NW = VS( firm, _NWvar[ sec ] );
+
+		if ( depo != 0 )
+			NW = INCRS( firm, _NWvar[ sec ], depo );
+	}
+	else
+		NW = WRITES( firm, _NWvar[ sec ], depo );
+
+	return NW;
+}
+
+
+// manage firm cash flow in equations '_Tax1', '_Tax2'
+
+const char *_CIvar[ ] = { "", "_CI" },
+		   *_CSaVar[ ] = { "_CS1a", "_CS2a" },
+		   *_DivVar[ ] = { "_Div1", "_Div2" },
+		   *_NWpVar[ ] = { "_NW1p", "_NW2p" };
+
+double cash_flow( object *firm, double profit, double tax )
+{
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 :
+			  strcmp( NAMES( firm ), "Firm2" ) == 0 ? 1 : 2;
+	object *fin = SEARCHS( GRANDPARENTS( firm ), "Financial" );
+
+	double bonus = ( sec == 1 ) ? VLS( firm, "_Bon2", 1 ) : 0;// worker bonus
+	double dividends = VLS( firm, _DivVar[ sec ], 1 );// shareholder dividends
+	double cashFree = profit - tax - bonus - dividends;// final free cash flow
+
+	if ( sec > 0 )
+		VS( firm, _CIvar[ sec ] );				// ensure canc. invest. reimbursed
+
+	double provision = ( sec < 2 ) ? VS( firm, _NWpVar[ sec ] ) : 0;// prod. cost
+	double depo = update_depo( firm, provision, true );// current bank deposits
+
+	if ( cashFree < 0 )							// must finance losses?
+	{
+		if ( depo >= - cashFree )				// deposits cover losses?
+			update_depo( firm, cashFree, true );// draw from deposits
+		else
+		{
+			double credAvb = VS( firm, _CSaVar[ sec ] );// available credit
+			double credDes = - cashFree - depo;	// desired credit
+
+			update_debt( firm, credDes, credDes );// finance all in any case
+
+			if ( credAvb >= credDes )			// could finance losses?
+				update_depo( firm, 0, false );	// keep going with zero deposits
+			else
+				update_depo( firm, -1e-6, false );// let negative NW (bankruptcy)
+		}
+	}
+	else										// pay debt with available cash
+	{
+		double repayDes = VS( firm, _DebVar[ sec ] ) * VS( fin, "deltaB" );
+												// desired debt repayment
+		if ( repayDes > 0 )						// something to repay?
+		{
+			if ( cashFree > repayDes )			// can repay desired and more
+			{
+				update_debt( firm, 0, - repayDes );// repay up to desired
+				update_depo( firm, cashFree - repayDes, true );// keep the rest
+			}
+			else
+				update_debt( firm, 0, - cashFree );// repay what is possible
+		}
+		else
+			update_depo( firm, cashFree, true );// just keep all
+	}
+
+	return cashFree;
 }
 
 
 /*================== CAPITAL MANAGEMENT SUPPORT C FUNCTIONS ==================*/
 
-// send machine brochure to consumption-good client firm in equation '_NC'
+// send machine brochure to consumption-good client firm in equations '_NC',
+// '_supplier'
 
-object *send_brochure( int supplID, object *suppl, int clientID, object *client )
+object *send_brochure( object *suppl, object *client )
 {
 	object *broch, *cli;
 
 	cli = ADDOBJS( suppl, "Cli" );				// add object to new client
-	WRITES( cli, "__IDc", clientID );			// update client ID
+	WRITES( cli, "__IDc", VS( client, "_ID2" ) );// update client ID
 	WRITES( cli, "__tSel", T );					// update selection time
 
 	broch = ADDOBJS( client, "Broch" );			// add brochure to client
-	WRITES( broch, "__IDs", supplID );			// update supplier ID
+	WRITES( broch, "__IDs", VS( suppl, "_ID1" ) );// update supplier ID
 	WRITE_SHOOKS( broch, cli );					// pointer to supplier client list
 	WRITE_SHOOKS( cli, broch );					// pointer to client brochure list
 
 	return broch;
+}
+
+
+// set initial supplier for entrant in equations 'entry2exit'
+
+object *set_supplier( object *firm, int firmID )
+{
+	object *broch, *suppl, *cap = SEARCHS( GRANDPARENTS( firm ), "Capital" );
+
+	suppl = RNDDRAWS( cap, "Firm1", "_Atau" );	// draw capital supplier
+	broch = send_brochure( suppl, firm );		// get supplier brochure
+	WRITE_HOOKS( firm, SUPPL, broch );			// pointer to current supplier
+	INCRS( suppl, "_NC", 1 );					// update supplier's clients #
+
+	return suppl;
 }
 
 
@@ -212,12 +323,12 @@ double invest( object *firm, double desired )
 			}
 		}
 
-		update_debt2( firm, loanDes, loan );	// update debt (desired/granted)
+		update_debt( firm, loanDes, loan );		// update debt (desired/granted)
 	}
 
 	if ( invest > 0 )
 	{
-		WRITES( firm, "_NW2", _NW2 );			// update the firm net worth
+		update_depo( firm, _NW2, false );		// update the firm net worth
 		send_order( firm, round( invest / m2 ) );// order to machine supplier
 	}
 
@@ -730,11 +841,10 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 double entry_firm1( variable *var, object *sector, int n, bool newInd )
 {
 	double _Atau, _Btau, _D10, _Deb1, _Eq1, _L1rd, _NW1, _NW10, _RD0, _c1, _f1,
-			_p1, _sV, AtauMax, BtauMax, Deb1, Eq1, NW1, w1avg, mult;
-	int _ID1, _IDb, _t1ent;
-	object *firm, *bank, *cli,
+		   _p1, _sV, AtauMax, BtauMax, Deb1, Eq1, NW1, w1avg, mult;
+	int _ID1, _t1ent;
+	object *firm, *bank,
 		   *cons = SEARCHS( PARENTS( sector ), "Consumption" ),
-		   *fin = SEARCHS( PARENTS( sector ), "Financial" ),
 		   *lab = SEARCHS( PARENTS( sector ), "Labor" );
 
 	double Deb10ratio = VS( sector, "Deb10ratio" );// bank fin. to equity ratio
@@ -771,7 +881,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	else
 	{
 		_NW10 = max( WHTAVES( sector, "_NW1", "_f1" ), VS( sector, "NW10" ) *
-					VS( sector, "PPI" ) / VS( sector, "pK0" ) );
+					 VS( sector, "PPI" ) / VS( sector, "pK0" ) );
 		_f1 = 0;								// no market share
 		_sV = INISKILL;							// worker vintage skills
 		_t1ent = T;								// entered now
@@ -795,20 +905,10 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 			firm = ADDOBJS( sector, "Firm1" );
 
 		ADDHOOKS( firm, FIRM1HK );				// add object hooks
+		DELETE( SEARCHS( firm, "Cli" ) );		// remove empty instances
 
-		// select associated bank and create hooks to/from it
-		_IDb = VS( fin, "pickBank" );			// draw bank
-		bank = V_EXTS( PARENTS( sector ), countryE, bankPtr [ _IDb - 1 ] );
-		WRITES( firm, "_bank1", _IDb );
-		WRITE_HOOKS( firm, BANK, bank );
-		cli = ADDOBJS( bank, "Cli1" );			// add to bank client list
-		WRITES( cli, "__ID1", _ID1 );
-		WRITE_SHOOKS( cli, firm );				// pointer back to client
-		WRITE_HOOKS( firm, BCLIENT, cli );		// pointer to bank client list
-
-		// remove empty client instance
-		cli = SEARCHS( firm, "Cli" );
-		DELETE( cli );
+		// select associated bank
+		bank = set_bank( firm, _ID1 );
 
 		if ( ! newInd )
 		{
@@ -895,10 +995,9 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	double _A2, _D20, _D2e, _Deb2, _E, _Eq2, _K, _N, _NW2, _NW2f, _NW20, _Q2u,
 		   _c2, _f2, _life2cycle, _p2, _q2, Deb2, Eq2, K, N, NW2, f2posChg,
 		   w2avg, w2realAvg, mult;
-	int _ID2, _IDb, _t2ent;
-	object *firm, *bank, *cli, *suppl, *broch, *vint, *wrk,
+	int _ID2, _t2ent;
+	object *firm, *bank, *suppl,
 		   *cap = SEARCHS( PARENTS( sector ), "Capital" ),
-		   *fin = SEARCHS( PARENTS( sector ), "Financial" ),
 		   *lab = SEARCHS( PARENTS( sector ), "Labor" );
 
 	bool AllFirmsChg = VS( PARENTS( sector ), "flagAllFirmsChg" );// change at once?
@@ -975,34 +1074,15 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 		ADDHOOKS( firm, FIRM2HK );				// add object hooks
 		ADDEXTS( firm, firm2E );				// allocate extended data
-		vint = SEARCHS( firm, "Vint" );			// remove empty vintage instance
-		DELETE( vint );
+		DELETE( SEARCHS( firm, "Vint" ) );		// remove empty instances
+		DELETE( SEARCHS( firm, "Broch" ) );
+		DELETE( SEARCHS( firm, "Wrk2" ) );
 
-		// select associated bank and create hooks to/from it
-		_IDb = VS( fin, "pickBank" );			// draw bank
-		bank = V_EXTS( PARENTS( sector ), countryE, bankPtr[ _IDb - 1 ] );
-		WRITES( firm, "_bank2", _IDb );
-		WRITE_HOOKS( firm, BANK, bank );
-		cli = ADDOBJS( bank, "Cli2" );			// add to bank client list
-		WRITES( cli, "__ID2", _ID2 );			// update object
-		WRITE_SHOOKS( cli, firm );				// pointer back to client
-		WRITE_HOOKS( firm, BCLIENT, cli );		// pointer to bank client list
+		// select associated bank
+		bank = set_bank( firm, _ID2 );
 
-		// draw current machine supplier and create hooks to/from it
-		suppl = RNDDRAWS( cap, "Firm1", "_Atau" );// try to draw good supplier
-		INCRS( suppl, "_NC", 1 );
-		cli = ADDOBJS( suppl, "Cli" );			// add to supplier client list
-		WRITES( cli, "__IDc", _ID2 );			// update object
-		WRITES( cli, "__tSel", T );
-		broch = SEARCHS( firm, "Broch" );		// add to firm brochure list
-		WRITES( broch, "__IDs", VS( suppl, "_ID1" ) );// update object
-		WRITE_SHOOKS( broch, cli );				// pointer to supplier cli. list
-		WRITE_SHOOKS( cli, broch );				// pointer to client broch. list
-		WRITE_HOOKS( firm, SUPPL, broch );		// pointer to current supplier
-
-		// remove empty worker instance
-		wrk = SEARCHS( firm, "Wrk2" );
-		DELETE( wrk );
+		// select initial machine supplier
+		suppl = set_supplier( firm, _ID2 );
 
 		// choose firm type (pre/post-change)
 		if ( TregChg <= 0 || T < TregChg )		// before regime change?
@@ -1112,84 +1192,58 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 }
 
 
-// remove capital-good firm object and exiting hooks in equation 'entry1exit'
+// remove firm object and existing hooks in equation 'entry1exit', 'entry2exit'
 
-double exit_firm1( variable *var, object *firm )
-{
-	double liqEq, liqVal;
-	object *bank, *firm2;
+const char *_BadDebVar[ ] = { "_BadDeb1", "_BadDeb2" },
+		   *_EqVar[ ] = { "_Eq1", "_Eq2" },
+		   *EqVar[ ] = { "Eq1", "Eq2" },
+		   *cExitVar[ ] = { "cExit1", "cExit2" },
+		   *CliBrochObj[ ] = { "Cli", "Broch" };
 
-	// remove equity from sector total
-	INCRS( PARENTS( firm ), "Eq1", - VS( firm, "_Eq1" ) );
-
-	// account liquidation equity credit of shareholder or bad debt cost of bank
-	liqVal = VS( firm, "_NW1" ) - VS( firm, "_Deb1" );// financial net worth
-
-	if ( liqVal < 0 )							// account bank losses, if any
-	{
-		liqEq = 0;								// no liquidation equity
-		bank = HOOKS( firm, BANK );				// exiting firm bank
-		VS( bank, "_BadDeb1" );					// ensure reset in t
-		INCRS( bank, "_BadDeb1", - liqVal );	// accumulate bank losses
-	}
-	else
-	{
-		liqEq = ROUND( liqVal, 0, 0.01 );		// no liquidation equity credit
-		INCRS( PARENTS( firm ), "cExit1", liqEq );
-	}
-
-	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
-
-	CYCLES( firm, firm2, "Cli" )				// leave supplier lists of s. 2
-		DELETE( SHOOKS( firm2 ) );				// delete from firm broch. list
-
-	DELETE( firm );
-
-	return liqEq;
-}
-
-
-// remove consumer-good firm object and exiting hooks in equation 'entry2exit'
-
-double exit_firm2( variable *var, object *firm, double *firesAcc )
+double exit_firm( variable *var, object *firm, double *firesAcc )
 {
 	double fires, liqEq, liqVal;
-	object *bank, *firm1;
-
-	WRITES( firm, "_life2cycle", 4 );			// mark as exiting firm
-
-	// fire all workers
-	*firesAcc += fires = fire_workers( var, firm, MODE_EXIT, 0, &fires );
-	INCRS( firm, "_fires2", fires );
+	object *bank, *cli;
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
 
 	// remove equity from sector total
-	INCRS( PARENTS( firm ), "Eq2", - VS( firm, "_Eq2" ) );
+	INCRS( PARENTS( firm ), EqVar[ sec ], - VS( firm, _EqVar[ sec ] ) );
 
 	// account liquidation equity credit of shareholder or bad debt cost of bank
-	liqVal = VS( firm, "_NW2" ) - VS( firm, "_Deb2" );// financial net worth
+	liqVal = VS( firm, _NWvar[ sec ] ) - VS( firm, _DebVar[ sec ] );
 
 	if ( liqVal < 0 )							// account bank losses, if any
 	{
 		liqEq = 0;								// no liquidation equity
 		bank = HOOKS( firm, BANK );				// exiting firm bank
-		VS( bank, "_BadDeb2" );					// ensure reset in t
-		INCRS( bank, "_BadDeb2", - liqVal );	// accumulate bank losses
+		VS( bank, _BadDebVar[ sec ] );			// ensure reset in t
+		INCRS( bank, _BadDebVar[ sec ], - liqVal );// accumulate bank losses
 	}
 	else
 	{
 		liqEq = ROUND( liqVal, 0, 0.01 );		// no liquidation equity credit
-		INCRS( PARENTS( firm ), "cExit2", liqEq );
+		INCRS( PARENTS( firm ), cExitVar[ sec ], liqEq );
 	}
 
 	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
 
-	CYCLES( firm, firm1, "Broch" )				// leave client lists of s. 1
-		DELETE( SHOOKS( firm1 ) );				// delete from firm client list
+	CYCLES( firm, cli, CliBrochObj[ sec ] )		// leave counterpart lists
+		DELETE( SHOOKS( cli ) );				// delete from counterpart list
 
-	// update firm map before removing LSD object
-	EXEC_EXTS( GRANDPARENTS( firm ), countryE, firm2map, erase, ( int ) VS( firm, "_ID2" ) );
+	if ( sec == 1 )
+	{
+		WRITES( firm, "_life2cycle", 4 );		// mark as exiting firm
 
-	DELETE_EXTS( firm, firm2E );
+		// fire all workers
+		*firesAcc += fires = fire_workers( var, firm, MODE_EXIT, 0, &fires );
+		INCRS( firm, "_fires2", fires );
+
+		// update firm map before removing LSD object in consumption sector
+		EXEC_EXTS( GRANDPARENTS( firm ), countryE, firm2map, erase,
+				   ( int ) VS( firm, "_ID2" ) );
+		DELETE_EXTS( firm, firm2E );
+	}
+
 	DELETE( firm );
 
 	return liqEq;

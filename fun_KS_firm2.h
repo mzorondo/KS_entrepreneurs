@@ -44,7 +44,6 @@ RESULT( v[0] )
 EQUATION( "_Div2" )
 /*
 Dividends to pay by firm in consumption-good sector
-Updated in '_Tax2'
 */
 RESULT( max( VS( PARENT, "d2" ) * ( V( "_Pi2" ) - V( "_Tax2" ) - V( "_Bon2" ) ),
 			 0 ) )
@@ -263,10 +262,10 @@ else
 		}
 	}
 
-	update_debt2( THIS, v[9], v[8] );			// update debt (desired/granted)
+	update_debt( THIS, v[9], v[8] );			// update debt (desired/granted)
 }
 
-WRITE( "_NW2", v[7] );							// update the firm net worth
+update_depo( THIS, v[7], false );				// update the firm net worth
 WRITE( "_NW2p", v[3] - v[7] + v[8] );			// provision for production
 
 RESULT( v[0] )
@@ -299,7 +298,7 @@ RESULT( invest( THIS, V( "_SId" ) ) )
 EQUATION( "_Tax2" )
 /*
 Tax paid by firm in consumption-good sector
-Also updates '_NW2', '_Deb2', _CD2', '_CD2c', '_CS2', 
+Also updates '_NW2', '_Deb2', _CD2', '_CD2c', '_CS2'
 */
 
 v[1] = V( "_Pi2" );								// firm profit in period
@@ -309,47 +308,7 @@ if ( v[1] > 0 )									// profits?
 else
 	v[0] = 0;									// no tax on losses
 
-// from here, just use net profits to compute final cash flow and net worth
-v[2] = v[1] - v[0] - VL( "_Div2", 1 ) - VL( "_Bon2", 1 );// free cash flow
-
-// net worth after reversing provisioned expected production cost in '_Q2'
-V( "_CI" );										// canceled mach. reimbursement
-v[3] = INCR( "_NW2", V( "_NW2p" ) );
-
-if ( v[2] < 0 )									// must finance losses?
-{
-	if ( v[3] >= - v[2] )						// deposits cover losses?
-		INCR( "_NW2", v[2] );					// draw from deposits
-	else
-	{
-		v[4] = V( "_CS2a" );					// available credit supply
-		v[5] = - v[2] - v[3];					// desired finance
-
-		update_debt2( THIS, v[5], v[5] );		// finance all in any case
-		
-		if ( v[4] >= v[5] )						// could finance losses?
-			WRITE( "_NW2", 0 );					// keep going with zero deposits
-		else
-			WRITE( "_NW2", - 1e-6 );			// let negative NW (bankruptcy)
-	}
-}
-else											// pay debt with available cash
-{
-	v[6] = V( "_Deb2" ) * VS( FINSECL2, "deltaB" );// desired debt repayment
-
-	if ( v[6] > 0 )								// something to repay?
-	{
-		if ( v[2] > v[6] )						// can repay desired and more
-		{
-			update_debt2( THIS, 0, - v[6] );	// repay desired
-			INCR( "_NW2", v[2] - v[6] );		// save the rest
-		}
-		else
-			update_debt2( THIS, 0, - v[2] );	// repay what is possible
-	}
-	else
-		INCR( "_NW2", v[2] );					// save all
-}
+cash_flow( THIS, v[1], v[0] );					// manage the period cash flow
 
 RESULT( v[0] )
 
@@ -579,14 +538,6 @@ switch ( fRule )
 RESULT( v[0] )
 
 
-EQUATION( "_i2" )
-/*
-Interest paid by firm in consumption-good sector
-*/
-RESULT( VL( "_Deb2", 1 ) * VLS( FINSECL2, "rDeb", 1 ) *
-		( 1 + ( VL( "_qc2", 1 ) - 1 ) * VS( FINSECL2, "kConst" ) ) )
-
-
 EQUATION( "_mu2" )
 /*
 Mark-up of firm in consumption-good sector
@@ -660,7 +611,7 @@ else											// no brochure received
 	i = VS( cur1, "_ID1" );
 
 	// create the brochure/client interconnected objects
-	cur3 = send_brochure( i, cur1, V( "_ID2" ), THIS );
+	cur3 = send_brochure( cur1, THIS );
 }
 
 WRITE_HOOK( SUPPL, cur3 );						// pointer to current brochure
@@ -823,7 +774,7 @@ if ( k == T && v[1] > 0 )
 	else
 		WRITE( "_SI", ( v[3] - v[1] ) * v[2] );	// shrink substitution investm.
 
-	INCR( "_NW2", v[5] * v[1] );				// recover paid machines value
+	update_depo( THIS, v[5] * v[1], true );		// recover paid machines value
 
 	v[0] = v[1] * v[2];							// canceled investment
 }
@@ -1027,12 +978,7 @@ EQUATION( "_Pi2" )
 /*
 Profit of firm (before taxes) in consumption-good sector
 */
-
-v[1] = V( "_S2" ) - V( "_W2" );					// gross operating margin
-v[2] = VLS( FINSECL2, "rD", 1 ) * VL( "_NW2", 1 );// financial income
-v[3] = V( "_i2" );								// financial expense (interest)
-
-RESULT( v[1] + v[2] - v[3] )					// firm profits before taxes
+RESULT( V( "_S2" ) + V( "_iD2" ) - V( "_W2" ) - V( "_i2" ) )
 
 
 EQUATION( "_Q2e" )
@@ -1148,6 +1094,21 @@ EQUATION( "_dQ2d" )
 Desired production change (absolute) for a firm in consumption-good sector
 */
 RESULT( V( "_Q2d" ) - VL( "_Q2e", 1 ) )
+
+
+EQUATION( "_i2" )
+/*
+Interest paid by firm in consumption-good sector
+*/
+RESULT( VL( "_Deb2", 1 ) * VLS( FINSECL2, "rDeb", 1 ) *
+		( 1 + ( VL( "_qc2", 1 ) - 1 ) * VS( FINSECL2, "kConst" ) ) )
+
+
+EQUATION( "_iD2" )
+/*
+Interest received from deposits by firm in consumption-good sector
+*/
+RESULT( VL( "_NW2", 1 ) * VLS( FINSECL2, "rD", 1 ) )
 
 
 EQUATION( "_life2cycle" )

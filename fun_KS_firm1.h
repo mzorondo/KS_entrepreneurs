@@ -186,36 +186,36 @@ Also creates the client-supplier connecting objects.
 */
 
 firmMapT firms = V_EXTS( GRANDPARENT, countryE, firm2map );// list with all firms
-h = firms.size( );								// number of firms in sector 2
-k = V( "_HC" );									// number of historical clients
-j = V( "_ID1" );								// current firm ID
+
+k = firms.size( );								// number of firms in sector 2
+h = V( "_HC" );									// number of historical clients
 
 CYCLE( cur, "Cli" )								// remove historical clients
 	firms.erase( ( int ) VS( cur, "__IDc" ) );
 
-i = ceil( VS( PARENT, "gamma" ) * k );			// new clients in period
-i = min( max( i, 1 ), min( h - k, firms.size( ) ) );// between [1, F2 - HC]
+i = ceil( VS( PARENT, "gamma" ) * h );			// new clients in period
+i = min( max( i, 1 ), min( k - h, firms.size( ) ) );// in [1, F2 - HC]
 
-v[1] = max( 1, ceil( h / VS( PARENT, "F1" ) ) );// firm fair share
+j = max( 1, ceil( k / VS( PARENT, "F1" ) ) );	// firm fair share
 
-if ( k + i < v[1] )								// ensure at least fair share
-	i = v[1] - k;
+if ( h + i < j )								// ensure at least fair share
+	i = j - h;
 
 // build vector of all target firms (not yet clients)
 vector < firmPairT > targets( firms.begin( ), firms.end( ) );
 
 // draw new clients from target list, updating the list after each draw
-for ( v[0] = 0; i > 0 && targets.size( ) > 0; --i, ++v[0] )
+for ( k = 0; i > 0 && targets.size( ) > 0; --i, ++k )
 {
 	h = uniform_int( 0, targets.size( ) - 1 );	// draw a index in the list
 	firmPairT client = targets[ h ];			// retrieve drawn map pair
 	targets.erase( targets.begin( ) + h );		// remove drawn firm from list
 
 	// create the brochure/client interconnected objects
-	send_brochure( j, THIS, client.first, client.second );
+	send_brochure( THIS, client.second );
 }
 
-RESULT( v[0] )
+RESULT( k )
 
 
 EQUATION( "_Q1" )
@@ -265,7 +265,7 @@ else
 				v[8] = 0;						// no cash
 				v[9] = v[6] - v[3];				// always finance at least R&D
 			}
-			
+
 			v[11] = 1;							// all orders canceled
 		}
 		else
@@ -291,10 +291,10 @@ else
 				INCRS( cur, "__nCan", floor( VS( cur, "__nOrd" ) * v[11] ) );
 	}
 
-	update_debt1( THIS, v[10], v[9] );			// update debt (desired/granted)
+	update_debt( THIS, v[10], v[9] );			// update debt (desired/granted)
 }
 
-WRITE( "_NW1", v[8] );							// update the firm net worth
+update_depo( THIS, v[8], false );				// update the firm net worth
 WRITE( "_NW1p", v[3] - v[8] + v[9] );			// provision for production
 
 RESULT( v[0] )
@@ -331,56 +331,9 @@ if ( v[1] > 0 )									// profits?
 else
 	v[0] = 0;									// no tax on losses
 
-// from here, just use net profits to compute final cash flow and net worth
-v[2] = v[1] - v[0] - VL( "_Div1", 1 );			// free cash flow
-
-// net worth after reversing provisioned expected costs in '_Q1' and '_RD'
-v[3] = INCR( "_NW1", V( "_NW1p" ) );
-
-if ( v[2] < 0 )									// must finance losses?
-{
-	if ( v[3] >= - v[2] )						// deposits cover losses?
-		INCR( "_NW1", v[2] );					// draw from deposits
-	else
-	{
-		v[4] = V( "_CS1a" );					// available credit supply
-		v[5] = - v[2] - v[3];					// desired finance
-
-		update_debt1( THIS, v[5], v[5] );		// finance all in any case
-		
-		if ( v[4] >= v[5] )						// could finance losses?
-			WRITE( "_NW1", 0 );					// keep going with zero deposits
-		else
-			WRITE( "_NW1", - 1e-6 );			// let negative NW (bankruptcy)
-	}
-}
-else											// pay debt with available cash
-{
-	v[7] = V( "_Deb1" ) * VS( FINSECL2, "deltaB" );// desired debt repayment
-
-	if ( v[7] > 0 )								// something to repay?
-	{
-		if ( v[2] > v[7] )						// can repay desired and more
-		{
-			update_debt1( THIS, 0, - v[7] );	// repay desired
-			INCR( "_NW1", v[2] - v[7] );		// save the rest
-		}
-		else
-			update_debt1( THIS, 0, - v[2] );	// repay what is possible
-	}
-	else
-		INCR( "_NW1", v[2] );					// save all
-}
+cash_flow( THIS, v[1], v[0] );					// manage the period cash flow
 
 RESULT( v[0] )
-
-
-EQUATION( "_i1" )
-/*
-Interest paid by firm in capital-good sector
-*/
-RESULT( VL( "_Deb1", 1 ) * VLS( FINSECL2, "rDeb", 1 ) *
-		( 1 + ( VL( "_qc1", 1 ) - 1 ) * VS( FINSECL2, "kConst" ) ) )
 
 
 EQUATION( "_p1" )
@@ -447,12 +400,7 @@ EQUATION( "_Pi1" )
 /*
 Profit (before taxes) of firm in capital-good sector
 */
-
-v[1] = V( "_S1" ) - V( "_W1" );					// gross operating margin
-v[2] = VLS( FINSECL2, "rD", 1 ) * VL( "_NW1", 1 );// financial income
-v[3] = V( "_i1" );								// financial expense (interest)
-
-RESULT( v[1] + v[2] - v[3] )					// firm profits before taxes
+RESULT( V( "_S1" ) + V( "_iD1" ) - V( "_W1" ) - V( "_i1" ) )
 
 
 EQUATION( "_Q1e" )
@@ -518,6 +466,21 @@ Keep market share if sector didn't produce
 */
 v[1] = VS( PARENT, "Q1e" );
 RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : CURRENT )
+
+
+EQUATION( "_i1" )
+/*
+Interest paid by firm in capital-good sector
+*/
+RESULT( VL( "_Deb1", 1 ) * VLS( FINSECL2, "rDeb", 1 ) *
+		( 1 + ( VL( "_qc1", 1 ) - 1 ) * VS( FINSECL2, "kConst" ) ) )
+
+
+EQUATION( "_iD1" )
+/*
+Interest received from deposits by firm in capital-good sector
+*/
+RESULT( VL( "_NW1", 1 ) * VLS( FINSECL2, "rD", 1 ) )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/

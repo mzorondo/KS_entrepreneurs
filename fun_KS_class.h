@@ -59,8 +59,6 @@ struct countryE
 	dblVecT firm2wgtd;							// m. s. cum. weights in sector 2
 	objVecT bankPtr;							// pointers to banks
 	objVecT firm2ptr;							// pointers to firms in sector 2
-
-	// country speed-up maps
 	firmMapT firm2map;							// ID to pointer map for sector 2
 	vintMapT vintProd;							// vintage productivities & skills
 

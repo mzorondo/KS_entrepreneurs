@@ -34,11 +34,11 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   }
 
   plot_lists( c( "GDPreal", "GDP100" ), Pdata, mdata, Mdata, sdMC = Sdata,
-  			  statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
-  			  CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
-  			  xlab = "Time", ylab = "Log real GDP",
-  			  tit = "GDP", subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-  			  leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
+              statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
+              CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
+              xlab = "Time", ylab = "Log real GDP",
+              tit = "GDP", subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
 
   # ------ Tax & government expenditures in GDP terms ------
@@ -79,9 +79,9 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Government deficit in GDP terms------
 
   plot_lists( c( "DefGDP", "DefPgdp" ), Pdata, mdata, Mdata, cdata, Cdata,
-  			  leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-  			  mrk = transMk, col = colors, lty = lTypes,
-  			  xlab = "Time", ylab = "Government deficit over GDP",
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes,
+              xlab = "Time", ylab = "Government deficit over GDP",
               tit = "Government deficit",
               subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
               leg2 = c( "Total", "Primary" ) )

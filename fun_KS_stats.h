@@ -35,8 +35,7 @@ EQUATION( "DefGDP" )
 /*
 Government deficit on GDP ratio
 */
-v[1] = VS( GRANDPARENT, "GDPnom" );
-RESULT( v[1] > 0 ? VS( GRANDPARENT, "Def" ) / v[1] : CURRENT )
+RESULT( VS( GRANDPARENT, "Def" ) / VS( GRANDPARENT, "GDPnom" ) )
 
 
 EQUATION( "GDI" )
