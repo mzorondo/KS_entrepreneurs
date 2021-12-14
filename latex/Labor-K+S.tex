@@ -1,0 +1,1005 @@
+\documentclass[a4paper,11pt]{article}
+
+%\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[big]{layaureo}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{ae,aecompl}
+\usepackage{enumerate}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{authblk}
+\usepackage[toc,page]{appendix}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{tabulary}
+\usepackage{abraces}
+\usepackage{natbib}
+\usepackage{csvsimple}
+\usepackage{subfig}
+\usepackage{rotating}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{cases}
+\usepackage[export]{adjustbox}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{pdflscape}
+\usepackage{lipsum}
+\usepackage{accents}
+\usepackage{palatino}
+\usepackage[babel]{csquotes}
+\usepackage{nextpage}
+\usepackage{emptypage}
+\usepackage[english]{varioref}
+\usepackage[pdftex]{hyperref}
+\usepackage{enumitem}
+%\usepackage{setspace}
+%\usepackage{draftwatermark}
+%\usepackage{mathpazo}
+
+\tolerance 1414
+\hbadness 1900
+\emergencystretch 1.5em
+\hfuzz 0.3pt
+\widowpenalty=10000
+\vfuzz \hfuzz
+\raggedbottom
+\let\tmp\oddsidemargin
+\let\oddsidemargin\evensidemargin
+\let\evensidemargin\tmp
+\reversemarginpar
+%\onehalfspacing
+
+\setlist{nosep}
+\usetikzlibrary{arrows,arrows.meta}
+\pgfplotsset{compat=1.14}
+\hypersetup{colorlinks,linkcolor=black,citecolor=blue,urlcolor=blue}
+\bibliographystyle{chicago}
+\bibpunct{(}{)}{;}{a}{,}{,}
+
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclareMathOperator{\Tr}{Tr}
+
+\newtheorem{prof}{Proof}
+\newtheorem{teore}{Assumption}
+\newtheorem{defin}{Proposition}
+\newtheorem{rem}{Remark}
+
+\newcommand\munderbar[1]{%
+	\underaccent{\bar}{#1}}
+
+\newenvironment{system}
+{\left\lbrace\begin{array}{@{}l@{}}}%
+{\end{array}\right.}
+\linespread{1.1}
+
+\newenvironment{citazione}
+{\begin{quote}\slshape\small}
+{\end{quote}}
+
+
+\title{K+S Labour Model Description}
+
+\begin{document}
+
+
+\maketitle
+
+
+\section{The model}
+\label{Section:model}
+
+We build a \emph{general disequilibrium}, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms, and banks which behave according to bounded-rational rules. More specifically, we extend the ``Schumpeter meeting Keynes'' (K+S) model \citep{dosi2010schumpeter} by (i) decentralizing and enriching the interactions among firms and workers, and (ii) adding a more sophisticated financial sector. The model set-up allows for the simultaneous analysis of the macro- and microeconomic dynamics, including the endogenous growth paths of productivity and GDP.
+
+In brief, the economy in K+S model is composed by four populations of heterogeneous agents, namely, $L^S$ workers/consumers, $F_t^1$ capital-good firms, $F_t^2$ consumption-good firms, and $B$ banks, plus the central bank and the government.\footnote{Subscript $t$ stands for (discrete) time $t=1,2,...,T$. Agent-specific variables are denoted by subscript $i$, for capital-good firms, $j$, for consumption-good firms, $k$, for banks, and $\ell$, for workers.} The basic structure of the model is depicted in Figure \ref{Figure1}.
+
+\begin{figure}[!htbp]
+	\begin{center}
+		\tikzstyle{block} = [rectangle, fill=blue!10, align=center, draw, text width=6em, text centered, rounded corners, minimum height=4em]
+		\tikzstyle{line} = [draw, -{Stealth[scale=1]}]
+		\begin{tikzpicture}
+		\node [block, text width=7em, minimum height=3.5em] (pgfirms) {\textbf{Production-good firms}};
+		\node [block, left of=pgfirms, node distance=4cm, text width=5.5em, minimum height=3.5em] (queue1) {Job\\applications};
+		\node [block, below of=pgfirms, node distance=2.25cm, text width=5.5em, minimum height=3.5em] (banks) {\textbf{Banks}};
+		\node [block, left of=banks, node distance=7cm, text width=5.5em, minimum height=3.5em] (workers) {\textbf{Workers}};
+		\node [block, below of=banks, node distance=2.25cm, text width=7em, minimum height=3.5em] (cgfirms) {\textbf{Consumption-good firms}};
+		\node [block, left of=cgfirms, node distance=4cm, text width=5.5em, minimum height=3.5em] (queue2) {Job\\applications};
+		\node [block, below of=cgfirms, node distance=2.25cm, text width=7em, minimum height=3.5em] (hcgoods) {Differentiated goods};
+		\node [block, left of=banks, node distance=3.475cm, text width=7em, minimum height=3.5em] (government) {\textbf{Government \&\\Central Bank}};
+		\node [block, right of=banks, node distance=3.25cm, text width=5.5em, minimum height=3.5em] (machines) {Machine vintages};
+		\path [line] (pgfirms) -- (machines);
+		\path [line] (workers) -- (queue1);
+		\path [line] (workers) -- (queue2);
+		\path [line] (queue2) -- (cgfirms);
+		\path [line] (machines) -- (cgfirms);
+		\path [line] (queue1) -- (pgfirms);
+		\path [line] (cgfirms) -- (hcgoods);
+		\path [line] (hcgoods) -| (workers);
+		\path [line] (pgfirms) -- (government);
+		\path [line] (cgfirms) -- (government);
+		\path [line] (government) -- (workers);
+		\path [line] (banks) -- (cgfirms);
+		\path [line] (banks) -- (pgfirms);
+		\path [line] (government) -- (banks);
+		\end{tikzpicture}
+	\end{center}
+	\caption{The model overall structure. Boxes in bold style represent the model's agents.\\
+		Based on the structure presented in \cite{dosi2016effects}.}
+	\label{Figure1}
+\end{figure}
+
+Capital-good firms invest in R\&D and produce heterogeneous machine-tools whose stochastic productivity evolves endogenously over time. Consumption-good firms combine machines bought from capital-good firms and labour in order to produce a industry-homogeneous, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks which take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs, and firms hire workers according to their individual demand expectation. The central bank manages the monetary policy, imposes regulatory reserves to the banks, and bails out the failing ones. The government levies taxes on firm and bank profits, pays unemployment benefits, provides education, imposes a minimum wage, absorbs excess profits and losses from the central bank and keeps a non-explosive public debt trajectory in the long run.
+
+Firms on both sectors are associated with a single bank. Banks are heterogeneous under a fixed size distribution. Banks take deposits from firms (net wealth) and workers (forced savings only) and pay interest. Banks provide credit to firms under the prudential requirements imposed by the central bank (capital and reserves). Available (limited) credit is allocated to clients according to the respective limit and credit score. Firm limits are based on past sales performance, according to a loan-to-value ratio rule, and the score is based on clients' relative solvency index. Total credit supply by the financial sector is elastic and unconstrained by the aggregate supply side, adapting to credit demand and prudential requirements.
+
+The capital-good industry is the locus of endogenous innovation in the model. Capital-good firms develop new machine-embodied techniques (innovation) or imitate the ones of their competitors in order to produce and sell more productive and cheaper machinery. Innovation is ``incremental'', gradually increasing existing technologies' productivity both on new machine construction and usage. On demand, capital-good firms supply universal-application machine-tools to consumption-good firms, producing with labour as the only input. Firms have access to bank loans to cover liquidity problems (up to a limit). The capital-good market is characterized by imperfect information and Schumpeterian competition driven by technological innovation. Firms signal the price and productivity of their machines to their current customers as well to a subset of potential new ones, and invest a fraction of past revenues in R\&D aimed at searching for new machines or copy existing ones. Prices are set using a fixed mark-up over (labour) costs of production.
+
+Consumption-good firms produce a single, quality-differentiated good, employing capital (composed by different ``vintages'' of machine-tools) and labour under constant returns to scale. Desired production is determined according to adaptive (myopic) demand expectations. Given the actual inventories, if the current capital stock is not sufficient to produce the desired output, firms order new machines to expand their installed capacity, paying in advance — drawing on their retained past profits or, up to some limits, on bank loans. Moreover, they replace old machines according to a payback-period rule. As new machines embed state-of-the-art technologies, the labour productivity of consumption-good firms increases over time according to the mix of (employed) vintages in the capital stocks. Firms choose the capital-good supplier comparing the price and the productivity of the machines they are aware of. They fix prices applying a variable mark-up rule on their (labour) production costs, balancing profit margins and market shares, increasing mark-ups and prices whenever market shares are expanding and vice versa. Imperfect information is also the normal state of the consumption-good market so consumers do not instantaneously switch to the most competitive producer. Market shares evolve according to a (quasi) replicator dynamics: more competitive firms expand, while firms with relatively lower competitiveness levels shrink, or exit the market.
+
+The entry-exit process for firms is entirely endogenous. Firms leave whenever market shares get close to zero or (total) net assets turn negative (bankruptcy). Residual positive firm net values are distributed to workers, and negative proceedings are supported by the defaulted banks. The (stochastic) number of entrant firms depends on the count of incumbents and on the prevailing financial conditions. When the industrial liquidity-to-debt ratio is growing, firm entry gets easier, and vice versa.
+
+The labour market is modelled as a fully decentralized, search-and-match process between workers and firms. For simplicity, banks, the central bank and the government occupy no workers. The aggregate supply of labour is fixed and all workers are available to be hired in any period. When unemployed, workers submit a certain number of job applications to a random subset of firms. Employed workers may apply or not for better positions, according to the institutional set-up. Larger firms have a proportionally higher probability of receiving job applications, which are organized in separated, firm-specific application queues. Workers posses different education levels and skills, affecting firms' productivities. The labour market is also characterized by imperfect information as firms only observe workers' education, skills and wage requests on their own queues, and workers are aware only of the wage offers they may receive from firms where they applied for a job. Firms, on the grounds of received orders (capital-good sector), of the expected demand (consumption-good sector), and the current labour productivity levels, decide whether to (i) hire new workers, (ii) fire part of the existing ones, or (iii) keep the current labour force. Each hiring firm defines a unique wage offer for the best applicant workers, based on firm- and economy-wide productivities (in the case of unionised firms) and on the received applications (in non-unionised ones). Workers select the best wage offer they get from firms to which they submitted applications, if any. When already employed, depending on the institutional regime, they may quit the current job if a better offer is received. There are no further rounds of bargaining between workers and firms in the same period. Thus, firms have no guarantee of fulfilling all the open positions, workers may not find a job even when there are still unfilled positions, and no labour market clearing is ever guaranteed. Moreover, there are no firing or hiring transaction costs. The government enforces a minimum wage indexed (partly or fully) to the aggregate productivity of the economy.
+
+Consumer-workers (tentatively) fully spend their income on consumption goods.\footnote{This is in line with a Kaldor-Pasinetti specification: as long as the propensity to consume out of wages is higher than the one out of profits (zero in our baseline configuration), the main macroeconomic results are preserved. Note also that an emergent property of the model regards consumption fluctuations, which in tune with the empirical evidence, show a lower volatility than GDP in turn lower than investment: cf. \cite{dosi2017flexibility}.} If total supply of consumer goods is insufficient to satisfy the resulting demand, the excess is (force) saved in banks and turns into additional consumption demand in the next period(s). Workers cannot get credit from banks for consumption.
+
+\bigskip
+
+Please see Appendix A for details, including for precise specifications of the behavioural rules presented above and for further references detailing the K+S model modules.
+
+
+\subsection{Education attainment and productivity}
+
+Workers in the model receive a variable level of formal education. The individual attainment is measured in terms of years of schooling ${ed}_\ell \in [0, 16]$ attributed to each worker $\ell$ in the labour market, organizing them in three general levels of education: (1) primary (${ed}_\ell \le 8$), (2) secondary ($8 < {ed}_\ell \le 12$), and (3) tertiary (${ed}_\ell > 12$).\footnote{The maximum value corresponds to 16 years of schooling, excluding repetitions, which is the equivalent to achieving a bachelor's degree in many countries. In very rough terms, the years of schooling are cumulatively composed by 8 years of primary (elementary) education, 4 of secondary (intermediary), and 4 of tertiary (university).} After schooling, workers enter the labour market and have a fixed working lifetime $T_r \in \mathbb{N}$, a parameter, before retiring. Every retired worker is replaced by a freshly-educated one.
+
+Education is public, free for the workers, and provided by the government. Therefore, the government allocates $G_t^{ed}$ from the public expenditure for education:
+\begin{equation}
+	G_t^{ed} = \epsilon_{ed} Y_{t-1},
+\end{equation}
+$\epsilon_{ed} \in [0, 1]$ is a parameter, and $Y_t$, the nominal GDP. To obtain an educational attainment profile equivalent to an advanced country, the government must spend a share equal to $\epsilon_{ad}$ (a parameter in $[0, 1]$) every year.\footnote{The advanced country profile used for calibrating the model assumes 16\% of population has no or just primary education (complete or not), 58\% achieved the secondary level, and 26\%, the tertiary (Barro \& Lee, 2010).} So, if the ratio $\epsilon_{ed} / \epsilon_{ad} < 1$, the expected educational attainment distribution is left-skewed in comparison to an advanced country, and conversely.
+
+To represent the effect of public expenditure on education, for each worker $\ell$ entering the labour market in $t$, the education level is draw from a beta distribution with the support proportionally adjusted to the (past) government expenditure:
+\begin{equation}
+	{ed}_\ell \sim 16 \thickspace \mathrm{beta} \left( g \alpha_{ed}, \beta_{ed} / g \right), \qquad g = \left( \frac{ \epsilon_{ed} }{ \epsilon_{ad} } \right)^{\vartheta_{ed}},
+\end{equation}
+where $(\alpha_{ed}, \beta_{ed}) \in \mathbb{R}_+^2$ are parameters defining the beta PDF that proxy the educational attainment distribution of an advanced country ($g = 1$), mapped to the $[0, 16]$ support. $\vartheta_{ed} \in \mathbb{R}_+$, a parameter, is the sensitivity of the distribution shape when $\epsilon_{ed} \ne \epsilon_{ad}$.
+
+Worker $\ell$ (fixed) education level ${ed}_\ell$ affects productivity and, together with current (learning-by-doing) skills $s_{\ell,t}$, define her individual labour productivity:
+\begin{equation}
+	A_{\ell,t} = \log \left( 1 + \tau_{ed} {ed}_\ell \right) \frac{s_{\ell,t}}{\bar{s}_t} A_i^\tau,
+\label{prod}
+\end{equation}
+being $\tau_{ed} \in \mathbb{R}_+^*$ an education-leverage parameter, $\bar{s}_t$ the average overall skill level, and $A_i^\tau$ the standard notional productivity of the specific machinery vintage in whose operation the worker is involved (see Appendix A for details).
+
+
+\subsection{Labour search-and-match dynamics}
+
+In the labour market, workers are grouped in three categories $c = 1, 2, 3$, according to the levels of education. Accordingly, firm labour demand $L_{j,t}^d$ in both sectors (see Appendix A for details) is segmented:
+\begin{equation}
+	L_{j,t}^{d,1} = \left( 1 - \phi_2 - \phi_3 \right) L_{j,t}^d, \qquad L_{j,t}^{d,2} = \phi_2 L_{j,t}^d, \qquad L_{j,t}^{d,3} = \phi_3 L_{j,t}^d,
+\end{equation}
+being $\phi_2, \phi_3 \in [0, 1]$, $\phi_2 + \phi_3 \le 1$, parameters, $L_{j,t}^{d,c}$, $c = 1, 2, 3$, the labour demand of firm $j$ at time $t$ for primary-, secondary-, and tertiary-level workers, respectively. R\&D labor demand in capital-good sector (see Appendix A) consists of tertiary-level ($c=3$) workers only.
+
+Firms in both sectors decide whether to hire (or fire) workers according to the expected production $Q_{i,t}$ or $Q^d_{j,t}$ (see Appendix A). If it is increasing, $\Delta L_{j,t}^{d,c} > 0$, $c = 1, 2, 3$, new workers on each category are (tentatively) hired in addition to the existing number $L_{j,t-1}^c$ in each category. Firm $j$ (expectedly) gets in the candidates queue $\{\ell^s_{j,t} \}$ a fraction of the total applicant workers, proportional to firm market share $f_{j,t-1} $:
+\begin{equation}
+	\mathrm{E}(L^s_{j,t}) = \left[ \omega \left( 1 - U_{t-1} \right) + \omega_u U_{t-1} \right] L^S f_{j,t-1},
+\end{equation}
+where $L^S \in \mathbb{N}$ is the (fixed) total labour supply, $U_t$ is the unemployment rate and $(\omega, \omega_u) \in \mathbb{R}^2_+$ are parameters defining the number of applications each job seeker sends if employed or unemployed, respectively. Firms organize the candidate queue into three sub-queues, according to the worker category $c$. Considering the set of workers in the sub-queues $\{\ell_{j,t}^{s,c}\}$, each firm select the subsets of desired workers $\{ \ell_{j,t}^{d,c} \}$ to make a job (wage) offer:
+\begin{equation}
+	\{ \ell_{j,t}^{d,c} \} = \{\ell_{j,t} \in \{\ell_{j,t}^{s,c} \}: w^r_{\ell,t} \le w_{j,t}^{o,c}\}, \quad c = 1,2,3.
+\end{equation}
+Firms in consumption-good sector target workers that would accept the wage offer $w_{j,t}^{o,c}$ correponding to the worker category, considering the wage $w^r_{\ell,t}$ requested by workers, if any. In the capital-good sector, firms top the wages offered by the consumer-good sector ($w_{i,t}^{o,c} = \max_j w_{j,t}^{o,c}$).
+
+The process for hiring takes place one category at a time, from higher to lower education levels (i.e., $c = 3, 2, 1$). Remaining open positions in level $c+1$ are transferred to the labour demand $L_{j,t}^{d,c}$ of the level $c$ immediately below, if any.\footnote{Firms may hire a set of workers with lower education than desired, to reduce the production losses associated to an open position. However, by hiring a worse mix of categories, worker productivity $A_{\ell,t}$ is reduced, according Eq. \eqref{prod}, in comparison to the desired labour segmentation.} Firm $j$ hires up to the total demand $L_{j,t}^{d,c}$ for each category or up to all workers in each sub-queue, whichever is lower. The total number of workers $L_{j,t} = \sum_{c=1}^{3} L_{j,t}^c$ the firm will employ in $t$, given the current workforce $L_{j,t-1}$, is bound by:
+\begin{equation}
+	0 \leq L_{j,t}^c \leq L_{j,t}^{d,c} \leq L_{j,t}^{s,c}, \qquad L_{j,t}^{z,c} = L_{j,t-1}^c + \#\{\ell_{j,t}^{z,c}\}, \qquad z = d,s, \quad c = 1,2,3.
+\end{equation}
+
+The search, wage determination and firing processes differ according to the configuration. When there is no bargaining, firm $j$ offers the wages:
+\begin{equation}
+	w_{j,t}^{o,c} = \min \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,c}, \quad p_{j,t-1} A_{j,t-1} \right), \qquad c = 1,2,3,
+\end{equation}
+where $ w^o_{err} \in \mathbb{R}$ is the standard deviation parameter, that is accepted by the worker if she has no better offer. The upper bound is the break-even wage (zero-unit-profit myopic expectation) defined by firm price $p_{j,l}$, and the labour notional (single-stage) average productivity $A_{j,t}$. The wage premium is defined as:
+\begin{equation}
+	{WP}_{j,t} = \psi_2 \frac{ \Delta A_{t} }{ A_{t-1} } + \psi_4 \frac{ \Delta A_{j,t} }{ A_{j,t-1} }, \qquad \psi_2 + \psi_4 \leq 1,
+\end{equation}
+being $A_{t}$ the aggregate labour notional productivity, $\Delta$ the time difference operator, and $(\psi_2, \psi_4) \in \mathbb{R}^2_+$ parameters. $w_{j,t}^{o,c}$ is also applied to existing workers of category $c$.
+
+When one-round bargaining exists, workers have reservation wages equal to the unemployment benefit, if any, and request a wage $w_{\ell,t}^r$ in the job application:
+\begin{equation}
+	\label{worker}
+	w_{\ell,t}^r =
+	\begin{cases}
+		w_{\ell,t-1} ( 1 + \epsilon ) & \mbox{ if employed in } t - 1 \\
+		w_{\ell,{t}}^s & \mbox{ if unemployed in } t - 1,
+	\end{cases}.
+\end{equation}
+$w_{\ell,t}$ is the current wage for the employed workers and $\epsilon \in \mathbb{R}_+$, a parameter. Unemployed workers have a shrinking satisfying wage $w_{\ell,{t}}^s$, accounting for the wage history:
+\begin{equation}
+	w_{\ell,t}^s = \max \left( w_{t}^u, \frac{ 1 }{ T_s } {\sum_{n=1}^{T_s}} w_{\ell,t-n} \right),
+\end{equation}
+being $T_s \in \mathbb{N}$, the moving average time-span parameter.
+
+An employed worker of category $c$ accepts the best offer $w_{j,t}^{o,c}$, if any, she receives for this category, if higher than current wage $w_{\ell,{t}}$. An unemployed worker always accepts the best offer if at least equal to the unemployment benefit $w_{t}^u$ and for a category $c$ compatible with her education $ed_{\ell}$. She may also consider offers for categories below her education with probability $1 - \Delta c / 2 T_{\ell,t}^u$, where $\Delta c = 0, 1, 2$ is the category difference (actual vs. offered position), and $T_{\ell,t}^u$ is the number of periods the worker has been unemployed.
+
+
+
+\subsection{International trade}
+
+The model can be configured with multiple countries, with same structure but different parametrizations. They trade only capital goods (machines). Countries share the same currency, so no exchange rate is required, and there are no import tariffs. Consumption-good exports and worker migrations are not possible.
+
+Capital-good suppliers send brochures to clients (potentially) in all countries to advertise machines. Every period, they contact existing ${HC}_{i,t}$ (historical) clients, and a number $\gamma {HC}_{i,t}$ of new prospects, irrespective of the country, to advertise their products. $\gamma \in \mathbb{R}_+^*$ is a fixed parameter. Consumption-good firms can choose machines only from the suppliers they know, that is, the ones from which they had previously received brochures, domestic or foreigner. They also choose machine suppliers without considering the country of origin, as there are no additional costs or delays for imported machines.
+
+\bigskip
+
+In Appendix A, we briefly present the remaining behavioural rules characterizing agents. For in-depth presentations, see \citealp{dosi2010schumpeter,dosi2015fiscal,dosi2017flexibility}. The model's parameters, initial conditions and stock-flow matrix are presented in Appendix B.
+
+
+\subsection{Timeline of events}
+
+In each simulation period the following events take place:
+
+\begin{enumerate}
+	\item Educated workers enter the market, retire, and update their skills;
+	\item Machines ordered in the previous period (if any) are delivered;
+	\item Capital-good firms perform R\&D and signal machines to consumption-good firms;
+	\item Consumption-good firms determine desired production, investment and workforce;
+	\item Firms allocate cash-flows and (if needed) borrow from banks to operate and invest;
+	\item Firms send/receive machine-tool orders for the next period (if applicable);
+	\item Job-seeking workers send job applications to firms;
+	\item Wages are set (indexation or bargaining) and job vacancies are partly or totally filled;
+	\item Firms pay wages/bonuses and government pays unemployment benefits;
+	\item Market shares are allocated according to relative competitiveness;
+	\item Firms and banks compute their profits, pay taxes and repay (part of) their debt;
+	\item Exit takes place, near-zero share and bankrupt firms leave the market;
+	\item Prospective entrant firms decide to enter according to market conditions;
+	\item Aggregate variables are computed.
+\end{enumerate}
+
+
+
+\begin{appendices}
+
+\section*{Appendix A}
+\label{appendixA}
+
+
+\subsection*{Technical change, investment, and entry}
+
+The technology of capital-good firm $i$ is defined by $(A_i^{\tau},B_i^{\tau})$. $A_i^{\tau}$ is the notional, single-stage labour productivity of the machine-tool manufactured by firm $i$ for the consumption-good sector, while $B_i^{\tau}$ is the labour productivity to produce the machine. Superscript $\tau$ denotes the technology vintage being produced/used. Given the monetary average wage $w_{i,t}$ paid by firm $i$, its unit cost of production is:
+\begin{equation}
+	c_{i,t}  =\frac{ w_{i,t} }{ m_1 B_i^{\tau} },
+\end{equation}
+$m_1 \in \mathbb{R}_+$ is the fixed capital productivity.
+
+Under a fixed mark-up $\mu_1 \in \mathbb{R}_+$ pricing rule, price $p_{i,t}$ of firm $i$ is defined as:
+\begin{equation}
+	p_{i,t} = ( 1 + \mu_1 ) c_{i,t}.
+\end{equation}
+
+Firms in the capital-good industry adaptively strive to increase market shares and profits by improving technology via innovation and imitation. Firms invest in R\&D a fraction $\nu \in [0,1]$ of their past sales $S_{i,t-1}$:
+\begin{equation}
+	RD_{i,t} = \nu S_{i,t-1}.
+\end{equation}
+R\&D activity is performed by workers devoted to this activity, whose demand is:
+\begin{equation}
+	L_{i,t}^{R \& D} = \frac{ RD_{i,t} }{ w_{i,t} }
+\end{equation}
+Firms split their R\&D workers $L_{i,t}^{RD}$ between innovation (${IN}_{i,t}$) and imitation (${IM}_{i,t}$) activities according to the parameter $\xi \in [0,1]$:
+\begin{equation}
+	IN_{i,t} = \xi L_{i,t}^{RD},
+\end{equation}
+\begin{equation}
+	IM_{i,t} = ( 1 - \xi ) L_{i,t}^{RD}.
+\end{equation}
+
+In-firm, incremental innovation is a two-step process. The first determines whether a firm obtains or not access to an innovation — irrespectively of whether it will ultimately be a success or a failure — through a draw from a Bernoulli distribution with mean:
+\begin{equation}
+	\theta_{i,t}^{in} = 1 - e^{ -\zeta_1 IN_{i,t}' },
+\end{equation}
+with parameter $\zeta_1 \in [0,1]$, and $IN_{i,t}'$ the normalized share of R\&D workers dedicated to innovation. If a firm innovates, it may draw a new machine-embodying technology $(A_{i,t}^{in},B_{i,t}^{in})$ according to:
+\begin{equation}
+	A_{i,t}^{in} = A_{i,t} \left( 1 + x_{i,t}^A \right),
+\end{equation}
+\begin{equation}
+	B_{i,t}^{in} = B_{i,t} \left(  1 + x_{i,t}^B \right),
+\end{equation}
+where $x_{i,t}^A$ and $x_{i,t}^B$ are two independent draws from a $\mathrm{beta}{(\alpha_1,\beta_1)}$ distribution, $(\alpha_1,\beta_1) \in \mathbb{R}^2_+$ over the fixed support $[\munderbar{x}_1,\bar{x}_1] \subset \mathbb{R}$.
+
+Imitation also follows a two-step procedure. As before, the access to imitation come from sampling a Bernoulli with mean:
+\begin{equation}
+	\theta_{i,t}^{im} = 1 - e^{ -\zeta_2 IM_{i,t}' },
+\end{equation}
+being parameter $\zeta_2 \in [0,1]$, and $IM_{i,t}'$ the normalized share of imitative R\&D workers. Firms accessing the second stage may copy technology $(A_i^{im},B_i^{im})$ more likely from technology-closer competitors, and select the machine to produce using the rule:
+\begin{equation}
+	\min \left[ p_{i,t}^m + bc_{A_{i,t}^m}^m \right], \quad m = \tau, g, in, im,
+\end{equation}
+where $b \in \mathbb{R}_+$ is a payback parameter used by firms' clients (see below).
+
+Firms in consumption-good sector do not conduct R\&D. Instead, they access new technologies incorporating machines to their existing capital stock $\Xi_{j,t}$. The firm effective, machine-level labour productivity $A_{j,t}$ results from both machine (single-stage) notional productivity $A_i^\tau$ and worker skills $s_{\ell,t}$, as described later, and is computed as:
+\begin{equation}
+	A_{j,t} = \frac{1}{L_{j,t}} \sum_{\ell \in \{L_{j,t}\}} A_{\ell,t},
+\end{equation}
+where, $L_{j,t}$ is the number of workers at firm $j$, and $\{L_{j,t}\}$ is the set of these workers. $A_{\ell,t}$ is worker $\ell$ productivity. $A_{j,t}$ and $A_{\ell,t}$ are machine-level labour productivities. So, if the mean wage paid by $j$ is $w_{j,t}$, the average unit cost is given by:
+\begin{equation}
+	c_{j,t} = \frac{ w_{j,t} }{ m_2 A_{j,t} }.
+\end{equation}
+$m_2 \in \mathbb{R}_+$ is the fixed notional capital productivity, measured as the potential output per period for a single machine.
+
+Firm $j$ invests according to expected demand $D^e_{j,t}$ (monetary terms), computed by an adaptive rule:
+\begin{equation}
+	D^e_{j,t} = \operatorname{g}\left( D_{j,t-1}, D_{j,t-2}, D_{j,t-n} \right), \quad 0 < n < t,
+\end{equation}
+where $D_{j,t-n}$ is the actual demand faced by firm at time $t-n$. $n \in \mathbb{N}$ is a parameter and $\operatorname{g}:\mathbb{R}^n \to \mathbb{R}_+$ is the expectation function, usually an unweighed moving average over a fixed number of periods. The corresponding desired level of production $Q^d_{j,t}$, considering the actual inventories $N_{j,t}$ from previous period, is:
+\begin{equation}
+	Q^d_{j,t} = ( 1 + \iota ) \frac{ D^e_{j,t} }{ p_{j,t-1} } - N_{j,t-1},
+\end{equation}
+being $\iota \in \mathbb{R}_+$ a parameter, $p_{j,t}$ the price of firm $j$ in $t$ (see below), and $N^d_{j,t}=\iota D^e_{j,t}$ the desired inventories.
+
+If the desired capital stock $K^d_j$, computed as the number of machines required for the desired level of production $Q_{j,t}^d$, is higher than the current $K_{j,t}$, firm invests in ${EI}^d_{j,t}$ new machines to expand capacity:
+\begin{equation}
+	{EI}^d_{j,t} = K^d_{j,t} - K_{j,t-1}.
+	\label{exp}
+\end{equation}
+As each machine has $m_2 \in \mathbb{R}_+$ fixed capital productivity:
+\begin{equation}
+	K^d_{j,t} = \frac{ Q^d_{j,t} }{ m_2 },
+\end{equation}
+
+Replacement investment ${SI}^d_{j,t}$, to substitute a set $RS_{j,t}$ of existing machines by more productive ones, is decided according to a fixed payback period $b \in \mathbb{R}_+$. Machines $A_i^\tau \in \Xi_{j,t}$ are evaluated by the ratio between the price of new machines and the corresponding (labour) cost savings:
+\begin{equation}
+	\begin{gathered}
+		SI^d_{j,t} = \# RS_{j,t},\\
+		RS_{j,t} = \left\{ A_i^\tau \in \Xi_{j,t}: \frac{ p^*_{i,t} }{ w_{j,t-1} \left( \frac{ 1 }{ A_i^\tau } - \frac{ 1 }{ A^*_{i,t} } \right) } \leq b \quad \lor \quad t - \tau > \eta \right\},
+	\end{gathered}
+\end{equation}
+where $p^*_{i,t}$ and $A^*_{i,t}$ are the price and the notional labour productivity upon the selected new machine from supplier $i$, among the ones known to firm $j$. $w_{j,t}$ is the average wage paid by this firm. Machines over expected technical life $\eta \in \mathbb{N}$, a parameter, are also included for scrapping.
+
+Prospective firms in both sectors decide on entry based on the number $F_{t-1}^z$ ($z=1,2$) of firms in industry and the financial conditions of incumbents. The number of entrants in industry $h$ of sector $z$ is:
+\begin{equation}
+	e_t^z =\max \left[ \left( o \pi_t^z + ( 1 - o ) {MA}_t^z \right) F_{t-1}^z, 0 \right], \qquad z=1,2,
+\end{equation}
+being $o \in [0, 1]$ a mix parameter and $\pi_t^z$ a uniform random draw on the fixed support $[\munderbar{x}_2^z,\bar{x}_2^z]$ representing the idiosyncratic component in the entry process. The industry market attractiveness ${MA}_t^z$ is evaluated based on the dynamics of firms' balance sheets:
+\begin{equation}
+	{MA}_t^z = {MC}_t^z - {MC}_{t-1}^z\qquad (\text{bounded to } [\munderbar{x}_2^z,\bar{x}_2^z]),
+\end{equation}
+defined as the (log) ratio between the industry-aggregated stocks of liquid assets $NW_{t-1}^z$ (bank deposits) and debt $Deb_{t-1}^z$ (bank loans):
+\begin{equation}
+	{MC}_t^z = \log NW_{t-1}^z - \log Deb_{t-1}^z.
+\end{equation}
+
+
+\subsection*{Competition, prices, and quality}
+
+In the consumer-good sector, firm $j$ compete according to their relative competitiveness. Market share evolves following a replicator dynamics:
+\begin{equation}
+	f_{j,t} = f_{j,t-1} \left( 1 + \chi \frac{ E_{j,t} - \bar{E}_t }{ \bar{E}_t } \right), \qquad \bar{E}_t = \frac{1}{F_t^2} \sum_{j} E_{j,t} f_{j,t-1},
+\end{equation}
+where $\chi \in \mathbb{R}_+$ is a parameter, $F_t^2$ is the current number of firms, and $\bar{E}_t$ is the average competitiveness. Firm relative competitiveness $E_{j,t}$ is defined by the individual price $p_{j,t}'$, unfilled demand $l_{j,t}'$ and product quality $q_{j,t}'$:
+\begin{equation}
+	E_{j,t} = \omega_1 \left( 1 - p_{j,t-1}' \right) + \omega_2 \left( 1 - l_{j,t-1}' \right) + \omega_3 q_{j,t-1}',
+	\label{competitiveness}
+\end{equation}
+being $(\omega_1, \omega_2, \omega_3) \in \mathbb{R}^3_+$ parameters. All competitiveness components are log-normalized at the industry level to the interval $[0.1,0.9]$.
+
+Consumption-good prices are set by firm $j$ applying a variable mark-up $\mu_{j,t}$ on average unit cost $c_{j,t}$:
+\begin{equation}
+	p_{j,t} = \left( 1 + \mu_{j,t} \right) c_{j,t}.
+\end{equation}
+Firms have a heuristic mark-up rule driven by the evolution of individual market shares:
+\begin{equation}
+	\mu_{j,t} =
+	\begin{cases}
+		\mu_{j,t-1} \left( 1 + \upsilon \frac{ f_{j,t-1} - f_{j,t-2} }{ f_{j,t-2} } \right) & \mbox{ if } f_{j,t-1} > f_{min}^2 \\
+		\mu_{j,t-1} & \mbox{ otherwise },
+	\end{cases}
+\end{equation}
+with parameters $\upsilon \in \mathbb{R}_+$ and $f_{min}^2 \in \mathbb{R}_+$ (the minimum share to stay in market).
+
+Unfilled demand $l_{j,t}$ is the difference between actual demand $D_{j,t}$ firm $j$ gets and its effective production $Q_{j,t}$ plus existing inventories $N_{j,t}$ from past periods, if any:
+\begin{equation}
+	l_{j,t} = \max \left[ \frac{ D_{j,t} }{ p_{j,t} } - \left( Q_{j,t} + N_{j,t} \right), 0 \right].
+\end{equation}
+
+The quality of consumer-good produced by firm $j$ is determined by its average (log) skill level, considering each worker $\ell$ skills $s_{\ell,t}$:
+\begin{equation}
+	q_{j,t} = \frac{1}{L_{j,t-1}} \sum_{ \ell \in \{L_{j,t-1}\} } \log \left[ s_{\ell,t-1} \right],
+	\label{eqquality}
+\end{equation}
+being $\{L_{j,t}\}$ the set of workers employed by firm, and $L_{j,t}$ the number of workers in the set.
+
+
+\subsection*{Labour productivity, wages, and search-and-match process}
+
+The skill level $s_{\ell,t} \in \mathbb{R}_+$ of worker $\ell$ evolves in time $t$ as a multiplicative process:
+\begin{equation}
+	s_{\ell,t} =
+	\begin{cases}
+		( 1 + \tau_T ) s_{\ell,t-1} & \mbox{ if employed in } t-1 \\
+		\dfrac{1}{ 1 + \tau_U } s_{\ell,t-1} & \mbox{ if unemployed in } t-1,
+	\end{cases}
+	\label{eq:skills}
+\end{equation}
+where $(\tau_T, \tau_U) \in \mathbb{R}^2_+$ are parameters governing the learning rate while the worker is employed or unemployed, respectively. When hired, worker acquires the minimum skill level present in the firm, if above her present level. Worker has a fixed working life, retires after a number of periods $T_r$, and is replaced by a new one with skills equal to the minimum among employed workers.
+
+Labour demand of firm $j$ in the consumption-good sector $L_{j,t}^d$ is determined by the desired output $Q^d_{j,t}$, the capital productivity $m_2$ and the expected average labour productivity $A_{j,t}$:
+\begin{equation}
+	L_{j,t}^d = \frac{ Q^d_{j,t} }{ m_2 A_{j,t} }.
+\end{equation}
+Capital-good firms, instead, compute $L_{i,t}^d$ considering orders $Q_{i,t}$ and final labour productivity $m_1 B_{i,t}$, being $B_{i,t}$ the notional productivity of labour when building the current machine generation produced by firm $i$, and $m_1$, a scale parameter (see above).
+
+Government may impose a minimum wage $w_{t}^{min}$ on firms, indexed on aggregate productivity $A_t$:
+\begin{equation}
+	w_{t}^{min} = w_{t-1}^{min} \biggl( 1 + \psi_2 \frac{ \Delta A_t }{ A_{t-1} }\biggl).
+	\label{minimum}
+\end{equation}
+
+On top of the wage $w_{\ell,t}$ paid to worker $\ell$, a firm with above-average profit may distribute bonus $Bon_{j,t}$, equally-divided among workers:
+\begin{equation}
+	Bon_{j,t} = \psi_6 ( 1 - tr ) \Pi_{j,t-1},
+\end{equation}
+being $\psi_6 \in [0,1]$ a sharing parameter, $tr \in [0,1]$ the tax rate parameter, and $\Pi_{j,t}$ the firm gross profit. Total income of worker $\ell$ working for firm $j$ in period $t$ is $w_{\ell,t} + Bon_{j,t} / L_{j,t}$.
+
+
+\subsection*{Banks, government, and consumption}
+
+There are $B$ commercial banks (subscript $k$) which take deposits and provide credit to firms. Bank-firm pairs are set randomly and are stable along firms' lifetime. Bank profits come from interest received on loans $Loans_{k,t}$, reserves at the central bank $Res_{k,t}$, and sovereign bonds $Bonds_{k,t}^b$ deducted from interest paid on deposits $Depo_{k,t}$ and liquidity loans from central bank $Loans^{cb}_{k,t}$, and losses from defaulted loans $BadDeb_{k,t}$:
+\begin{multline}
+	\Pi^b_{k,t} = i_{k,t}^b + r_{t-1}^{res} Res_{k,t-1} + r_{t-1}^{bonds} Bonds_{k,t-1}^b \\
+	- r_{t-1}^D Depo_{k,t-1} - r_{t-1} Loans^{cb}_{k,t-1} - BadDeb_{k,t},
+\end{multline}
+being $i_{k,t}^b$ the income from loan interest, $r_t^{res}$, $r_t^{bonds}$, $r_t^D$, and $r_t$, the interest rates on bank reserves, sovereign bonds, deposits, and liquidity loans (prime rate), respectively. The interest rate structure is set so $r_t^D = ( 1 - \mu_D ) r_t$, $r_t^{res} = ( 1 - \mu_{res} ) r_t$, $r_t^{bonds} = ( 1 - \mu_{bonds} ) r_t$, $r_t^{deb} = ( 1 + \mu_{deb} ) r_t$, and $r_t^D \le r_t^{res} \le r_t^{bonds} \le r_t \le r_t^{deb}$. $( \mu_D, \mu_{res}, \mu_{bonds}, \mu_{deb} ) \in \mathbb{R}_+^4$ are parameters.
+
+Banks charge interest rates on loans according to the credit ranking of clients, grouped in four quartile classes $q = 1,2,3,4$. So, effective interest rate of firm $j$ in credit class $q_{j,t}$ is:
+\begin{equation}
+	r_{j,t}^{deb} = \left[ 1 + \left(  q_{j,t} - 1 \right)  k_{const} \right]   r_t^{deb},
+\end{equation}
+$r_{j,t}^{deb}$ is the base interest rate on deposits, and $k_{const} \in \mathbb{R}_+$ is a scaling parameter. Total income from loan interest of bank $k$ is computed as:
+\begin{equation}
+	i_{k,t}^b = \sum_{j \in \Omega_{t-1}} r_{j,t-1}^{deb} Deb_{j,t-1},
+\end{equation}
+$\Omega_t$ is the set of customers of bank $k$, and $Deb_{j,t}$ is the debt from loans of firm $j$.
+
+Bank net worth/capital $NW^b_{k,t}$ is the difference between assets and liabilities: loans $Loans_{k,t}$, plus required reserves at the central bank $Res_{k,t}$, plus excess reserves $ExRes_{k,t}$, plus sovereign bonds stock $Bonds_{k,t}$, less deposits $Depo_{k,t}$, and less liquidity loans from central bank $Loans^{cb}_{k,t}$:
+\begin{equation}
+	NW_{k,t}^b = Loans_{k,t} + Res_{k,t} + ExRes_{k,t} + Bonds_{k,t}^b - Depo_{k,t} - Loans_{k,t}^{cb}.
+\end{equation}
+Excess reserves (cash at vault) are updated according to the bank cash flow:
+\begin{equation}
+	ExRes_{k,t} = ExRes_{k,t-1} + \Pi_{k,t}^b - Tax_{k,t}^b - \Delta Res_{k,t} - \Delta Bonds_{k,t}^b,
+\end{equation}
+where $\Delta Res_{k,t}$ and $\Delta Bonds_{k,t}$ are the changes on the stocks of required reserves and sovereign bonds from previous period, and $Tax^b_{k,t}$ is the bank tax on profits, if any.
+
+Government taxes firms and banks profits at a fixed rate $tr \in \mathbb{R}_+$:
+\begin{equation}
+	Tax_t = tr \left( \Pi_t^1 + \Pi_t^2 + \Pi_t^b \right),
+\end{equation}
+where $\Pi_t^1$, $\Pi_t^2$ and $\Pi_t^b$ are the aggregate total profits of the capital-good, the consumer-good and the banking sectors, respectively. It pays to unemployed workers a benefit $w_t^u$ which is a fraction of the current average wage $\bar{w}_{t}$:
+\begin{equation}
+	w_t^u= \psi \bar{w}_{t-1},
+\end{equation}
+where $\psi \in [0,1]$ is a parameter. The recurring total public expenditure $G_t$ and the public total deficit (surplus) are:
+\begin{equation}
+	G_t = w_t^{u} \left( L^S-L^D_t \right) + G_t^{ed}.
+\end{equation}
+\begin{equation}
+	Def_t = G_t - Tax_t - \Pi_t^{cb} + G_{t-1}^{bail} + r_{t-1}^{bonds} Bonds_{t-1} - r_{t-1}^{res} Depo_{t-1}^g,
+\end{equation}
+$G_t^{ed}$ is the expenditure in education, $G_t^{bail}$ is the net cost of rescuing (bail-out) the banking sector during financial crises, if any, $Bonds_{t-1}$ is the stock of outstanding sovereign bonds (at banks and central bank), and $Depo_{t}^g$ are the accumulated government surpluses kept at the central bank. The operational result (profits/losses) of the central bank is:
+\begin{equation}
+	\Pi_t^{cb} = r_{t-1} Loans_{t-1}^{cb} + r_{t-1}^{bonds} Bonds_{t-1}^{cb} - r_{t-1}^{res} \left( Res_{t-1} + Depo_{t-1}^g \right),
+\end{equation}
+$Loans_t^{cb}$ are the liquidity loans provided to banks, $Bonds_t^{cb}$, the government bonds hold by central bank, and $Res_{t}$, the banks' reserves kept at the central bank.
+
+Government issues new sovereign bonds with average maturity $\sigma_{bonds} \in \mathbb{R}^*_+$ to finance the public deficit (if $Def_t > 0$), and to pay maturing bonds, if $Depo_{t-1}^g = 0$. Banks buy bonds when there is free cash after required reserves $Res_{k,t}$ are deposited at the central bank, or sell them, otherwise, trying to minimize excess reserves $ExRes_{k,t}$ (money at vault). The central bank always clears the sovereign bond market.
+
+Finally, the consolidated public sector debt, if any, is updated:
+\begin{equation}
+	Deb_t = Deb_{t-1} + Def_t.
+\end{equation}
+
+Workers fully consume their income (when possible) and do not take credit. Accordingly, desired aggregate consumption $C^d_t$ depends on the income of both employed and unemployed workers plus the accumulated savings $Sav^{acc}_t$ from unsatisfied desired consumption from previous periods, if any:
+\begin{equation}
+	C_t^d = Sav^{acc}_{t-1} + \sum_{\ell} \left( w_{\ell,t} + w_{\ell,t}^u + Bon_{\ell,t-1} \right).
+\end{equation}
+The effective consumption $C_t$ is bound by the current-price production $\widetilde{Q}^2_t$ of the consumption-good sector:
+\begin{equation}
+	C_t = \min \left( C^d_t, \widetilde{Q}^2_t \right), \qquad \widetilde{Q}^2_t = \sum_{j} p_{j,t} Q_{j,t}.
+\end{equation}
+Unfilled desired consumption, if any, is saved:
+\begin{equation}
+	Sav^{acc}_t = C^d_t - C_t.
+\end{equation}
+
+The model applies the standard national account identities by the aggregation of agents' stocks and flows. The GDP $Y_t$ is equal to the aggregate value added by firms, that is, the sum of the aggregate production of capital- and consumption-goods, $\widetilde{Q}^1_t$ and $\widetilde{Q}^2_t$, respectively. There are no intermediate goods. $Y_t$ is also equal to the sum of the effective consumption $C_t$, the total nominal investment $\widetilde{I}_t$ and the change in firm's inventories at current prices $\Delta \widetilde{N}_t$:
+\begin{equation}
+	\widetilde{Q}^1_t + \widetilde{Q}^2_t = Y_t = C_t + \widetilde{I}_t + \Delta \widetilde{N}_t.
+\end{equation}
+
+For further details, see \citet{dosi2010schumpeter}, \citet{dosi2015fiscal} and \citet{dosi2017flexibility}.
+
+
+\section*{Appendix B}
+\label{appendixB}
+
+Global sensitivity analysis (SA) is performed for $t \in [200,400]$ on a set of output variables (the ``metrics'') relevant to the current discussion, namely XXXXXXXXXXXXXXXXX.\footnote{Other relevant metrics, like the macro aggregates' growth rates, the inequality measures, and the industrial performance indicators were already evaluated in previous papers based on the labour-augmented K+S model and are not be replicated here. The general results from these past analyses indicate a relatively small dependence of the model qualitative results on the chosen parametrization.} All the model's parameters and initial conditions, their calibration values, as well as the key SA tests statistics, are detailed in the following.
+
+The K+S model is calibrated using the values presented in Table \ref{Par} below (column \textsc{Value}) for the parameters and initial conditions. SA is performed across the entire parametric space, inside the closed region defined by Table \ref{Par} (columns \textsc{Min.} and \textsc{Max.}), and the synthetic results are reported (columns \textsc{$\mu^*$}, \textsc{Direct} and \textsc{Interaction}) for the most sensitive among the tested output variables (results for the remaining variables can be requested to the authors). Two SA methodologies are employed, elementary effects (EE) and Sobol variance decomposition (SVD).
+
+EE analysis is summarized by the $\mu^*$ statistic in Table \ref{Par}, which is a measure of the direct absolute effects of each factor (parameter or initial condition) on the chosen output variable, being the parametric space rescaled to the $[0,1]$ interval on each dimension. The statistical significance of this statistic, the probability of not rejecting $H_0:\mu^*_i = 0$ is also evaluated and indicated by the usual asterisk convention. The EE computation is performed directly over model samples from an optimized 10-trajectory one-at-a-time design of experiments (DoE). Each DoE sampling point is sampled three times, to compensate for stochastic components in the model.
+
+The SVD analysis is reported in Table \ref{Par} by two statistics: (\textsc{Direct} column) the decomposition of the direct influence of each factor on the variance of the tested output variable (adding up to 1), and (\textsc{Interaction} column) its indirect influence share, by interacting with other factors (non-linear/non-additive effects). The SVD analysis is performed using a Kriging meta-model fitted using samples from a near-orthogonal Latin hypercube DoE. Each DoE point is sampled 10 times. Out of the XXXX parameters and initial conditions (the ``factors'') in this K+S version, as a first step we apply the Morris elementary effects (EE) method.\footnote{Briefly, EE proposes both a specific design of experiments, to efficiently sample the parametric space under a multi-path, one-factor-at-a-time strategy, and a absolute importance statistic to evaluate direct and indirect (non-linear/non-additive) effects of the parameters on model results and their statistical significance (\citealp{morris1991factorial}, \citealp{saltelli2008global}).} This is important because it allows identifying those factors which significantly affect the selected model metrics. The EE analysis (Table \ref{Par}) indicates that XXXXXXXX is the metric sensitive to the larger number of those factors (XX) while XXXXXX is the least sensitive, with XX influential factors.\footnote{The selection criteria is to consider the top 80\% EE contributors at 5\% significance.} In total, XX unique \emph{relevant} factors were identified after discarding duplicates.
+
+In order to quantify the effect of each of relevant factor over the selected metrics, directly or in interaction with other factors, as a second step we perform a Sobol Variance Decomposition (SVD).\footnote{The SVD is a variance-based, global SA method consisting in the decomposition of the chosen metrics variance into shares according to the contribution of the variances of the factors selected for analysis. This methodology deals better with non-linearities and non-additive interactions than EE or the traditional local SA methods. It allows to precisely disentangle both direct and interaction quantitative effects of the factors over the entire parametric space (\citealp{sobol1993sensitivity}, \citealp{saltelli2008global}).} Because of the high computational cost to produce the SVD using the original simulation model, a simplified version of it — a meta-model — is estimated using the Kriging method and employed for the SVD.\footnote{To summarize, the Kriging meta-model ``mimics'' the K+S model using a simpler, mathematically-tractable approximation, fitted over a representative sample of the original model response surface. Kriging is a spatial interpolation method that under fairly general assumptions provides the best linear unbiased predictors for the response of complex, non-linear computer simulation models (\citealp{williams2006gaussian}, \citealp{salle2014efficient}).} The meta-model is estimated by numerical maximum likelihood using a set of observations multi-sampled from the original model using a high-efficiency, nearly-orthogonal Latin hypercube design of experiments \citep{cioppa2012efficient}.
+
+The SVD results (Table \ref{Par}) indicate a smaller subset of XX \emph{important} factors for the chosen metrics.\footnote{The selection criteria is to consider the top 80\% SVD contributors.} These factors, in overall order of importance, define (i) XXXXXXXXXX, (ii) XXXXXXXXX.
+
+\begin{landscape}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+\textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Policy and credit market}} \\
+$\Phi^b$ 						& Bail-out reference as share of incumbent net wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
+$tr$ 							& Tax rate 												& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
+$r$ 							& Prime interest rate 									& 0.010				& 0.005			& 0.050			& 					& 					& 	 \\
+$r_D$							& Interest rate	on bank deposits						& 0.000				& 0.000			& 0.010			& 					& 					& 	 \\
+$\mu_{deb}$						& Mark-up of interest on debt over prime rate			& 0.300				& 0.100			& 0.500			& 					& 					& 	 \\
+$\mu_{res}$						& Mark-up of interest on reserve to prime rate			& -0.500			& -0.200		& -1.000		& 					& 					& 	 \\
+$\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Labour market}} \\
+$w^o_{err}$						& SD of error when evaluating the market wage			& 0.100				& 0.000			& 1.000			& 					& 					& 	 \\
+$\epsilon$						& Minimum desired wage increase rate					& 0.020				& 0.005			& 0.200			& 					& 					& 	 \\
+$\tau_T$						& Skills accumulation rate on tenure					& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\
+$\tau_U$						& Skills deterioration rate on unemployment				& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\
+$T_r$ 							& Number of periods before retirement (work life)		& 120				& 60			& 240			& 					& 					& 	 \\
+$T_s$ 							& Number of wage memory periods							& 4					& 1				& 8				& 					& 					& 	 \\
+$\omega$						& Number of firms to send applications (employed)		& 5					& 1				& 20			& 					& 					& 	 \\
+$\omega_u$						& Number of firms to send applications (unempl.)		& 10				& 1				& 20			& 					& 					& 	 \\
+$\psi_2$ 						& Aggregate productivity pass-trough					& 1.000				& 0.950			& 1.050			& 					& 					& 	 \\
+$\psi_4$ 						& Firm-level productivity pass-trough					& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$\psi_6$						& Share of firm free cash flow paid as bonus			& 0.200				& 0.000			& 0.500			& 					& 					& 	 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Technology}} \\
+$\eta$							& Maximum machine-tools useful life						& 19				& 10			& 40			& 					& 					& 	 \\
+$\nu$ 							& R\&D investment propensity over sales					& 0.040				& 0.010			& 0.200			& 					& 					& 	 \\
+$\xi$ 							& Share of R\&D expenditure in imitation				& 0.500				& 0.200			& 0.800			& 					& 					& 	 \\
+$b$								& Payback period for machine replacement				& 8					& 1				& 20			& 					& 					& 	 \\
+$h$								& Effectiveness of opportunities exploitation			& 0.100				& 0.010			& 0.050			& 					& 					& 	 \\
+$m_1$ 							& Capital productivity in capital-good sector			& 1					& 0.1			& 10			& 					& 					& 	 \\
+$m_2$ 							& Capital productivity in consumer-good industries		& 10					& 1				& 100			& 					& 					& 	 \\
+$(\alpha_1,\beta_1)$ 			& Beta distribution parameters (innovation process) 	& (3,3)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
+$(\alpha_2,\beta_2)$ 			& Beta distribution parameters (entrant productivity)	& (2,4)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
+$(\alpha_3,\beta_3)$ 			& Beta distribution parameters (industry complexity)	& (2,4)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
+$(\gamma_{bas},\gamma_{lux})$	& Technology intensity in industry (basic, luxury)		& (0,1)				& (0,0)			& (2,2)			& (,)				& (,)				& (,) \\
+$(\zeta_g,\zeta_0)$				& Likelihood of emergence/access to new generation		& (0.030,0.020)		& (0.010,0.010)	& (0.100,0.050)	& (,)				& (,)				& (,) \\
+$(\zeta_1,\zeta_2)$				& Search capabilities for innovation/imitation 			& (0.100,0.100)		& (0.050,0.050)	& (0.200,0.200)	& (,)				& (,)				& (,) \\
+$[\munderbar{x}_1,\bar{x}_1]$	& Beta distribution support (innovation process )		& [-0.150,0.150]	& [-0.300,0.100]& [-0.100,0.300]& (,)				& (,)				& (,) \\
+\bottomrule
+(continue...)
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+\textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Industrial dynamics}} \\
+$\delta_1$ 						& Industry competitiveness weight for price				& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\delta_2$ 						& Industry competitiveness weight for quality		 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\delta_3$ 						& Industry competitiveness weight for newness		 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\delta_4$ 						& Industry competitiveness weight for complexity	 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\gamma$ 						& Share of new customers for capital-good firm			& 0.500				& 0.200			& 0.800			& 					& 					& 	 \\
+$\iota$ 						& Desired inventories share								& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
+$\kappa_{max}$					& Maximum threshold to capital expansion				& 0.500				& 0.100			& 1.000			& 					& 					& 	 \\
+$\mu_1$ 						& Mark-up in capital-good sector						& 0.100				& 0.010			& 0.200			& 					& 					& 	 \\
+$\omega_1$ 						& Firm competitiveness weight for price					& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\omega_2$ 						& Firm competitiveness weight for unfilled demand 		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\omega_3$ 						& Firm competitiveness weight for quality		 		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\chi$							& Replicator dynamics coefficient (inter-firm)			& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\chi_c$						& Replicator dynamics coefficient (inter-industry)		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
+$\upsilon$ 						& Mark-up adjustment coefficient						& 0.040				& 0.010			& 0.100			& 					& 					& 	 \\
+$f^2_{min}$ 					& Min share to firm stay in consumption-good industry	& $10^{-5}$			& $10^{-6}$		& $10^{-3}$		& 					& 					& 	 \\
+$f^c_{min}$ 					& Min wallet share to industry stay in sector			& 0.010				& 0.001			& 0.1			& 					& 					& 	 \\
+$n_c$ 							& Min periods to evaluate industry exit					& 10				& 3				& 30			& 					& 					& 	 \\
+$o$ 							& Weight of market conditions for entry decision		& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$u$ 							& Planned utilization by consumption-good entrant		& 0.750				& 0.500			& 1.000			& 					& 					& 	 \\
+$x_5$ 							& Max technical advantage of capital-good entrant		& 0.300				& 0.000			& 1.000			& 					& 					& 	 \\
+$(\zeta_{bas},\zeta_{lux})$		& Opportunities weight for new basic/luxury industry 	& (0.050,0.500)		& (0.010,0.100)	& (0.100,1.000)	& (,)				& (,)				& (,) \\
+$[\Phi_1,\Phi_2]$ 				& Min/max capital ratio for consumer-good entrant		& [0.100,0.900]		& [0.000,0.500]	& [0.500,1.000]	& (,)				& (,)				& (,) \\
+$[\Phi_3,\Phi_4]$ 				& Min/max net wealth ratio for capital-good entrant		& [0.100,0.900]		& [0.000,0.500]	& [0.500,1.000]	& (,)				& (,)				& (,) \\
+$[\munderbar{x}_2,\bar{x}_2]$	& Entry distribution support for entrant draw			& [-0.150,0.150]	& [-0.300,0.100]& [-0.100,0.300]& (,)				& (,)				& (,) \\
+$[\munderbar{x}_3,\bar{x}_3]$	& Entry distribution support for complexity draw		& [0.00,0.05]		& [-0.10,0.10]	& [0.05,0.20]	& (,)				& (,)				& (,) \\
+$[F^1_{min},F^1_{max}]$			& Min/max number of capital-good firms					& [1,100]			& [1,20]		& [20,400]		& (,)				& (,)				& (,) \\
+$[F^2_{min},F^2_{max}]$			& Min/max number of consumer-good firms in industry		& [1,100]			& [1,20]		& [20,400]		& (,)				& (,)				& (,) \\
+$[F^{bas}_{min},F^{bas}_{max}]$	& Min/max number of consumer basic-good industries		& [3,10]			& [1,1]			& [10,20]		& (,)				& (,)				& (,) \\
+$[F^{lux}_{min},F^{lux}_{max}]$	& Min/max number of consumer luxury-good industries		& [1,10]			& [0,0]			& [10,20]		& (,)				& (,)				& (,) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Consumption}} \\
+$C_{rec}$ 						& Unfilled past consumption recover limit				& 0.200				& 0.100			& 0.500			& 					& 					& 	 \\
+$\phi_{lux}$					& Percentile of income to spend in luxury goods			& 0.500				& 0.250			& 0.900			& 					& 					& 	 \\
+$T_{lux}$ 						& Time between acquisition of luxury goods				& 4					& 1				& 10			& 					& 					& 	 \\
+$T_{lux}^{life}$ 				& Lifetime of a luxury good								& 8					& 1				& 20			& 					& 					& 	 \\
+\bottomrule
+(continue...)
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+\textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Initial conditions}} \\
+$(\mu^{bas}_0,\mu^{lux}_0)$		& Initial mark-up in basic/luxury-good industries		& (0.2,0.3)			& (0.1,0.1)		& (0.5,1.0)		& 					& 					& 	 \\
+$w_0^{min}$						& Initial minimum wage and social benefit floor			& 0.500				& 0.100			& 1.000			& 					& 					& 	 \\
+$L^S$ 							& Number of workers 									& $2.5 10^5$		& $1.3 10^5$	& $5.0 10^5$	& 					& 					& 	 \\
+$\Lambda_{0}$					& Prudential limit on debt (initial fixed floor)		& 1000				& 500			& 2000			& 					& 					& 	 \\
+$B$								& Number of banks										& 10				& 5				& 15			& 					& 					& 	 \\
+$NW^b_0$						& Multiple on minimum initial net wealth of banks		& 10				& 1				& 100				& 					& 					& 	 \\
+$(F^1_0,F^2_0)$					& Initial number of capital/consumption-good firms		& (20,50)			& (10,20)		& (40,200)		& (,)				& (,)				& (,) \\
+$(F^{bas}_0,F^{lux}_0)$			& Initial number of basic/luxury-good industries		& (5,1)				& (1,0)			& (10,5)		& (,)				& (,)				& (,) \\
+$(NW^1_0,NW^2_0)$ 				& Multiple on initial net wealth for capital/consumption	& (1,2)				& (0,0)		& (10,10)			& (,)				& (,)				& (,) \\
+\bottomrule
+\end{tabular}
+\caption{Model parameters and initial conditions, calibration values, minimum-maximum range for sensitivity analysis, elementary effects $\mu^*$ statistic ($n=XXXX$ samples) and Sobol decomposition direct and interaction effects indexes ($n=XXXX$ samples). \\
+Baseline values. Sensitivity analysis statistics relative to XXXXXXXXXXXXXXX (the most sensitive variable). \\
+$\mu^*$ statistic estimated using factors rescaled to $[0,1]$. $\mu^*$ significance: *** 0.1\% | ** 1\% | * 5\% | (no asterisk) not significant at 5\% level.}
+\label{Par}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{l|c|c|c|c|c|c}
+\toprule
+						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Bank}			& \textbf{Government}	& \textbf{$\sum$} \\
+						& (households)			& \textit{capital-good}	& \textit{consumption-good}	& 						&						& \\
+\hline
+Fixed capital			&						&						& $+K^{nom}_t$				&						&						& $+K^{nom}_t$ \\
+Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&						&						& $0$ \\
+Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$				&						& $0$ \\
+Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$			&						& $0$ \\
+Government debt			&						& 						&							& $+Deb_t$				& $-Deb_t$				& $0$ \\
+Government deposits		&						& 						&							& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
+\hline
+Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
+\hline
+$\sum$					& $0$					& $0$					& $0$						& $0$					& $0$					& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: balance-sheet matrix (version 0.1 only).}
+\label{tab:SFC1-0.1}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\tiny
+\renewcommand{\arraystretch}{1.5}
+\setlength\tabcolsep{3pt} % default value: 6pt
+\newcommand{\net}{\operatorname{net}}
+\begin{tabular}{l|c|c|c|c|c|c|c|c}
+\toprule
+							& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Capital-good firms}}	& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \textbf{Bank}			& \textbf{Government}	& \textbf{$\sum$} \\
+							& (households)			& \textit{current}			& \textit{capital}		& \textit{current}				& \textit{capital}		&						&						& \\
+\hline
+\textbf{Transactions}		&						&							&						&								&						&						&						& \\
+Consumption					& $-C_t$				& 							&						& $+S^2_t$						&						&						&						& $0$ \\
+Investment					&						& $+S^1_t$					&						&								& $-I^{nom}_t$			&						&						& $0$ \\
+Government expenditure		& $+G_t$				&							&						&								&						&						& $-G_t$				& $0$ \\
+Wages						& $+W_t$				& $-W^1_t$					&						& $-W^2_t$						&						&						&						& $0$ \\
+Taxes						& $-Tax^w_t$			& $-Tax^1_t$				&						& $-Tax^2_t$					&						&						& $+Tax_t$				& $0$ \\
+Profits, firms and bank		&						& $-\net \Pi^1_t$			& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\Pi^b_t$			& $+\Pi^b_t$			& $0$ \\
+Bonuses						& $+Bon_{t-1}$			&							& 						&								& $-Bon^2_{t-1}$		&						&						& $0$ \\
+Dividends					& $+Div_{t-1}$			&							& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&						&						& $0$ \\
+New equity					& $-cEntry_{t-1}$		&							& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&						&						& $0$ \\
+Liquidation equity			& $+cExit_{t-1}$		&							& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&						&						& $0$ \\
+Bad debt					&						&							& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$		&						& $0$ \\
+Interest, deposits			& $+r Sav^{acc}_{t-1}$	& $+r NW^1_{t-1}$			&						& $+r NW^2_{t-1}$				&						& $-r Depo_{t-1}$		&						& $0$ \\
+Interest, loans				&						& $-r Deb^1_{t-1}$			&						& $-r Deb^2_{t-1}$				&						& $+r Loans_{t-1}$		&						& $0$ \\
+\hline
+\textbf{Flow of funds}		&						&							&						&								&						&						&						& \\
+Change, deposits			& $-\Delta Sav^{acc}_t$	&							& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		& $+\Delta Depo_t$		&						& $0$ \\
+Change, loans				&						&							& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		& $-\Delta Loans_t$		&						& $0$ \\
+Change, monetary base		&						&							&						&								&						& $-\Delta MB_t$		&						& $-\Delta MB_t$ \\
+Change, gov. debt			&						&							&						&								&						& $-\Delta Deb_t$		& $+\Delta Deb_t$		& $0$ \\
+Change, gov. deposits		&						&							&						&								&						& $+\Delta Depo^g_t$	& $-\Delta Depo^g_t$	& $0$ \\
+\hline
+$\sum$						& $0$					& $0$						& $0$					& $0$							& $0$					& $0$					& $0$					& \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: transaction-flow matrix (version 0.1 only).\\
+$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
+\label{tab:SFC2-0.1}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{l|c|c|c|c|c|c|c}
+\toprule
+						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{$\sum$} \\
+						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						&						& \\
+\hline
+Fixed capital			&						&						& $+K^{nom}_t$				&					&						&						& $+K^{nom}_t$ \\
+Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&						& $0$ \\
+Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&						& $0$ \\
+Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&						& $0$ \\
+Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&						& $0$ \\
+Reserves (required)		&						&						&							& $+Res_t$			& $-Res_t$				&						& $0$ \\
+Excess reserves			&						&						&							& $+ExRes_t$		& $-ExRes_t$			&						& $0$ \\
+Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&						& $0$ \\
+Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				& $0$ \\
+Government deposits		&						& 						&							&					& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
+\hline
+Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
+\hline
+$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$					& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: balance-sheet matrix (version 0.2/0.3/0.6/5.1+ only).}
+\label{tab:SFC1-0.2}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\tiny
+\renewcommand{\arraystretch}{1.5}
+\setlength\tabcolsep{3pt} % default value: 6pt
+\newcommand{\net}{\operatorname{net}}
+\begin{tabular}{l|c|c|c|c|c|c|c|c|c|c}
+\toprule
+							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{$\sum$} \\
+							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&									& \\
+\hline
+\textbf{Transactions}		&								&								&						&								&						&									&							&										&									& \\
+Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&									&							&										&									& $0$ \\
+Investment					&								& $+S^1_t$						&						&								& $-I^{nom}_t$			&									&							&										&									& $0$ \\
+Government expenditure		& $+G_t$						&								&						&								&						&									&							&										& $-G_t$							& $0$ \\
+Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										&									& $0$ \\
+Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $+Tax_t$							& $0$ \\
+Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									& $0$ \\
+Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						& $0$ \\
+Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&									& $0$ \\
+Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&									& $0$ \\
+New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&									&							&										&									& $0$ \\
+Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&									&							&										&									& $0$ \\
+Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&									& $0$ \\
+Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					& $0$ \\
+Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&									& $0$ \\
+Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									& $0$ \\
+Interest, reserves			&								&								&						&								&						& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&									& $0$ \\
+Interest, liq. facilities	&								&								&						&								&						& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&									& $0$ \\
+Interest, gov. bonds		&								&								&						&								&						& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
+Interest, gov. deposits		&								&								&						&								&						&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
+\hline
+\textbf{Flow of funds}		&								&								&						&								&						&									&							&										&									& \\
+Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&									& $+\Delta Depo_t$			&										&									& $0$ \\
+Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&									& $-\Delta Loans_t$			&										&									& $0$ \\
+Change, monetary base		&								&								&						&								&						& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&									& $0$ \\
+Change, reserves			&								&								&						&								&						&									& $-\Delta Res_t$			& $+\Delta Res_t$						&									& $0$ \\
+Change, excess reserves		&								&								&						&								&						&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&									& $0$ \\
+Change, liq. facilities		&								&								&						&								&						&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&									& $0$ \\
+Change, gov. bonds			&								&								&						&								&						&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				& $+\Delta Deb_t$					& $0$ \\
+Change, gov. deposits		&								&								&						&								&						&									&							& $+\Delta Depo^g_t$					& $-\Delta Depo^g_t$				& $0$ \\
+\hline
+$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$								& $0$						& $0$									& $0$								& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: transaction-flow matrix (version 0.2/0.3/0.6/5.1+ only).\\
+$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
+\label{tab:SFC2-0.2}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{l|c|c|c|c|c|c|c|c}
+\toprule
+						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Energy}	& \textbf{Government}	& \textbf{$\sum$} \\
+						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						& (monopolist)		&						& \\
+\hline
+Fixed capital			&						&						& $+K^{nom}_t$				&					&						&					&						& $+K^{nom}_t$ \\
+Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&					&						& $0$ \\
+Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&					&						& $0$ \\
+Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&					&						& $0$ \\
+Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&					&						& $0$ \\
+Reserves (required)		&						&						&							& $+Res_t$			& $-Res_t$				&					&						& $0$ \\
+Excess reserves			&						&						&							& $+ExRes_t$		& $-ExRes_t$			&					&						& $0$ \\
+Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&					&						& $0$ \\
+Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& 					& $-Deb_t$				& $0$ \\
+Government deposits		&						& 						&							&					& $-Depo^g_t$			& 					& $+Depo^g_t$			& $0$ \\
+\hline
+Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $0$				& $-Bal^g_t$			& $-K^{nom}_t$ \\
+\hline
+$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$				& $0$					& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: balance-sheet matrix (version 0.4 only).}
+\label{tab:SFC1-0.4}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\tiny
+\renewcommand{\arraystretch}{1.5}
+\setlength\tabcolsep{3pt} % default value: 6pt
+\newcommand{\net}{\operatorname{net}}
+\begin{tabular}{l|c|c|c|c|c|c|c|c|c|c|c}
+\toprule
+							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Energy monopolist}	& \textbf{Government}				& \textbf{$\sum$} \\
+							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&								&									& \\
+\hline
+\textbf{Transactions}		&								&								&						&								&						&									&							&										&								&									& \\
+Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&									&							&										&								&									& $0$ \\
+Investment					&								& $+S^1_t$						&						&								& $-I^{2,nom}_t$		&									&							&										& $-I^{e,nom}_t$				& $+I^{e,nom}_t$					& $0$ \\
+Energy						&								& $-p^e_t En^1_t$				&						& $-p^e_t En^2_t$				&						&									&							&										& $+S^e_t$						&									& $0$ \\
+Fuel						&								&								&						&								&						&									&							&										& $-C^e_t$						& $+p^f_t D^f_t$					& $0$ \\
+Government expenditure		& $+G_t$						&								&						&								&						&									&							&										&								& $-G_t$							& $0$ \\
+Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										& $-RD^e_t$						& $+RD^e_t$							& $0$ \\
+Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $-Tax^e_t$					& $+Tax_t$							& $0$ \\
+Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										& $-\net \Pi^e_t$				& $+\net \Pi^e_t$					& $0$ \\
+Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							&								& $+\Pi^{cb}_t$						& $0$ \\
+Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&								&									& $0$ \\
+Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&								&									& $0$ \\
+New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&									&							&										&								&									& $0$ \\
+Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&									&							&										&								&									& $0$ \\
+Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&								&									& $0$ \\
+Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			&								& $-G^{bail}_{t-1}$					& $0$ \\
+Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&								&									& $0$ \\
+Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&								&									& $0$ \\
+Interest, reserves			&								&								&						&								&						& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&								&									& $0$ \\
+Interest, liq. facilities	&								&								&						&								&						& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&								&									& $0$ \\
+Interest, gov. bonds		&								&								&						&								&						& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	&								& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
+Interest, gov. deposits		&								&								&						&								&						&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			&								& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
+\hline
+\textbf{Flow of funds}		&								&								&						&								&						&									&							&										&								&									& \\
+Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&									& $+\Delta Depo_t$			&										&								&									& $0$ \\
+Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&									& $-\Delta Loans_t$			&										&								&									& $0$ \\
+Change, monetary base		&								&								&						&								&						& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&								&									& $0$ \\
+Change, reserves			&								&								&						&								&						&									& $-\Delta Res_t$			& $+\Delta Res_t$						&								&									& $0$ \\
+Change, excess reserves		&								&								&						&								&						&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&								&									& $0$ \\
+Change, liq. facilities		&								&								&						&								&						&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&								&									& $0$ \\
+Change, gov. bonds			&								&								&						&								&						&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				&								& $+\Delta Deb_t$					& $0$ \\
+Change, gov. deposits		&								&								&						&								&						&									&							& $+\Delta Depo^g_t$					&								& $-\Delta Depo^g_t$				& $0$ \\
+\hline
+$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$								& $0$						& $0$									& $0$							& $0$								& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: transaction-flow matrix (version 0.4 only).\\
+$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
+\label{tab:SFC2-0.4}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\small
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{l|c|c|c|c|c|c|c|c}
+\toprule
+						& \textbf{Workers}		& \multicolumn{3}{c|}{\textbf{Firms}}									& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{$\sum$} \\
+						& (households)			& \textit{capital-good}	& \textit{consumption-good}	& \textit{energy}	&					& 						&						& \\
+\hline
+Fixed capital			&						&						& $+K^{2,nom}_t$			& $+K^{e,nom}_t$	&					&						&						& $+K^{nom}_t$ \\
+Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					& $-Eq^e_t$			&					&						&						& $0$ \\
+Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $+NW^e_t$			& $-Depo_t$			&						&						& $0$ \\
+Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $-Deb^e_t$		& $+Loans_t$		&						&						& $0$ \\
+Monetary base			&						&						&							&					& $+MB_t$			& $-MB_t$				&						& $0$ \\
+Reserves (required)		&						&						&							&					& $+Res_t$			& $-Res_t$				&						& $0$ \\
+Excess reserves			&						&						&							&					& $+ExRes_t$		& $-ExRes_t$			&						& $0$ \\
+Liquidity facilities	&						&						&							&					& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&						& $0$ \\
+Government bonds		&						& 						&							& 					& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				& $0$ \\
+Government deposits		&						& 						&							& 					&					& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
+\hline
+Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^e_t$		& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
+\hline
+$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$				& $0$					& $0$					& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: balance-sheet matrix (version 0.5 only).}
+\label{tab:SFC1-0.5}
+\end{table}
+\end{landscape}
+
+
+\begin{landscape}
+\begin{table}
+\centering
+\tiny
+\renewcommand{\arraystretch}{1.5}
+\setlength\tabcolsep{3pt} % default value: 6pt
+\newcommand{\net}{\operatorname{net}}
+\begin{tabular}{l|c|c|c|c|c|c|c|c|c|c|c|c}
+\toprule
+							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Energy firms}}		& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{$\sum$} \\
+							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}	& \textit{current}					& \textit{capital}			&										&									& \\
+\hline
+\textbf{Transactions}		&								&								&						&								&						&								&					&									&							&										&									& \\
+Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&								&					&									&							&										&									& $0$ \\
+Investment					&								& $+S^1_t$						&						&								& $-I^{2,nom}_t$		&								& $-I^{e,nom}_t$	&									&							&										&									& $0$ \\
+Energy						&								& $-p^e_t En^1_t$				&						& $-p^e_t En^2_t$				&						& $+S^e_t$						&					&									&							&										& $-C^{e,eq}_t$						& $0$ \\
+Fuel						&								& 								&						&								&						& $-p^f_t D^f_t$				&					&									&							&										& $+p^f_t D^f_t$					& $0$ \\
+Government expenditure		& $+G_t$						&								&						&								&						&								&					&									&							&										& $-G_t$							& $0$ \\
+Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						& $-W^e_t$						&					&									&							&										&									& $0$ \\
+Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^e_t$					&					& $-Tax^b_t$						&							&										& $+Tax_t$							& $0$ \\
+Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^e_t$				& $+\net \Pi^e_t$	& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									& $0$ \\
+Op. result, central bank	&								&								&						&								&						&								&					&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						& $0$ \\
+Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&								&					&									&							&										&									& $0$ \\
+Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&								& $-Div^e_{t-1}$	&									& $-Div^b_{t-1}$			&										&									& $0$ \\
+New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&								& $+cEntry^e_{t-1}$	&									&							&										&									& $0$ \\
+Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&								& $-cExit^e_{t-1}$	&									&							&										&									& $0$ \\
+Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		&								& $+BadDeb^e_{t-1}$	& $-BadDeb_{t-1}$					&							&										&									& $0$ \\
+Bail-out					&								&								&						&								&						&								&					&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					& $0$ \\
+Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $+r^D_{t-1} NW^e_{t-1}$		&					& $-r^D_{t-1} Depo_{t-1}$			&							&										&									& $0$ \\
+Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $-r^{deb}_{t-1} Deb^e_{t-1}$	&					& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									& $0$ \\
+Interest, reserves			&								&								&						&								&						&								&					& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&									& $0$ \\
+Interest, liq. facilities	&								&								&						&								&						&								&					& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&									& $0$ \\
+Interest, gov. bonds		&								&								&						&								&						&								&					& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
+Interest, gov. deposits		&								&								&						&								&						&								&					&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
+\hline
+\textbf{Flow of funds}		&								&								&						&								&						&								&					&									&							&										&									& \\
+Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&								& $-\Delta NW^e_t$	&									& $+\Delta Depo_t$			&										&									& $0$ \\
+Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&								& $+\Delta Deb^e_t$	&									& $-\Delta Loans_t$			&										&									& $0$ \\
+Change, monetary base		&								&								&						&								&						&								&					& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&									& $0$ \\
+Change, reserves			&								&								&						&								&						&								&					&									& $-\Delta Res_t$			& $+\Delta Res_t$						&									& $0$ \\
+Change, excess reserves		&								&								&						&								&						&								&					&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&									& $0$ \\
+Change, liq. facilities		&								&								&						&								&						&								&					&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&									& $0$ \\
+Change, gov. bonds			&								&								&						&								&						&								&					&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				& $+\Delta Deb_t$					& $0$ \\
+Change, gov. deposits		&								&								&						&								&						&								&					&									&							& $+\Delta Depo^g_t$					& $-\Delta Depo^g_t$				& $0$ \\
+\hline
+$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$							& $0$				& $0$								& $0$						& $0$									& $0$								& $0$ \\
+\bottomrule
+\end{tabular}%
+\caption{Stock-flow consistency: transaction-flow matrix (version 0.5 only).\\
+$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
+\label{tab:SFC2-0.5}
+\end{table}
+\end{landscape}
+
+
+\end{appendices}
+
+\end{document}

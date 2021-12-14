@@ -1,43 +1,18 @@
-Labor- and finance-augmented K+S Model (version 5.1.3)
+Labor- and finance-augmented K+S Model (version 5.2.0)
 ======================================================
 
 This version copyright by Marcelo C. Pereira.
 The original K+S code was developed by Andrea Roventini and other contributors.
 
-This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD. There is no guarantee this version matches the results of original versions, due to the additions and the intrinsic differences between the programming approach from legacy versions.
+This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including endogenous education. There is no guarantee this version matches the results of original versions, due to the additions and the intrinsic differences between the programming approach from legacy versions.
 
 LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaKS/LSD
 
 
 Change log
 ==========
-v5.1              - initial LSD-only version
-v5.1.1 (12/08/20) - use LSD C++11 pseudo-random generator engine
-                    improve Bank capital bail-out rule (fraction PhiB of average bank size)
-                    update the wage equations to account for expected inflation (a la JEDC2015)
-                    change capacity utilization measure to account for labor
-                    fix flagGovExp operation for values less than 2 (minimum income)
-                    fix L1shortMax value in example configurations
-v5.1.2 (01/09/21) - fix lag definition and initialization of some variables
-                    fix lagged values for taxes
-                    fix firm finance statistics
-                    fix credit pecking order/credit scores
-                    unify new machine selection criteria (=scrapping rule)
-                    normalize values used to compute imitation euclidean distance
-                    improve bank excess reserves and net worth computation and bail-out
-                    improve fiscal rules handling
-                    improve monetary and credit rules
-                    add bond market (muBonds, thetaBonds, rhoBonds)
-                    add intermediate bank capital restriction rule (flagCreditRule=1)
-                    add debt repayment control (deltaB)
-v5.1.3 (01/01/22) - fix equation computation order in some cases
-                    fix temporal stock-flow inconsistencies
-                    fix good allocation inconsistencies
-                    improve firm maximum debt handling and statistics
-                    improve government bond market operation
-                    improve real GDP calculation
-                    add full dynamic multi-level SFC testing
-                    improve tests
+v5.2.0            - initial version
+
 
 Relevant references
 ===================
@@ -55,7 +30,7 @@ Model description
 
 The K+S model is a general disequilibrium, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms, and banks which behave according to bounded-rational rules. This experimental set-up allows for an in-depth, simultaneous analysis of the macro- and microeconomic dynamics, including the growth paths of the productivity and the GDP, and details on the coupled operation of labor and financial markets. 
 
-The three-sector economy in the K+S model is composed by four populations of heterogeneous agents: consumers/workers, capital-good firms, consumption-good firms, and banks, plus the central bank and the government. Capital-good firms invest in R&D and produce heterogeneous machine-tools whose productivity evolves endogenously and stochastically over time. Consumption-good firms combine machines bought from capital-good firms and labor in order to produce a single, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks that take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs at a random subset of (non-bank) firms. Capital- and consumer-good firms hire workers according to their individual adaptive demand expectations. The central bank sets the prime interest rate, takes compulsory reserves from the banks and bails out failing banks. The government levies taxes on firms and banks profits, pays unemployment benefits, provides training for the unemployed, imposes a minimum wage, absorbs excess profits and losses from the central bank and keeps a non-explosive public debt trajectory in the long run. 
+The three-sector economy in the K+S model is composed by four populations of heterogeneous agents: consumers/workers, capital-good firms, consumption-good firms, and banks, plus the central bank and the government. Capital-good firms invest in R&D and produce heterogeneous machine-tools whose productivity evolves endogenously and stochastically over time. Consumption-good firms combine machines bought from capital-good firms and labor in order to produce a single, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks that take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs at a random subset of (non-bank) firms. Capital- and consumer-good firms hire workers according to their individual adaptive demand expectations. The central bank sets the prime interest rate, takes compulsory reserves from the banks and bails out failing banks. The government levies taxes on firms and banks profits, pays unemployment benefits, provides education, offers training for the unemployed, imposes a minimum wage, absorbs excess profits and losses from the central bank and keeps a non-explosive public debt trajectory in the long run. 
 
 The process of firm entry-exit is endogenous in both industrial sectors. Firms leave whenever market shares get close to zero or net assets turn negative (bankruptcy). Conversely, the (stochastic) number of entrants depends on the number of incumbents and on the prevailing financial conditions. When the sectoral liquidity-to-debt ratio is growing, new firms find it easier to enter, and vice versa. Entrant firms may finance entry through bank finance, or by issuing stock to be acquired by workers, or by mixing the two modes.
 
@@ -63,7 +38,7 @@ The capital-good sector is the locus of endogenous innovation in the model. Capi
 
 Consumption-good firms produce a single, quality-differentiated good employing machines and labor under constant returns to scale. The physical capital stock is composed by a set of machine-tool "vintages" associated with different labor productivities. Desired production is determined according to adaptive demand expectations. Given the actual inventories of the consumer good, if the current capital stock is not sufficient to produce the desired output, firms order new machines to expand their installed capacity. Machine-tool orders are paid in advance by drawing on retained past profits or, up to some limit, on bank loans. Moreover, firms replace old machines according to a payback-period rule. As new capital embed state-of-the-art technologies, the labor productivity of consumption-good firms increases over time according to the mix of (employed) vintages in the capital stock. Firms choose the capital-good suppliers comparing price and productivity of the machines they are aware of. Consumer-good prices are fixed via a variable mark-up rule over the (labor) production costs, balancing profit margins and market shares. Firms increase their mark-up rate whenever the market share is expanding and vice versa. Imperfect information is also the normal state of the consumption-good market so consumers do not instantaneously switch to the most competitive producer. Market shares evolve according to a (quasi) replicator dynamics: more competitive firms expand, while low competitiveness firms shrink, or exit the market. Firms' competitiveness is derived from individual price, unfilled demand and product quality.
 
-The labor market is modeled as a decentralized search and hiring process between workers and firms. Banks, the central bank and the government occupy no workers. The aggregate supply of labor may be fixed or not and all workers are available to be hired in any period. Workers may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity may be also affected by the skills of their workers. Unemployed workers may get government-supplied training to preserve/update skills. When unemployed, workers submit a certain number of job applications to firms. Employed workers may apply or not for better positions, according to the institutional set-up. Larger firms have a proportionally higher probability of receiving job applications, which are collected in separated, firm-specific application queues. The labor market is characterized by imperfect information as firms only observe workers' skills and wage requests over their own queues, and workers are aware only of the wage offers they may receive from firms where they applied for a job.
+The labor market is modeled as a decentralized search-and-match process between workers and firms. Banks, the central bank and the government occupy no workers. The aggregate supply of labor may be fixed or not and all workers are available to be hired in any period. Workers posses different education levels, affecting firms' productivities. Workers may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Firm productivity may be also affected by the skills of their workers. Unemployed workers may get government-supplied training to preserve/update skills. When unemployed, workers submit a certain number of job applications to firms. Employed workers may apply or not for better positions, according to the institutional set-up. Larger firms have a proportionally higher probability of receiving job applications, which are collected in separated, firm-specific application queues. The labor market is characterized by imperfect information as firms only observe workers' education, skills and wage requests over their own queues, and workers are aware only of the wage offers they may receive from firms where they applied for a job.
 
 Firms, on the grounds of the received orders (capital-good sector), the expected demand (consumption-good sector), and the current labor productivity levels, decide whether to (i) hire new workers, (ii) fire part of the existing ones, or (iii) keep the employees. Each hiring firm defines a unique wage offer for the applicant workers, based on current mark-ups and the received applications. Workers select the best wage offer they get from firms to which they submitted applications, if any. When already employed, depending on the institutional regime, they may quit the current job if a better  offer is available. There are no further rounds of bargaining between workers and firms in the same period. Thus, firms have no guarantee of fulfilling all the open positions, workers may not find a job even when there are still unfilled positions, and no labor market clearing is ever guaranteed. Moreover, there are no firing or hiring transaction costs. Firm productivity and product quality may be also affected by the skills of the workers. 
 
@@ -294,6 +269,11 @@ Minimum wage indexation (parameter flagIndexMinWage)
 0 = no minimum wage adjustment
 1 = periodic minimum wage adjustment (value in ]0,1] to weight indexation)
 
+Worker education mode (parameter flagEduc)
+---------------------
+0 = homogeneous education, no goverment expenditure on education
+1 = heterogeneus education, distribution according to gevernmend expenditure
+
 Worker-level learning in capital-good sector (parameter flagLearn1)
 --------------------------------------------
 0 = no learning, preserve skills
@@ -426,8 +406,11 @@ Tc = work contract term (periods) (>=1)
 Tp = number of periods after firing is not allowed (>=0, 0=no protection)
 Tr = number of periods a worker stay in firm before retiring (>=0, 0=no retirement)
 Ts/TsChg = number of periods to define requested wage (pre/post-change) ([0,4], 0=no memory)
+alphaEd/betaEd = education level beta distribution parameters (>0)
 delta = labor force growth rate (>=0)
 epsilon = minimum wage increment to change jobs (>0)
+epsilonAd = public education expenditure of advanced countries as share of GDP (>=0)
+epsilonEd = public education expenditure as share of GDP (>=0)
 kappa = overall intensity for job searching of discouraged workers (>0)
 lambda = individual for job searching intensity of discouraged workers (>0)
 omega = average number of firms employed workers apply for jobs (>0)
@@ -441,9 +424,11 @@ psi5 = elasticity of wages to firm past vacancy rate (>=0)
 psi6 = share of firm free cash flow paid as bonus in top consumption-good firms ([0,1])
 rho = labor sharing parameter for flagFireRule=1 ([0,1])
 sigma = degree of learning-by-doing on public skill level ([0,1])
+tauEd = education level leverage on productivity (>0)
 tauG = learning factor for workers under government-supplied training (>=0)
 tauT = tenure learning factor for employed workers (>=0)
 tauU = skills deterioration rate for unemployed workers (>=0)
 theta = share of extra capacity (slack) when hiring (>=0)
+varthetaEd = sensitivity of education level distribution to education expenditure (>=0)
 w0min = social benefit absolute floor (subsistence) (>0)
 wCap = wage change multiple cap on offers, requests and adjustments (>=0, 0=no cap)
