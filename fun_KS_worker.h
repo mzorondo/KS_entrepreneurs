@@ -10,6 +10,33 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "_Q" )
+/*
+Production with worker education, current skills, and vintage in use
+*/
+RESULT( HOOK( VWRK ) != NULL ?					// disalloc., unempl. or sec. 1?
+		V( "_edS" ) * VS( PARENTS( HOOK( VWRK ) ), "__Avint" ) : 0 )
+
+
+EQUATION( "_age" )
+/*
+Worker working age
+Accumulates age and make worker to reborn after retirement, with new education
+Updates '_ed', "_cat"
+*/
+
+i = VS( PARENT, "Tr" );							// retirement age
+if ( i == 0 || CURRENT < i )					// lives until retirement if any
+	v[0] = CURRENT + 1;							// simply gets older
+else
+{
+	v[0] = 1;									// new age is 1 ("reborn")
+	set_education( THIS );						// draw new education
+}
+
+RESULT( v[0] )
+
+
 EQUATION( "_appl" )
 /*
 Number of job applications for firms in the period
@@ -58,7 +85,8 @@ switch ( ( int ) VS( GRANDPARENT, "flagSearchMode" ) )
 			v[4] = 0;
 		break;
 	case 2:										// search if wage below average
-		if ( VL( "_w", 1 ) < VLS( CONSECL2, "w2oAvg", 1 ) )
+		if ( VL( "_w", 1 ) < VLS( CONSECL2, w2oAvgVar[ ( int ) V( "_cat" ) - 1 ],
+								  1 ) )
 			v[4] = V( "_searchProb" ) * v[3];
 		else
 			v[4] = 0;
@@ -107,10 +135,14 @@ while ( ( int ) targetFirms.size( ) < h - 1 )
 // set application as a list item
 application applData;
 applData.w = v[5] = V( "_wR" );
-applData.s = v[6] = V( "_s" );
-applData.ws = v[5] / v[6];
+applData.edS = v[6] = V( "_edS" );
+applData.wEdS = v[5] / v[6];
 applData.Te = VL( "_Te", 1 );
+applData.cat = V( "_cat" );
 applData.wrk = THIS;
+
+// block access to firm2woX from other parallel threads
+lock_guard < mutex > lock( V_EXTS( GRANDPARENT, countryE, firmApplMtx ) );
 
 // apply to sector 1 queue
 EXEC_EXTS( GRANDPARENT, countryE, firm1appl, push_back, applData );
@@ -121,6 +153,14 @@ for( i = 1, it = targetFirms.begin( ); it != targetFirms.end( ); ++i, ++it )
 	EXEC_EXTS( ( *it ), firm2E, appl, push_back, applData );
 
 RESULT( i )
+
+
+EQUATION( "_edS" )
+/*
+Worker compounded education and skills effect on productivity
+*/
+RESULT( VS( GRANDPARENT, "flagEduc" ) > 0 ?
+		log( 1 + VS( PARENT, "tauEd" ) * V( "_ed" ) ) * V( "_s" ) : V( "_s" ) )
 
 
 EQUATION( "_s" )
@@ -296,8 +336,8 @@ else
 		END_EQUATION( VS( PARENT, "wCent" ) );	// single wage centrally defined
 
 	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
-		END_EQUATION( VS( cur, "_w2o" ) );		// use current offered wage
-
+		END_EQUATION( VS( cur, _w2oVar[ ( int ) V( "_cat" ) - 1 ] ) );
+												// use current offered wage
 	v[1] = VS( PARENT, "psi1" );				// inflation adjust. parameter
 	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
 	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
@@ -435,7 +475,7 @@ if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
 v[1] = VS( PARENTS( HOOK( FWRK ) ), "_W2" );	// total wages paid by firm
 v[2] = VS( PARENTS( HOOK( FWRK ) ), "_Bon2" );	// total bonuses paid by firm
 
-RESULT( v[1] > 0 ? v[2] * VS( PARENT, "Lscale" ) * V( "_w" ) / v[1] : 0 )
+RESULT( v[1] > 0 ? v[2] * V( "_w" ) / v[1] : 0 )
 
 
 EQUATION( "_CQ" )
@@ -445,22 +485,11 @@ Cumulated production with current technology
 RESULT( CURRENT + V( "_Q" ) )
 
 
-EQUATION( "_Q" )
-/*
-Production with current worker skills and vintage
-*/
-
-if ( HOOK( VWRK ) == NULL )						// disalloc., unempl. or sec. 1?
-	END_EQUATION( 0 );							// no production
-
-RESULT( V( "_s" ) * VS( PARENTS( HOOK( VWRK ) ), "__Avint" ) )
-
-
 EQUATION( "_TaxW" )
 /*
 Tax paid by worker on wage
 */
-RESULT( VS( GRANDPARENT, "flagTax" ) >= 1 ? 
+RESULT( VS( GRANDPARENT, "flagTax" ) >= 1 ?
 		VS( GRANDPARENT, "tr" ) * ( V( "_w" ) + VL( "_Bon", 1 ) ) : 0 )
 
 
@@ -480,21 +509,6 @@ if ( ! V( "_employed" ) )						// unemployed?
 	v[0] = CURRENT + 1;							// yes: one period more
 else
 	v[0] = 0;									// no: zero periods
-
-RESULT( v[0] )
-
-
-EQUATION( "_age" )
-/*
-Worker working age. Accumulates age and make worker to reborn after retirement.
-New "born" worker goes immediately to the labor market under minimum skills.
-*/
-
-i = VS( PARENT, "Tr" );							// retirement age
-if ( i == 0 || CURRENT < i )					// lives until retirement if any
-	v[0] = CURRENT + 1;							// simply gets older
-else
-	v[0] = 1;									// new age is 1 ("reborn")
 
 RESULT( v[0] )
 

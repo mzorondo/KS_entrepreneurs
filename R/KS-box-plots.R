@@ -99,6 +99,12 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Inflation",
                      ylab = "Consumer prices index average growth rate" )
 
+    temp <- mcData[[ k ]][ TmaskStat, "Xnet", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Balance of trade",
+                     ylab = "Exports minus imports over GDP" )
+
     temp <- mcData[[ k ]][ TmaskStat, "Tax", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
@@ -150,7 +156,7 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U", ],
                                         na.rm = TRUE ),
                      tit = "Unemployment",
-                     ylab = "Unemployment rate" )
+                     ylab = "Overal unemployment rate" )
 
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for( j in 1 : nSize )
@@ -163,15 +169,45 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Full employment frequency",
                      ylab = "Probability of zero unemployment rate" )
 
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U1", ],
+                                        na.rm = TRUE ),
+                     tit = "Unemployment (primary education)",
+                     ylab = "Unemployment rate for workers with primary education" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U2", ],
+                                        na.rm = TRUE ),
+                     tit = "Unemployment (secondary education)",
+                     ylab = "Unemployment rate for workers with secondary education" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U3", ],
+                                        na.rm = TRUE ),
+                     tit = "Unemployment (tertiary education)",
+                     ylab = "Unemployment rate for workers with tertiary education" )
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "V", ],
                                         na.rm = TRUE ),
                      tit = "Vacancy",
-                     ylab = "Vacancy rate" )
+                     ylab = "Overall Vacancy rate" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wAvgReal", ],
                                         na.rm = TRUE ),
                      tit = "Real wage",
-                     ylab = "Average log real wage" )
+                     ylab = "Average log overall real wage" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wAvg1real", ],
+                                        na.rm = TRUE ),
+                     tit = "Real wage (primary education)",
+                     ylab = "Average log real wage for workers with primary education" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wAvg2real", ],
+                                        na.rm = TRUE ),
+                     tit = "Real wage (secondary education)",
+                     ylab = "Average log real wage for workers with secondary education" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wAvg3real", ],
+                                        na.rm = TRUE ),
+                     tit = "Real wage (tertiary education)",
+                     ylab = "Average log real wage for workers with tertiary education" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wLogSD", ],
                                         na.rm = TRUE ),
@@ -183,7 +219,7 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Bonus to wage ratio",
                      ylab = "Average bonuses over wages in consumption-good sector" )
-    
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wGini", ],
                                         na.rm = TRUE ),
                      tit = "Gini index",

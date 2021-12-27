@@ -41,6 +41,36 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
               leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
 
+  # ------ International trade ------
+
+  plot_lists( c( "X1", "Im2" ), Pdata, mdata, Mdata, sdMC = Sdata,
+              statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
+              CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
+              xlab = "Time", ylab = "Log monetary values",
+              tit = "International trade",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Exports", "Imports" ) )
+
+
+  # ------ Trade balance in GDP terms ------
+
+  # add the series to dataset
+  for( k in 1 : nExp ) {
+    Pdata[[ k ]][ "XnetGDP" ] <- Pdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
+    mdata[[ k ]][ "XnetGDP" ] <- mdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
+    Mdata[[ k ]][ "XnetGDP" ] <- Mdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
+    cdata[[ k ]][ "XnetGDP" ] <- cdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
+    Cdata[[ k ]][ "XnetGDP" ] <- Cdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
+  }
+
+  plot_lists( "XnetGDP", Pdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              col = colors, mrk = transMk, lty = lTypes, xlab = "Time",
+              ylab = "Exports minus imports over GDP",
+              tit = "Balance of trade",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+
+
   # ------ Tax & government expenditures in GDP terms ------
 
   # add the series to dataset
@@ -59,7 +89,12 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
     mdata[[ k ]][ "GbailGDP" ] <- mdata[[ k ]]$Gbail / Pdata[[ k ]]$GDPnom
     Mdata[[ k ]][ "GbailGDP" ] <- Mdata[[ k ]]$Gbail / Pdata[[ k ]]$GDPnom
     cdata[[ k ]][ "GbailGDP" ] <- cdata[[ k ]]$Gbail / Pdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "GbailGDP" ] <- Cdata[[ k ]]$Gbail / Pdata[[ k ]]$GDPnom
+    Cdata[[ k ]][ "GedGDP" ] <- Cdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
+    Pdata[[ k ]][ "GedGDP" ] <- Pdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
+    mdata[[ k ]][ "GedGDP" ] <- mdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
+    Mdata[[ k ]][ "GedGDP" ] <- Mdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
+    cdata[[ k ]][ "GedGDP" ] <- cdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
+    Cdata[[ k ]][ "GedGDP" ] <- Cdata[[ k ]]$Ged / Pdata[[ k ]]$GDPnom
     Pdata[[ k ]][ "GtrainGDP" ] <- Pdata[[ k ]]$Gtrain / Pdata[[ k ]]$GDPnom
     mdata[[ k ]][ "GtrainGDP" ] <- mdata[[ k ]]$Gtrain / Pdata[[ k ]]$GDPnom
     Mdata[[ k ]][ "GtrainGDP" ] <- Mdata[[ k ]]$Gtrain / Pdata[[ k ]]$GDPnom
@@ -67,13 +102,14 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
     Cdata[[ k ]][ "GtrainGDP" ] <- Cdata[[ k ]]$Gtrain / Pdata[[ k ]]$GDPnom
   }
 
-  plot_lists( c( "TaxGDP", "GGDP", "GbailGDP", "GtrainGDP" ), Pdata, mdata,
+  plot_lists( c( "TaxGDP", "GGDP", "GbailGDP", "GedGDP", "GtrainGDP" ), Pdata, mdata,
               Mdata, cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
               ylab = "Government tax income and expenditure over GDP",
               tit = "Government income and expenditure",
               subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-              leg2 = c( "Tax", "Gov. expenditure", "Bank bail-out", "Training exp." ) )
+              leg2 = c( "Tax", "Gov. expenditure", "Bank bail-out",
+                        "Education exp.", "Training exp." ) )
 
 
   # ------ Government deficit in GDP terms------
@@ -150,10 +186,33 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "U", "V" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Unemployment and vacancy rates",
+              lty = lTypes, xlab = "Time",
+              ylab = "Overall unemployment and vacancy rates",
               tit = "Unemployment and vacancy",
               subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
               leg2 = c( "Unemployment", "Vacancy" ) )
+
+
+  # ------ Unemployment rates by category ------
+
+  plot_lists( c( "U1", "U2", "U3" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Unemployment rates",
+              tit = "Unemployment by education level",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Primary education", "Secondary education",
+                        "Tertiary education" ) )
+
+
+  # ------ Vacancy rates by category ------
+
+  plot_lists( c( "V1", "V2", "V3" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
+              lty = lTypes, xlab = "Time", ylab = "Vacancy rates",
+              tit = "Vacancy by education level",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Primary education", "Secondary education",
+                        "Tertiary education" ) )
 
 
   # ------ Real wages ------
@@ -161,8 +220,20 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( "wAvgReal", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE, mrk = transMk,
               col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Log average real wage", tit = "Real wage",
+              ylab = "Log average overall real wage", tit = "Real wage",
               subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+
+
+  # ------ Real wages by category ------
+
+  plot_lists( c( "wAvg1real", "wAvg2real", "wAvg3real" ), Pdata, mdata, Mdata,
+              cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
+              CI = CI, log0 = TRUE, mrk = transMk, col = colors, lty = lTypes,
+              xlab = "Time", ylab = "Log average real wage",
+              tit = "Wages by education level",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Primary education", "Secondary education",
+                        "Tertiary education" ) )
 
 
   # ------ Real wages share in GDP terms ------
@@ -189,11 +260,12 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Gini index ------
 
-  plot_lists( "wGini", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
-              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
-              col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Gini index on workers' income", tit = "Gini index",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+  plot_lists( c( "Gini", "wGini" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
+              ylab = "Gini index", tit = "Gini index",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              leg2 = c( "Total income", "Wage income only" ) )
 
 
   # ------ Average tenure and vintage skills ------

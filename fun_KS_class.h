@@ -25,14 +25,15 @@ struct firmRank									// element of pecking order rank
 
 struct wageOffer								// element of wage offer list
 {
-	double offer;								// wage offer value_comp
+	double offer;								// wage offer value
 	int workers;								// workers in firm
 	object *firm;								// pointer to firm
 };
 
 struct application								// element of application list
 {
-	double w, s, ws, Te;						// ordering attributes
+	double w, edS, wEdS;						// ordering attributes
+	int Te, cat;
 	object *wrk;								// pointer to worker
 };
 
@@ -44,7 +45,9 @@ typedef list < firmRank > firmLisT;				// ranked-firms list template
 typedef list < wageOffer > woLisT;				// ranked-wage-offer list
 typedef list < application > appLisT;			// job-application list
 typedef vector < double > dblVecT;				// vector of doubles template
+typedef vector < int > intVecT;					// vector of integers template
 typedef vector < object * > objVecT;			// vector of objects template
+typedef unsigned long long ullongT;				// very wide unsigned integer
 
 
 /*======================== COUNTRY EXTENSION CLASS ===========================*/
@@ -63,8 +66,11 @@ struct countryE
 	vintMapT vintProd;							// vintage productivities & skills
 
 	// country lists
-	woLisT firm2wo;								// list of wage offers
+	woLisT firm2wo1, firm2wo2, firm2wo3;		// lists of category wage offers
 	appLisT firm1appl;							// sector 1 job applications
+
+	// mutexes for synchronizing critical parallel operations on the above items
+	mutex vintProdMtx, firm2woMtx, firmApplMtx;
 };
 
 
@@ -79,7 +85,7 @@ struct firm2E									// extensions to Firm2 object
 /*======================= INITIAL NOTIONAL DEFINITIONS =======================*/
 
 #define INIPROD		1					// initial notional machine productivity
-#define INIWAGE		1					// initial notional wage
+#define INIWAGE		1					// initial notional wage (category 1)
 #define INISKILL	1					// initial notional worker skills
 
 
@@ -103,6 +109,9 @@ struct firm2E									// extensions to Firm2 object
 
 // pointers to speed-up the access to individual market containers by caller
 // equation levels
+#define WORLDL0 PARENT
+#define WORLDL1 GRANDPARENT
+#define WORLDL2 PARENTS( GRANDPARENT )
 #define CAPSECL0 V_EXT( countryE, capSec )
 #define CAPSECL1 V_EXTS( PARENT, countryE, capSec )
 #define CAPSECL2 V_EXTS( GRANDPARENT, countryE, capSec )
@@ -140,13 +149,35 @@ struct firm2E									// extensions to Firm2 object
 // macro to round values too close to a reference
 #define ROUND( V, Ref, Tol ) ( abs( V - Ref ) > Tol ? V : Ref )
 
+// macros to pack/unpack firm ID in multiple countries and industries
+#define ID( IDcountry, IDind, FIRM_NUM ) \
+	( 1000000000 * ( ullongT ) trunc( IDcountry ) + \
+	  100000	 * ( ullongT ) trunc( IDind ) + \
+	  1			 * ( ullongT ) trunc( FIRM_NUM ) )
+#define ID_CNT( ID ) \
+	( ( ullongT ) round( ( ullongT ) trunc( ID ) / 1000000000 ) )
+#define ID_IND( ID ) \
+	( ( ullongT ) round( ( ( ullongT ) trunc( ID ) - \
+						   1000000000 * ID_CNT( ID ) ) / 100000 ) )
+#define FIRM_NUM( ID ) \
+	( ( ullongT ) trunc( ID ) - \
+	  100000 * ID_IND( ID ) - \
+	  1000000000 * ID_CNT( ID ) )
+
 // macros to pack/unpack vintage (machine technological generation) data
 #define VNT( T0, IDsuppl ) \
-	( 10000 * ( int ) trunc( T0 ) + ( int ) trunc( IDsuppl ) )
+	( 100000000 * ( ullongT ) trunc( T0 ) + \
+	  100000  	* ID_CNT( IDsuppl ) + \
+	  1		 	* FIRM_NUM( IDsuppl ) )
 #define T0( IDvint ) \
-	( ( int ) round( trunc( IDvint ) / 10000 ) )
+	( ( ullongT ) round( ( ullongT ) trunc( IDvint ) / 100000000 ) )
+#define CNT( IDvint ) \
+	( ( ullongT ) round( ( ( ullongT ) trunc( IDvint ) - \
+						   100000000 * T0( IDvint ) ) / 100000 ) )
 #define SUP( IDvint ) \
-	( ( int ) ( trunc( IDvint ) - 10000 * T0( IDvint ) ) )
+	ID( CNT( IDvint ), 1, ( ullongT ) trunc( IDvint ) - \
+						  100000 * CNT( IDvint ) - \
+						  100000000 * T0( IDvint ) )
 
 // macros to work with standard C arrays
 #define LEN_ARR( A ) ( ( int ) ( sizeof A / sizeof A[0] ) )

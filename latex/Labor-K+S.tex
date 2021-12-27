@@ -184,9 +184,9 @@ being $\tau_{ed} \in \mathbb{R}_+^*$ an education-leverage parameter, $\bar{s}_t
 
 In the labour market, workers are grouped in three categories $c = 1, 2, 3$, according to the levels of education. Accordingly, firm labour demand $L_{j,t}^d$ in both sectors (see Appendix A for details) is segmented:
 \begin{equation}
-	L_{j,t}^{d,1} = \left( 1 - \phi_2 - \phi_3 \right) L_{j,t}^d, \qquad L_{j,t}^{d,2} = \phi_2 L_{j,t}^d, \qquad L_{j,t}^{d,3} = \phi_3 L_{j,t}^d,
+	L_{j,t}^{d,1} = \left( 1 - \theta_2 - \theta_3 \right) L_{j,t}^d, \qquad L_{j,t}^{d,2} = \theta_2 L_{j,t}^d, \qquad L_{j,t}^{d,3} = \theta_3 L_{j,t}^d,
 \end{equation}
-being $\phi_2, \phi_3 \in [0, 1]$, $\phi_2 + \phi_3 \le 1$, parameters, $L_{j,t}^{d,c}$, $c = 1, 2, 3$, the labour demand of firm $j$ at time $t$ for primary-, secondary-, and tertiary-level workers, respectively. R\&D labor demand in capital-good sector (see Appendix A) consists of tertiary-level ($c=3$) workers only.
+being $\theta_2, \theta_3 \in [0, 1]$, $\theta_2 + \theta_3 \le 1$, parameters, $L_{j,t}^{d,c}$, $c = 1, 2, 3$, the labour demand of firm $j$ at time $t$ for primary-, secondary-, and tertiary-level workers, respectively. R\&D labour demand in capital-good sector (see Appendix A) consists of tertiary-level ($c=3$) workers only.
 
 Firms in both sectors decide whether to hire (or fire) workers according to the expected production $Q_{i,t}$ or $Q^d_{j,t}$ (see Appendix A). If it is increasing, $\Delta L_{j,t}^{d,c} > 0$, $c = 1, 2, 3$, new workers on each category are (tentatively) hired in addition to the existing number $L_{j,t-1}^c$ in each category. Firm $j$ (expectedly) gets in the candidates queue $\{\ell^s_{j,t} \}$ a fraction of the total applicant workers, proportional to firm market share $f_{j,t-1} $:
 \begin{equation}
@@ -205,9 +205,12 @@ The process for hiring takes place one category at a time, from higher to lower 
 
 The search, wage determination and firing processes differ according to the configuration. When there is no bargaining, firm $j$ offers the wages:
 \begin{equation}
-	w_{j,t}^{o,c} = \min \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,c}, \quad p_{j,t-1} A_{j,t-1} \right), \qquad c = 1,2,3,
+	w_{j,t}^{o,1} = \min \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,1}, \quad p_{j,t-1} A_{j,t-1} \right),
 \end{equation}
-where $ w^o_{err} \in \mathbb{R}$ is the standard deviation parameter, that is accepted by the worker if she has no better offer. The upper bound is the break-even wage (zero-unit-profit myopic expectation) defined by firm price $p_{j,l}$, and the labour notional (single-stage) average productivity $A_{j,t}$. The wage premium is defined as:
+\begin{equation}
+	w_{j,t}^{o,c} = \max \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,c}, \quad \left[ 1 + \phi_c \right] w_{j,t}^{o,c-1} \right), \qquad c = 2, 3,
+\end{equation}
+where $ w^o_{err} \in \mathbb{R}$ is the standard deviation parameter, that is accepted by the worker if she has no better offer. The upper bound for category 1 wages is the break-even wage (zero-unit-profit myopic expectation) defined by firm price $p_{j,l}$, and the labour notional (single-stage) average productivity $A_{j,t}$. $(\phi_2, \phi_3) \in \mathbb{R}_+^2$ are parameters defining a lower bound to the wage-category structure. The wage premium is defined as:
 \begin{equation}
 	{WP}_{j,t} = \psi_2 \frac{ \Delta A_{t} }{ A_{t-1} } + \psi_4 \frac{ \Delta A_{j,t} }{ A_{j,t-1} }, \qquad \psi_2 + \psi_4 \leq 1,
 \end{equation}
@@ -232,11 +235,26 @@ An employed worker of category $c$ accepts the best offer $w_{j,t}^{o,c}$, if an
 
 
 
-\subsection{International trade}
+\subsection{International trade and technical change}
 
 The model can be configured with multiple countries, with same structure but different parametrizations. They trade only capital goods (machines). Countries share the same currency, so no exchange rate is required, and there are no import tariffs. Consumption-good exports and worker migrations are not possible.
 
 Capital-good suppliers send brochures to clients (potentially) in all countries to advertise machines. Every period, they contact existing ${HC}_{i,t}$ (historical) clients, and a number $\gamma {HC}_{i,t}$ of new prospects, irrespective of the country, to advertise their products. $\gamma \in \mathbb{R}_+^*$ is a fixed parameter. Consumption-good firms can choose machines only from the suppliers they know, that is, the ones from which they had previously received brochures, domestic or foreigner. They also choose machine suppliers without considering the country of origin, as there are no additional costs or delays for imported machines.
+
+Machine exports $X_t^1$, by capital-good firms, and imports $Im_t^2$, by consumption-good ones, define the country balance of trade $X_t^{net} = X_t^1 - Im_t^2$ (or net exports). As the model is stock-flow consistent at the world level, $\sum X_{c,t}^{net} = 0$ when each country $c = 1, 2, ..., C$ is considered, $C$ is the number of countries.
+
+The technology of capital-good firms also evolve in an international set-up. Firms may try to imitate machines developed in other countries, following the process defined in Appendix A, as in previous versions of the model. There is no reduction (or increase) in the imitation success probability due to the origin of the imitated technology. However, as in the domestic case, the success probability is inversely proportional to the technological gap $\mathcal{D}_t^{m,n}$ between imitating and imitated firms. This gap is based on the technological coordinates $(A_i^\tau, B_i^\tau)$, which define the operating unit cost $c_{i,t}^2$ and price $p_{i,t}^1$ of machines, used by machine buyers to compare suppliers (see Eq. \ref{scrap} in Appendix A). The gap is measured as the Euclidean distance -- in the $(c^2, p^1)$ normalized space -- of the machines currently produced by the imitator $m$ and the imitated firm $n$:
+\begin{equation}
+	\mathcal{D}_t^{m,n} = \sqrt{ \left( \dfrac{ c_{n,t}^2 - c_{m,t}^2 }{ \bar{c}_t^{2w} } \right)^2 + \left( \dfrac{ p_{n,t}^1 - p_{m,t}^1 }{ \bar{p}_t^{1w} } \right)^2 },
+\end{equation}
+where $c_{i,t}^2$ is the unit cost of a (client) consumption-good firm when using the machine manufactured by firm $i$, and $p_{i,t}^1$ is the price of such machine. $\bar{c}_t^{2w}$ and $\bar{p}_t^{1w}$ are the respective world average values. They are calculated as:
+\begin{equation}
+	c_{i,t}^2 = \dfrac{ \bar{w}_t^{2w} }{ A_i^\tau },
+\end{equation}
+\begin{equation}
+	p_{i,t}^1 = \dfrac{ \left( 1 + \mu_1 \right) \bar{w}_{i,t}^1 }{ m_1 B_i^\tau }.
+\end{equation}
+$A_i^\tau$ is the machine labour productivity when producing consumption-goods, and $B_i^\tau$ is the labour productivity of firm $i$ when building the machine. $\tau$ represents the best technology known by firm $i$ at time $t$. $\bar{w}_t^{2w}$ is the world average wage at the consumption sector, and $\bar{w}_{i,t}^1$ is the average wage at firm $i$. $\mu_1 \in \mathbb{R}_+$ is the mark-up of capital-good firms, and $m_1 \in \mathbb{R}_+$, the capital productivity, both parameters (see Appendix A for details).
 
 \bigskip
 
@@ -274,7 +292,7 @@ In each simulation period the following events take place:
 
 \subsection*{Technical change, investment, and entry}
 
-The technology of capital-good firm $i$ is defined by $(A_i^{\tau},B_i^{\tau})$. $A_i^{\tau}$ is the notional, single-stage labour productivity of the machine-tool manufactured by firm $i$ for the consumption-good sector, while $B_i^{\tau}$ is the labour productivity to produce the machine. Superscript $\tau$ denotes the technology vintage being produced/used. Given the monetary average wage $w_{i,t}$ paid by firm $i$, its unit cost of production is:
+The technology of capital-good firm $i$ is defined by $(A_i^{\tau},B_i^{\tau})$. $A_i^{\tau}$ is the notional labour productivity of the machine-tool manufactured by firm $i$ for the consumption-good sector, while $B_i^{\tau}$ is the labour productivity to produce the machine. Superscript $\tau$ denotes the technology vintage being produced/used. Given the monetary average wage $w_{i,t}$ paid by firm $i$, its unit cost of production is:
 \begin{equation}
 	c_{i,t}  =\frac{ w_{i,t} }{ m_1 B_i^{\tau} },
 \end{equation}
@@ -360,6 +378,7 @@ Replacement investment ${SI}^d_{j,t}$, to substitute a set $RS_{j,t}$ of existin
 		SI^d_{j,t} = \# RS_{j,t},\\
 		RS_{j,t} = \left\{ A_i^\tau \in \Xi_{j,t}: \frac{ p^*_{i,t} }{ w_{j,t-1} \left( \frac{ 1 }{ A_i^\tau } - \frac{ 1 }{ A^*_{i,t} } \right) } \leq b \quad \lor \quad t - \tau > \eta \right\},
 	\end{gathered}
+	\label{scrap}
 \end{equation}
 where $p^*_{i,t}$ and $A^*_{i,t}$ are the price and the notional labour productivity upon the selected new machine from supplier $i$, among the ones known to firm $j$. $w_{j,t}$ is the average wage paid by this firm. Machines over expected technical life $\eta \in \mathbb{N}$, a parameter, are also included for scrapping.
 
@@ -551,15 +570,14 @@ The SVD results (Table \ref{Par}) indicate a smaller subset of XX \emph{importan
 \toprule
 \textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
 \midrule
-\multicolumn{2}{l}{\textbf{Policy and credit market}} \\
-$\Phi^b$ 						& Bail-out reference as share of incumbent net wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
-$\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
-$tr$ 							& Tax rate 												& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
-$r$ 							& Prime interest rate 									& 0.010				& 0.005			& 0.050			& 					& 					& 	 \\
-$r_D$							& Interest rate	on bank deposits						& 0.000				& 0.000			& 0.010			& 					& 					& 	 \\
-$\mu_{deb}$						& Mark-up of interest on debt over prime rate			& 0.300				& 0.100			& 0.500			& 					& 					& 	 \\
-$\mu_{res}$						& Mark-up of interest on reserve to prime rate			& -0.500			& -0.200		& -1.000		& 					& 					& 	 \\
-$\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
+\multicolumn{2}{l}{\textbf{Education}} \\
+$\epsilon_{ed}$					& Public education expenditure as share of GDP			& 0.050				& 0.010			& 0.100			&					&					&	 \\
+$\epsilon_{ad}$					& Education expenditure of advanced country (\%GDP)		& 0.050				& 0.040			& 0.100			&					&					&	 \\
+$\vartheta_{ed}$				& Sensitivity of education attainment to expenditure	& 1.000				& 0.000			& 2.000			&					&					&	 \\
+$\tau_{ed}$						& Leverage of education on productivity					& 1.000				& 0.500			& 2.000			&					&					&	 \\
+$(\alpha_{ed},\beta_{ed})$		& Beta distribution parameters (education attainment)	& (6.560,3.600)		& (4.000,5.000)	& (9.000,2.000)	&					&					&	 \\
+$(\theta_2,\theta_3)$			& Labour demand share for secondary/tertiary education	& (0.550,0.250)		& (0.300,0.100)	& (0.700,0.300)	&					&					&	 \\
+$(\phi_2,\phi_3)$				& Wage premium from secondary/tertiary education		& (0.250,0.200)		& (0.000,0.000)	& (1.000,1.000)	&					&					&	 \\
 \midrule
 \multicolumn{2}{l}{\textbf{Labour market}} \\
 $w^o_{err}$						& SD of error when evaluating the market wage			& 0.100				& 0.000			& 1.000			& 					& 					& 	 \\
@@ -574,21 +592,16 @@ $\psi_2$ 						& Aggregate productivity pass-trough					& 1.000				& 0.950			& 1
 $\psi_4$ 						& Firm-level productivity pass-trough					& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
 $\psi_6$						& Share of firm free cash flow paid as bonus			& 0.200				& 0.000			& 0.500			& 					& 					& 	 \\
 \midrule
-\multicolumn{2}{l}{\textbf{Technology}} \\
-$\eta$							& Maximum machine-tools useful life						& 19				& 10			& 40			& 					& 					& 	 \\
-$\nu$ 							& R\&D investment propensity over sales					& 0.040				& 0.010			& 0.200			& 					& 					& 	 \\
-$\xi$ 							& Share of R\&D expenditure in imitation				& 0.500				& 0.200			& 0.800			& 					& 					& 	 \\
-$b$								& Payback period for machine replacement				& 8					& 1				& 20			& 					& 					& 	 \\
-$h$								& Effectiveness of opportunities exploitation			& 0.100				& 0.010			& 0.050			& 					& 					& 	 \\
-$m_1$ 							& Capital productivity in capital-good sector			& 1					& 0.1			& 10			& 					& 					& 	 \\
-$m_2$ 							& Capital productivity in consumer-good industries		& 10					& 1				& 100			& 					& 					& 	 \\
-$(\alpha_1,\beta_1)$ 			& Beta distribution parameters (innovation process) 	& (3,3)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
-$(\alpha_2,\beta_2)$ 			& Beta distribution parameters (entrant productivity)	& (2,4)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
-$(\alpha_3,\beta_3)$ 			& Beta distribution parameters (industry complexity)	& (2,4)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
-$(\gamma_{bas},\gamma_{lux})$	& Technology intensity in industry (basic, luxury)		& (0,1)				& (0,0)			& (2,2)			& (,)				& (,)				& (,) \\
-$(\zeta_g,\zeta_0)$				& Likelihood of emergence/access to new generation		& (0.030,0.020)		& (0.010,0.010)	& (0.100,0.050)	& (,)				& (,)				& (,) \\
-$(\zeta_1,\zeta_2)$				& Search capabilities for innovation/imitation 			& (0.100,0.100)		& (0.050,0.050)	& (0.200,0.200)	& (,)				& (,)				& (,) \\
-$[\munderbar{x}_1,\bar{x}_1]$	& Beta distribution support (innovation process )		& [-0.150,0.150]	& [-0.300,0.100]& [-0.100,0.300]& (,)				& (,)				& (,) \\
+\multicolumn{2}{l}{\textbf{Policy and credit market}} \\
+$C_{rec}$ 						& Unfilled past consumption recover limit				& 0.200				& 0.100			& 0.500			& 					& 					& 	 \\
+$\Phi^b$ 						& Bail-out reference as share of incumbent net wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
+$tr$ 							& Tax rate 												& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
+$r$ 							& Prime interest rate 									& 0.010				& 0.005			& 0.050			& 					& 					& 	 \\
+$r_D$							& Interest rate	on bank deposits						& 0.000				& 0.000			& 0.010			& 					& 					& 	 \\
+$\mu_{deb}$						& Mark-up of interest on debt over prime rate			& 0.300				& 0.100			& 0.500			& 					& 					& 	 \\
+$\mu_{res}$						& Mark-up of interest on reserve to prime rate			& -0.500			& -0.200		& -1.000		& 					& 					& 	 \\
+$\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
 \bottomrule
 (continue...)
 \end{tabular}
@@ -601,11 +614,19 @@ $[\munderbar{x}_1,\bar{x}_1]$	& Beta distribution support (innovation process )	
 \toprule
 \textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
 \midrule
+\multicolumn{2}{l}{\textbf{Technology}} \\
+$\eta$							& Maximum machine-tools useful life						& 19				& 10			& 40			& 					& 					& 	 \\
+$\nu$ 							& R\&D investment propensity over sales					& 0.040				& 0.010			& 0.200			& 					& 					& 	 \\
+$\xi$ 							& Share of R\&D expenditure in imitation				& 0.500				& 0.200			& 0.800			& 					& 					& 	 \\
+$b$								& Payback period for machine replacement				& 8					& 1				& 20			& 					& 					& 	 \\
+$m_1$ 							& Capital productivity in capital-good sector			& 1					& 0.1			& 10			& 					& 					& 	 \\
+$m_2$ 							& Capital productivity in consumer-good industries		& 10					& 1				& 100			& 					& 					& 	 \\
+$(\alpha_1,\beta_1)$ 			& Beta distribution parameters (innovation process) 	& (3,3)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
+$(\alpha_2,\beta_2)$ 			& Beta distribution parameters (entrant productivity)	& (2,4)				& (1,1)			& (5,5)			& (,)				& (,)				& (,) \\
+$(\zeta_1,\zeta_2)$				& Search capabilities for innovation/imitation 			& (0.100,0.100)		& (0.050,0.050)	& (0.200,0.200)	& (,)				& (,)				& (,) \\
+$[\munderbar{x}_1,\bar{x}_1]$	& Beta distribution support (innovation process )		& [-0.150,0.150]	& [-0.300,0.100]& [-0.100,0.300]& (,)				& (,)				& (,) \\
+\midrule
 \multicolumn{2}{l}{\textbf{Industrial dynamics}} \\
-$\delta_1$ 						& Industry competitiveness weight for price				& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
-$\delta_2$ 						& Industry competitiveness weight for quality		 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
-$\delta_3$ 						& Industry competitiveness weight for newness		 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
-$\delta_4$ 						& Industry competitiveness weight for complexity	 	& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
 $\gamma$ 						& Share of new customers for capital-good firm			& 0.500				& 0.200			& 0.800			& 					& 					& 	 \\
 $\iota$ 						& Desired inventories share								& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
 $\kappa_{max}$					& Maximum threshold to capital expansion				& 0.500				& 0.100			& 1.000			& 					& 					& 	 \\
@@ -614,35 +635,22 @@ $\omega_1$ 						& Firm competitiveness weight for price					& 1.000				& 0.200	
 $\omega_2$ 						& Firm competitiveness weight for unfilled demand 		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
 $\omega_3$ 						& Firm competitiveness weight for quality		 		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
 $\chi$							& Replicator dynamics coefficient (inter-firm)			& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
-$\chi_c$						& Replicator dynamics coefficient (inter-industry)		& 1.000				& 0.200			& 5.000			& 					& 					& 	 \\
 $\upsilon$ 						& Mark-up adjustment coefficient						& 0.040				& 0.010			& 0.100			& 					& 					& 	 \\
 $f^2_{min}$ 					& Min share to firm stay in consumption-good industry	& $10^{-5}$			& $10^{-6}$		& $10^{-3}$		& 					& 					& 	 \\
-$f^c_{min}$ 					& Min wallet share to industry stay in sector			& 0.010				& 0.001			& 0.1			& 					& 					& 	 \\
-$n_c$ 							& Min periods to evaluate industry exit					& 10				& 3				& 30			& 					& 					& 	 \\
 $o$ 							& Weight of market conditions for entry decision		& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
 $u$ 							& Planned utilization by consumption-good entrant		& 0.750				& 0.500			& 1.000			& 					& 					& 	 \\
 $x_5$ 							& Max technical advantage of capital-good entrant		& 0.300				& 0.000			& 1.000			& 					& 					& 	 \\
-$(\zeta_{bas},\zeta_{lux})$		& Opportunities weight for new basic/luxury industry 	& (0.050,0.500)		& (0.010,0.100)	& (0.100,1.000)	& (,)				& (,)				& (,) \\
 $[\Phi_1,\Phi_2]$ 				& Min/max capital ratio for consumer-good entrant		& [0.100,0.900]		& [0.000,0.500]	& [0.500,1.000]	& (,)				& (,)				& (,) \\
 $[\Phi_3,\Phi_4]$ 				& Min/max net wealth ratio for capital-good entrant		& [0.100,0.900]		& [0.000,0.500]	& [0.500,1.000]	& (,)				& (,)				& (,) \\
 $[\munderbar{x}_2,\bar{x}_2]$	& Entry distribution support for entrant draw			& [-0.150,0.150]	& [-0.300,0.100]& [-0.100,0.300]& (,)				& (,)				& (,) \\
-$[\munderbar{x}_3,\bar{x}_3]$	& Entry distribution support for complexity draw		& [0.00,0.05]		& [-0.10,0.10]	& [0.05,0.20]	& (,)				& (,)				& (,) \\
 $[F^1_{min},F^1_{max}]$			& Min/max number of capital-good firms					& [1,100]			& [1,20]		& [20,400]		& (,)				& (,)				& (,) \\
-$[F^2_{min},F^2_{max}]$			& Min/max number of consumer-good firms in industry		& [1,100]			& [1,20]		& [20,400]		& (,)				& (,)				& (,) \\
-$[F^{bas}_{min},F^{bas}_{max}]$	& Min/max number of consumer basic-good industries		& [3,10]			& [1,1]			& [10,20]		& (,)				& (,)				& (,) \\
-$[F^{lux}_{min},F^{lux}_{max}]$	& Min/max number of consumer luxury-good industries		& [1,10]			& [0,0]			& [10,20]		& (,)				& (,)				& (,) \\
-\midrule
-\multicolumn{2}{l}{\textbf{Consumption}} \\
-$C_{rec}$ 						& Unfilled past consumption recover limit				& 0.200				& 0.100			& 0.500			& 					& 					& 	 \\
-$\phi_{lux}$					& Percentile of income to spend in luxury goods			& 0.500				& 0.250			& 0.900			& 					& 					& 	 \\
-$T_{lux}$ 						& Time between acquisition of luxury goods				& 4					& 1				& 10			& 					& 					& 	 \\
-$T_{lux}^{life}$ 				& Lifetime of a luxury good								& 8					& 1				& 20			& 					& 					& 	 \\
+$[F^2_{min},F^2_{max}]$			& Min/max number of consumer-good firms					& [1,100]			& [1,20]		& [20,400]		& (,)				& (,)				& (,) \\
 \bottomrule
 (continue...)
 \end{tabular}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[h]
 \centering
 \footnotesize
 \begin{tabular}{llcccccc}
@@ -650,14 +658,13 @@ $T_{lux}^{life}$ 				& Lifetime of a luxury good								& 8					& 1				& 20			& 
 \textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
 \midrule
 \multicolumn{2}{l}{\textbf{Initial conditions}} \\
-$(\mu^{bas}_0,\mu^{lux}_0)$		& Initial mark-up in basic/luxury-good industries		& (0.2,0.3)			& (0.1,0.1)		& (0.5,1.0)		& 					& 					& 	 \\
+$\mu_0$							& Initial mark-up in consumption-good industries		& (0.2,0.3)			& (0.1,0.1)		& (0.5,1.0)		& 					& 					& 	 \\
 $w_0^{min}$						& Initial minimum wage and social benefit floor			& 0.500				& 0.100			& 1.000			& 					& 					& 	 \\
 $L^S$ 							& Number of workers 									& $2.5 10^5$		& $1.3 10^5$	& $5.0 10^5$	& 					& 					& 	 \\
 $\Lambda_{0}$					& Prudential limit on debt (initial fixed floor)		& 1000				& 500			& 2000			& 					& 					& 	 \\
 $B$								& Number of banks										& 10				& 5				& 15			& 					& 					& 	 \\
 $NW^b_0$						& Multiple on minimum initial net wealth of banks		& 10				& 1				& 100				& 					& 					& 	 \\
 $(F^1_0,F^2_0)$					& Initial number of capital/consumption-good firms		& (20,50)			& (10,20)		& (40,200)		& (,)				& (,)				& (,) \\
-$(F^{bas}_0,F^{lux}_0)$			& Initial number of basic/luxury-good industries		& (5,1)				& (1,0)			& (10,5)		& (,)				& (,)				& (,) \\
 $(NW^1_0,NW^2_0)$ 				& Multiple on initial net wealth for capital/consumption	& (1,2)				& (0,0)		& (10,10)			& (,)				& (,)				& (,) \\
 \bottomrule
 \end{tabular}
@@ -669,191 +676,38 @@ $\mu^*$ statistic estimated using factors rescaled to $[0,1]$. $\mu^*$ significa
 \end{landscape}
 
 
+\section*{Appendix C}
+\label{appendixC}
+
 \begin{landscape}
 \begin{table}
 \centering
 \small
 \renewcommand{\arraystretch}{1.8}
-\begin{tabular}{l|c|c|c|c|c|c}
-\toprule
-						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Bank}			& \textbf{Government}	& \textbf{$\sum$} \\
-						& (households)			& \textit{capital-good}	& \textit{consumption-good}	& 						&						& \\
-\hline
-Fixed capital			&						&						& $+K^{nom}_t$				&						&						& $+K^{nom}_t$ \\
-Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&						&						& $0$ \\
-Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$				&						& $0$ \\
-Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$			&						& $0$ \\
-Government debt			&						& 						&							& $+Deb_t$				& $-Deb_t$				& $0$ \\
-Government deposits		&						& 						&							& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
-\hline
-Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
-\hline
-$\sum$					& $0$					& $0$					& $0$						& $0$					& $0$					& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: balance-sheet matrix (version 0.1 only).}
-\label{tab:SFC1-0.1}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\tiny
-\renewcommand{\arraystretch}{1.5}
-\setlength\tabcolsep{3pt} % default value: 6pt
-\newcommand{\net}{\operatorname{net}}
 \begin{tabular}{l|c|c|c|c|c|c|c|c}
 \toprule
-							& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Capital-good firms}}	& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \textbf{Bank}			& \textbf{Government}	& \textbf{$\sum$} \\
-							& (households)			& \textit{current}			& \textit{capital}		& \textit{current}				& \textit{capital}		&						&						& \\
-\hline
-\textbf{Transactions}		&						&							&						&								&						&						&						& \\
-Consumption					& $-C_t$				& 							&						& $+S^2_t$						&						&						&						& $0$ \\
-Investment					&						& $+S^1_t$					&						&								& $-I^{nom}_t$			&						&						& $0$ \\
-Government expenditure		& $+G_t$				&							&						&								&						&						& $-G_t$				& $0$ \\
-Wages						& $+W_t$				& $-W^1_t$					&						& $-W^2_t$						&						&						&						& $0$ \\
-Taxes						& $-Tax^w_t$			& $-Tax^1_t$				&						& $-Tax^2_t$					&						&						& $+Tax_t$				& $0$ \\
-Profits, firms and bank		&						& $-\net \Pi^1_t$			& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\Pi^b_t$			& $+\Pi^b_t$			& $0$ \\
-Bonuses						& $+Bon_{t-1}$			&							& 						&								& $-Bon^2_{t-1}$		&						&						& $0$ \\
-Dividends					& $+Div_{t-1}$			&							& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&						&						& $0$ \\
-New equity					& $-cEntry_{t-1}$		&							& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&						&						& $0$ \\
-Liquidation equity			& $+cExit_{t-1}$		&							& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&						&						& $0$ \\
-Bad debt					&						&							& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$		&						& $0$ \\
-Interest, deposits			& $+r Sav^{acc}_{t-1}$	& $+r NW^1_{t-1}$			&						& $+r NW^2_{t-1}$				&						& $-r Depo_{t-1}$		&						& $0$ \\
-Interest, loans				&						& $-r Deb^1_{t-1}$			&						& $-r Deb^2_{t-1}$				&						& $+r Loans_{t-1}$		&						& $0$ \\
-\hline
-\textbf{Flow of funds}		&						&							&						&								&						&						&						& \\
-Change, deposits			& $-\Delta Sav^{acc}_t$	&							& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		& $+\Delta Depo_t$		&						& $0$ \\
-Change, loans				&						&							& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		& $-\Delta Loans_t$		&						& $0$ \\
-Change, monetary base		&						&							&						&								&						& $-\Delta MB_t$		&						& $-\Delta MB_t$ \\
-Change, gov. debt			&						&							&						&								&						& $-\Delta Deb_t$		& $+\Delta Deb_t$		& $0$ \\
-Change, gov. deposits		&						&							&						&								&						& $+\Delta Depo^g_t$	& $-\Delta Depo^g_t$	& $0$ \\
-\hline
-$\sum$						& $0$					& $0$						& $0$					& $0$							& $0$					& $0$					& $0$					& \\
+						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{Foreign firms}	& \textbf{$\sum$} \\
+						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						&						&							& \\
+\hline                                                                                                                                          	
+Fixed capital			&						&						& $+K^{nom}_t$				&					&						&						&							& $+K^{nom}_t$ \\
+Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&						&							& $0$ \\
+Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&						&							& $0$ \\
+Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&						&							& $0$ \\
+Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&						&							& $0$ \\
+Reserves (required)		&						&						&							& $+Res_t$			& $-Res_t$				&						&							& $0$ \\
+Excess reserves			&						&						&							& $+ExRes_t$		& $-ExRes_t$			&						&							& $0$ \\
+Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&						&							& $0$ \\
+Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				&							& $0$ \\
+Government deposits		&						& 						&							&					& $-Depo^g_t$			& $+Depo^g_t$			&							& $0$ \\
+International reserves	&						& 						&							&					& $-IntRes_t$			&						& $+IntRes_t$				& $0$ \\
+\hline                                                                                                                                          	
+Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-Bal^w_t$				& $-K^{nom}_t$ \\
+\hline                                                                                                                                          	
+$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$					& $0$						& $0$ \\
 \bottomrule
 \end{tabular}%
-\caption{Stock-flow consistency: transaction-flow matrix (version 0.1 only).\\
-$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
-\label{tab:SFC2-0.1}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\small
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{l|c|c|c|c|c|c|c}
-\toprule
-						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{$\sum$} \\
-						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						&						& \\
-\hline
-Fixed capital			&						&						& $+K^{nom}_t$				&					&						&						& $+K^{nom}_t$ \\
-Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&						& $0$ \\
-Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&						& $0$ \\
-Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&						& $0$ \\
-Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&						& $0$ \\
-Reserves (required)		&						&						&							& $+Res_t$			& $-Res_t$				&						& $0$ \\
-Excess reserves			&						&						&							& $+ExRes_t$		& $-ExRes_t$			&						& $0$ \\
-Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&						& $0$ \\
-Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				& $0$ \\
-Government deposits		&						& 						&							&					& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
-\hline
-Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
-\hline
-$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$					& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: balance-sheet matrix (version 0.2/0.3/0.6/5.1+ only).}
+\caption{Stock-flow consistency: balance-sheet matrix, single country view.}
 \label{tab:SFC1-0.2}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\tiny
-\renewcommand{\arraystretch}{1.5}
-\setlength\tabcolsep{3pt} % default value: 6pt
-\newcommand{\net}{\operatorname{net}}
-\begin{tabular}{l|c|c|c|c|c|c|c|c|c|c}
-\toprule
-							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{$\sum$} \\
-							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&									& \\
-\hline
-\textbf{Transactions}		&								&								&						&								&						&									&							&										&									& \\
-Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&									&							&										&									& $0$ \\
-Investment					&								& $+S^1_t$						&						&								& $-I^{nom}_t$			&									&							&										&									& $0$ \\
-Government expenditure		& $+G_t$						&								&						&								&						&									&							&										& $-G_t$							& $0$ \\
-Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										&									& $0$ \\
-Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $+Tax_t$							& $0$ \\
-Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									& $0$ \\
-Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						& $0$ \\
-Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&									& $0$ \\
-Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&									& $0$ \\
-New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&									&							&										&									& $0$ \\
-Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&									&							&										&									& $0$ \\
-Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&									& $0$ \\
-Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					& $0$ \\
-Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&									& $0$ \\
-Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									& $0$ \\
-Interest, reserves			&								&								&						&								&						& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&									& $0$ \\
-Interest, liq. facilities	&								&								&						&								&						& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&									& $0$ \\
-Interest, gov. bonds		&								&								&						&								&						& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
-Interest, gov. deposits		&								&								&						&								&						&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
-\hline
-\textbf{Flow of funds}		&								&								&						&								&						&									&							&										&									& \\
-Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&									& $+\Delta Depo_t$			&										&									& $0$ \\
-Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&									& $-\Delta Loans_t$			&										&									& $0$ \\
-Change, monetary base		&								&								&						&								&						& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&									& $0$ \\
-Change, reserves			&								&								&						&								&						&									& $-\Delta Res_t$			& $+\Delta Res_t$						&									& $0$ \\
-Change, excess reserves		&								&								&						&								&						&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&									& $0$ \\
-Change, liq. facilities		&								&								&						&								&						&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&									& $0$ \\
-Change, gov. bonds			&								&								&						&								&						&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				& $+\Delta Deb_t$					& $0$ \\
-Change, gov. deposits		&								&								&						&								&						&									&							& $+\Delta Depo^g_t$					& $-\Delta Depo^g_t$				& $0$ \\
-\hline
-$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$								& $0$						& $0$									& $0$								& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: transaction-flow matrix (version 0.2/0.3/0.6/5.1+ only).\\
-$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
-\label{tab:SFC2-0.2}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\small
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{l|c|c|c|c|c|c|c|c}
-\toprule
-						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Energy}	& \textbf{Government}	& \textbf{$\sum$} \\
-						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						& (monopolist)		&						& \\
-\hline
-Fixed capital			&						&						& $+K^{nom}_t$				&					&						&					&						& $+K^{nom}_t$ \\
-Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&					&						& $0$ \\
-Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&					&						& $0$ \\
-Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&					&						& $0$ \\
-Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&					&						& $0$ \\
-Reserves (required)		&						&						&							& $+Res_t$			& $-Res_t$				&					&						& $0$ \\
-Excess reserves			&						&						&							& $+ExRes_t$		& $-ExRes_t$			&					&						& $0$ \\
-Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&					&						& $0$ \\
-Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& 					& $-Deb_t$				& $0$ \\
-Government deposits		&						& 						&							&					& $-Depo^g_t$			& 					& $+Depo^g_t$			& $0$ \\
-\hline
-Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $0$				& $-Bal^g_t$			& $-K^{nom}_t$ \\
-\hline
-$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$				& $0$					& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: balance-sheet matrix (version 0.4 only).}
-\label{tab:SFC1-0.4}
 \end{table}
 \end{landscape}
 
@@ -867,135 +721,50 @@ $\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$				& $0$					
 \newcommand{\net}{\operatorname{net}}
 \begin{tabular}{l|c|c|c|c|c|c|c|c|c|c|c}
 \toprule
-							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Energy monopolist}	& \textbf{Government}				& \textbf{$\sum$} \\
-							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&								&									& \\
+							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{Foreign firms}	& \textbf{$\sum$} \\
+							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&									&							& \\
 \hline
-\textbf{Transactions}		&								&								&						&								&						&									&							&										&								&									& \\
-Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&									&							&										&								&									& $0$ \\
-Investment					&								& $+S^1_t$						&						&								& $-I^{2,nom}_t$		&									&							&										& $-I^{e,nom}_t$				& $+I^{e,nom}_t$					& $0$ \\
-Energy						&								& $-p^e_t En^1_t$				&						& $-p^e_t En^2_t$				&						&									&							&										& $+S^e_t$						&									& $0$ \\
-Fuel						&								&								&						&								&						&									&							&										& $-C^e_t$						& $+p^f_t D^f_t$					& $0$ \\
-Government expenditure		& $+G_t$						&								&						&								&						&									&							&										&								& $-G_t$							& $0$ \\
-Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										& $-RD^e_t$						& $+RD^e_t$							& $0$ \\
-Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $-Tax^e_t$					& $+Tax_t$							& $0$ \\
-Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										& $-\net \Pi^e_t$				& $+\net \Pi^e_t$					& $0$ \\
-Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							&								& $+\Pi^{cb}_t$						& $0$ \\
-Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&								&									& $0$ \\
-Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&								&									& $0$ \\
-New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&									&							&										&								&									& $0$ \\
-Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&									&							&										&								&									& $0$ \\
-Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&								&									& $0$ \\
-Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			&								& $-G^{bail}_{t-1}$					& $0$ \\
-Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&								&									& $0$ \\
-Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&								&									& $0$ \\
-Interest, reserves			&								&								&						&								&						& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&								&									& $0$ \\
-Interest, liq. facilities	&								&								&						&								&						& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&								&									& $0$ \\
-Interest, gov. bonds		&								&								&						&								&						& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	&								& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
-Interest, gov. deposits		&								&								&						&								&						&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			&								& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
+\textbf{Transactions}		&								&								&						&								&						&									&							&										&									&							& \\
+Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&									&							&										&									&							& $0$ \\
+Investment					&								& $+S^{1,d}_t$					&						&								& $-I^{nom,d}_t$		&									&							&										&									&							& $0$ \\
+Government expenditure		& $+G_t$						&								&						&								&						&									&							&										& $-G_t$							&							& $0$ \\
+Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										&									&							& $0$ \\
+Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $+Tax_t$							&							& $0$ \\
+Trade, imports				&								& 								&						&								& $-Im^2_t$				&									&							&										&									& $+X^{1,f}_t$				& $0$ \\
+Trade, exports				&								& $+X^1_t$						&						&								&						&									&							&										&									& $-Im^{2,f}_t$				& $0$ \\
+Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									&							& $0$ \\
+Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						&							& $0$ \\
+Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&									&							& $0$ \\
+Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&									&							& $0$ \\
+New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&									&							&										&									&							& $0$ \\
+Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&									&							&										&									&							& $0$ \\
+Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&									&							& $0$ \\
+Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					&							& $0$ \\
+Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&									&							& $0$ \\
+Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									&							& $0$ \\
+Interest, reserves			&								&								&						&								&						& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&									&							& $0$ \\
+Interest, liq. facilities	&								&								&						&								&						& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&									&							& $0$ \\
+Interest, gov. bonds		&								&								&						&								&						& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	& $-r^{bonds}_{t-1} Deb_{t-1}$		&							& $0$ \\
+Interest, gov. deposits		&								&								&						&								&						&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			& $+r^{res}_{t-1} Depo^g_{t-1}$		&							& $0$ \\
 \hline
-\textbf{Flow of funds}		&								&								&						&								&						&									&							&										&								&									& \\
-Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&									& $+\Delta Depo_t$			&										&								&									& $0$ \\
-Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&									& $-\Delta Loans_t$			&										&								&									& $0$ \\
-Change, monetary base		&								&								&						&								&						& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&								&									& $0$ \\
-Change, reserves			&								&								&						&								&						&									& $-\Delta Res_t$			& $+\Delta Res_t$						&								&									& $0$ \\
-Change, excess reserves		&								&								&						&								&						&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&								&									& $0$ \\
-Change, liq. facilities		&								&								&						&								&						&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&								&									& $0$ \\
-Change, gov. bonds			&								&								&						&								&						&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				&								& $+\Delta Deb_t$					& $0$ \\
-Change, gov. deposits		&								&								&						&								&						&									&							& $+\Delta Depo^g_t$					&								& $-\Delta Depo^g_t$				& $0$ \\
+\textbf{Flow of funds}		&								&								&						&								&						&									&							&										&									&							& \\
+Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&									& $+\Delta Depo_t$			&										&									&							& $0$ \\
+Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&									& $-\Delta Loans_t$			&										&									&							& $0$ \\
+Change, monetary base		&								&								&						&								&						& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&									&							& $0$ \\
+Change, reserves			&								&								&						&								&						&									& $-\Delta Res_t$			& $+\Delta Res_t$						&									&							& $0$ \\
+Change, excess reserves		&								&								&						&								&						&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&									&							& $0$ \\
+Change, liq. facilities		&								&								&						&								&						&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&									&							& $0$ \\
+Change, gov. bonds			&								&								&						&								&						&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				& $+\Delta Deb_t$					&							& $0$ \\
+Change, gov. deposits		&								&								&						&								&						&									&							& $+\Delta Depo^g_t$					& $-\Delta Depo^g_t$				&							& $0$ \\
+Change, int'l reserves		&								&								&						&								&						&									&							& $-\Delta IntRes_t$					&									& $+\Delta IntRes_t$		& $0$ \\
 \hline
-$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$								& $0$						& $0$									& $0$							& $0$								& $0$ \\
+$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$								& $0$						& $0$									& $0$								& $0$						& $0$ \\
 \bottomrule
 \end{tabular}%
-\caption{Stock-flow consistency: transaction-flow matrix (version 0.4 only).\\
-$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
-\label{tab:SFC2-0.4}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\small
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{l|c|c|c|c|c|c|c|c}
-\toprule
-						& \textbf{Workers}		& \multicolumn{3}{c|}{\textbf{Firms}}									& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{$\sum$} \\
-						& (households)			& \textit{capital-good}	& \textit{consumption-good}	& \textit{energy}	&					& 						&						& \\
-\hline
-Fixed capital			&						&						& $+K^{2,nom}_t$			& $+K^{e,nom}_t$	&					&						&						& $+K^{nom}_t$ \\
-Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					& $-Eq^e_t$			&					&						&						& $0$ \\
-Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $+NW^e_t$			& $-Depo_t$			&						&						& $0$ \\
-Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $-Deb^e_t$		& $+Loans_t$		&						&						& $0$ \\
-Monetary base			&						&						&							&					& $+MB_t$			& $-MB_t$				&						& $0$ \\
-Reserves (required)		&						&						&							&					& $+Res_t$			& $-Res_t$				&						& $0$ \\
-Excess reserves			&						&						&							&					& $+ExRes_t$		& $-ExRes_t$			&						& $0$ \\
-Liquidity facilities	&						&						&							&					& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		&						& $0$ \\
-Government bonds		&						& 						&							& 					& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				& $0$ \\
-Government deposits		&						& 						&							& 					&					& $-Depo^g_t$			& $+Depo^g_t$			& $0$ \\
-\hline
-Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^e_t$		& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-K^{nom}_t$ \\
-\hline
-$\sum$					& $0$					& $0$					& $0$						& $0$				& $0$				& $0$					& $0$					& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: balance-sheet matrix (version 0.5 only).}
-\label{tab:SFC1-0.5}
-\end{table}
-\end{landscape}
-
-
-\begin{landscape}
-\begin{table}
-\centering
-\tiny
-\renewcommand{\arraystretch}{1.5}
-\setlength\tabcolsep{3pt} % default value: 6pt
-\newcommand{\net}{\operatorname{net}}
-\begin{tabular}{l|c|c|c|c|c|c|c|c|c|c|c|c}
-\toprule
-							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Energy firms}}		& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{$\sum$} \\
-							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}	& \textit{current}					& \textit{capital}			&										&									& \\
-\hline
-\textbf{Transactions}		&								&								&						&								&						&								&					&									&							&										&									& \\
-Consumption					& $-C_t$						& 								&						& $+S^2_t$						&						&								&					&									&							&										&									& $0$ \\
-Investment					&								& $+S^1_t$						&						&								& $-I^{2,nom}_t$		&								& $-I^{e,nom}_t$	&									&							&										&									& $0$ \\
-Energy						&								& $-p^e_t En^1_t$				&						& $-p^e_t En^2_t$				&						& $+S^e_t$						&					&									&							&										& $-C^{e,eq}_t$						& $0$ \\
-Fuel						&								& 								&						&								&						& $-p^f_t D^f_t$				&					&									&							&										& $+p^f_t D^f_t$					& $0$ \\
-Government expenditure		& $+G_t$						&								&						&								&						&								&					&									&							&										& $-G_t$							& $0$ \\
-Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						& $-W^e_t$						&					&									&							&										&									& $0$ \\
-Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^e_t$					&					& $-Tax^b_t$						&							&										& $+Tax_t$							& $0$ \\
-Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^e_t$				& $+\net \Pi^e_t$	& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									& $0$ \\
-Op. result, central bank	&								&								&						&								&						&								&					&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						& $0$ \\
-Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&								&					&									&							&										&									& $0$ \\
-Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&								& $-Div^e_{t-1}$	&									& $-Div^b_{t-1}$			&										&									& $0$ \\
-New equity					& $-cEntry_{t-1}$				&								& $+cEntry^1_{t-1}$		&								& $+cEntry^2_{t-1}$		&								& $+cEntry^e_{t-1}$	&									&							&										&									& $0$ \\
-Liquidation equity			& $+cExit_{t-1}$				&								& $-cExit^1_{t-1}$		&								& $-cExit^2_{t-1}$		&								& $-cExit^e_{t-1}$	&									&							&										&									& $0$ \\
-Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		&								& $+BadDeb^e_{t-1}$	& $-BadDeb_{t-1}$					&							&										&									& $0$ \\
-Bail-out					&								&								&						&								&						&								&					&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					& $0$ \\
-Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $+r^D_{t-1} NW^e_{t-1}$		&					& $-r^D_{t-1} Depo_{t-1}$			&							&										&									& $0$ \\
-Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $-r^{deb}_{t-1} Deb^e_{t-1}$	&					& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									& $0$ \\
-Interest, reserves			&								&								&						&								&						&								&					& $+r^{res}_{t-1} Res_{t-1}$		&							& $-r^{res}_{t-1} Res_{t-1}$			&									& $0$ \\
-Interest, liq. facilities	&								&								&						&								&						&								&					& $-r_{t-1} Loans^{cb}_{t-1}$		&							& $+r_{t-1} Loans^{cb}_{t-1}$			&									& $0$ \\
-Interest, gov. bonds		&								&								&						&								&						&								&					& $+r^{bonds}_{t-1} Bonds^b_{t-1}$	&							& $+r^{bonds}_{t-1} Bonds^{cb}_{t-1}$	& $-r^{bonds}_{t-1} Deb_{t-1}$		& $0$ \\
-Interest, gov. deposits		&								&								&						&								&						&								&					&									&							& $-r^{res}_{t-1} Depo^g_{t-1}$			& $+r^{res}_{t-1} Depo^g_{t-1}$		& $0$ \\
-\hline
-\textbf{Flow of funds}		&								&								&						&								&						&								&					&									&							&										&									& \\
-Change, deposits			& $-\Delta Sav^{acc}_t$			&								& $-\Delta NW^1_t$		&								& $-\Delta NW^2_t$		&								& $-\Delta NW^e_t$	&									& $+\Delta Depo_t$			&										&									& $0$ \\
-Change, loans				&								&								& $+\Delta Deb^1_t$		&								& $+\Delta Deb^2_t$		&								& $+\Delta Deb^e_t$	&									& $-\Delta Loans_t$			&										&									& $0$ \\
-Change, monetary base		&								&								&						&								&						&								&					& 									& $+\Delta MB_t$			& $-\Delta MB_t$						&									& $0$ \\
-Change, reserves			&								&								&						&								&						&								&					&									& $-\Delta Res_t$			& $+\Delta Res_t$						&									& $0$ \\
-Change, excess reserves		&								&								&						&								&						&								&					&									& $-\Delta ExRes_t$			& $+\Delta ExRes_t$						&									& $0$ \\
-Change, liq. facilities		&								&								&						&								&						&								&					&									& $+\Delta Loans^{cb}_t$	& $-\Delta Loans^{cb}_t$				&									& $0$ \\
-Change, gov. bonds			&								&								&						&								&						&								&					&									& $-\Delta Bonds^b_t$		& $-\Delta Bonds^{cb}_t$				& $+\Delta Deb_t$					& $0$ \\
-Change, gov. deposits		&								&								&						&								&						&								&					&									&							& $+\Delta Depo^g_t$					& $-\Delta Depo^g_t$				& $0$ \\
-\hline
-$\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$							& $0$				& $0$								& $0$						& $0$									& $0$								& $0$ \\
-\bottomrule
-\end{tabular}%
-\caption{Stock-flow consistency: transaction-flow matrix (version 0.5 only).\\
-$\Delta X_t = X_t - X_{t-1}$. $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$.}
-\label{tab:SFC2-0.5}
+\caption{Stock-flow consistency: transaction-flow matrix for a single country.\\
+To ensure consistency for the world, if $C$ is the number of countries, \enspace $\sum \Delta IntRes^c_t = 0$, \enspace $c = 1, 2, ..., C$.\\
+$\Delta X_t = X_t - X_{t-1}$, \quad $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$, \quad $S^{1,d}_t = S^1_t - X^1_t$, \quad $I^{nom,d}_t = I^{nom}_t - Im^2_t$.}
+\label{tab:SFC2-0.2}
 \end{table}
 \end{landscape}
 

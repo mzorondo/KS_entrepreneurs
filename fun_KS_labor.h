@@ -10,17 +10,25 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "Ged" )
+/*
+Public expenditure on education
+*/
+RESULT( VS( PARENT, "flagEduc" ) == 0 ? 0 :
+		V( "epsilonEd" ) * VLS( PARENT, "GDPnom", 1 ) )
+
+
 EQUATION( "Gtrain" )
 /*
 Public expenditure on unemployed worker training
 */
-RESULT( V( "Ltrain" ) * V( "GammaCost" ) * V( "wAvgEmp" ) )
+RESULT( V( "Ltrain" ) * V( "GammaCost" ) * V( "wAvg" ) )
 
 
 EQUATION( "Ls" )
 /*
-Effective work force (labor) size, increase workforce if full employment and
-flagAddWorkers is set to 1
+Effective work force (labor) size
+Increase workforce if full employment and flagAddWorkers is set to 1
 Result is scaled according to the defined scale
 */
 
@@ -51,6 +59,7 @@ for ( ; h < j ; h += v[1] )						// add missing workers
 {
 	cur = ADDOBJL( "Worker", T - 1 );			// insert object to be updated
 	ADDHOOKS( cur, WORKERHK );					// add object hooks
+	set_education( cur );						// draw education
 
 	WRITES( cur, "_ID", ++i );					// new ID
 	WRITES( cur, "_Tc", v[3] );					// set work contract term,
@@ -138,7 +147,7 @@ EQUATION( "wU" )
 /*
 Unemployment benefit ("wage") paid by government
 */
-RESULT( V( "phi" ) * VL( "wAvgEmp", 1 ) )
+RESULT( V( "phi" ) * VL( "wAvg", 1 ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -147,7 +156,7 @@ EQUATION( "Bon" )
 /*
 Total (nominal) bonuses
 */
-RESULT( SUM( "_Bon" ) )
+RESULT( SUM( "_Bon" ) * V( "Lscale" ) )
 
 
 EQUATION( "L" )
@@ -176,15 +185,20 @@ EQUATION( "Ue" )
 Effective unemployment rate excluding discouraged workers
 Also updates:
 	U: Unemployment rate including discouraged workers
+	U1, U2, U3: Category-level unemployment rate including discouraged
 	Us: Short term unemployment rate (workers unemployed for less than 1 period)
 	TeAvg: Average number of periods in the current job
 */
 
-v[1] = V( "Ls" );								// available workers
-v[2] = V( "Lscale" );							// labor scaling
+v[7] = V( "Ls" );								// available workers
+v[8] = V( "Lscale" );							// labor scaling
 
-h = i = j = k = 0;								// count unemployed by type
+h = i = j = k = v[1] = v[2] = v[3] = 0;			// count unemployed by type
+v[4] = v[5] = v[6] = 0;							// available category workers
 CYCLE( cur, "Worker" )
+{
+	v[9] = VS( cur, "_cat" );					// worker category
+
 	if ( ! VS( cur, "_employed" ) )
 	{
 		++h;									// not employed
@@ -194,19 +208,27 @@ CYCLE( cur, "Worker" )
 
 		if ( VS( cur, "_Tu" ) <= 1 )
 			++j;								// and briefly unemployed
+
+		++ v[ ( int ) v[9] ];					// by-category unemployed
 	}
 	else
 		k += VS( cur, "_Te" );					// add time in job
 
-v[3] = v[1] - ( h - j ) * v[2];					// long-term unemployed workers
-v[4] = v[1] - h * v[2];							// employed workers
-v[5] = v[1] - i * v[2];							// non-discouraged total workers
+	++ v[ ( int ) v[9] + 3 ];					// by category workers
+}
 
-WRITE( "U", h * v[2] / v[1] );
-WRITE( "Us", v[3] > 0 ? j * v[2] / v[3] : 1 );
-WRITE( "TeAvg", v[4] > 0 ? k * v[2] / v[4] : 0 );
+v[10] = v[7] - ( h - j ) * v[8];				// long-term unemployed workers
+v[11] = v[7] - h * v[8];						// employed workers
+v[12] = v[7] - i * v[8];						// non-discouraged total workers
 
-RESULT( v[5] > 0 ? ( h - i ) * v[2] / v[5] : 1 )
+WRITE( "U", h * v[8] / v[7] );
+WRITE( "Us", v[10] > 0 ? j * v[8] / v[10] : 1 );
+WRITE( "TeAvg", v[11] > 0 ? k * v[8] / v[11] : 0 );
+WRITES( LABSTAL1, "U1", v[4] > 0 ? v[1] / v[4] : 0 );
+WRITES( LABSTAL1, "U2", v[5] > 0 ? v[2] / v[5] : 0 );
+WRITES( LABSTAL1, "U3", v[6] > 0 ? v[3] / v[6] : 0 );
+
+RESULT( v[12] > 0 ? ( h - i ) * v[8] / v[12] : 1 )
 
 
 EQUATION( "W" )
@@ -312,43 +334,10 @@ RESULT( v[0] )
 
 EQUATION( "wAvg" )
 /*
-Average wages received by workers (including unemployment benefits)
-Also updates other worker level wage statistics at once:
-	wAvgEmp: average wage of employed workers (excluding unemployment benefits)
-	wLogSDemp: employed workers wage standard deviation of wage log
+Average wage received by workers (excluding bonus & unemployment benefits)
 */
-
-i = j = 0;										// counters
-v[1] = v[2] = v[3] = v[4] = 0;					// accumulators
-CYCLE( cur, "Worker" )							// consider all workers
-{
-	v[0] = VS( cur, "_w" );						// current wage or un. benefit
-	v[1] += v[0];								// sum of wages & benefits
-
-	if ( VS( cur, "_employed" ) )				// account only employed
-	{
-		v[2] += v[0];							// sum of wages
-		v[3] += log( v[0] + 1 );				// sum of log wages
-		v[4] += pow( log( v[0] + 1 ), 2 );		// sum of squared log wages
-
-		++j;
-	}
-
-	++i;
-}
-
-if ( j > 0 )
-{
-	WRITE( "wAvgEmp", v[2] / j );
-	WRITE( "wLogSDemp", sqrt( max( ( v[4] / j ) - pow( v[3] / j, 2 ), 0 ) ) );
-}
-else
-{
-	WRITE( "wAvgEmp", CURRENT );
-	WRITE( "wLogSDemp", 0 );
-}
-
-RESULT( i > 0 ? v[1] / i : CURRENT )
+v[0] = AVE_CND( "_w", "_employed", ">", 0 );
+RESULT( ! isnan( v[0] ) ? v[0] : CURRENT )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
@@ -408,16 +397,4 @@ EQUATION_DUMMY( "Us", "" )
 /*
 Short term unemployment rate (workers unemployed for less than 1 period)
 Updated in 'Ue'
-*/
-
-EQUATION_DUMMY( "wAvgEmp", "" )
-/*
-Average wage received by employed workers (excluding unemployment benefits)
-Updated in 'wAvg'
-*/
-
-EQUATION_DUMMY( "wLogSDemp", "" )
-/*
-Employed workers wage standard deviation of wage log
-Updated in 'wAvg'
 */

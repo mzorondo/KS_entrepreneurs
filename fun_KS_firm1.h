@@ -25,11 +25,11 @@ double m1 = VS( PARENT, "m1" );					// modularity in sector 1
 double m2 = VS( CONSECL2, "m2" );				// machine modularity in sector 2
 double mu1 = VS( PARENT, "mu1" );				// mark-up in sector 1
 double pTau = VL( "_p1", 1 );					// current price w/ exist. tech.
-double w1avg = VLS( PARENT, "w1avg", 1 );		// current wage in sector 1
-double w2avg = VLS( CONSECL2, "w2avg", 1 );		// current wage in sector 2
+double w1avg = VLS( PARENT, "w1avg", 1 );		// current domestic wage in s. 1
+double wCavgW = VLS( WORLDL2, "wCavgW", 1 );	// current world wage in s. 2
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
 
-double cTau = w2avg / Atau;						// cur. op. cost. w/ exist. tech.
+double cTau = wCavgW / Atau;					// cur. op. cost. w/ exist. tech.
 cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
 
 // normalized workers on R&D of the firm
@@ -53,44 +53,52 @@ if ( bernoulli( v[1] ) )						// innovation succeeded?
 
 	// price and operating cost of new machine
 	pInn = ( 1 + mu1 ) * w1avg / Binn / m1;
-	cInn = w2avg / Ainn;
+	cInn = wCavgW / Ainn;
 }
 
 // imitation process (success probability)
 v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * L1rdN );
 
-if ( bernoulli( v[2] ) )						// imitation succeeded?
+if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 {
-	double c2avg = VLS( CONSECL2, "c2", 1 );	// average machine operating cost
-	double p1avg = VLS( PARENT, "p1avg", 1 );	// average machine cost
+	double cCw = VLS( WORLDL2, "cCw", 1 );		// world machine operating cost
+	double pKavgW = VLS( WORLDL2, "pKavgW", 1 );// average world machine price
 
-	k = VS( PARENT, "F1" );						// number of firms in sector 1
+	k = VS( WORLDL2, "FkW" );					// number of s.1 firms worldwide
 	dblVecT imiProb( k );						// vector for tech distance
+	intVecT firmEnd( 1, 0 );					// vector country end firm
 
+	// look for firms in the capital sector of all countries
 	v[3] = i = 0;								// inverse distance/firm accum.
-	CYCLES( PARENT, cur, "Firm1" )				// 1st run: abs. inv. distance
-		if ( cur == THIS )
-			imiProb[ i++ ] = 0;					// can't self-imitate
-		else
-		{
-			// price and operating cost of firm candidate for imitation
-			double p = ( 1 + mu1 ) * w1avg / VLS( cur, "_Btau", 1 ) / m1;
-			double c = w2avg / VLS( cur, "_Atau", 1 );
+	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
+		CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+			if ( cur == THIS )
+				imiProb[ i++ ] = 0;				// can't self-imitate
+			else
+			{
+				// price and operating cost of firm candidate for imitation
+				double p = ( 1 + mu1 ) * w1avg / VLS( cur, "_Btau", 1 ) / m1;
+				double c = wCavgW / VLS( cur, "_Atau", 1 );
 
-			// euclidian distance in 2-dimensional mean-standardized space
-			v[4] = sqrt( pow( ( p - pTau ) / p1avg, 2 ) +
-						 pow( ( c - cTau ) / c2avg, 2 ) );
+				// euclidian distance in 2-dimensional mean-standardized space
+				v[4] = sqrt( pow( ( p - pTau ) / pKavgW, 2 ) +
+							 pow( ( c - cTau ) / cCw, 2 ) );
 
-			v[3] += imiProb[ i++ ] = ( v[4] > 0 ) ? 1 / v[4] : 0;
-		}
+				v[3] += imiProb[ i++ ] = ( v[4] > 0 ) ? 1 / v[4] : 0;
+			}
 
 	if ( v[3] > 0 )
 	{
 		v[5] = i = 0;							// probabilities/firm accum.
-		CYCLES( PARENT, cur, "Firm1" )			// 2nd run: cumulative imi. prob.
+		CYCLES( WORLDL2, cur1, "Country" )		// 2nd run: cumulative imi. prob.
 		{
-			v[5] += imiProb[ i ] / v[3];		// normalize to add up to 1
-			imiProb[ i++ ] = v[5];
+			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+			{
+				v[5] += imiProb[ i ] / v[3];	// normalize to add up to 1
+				imiProb[ i++ ] = v[5];
+			}
+
+			firmEnd.push_back( i );				// first after last country firm
 		}
 
 		// draw a firm to imitate according to the distance probabilities
@@ -98,14 +106,21 @@ if ( bernoulli( v[2] ) )						// imitation succeeded?
 
 		if ( j < k )							// at least one firm reachable?
 		{
-			cur = TSEARCHS( PARENT, "Firm1", j + 1 );// get pointer to firm
+			h = 0;
+			CYCLES( WORLDL2, cur1, "Country" )	// 3rd run: find drawn country
+				if ( j < firmEnd[ ++h ] )		// firm in this country?
+				{
+					cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",
+									j - firmEnd[ h - 1 ] + 1 );// firm pointer
+					break;
+				}
 
 			Aimi = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
 			Bimi = VLS( cur, "_Btau", 1 );
 
 			// price and operating cost of new machine
 			pImi = ( 1 + mu1 ) * w1avg / Bimi / m1;
-			cImi = w2avg / Aimi;
+			cImi = wCavgW / Aimi;
 		}
 	}
 }
@@ -144,6 +159,9 @@ if ( h == 0 || h == 2 )							// no learning by using
 	v[8] = 1;									// maximum skills
 else
 	v[8] = VS( PARENT, "sigma" );
+
+// block access to vintProd from other parallel threads
+lock_guard < mutex > lock( V_EXTS( GRANDPARENT, countryE, vintProdMtx ) );
 
 WRITE_EXTS( GRANDPARENT, countryE, vintProd[ j ].sVp, v[8] );
 WRITE_EXTS( GRANDPARENT, countryE, vintProd[ j ].sVavg, v[8] );
@@ -185,9 +203,16 @@ Number of new client firms in the period.
 Also creates the client-supplier connecting objects.
 */
 
-firmMapT firms = V_EXTS( GRANDPARENT, countryE, firm2map );// list with all firms
+v[1] = 0;										// world number sector 1 firms
+firmMapT firms, *firmsC;						// firm lists (world/country)
+CYCLES( PARENTS( GRANDPARENT ), cur, "Country" )// search all countries
+{
+	v[1] += VS( V_EXTS( cur, countryE, capSec ), "F1" );// country s.1 firm #
+	firmsC = & V_EXTS( cur, countryE, firm2map );// country's s.2 firms
+	firms.insert( firmsC->begin( ), firmsC->end( ) );// add to world list
+}
 
-k = firms.size( );								// number of firms in sector 2
+k = firms.size( );								// number firms in all sectors 2
 h = V( "_HC" );									// number of historical clients
 
 CYCLE( cur, "Cli" )								// remove historical clients
@@ -196,7 +221,7 @@ CYCLE( cur, "Cli" )								// remove historical clients
 i = ceil( VS( PARENT, "gamma" ) * h );			// new clients in period
 i = min( max( i, 1 ), min( k - h, firms.size( ) ) );// in [1, F2 - HC]
 
-j = max( 1, ceil( k / VS( PARENT, "F1" ) ) );	// firm fair share
+j = max( 1, ceil( k / v[1] ) );					// firm world fair share
 
 if ( h + i < j )								// ensure at least fair share
 	i = j - h;
@@ -356,7 +381,10 @@ EQUATION( "_D1" )
 /*
 Potential demand (orders) received by a firm in capital-good sector
 */
-VS( CONSECL2, "Id" );							// make sure all orders are sent
+
+CYCLES( WORLDL2, cur, "Country" )				// in all countries
+	VS( V_EXTS( cur, countryE, conSec ), "Id" );// make sure all orders are sent
+
 RESULT( SUM_CND( "__nOrd", "__tOrd", "==", T ) )
 
 
@@ -448,6 +476,28 @@ Total wages paid by firm in capital-good sector
 */
 VS( PARENT, "L1rd" );							// ensure labor is allocated
 RESULT( V( "_L1" ) * VS( PARENT, "w1avg" ) )
+
+
+EQUATION( "_X1" )
+/*
+Exports (machines) of firm in capital-good sector
+*/
+
+V( "_Q1e" );									// ensure machines are delivered
+
+k = VS( GRANDPARENT, "IDcnt" );					// firm country
+
+v[0] = 0;
+CYCLE( cur, "Cli" )
+{
+	VS( PARENTS( SHOOKS( cur ) ), "_K" );		// ensure machines are accounted
+
+	// look for orders in this period, from clients in different country
+	if ( VS( cur, "__tOrd" ) == T && ID_CNT( VS( cur, "__IDc" ) ) != k )
+		v[0] += VS( cur, "__nOrd" ) - VS( cur, "__nCan" );// delivered orders
+}
+
+RESULT( V( "_p1" ) * v[0] )
 
 
 EQUATION( "_c1" )
@@ -579,7 +629,7 @@ Innovation success (1) or failure (0) for firm in capital-good sector
 Updated in '_Atau'
 */
 
-EQUATION_DUMMY( "_qc1", "cScores" )
+EQUATION_DUMMY( "_qc1", "" )
 /*
 Credit class of firm in sector 1 (1,2,3,4)
 Updated in 'cScores'

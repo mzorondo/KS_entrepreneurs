@@ -66,12 +66,13 @@ bool rank_desc_NWtoS( firmRank e1, firmRank e2 )
 
 const char *bankPar[ ] = { "_bank1", "_bank2" },
 		   *CliObj[ ] = { "Cli1", "Cli2" },
+		   *_IDpar[ ] = { "_ID1","_ID2" },
 		   *__IDpar[ ] = { "__ID1","__ID2" };
 
-object *set_bank( object *firm, int firmID )
+object *set_bank( object *firm )
 {
 	int _IDb, sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
-	object *bank, *cli, *fin = SEARCHS( GRANDPARENTS( firm ), "Financial" );
+	object *bank, *cli, *fin = V_EXTS( GRANDPARENTS( firm ), countryE, finSec );
 
 	_IDb = VS( fin, "pickBank" );				// draw initial preferred bank
 	bank = V_EXTS( GRANDPARENTS( firm ), countryE, bankPtr[ _IDb - 1 ] );
@@ -79,7 +80,7 @@ object *set_bank( object *firm, int firmID )
 	WRITE_HOOKS( firm, BANK, bank );
 
 	cli = ADDOBJS( bank, CliObj[ sec ] );		// add to bank client list
-	WRITES( cli, __IDpar[ sec ], firmID );		// update object
+	WRITES( cli, __IDpar[ sec ], VS( firm, _IDpar[ sec ] ) );// update object
 	WRITE_SHOOKS( cli, firm );					// pointer back to client
 	WRITE_HOOKS( firm, BCLIENT, cli );			// pointer to bank client list
 
@@ -164,7 +165,7 @@ double cash_flow( object *firm, double profit, double tax )
 {
 	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 :
 			  strcmp( NAMES( firm ), "Firm2" ) == 0 ? 1 : 2;
-	object *fin = SEARCHS( GRANDPARENTS( firm ), "Financial" );
+	object *fin = V_EXTS( GRANDPARENTS( firm ), countryE, finSec );
 
 	double bonus = ( sec == 1 ) ? VLS( firm, "_Bon2", 1 ) : 0;// worker bonus
 	double dividends = VLS( firm, _DivVar[ sec ], 1 );// shareholder dividends
@@ -239,9 +240,10 @@ object *send_brochure( object *suppl, object *client )
 
 // set initial supplier for entrant in equations 'entry2exit'
 
-object *set_supplier( object *firm, int firmID )
+object *set_supplier( object *firm )
 {
-	object *broch, *suppl, *cap = SEARCHS( GRANDPARENTS( firm ), "Capital" );
+	object *broch, *suppl,
+		   *cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
 
 	suppl = RNDDRAWS( cap, "Firm1", "_Atau" );	// draw capital supplier
 	broch = send_brochure( suppl, firm );		// get supplier brochure
@@ -342,7 +344,7 @@ void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 {
 	double __Avint, __pVint;
 	int __ageVint, __nMach, __nVint;
-	object *cap, *cons, *cur, *suppl, *vint, *wrk;
+	object *cap, *cons, *cur, *suppl, *vint;
 
 	suppl = PARENTS( SHOOKS( HOOKS( firm, SUPPL ) ) );// current supplier
 	__nMach = floor( nMach );					// integer number of machines
@@ -350,8 +352,8 @@ void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 	// at t=1 firms have a mix of machines: old to new, many suppliers
 	if ( newInd )
 	{
-		cap = SEARCHS( GRANDPARENTS( firm ), "Capital" );
-		cons = SEARCHS( GRANDPARENTS( firm ), "Consumption" );
+		cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
+		cons = V_EXTS( GRANDPARENTS( firm ), countryE, conSec );
 
 		__ageVint = VS( cons, "eta" ) + 1;		// age of oldest machine
 		__nVint = ceil( nMach / __ageVint );	// machines per vintage
@@ -393,8 +395,7 @@ void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 		WRITES( vint, "__tVint", 1 - __ageVint );// vintage build time
 		WRITELLS( vint, "__AeVint", __Avint, T, 1 );// lagged value
 
-		wrk = SEARCHS( vint, "WrkV" );			// remove empty worker object
-			DELETE( wrk );
+		DELETE( SEARCHS( vint, "WrkV" ) );		// remove empty worker object
 
 		__nMach -= __nVint;
 		--__ageVint;
@@ -438,46 +439,63 @@ double scrap_vintage( variable *var, object *vint )
 
 /*================== LABOR MANAGEMENT SUPPORT C FUNCTIONS ====================*/
 
-// update a worker after hiring in equations 'hire1', 'hire2'
+// define worker education level and category in equations 'initCountry', '_age'
 
-void hire_worker( object *worker, int sec, object *firm, double wage )
+#define EDU_MAX	16							// maximum schooling years
+#define EDU_SEC	9							// start year of secondary education
+#define EDU_TER	13							// start year of tertiary education
+
+void set_education( object *worker )
 {
-	int flagWorkerLBU, ID = VS( worker, "_ID" );
+	if ( VS( GRANDPARENTS( worker ), "flagEduc" ) == 0 )
+	{
+		WRITES( worker, "_cat", 1 );
+		return;
+	}
+
+	object *lab = PARENTS( worker );
+	double g = pow( VS( lab, "epsilonEd" ) / VS( lab, "epsilonAd" ),
+					VS( lab, "varthetaEd" ) );	// gov. expenditure effect
+	double _ed = EDU_MAX * beta( g * VS( lab, "alphaEd" ),
+								 VS( lab, "betaEd" ) / g );// years of schooling
+	double _cat = _ed < EDU_SEC ? 1 : ( _ed < EDU_TER ? 2 : 3 );// edu. category
+
+	WRITES( worker, "_ed", _ed );
+	WRITES( worker, "_cat", _cat );
+}
+
+
+// count firm's workers of given category in equations '_L21', '_L22', '_L23'
+
+double count_workers( object *firm, int cat )
+{
 	object *wrk;
 
-	WRITES( worker, "_employed", sec );
-	WRITES( worker, "_Te", 0 );
-	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
-	WRITES( worker, "_w", wage );
+	int n = 0;
+	CYCLES( firm, wrk, "Wrk2" )					// count current workers in cat.
+		if ( VS( SHOOKS( wrk ), "_cat" ) == cat )
+			++n;
 
-	flagWorkerLBU = VS( GRANDPARENTS( worker ), "flagWorkerLBU" );
-	if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
-		WRITES( worker, "_sV", VS( PARENTS( worker ), "sigma" ) );// public skills
-	else
-		WRITES( worker, "_sV", INISKILL );
+	return n * VS( V_EXTS( GRANDPARENTS( firm ), countryE, labSup ), "Lscale" );
+}
 
-	// then handle the case at hand, setting vintage and bridge objects
-	if ( sec < 2 )								// unemployed or sector 1?
-	{
-		wrk = NULL;								// no Firm2 in use
 
-		if ( sec == 1 )
-		{
-			// add bridge object between 'Wrk1' (in Capital) to 'Worker'
-			wrk = ADDOBJS( firm, "Wrk1" );
-			WRITE_SHOOKS( wrk, worker );		// pointer to worker from firm
-			WRITES( wrk, "_IDw1", ID );
-		}
-	}
-	else
-	{
-		// add bridge-object between 'Wrk2' (in Firm2) to 'Worker'
-		wrk = ADDOBJS( firm, "Wrk2" );
-		WRITE_SHOOKS( wrk, worker );			// pointer to worker from firm
-		WRITES( wrk, "__IDw2", ID );				// register worker ID ID
-	}
+// compute the number of job positions to open to reach desired labor in category
+// in equations '_JO21', '_JO22', '_JO23'
 
-	WRITE_HOOKS( worker, FWRK, wrk );			// pointer to firm from worker
+const char *_L2dVar[ ] = { "_L2d1", "_L2d2", "_L2d3" };
+
+double open_positions( object *firm, int cat )
+{
+	object *wrk, *country = GRANDPARENTS( firm ),
+		   *lab = V_EXTS( country, countryE, labSup );
+
+	VS( V_EXTS( country, countryE, capSec ), "hires1" );// ensure sector 1 done
+	VS( firm, "_fires2" );						// and own fires also done
+
+	double _L2net = VS( firm, _L2dVar[ cat - 1 ] ) - count_workers( firm, cat );
+
+	return max( ceil( ( 1 + VS( lab, "theta" ) ) * _L2net ), 0 );
 }
 
 
@@ -506,18 +524,63 @@ void fire_worker( variable *var, object *worker )
 }
 
 
-// perform worker quitting from current firm in equations 'hires1', 'hires2'
+// update a worker after hiring in equations 'hire1', 'hire2'
 
-void quit_worker( variable *var, object *worker )
+void hire_worker( variable *var, object *worker, int sec, object *firm,
+				  double wage )
 {
-	double Lscale = VS( PARENTS( worker ), "Lscale" );// labor scaling
+	int flagWorkerLBU;
+	object *wrk;
 
-	if ( VS( worker, "_employed" ) == 1 )		// sector 1?
-		INCRS( V_EXTS( GRANDPARENTS( worker ), countryE, capSec ), "quits1", Lscale );
-	else										// no: assume sector 2
-		INCRS( PARENTS( HOOKS( worker, FWRK ) ), "_quits2", Lscale );
+	int _ID = VS( worker, "_ID" );
+	int _employed = VS( worker, "_employed" );
 
-	fire_worker( var, worker );					// register fire
+	if ( _employed )								// worker must quit first?
+	{
+		double Lscale = VS( PARENTS( worker ), "Lscale" );// labor scaling
+
+		if ( _employed == 1 )						// sector 1?
+			INCRS( V_EXTS( GRANDPARENTS( worker ), countryE, capSec ), "quits1",
+				   Lscale );
+		else										// no: assume sector 2
+			INCRS( PARENTS( HOOKS( worker, FWRK ) ), "_quits2", Lscale );
+
+		fire_worker( var, worker );					// register fire
+	}
+
+	WRITES( worker, "_employed", sec );
+	WRITES( worker, "_Te", 0 );
+	WRITES( worker, "_CQ", 0 );					// no cumulated production yet
+	WRITES( worker, "_w", wage );
+
+	flagWorkerLBU = VS( GRANDPARENTS( worker ), "flagWorkerLBU" );
+	if ( flagWorkerLBU != 0 && flagWorkerLBU != 2 )
+		WRITES( worker, "_sV", VS( PARENTS( worker ), "sigma" ) );// public skills
+	else
+		WRITES( worker, "_sV", INISKILL );
+
+	// then handle the case at hand, setting vintage and bridge objects
+	if ( sec < 2 )								// unemployed or sector 1?
+	{
+		wrk = NULL;								// no Firm2 in use
+
+		if ( sec == 1 )
+		{
+			// add bridge object between 'Wrk1' (in Capital) to 'Worker'
+			wrk = ADDOBJS( firm, "Wrk1" );
+			WRITE_SHOOKS( wrk, worker );		// pointer to worker from firm
+			WRITES( wrk, "_IDw1", _ID );
+		}
+	}
+	else
+	{
+		// add bridge-object between 'Wrk2' (in Firm2) to 'Worker'
+		wrk = ADDOBJS( firm, "Wrk2" );
+		WRITE_SHOOKS( wrk, worker );			// pointer to worker from firm
+		WRITES( wrk, "__IDw2", _ID );			// register worker ID ID
+	}
+
+	WRITE_HOOKS( worker, FWRK, wrk );			// pointer to firm from worker
 }
 
 
@@ -621,52 +684,52 @@ void order_offers( int order, woLisT *offers )
 
 bool appl_asc_w( application e1, application e2 ) { return e1.w < e2.w; };
 bool appl_desc_w( application e1, application e2 ) { return e1.w > e2.w; };
-bool appl_asc_s( application e1, application e2 ) { return e1.s < e2.s; };
-bool appl_desc_s( application e1, application e2 ) { return e1.s > e2.s; };
-bool appl_asc_ws( application e1, application e2 ) { return e1.ws < e2.ws; };
-bool appl_desc_ws( application e1, application e2 ) { return e1.ws > e2.ws; };
+bool appl_asc_edS( application e1, application e2 ) { return e1.edS < e2.edS; };
+bool appl_desc_edS( application e1, application e2 ) { return e1.edS > e2.edS; };
+bool appl_asc_wEdS( application e1, application e2 ) { return e1.wEdS < e2.wEdS; };
+bool appl_desc_wEdS( application e1, application e2 ) { return e1.wEdS > e2.wEdS; };
 bool appl_asc_Te( application e1, application e2 ) { return e1.Te < e2.Te; };
 bool appl_desc_Te( application e1, application e2 ) { return e1.Te > e2.Te; };
 
-void order_applications( int order, appLisT *appls )
+void order_applications( int order, appLisT *appl )
 {
-	if ( appls->size( ) == 0 )					// prevent empty lists
+	if ( appl->size( ) == 0 )					// prevent empty lists
 		return;
 
-	vector < application > temp( appls->size( ) );
+	vector < application > temp( appl->size( ) );
 
 	switch ( order )
 	{
 		default:
 		case 0:									// random order
 			// make a copy of list to a vector, shuffle, and copy back
-			copy( appls->begin( ), appls->end( ), temp.begin( ) );
+			copy( appl->begin( ), appl->end( ), temp.begin( ) );
 			shuffle( temp.begin( ), temp.end( ), random_engine );
-			copy( temp.begin( ), temp.end( ), appls->begin( ) );
+			copy( temp.begin( ), temp.end( ), appl->begin( ) );
 			break;
 		case 1:									// higher wage first order
-			appls->sort( appl_desc_w );
+			appl->sort( appl_desc_w );
 			break;
 		case 2:									// lower wage first order
-			appls->sort( appl_asc_w );
+			appl->sort( appl_asc_w );
 			break;
-		case 3:									// higher skills first order
-			appls->sort( appl_desc_s );
+		case 3:									// higher edu+skills first order
+			appl->sort( appl_desc_edS );
 			break;
-		case 4:									// lower skills first order
-			appls->sort( appl_asc_s );
+		case 4:									// lower edu+skills first order
+			appl->sort( appl_asc_edS );
 			break;
 		case 5:									// higher payback first order
-			appls->sort( appl_desc_ws );
+			appl->sort( appl_desc_wEdS );
 			break;
 		case 6:									// lower payback first order
-			appls->sort( appl_asc_ws );
+			appl->sort( appl_asc_wEdS );
 			break;
 		case 7:									// old hires first order
-			appls->sort( appl_desc_Te );
+			appl->sort( appl_desc_Te );
 			break;
 		case 8:									// recent hires first order
-			appls->sort( appl_asc_Te );
+			appl->sort( appl_asc_Te );
 			break;
 	}
 }
@@ -680,16 +743,28 @@ void order_applications( int order, appLisT *appls )
 const char *wrkName[ ] = { "Wrk1", "Wrk2" },
 		   *keyName[ ] = { "_key1", "__key2" };
 
-void order_workers( int order, int obj, object *firm )
+void order_workers( int order, int obj, object *caller )
 {
 	char keyN[ 4 ], dir[ 5 ];
-	double keyV;
-	object *wrk;
+	double edS, keyV;
+	object *wrk, *country;
+
+	if ( strcmp( NAMES( caller ), "Capital" ) == 0 )
+		country = PARENTS( caller );
+	else
+		country = GRANDPARENTS( caller );
 
 	switch ( order )							// handle selected sort scheme
 	{
+		default:
 		case 0:									// random order
+		case 4:									// lower edu+skills first order
+		case 6:									// lower payback first order
 			strcpy( dir, "UP" );
+			break;
+		case 3:									// higher edu+skills first order
+		case 5:									// higher payback first order
+			strcpy( dir, "DOWN" );
 			break;
 		case 1:									// higher wage first order
 			strcpy( keyN, "_wR" );
@@ -697,20 +772,6 @@ void order_workers( int order, int obj, object *firm )
 			break;
 		case 2:									// lower wage first order
 			strcpy( keyN, "_wR" );
-			strcpy( dir, "UP" );
-			break;
-		case 3:									// higher skills first order
-			strcpy( keyN, "_s" );
-			strcpy( dir, "DOWN" );
-			break;
-		case 4:									// lower skills first order
-			strcpy( keyN, "_s" );
-			strcpy( dir, "UP" );
-			break;
-		case 5:									// higher payback first order
-			strcpy( dir, "DOWN" );
-			break;
-		case 6:									// lower payback first order
 			strcpy( dir, "UP" );
 			break;
 		case 7:									// old hires first order
@@ -722,24 +783,279 @@ void order_workers( int order, int obj, object *firm )
 			strcpy( dir, "UP" );
 	}
 
-	CYCLES( firm, wrk, wrkName[ obj ] )			// update all employees
+	CYCLES( caller, wrk, wrkName[ obj ] )		// update all employees
 	{
 		if ( order == 0 )						// random order?
 			keyV = RND;
 		else
-			if ( order == 5 || order == 6 )
-				keyV = VS( SHOOKS( wrk ), "_wR" ) / VS( SHOOKS( wrk ), "_s" );
-			else
+			if ( order == 1 || order == 2 || order == 7 || order == 8 )
 				keyV = VS( SHOOKS( wrk ), keyN );
+			else
+			{
+				keyV = VS( SHOOKS( wrk ), "_edS" );
+
+				if ( order == 5 || order == 6 )
+					keyV = VS( SHOOKS( wrk ), "_wR" ) / keyV;
+			}
 
 		WRITES( wrk, keyName[ obj ], keyV );	// copy key to bridge obj
 	}
 
-	SORTS( firm, wrkName[ obj ], keyName[ obj ], dir );// sort the bridge objects
+	SORTS( caller, wrkName[ obj ], keyName[ obj ], dir );// sort the bridge objects
 }
 
 
-// realize firing for firm in equation 'fires2'
+// compute wage offer according to worker category in '_w2o1', '_w2o2', '_w2o3'
+
+const char *_L2var[ ] = { "_L21", "_L22", "_L23" },
+		   *_w2oVar[ ] = { "_w2o1", "_w2o2", "_w2o3" },
+		   *phiPar[ ] = { "", "phi2", "phi3" },
+		   *w2oAvgVar[ ] = { "w2o1avg", "w2o2avg", "w2o3avg" };
+
+double wage_offer( object *firm, int cat )
+{
+	double _L2_1, _L2vac_1, _dA2b, _w2o, _w2o_1, dAb_1, dCPIb_1, dUeB_1,
+		   invMult, maxW, mult, psi1, psi2, psi3, psi4, psi5, w2oAvg_1, wCap;
+	int WageOffer, hOrder, i, n, v, _life2cycle;
+	object *cons = PARENTS( firm ), *country = PARENTS( cons ),
+		   *lab = V_EXTS( country, countryE, labSup );
+
+	if ( VS( country, "flagEduc" ) == 0 && cat != 1 )
+		return 0;								// only category 1 workers?
+
+	v = cat - 1;								// vars start from zero
+	_L2_1 = VLS( firm, _L2var[ v ], 1 );		// existing workers in category
+
+	if ( VS( country, "flagHeterWage" ) == 0 )	// centralized wage setting?
+	{
+		_w2o = VS( lab, "wCent" );				// single wage centrally defined
+		goto end_offer;
+	}
+
+	_life2cycle = VS( firm, "_life2cycle" );	// firm status
+	_w2o_1 = VLS( firm, _w2oVar[ v ], 1 );		// current wage offer in category
+	w2oAvg_1 = VLS( cons, w2oAvgVar[ v ], 1 );	// average market offer
+	wCap = VS( lab, "wCap" );					// wage cap multiplier
+	WageOffer = VS( firm, "_postChg" ) ? VS( country, "flagWageOfferChg" ) :
+										 VS( country, "flagWageOffer" );
+
+	if ( WageOffer == 0 )						// wage premium mode?
+	{
+		if ( _life2cycle == 0 )					// if entrant
+			_w2o = w2oAvg_1;					// use market average as base
+		else
+			_w2o = _w2o_1;
+
+		switch ( ( int ) VS( country, "flagWagePremium" ) )
+		{										// define wage premium type
+			case 0:								// no premium
+			default:
+				break;
+
+			case 1:								// indexed premium (WP1)
+				psi1 = VS( lab, "psi1" );		// inflation adjust. parameter
+				psi2 = VS( lab, "psi2" );		// general prod. adjust. param.
+				psi3 = VS( lab, "psi3" );		// unemploym. adjust. parameter
+				psi4 = VS( lab, "psi4" );		// firm prod. adjust. parameter
+				psi5 = VS( lab, "psi5" );		// firm vacancy booster param.
+				dCPIb_1 = VLS( cons, "dCPIb", 1 );// inflation variation
+				dAb_1 = VLS( country, "dAb", 1 );// general productivity var.
+				dUeB_1 = VLS( lab, "dUeB", 1 );	// unemployment variation
+				_L2vac_1 = VLS( firm, "_L2vac", 1 );// previous vacancy rate
+
+				// notional productivity variation (firm), consider entrants
+				_dA2b = ( _life2cycle == 0 ) ? 0 : VLS( firm, "_dA2b", 1 );
+
+				// make sure total productivity effect is bounded to 1
+				if ( ( psi2 + psi4 ) > 1 )
+					psi2 = max( 1 - psi4, 0 );	// adjust general prod. effect
+
+				_w2o *= 1 + psi1 * dCPIb_1 + psi2 * dAb_1 + psi3 * dUeB_1 +
+						psi4 * _dA2b + psi5 * _L2vac_1;
+				break;
+
+			case 2:								// endogenous mechanism (WP2)
+				if ( _w2o != 0 )				// valid  offer last period?
+					_w2o *= 1 + max( w2oAvg_1 / _w2o - 1, 0 );
+				else							// no: use market average
+					_w2o = w2oAvg_1;
+		}
+	}
+	else
+	{											// lowest wage mode
+		VS( lab, "appl" );						// ensure applications are done
+		n = ceil( ( VS( firm, _L2dVar[ v ] ) - _L2_1 ) *
+				  ( 1 + VS( lab, "theta" ) ) / VS( lab, "Lscale" ) );
+												// number of workers (scaled)
+		n = max( n, 1 );						// minimum one worker for calc.
+
+		// sort firm's candidate list according to the defined strategy
+		hOrder = VS( firm, "_postChg" ) ? VS( country, "flagHireOrder2Chg" ) :
+										  VS( country, "flagHireOrder2" );
+		order_applications( hOrder, & V_EXTS( firm, firm2E, appl ) );
+
+		// search applications set (increasing wage requests) for enough workers
+		i = 0;									// workers counter
+		_w2o = 0;								// highest wage found
+		appLisT::iterator its;
+		CYCLE_EXTS( firm, its, firm2E, appl )	// run over enough applications
+		{
+			if ( its->cat != cat )				// ignore other categories
+				continue;
+
+			if ( its->w > _w2o )				// new high wage request?
+				_w2o = its->w;					// i-th worker wage
+
+			if ( ++i >= n )
+				break;							// stop when enough workers
+		}
+
+		if ( _w2o == 0 )						// no worker in sub-queue
+			_w2o = _w2o_1;						// keep current offer
+	}
+
+	// check for abnormal change
+	if ( _life2cycle > 0 && wCap > 0 )
+	{
+		mult = _w2o / _w2o_1;					// calculate multiple
+		invMult = mult < 1 ? 1 / mult : mult;
+
+		if ( invMult > wCap )					// explosive change?
+			_w2o = mult < 1 ? _w2o_1 / wCap : _w2o_1 * wCap;
+	}
+
+	// check if non-entrant firm is able to pay wage
+	if ( _life2cycle > 0 )
+	{
+		maxW = VLS( firm, "_p2", 1 ) * VLS( firm, "_A2", 1 );
+												// max wage for minimum markup
+		if ( maxW > 0 && _w2o > maxW )			// over max?
+			_w2o = maxW;
+		else
+			if ( maxW <= 0 )					// max can't be calculated?
+				_w2o = min( _w2o, _w2o_1 );		// limit to current
+	}
+
+	// under unemployment benefit or minimum wage? Adjust if necessary
+	_w2o = max( _w2o, max( VS( lab, "wU" ), VS( lab, "wMinPol" ) ) );
+
+	end_offer:
+
+	// consider category relative floor
+	if ( cat >= 2 )
+		_w2o = max( _w2o, ( 1 + VS( lab, phiPar[ v ] ) ) *
+						  VS( firm, _w2oVar[ v - 1 ] ) );
+
+	// save offer in global offers sets
+	wageOffer woData;
+	woData.offer = _w2o;
+	woData.workers = _L2_1;
+	woData.firm = firm;
+
+	// block access to firm2woX from other parallel threads
+	lock_guard < mutex > lock( V_EXTS( country, countryE, firm2woMtx ) );
+
+	if ( cat == 1 )
+		EXEC_EXTS( country, countryE, firm2wo1, push_back, woData );
+	else
+		if ( cat == 2 )
+			EXEC_EXTS( country, countryE, firm2wo2, push_back, woData );
+		else
+			EXEC_EXTS( country, countryE, firm2wo3, push_back, woData );
+
+	return _w2o;
+}
+
+
+// do hiring in equation 'hires21', 'hires22', 'hires23'
+
+const char *_JO2var[ ] = { "_JO21", "_JO22", "_JO23" };
+
+double hire_workers( variable *var, object *sector, int cat )
+{
+	double wMin;
+	int hires, open, hired = 0;
+	object *wrk, *country = PARENTS( sector ),
+		   *lab = V_EXTS( country, countryE, labSup );
+	appLisT *appl;
+	woLisT *offers;
+
+	double Lscale = VS( lab, "Lscale" );		// labor scaling
+	int hSeq = VS( country, "flagHeterWage" ) == 0 ?
+			   0 : VS( country, "flagHireSeq" );// firm hiring order
+
+	// create pointer and sort wage offers list
+	if ( cat == 1 )
+		offers = & V_EXTS( country, countryE, firm2wo1 );
+	else
+		if ( cat == 2 )
+			offers = & V_EXTS( country, countryE, firm2wo2 );
+		else
+			offers = & V_EXTS( country, countryE, firm2wo3 );
+
+	order_offers( hSeq, offers );
+
+	// firms hire employees according to the selected hiring order
+	for ( auto ito = offers->begin( ); ito != offers->end( ); ++ito )
+	{
+		// hire the ordered applications until queue is exhausted for category
+		open = ceil( VS( ito->firm, _JO2var[ cat - 1 ] ) / Lscale );
+												// firm's jobs open (scaled)
+		hires = 0;								// firm hiring counter
+		wrk = NULL;								// next cheaper worker applying
+		wMin = DBL_MAX;							// next lower wage requested
+		appl = & V_EXTS( ito->firm, firm2E, appl );// applications list
+		auto ita = appl->begin( );				// first application
+
+		// run through the applications till all positions filled or list over
+		while( open - hires > 0 && ita != appl->end( ) )
+			if ( VS( ita->wrk, "_cat" ) != cat )
+				++ita;							// ignore other worker categories
+			else
+			{
+				// candidate not yet hired in this period and offered wage ok?
+				if ( ! ( VS( ita->wrk, "_employed" ) != 0 &&
+						 VS( ita->wrk, "_Te" ) == 0 ) )
+				{
+					if ( ROUND( ita->w, ito->offer, 0.01 ) <= ito->offer )
+					{
+						// flag hiring and set wage, employer & vintage of worker
+						hire_worker( var, ita->wrk, 2, ito->firm, ito->offer );
+						++hires;				// scaled count hire (firm)
+					}
+					else
+						if ( ita->w < wMin )
+						{
+							wMin = ita->w;
+							wrk = ita->wrk;
+						}
+				}
+
+				ita = appl->erase( ita );		// remove worker from list
+			}
+
+		// try to hire at least one worker, at any wage
+		if ( open - hires > 0 && hires == 0 && wrk != NULL )
+		{
+			hire_worker( var, wrk, 2, ito->firm, wMin );// pay requested wage
+			++hires;
+		}
+
+		// adjust lower categories demand to account for unfilled positions
+		if ( open - hires > 0 && cat > 1 )
+			INCRS( ito->firm, _L2dVar[ cat - 2 ], open - hires );
+
+		INCRS( ito->firm, "_hires2", hires * Lscale );// update firm hires
+		hired += hires;							// total hired in sector
+	}
+
+	offers->clear( );							// clear offers set
+
+	return hired * Lscale;
+}
+
+
+// do firing for firm in equation 'fires2'
 
 #define MODE_ALL 1								// fire all workers
 #define MODE_ADJ 2								// fire only for adjustment
@@ -751,23 +1067,23 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 					 double *redCap )
 {
 	bool fire;
-	int Te;
+	int Te, i;
 	object *cyccur, *wrk, *worker;
 
-	object *cnt = GRANDPARENTS( firm );			// pointers to objects
-	object *lab = V_EXTS( cnt, countryE, labSup );
+	object *country = GRANDPARENTS( firm );		// pointers to objects
+	object *lab = V_EXTS( country, countryE, labSup );
 
-	int i = 0;									// fired workers counter
-	int Tp = VS( lab, "Tp" );					// time for protected workers
-	double w2avg = VLS( PARENTS( firm ), "w2avg", 1 );// average wage
 	double Lscale = VS( lab, "Lscale" );		// labor scale
+	double w2avg = VLS( PARENTS( firm ), "w2avg", 1 );// average wage
+	int Tp = VS( lab, "Tp" );					// time for protected workers
 
+	i = 0;										// fired workers counter
 	*redCap = 0;								// reduced capacity accumulator
 	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
 
 	// order workers to fire according firm preference
-	int fOrder = VS( firm, "_postChg" ) ? VS( cnt, "flagFireOrder2Chg" ) :
-										  VS( cnt, "flagFireOrder2" );
+	int fOrder = VS( firm, "_postChg" ) ? VS( country, "flagFireOrder2Chg" ) :
+										  VS( country, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
 
@@ -804,7 +1120,7 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 
 			case MODE_PBACK:					// fire negative paybacks
 				// insufficient payback
-				if ( VS( worker, "_wR" ) / w2avg / VS( worker, "_s" ) > 1 )
+				if ( VS( worker, "_wR" ) / w2avg / VS( worker, "_edS" ) > 1 )
 					fire = true;
 				// no 'break' here, even if payback is ok, fire if excess
 
@@ -844,8 +1160,8 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		   _p1, _sV, AtauMax, BtauMax, Deb1, Eq1, NW1, w1avg, mult;
 	int _ID1, _t1ent;
 	object *firm, *bank,
-		   *cons = SEARCHS( PARENTS( sector ), "Consumption" ),
-		   *lab = SEARCHS( PARENTS( sector ), "Labor" );
+		   *cons = V_EXTS( PARENTS( sector ), countryE, conSec ),
+		   *lab = V_EXTS( PARENTS( sector ), countryE, labSup );
 
 	double Deb10ratio = VS( sector, "Deb10ratio" );// bank fin. to equity ratio
 	double Phi3 = VS( sector, "Phi3" );			// lower support for wealth share
@@ -856,6 +1172,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	double m1 = VS( sector, "m1" );				// worker production scale
 	double nu = VS( sector, "nu" );				// share of R&D expenses
 	double x5 = VS( sector, "x5" );				// entrant upper advantage
+	int IDcnt = VS( PARENTS( sector ), "IDcnt" );// country ID
 
 	if ( newInd )
 	{
@@ -869,12 +1186,12 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		_f1 = 1.0 / n;							// fair share
 		_sV = VLS( lab, "sAvg", 1 );			// initial worker vintage skills
 		_t1ent = 0;								// entered before t=1
-		w1avg = INIWAGE;						// initial notional wage
+		w1avg = VLS( lab, "wAvg", 1 );			// initial average wage
 
 		// initial demand expectation, assuming all sector 2 firms, 1/eta
 		// replacement factor and fair share in sector 1 and full employment
 		double p20 = VLS( cons, "CPI", 1 );
-		double K0 = ceil( VS( lab, "Ls0" ) * INIWAGE / p20 / F20 / m2 ) * m2;
+		double K0 = ceil( VS( lab, "Ls0" ) * w1avg / p20 / F20 / m2 ) * m2;
 
 		_D10 = F20 * K0 / m2 / VS( cons, "eta" ) / n;
 	}
@@ -896,19 +1213,20 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	// add entrant firms (end of period, don't try to sell)
 	for ( Deb1 = Eq1 = NW1 = 0; n > 0; --n )
 	{
-		_ID1 = INCRS( sector, "lastID1", 1 );	// new firm ID
-
 		// create object, only recalculate in t if new industry
 		if ( newInd )
 			firm = ADDOBJLS( sector, "Firm1", T - 1 );
 		else
 			firm = ADDOBJS( sector, "Firm1" );
 
+		_ID1 = ID( IDcnt, 1, INCRS( sector, "lastID1", 1 ) );// new firm ID
+		WRITES( firm, "_ID1", _ID1 );
+
 		ADDHOOKS( firm, FIRM1HK );				// add object hooks
 		DELETE( SEARCHS( firm, "Cli" ) );		// remove empty instances
 
 		// select associated bank
-		bank = set_bank( firm, _ID1 );
+		bank = set_bank( firm );
 
 		if ( ! newInd )
 		{
@@ -933,7 +1251,6 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 
 		// initialize variables
 		WRITES( firm, "_Eq1", _Eq1 );
-		WRITES( firm, "_ID1", _ID1 );
 		WRITES( firm, "_t1ent", _t1ent );
 		WRITELLS( firm, "_Atau", _Atau, _t1ent, 1 );
 		WRITELLS( firm, "_Btau", _Btau, _t1ent, 1 );
@@ -994,11 +1311,11 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	bool _postChg;
 	double _A2, _D20, _D2e, _Deb2, _E, _Eq2, _K, _N, _NW2, _NW2f, _NW20, _Q2u,
 		   _c2, _f2, _life2cycle, _p2, _q2, Deb2, Eq2, K, N, NW2, f2posChg,
-		   w2avg, w2realAvg, mult;
+		   w2avg, w2o1avg, w2o2avg, w2o3avg, w2realAvg, mult;
 	int _ID2, _t2ent;
 	object *firm, *bank, *suppl,
-		   *cap = SEARCHS( PARENTS( sector ), "Capital" ),
-		   *lab = SEARCHS( PARENTS( sector ), "Labor" );
+		   *cap = V_EXTS( PARENTS( sector ), countryE, capSec ),
+		   *lab = V_EXTS( PARENTS( sector ), countryE, labSup );
 
 	bool AllFirmsChg = VS( PARENTS( sector ), "flagAllFirmsChg" );// change at once?
 	bool f2critChg = VS( sector, "f2critChg" );	// critical change thresh. met?
@@ -1013,24 +1330,26 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	double p10 = VLS( cap, "p1avg", 1 );		// initial machine price
 	double u = VS( sector, "u" );				// desired capital utilization
 	double sV = VLS( lab, "sAvg", 1 );			// initial worker vintage skills
+	int IDcnt = VS( PARENTS( sector ), "IDcnt" );// country ID
 	int TregChg = VS( PARENTS( sector ), "TregChg" );// time for regime change
 
 	if ( newInd )
 	{
 		double phi = VS( lab, "phi" );			// unemployment benefit rate
+		double wAvg = VLS( lab, "wAvg", 1 );	// initial average wage
 		double c10 = p10 / ( 1 + VS( cap, "mu1" ) );// initial unit cost sec. 1
-		double c20 = INIWAGE / INIPROD;			// initial unit cost sec. 2
+		double c20 = wAvg / INIPROD;			// initial unit cost sec. 2
 		double p20 = ( 1 + mu20 ) * c20;		// initial consumer-good price
 		double trW = VS( PARENTS( sector ), "flagTax" ) > 0 ?
 					 VS( PARENTS( sector ), "tr" ) : 0;// tax rate on wages
-		double K0 = ceil( VS( lab, "Ls0" ) * INIWAGE /
+		double K0 = ceil( VS( lab, "Ls0" ) * wAvg /
 						  p20 / n / m2 ) * m2;	// full employment K required
 		double SIr0 = n * K0 / m2 / VS( sector, "eta" );// substit. real invest.
 		double RD0 = VS( cap, "nu" ) * SIr0 * p10;// initial R&D expense
 
 		// initial steady state demand under fair share
 		_D20 = ( ( SIr0 * c10 + RD0 ) * ( 1 - phi - trW ) +
-				VS( lab, "Ls0" ) * INIWAGE * phi ) /
+				VS( lab, "Ls0" ) * wAvg * phi ) /
 			  ( mu20 + phi + trW ) * c20 / n;
 		_E = VLS( sector, "Eavg", 1 );			// initial competitiveness
 		_K = K0;								// initial capital in sector 2
@@ -1042,7 +1361,10 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		_q2 = 1;								// initial quality
 		_t2ent = 0;								// entered before t=1
 		f2posChg = 0;							// m.s. of post-change firms
-		w2avg = w2realAvg = INIWAGE;			// initial notional wage
+		w2avg = w2realAvg = wAvg;				// initial average wage
+		w2o1avg = INIWAGE;						// initial offered wages
+		w2o2avg = VLS( sector, "w2o2avg", 1 );
+		w2o3avg = VLS( sector, "w2o3avg", 1 );
 	}
 	else
 	{
@@ -1058,19 +1380,23 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		_t2ent = T;								// entered now
 		f2posChg = VS( sector, "f2posChg" );	// m.s. of post-change firms
 		w2avg = VS( sector, "w2avg" );			// average wage in sector 2
+		w2o1avg = VS( sector, "w2o1avg" );		// average cat. 1 wage offer
+		w2o2avg = VS( sector, "w2o2avg" );		// average cat. 2 wage offer
+		w2o3avg = VS( sector, "w2o3avg" );		// average cat. 3 wage offer
 		w2realAvg = VS( sector, "w2realAvg" );	// average real wage in s. 2
 	}
 
 	// add entrant firms (end of period, don't try to sell)
 	for ( Deb2 = Eq2 = NW2 = K = N = 0; n > 0; --n )
 	{
-		_ID2 = INCRS( sector, "lastID2", 1 );	// new firm ID
-
 		// create object, only recalculate in t if new industry
 		if ( newInd )
 			firm = ADDOBJLS( sector, "Firm2", T - 1 );
 		else
 			firm = ADDOBJS( sector, "Firm2" );
+
+		_ID2 = ID( IDcnt, 2, INCRS( sector, "lastID2", 1 ) );// new firm ID
+		WRITES( firm, "_ID2", _ID2 );
 
 		ADDHOOKS( firm, FIRM2HK );				// add object hooks
 		ADDEXTS( firm, firm2E );				// allocate extended data
@@ -1079,10 +1405,10 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		DELETE( SEARCHS( firm, "Wrk2" ) );
 
 		// select associated bank
-		bank = set_bank( firm, _ID2 );
+		bank = set_bank( firm );
 
 		// select initial machine supplier
-		suppl = set_supplier( firm, _ID2 );
+		suppl = set_supplier( firm );
 
 		// choose firm type (pre/post-change)
 		if ( TregChg <= 0 || T < TregChg )		// before regime change?
@@ -1119,7 +1445,6 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 		// initialize variables
 		WRITES( firm, "_Eq2", _Eq2 );
-		WRITES( firm, "_ID2", _ID2 );
 		WRITES( firm, "_t2ent", _t2ent );
 		WRITES( firm, "_life2cycle", _life2cycle );
 		WRITES( firm, "_postChg", _postChg );
@@ -1131,8 +1456,10 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		WRITELLS( firm, "_qc2", 4, _t2ent, 1 );
 		WRITELLS( firm, "_s2avg", sV, _t2ent, 1 );
 		WRITELLS( firm, "_sT2min", INISKILL, _t2ent, 1 );
-		WRITELLS( firm, "_w2avg", INIWAGE, _t2ent, 1 );
-		WRITELLS( firm, "_w2o", INIWAGE, _t2ent, 1 );
+		WRITELLS( firm, "_w2avg", w2avg, _t2ent, 1 );
+		WRITELLS( firm, "_w2o1", w2o1avg, _t2ent, 1 );
+		WRITELLS( firm, "_w2o2", w2o2avg, _t2ent, 1 );
+		WRITELLS( firm, "_w2o3", w2o3avg, _t2ent, 1 );
 
 		for ( int i = 1; i <= 4; ++i )
 		{
@@ -1166,6 +1493,9 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 			WRITES( firm, "_q2", _q2 );
 			WRITES( firm, "_s2avg", sV );
 			WRITES( firm, "_w2avg", w2avg );
+			WRITES( firm, "_w2o1", w2o1avg );
+			WRITES( firm, "_w2o2", w2o2avg );
+			WRITES( firm, "_w2o3", w2o3avg );
 			WRITES( firm, "_w2realAvg", w2realAvg );
 
 			// compute variables requiring calculation in t

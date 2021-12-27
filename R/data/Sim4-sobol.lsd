@@ -102,6 +102,7 @@ Label Root
 			Var: DivB
 			Var: ExRes
 			Var: Gbail
+			Var: IntRes
 			Var: Loans
 			Var: LoansCB
 			Var: NWb
@@ -126,6 +127,8 @@ Label Root
 			Label Worker
 			{
 				Param: _ID
+				Param: _cat
+				Param: _ed
 				Param: _wfull
 				Var: _Bon
 				Var: _CQ
@@ -138,6 +141,7 @@ Label Root
 				Var: _appl
 				Var: _dQb
 				Var: _discouraged
+				Var: _edS
 				Var: _employed
 				Var: _s
 				Var: _sT
@@ -160,8 +164,12 @@ Label Root
 			Param: Tr
 			Param: Ts
 			Param: TsChg
+			Param: alphaEd
+			Param: betaEd
 			Param: delta
 			Param: epsilon
+			Param: epsilonAd
+			Param: epsilonEd
 			Param: kappa
 			Param: lambda
 			Param: omega
@@ -170,6 +178,8 @@ Label Root
 			Param: omegaU
 			Param: phi
 			Param: phiChg
+			Param: phi2
+			Param: phi3
 			Param: psi1
 			Param: psi2
 			Param: psi3
@@ -178,13 +188,18 @@ Label Root
 			Param: psi6
 			Param: rho
 			Param: sigma
+			Param: tauEd
 			Param: tauG
 			Param: tauT
 			Param: tauU
+			Param: varthetaEd
 			Param: theta
+			Param: theta2
+			Param: theta3
 			Param: w0min
 			Param: wCap
 			Var: Bon
+			Var: Ged
 			Var: Gtrain
 			Var: L
 			Var: Ls
@@ -206,9 +221,7 @@ Label Root
 			Var: sVsd
 			Var: searchProb
 			Var: wAvg
-			Var: wAvgEmp
 			Var: wCent
-			Var: wLogSDemp
 			Var: wMinPol
 			Var: wU
 
@@ -262,6 +275,7 @@ Label Root
 				Var: _S1
 				Var: _Tax1
 				Var: _W1
+				Var: _X1
 				Var: _c1
 				Var: _f1
 				Var: _i1
@@ -316,6 +330,9 @@ Label Root
 			Var: Eq1
 			Var: F1
 			Var: JO1
+			Var: JO11
+			Var: JO12
+			Var: JO13
 			Var: L1
 			Var: L1d
 			Var: L1dRD
@@ -329,6 +346,7 @@ Label Root
 			Var: S1
 			Var: Tax1
 			Var: W1
+			Var: X1
 			Var: cEntry1
 			Var: cExit1
 			Var: entry1
@@ -416,13 +434,21 @@ Label Root
 				Var: _E
 				Var: _EI
 				Var: _EId
+				Var: _Im2
 				Var: _Inom
-				Var: _JO2
+				Var: _JO21
+				Var: _JO22
+				Var: _JO23
 				Var: _K
 				Var: _Kd
 				Var: _Knom
 				Var: _L2
-				Var: _L2d
+				Var: _L21
+				Var: _L22
+				Var: _L23
+				Var: _L2d1
+				Var: _L2d2
+				Var: _L2d3
 				Var: _L2vac
 				Var: _N
 				Var: _NW2
@@ -465,7 +491,9 @@ Label Root
 				Var: _sT2min
 				Var: _supplier
 				Var: _w2avg
-				Var: _w2o
+				Var: _w2o1
+				Var: _w2o2
+				Var: _w2o3
 				Var: _w2realAvg
 
 			}
@@ -527,15 +555,22 @@ Label Root
 			Var: EI
 			Var: Eq2
 			Var: F2
+			Var: Im2
 			Var: Id
 			Var: Inom
 			Var: Ireal
 			Var: JO2
+			Var: JO21
+			Var: JO22
+			Var: JO23
 			Var: K
 			Var: Kd
 			Var: Knom
 			Var: L2
 			Var: L2d
+			Var: L2d1
+			Var: L2d2
+			Var: L2d3
 			Var: MC2
 			Var: N
 			Var: NW2
@@ -580,8 +615,12 @@ Label Root
 			Var: retires2
 			Var: sV2avg
 			Var: w2avg
-			Var: w2oAvg
-			Var: w2oMax
+			Var: w2o1avg
+			Var: w2o2avg
+			Var: w2o3avg
+			Var: w2o1max
+			Var: w2o2max
+			Var: w2o3max
 			Var: w2realAvg
 
 		}
@@ -597,6 +636,7 @@ Label Root
 				Var: CS
 				Var: DefGDP
 				Var: GDI
+				Var: GDPdefl
 				Var: Gini
 				Var: TC
 				Var: dA
@@ -655,31 +695,62 @@ Label Root
 			Son: Lab
 			Label Lab
 			{
+				Var: InAvg
+				Var: InAvgReal
+				Var: InLogSD
+				Var: InMax
+				Var: InMin
 				Var: Lent
 				Var: Lexit
+				Var: Ls1
+				Var: Ls2
+				Var: Ls3
 				Var: L1ent
 				Var: L1exit
 				Var: L1v
+				Var: L21
+				Var: L22
+				Var: L23
 				Var: L2ent
 				Var: L2exit
 				Var: L2larg
 				Var: L2v
 				Var: TuAvg
+				Var: U1
+				Var: U2
+				Var: U3
 				Var: V
+				Var: V1
+				Var: V2
+				Var: V3
 				Var: dw
 				Var: part
 				Var: w2avgLarg
-				Var: w2oMin
+				Var: w2o1min
+				Var: w2o2min
+				Var: w2o3min
 				Var: w2realPosChg
 				Var: w2realPreChg
 				Var: wAvgReal
-				Var: wAvgRealEmp
+				Var: wAvg1
+				Var: wAvg1real
+				Var: wAvg2
+				Var: wAvg2real
+				Var: wAvg3
+				Var: wAvg3real
 				Var: wGini
 				Var: wLogSD
+				Var: wLog1sd
+				Var: wLog2sd
+				Var: wLog3sd
 				Var: wMax
-				Var: wMaxEmp
+				Var: wMax1
+				Var: wMax2
+				Var: wMax3
 				Var: wMin
-				Var: wMinEmp
+				Var: wMin1
+				Var: wMin2
+				Var: wMin3
 				Var: wrAvg
 				Var: wrLogSD
 				Var: wrMax
@@ -724,6 +795,7 @@ Label Root
 		Param: flagAllFirmsChg
 		Param: flagCons
 		Param: flagCreditRule
+		Param: flagEduc
 		Param: flagExpect
 		Param: flagFireOrder1
 		Param: flagFireOrder1Chg
@@ -755,6 +827,7 @@ Label Root
 		Param: flagWorkerLBU
 		Param: flagWorkerSkProd
 		Param: Crec
+		Param: IDcnt
 		Param: TregChg
 		Param: gG
 		Param: mLim
@@ -783,6 +856,7 @@ Label Root
 		Var: SavAcc
 		Var: Tax
 		Var: TaxDiv
+		Var: Xnet
 		Var: cEntry
 		Var: cExit
 		Var: dAb
@@ -794,8 +868,15 @@ Label Root
 
 	}
 
+	Param: last_IDcnt
 	Var: init
+	Var: initWorld
 	Var: runCountry
+	Var: testTBw
+	Var: FkW
+	Var: cCw
+	Var: pKavgW
+	Var: wCavgW
 
 }
 
@@ -803,474 +884,509 @@ Label Root
 DATA
 
 Object: Root C	1
+Param: last_IDcnt 0 n + n n	0
 Var: init 0 n + n n
+Var: initWorld 0 n + n n
 Var: runCountry 0 n + n n
+Var: testTBw 0 s + n n
+Var: FkW 0 n + n n
+Var: cCw 1 n + n n	0
+Var: pKavgW 1 n + n n	0
+Var: wCavgW 1 n + n n	0
 
-Object: Country C	1
-Param: flagAddWorkers 0 n + n n	0
-Param: flagAllFirmsChg 0 n + n n	1
-Param: flagCons 0 n + n n	2
-Param: flagCreditRule 0 n + n n	0
-Param: flagExpect 0 n + n n	0
-Param: flagFireOrder1 0 n + n n	4
-Param: flagFireOrder1Chg 0 n + n n	5
-Param: flagFireOrder2 0 n + n n	4
-Param: flagFireOrder2Chg 0 n + n n	5
-Param: flagFireRule 0 n + n n	3
-Param: flagFireRuleChg 0 n + n n	2
-Param: flagFiscalRule 0 n + n n	0
-Param: flagGovExp 0 n + n n	3
-Param: flagHeterWage 0 n + n n	1
-Param: flagHireOrder1 0 n + n n	3
-Param: flagHireOrder1Chg 0 n + n n	6
-Param: flagHireOrder2 0 n + n n	3
-Param: flagHireOrder2Chg 0 n + n n	6
-Param: flagHireSeq 0 n + n n	3
-Param: flagHireSeqChg 0 n + n n	2
-Param: flagIndexMinWage 0 n + n n	1
-Param: flagIndexMinWageChg 0 n + n n	0.99
-Param: flagIndexWage 0 n + n n	1
-Param: flagIndexWageChg 0 n + n n	0
-Param: flagLearn1 0 n + n n	2
-Param: flagSearchDisc 0 n + n n	0
-Param: flagSearchMode 0 n + n n	1
-Param: flagSearchModeChg 0 n + n n	0
-Param: flagTax 0 n + n n	0
-Param: flagWageOffer 0 n + n n	0
-Param: flagWageOfferChg 0 n + n n	1
-Param: flagWagePremium 0 n + n n	1
-Param: flagWorkerLBU 0 n + n n	2
-Param: flagWorkerSkProd 0 n + n n	2
-Param: Crec 0 n + n n	0.2
-Param: TregChg 0 n + n n	0
-Param: gG 0 n + n n	0.005
-Param: mLim 0 n + n n	1
-Param: mPer 0 n + n n	1
-Param: omicron 0 n + n n	0.5
-Param: stick 0 n + n n	1
-Param: tr 0 n + n n	0.15
-Param: trChg 0 n + n n	0.1
-Param: x2inf 0 n + n n	-0.15
-Param: x2sup 0 n + n n	0.15
-Var: A 4 s + n n	0	0	0	0
+Object: Country C	2
+Param: flagAddWorkers 0 n + n n	0	0
+Param: flagAllFirmsChg 0 n + n n	0	0
+Param: flagCons 0 n + n n	2	2
+Param: flagCreditRule 0 n + n n	0	0
+Param: flagEduc 0 n + n n	1	1
+Param: flagExpect 0 n + n n	0	0
+Param: flagFireOrder1 0 n + n n	4	4
+Param: flagFireOrder1Chg 0 n + n n	5	5
+Param: flagFireOrder2 0 n + n n	4	4
+Param: flagFireOrder2Chg 0 n + n n	5	5
+Param: flagFireRule 0 n + n n	3	3
+Param: flagFireRuleChg 0 n + n n	2	2
+Param: flagFiscalRule 0 n + n n	0	0
+Param: flagGovExp 0 n + n n	3	3
+Param: flagHeterWage 0 n + n n	1	1
+Param: flagHireOrder1 0 n + n n	3	3
+Param: flagHireOrder1Chg 0 n + n n	6	6
+Param: flagHireOrder2 0 n + n n	3	3
+Param: flagHireOrder2Chg 0 n + n n	6	6
+Param: flagHireSeq 0 n + n n	3	3
+Param: flagHireSeqChg 0 n + n n	2	2
+Param: flagIndexMinWage 0 n + n n	1	1
+Param: flagIndexMinWageChg 0 n + n n	0.99	0.99
+Param: flagIndexWage 0 n + n n	1	1
+Param: flagIndexWageChg 0 n + n n	0	0
+Param: flagLearn1 0 n + n n	2	2
+Param: flagSearchDisc 0 n + n n	0	0
+Param: flagSearchMode 0 n + n n	1	1
+Param: flagSearchModeChg 0 n + n n	0	0
+Param: flagTax 0 n + n n	0	0
+Param: flagWageOffer 0 n + n n	0	0
+Param: flagWageOfferChg 0 n + n n	1	1
+Param: flagWagePremium 0 n + n n	1	1
+Param: flagWorkerLBU 0 n + n n	2	2
+Param: flagWorkerSkProd 0 n + n n	2	2
+Param: Crec 0 n + n n	0.2	0.2
+Param: IDcnt 0 n + n n	0	0
+Param: TregChg 0 n + n n	0	0
+Param: gG 0 n + n n	0.005	0.005
+Param: mLim 0 n + n n	1	1
+Param: mPer 0 n + n n	4	4
+Param: omicron 0 n + n n	0.5	0.5
+Param: stick 0 n + n n	1	1
+Param: tr 0 n + n n	0.15	0.15
+Param: trChg 0 n + n n	0.1	0.1
+Param: x2inf 0 n + n n	-0.15	-0.15
+Param: x2sup 0 n + n n	0.15	0.15
+Var: A 4 s + n n	0	0	0	0	0	0	0	0
 Var: C 0 s + n n
 Var: Cd 0 s + n n
 Var: Creal 0 s + n n
-Var: Deb 1 s + n n	0
-Var: DebGDP 1 s + n n	0
-Var: Def 1 s + n n	0
+Var: Deb 1 s + n n	0	0
+Var: DebGDP 1 s + n n	0	0
+Var: Def 1 s + n n	0	0
 Var: DefP 0 s + n n
-Var: DefPgdp 1 s + n n	0
-Var: Div 1 s + n n	0
-Var: Eq 1 s + n n	0
-Var: G 1 s + n n	0
-Var: GDPnom 1 s + n n	0
-Var: GDPreal 1 s + n n	0
-Var: Sav 1 s + n n	0
-Var: SavAcc 1 s + n n	0
-Var: Tax 1 s + n n	0
+Var: DefPgdp 1 s + n n	0	0
+Var: Div 1 s + n n	0	0
+Var: Eq 1 s + n n	0	0
+Var: G 1 s + n n	0	0
+Var: GDPnom 1 s + n n	0	0
+Var: GDPreal 1 s + n n	0	0
+Var: Sav 1 s + n n	0	0
+Var: SavAcc 1 s + n n	0	0
+Var: Tax 1 s + n n	0	0
 Var: TaxDiv 0 s + n n
-Var: cEntry 1 s + n n	0
-Var: cExit 1 s + n n	0
-Var: dAb 1 s + n n	0
-Var: dGDP 1 s + n n	0
+Var: Xnet 0 s + n n
+Var: cEntry 1 s + n n	0	0
+Var: cExit 1 s + n n	0	0
+Var: dAb 1 s + n n	0	0
+Var: dGDP 1 s + n n	0	0
 Var: entryExit 0 n + n n
 Var: initCountry 0 n + n n
 Var: regChg 0 n + n n
 Var: timeStep 0 n + n n
 
-Object: Financial C	1
-Param: B 0 n + n n	1
-Param: DebRule 0 n + n n	0.6
-Param: DefPrule 0 n + n n	0.03
-Param: EqB0 0 n + n n	1
-Param: Lambda 0 n + n n	2
-Param: LambdaChg 0 n + n n	2
-Param: Lambda0 0 n + n n	20000
-Param: PhiB 0 n + n n	0.5
-Param: Trule 0 n + n n	100
-Param: Ut 0 n + n n	0.015
-Param: alphaB 0 n + n n	0.8
-Param: betaB 0 n + n n	1
-Param: dB 0 n + n n	0
-Param: deltaB 0 n + n n	1
-Param: deltaDeb 0 n + n n	0.05
-Param: gammaPi 0 n + n n	0
-Param: gammaU 0 n + n n	0
-Param: kConst 0 n + n n	0
-Param: mPerB 0 n + n n	4
-Param: muBonds 0 n + n n	0
-Param: muD 0 n + n n	1
-Param: muDeb 0 n + n n	0
-Param: muRes 0 n + n n	1
-Param: muResChg 0 n + n n	1
-Param: piT 0 n + n n	0
-Param: rAdj 0 n + n n	0.0025
-Param: rT 0 n + n n	0.01
-Param: rTchg 0 n + n n	0.005
-Param: rhoBonds 0 n + n n	0
-Param: tauB 0 n + n n	0.08
-Param: tauBchg 0 n + n n	0.08
-Param: thetaBonds 0 n + n n	12
+Object: Financial C	1	1
+Param: B 0 n + n n	10	10
+Param: DebRule 0 n + n n	0.6	0.6
+Param: DefPrule 0 n + n n	0.03	0.03
+Param: EqB0 0 n + n n	1	1
+Param: Lambda 0 n + n n	2	2
+Param: LambdaChg 0 n + n n	3	3
+Param: Lambda0 0 n + n n	1000	1000
+Param: PhiB 0 n + n n	0.5	0.5
+Param: Trule 0 n + n n	100	100
+Param: Ut 0 n + n n	0.015	0.015
+Param: alphaB 0 n + n n	100	100
+Param: betaB 0 n + n n	1	1
+Param: dB 0 n + n n	0	0
+Param: deltaB 0 n + n n	1	1
+Param: deltaDeb 0 n + n n	0.05	0.05
+Param: gammaPi 0 n + n n	0	0
+Param: gammaU 0 n + n n	0	0
+Param: kConst 0 n + n n	0	0
+Param: mPerB 0 n + n n	4	4
+Param: muBonds 0 n + n n	0.5	0.5
+Param: muD 0 n + n n	1	1
+Param: muDeb 0 n + n n	0.3	0.3
+Param: muRes 0 n + n n	0.5	0.5
+Param: muResChg 0 n + n n	0.5	0.5
+Param: piT 0 n + n n	0	0
+Param: rAdj 0 n + n n	0.0025	0.0025
+Param: rT 0 n + n n	0.01	0.01
+Param: rTchg 0 n + n n	0.01	0.01
+Param: rhoBonds 0 n + n n	0	0
+Param: tauB 0 n + n n	0.08	0.08
+Param: tauBchg 0 n + n n	0.08	0.08
+Param: thetaBonds 0 n + n n	12	12
 Func: banksMaps 0 n + n n
 Func: cScores 0 n + n n
 Func: pickBank 0 n + n n
-Var: BD 1 s + n n	0
-Var: BS 1 s + n n	0
-Var: BadDeb 1 s + n n	0
-Var: BadDeb1 1 s + n n	0
-Var: BadDeb2 1 s + n n	0
-Var: BondsB 1 s + n n	0
-Var: BondsCB 1 s + n n	0
+Var: BD 1 s + n n	0	0
+Var: BS 1 s + n n	0	0
+Var: BadDeb 1 s + n n	0	0
+Var: BadDeb1 1 s + n n	0	0
+Var: BadDeb2 1 s + n n	0	0
+Var: BondsB 1 s + n n	0	0
+Var: BondsCB 1 s + n n	0	0
 Var: Cl 0 s + n n
-Var: Depo 1 s + n n	0
-Var: DepoG 1 s + n n	0
-Var: DivB 1 n + n n	0
-Var: ExRes 1 s + n n	0
-Var: Gbail 1 s + n n	0
-Var: Loans 1 s + n n	0
-Var: LoansCB 1 s + n n	0
-Var: NWb 1 s + n n	0
+Var: Depo 1 s + n n	0	0
+Var: DepoG 1 s + n n	0	0
+Var: DivB 1 n + n n	0	0
+Var: ExRes 1 s + n n	0	0
+Var: Gbail 1 s + n n	0	0
+Var: IntRes 1 s + n n	0	0
+Var: Loans 1 s + n n	0	0
+Var: LoansCB 1 s + n n	0	0
+Var: NWb 1 s + n n	0	0
 Var: PiB 0 s + n n
 Var: PiCB 0 s + n n
-Var: Res 1 s + n n	0
-Var: TaxB 1 n + n n	0
+Var: Res 1 s + n n	0	0
+Var: TaxB 1 n + n n	0	0
 Var: iB 0 s + n n
 Var: iDb 0 s + n n
-Var: r 1 s + n n	0
-Var: rBonds 1 s + n n	0
-Var: rD 1 s + n n	0
-Var: rDeb 1 s + n n	0
-Var: rRes 1 s + n n	0
+Var: r 1 s + n n	0	0
+Var: rBonds 1 s + n n	0	0
+Var: rD 1 s + n n	0	0
+Var: rDeb 1 s + n n	0	0
+Var: rRes 1 s + n n	0	0
 
-Object: Bank C	1
-Param: _IDb 0 n + n n	0
-Param: _fD 0 n + n n	0
+Object: Bank C	1	1
+Param: _IDb 0 n + n n	0	0
+Param: _fD 0 n + n n	0	0
 Func: _cScores 0 n + n n
 Var: _BD 0 n + n n
-Var: _BadDeb1 1 n + n n	0
-Var: _BadDeb2 1 n + n n	0
-Var: _Bda 4 n + n n	0	0	0	0
-Var: _BondsB 1 n + n n	0
-Var: _CD1b 1 n + n n	0
-Var: _CD2b 1 n + n n	0
+Var: _BadDeb1 1 n + n n	0	0
+Var: _BadDeb2 1 n + n n	0	0
+Var: _Bda 4 n + n n	0	0	0	0	0	0	0	0
+Var: _BondsB 1 n + n n	0	0
+Var: _CD1b 1 n + n n	0	0
+Var: _CD2b 1 n + n n	0	0
 Var: _Cl 0 n + n n
-Var: _Depo 1 n + n N	0
-Var: _DivB 1 n + n n	0
-Var: _ExRes 1 n + n n	0
+Var: _Depo 1 n + n N	0	0
+Var: _DivB 1 n + n n	0	0
+Var: _ExRes 1 n + n n	0	0
 Var: _Gbail 0 n + n n
-Var: _Loans 1 n + n N	0
-Var: _LoansCB 1 n + n n	0
-Var: _NWb 1 n + n n	0
+Var: _Loans 1 n + n N	0	0
+Var: _LoansCB 1 n + n n	0	0
+Var: _NWb 1 n + n n	0	0
 Var: _PiB 0 n + n N
-Var: _Res 1 n + n n	0
+Var: _Res 1 n + n n	0	0
 Var: _TC 0 n + n n
 Var: _TC1free 0 n + n n
 Var: _TC2free 0 n + n n
 Var: _TaxB 0 n + n n
-Var: _fB 1 n + n n	0
+Var: _fB 1 n + n n	0	0
 Var: _iB 0 n + n n
 Var: _iDb 0 n + n n
 
-Object: Cli1 C	1
-Param: __ID1 0 n + n n	0
+Object: Cli1 N	1	1
+Param: __ID1 0 n + n n	0	0
 
-Object: Cli2 C	1
-Param: __ID2 0 n + n n	0
+Object: Cli2 N	1	1
+Param: __ID2 0 n + n n	0	0
 
-Object: Labor C	1
-Param: Gamma 0 n + n n	0
-Param: GammaCost 0 n + n n	0.1
-Param: Ls0 0 n + n n	250000
-Param: Lscale 0 n + n n	50
-Param: Tc 0 n + n n	1
-Param: Tp 0 n + n n	0
-Param: Tr 0 n + n n	120
-Param: Ts 0 n + n n	0
-Param: TsChg 0 n + n n	4
-Param: delta 0 n + n n	0
-Param: epsilon 0 n + n n	0.02
-Param: kappa 0 n + n n	1
-Param: lambda 0 n + n n	1
-Param: omega 0 n + n n	0
-Param: omegaPosChg 0 n + n n	5
-Param: omegaPreChg 0 n + n n	5
-Param: omegaU 0 n + n n	10
-Param: phi 1 n + n n	0.4
-Param: phiChg 0 n + n n	0.2
-Param: psi1 0 n + n n	0
-Param: psi2 0 n + n n	1
-Param: psi3 0 n + n n	0
-Param: psi4 0 n + n n	0.5
-Param: psi5 0 n + n n	0
-Param: psi6 0 n + n n	0
-Param: rho 0 n + n n	1
-Param: sigma 0 n + n n	0.5
-Param: tauG 0 n + n n	0
-Param: tauT 0 n + n n	0.01
-Param: tauU 0 n + n n	0.01
-Param: theta 0 n + n n	0
-Param: w0min 0 n + n n	0.5
-Param: wCap 0 n + n n	10
-Var: Bon 1 s + n n	0
-Var: Gtrain 1 s + n n	0
+Object: Labor C	1	1
+Param: Gamma 0 n + n n	0	0
+Param: GammaCost 0 n + n n	0.1	0.1
+Param: Ls0 0 n + n n	250000	250000
+Param: Lscale 0 n + n n	25	25
+Param: Tc 0 n + n n	1	1
+Param: Tp 0 n + n n	0	0
+Param: Tr 0 n + n n	120	120
+Param: Ts 0 n + n n	0	0
+Param: TsChg 0 n + n n	4	4
+Param: alphaEd 0 n + n n	6.56	6.56
+Param: betaEd 0 n + n n	3.6	3.6
+Param: delta 0 n + n n	0	0
+Param: epsilon 0 n + n n	0.02	0.02
+Param: epsilonAd 0 n + n n	0.05	0.05
+Param: epsilonEd 0 n + n n	0.05	0.05
+Param: kappa 0 n + n n	1	1
+Param: lambda 0 n + n n	1	1
+Param: omega 0 n + n n	0	0
+Param: omegaPosChg 0 n + n n	5	5
+Param: omegaPreChg 0 n + n n	2	2
+Param: omegaU 0 n + n n	10	10
+Param: phi 1 n + n n	0.4	0.4
+Param: phiChg 0 n + n n	0.2	0.2
+Param: phi2 0 n + n n	0.25	0.25
+Param: phi3 0 n + n n	0.2	0.2
+Param: psi1 0 n + n n	0	0
+Param: psi2 0 n + n n	1	1
+Param: psi3 0 n + n n	0	0
+Param: psi4 0 n + n n	0.5	0.5
+Param: psi5 0 n + n n	0	0
+Param: psi6 0 n + n n	0.2	0.2
+Param: rho 0 n + n n	1	1
+Param: sigma 0 n + n n	0.5	0.5
+Param: tauEd 0 n + n n	1	1
+Param: tauG 0 n + n n	0	0
+Param: tauT 0 n + n n	0.01	0.01
+Param: tauU 0 n + n n	0.01	0.01
+Param: varthetaEd 0 n + n n	1	1
+Param: theta 0 n + n n	0	0
+Param: theta2 0 n + n n	0.55	0.55
+Param: theta3 0 n + n n	0.25	0.25
+Param: w0min 0 n + n n	0.5	0.5
+Param: wCap 0 n + n n	11	11
+Var: Bon 1 s + n n	0	0
+Var: Ged 1 s + n n	0	0
+Var: Gtrain 1 s + n n	0	0
 Var: L 0 s + n n
-Var: Ls 1 s + n n	0
+Var: Ls 1 s + n n	0	0
 Var: Ltrain 0 s + n n
 Var: TaxW 0 s + n n
-Var: TeAvg 1 s + n n	0
+Var: TeAvg 1 s + n n	0	0
 Var: U 0 s + n p
-Var: Ue 4 s + n n	0	0	0	0
+Var: Ue 4 s + n n	0	0	0	0	0	0	0	0
 Var: Us 0 n + n n
 Var: W 0 s + n n
 Var: appl 0 s + n n
-Var: dUeB 1 s + n n	0
-Var: sAvg 1 s + n n	0
-Var: sTavg 1 s + n n	0
+Var: dUeB 1 s + n n	0	0
+Var: sAvg 1 s + n n	0	0
+Var: sTavg 1 s + n n	0	0
 Var: sTmax 0 n + n n
-Var: sTmin 1 n + n n	0
+Var: sTmin 1 n + n n	0	0
 Var: sTsd 0 n + n n
 Var: sVavg 0 s + n n
 Var: sVsd 0 n + n n
 Var: searchProb 0 n + n n
-Var: wAvg 1 s + n n	0
-Var: wAvgEmp 1 s + n n	0
-Var: wCent 1 s + n n	0
-Var: wLogSDemp 0 s + n n
-Var: wMinPol 1 s + n n	0
+Var: wAvg 1 s + n n	0	0
+Var: wCent 1 s + n n	0	0
+Var: wMinPol 1 s + n n	0	0
 Var: wU 0 s + n n
 
-Object: Worker C	1
-Param: _ID 0 n + n n	0
-Param: _wfull 0 n + n n	0
-Var: _Bon 1 n + n n	0
-Var: _CQ 1 n + n n	0
-Var: _Q 4 n + n n	0	0	0	0
+Object: Worker C	1	1
+Param: _ID 0 n + n n	0	0
+Param: _cat 0 n + n n	0	0
+Param: _ed 0 n + n n	0	0
+Param: _wfull 0 n + n n	0	0
+Var: _Bon 1 n + n n	0	0
+Var: _CQ 1 n + n n	0	0
+Var: _Q 4 n + n n	0	0	0	0	0	0	0	0
 Var: _TaxW 0 n + n n
 Var: _Tc 0 n + n n
-Var: _Te 1 n + n n	0
+Var: _Te 1 n + n n	0	0
 Var: _Tu 0 n + n n
 Var: _age 0 n + n n
 Var: _appl 0 n + n n
 Var: _dQb 0 n + n n
 Var: _discouraged 0 n + n n
+Var: _edS 0 n + n n
 Var: _employed 0 n + n n
 Var: _s 0 n + n N
-Var: _sT 1 n + n n	0
-Var: _sV 1 n + n n	0
+Var: _sT 1 n + n n	0	0
+Var: _sV 1 n + n n	0	0
 Var: _searchProb 0 n + n n
-Var: _w 8 n + n N	0	0	0	0	0	0	0	0
-Var: _wR 1 n + n n	0
+Var: _w 8 n + n N	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _wR 1 n + n n	0	0
 Var: _wReal 0 n + n n
 Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
-Object: Capital C	1
-Param: Deb10ratio 0 n + n n	0
-Param: F10 0 n + n n	20
-Param: F1max 0 n + n n	100
-Param: F1min 0 n + n n	1
-Param: L1rdMax 0 n + n n	0.2
-Param: L1shortMax 0 n + n n	1
-Param: NW10 0 n + n n	10000
-Param: Phi3 0 n + n n	0.1
-Param: Phi4 0 n + n n	0.9
-Param: alpha1 0 n + n n	3
-Param: alpha2 0 n + n n	2
-Param: beta1 0 n + n n	3
-Param: beta2 0 n + n n	4
-Param: d1 0 n + n n	0
-Param: gamma 0 n + n n	0.5
-Param: lastID1 0 n + n n	0
-Param: m1 0 n + n n	0.1
-Param: mu1 0 n + n n	0.05
-Param: n1 0 n + n n	4
-Param: nu 0 n + n n	0.04
-Param: pK0 0 n + n n	0
-Param: x1inf 0 n + n n	-0.15
-Param: x1sup 0 n + n n	0.15
-Param: x5 0 n + n n	0.3
-Param: xi 0 n + n n	0.5
-Param: zeta1 0 n + n n	0.3
-Param: zeta2 0 n + n n	0.3
+Object: Capital C	1	1
+Param: Deb10ratio 0 n + n n	1	1
+Param: F10 0 n + n n	20	20
+Param: F1max 0 n + n n	100	100
+Param: F1min 0 n + n n	1	1
+Param: L1rdMax 0 n + n n	0.2	0.2
+Param: L1shortMax 0 n + n n	1	1
+Param: NW10 0 n + n n	1000	1000
+Param: Phi3 0 n + n n	0.1	0.1
+Param: Phi4 0 n + n n	0.9	0.9
+Param: alpha1 0 n + n n	3	3
+Param: alpha2 0 n + n n	2	2
+Param: beta1 0 n + n n	3	3
+Param: beta2 0 n + n n	4	4
+Param: d1 0 n + n n	0	0
+Param: gamma 0 n + n n	0.5	0.5
+Param: lastID1 0 n + n n	0	0
+Param: m1 0 n + n n	0.1	0.1
+Param: mu1 0 n + n n	0.1	0.1
+Param: n1 0 n + n n	8	8
+Param: nu 0 n + n n	0.04	0.04
+Param: pK0 0 n + n n	0	0
+Param: x1inf 0 n + n n	-0.15	-0.15
+Param: x1sup 0 n + n n	0.15	0.15
+Param: x5 0 n + n n	0.3	0.3
+Param: xi 0 n + n n	0.5	0.5
+Param: zeta1 0 n + n n	0.3	0.3
+Param: zeta2 0 n + n n	0.3	0.3
 Func: f1rescale 0 n + n n
-Var: A1 4 s + n n	0	0	0	0
+Var: A1 4 s + n n	0	0	0	0	0	0	0	0
 Var: D1 0 s + n n
-Var: Deb1 1 s + n n	0
-Var: Div1 1 n + n n	0
-Var: Eq1 1 s + n n	0
-Var: F1 1 s + n n	0
-Var: JO1 0 n + n n
-Var: L1 1 s + n n	0
+Var: Deb1 1 s + n n	0	0
+Var: Div1 1 n + n n	0	0
+Var: Eq1 1 s + n n	0	0
+Var: F1 1 s + n n	0	0
+Var: JO1 0 s + n n
+Var: JO11 0 n + n n
+Var: JO12 0 n + n n
+Var: JO13 0 n + n n
+Var: L1 1 s + n n	0	0
 Var: L1d 0 s + n n
 Var: L1dRD 0 s + n n
-Var: L1rd 0 s + n n
-Var: MC1 1 s + n n	0
-Var: NW1 1 s + n n	0
-Var: PPI 1 s + n n	0
+Var: L1rd 1 s + n n	0	0
+Var: MC1 1 s + n n	0	0
+Var: NW1 1 s + n n	0	0
+Var: PPI 1 s + n n	0	0
 Var: Pi1 0 s + n n
 Var: Q1 0 s + n n
 Var: Q1e 0 s + n n
 Var: S1 0 s + n n
 Var: Tax1 0 n + n n
 Var: W1 0 s + n n
-Var: cEntry1 1 s + n n	0
-Var: cExit1 1 s + n n	0
+Var: X1 0 s + n n
+Var: cEntry1 1 s + n n	0	0
+Var: cExit1 1 s + n n	0	0
 Var: entry1 0 s + n n
 Var: entry1exit 0 s + n n
 Var: exit1 0 s + n n
-Var: dA1b 1 s + n n	0
+Var: dA1b 1 s + n n	0	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
 Var: i1 0 s + n n
 Var: iD1 0 n + n n
 Var: imi 0 s + n n
 Var: inn 0 s + n n
-Var: p1avg 1 s + n n	0
+Var: p1avg 1 s + n n	0	0
 Var: quits1 0 s + n n
 Var: retires1 0 s + n n
-Var: sT1min 1 n + n n	0
-Var: w1avg 1 s + n n	0
+Var: sT1min 1 n + n n	0	0
+Var: w1avg 1 s + n n	0	0
 
-Object: Firm1 C	1
-Param: _Eq1 0 n + n n	0
-Param: _ID1 0 n + n n	0
-Param: _bank1 0 n + n n	0
-Param: _pOrd1 0 n + n n	0
-Param: _t1ent 0 n + n n	0
+Object: Firm1 C	1	1
+Param: _Eq1 0 n + n n	0	0
+Param: _ID1 0 n + n n	0	0
+Param: _bank1 0 n + n n	0	0
+Param: _pOrd1 0 n + n n	0	0
+Param: _t1ent 0 n + n n	0	0
 Func: _CS1a 0 n + n n
-Var: _Atau 1 n + n n	0
-Var: _Btau 1 n + n n	0
-Var: _BC 7 n + n N	0	0	0	0	0	0	0
+Var: _Atau 1 n + n n	0	0
+Var: _Btau 1 n + n n	0	0
+Var: _BC 7 n + n N	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: _CD1 0 n + n n
 Var: _CD1c 0 n + n n
 Var: _CS1 0 n + n n
 Var: _D1 0 n + n N
-Var: _Deb1 1 n + n n	0
+Var: _Deb1 1 n + n n	0	0
 Var: _Deb1max 0 n + n n
-Var: _Div1 1 n + n n	0
+Var: _Div1 1 n + n n	0	0
 Var: _HC 0 n + n n
 Var: _L1 0 n + n n
 Var: _L1d 0 n + n n
 Var: _L1dRD 0 n + n n
-Var: _L1rd 1 n + n n	0
+Var: _L1rd 1 n + n n	0	0
 Var: _NC 0 n + n n
-Var: _NW1 1 n + n n	0
+Var: _NW1 1 n + n n	0	0
 Var: _NW1p 0 n + n n
 Var: _Pi1 0 n + n n
 Var: _Q1 0 n + n n
 Var: _Q1e 0 n + n N
-Var: _RD 1 n + n n	0
-Var: _S1 1 n + n n	0
+Var: _RD 1 n + n n	0	0
+Var: _S1 1 n + n n	0	0
 Var: _Tax1 0 n + n n
-Var: _W1 1 n + n n	0
+Var: _W1 1 n + n n	0	0
+Var: _X1 0 n + n n
 Var: _c1 0 n + n n
-Var: _f1 1 n + n n	0
+Var: _f1 1 n + n n	0	0
 Var: _i1 0 n + n n
 Var: _iD1 0 n + n n
 Var: _imi 0 n + n n
 Var: _inn 0 n + n n
-Var: _p1 1 n + n n	0
-Var: _qc1 1 n + n n	0
+Var: _p1 1 n + n n	0	0
+Var: _qc1 1 n + n n	0	0
 
-Object: Cli C	1
-Param: __IDc 0 n + n n	0
-Param: __nCan 0 n + n n	0
-Param: __nOrd 0 n + n n	0
-Param: __tOrd 0 n + n n	0
-Param: __tSel 0 n + n n	0
+Object: Cli N	1	1
+Param: __IDc 0 n + n n	0	0
+Param: __nCan 0 n + n n	0	0
+Param: __nOrd 0 n + n n	0	0
+Param: __tOrd 0 n + n n	0	0
+Param: __tSel 0 n + n n	0	0
 
-Object: Wrk1 C	1
-Param: _IDw1 0 n + n n	0
-Param: _key1 0 n + n n	0
+Object: Wrk1 N	1	1
+Param: _IDw1 0 n + n n	0	0
+Param: _key1 0 n + n n	0	0
 
-Object: Consumption C	1
-Param: Deb20ratio 0 n + n n	0
-Param: F20 0 n + n n	200
-Param: F2max 0 n + n n	400
-Param: F2min 0 n + n n	1
-Param: NW20 0 n + n n	5000
-Param: Phi1 0 n + n n	0.1
-Param: Phi2 0 n + n n	0.9
-Param: b 0 n + n n	3
-Param: bChg 0 n + n n	3
-Param: chi 0 n + n n	1
-Param: d2 0 n + n n	0
-Param: e0 0 n + n n	0.5
-Param: e0Chg 0 n + n n	0.5
-Param: e1 0 n + n n	1
-Param: e2 0 n + n n	1
-Param: e3 0 n + n n	1
-Param: e4 0 n + n n	1
-Param: e5 0 n + n n	0.5
-Param: e6 0 n + n n	1
-Param: e7 0 n + n n	0.3
-Param: e8 0 n + n n	0.3
-Param: ent2HldPer 0 n + n n	100
-Param: ent2HldShr 0 n + n n	0.5
-Param: eta 0 n + n n	19
-Param: f2min 0 n + n n	1e-05
-Param: f2minPosChg 0 n + n n	0
-Param: f2trdChg 0 n + n n	0
-Param: iota 0 n + n n	0.1
-Param: kappaMax 0 n + n n	0.5
-Param: kappaMin 0 n + n n	0
-Param: lastID2 0 n + n n	0
-Param: m2 0 n + n n	40
-Param: mu20 0 n + n n	0.25
-Param: mu20Chg 0 n + n n	0.225
-Param: n2 0 n + n n	1
-Param: omega1 0 n + n n	1
-Param: omega2 0 n + n n	1
-Param: omega3 0 n + n n	1
-Param: pC0 0 n + n n	0
-Param: u 0 n + n n	0.75
-Param: upsilon 0 n + n n	0.04
+Object: Consumption C	1	1
+Param: Deb20ratio 0 n + n n	1	1
+Param: F20 0 n + n n	200	200
+Param: F2max 0 n + n n	400	400
+Param: F2min 0 n + n n	1	1
+Param: NW20 0 n + n n	0	0
+Param: Phi1 0 n + n n	0.1	0.1
+Param: Phi2 0 n + n n	0.9	0.9
+Param: b 0 n + n n	3	3
+Param: bChg 0 n + n n	3	3
+Param: chi 0 n + n n	1	1
+Param: d2 0 n + n n	0	0
+Param: e0 0 n + n n	0.5	0.5
+Param: e0Chg 0 n + n n	0.5	0.5
+Param: e1 0 n + n n	1	1
+Param: e2 0 n + n n	1	1
+Param: e3 0 n + n n	1	1
+Param: e4 0 n + n n	1	1
+Param: e5 0 n + n n	0.5	0.5
+Param: e6 0 n + n n	1	1
+Param: e7 0 n + n n	0.3	0.3
+Param: e8 0 n + n n	0.3	0.3
+Param: ent2HldPer 0 n + n n	100	100
+Param: ent2HldShr 0 n + n n	0.5	0.5
+Param: eta 0 n + n n	19	19
+Param: f2min 0 n + n n	1e-05	1e-05
+Param: f2minPosChg 0 n + n n	0	0
+Param: f2trdChg 0 n + n n	0	0
+Param: iota 0 n + n n	0.1	0.1
+Param: kappaMax 0 n + n n	0.5	0.5
+Param: kappaMin 0 n + n n	0	0
+Param: lastID2 0 n + n n	0	0
+Param: m2 0 n + n n	40	40
+Param: mu20 0 n + n n	0.2	0.2
+Param: mu20Chg 0 n + n n	0.2	0.2
+Param: n2 0 n + n n	1	1
+Param: omega1 0 n + n n	1	1
+Param: omega2 0 n + n n	1	1
+Param: omega3 0 n + n n	1	1
+Param: pC0 0 n + n n	0	0
+Param: u 0 n + n n	0.75	0.75
+Param: upsilon 0 n + n n	0.04	0.04
 Func: f2rescale 0 n + n n
 Func: firm2maps 0 n + n n
 Var: A2 0 s + n n
 Var: A2p 0 s + n n
-Var: Bon2 1 s + n n	0
+Var: Bon2 1 s + n n	0	0
 Var: CI 0 s + n n
-Var: CPI 4 s + n n	0	0	0	0
-Var: Deb2 1 s + n n	0
-Var: Div2 1 n + n n	0
+Var: CPI 4 s + n n	0	0	0	0	0	0	0	0
+Var: Deb2 1 s + n n	0	0
+Var: Div2 1 n + n n	0	0
 Var: D2 0 s + n n
 Var: D2d 0 s + n n
 Var: D2e 0 s + n n
-Var: Eavg 1 s + n n	0
+Var: Eavg 1 s + n n	0	0
 Var: EI 0 s + n n
-Var: Eq2 1 s + n n	0
-Var: F2 1 s + n n	0
+Var: Eq2 1 s + n n	0	0
+Var: F2 1 s + n n	0	0
+Var: Im2 0 s + n n
 Var: Id 0 s + n n
 Var: Inom 0 s + n n
 Var: Ireal 0 s + n n
-Var: JO2 0 n + n n
-Var: K 1 s + n n	0
+Var: JO2 0 s + n n
+Var: JO21 0 n + n n
+Var: JO22 0 n + n n
+Var: JO23 0 n + n n
+Var: K 1 s + n n	0	0
 Var: Kd 0 s + n n
 Var: Knom 0 s + n n
 Var: L2 0 s + n n
 Var: L2d 0 s + n n
-Var: MC2 1 s + n n	0
-Var: N 1 s + n n	0
-Var: NW2 1 s + n n	0
+Var: L2d1 0 s + n n
+Var: L2d2 0 s + n n
+Var: L2d3 0 s + n n
+Var: MC2 1 s + n n	0	0
+Var: N 1 s + n n	0	0
+Var: NW2 1 s + n n	0	0
 Var: Pi2 0 s + n n
-Var: Pi2rateAvg 1 n + n n	0
+Var: Pi2rateAvg 1 n + n n	0	0
 Var: Q2 0 s + n n
 Var: Q2d 0 s + n n
 Var: Q2e 0 s + n n
 Var: Q2p 0 s + n n
-Var: Q2u 1 s + n n	0
+Var: Q2u 1 s + n n	0	0
 Var: SI 0 s + n n
 Var: S2 0 s + n n
 Var: Tax2 0 n + n n
 Var: W2 0 s + n n
-Var: c2 1 s + n n	0
+Var: c2 1 s + n n	0	0
 Var: c2e 0 s + n n
-Var: cEntry2 1 s + n n	0
-Var: cExit2 1 s + n n	0
-Var: dCPI 1 s + n n	0
-Var: dCPIb 1 s + n n	0
+Var: cEntry2 1 s + n n	0	0
+Var: cExit2 1 s + n n	0	0
+Var: dCPI 1 s + n n	0	0
+Var: dCPIb 1 s + n n	0	0
 Var: dNnom 0 s + n n
 Var: entry2 0 s + n n
 Var: entry2exit 0 s + n n
@@ -1282,140 +1398,154 @@ Var: hires2 0 s + n n
 Var: i2 0 s + n n
 Var: iD2 0 n + n n
 Var: l2avg 0 s + n n
-Var: l2max 1 n + n n	0
-Var: l2min 1 n + n n	0
-Var: oldVint 1 n + n n	0
+Var: l2max 1 n + n n	0	0
+Var: l2min 1 n + n n	0	0
+Var: oldVint 1 n + n n	0	0
 Var: p2avg 0 s + n n
 Var: p2max 0 n + n n
 Var: p2min 0 n + n n
-Var: q2avg 1 s + n n	0
+Var: q2avg 1 s + n n	0	0
 Var: q2max 0 n + n n
 Var: q2min 0 n + n n
 Var: quits2 0 s + n n
 Var: retires2 0 s + n n
 Var: sV2avg 0 n + n n
-Var: w2avg 1 n + n n	0
-Var: w2oAvg 1 s + n n	0
-Var: w2oMax 0 n + n n
-Var: w2realAvg 0 n + n n
+Var: w2avg 1 s + n n	0	0
+Var: w2o1avg 1 s + n n	0	0
+Var: w2o2avg 1 s + n n	0	0
+Var: w2o3avg 1 s + n n	0	0
+Var: w2o1max 0 n + n n
+Var: w2o2max 0 n + n n
+Var: w2o3max 0 n + n n
+Var: w2realAvg 0 s + n n
 
-Object: Firm2 C	1
-Param: _Eq2 0 n + n n	0
-Param: _ID2 0 n + n n	0
-Param: _bank2 0 n + n n	0
-Param: _pOrd2 0 n + n n	0
-Param: _postChg 0 n + n n	0
-Param: _t2ent 0 n + n n	0
+Object: Firm2 C	1	1
+Param: _Eq2 0 n + n n	0	0
+Param: _ID2 0 n + n n	0	0
+Param: _bank2 0 n + n n	0	0
+Param: _pOrd2 0 n + n n	0	0
+Param: _postChg 0 n + n n	0	0
+Param: _t2ent 0 n + n n	0	0
 Func: _CS2a 0 n + n n
-Var: _A2 4 n + n n	0	0	0	0
+Var: _A2 4 n + n n	0	0	0	0	0	0	0	0
 Var: _A2p 0 n + n n
-Var: _Bon2 1 n + n n	0
+Var: _Bon2 1 n + n n	0	0
 Var: _CD2 0 n + n n
 Var: _CD2c 0 n + n n
 Var: _CI 0 n + n n
 Var: _CS2 0 n + n n
-Var: _D2 4 n + n n	0	0	0	0
-Var: _D2d 4 n + n n	0	0	0	0
-Var: _D2e 1 n + n n	0
-Var: _Deb2 1 n + n n	0
+Var: _D2 4 n + n n	0	0	0	0	0	0	0	0
+Var: _D2d 4 n + n n	0	0	0	0	0	0	0	0
+Var: _D2e 1 n + n n	0	0
+Var: _Deb2 1 n + n n	0	0
 Var: _Deb2max 0 n + n n
-Var: _Div2 1 n + n n	0
+Var: _Div2 1 n + n n	0	0
 Var: _E 0 n + n N
 Var: _EI 0 n + n n
 Var: _EId 0 n + n n
+Var: _Im2 0 n + n n
 Var: _Inom 0 n + n n
-Var: _JO2 0 n + n n
-Var: _K 1 n + n n	0
+Var: _JO21 0 n + n n
+Var: _JO22 0 n + n n
+Var: _JO23 0 n + n n
+Var: _K 1 n + n n	0	0
 Var: _Kd 0 n + n n
 Var: _Knom 0 n + n n
-Var: _L2 1 n + n n	0
-Var: _L2d 0 n + n n
-Var: _L2vac 1 n + n n	0
-Var: _N 1 n + n n	0
-Var: _NW2 1 n + n n	0
+Var: _L2 1 s + n n	0	0
+Var: _L21 1 n + n n	0	0
+Var: _L22 1 n + n n	0	0
+Var: _L23 1 n + n n	0	0
+Var: _L2d1 0 n + n n
+Var: _L2d2 0 n + n n
+Var: _L2d3 0 n + n n
+Var: _L2vac 1 n + n n	0	0
+Var: _N 1 n + n n	0	0
+Var: _NW2 1 n + n n	0	0
 Var: _NW2p 0 n + n n
-Var: _Pi2 1 n + n n	0
+Var: _Pi2 1 n + n n	0	0
 Var: _Pi2rate 0 n + n n
 Var: _Q2 0 n + n n
 Var: _Q2d 0 n + n n
-Var: _Q2e 2 n + n n	0	0
+Var: _Q2e 2 n + n n	0	0	0	0
 Var: _Q2p 0 n + n n
 Var: _Q2pe 0 n + n N
 Var: _Q2u 0 n + n n
 Var: _RS2 0 n + n n
 Var: _SI 0 n + n n
 Var: _SId 0 n + n N
-Var: _S2 1 n + n n	0
+Var: _S2 1 n + n n	0	0
 Var: _Tax2 0 n + n n
-Var: _W2 1 n + n N	0
+Var: _W2 1 n + n N	0	0
 Var: _alloc2 0 n + n n
 Var: _c2 0 n + n N
 Var: _c2e 0 n + n n
-Var: _dA2b 1 n + n n	0
+Var: _dA2b 1 n + n n	0	0
 Var: _dNnom 0 n + n n
 Var: _dQ2d 0 n + n n
-Var: _f2 4 n + n N	0	0	0	0
+Var: _f2 4 n + n N	0	0	0	0	0	0	0	0
 Var: _fires2 0 n + n N
 Var: _hires2 0 n + n n
 Var: _i2 0 n + n n
 Var: _iD2 0 n + n n
-Var: _l2 1 n + n n	0
+Var: _l2 1 n + n n	0	0
 Var: _life2cycle 0 n + n n
-Var: _mu2 1 n + n n	0
+Var: _mu2 1 n + n n	0	0
 Var: _oldVint 0 n + n n
-Var: _p2 1 n + n n	0
+Var: _p2 1 n + n n	0	0
 Var: _q2 0 n + n N
-Var: _qc2 1 n + n n	0
+Var: _qc2 1 n + n n	0	0
 Var: _quits2 0 n + n N
 Var: _retires2 0 n + n N
-Var: _s2avg 1 n + n N	0
-Var: _sT2min 1 n + n N	0
+Var: _s2avg 1 n + n N	0	0
+Var: _sT2min 1 n + n N	0	0
 Var: _supplier 0 n + n n
-Var: _w2avg 1 n + n N	0
-Var: _w2o 1 n + n n	0
-Var: _w2realAvg 0 n + n n
+Var: _w2avg 1 n + n N	0	0
+Var: _w2o1 1 n + n n	0	0
+Var: _w2o2 1 n + n n	0	0
+Var: _w2o3 1 n + n n	0	0
+Var: _w2realAvg 0 s + n n
 
-Object: Broch N	1
-Param: __IDs 0 n + n n	0
+Object: Broch N	1	1
+Param: __IDs 0 n + n n	0	0
 
-Object: Vint C	1
-Param: __Avint 0 n + n n	0
-Param: __IDvint 0 n + n n	0
-Param: __nVint 0 n + n n	0
-Param: __pVint 0 n + n n	0
-Param: __tVint 0 n + n n	0
-Param: __toUseVint 0 n + n n	0
-Var: __AeVint 1 n + n n	0
+Object: Vint C	1	1
+Param: __Avint 0 n + n n	0	0
+Param: __IDvint 0 n + n n	0	0
+Param: __nVint 0 n + n n	0	0
+Param: __pVint 0 n + n n	0	0
+Param: __tVint 0 n + n n	0	0
+Param: __toUseVint 0 n + n n	0	0
+Var: __AeVint 1 n + n n	0	0
 Var: __Qvint 0 n + n n
 Var: __RSvint 0 n + n n
 Var: __dLdVint 0 n + n n
 
-Object: WrkV C	1
-Param: ___IDwV 0 n + n n	0
+Object: WrkV N	1	1
+Param: ___IDwV 0 n + n n	0	0
 
-Object: Wrk2 C	1
-Param: __IDw2 0 n + n n	0
-Param: __key2 0 n + n n	0
+Object: Wrk2 N	1	1
+Param: __IDw2 0 n + n n	0	0
+Param: __key2 0 n + n n	0	0
 
-Object: Stats N	1
-Param: testCtIni 0 n + n n	1
-Param: testCtEnd 0 n + n n	0
-Param: testFtIni 0 n + n n	1
-Param: testFtEnd 0 n + n n	0
-Param: testLtIni 0 n + n n	1
-Param: testLtEnd 0 n + n n	0
-Param: test1StIni 0 n + n n	1
-Param: test1StEnd 0 n + n n	0
-Param: test2StIni 0 n + n n	1
-Param: test2StEnd 0 n + n n	0
-Param: test1tIni 0 n + n n	1
-Param: test1tEnd 0 n + n n	0
-Param: test1idIni 0 n + n n	0
-Param: test1idEnd 0 n + n n	3
-Param: test2tIni 0 n + n n	1
-Param: test2tEnd 0 n + n n	0
-Param: test2idIni 0 n + n n	0
-Param: test2idEnd 0 n + n n	3
+Object: Stats N	1	1
+Param: testCtIni 0 n + n n	1	1
+Param: testCtEnd 0 n + n n	0	0
+Param: testFtIni 0 n + n n	1	1
+Param: testFtEnd 0 n + n n	0	0
+Param: testLtIni 0 n + n n	1	1
+Param: testLtEnd 0 n + n n	0	0
+Param: test1StIni 0 n + n n	1	1
+Param: test1StEnd 0 n + n n	0	0
+Param: test2StIni 0 n + n n	1	1
+Param: test2StEnd 0 n + n n	0	0
+Param: test1tIni 0 n + n n	1	1
+Param: test1tEnd 0 n + n n	0	0
+Param: test1idIni 0 n + n n	0	0
+Param: test1idEnd 0 n + n n	3	3
+Param: test2tIni 0 n + n n	1	1
+Param: test2tEnd 0 n + n n	0	0
+Param: test2idIni 0 n + n n	0	0
+Param: test2idEnd 0 n + n n	3	3
 Var: testSFC 0 s + n n
 Var: testCountry 0 n + n n
 Var: testFin 0 n + n n
@@ -1425,17 +1555,18 @@ Var: test2sec 0 n + n n
 Var: test1firm 0 n + n n
 Var: test2firm 0 n + n n
 
-Object: Mac C	1
+Object: Mac C	1	1
 Var: CD 0 s + n n
 Var: CDc 0 s + n n
 Var: CS 0 s + n n
 Var: DefGDP 0 s + n n
 Var: GDI 0 s + n n
+Var: GDPdefl 0 s + n n
 Var: Gini 0 s + n n
 Var: TC 0 s + n n
 Var: dA 0 s + n n
 
-Object: Sec C	1
+Object: Sec C	1	1
 Var: A2posChg 0 s + n n
 Var: A2preChg 0 s + n n
 Var: A2sd 0 s + n n
@@ -1480,32 +1611,63 @@ Var: q2preChg 0 s + n n
 Var: s1avg 0 s + n n
 Var: s2avg 0 s + n n
 
-Object: Lab C	1
+Object: Lab C	1	1
+Var: InAvg 0 s + n n
+Var: InAvgReal 0 s + n n
+Var: InLogSD 0 s + n n
+Var: InMax 0 s + n n
+Var: InMin 0 s + n n
 Var: Lent 0 s + n n
 Var: Lexit 0 s + n n
+Var: Ls1 0 s + n n
+Var: Ls2 0 s + n n
+Var: Ls3 0 s + n n
 Var: L1ent 0 n + n n
 Var: L1exit 0 n + n n
 Var: L1v 0 n + n n
+Var: L21 0 s + n n
+Var: L22 0 s + n n
+Var: L23 0 s + n n
 Var: L2ent 0 n + n n
 Var: L2exit 0 n + n n
 Var: L2larg 0 n + n n
 Var: L2v 0 n + n n
 Var: TuAvg 0 s + n n
+Var: U1 0 s + n n
+Var: U2 0 s + n n
+Var: U3 0 s + n n
 Var: V 0 s + n p
+Var: V1 0 s + n n
+Var: V2 0 s + n n
+Var: V3 0 s + n n
 Var: dw 0 s + n n
 Var: part 0 s + n n
 Var: w2avgLarg 0 n + n n
-Var: w2oMin 0 n + n n
+Var: w2o1min 0 n + n n
+Var: w2o2min 0 n + n n
+Var: w2o3min 0 n + n n
 Var: w2realPosChg 0 s + n n
 Var: w2realPreChg 0 s + n n
 Var: wAvgReal 0 s + n n
-Var: wAvgRealEmp 0 n + n n
+Var: wAvg1 0 n + n n
+Var: wAvg1real 0 s + n n
+Var: wAvg2 0 n + n n
+Var: wAvg2real 0 s + n n
+Var: wAvg3 0 n + n n
+Var: wAvg3real 0 s + n n
 Var: wGini 0 s + n n
 Var: wLogSD 0 s + n n
+Var: wLog1sd 0 n + n n
+Var: wLog2sd 0 n + n n
+Var: wLog3sd 0 n + n n
 Var: wMax 0 n + n n
-Var: wMaxEmp 0 n + n n
+Var: wMax1 0 n + n n
+Var: wMax2 0 n + n n
+Var: wMax3 0 n + n n
 Var: wMin 0 n + n n
-Var: wMinEmp 0 n + n n
+Var: wMin1 0 n + n n
+Var: wMin2 0 n + n n
+Var: wMin3 0 n + n n
 Var: wrAvg 0 s + n n
 Var: wrLogSD 0 s + n n
 Var: wrMax 0 n + n n
@@ -1527,12 +1689,49 @@ Object_Root
 
 END_DESCRIPTION
 
+Parameter_last_IDcnt
+Last ID number assigned to a country (self-filled)
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Variable_init
 Model initialization (all countries) (run only once)
 END_DESCRIPTION
 
+Variable_initWorld
+Initialize the K+S world (root) object
+END_DESCRIPTION
+
 Variable_runCountry
 Execute the time steps for all countries
+END_DESCRIPTION
+
+Variable_testTBw
+Test the countries' balances of trade consistency
+(set as variable to run continuously, or as function otherwise)
+END_DESCRIPTION
+
+Variable_FkW
+Number of firms in capital-good sectors worldwide
+END_DESCRIPTION
+
+Variable_cCw
+Planned average unit cost of consumption-goods worldwide
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_pKavgW
+Weighted average price of capital-goods (machines) worldwide
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_wCavgW
+Weighted average wage paid in consumption-good sectors worldwide
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Object_Country
@@ -1552,7 +1751,7 @@ Capital-good sector firm-specific regime change
 0 = only a fraction of new firms at t=TregChg change
 1 = all firms change at t=TregChg
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagCons
@@ -1571,6 +1770,14 @@ Bank total credit supply rule
 2 = Basel-like bank capital adequacy rule and bank bail-out if net worth is negative
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagEduc
+Worker education mode
+0 = homogeneous education, no goverment expenditure on education
+1 = heterogeneus education, distribution according to gevernmend expenditure
+_INIT_
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagExpect
@@ -1856,12 +2063,18 @@ _INIT_
 All 1 instances equal to 0.2.
 END_DESCRIPTION
 
+Parameter_IDcnt
+Sequential ID of country
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Parameter_TregChg
 Regime change period (new policies introduction)
 If set to zero, there is no regime change
 (>=0)
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_gG
@@ -1882,7 +2095,7 @@ Parameter_mPer
 Number of periods on moving-average calculation
 (>=1)
 _INIT_
-All 1 instances equal to 1.
+All 2 instances equal to 4
 END_DESCRIPTION
 
 Parameter_omicron
@@ -2025,6 +2238,10 @@ Variable_TaxDiv
 Total taxes paid on dividends
 END_DESCRIPTION
 
+Variable_Xnet
+Net exports (exports - imports)
+END_DESCRIPTION
+
 Variable_cEntry
 Entry costs (from equity) in current period in both sectors
 (flow of money from households, creating equity stock)
@@ -2078,7 +2295,7 @@ Parameter_B
 Number of heterogeneous banks
 (>=1)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 10.
 END_DESCRIPTION
 
 Parameter_DebRule
@@ -2112,14 +2329,14 @@ END_DESCRIPTION
 Parameter_LambdaChg
 Credit limit as a multiple of sales or net worth after regime change
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_Lambda0
 Credit limit initial absolute floor
 (>=0)
 _INIT_
-All 1 instances equal to 20000.
+All 1 instances equal to 1000.
 END_DESCRIPTION
 
 Parameter_PhiB
@@ -2133,7 +2350,7 @@ Parameter_Trule
 Time to start enforcing fiscal rules
 (>1)
 _INIT_
-All 1 instances equal to 100.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_Ut
@@ -2147,7 +2364,7 @@ Parameter_alphaB
 Pareto distribution shape parameter defining bank size heterogeneity
 (>0)
 _INIT_
-All 1 instances equal to 0.8.
+All 1 instances equal to 100.
 END_DESCRIPTION
 
 Parameter_betaB
@@ -2210,7 +2427,7 @@ Parameter_muBonds
 Sovereign bonds spread (mark-down from central bank prime rate)
 ([0,1])
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_muD
@@ -2224,21 +2441,21 @@ Parameter_muDeb
 Bank spread (mark-up) on debt (over central bank prime rate)
 (>=0)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0.3.
 END_DESCRIPTION
 
 Parameter_muRes
 Central bank spread (mark-down) on reserves (from central bank prime rate)
 ([0,1])
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_muResChg
 Central bank spread (mark-down) on reserves after regime change
 ([0,1])
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.5.
 END_DESCRIPTION
 
 Parameter_piT
@@ -2266,7 +2483,7 @@ Parameter_rTchg
 Target prime interest rate set by central bank after regime change
 (>0)
 _INIT_
-All 1 instances equal to 0.005.
+All 1 instances equal to 0.01.
 END_DESCRIPTION
 
 Parameter_rhoBonds
@@ -2385,6 +2602,12 @@ Variable_Gbail
 Total government bailout funds to financial sector
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_IntRes
+International reserves (foreign cash) hold by central bank
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Variable_Loans
@@ -2665,7 +2888,7 @@ Scale of one Worker object in model (number of workers per object)
 If number of objects is set in LSD, the value is self-filled
 (>=1)
 _INIT_
-All 1 instances equal to 50.
+All 2 instances equal to 25
 END_DESCRIPTION
 
 Parameter_Tc
@@ -2703,6 +2926,20 @@ _INIT_
 All 1 instances equal to 4.
 END_DESCRIPTION
 
+Parameter_alphaEd
+Education level beta distribution first parameter
+(>0)
+_INIT_
+All 1 instances equal to 6.56
+END_DESCRIPTION
+
+Parameter_betaEd
+Education level beta distribution second parameter
+(>0)
+_INIT_
+All 1 instances equal to 3.6
+END_DESCRIPTION
+
 Parameter_delta
 Labor force growth rate
 (>=0)
@@ -2715,6 +2952,19 @@ Minimum wage increment to change jobs ("menu cost")
 (>0)
 _INIT_
 All 1 instances equal to 0.02.
+END_DESCRIPTION
+
+Parameter_epsilonAd
+Public education expenditure of advanced countries as share of GDP
+(>=0)
+_INIT_
+All 1 instances equal to 0.05
+END_DESCRIPTION
+
+Parameter_epsilonEd
+epsilonEd = public education expenditure as share of GDP (>=0)
+_INIT_
+All 1 instances equal to 0.05
 END_DESCRIPTION
 
 Parameter_kappa
@@ -2749,7 +2999,7 @@ Parameter_omegaPreChg
 Average number of job applications by employed worker in pre-change-type firms after regime change
 (>0)
 _INIT_
-All 1 instances equal to 5.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_omegaU
@@ -2772,6 +3022,20 @@ Unemployment benefit as share of average nominal wage
 (>=0)
 _INIT_
 All 1 instances equal to 0.2.
+END_DESCRIPTION
+
+Parameter_phi2
+Wage relative premium floor due to secondary education
+(>=0)
+_INIT_
+All 1 instances equal to 0.25
+END_DESCRIPTION
+
+Parameter_phi3
+Wage relative premium floor due to tertiary education
+(>=0)
+_INIT_
+All 1 instances equal to 0.2
 END_DESCRIPTION
 
 Parameter_psi1
@@ -2814,7 +3078,7 @@ Parameter_psi6
 Share of firm free cash flow paid as bonus in top consumption-good firms
 ([0,1])
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_rho
@@ -2829,6 +3093,13 @@ Degree of learning-by-doing on public skill level
 ([0,1])
 _INIT_
 All 1 instances equal to 0.5.
+END_DESCRIPTION
+
+Parameter_tauEd
+Education level leverage on productivity
+(>0)
+_INIT_
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_tauG
@@ -2852,11 +3123,32 @@ _INIT_
 All 1 instances equal to 0.01.
 END_DESCRIPTION
 
+Parameter_varthetaEd
+Sensitivity of education level distribution to education expenditure
+(>=0)
+_INIT_
+All 1 instances equal to 1
+END_DESCRIPTION
+
 Parameter_theta
 Share of extra capacity (slack) when hiring
 (>=0)
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_theta2
+Share of labor demand for category 2 (secondary) workers
+(0<=theta2+theta3<=1)
+_INIT_
+All 1 instances equal to 0.55
+END_DESCRIPTION
+
+Parameter_theta3
+Share of labor demand for category 3 (university) workers
+(0<=theta2+theta3<=1)
+_INIT_
+All 1 instances equal to 0.25
 END_DESCRIPTION
 
 Parameter_w0min
@@ -2870,11 +3162,17 @@ Parameter_wCap
 Wage change multiple cap on offers, requests and adjustments
 (>=0, 0=no cap)
 _INIT_
-All 1 instances equal to 10.
+All 1 instances equal to 11.
 END_DESCRIPTION
 
 Variable_Bon
 Total (nominal) bonuses
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_Ged
+Public expenditure on education
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -2978,15 +3276,7 @@ Overall probability of unemployed searching for job
 END_DESCRIPTION
 
 Variable_wAvg
-Average income of workers
-Include unemployment benefits and bonuses
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_wAvgEmp
-Average income of employed workers
-Exclude unemployment benefits but include bonuses
+Average wage received by workers  (excluding bonus & unemployment benefits)
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2995,11 +3285,6 @@ Variable_wCent
 Centralized wage if flagHeterWage=0
 _INIT_
 All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_wLogSDemp
-Standard deviation of log wage of employed workers
-Exclude unemployment benefits but include bonuses
 END_DESCRIPTION
 
 Variable_wMinPol
@@ -3024,6 +3309,20 @@ Parameter__ID
 Sequential ID of worker
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__cat
+Educational category
+(auto-initialized)
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter__ed
+Worker education level (years of schooling
+(auto-initialized)
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter__wfull
@@ -3086,6 +3385,10 @@ Variable__discouraged
 Unemployed discouragement (1) to search for job of worker
 END_DESCRIPTION
 
+Variable__edS
+Worker compounded education and skills effect on productivity
+END_DESCRIPTION
+
 Variable__employed
 Indicate employment state of worker
 0 = unemployed
@@ -3146,7 +3449,7 @@ Parameter_Deb10ratio
 Debt-to-equity initial ratio in capital-good sector
 ([0,1], 0=only equity)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_F10
@@ -3188,7 +3491,7 @@ Parameter_NW10
 Average initial net worth of capital-good firm
 (>=0)
 _INIT_
-All 1 instances equal to 10000.
+All 1 instances equal to 1000.
 END_DESCRIPTION
 
 Parameter_Phi3
@@ -3264,14 +3567,14 @@ Parameter_mu1
 Mark-up in capital-good sector
 (>0)
 _INIT_
-All 1 instances equal to 0.05.
+All 1 instances equal to 0.1.
 END_DESCRIPTION
 
 Parameter_n1
 Number of periods for evaluating market share in capital-good sector
 (1-8)
 _INIT_
-All 1 instances equal to 4.
+All 1 instances equal to 8.
 END_DESCRIPTION
 
 Parameter_nu
@@ -3372,6 +3675,18 @@ Variable_JO1
 Total open job positions in capital-good sector
 END_DESCRIPTION
 
+Variable_JO11
+Open job positions of category 1 in capital-good sector
+END_DESCRIPTION
+
+Variable_JO12
+Open job positions of category 2 in capital-good sector
+END_DESCRIPTION
+
+Variable_JO13
+Open job positions of category 3 in capital-good sector
+END_DESCRIPTION
+
 Variable_L1
 Total labor employed in capital-good sector
 _INIT_
@@ -3388,6 +3703,8 @@ END_DESCRIPTION
 
 Variable_L1rd
 Total R&D labor employed in capital-good sector
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable_MC1
@@ -3430,6 +3747,10 @@ END_DESCRIPTION
 
 Variable_W1
 Total wages paid by capital-good sector
+END_DESCRIPTION
+
+Variable_X1
+Exports (machines) by firms in capital-good sector
 END_DESCRIPTION
 
 Variable_cEntry1
@@ -3673,6 +3994,10 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable__X1
+Exports (machines) of firm in capital-good sector
+END_DESCRIPTION
+
 Variable__c1
 Unit cost (1 machine) of capital-good firm
 END_DESCRIPTION
@@ -3773,7 +4098,7 @@ Parameter_Deb20ratio
 Debt-to-equity initial ratio in consumption-good sector
 ([0,1], 0=only equity)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_F20
@@ -3801,7 +4126,7 @@ Parameter_NW20
 Average initial net worth in consumption-good sector
 (>=0)
 _INIT_
-All 1 instances equal to 5000.
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_Phi1
@@ -3822,7 +4147,7 @@ Parameter_b
 Number of pay-back periods before machine scrapping
 (>1)
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 3
 END_DESCRIPTION
 
 Parameter_bChg
@@ -3830,7 +4155,7 @@ Number of pay-back periods before machine scrapping
  after regime change
 (>1)
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 3
 END_DESCRIPTION
 
 Parameter_chi
@@ -3997,7 +4322,7 @@ Parameter_mu20
 Initial mark-up in consumption-good sector
 (>0)
 _INIT_
-All 1 instances equal to 0.25
+All 1 instances equal to 0.2
 END_DESCRIPTION
 
 Parameter_mu20Chg
@@ -4005,7 +4330,7 @@ Initial mark-up in consumption-good sector
  after regime change
 (>0)
 _INIT_
-All 1 instances equal to 0.225
+All 1 instances equal to 0.2
 END_DESCRIPTION
 
 Parameter_n2
@@ -4136,6 +4461,10 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Im2
+Imports (machines) of firms in consumption-good sector
+END_DESCRIPTION
+
 Variable_Id
 Total desired (real terms) investment in consumption-good sector
 END_DESCRIPTION
@@ -4150,6 +4479,18 @@ END_DESCRIPTION
 
 Variable_JO2
 Total open job positions in consumption-good sector
+END_DESCRIPTION
+
+Variable_JO21
+Open job positions of category 1 in consumption-good sector
+END_DESCRIPTION
+
+Variable_JO22
+Open job positions of category 2 in consumption-good sector
+END_DESCRIPTION
+
+Variable_JO23
+Open job positions of category 3 in consumption-good sector
 END_DESCRIPTION
 
 Variable_K
@@ -4171,7 +4512,19 @@ Total labor employed in consumption-good sector
 END_DESCRIPTION
 
 Variable_L2d
-Total desired labor in consumption-good sector
+Total labor demand from firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_L2d1
+Total category 1 labor demand from firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_L2d2
+Total category 2 labor demand from firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_L2d3
+Total category 3 labor demand from firms in consumption-good sector
 END_DESCRIPTION
 
 Variable_MC2
@@ -4380,14 +4733,34 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_w2oAvg
+Variable_w2o1avg
 Average wage offered in consumption-good sector
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_w2oMax
+Variable_w2o2avg
+Weighted average wage offered to category 2 workers in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_w2o3avg
+Weighted average wage offered to category 3 workers in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_w2o1max
 Highest wage offered in consumption-good sector
+END_DESCRIPTION
+
+Variable_w2o2max
+Highest wage offered to category 2 workers in consumption-good sector
+END_DESCRIPTION
+
+Variable_w2o3max
+Highest wage offered to category 3 workers in consumption-good sector
 END_DESCRIPTION
 
 Variable_w2realAvg
@@ -4521,12 +4894,24 @@ Variable__EId
 Desired expansion investment of consumption-good firm
 END_DESCRIPTION
 
+Variable__Im2
+Imports (machines) of firm in consumption-good sector
+END_DESCRIPTION
+
 Variable__Inom
 investment (nominal/currency terms)
 END_DESCRIPTION
 
-Variable__JO2
-Open job positions of consumption-good firm
+Variable__JO21
+Open category 1 job positions of firm in consumption-good sector
+END_DESCRIPTION
+
+Variable__JO22
+Open category 2 job positions of firm in consumption-good sector
+END_DESCRIPTION
+
+Variable__JO23
+Open category 3 job positions of firm in consumption-good sector
 END_DESCRIPTION
 
 Variable__K
@@ -4549,8 +4934,34 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable__L2d
+Variable__L21
+Effective number of category 1 workers of firm in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__L22
+Effective number of category 2 workers of firm in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__L23
+Effective number of category 3 workers of firm in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__L2d1
 Desired labor of consumption-good firm
+END_DESCRIPTION
+
+Variable__L2d2
+Labor category 2 demand of firm in consumption-good sector
+END_DESCRIPTION
+
+Variable__L2d3
+Labor category 3 demand of firm in consumption-good sector
 END_DESCRIPTION
 
 Variable__L2vac
@@ -4758,10 +5169,22 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable__w2o
+Variable__w2o1
 Wage offered by consumption-good firm
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable__w2o2
+Wage offer to category 2 workers in queue of firm in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__w2o3
+Wage offer to category 3 workers in queue of firm in consumption-good sector
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable__w2realAvg
@@ -5063,6 +5486,10 @@ Variable_GDI
 Gross domestic income
 END_DESCRIPTION
 
+Variable_GDPdefl
+GDP price deflator
+END_DESCRIPTION
+
 Variable_Gini
 Gini index 
 Include wages, unemployment benefits and bonuses, and firm owners net cash flows
@@ -5258,6 +5685,26 @@ Object_Lab
 Labor supply statistics
 END_DESCRIPTION
 
+Variable_InAvg
+Average income of workers (including bonus & unemployment benefit)
+END_DESCRIPTION
+
+Variable_InAvgReal
+Average real income of workers (including bonus & unemployment benefit)
+END_DESCRIPTION
+
+Variable_InLogSD
+Income dispersion measured by the standard deviation of income log
+END_DESCRIPTION
+
+Variable_InMax
+Highest income (including bonus & unemployment benefit)
+END_DESCRIPTION
+
+Variable_InMin
+Lowest income (including bonus & unemployment benefit)
+END_DESCRIPTION
+
 Variable_Lent
 Entry rate of workers in labor market
 Hires over total labor supply
@@ -5266,6 +5713,18 @@ END_DESCRIPTION
 Variable_Lexit
 Exit rate of workers in labor market
 Fires plus quits over labor employed
+END_DESCRIPTION
+
+Variable_Ls1
+Category 1 labor force size
+END_DESCRIPTION
+
+Variable_Ls2
+Category 2 labor force size
+END_DESCRIPTION
+
+Variable_Ls3
+Category 3 labor force size
 END_DESCRIPTION
 
 Variable_L1ent
@@ -5281,6 +5740,18 @@ END_DESCRIPTION
 Variable_L1v
 Vacancy rate of labor in capital-good sector
 Unfilled positions over labor employed
+END_DESCRIPTION
+
+Variable_L21
+Work force of category 1 in consumption-good sector
+END_DESCRIPTION
+
+Variable_L22
+Work force category 2 in consumption-good sector
+END_DESCRIPTION
+
+Variable_L23
+Work force category 3 in consumption-good sector
 END_DESCRIPTION
 
 Variable_L2ent
@@ -5305,8 +5776,32 @@ Variable_TuAvg
 Average number of periods of unemployment
 END_DESCRIPTION
 
+Variable_U1
+Effective category 1 unemployment rate including discouraged workers
+END_DESCRIPTION
+
+Variable_U2
+Effective category 2 unemployment rate including discouraged workers
+END_DESCRIPTION
+
+Variable_U3
+Effective category 3 unemployment rate including discouraged workers
+END_DESCRIPTION
+
 Variable_V
 Labor vacancy rate
+END_DESCRIPTION
+
+Variable_V1
+Category 1 worker vacancy rate
+END_DESCRIPTION
+
+Variable_V2
+Category 2 worker vacancy rate
+END_DESCRIPTION
+
+Variable_V3
+Category 3 worker vacancy rate
 END_DESCRIPTION
 
 Variable_dw
@@ -5321,8 +5816,16 @@ Variable_w2avgLarg
 Average wage paid by largest firm in consumption-good sector
 END_DESCRIPTION
 
-Variable_w2oMin
+Variable_w2o1min
 Lowest wage offered in consumption-good sector
+END_DESCRIPTION
+
+Variable_w2o2min
+Lowest wage offered to category 2 workers in consumption-good sector
+END_DESCRIPTION
+
+Variable_w2o3min
+Lowest wage offered to category 3 workers in consumption-good sector
 END_DESCRIPTION
 
 Variable_w2realPosChg
@@ -5334,37 +5837,83 @@ Weighted average real wage paid by pre-change firms in consumption-good sector
 END_DESCRIPTION
 
 Variable_wAvgReal
-Real average income of workers
+Average real wage received by workers  (excluding bonus & unemployment benefits)
 END_DESCRIPTION
 
-Variable_wAvgRealEmp
-Real average income of employed workers
+Variable_wAvg1
+Average wage of category 1 workers  (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wAvg1real
+Average real wage of category 1 workers  (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wAvg2
+Average wage of category 2 workers  (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wAvg2real
+Average real wage of category 2 workers  (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wAvg3
+Average wage of category 3 workers  (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wAvg3real
+Average real wage of category 3 workers  (excluding bonus & unemployment benefits)
 END_DESCRIPTION
 
 Variable_wGini
-Income Gini index of workers
+Gini index of wages (excluding bonus & unemployment benefits)
 END_DESCRIPTION
 
 Variable_wLogSD
 Standard deviation of log income of workers
 END_DESCRIPTION
 
-Variable_wMax
-Highest income of workers
+Variable_wLog1sd
+Category 1 wage dispersion measured by the standard deviation of wage log
 END_DESCRIPTION
 
-Variable_wMaxEmp
-Highest income of employed workers
+Variable_wLog2sd
+Category 2 wage dispersion measured by the standard deviation of wage log
+END_DESCRIPTION
+
+Variable_wLog3sd
+Category 3 wage dispersion measured by the standard deviation of wage log
+END_DESCRIPTION
+
+Variable_wMax
+Highest wage of workers (excluding bonus & unemployment benefits)
+END_DESCRIPTION
+
+Variable_wMax1
+Highest category 1 wage of employed workers
+END_DESCRIPTION
+
+Variable_wMax2
+Highest category 2 wage of employed workers
+END_DESCRIPTION
+
+Variable_wMax3
+Highest category 3 wage of employed workers
 END_DESCRIPTION
 
 Variable_wMin
-Lowest income of workers
-Include unemployment benefits and bonuses
+Lowest wage of employed workers (excluding bonus & unemployment benefits)
 END_DESCRIPTION
 
-Variable_wMinEmp
-Lowest income of employed workers
-Exclude unemployment benefits but include bonuses
+Variable_wMin1
+Lowest category 1 wage of employed workers
+END_DESCRIPTION
+
+Variable_wMin2
+Lowest category 2 wage of employed workers
+END_DESCRIPTION
+
+Variable_wMin3
+Lowest category 3 wage of employed workers
 END_DESCRIPTION
 
 Variable_wrAvg
@@ -5406,9 +5955,8 @@ _postChg
 _A2
 _A2p
 _E
-_JO2
 _L2
-_L2d
+_L2d1
 _L2vac
 _Q2p
 _Q2pe
@@ -5425,7 +5973,7 @@ _retires2
 _s2avg
 _sT2min
 _w2avg
-_w2o
+_w2o1
 _w2realAvg
 
 END_DOCUOBSERVE
@@ -5442,7 +5990,7 @@ EQ_FILE
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 
-	VERSION: 5.1.3 - Full LSD version
+	VERSION: 5.2.0 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
 	It contains only the scheduling equations 'runCountry' and 'timeStep',
@@ -5476,6 +6024,7 @@ MODELBEGIN
 // The equation files below contains all LSD equations, organized by the
 // container object.
 
+#include "fun_KS_world.h"						// world (root) object equations
 #include "fun_KS_country.h"						// Country object equations
 #include "fun_KS_financial.h"					// Financial object equations
 #include "fun_KS_bank.h"						// Bank objects equations
@@ -5526,8 +6075,7 @@ if ( RUN == 1 )									// first run only
 #endif
 }
 
-CYCLES( root, cur, "Country" )					// scan all country objects
-	VS( cur, "initCountry" );					// initialize country
+V( "initWorld" );								// initialize world
 
 RESULT( 1 )
 
@@ -5538,6 +6086,8 @@ EQUATION( "runCountry" )
 /*
 Execute the current time-step for all existing countries
 */
+
+V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
@@ -5553,6 +6103,9 @@ computation of key variables in the correct order
 In principle, the sequence defined here is embedded in the equations, so this
 equation is supposedly unnecessary (but may produce slightly different results)
 */
+
+if ( V( "IDcnt" ) > 1 )							// countries other than first?
+	END_EQUATION( T );							// already triggered by first
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly

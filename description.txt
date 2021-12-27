@@ -4,14 +4,14 @@ Labor- and finance-augmented K+S Model (version 5.2.0)
 This version copyright by Marcelo C. Pereira.
 The original K+S code was developed by Andrea Roventini and other contributors.
 
-This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including endogenous education. There is no guarantee this version matches the results of original versions, due to the additions and the intrinsic differences between the programming approach from legacy versions.
+This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including endogenous education and international capital trading. There is no guarantee this version matches the results of original versions, due to the additions and the intrinsic differences between the programming approach from legacy versions.
 
 LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaKS/LSD
 
 
 Change log
 ==========
-v5.2.0            - initial version
+v5.2.0            - initial version based on v5.1.3
 
 
 Relevant references
@@ -34,7 +34,7 @@ The three-sector economy in the K+S model is composed by four populations of het
 
 The process of firm entry-exit is endogenous in both industrial sectors. Firms leave whenever market shares get close to zero or net assets turn negative (bankruptcy). Conversely, the (stochastic) number of entrants depends on the number of incumbents and on the prevailing financial conditions. When the sectoral liquidity-to-debt ratio is growing, new firms find it easier to enter, and vice versa. Entrant firms may finance entry through bank finance, or by issuing stock to be acquired by workers, or by mixing the two modes.
 
-The capital-good sector is the locus of endogenous innovation in the model. Capital-good firms develop new machine-embodied techniques or imitate the ones of their closer competitors in order to produce and sell more productive and cheaper machinery. On demand, they supply machine-tools to consumption-good firms, producing with labor as the only input. Firms have access to bank loans to cover their possible liquidity requirements up to a ceiling. The capital-good market is characterized by imperfect information and Schumpeterian competition driven by technological innovation. Firms signal the price and productivity of machines to their current customers as well as to a small set of potential new ones, and invest a fraction of past revenues in R&D aimed at searching for new machines or copy existing ones. Prices are set using a fixed mark-up over (labor) costs of production. 
+The capital-good sector is the locus of endogenous innovation in the model. Capital-good firms develop new machine-embodied techniques or imitate the ones of their worldwide, technologically-closer competitors in order to produce and sell more productive and cheaper machinery. On demand, they supply machine-tools to consumption-good firms in all countries, producing with labor as the only input. Firms have access to bank loans to cover their possible liquidity requirements up to a ceiling. The capital-good market is characterized by imperfect information and Schumpeterian competition driven by technological innovation. Firms signal the price and productivity of machines to their current worldwide customers as well as to a small set of potential new ones, and invest a fraction of past revenues in R&D aimed at searching for new machines or copy existing ones. Prices are set using a fixed mark-up over (labor) costs of production. 
 
 Consumption-good firms produce a single, quality-differentiated good employing machines and labor under constant returns to scale. The physical capital stock is composed by a set of machine-tool "vintages" associated with different labor productivities. Desired production is determined according to adaptive demand expectations. Given the actual inventories of the consumer good, if the current capital stock is not sufficient to produce the desired output, firms order new machines to expand their installed capacity. Machine-tool orders are paid in advance by drawing on retained past profits or, up to some limit, on bank loans. Moreover, firms replace old machines according to a payback-period rule. As new capital embed state-of-the-art technologies, the labor productivity of consumption-good firms increases over time according to the mix of (employed) vintages in the capital stock. Firms choose the capital-good suppliers comparing price and productivity of the machines they are aware of. Consumer-good prices are fixed via a variable mark-up rule over the (labor) production costs, balancing profit margins and market shares. Firms increase their mark-up rate whenever the market share is expanding and vice versa. Imperfect information is also the normal state of the consumption-good market so consumers do not instantaneously switch to the most competitive producer. Market shares evolve according to a (quasi) replicator dynamics: more competitive firms expand, while low competitiveness firms shrink, or exit the market. Firms' competitiveness is derived from individual price, unfilled demand and product quality.
 
@@ -61,6 +61,8 @@ The model come with some ready-to-use configuration files (.lsd extension), illu
 Cent_wage-Benchmark_v1.lsd = centralized wage, no worker/firm skills, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no monetary policy), fixed number of firms, no regulatory shock, close to configuration in 2010 paper (v0.1.1)
 
 Cent_wage-Baseline_v2.lsd = centralized wage, no worker/firm skills, homogeneous consumption-good, regular financial market (10 banks, variable interest rates, bank credit limits, monetary policy), fixed number of firms, no regulatory shock, close to configuration in 2015 paper (v0.2.1)
+
+Educ-Ten_skills-Free_entry-Bas_fin.lsd = two countries, worker education and tenure skills, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, regulatory shock at t=200 with pre/post-change firms competing
 
 No-skills-Fix_entry-No_fin.lsd = no worker/firm skills, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), fixed number of firms, no regulatory shock, close to configuration in 2017 paper model (Fordist regime)
 
@@ -414,9 +416,10 @@ epsilonEd = public education expenditure as share of GDP (>=0)
 kappa = overall intensity for job searching of discouraged workers (>0)
 lambda = individual for job searching intensity of discouraged workers (>0)
 omega = average number of firms employed workers apply for jobs (>0)
-omegaPreChg/omegaPosChg = avg. # job applications per worker in pre/post-change firm after regime change (>0)
+omegaPreChg/omegaPosChg = avg. # job applications per worker in pre/post-change firm (>0)
 omegaU = average number of job applications by unemployed worker (>0)
 phi/phiChg = unemployment benefit as a share of average wage (pre/post-change) (>=0)
+phi2/phi3 = wage relative premium floor due to education category (>=0)
 psi1 = share of inflation passed to wages (psi2 on 2010 paper) ([0,1])
 psi2/psi4 = elasticity of wages to aggregate/firm-level productivity growth (>=0)
 psi3 = elasticity of wages to the unemployment rate (<=0)
@@ -429,6 +432,7 @@ tauG = learning factor for workers under government-supplied training (>=0)
 tauT = tenure learning factor for employed workers (>=0)
 tauU = skills deterioration rate for unemployed workers (>=0)
 theta = share of extra capacity (slack) when hiring (>=0)
+theta2/theta3 = share of labor demand for category 2/3 workers (0<=theta2+theta3<=1)
 varthetaEd = sensitivity of education level distribution to education expenditure (>=0)
 w0min = social benefit absolute floor (subsistence) (>0)
 wCap = wage change multiple cap on offers, requests and adjustments (>=0, 0=no cap)

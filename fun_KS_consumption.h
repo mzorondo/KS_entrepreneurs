@@ -223,91 +223,45 @@ EQUATION( "hires2" )
 /*
 Number of workers hired by firms in consumption-good sector
 Process required hiring using the appropriate rule
+Updates '_hires2'
 */
 
 VS( CAPSECL1, "hires1" );						// ensure sector 1 is done
 
-v[1] = VS( PARENT, "flagHeterWage" );			// heterogeneous wages flag
-h = ( v[1] == 0 ) ? 0 : VS( PARENT, "flagHireSeq" );// firm hiring order
-v[2] = VS( LABSUPL1, "Lscale" );				// labor scaling
+i = VS( PARENT, "flagHeterWage" );				// heterogeneous wages flag
 
-// create pointer and sort wage offers list
-woLisT *offers = & V_EXTS( PARENT, countryE, firm2wo );
-order_offers( h, offers );
-
-// firms hire employees according to the selected hiring order
-i = 0;
-for ( auto itw = offers->begin( ); itw != offers->end( ); ++itw )
+// organize applications to the selected hiring order
+CYCLE( cur, "Firm2" )
 {
-	v[3] = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) :
-										 VS( PARENT, "flagWageOffer" );
+	j = VS( cur, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) :
+								VS( PARENT, "flagWageOffer" );
 
-	if ( v[1] == 0 || v[3] == 0 )				// avoid re-sorting the applics.
+	if ( i == 0 || j == 0 )						// avoid re-sorting the applics.
 	{
 		// sort firm's candidate list according to the defined strategy
-		int hOrder = VS( itw->firm, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) :
-												   VS( PARENT, "flagHireOrder2" );
-		order_applications( hOrder, & V_EXTS( itw->firm, firm2E, appl ) );
+		k = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) :
+									VS( PARENT, "flagHireOrder2" );
+		order_applications( k, & V_EXTS( cur, firm2E, appl ) );
 	}
 
-	// hire the ordered applications until queue is exhausted
-	j = ceil( VS( itw->firm, "_JO2" ) / v[2] );	// firm's jobs open (scaled)
-	h = 0;										// firm hiring counter
-	v[4] = DBL_MAX;								// minimum wage requested
-	cur = NULL;									// pointer to worker asking it
-
-	while ( j > 0 && EXEC_EXTS( itw->firm, firm2E, appl, size ) > 0 )
-	{
-		// get the candidate worker object element and a pointer to it
-		const application candidate = EXEC_EXTS( itw->firm, firm2E, appl, front );
-
-		// candidate not yet hired in this period and offered wage ok?
-		v[5] = VS( candidate.wrk, "_employed" );
-		if ( ! ( v[5] && VS( candidate.wrk, "_Te" ) == 0 ) )
-		{
-			if ( ROUND( candidate.w, itw->offer, 0.01 ) <= itw->offer )
-			{
-				// already employed? First quit current job
-				if ( v[5] )
-					quit_worker( var, candidate.wrk );
-
-				// flag hiring and set wage, employer and vintage to be used by worker
-				hire_worker( candidate.wrk, 2, itw->firm, itw->offer );
-				++i;							// scaled count hire (total)
-				++h;							// scaled count hire (firm)
-				--j;							// adjust scaled labor demand
-			}
-			else
-				if ( candidate.w < v[4] )
-				{
-					v[4] = candidate.w;
-					cur = candidate.wrk;
-				}
-		}
-
-		// remove worker from candidate queue
-		EXEC_EXTS( itw->firm, firm2E, appl, pop_front );
-	}
-
-	// try to hire at least one worker, at any wage
-	if ( j > 0 && h == 0 && cur != NULL )		// none hired but someone avail?
-	{
-		if ( VS( cur, "_employed" ) )			// quit job if needed
-			quit_worker( var, cur );
-
-		hire_worker( cur, 2, itw->firm, v[4] );	// pay requested wage
-		++i;
-		++h;
-	}
-
-	WRITES( itw->firm, "_hires2", h * v[2] );	// update hires count for firm
-	EXEC_EXTS( itw->firm, firm2E, appl, clear );// clear application queue
+	WRITES( cur, "_hires2", 0 );				// zero hires count for firm
 }
 
-offers->clear( );								// clear offers set
+v[0] = 0;
+if ( VS( PARENT, "flagEduc" ) > 0 )				// education enabled?
+{
+	v[0] += hire_workers( var, THIS, 3 );		// hire upper categories workers
+	v[0] += hire_workers( var, THIS, 2 );
+}
+
+v[0] += hire_workers( var, THIS, 1 );			// hire category 1 workers
+
+CYCLE( cur, "Firm2" )
+	EXEC_EXTS( cur, firm2E, appl, clear );		// clear application queues
+
 RECALC( "quits2" );								// force update of industry quits
 
-RESULT( i * v[2] )
+RESULT( v[0] )
 
 
 EQUATION( "sV2avg" )
@@ -471,6 +425,13 @@ Number of firms in consumption-good sector
 RESULT( COUNT( "Firm2" ) )
 
 
+EQUATION( "Im2" )
+/*
+Imports (machines) of firms in consumption-good sector
+*/
+RESULT( SUM( "_Im2" ) )
+
+
 EQUATION( "Id" )
 /*
 Total desired investment in terms of output capacity (real terms)
@@ -497,7 +458,28 @@ EQUATION( "JO2" )
 /*
 Open job positions in consumption-good sector
 */
-RESULT( SUM( "_JO2" ) )
+RESULT( V( "JO21" ) + V( "JO22" ) + V( "JO23" ) )
+
+
+EQUATION( "JO21" )
+/*
+Open job positions of category 1 in consumption-good sector
+*/
+RESULT( SUM( "_JO21" ) )
+
+
+EQUATION( "JO22" )
+/*
+Open job positions of category 2 in consumption-good sector
+*/
+RESULT( SUM( "_JO22" ) )
+
+
+EQUATION( "JO23" )
+/*
+Open job positions of category 3 in consumption-good sector
+*/
+RESULT( SUM( "_JO23" ) )
 
 
 EQUATION( "K" )
@@ -524,7 +506,7 @@ RESULT( SUM( "_Knom" ) )
 
 EQUATION( "L2" )
 /*
-Work force (labor) size employed by consumption-good sector
+Work force (labor) size in consumption-good sector
 */
 RESULT( SUM( "_L2" ) )
 
@@ -532,9 +514,29 @@ RESULT( SUM( "_L2" ) )
 EQUATION( "L2d" )
 /*
 Total labor demand from firms in consumption-good sector
-Includes R&D labor
 */
-RESULT( SUM( "_L2d" ) )
+RESULT( V( "L2d1" ) + V( "L2d2" ) + V( "L2d3" ) )
+
+
+EQUATION( "L2d1" )
+/*
+Total category 1 labor demand from firms in consumption-good sector
+*/
+RESULT( SUM( "_L2d1" ) )
+
+
+EQUATION( "L2d2" )
+/*
+Total category 2 labor demand from firms in consumption-good sector
+*/
+RESULT( SUM( "_L2d2" ) )
+
+
+EQUATION( "L2d3" )
+/*
+Total category 3 labor demand from firms in consumption-good sector
+*/
+RESULT( SUM( "_L2d3" ) )
 
 
 EQUATION( "N" )
@@ -816,19 +818,49 @@ v[1] = WHTAVE( "_w2avg", "_L2" );
 RESULT( v[1] > 0 ? v[1] / V( "L2" ) : CURRENT )
 
 
-EQUATION( "w2oAvg" )
+EQUATION( "w2o1avg" )
 /*
-Weighted average wage offered by firms in consumption-good sector
+Weighted average wage offered to category 1 workers in consumption-good sector
 */
-v[1] = WHTAVE( "_w2o", "_L2d" );
-RESULT( v[1] > 0 ? v[1] / V( "L2d" ) : CURRENT )
+v[1] = WHTAVE( "_w2o1", "_L2d1" );
+RESULT( v[1] > 0 ? v[1] / V( "L2d1" ) : CURRENT )
 
 
-EQUATION( "w2oMax" )
+EQUATION( "w2o2avg" )
 /*
-Highest wage offered by a firm in consumption-good sector
+Weighted average wage offered to category 2 workers in consumption-good sector
 */
-RESULT( MAX( "_w2o" ) )
+v[1] = WHTAVE( "_w2o2", "_L2d2" );
+RESULT( v[1] > 0 ? v[1] / V( "L2d2" ) : CURRENT )
+
+
+EQUATION( "w2o3avg" )
+/*
+Weighted average wage offered to category 3 workers in consumption-good sector
+*/
+v[1] = WHTAVE( "_w2o3", "_L2d3" );
+RESULT( v[1] > 0 ? v[1] / V( "L2d3" ) : CURRENT )
+
+
+EQUATION( "w2o1max" )
+/*
+Highest wage offered to category 1 workers in consumption-good sector
+*/
+RESULT( MAX( "_w2o1" ) )
+
+
+EQUATION( "w2o2max" )
+/*
+Highest wage offered to category 2 workers in consumption-good sector
+*/
+RESULT( MAX( "_w2o2" ) )
+
+
+EQUATION( "w2o3max" )
+/*
+Highest wage offered to category 3 workers in consumption-good sector
+*/
+RESULT( MAX( "_w2o3" ) )
 
 
 EQUATION( "w2realAvg" )

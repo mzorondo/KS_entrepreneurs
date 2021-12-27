@@ -18,7 +18,7 @@ Nominal (monetary terms) desired aggregated consumption
 
 // workers' net income after taxes
 // wages and unemployment bonuses this period and past period bonuses+dividends
-v[0] = VS( LABSUPL0, "W" ) + V( "G" ) + VLS( LABSUPL0, "Bon", 1 ) - 
+v[0] = VS( LABSUPL0, "W" ) + V( "G" ) + VLS( LABSUPL0, "Bon", 1 ) -
 	   VS( LABSUPL0, "TaxW" ) + VL( "Div", 1 ) - V( "TaxDiv" );
 
 // handle accumulated forced savings from the past
@@ -71,10 +71,12 @@ if ( i < 2 )									// work-or-die + min
 else
 	v[0] = v[2] * VS( LABSUPL0, "wU" );			// pay unemployment benefit
 
-v[0] += VS( LABSUPL0, "Gtrain" );				// worker training cost
+// general education and worker training expediture
+v[0] += VS( LABSUPL0, "Ged" ) + VS( LABSUPL0, "Gtrain" );
 
 if ( i == 1 )
-	v[0] += ( 1 + V( "gG" ) ) * ( CURRENT - VLS( LABSUPL0, "Gtrain", 1 ) );
+	v[0] += ( 1 + V( "gG" ) ) * ( CURRENT - VLS( LABSUPL0, "Ged", 1 ) -
+								  VLS( LABSUPL0, "Gtrain", 1 ) );
 
 if ( v[3] > 0 )
 {
@@ -243,6 +245,13 @@ Total taxes paid on dividends
 RESULT( V( "flagTax" ) >= 2 ? VL( "Div", 1 ) * V( "tr" ) : 0 )
 
 
+EQUATION( "Xnet" )
+/*
+Net exports (exports - imports)
+*/
+RESULT( VS( CAPSECL0, "X1" ) - VS( CONSECL0, "Im2" ) )
+
+
 EQUATION( "cEntry" )
 /*
 Cost (new equity) of firm entries in both industrial sectors
@@ -279,13 +288,16 @@ EQUATION( "entryExit" )
 Perform the entry and exit process in all sectors
 */
 
-// ensure aggregates depending on firm objects are computed
-UPDATE;											// country variables
-UPDATES( FINSECL0 );							// financial sector variables
-UPDATES( LABSUPL0 );							// labor-supply variables
-UPDATES( MACSTAL0 );							// statistics-only variables
-UPDATES( SECSTAL0 );
-UPDATES( LABSTAL0 );
+// ensure aggregates depending on firm objects are computed in all countries
+CYCLES( WORLDL0, cur, "Country" )
+{
+	UPDATES( cur );									// country variables
+	UPDATES( V_EXTS( cur, countryE, finSec ) );		// financial sector variables
+	UPDATES( V_EXTS( cur, countryE, labSup ) );		// labor-supply variables
+	UPDATES( V_EXTS( cur, countryE, macSta ) );		// statistics-only variables
+	UPDATES( V_EXTS( cur, countryE, secSta ) );
+	UPDATES( V_EXTS( cur, countryE, labSta ) );
+}
 
 v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 
@@ -361,7 +373,7 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 			WRITES( cur, "_postChg", 1 );		// set all firms as post-change
 	}
 
-	LOG( "\n Regime changed (t=%g)", T );
+	LOG( "\n Regime changed (t=%g) at country %g", T, V( "IDcnt" ) );
 	PARAMETER;									// no more evaluate this eq.
 	v[0] = 1;
 }
@@ -379,6 +391,8 @@ Initialize the K+S country object. It is run only once per country.
 */
 
 PARAMETER;										// execute only once per country
+
+WRITE( "IDcnt", INCRS( PARENT, "last_IDcnt", 1 ) );// new country ID
 
 // create the new country as an extension to current 'Country' object
 ADDEXT_INIT( countryE );
@@ -456,8 +470,12 @@ double m2 = VS( cur2, "m2" );					// output factor in sector 2
 double mu1 = VS( cur1, "mu1" );					// mark-up in sector 1
 double mu20 = VS( cur2, "mu20" );				// initial mark-up in sector 2
 double phi = VS( cur4, "phi" );					// unemployment benefit rate
+double phi2 = VS( cur4, "phi2" );				// secondary educ. wage premium
+double phi3 = VS( cur4, "phi3" );				// tertiary educ. wage premium
 double rT = VS( cur3, "rT" );					// prime rate target
 double tauB = VS( cur3, "tauB" );				// minimum capital adequacy rate
+double theta2 = VS( cur4, "theta2" );			// secondary educ. labor share
+double theta3 = VS( cur4, "theta3" );			// tertiary educ. labor share
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 int B = VS( cur3, "B" );						// number of banks
 int F10 = VS( cur1, "F10" );					// initial firms in sector 1
@@ -466,20 +484,26 @@ int F2max = VS( cur2, "F2max" );				// max firms in sector 2
 int Ls0 = VS( cur4, "Ls0" );					// initial labor supply
 int Tc = VS( cur4, "Tc" );						// work-contract term
 int Tr = VS( cur4, "Tr" );						// work-life duration
+int flagWorkerLBU = V( "flagWorkerLBU" );		// worker learning-by-use mode
+int flagEduc = V( "flagEduc" );					// education mode
 
+double w2o2avg = flagEduc ? ( 1 + phi2 ) * INIWAGE : 0;// initial offered wages
+double w2o3avg = flagEduc ? ( 1 + phi3 ) * w2o2avg : 0;
+double w0 = flagEduc == 0 ? INIWAGE : ( 1 - theta2 - theta3 ) * INIWAGE +
+			theta2 * w2o2avg + theta3 * w2o3avg;// initial average wage
 double Btau0 = ( 1 + mu1 ) * INIPROD /			// initial productivity in sec. 1
 			   ( m1 * m2 * VS( cur2, "b" ) );
-double c10 = INIWAGE / ( Btau0 * m1 );			// initial cost in sector 1
-double c20 = INIWAGE / INIPROD;					// initial cost in sector 2
+double c10 = w0 / ( Btau0 * m1 );				// initial cost in sector 1
+double c20 = w0 / INIPROD;						// initial cost in sector 2
 double p10 = ( 1 + mu1 ) * c10;					// initial price sector 1
 double p20 = ( 1 + mu20 ) * c20;				// initial price sector 2
 double trW = V( "flagTax" ) > 0 ? V( "tr" ) : 0;// tax rate on wages
-double K0 = Ls0 * INIWAGE / p20;				// full employment K required
+double K0 = Ls0 * w0 / p20;						// full employment K required
 double D10 = K0 / ( m2 * eta );					// initial demand for sector 1
 double RD0 = VS( cur1, "nu" ) * D10 * p10;		// initial R&D expense
-double D20 = ( ( D10 * c10 + RD0 ) * ( 1 - phi - trW ) + Ls0 * INIWAGE * phi ) /
+double D20 = ( ( D10 * c10 + RD0 ) * ( 1 - phi - trW ) + Ls0 * w0 * phi ) /
 			 ( mu20 + phi + trW ) * c20;		// initial demand for sector 2
-double Ld10 = RD0 / INIWAGE + D10 / ( Btau0 * m1 );// initial labor demand sec. 1
+double Ld10 = RD0 / w0 + D10 / ( Btau0 * m1 );	// initial labor demand sec. 1
 double Ld20 = D20 / INIPROD;					// initial labor demand sector 2
 double A0 = ( D10 * p10 + D20 * p20 ) / ( Ld10 + Ld20 );// initial prod.
 double Eavg0 = ( VS( cur2, "omega1" ) + VS( cur2, "omega2" ) +
@@ -489,9 +513,9 @@ double rD = rT * ( 1 - VS( cur3, "muD" ) );		// initial interest on deposits
 double rDeb = rT * ( 1 + VS( cur3, "muDeb" ) );	// initial interest on debt
 double rRes = rT * ( 1 - VS( cur3, "muRes" ) );	// initial interest on reserves
 double G0 = V( "gG" ) * Ls0;					// initial public spending
-double sV0 = ( V( "flagWorkerLBU" ) == 0 || V( "flagWorkerLBU" ) == 2 ) ?
+double sV0 = ( flagWorkerLBU == 0 || flagWorkerLBU == 2 ) ?
 			 INISKILL : VS( cur4, "sigma" );	// initial vintage skills
-double wRes = phi * INIWAGE;					// initial reservation wage
+double wRes = phi * w0;							// initial reservation wage
 
 // reserve space for country-level non-initialized vectors
 EXEC_EXT( countryE, firm2ptr, reserve, F2max );	// sector 2 firm objects
@@ -513,14 +537,16 @@ WRITELS( cur1, "F1", F10, -1 );
 WRITELS( cur1, "PPI", p10, -1 );
 WRITELS( cur1, "p1avg", p10, -1 );
 WRITELS( cur1, "sT1min", INISKILL, -1 );
-WRITELS( cur1, "w1avg", INIWAGE, -1 );
+WRITELS( cur1, "w1avg", w0, -1 );
 WRITELS( cur2, "CPI", p20, -1 );
 WRITELS( cur2, "Eavg", Eavg0, -1 );
 WRITELS( cur2, "F2", F20, -1 );
 WRITELS( cur2, "c2", c20, -1 );
 WRITELS( cur2, "oldVint", 1, -1 );
-WRITELS( cur2, "w2avg", INIWAGE, -1 );
-WRITELS( cur2, "w2oAvg", INIWAGE, -1 );
+WRITELS( cur2, "w2avg", w0, -1 );
+WRITELS( cur2, "w2o1avg", INIWAGE, -1 );
+WRITELS( cur2, "w2o2avg", w2o2avg, -1 );
+WRITELS( cur2, "w2o3avg", w2o3avg, -1 );
 WRITELS( cur3, "r", rT, -1 );
 WRITELS( cur3, "rBonds", rBonds, -1 );
 WRITELS( cur3, "rD", rD, -1 );
@@ -530,9 +556,8 @@ WRITELS( cur4, "Ls", Ls0, -1 );
 WRITELS( cur4, "sAvg", sV0, -1 );
 WRITELS( cur4, "sTavg", INISKILL, -1 );
 WRITELS( cur4, "sTmin", INISKILL, -1 );
-WRITELS( cur4, "wAvg", INIWAGE, -1 );
-WRITELS( cur4, "wAvgEmp", INIWAGE, -1 );
-WRITELS( cur4, "wCent", INIWAGE, -1 );
+WRITELS( cur4, "wAvg", w0, -1 );
+WRITELS( cur4, "wCent", w0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
 
 // create banks' objects and set initial values
@@ -566,6 +591,7 @@ CYCLES( cur4, cur, "Worker" )
 	v[1] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
 
 	ADDHOOKS( cur, WORKERHK );					// add worker hooks
+	set_education( cur );						// draw education
 
 	WRITES( cur, "_ID", k );
 	WRITES( cur, "_Tc", Tc );

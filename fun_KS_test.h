@@ -11,7 +11,6 @@
 #define TEST1FILE "firms1.csv"					// names of test files on disk
 #define TEST2FILE "firms2.csv"
 
-#define SFCTHRD 1e-4							// threshold for SFC detection
 #define TOL	0.1									// general error tolerance
 
 /*========================= COUNTRY-LEVEL TESTS ==============================*/
@@ -32,6 +31,8 @@ double NW1 = VS( CAPSECL1, "NW1" );				// bank deposits
 double S1 = VS( CAPSECL1, "S1" );				// sales
 double Tax1 = VS( CAPSECL1, "Tax1" );			// taxes
 double W1 = VS( CAPSECL1, "W1" );				// wages
+double X1 = VS( CAPSECL1, "X1" );				// exports
+double S1d = S1 - X1;							// domestic sales
 double cEntry1_1 = VLS( CAPSECL1, "cEntry1", 1 );// new equity
 double cExit1_1 = VLS( CAPSECL1, "cExit1", 1 );	// liquidation payouts
 double dDeb1 = Deb1 - VLS( CAPSECL1, "Deb1", 1 );// change in debt/loans
@@ -45,7 +46,9 @@ double Bon2_1 = VLS( CONSECL1, "Bon2", 1 );		// worker bonuses
 double Deb2 = VS( CONSECL1, "Deb2" );			// bank debt/loans
 double Div2_1 = VLS( CONSECL1, "Div2", 1 );		// dividends
 double Eq2 = VS( CONSECL1, "Eq2" );				// equity
+double Im2 = VS( CONSECL1, "Im2" );				// imports (investment)
 double Inom = VS( CONSECL1, "Inom" );			// investment (nominal terms)
+double InomD = Inom - Im2;						// domestic investment
 double Knom = VS( CONSECL1, "Knom" );			// capital (nominal terms)
 double NW2 = VS( CONSECL1, "NW2" );				// bank deposits
 double S2 = VS( CONSECL1, "S2" );				// sales
@@ -76,6 +79,7 @@ double ExRes = VS( FINSECL1, "ExRes" );			// bank excess reserves
 double ExRes_1 = VLS( FINSECL1, "ExRes", 1 );
 double Gbail = VS( FINSECL1, "Gbail" );			// government bail-out funds
 double Gbail_1 = VLS( FINSECL1, "Gbail", 1 );
+double IntRes = VS( FINSECL1, "IntRes" );		// int'l reserves
 double Loans = VS( FINSECL1, "Loans" );			// bank loans
 double LoansCB = VS( FINSECL1, "LoansCB" );		// central liquidity loans
 double LoansCB_1 = VLS( FINSECL1, "LoansCB", 1 );
@@ -89,6 +93,7 @@ double dBondsCB = BondsCB - BondsCB_1;			// change in bonds (c.b.)
 double dDepo = Depo - Depo_1;					// change in deposits
 double dDepoG = DepoG - DepoG_1;				// change in gov. deposits c.b.
 double dExRes = ExRes - ExRes_1;				// change in excess reserves
+double dIntRes = IntRes - VLS( FINSECL1, "IntRes", 1 );// change in int. reserves
 double dLoans = Loans - VLS( FINSECL1, "Loans", 1 );// change in loans
 double dLoansCB = LoansCB - LoansCB_1;			// change in c.b. loans
 double dMB = dLoans - dDepo;					// change in monetary base
@@ -114,13 +119,29 @@ double cEntry_1 = VLS( PARENT, "cEntry", 1 );	// total new equity
 double cExit_1 = VLS( PARENT, "cExit", 1 );		// total liquidation payouts
 double dSavAcc = SavAcc - SavAcc_1;				// change in deposits
 
-// matrices data matrices - country/government
+// matrices data - country/government
 double C = VS( PARENT, "C" );					// consumption
 double Deb = VS( PARENT, "Deb" );				// government debt (total bonds)
 double Deb_1 = VLS( PARENT, "Deb", 1 );
 double G = VS( PARENT, "G" );					// government expenditure
 double Tax = VS( PARENT, "Tax" );				// government income (taxes)
 double dDeb = Deb - Deb_1;						// change in debt (bond) stock
+
+// matrices data - foreign firms
+double Im2f = 0;								// imports of foreign s. 2 firms
+double X1f = 0;									// exports of foreign s. 1 firms
+if ( COUNTS( WORLDL1, "Country" ) > 2 )			// more than 2 countries
+{
+	Im2f = X1;									// simply use data available
+	X1f = Im2;
+}
+else
+	CYCLES( WORLDL1, cur, "Country" )			// handle up to two country case
+		if ( cur != PARENT )					// ignore this country
+		{
+			Im2f += VS( V_EXTS( cur, countryE, conSec ), "Im2" );
+			X1f += VS( V_EXTS( cur, countryE, capSec ), "X1" );
+		}
 
 // balance-sheet row sums (accounting identities)
 double Equities = + Eq - Eq1 - Eq2;
@@ -132,27 +153,32 @@ double ExReserves = + ExRes - ExRes;
 double LiqFacilities = - LoansCB + LoansCB;
 double GovBonds = + BondsB + BondsCB - Deb;
 double GovDepo = - DepoG + DepoG;
+double IntReserves = - IntRes + IntRes;
 
 v[1] = abs( Equities ) + abs( Deposits ) + abs( BankLoans ) +
 	   abs( CreditMoney ) + abs( Reserves ) + abs( ExReserves ) +
-	   abs( LiqFacilities ) + abs( GovBonds ) + abs( GovDepo );
+	   abs( LiqFacilities ) + abs( GovBonds ) + abs( GovDepo ) +
+	   abs( IntReserves );
 
 // balance-sheet column sums (balance/net worth)
 double Bal = + SavAcc + Eq;
 double Bal1 = + NW1 - Deb1 - Eq1;
 double Bal2 = + Knom + NW2 - Deb2 - Eq2;
 double BalB = - Depo + Loans + MB + Res + ExRes - LoansCB + BondsB;
-double BalCB = - MB - Res - ExRes + LoansCB + BondsCB - DepoG;
+double BalCB = - MB - Res - ExRes + LoansCB + BondsCB - DepoG - IntRes;
 double BalG = - Deb + DepoG;
+double BalW = + IntRes;
 
-v[2] = - Bal - Bal1 - Bal2 - BalB - BalCB - BalG + Knom;
+v[2] = - Bal - Bal1 - Bal2 - BalB - BalCB - BalG - BalW + Knom;
 
 // transaction-flow matrix row sums (accounting identities)
 double Consumption = - C + S2;
-double Investment = + S1 - Inom;
+double Investment = + S1d - InomD;
 double GovExpend = + G - G;
 double Wages = + W - W1 - W2;
 double Taxes = - TaxW - TaxDiv - Tax1 - Tax2 - TaxB + Tax;
+double Imports = - Im2 + X1f;
+double Exports = + X1 - Im2f;
 double Profits = - netPi1 + netPi1 - netPi2 + netPi2 - netPiB + netPiB;
 double Bonuses = + Bon_1 - Bon2_1;
 double Dividends = + Div_1 - Div1_1 - Div2_1 - DivB_1;
@@ -178,32 +204,35 @@ double ExResChg = - dExRes + dExRes;
 double LiqFacChg = + dLoansCB - dLoansCB;
 double BondChg = - dBondsB - dBondsCB + dDeb;
 double GovDepoChg = + dDepoG - dDepoG;
+double IntResChg = - dIntRes + dIntRes;
 
 v[3] = abs( Consumption ) + abs( Investment ) + abs( GovExpend ) + abs( Wages ) +
-	   abs( Taxes ) + abs( Profits ) + abs( Bonuses ) + abs( Dividends ) +
-	   abs( NewEquity ) + abs( LiqEquity ) + abs( BadDebt ) + abs( Bailout ) +
-	   abs( CBprofit ) + abs( DepoIntrst ) + abs( LoanIntrst ) + abs( ResIntrst ) +
-	   abs( LiqFacIntrst ) + abs( BondIntrst ) + abs( GovDepoIntrst ) +
-	   abs( DepoChg ) + abs( LoanChg ) + abs( MBchg ) + abs( ResChg ) +
-	   abs( ExResChg ) + abs( LiqFacChg ) + abs( BondChg ) + abs( GovDepoChg );
+	   abs( Imports ) + abs( Exports ) + abs( Taxes ) + abs( Profits ) +
+	   abs( Bonuses ) + abs( Dividends ) + abs( NewEquity ) + abs( LiqEquity ) +
+	   abs( BadDebt ) + abs( Bailout ) + abs( CBprofit ) + abs( DepoIntrst ) +
+	   abs( LoanIntrst ) + abs( ResIntrst ) + abs( LiqFacIntrst ) +
+	   abs( BondIntrst ) + abs( GovDepoIntrst ) + abs( DepoChg ) +
+	   abs( LoanChg ) + abs( MBchg ) + abs( ResChg ) + abs( ExResChg ) +
+	   abs( LiqFacChg ) + abs( BondChg ) + abs( GovDepoChg ) + abs( IntResChg );
 
 // capital transaction sub-matrix column sums (net lending)
 double workersNL = - C + G + W - TaxW - TaxDiv + Bon_1 + Div_1 - cEntry_1
 				   + cExit_1 + rD_1 * SavAcc_1;
 double firms1nl = + netPi1 - Div1_1 + cEntry1_1 - cExit1_1 + BadDeb1_1;
-double firms2nl = - Inom + netPi2 - Bon2_1 - Div2_1 + cEntry2_1 - cExit2_1
-				  + BadDeb2_1;
+double firms2nl = - InomD - Im2 + netPi2 - Bon2_1 - Div2_1 + cEntry2_1
+				  - cExit2_1 + BadDeb2_1;
 double banksNL = + netPiB - DivB_1 + Gbail;
 double cBankNL = - PiCB - Gbail + Gbail_1 - rRes_1 * Res_1 + r_1 * LoansCB_1
 				 + rBonds_1 * BondsCB_1 - rRes_1 * DepoG_1;
 double govtNL = - G + Tax + PiCB - Gbail_1 - rBonds_1 * Deb_1
 				+ rRes_1 * DepoG_1;
+double foreignNL = + X1f - Im2f;
 
-v[4] = workersNL + firms1nl + firms2nl + banksNL + cBankNL + govtNL;
+v[4] = workersNL + firms1nl + firms2nl + banksNL + cBankNL + govtNL + foreignNL;
 
 // transaction-flow matrix column sums (net flows/changes in stocks)
 double workers = + workersNL - dSavAcc;
-double firms1c = + S1 - W1 - Tax1 - netPi1 + iD1 - i1;
+double firms1c = + S1d - W1 - Tax1 + X1 - netPi1 + iD1 - i1;
 double firms1k = + firms1nl - dNW1 + dDeb1;
 double firms2c = + S2 - W2 - Tax2 - netPi2 + iD2 - i2;
 double firms2k = + firms2nl - dNW2 + dDeb2;
@@ -211,11 +240,14 @@ double banksC = - TaxB - netPiB - BadDeb_1 - iDb + iB + rRes_1 * Res_1
 				- r_1 * LoansCB_1 + rBonds_1 * BondsB_1;
 double banksK = + banksNL + dDepo - dLoans + dMB - dRes - dExRes + dLoansCB
 				- dBondsB;
-double cBank = + cBankNL - dMB + dRes + dExRes - dLoansCB - dBondsCB + dDepoG;
+double cBank = + cBankNL - dMB + dRes + dExRes - dLoansCB - dBondsCB + dDepoG
+			   - dIntRes;
 double govt = + govtNL + dDeb - dDepoG;
+double foreign = + foreignNL + dIntRes;
 
 v[5] = abs( workers ) + abs( firms1c ) + abs( firms1k ) + abs( firms2c ) +
-	   abs( firms2k ) + abs( banksC ) + abs( banksK ) + abs( cBank ) + abs( govt );
+	   abs( firms2k ) + abs( banksC ) + abs( banksK ) + abs( cBank ) +
+	   abs( govt ) + abs( foreign );
 
 v[6] = VS( PARENT, "GDPnom" );					// reference for % of GDP results
 
@@ -257,7 +289,8 @@ Set the time range in 'testCtIni' and 'testCtEnd'
 */
 
 if ( T == 1 )
-	PLOG( "\n Optional statistics being computed in object 'Stats'" );
+	PLOG( "\n Optional statistics being computed in object 'Stats' for country %g",
+		  VS( PARENT, "IDcnt" ) );
 
 v[1] = V( "testCtIni" );
 v[2] = V( "testCtEnd" );
@@ -381,7 +414,12 @@ check_error( Deb / GDPnom > 100 * TOL, "EXPLOSIVE-DEBT", 0, & errors );
 
 // SFC check
 RECALC( "testSFC" );
-if ( V( "testSFC" ) > TOL )
+if ( V( "testSFC" ) > 0 )
+	++errors;
+
+// trade balances check
+RECALC( "testTBw" );
+if ( VS( WORLDL1, "testTBw" ) > 0 )
 	++errors;
 
 errorsTot += errors;
@@ -790,19 +828,42 @@ double sVavg = VS( LABSUPL1, "sVavg" );
 double sVsd = VS( LABSUPL1, "sVsd" );
 double searchProb = VS( LABSUPL1, "searchProb" );
 double wAvg = VS( LABSUPL1, "wAvg" );
-double wAvgEmp = VS( LABSUPL1, "wAvgEmp" );
 double wCent = VS( LABSUPL1, "wCent" );
-double wLogSDemp = VS( LABSUPL1, "wLogSDemp" );
 
+double InAvg = VS( LABSTAL1, "InAvg" );
+double InAvgReal = VS( LABSTAL1, "InAvgReal" );
+double InLogSD = VS( LABSTAL1, "InLogSD" );
+double InMax = VS( LABSTAL1, "InMax" );
+double InMin = VS( LABSTAL1, "InMin" );
 double TuAvg = VS( LABSTAL1, "TuAvg" );
+double U1 = VS( LABSTAL1, "U1" );
+double U2 = VS( LABSTAL1, "U2" );
+double U3 = VS( LABSTAL1, "U3" );
 double Vac = VS( LABSTAL1, "V" );
 double part = VS( LABSTAL1, "part" );
-double w2oMin = VS( LABSTAL1, "w2oMin" );
+double w2o1min = VS( LABSTAL1, "w2o1min" );
+double w2o2min = VS( LABSTAL1, "w2o2min" );
+double w2o3min = VS( LABSTAL1, "w2o3min" );
+double wAvg1 = VS( LABSTAL1, "wAvg1" );
+double wAvg2 = VS( LABSTAL1, "wAvg2" );
+double wAvg3 = VS( LABSTAL1, "wAvg3" );
 double wAvgReal = VS( LABSTAL1, "wAvgReal" );
+double wAvg1real = VS( LABSTAL1, "wAvg1real" );
+double wAvg2real = VS( LABSTAL1, "wAvg2real" );
+double wAvg3real = VS( LABSTAL1, "wAvg3real" );
 double wGini = VS( LABSTAL1, "wGini" );
 double wLogSD = VS( LABSTAL1, "wLogSD" );
+double wLog1sd = VS( LABSTAL1, "wLog1sd" );
+double wLog2sd = VS( LABSTAL1, "wLog2sd" );
+double wLog3sd = VS( LABSTAL1, "wLog3sd" );
 double wMax = VS( LABSTAL1, "wMax" );
+double wMax1 = VS( LABSTAL1, "wMax1" );
+double wMax2 = VS( LABSTAL1, "wMax2" );
+double wMax3 = VS( LABSTAL1, "wMax3" );
 double wMin = VS( LABSTAL1, "wMin" );
+double wMin1 = VS( LABSTAL1, "wMin1" );
+double wMin2 = VS( LABSTAL1, "wMin2" );
+double wMin3 = VS( LABSTAL1, "wMin3" );
 double wrAvg = VS( LABSTAL1, "wrAvg" );
 double wrLogSD = VS( LABSTAL1, "wrLogSD" );
 double wsAvg = VS( LABSTAL1, "wsAvg" );
@@ -830,17 +891,22 @@ double L2 = VS( CONSECL1, "L2" );
 double W2 = VS( CONSECL1, "W2" );
 double quits2 = VS( CONSECL1, "quits2" );
 double retires2 = VS( CONSECL1, "retires2" );
-double w2oMax = VS( CONSECL1, "w2oMax" );
+double w2o1max = VS( CONSECL1, "w2o1max" );
+double w2o2max = VS( CONSECL1, "w2o2max" );
+double w2o3max = VS( CONSECL1, "w2o3max" );
 
 v[12] = SUMS( CONSECL1, "_L2" );
 
-double nonNeg[ ] = { Bon, Gtrain, Ltrain, TaxW, TeAvg, U, Ue, Us, W, sTsd, sVsd, 
-					 wAvg, wLogSDemp, wMinPol, wU, Vac, wLogSD, wMax, wMin, 
-					 wrLogSD, wsLogSD, w2oMin, L1, W1, quits1, retires1, Bon2, 
-					 L2, W2, quits2, retires2, TuAvg };
-double posit[ ] = { L, Ls, appl, sAvg, sTavg, sTmax, sTmin, sVavg, searchProb,
-					wAvgEmp, wCent, wMinPol, wU, part, w2oMax, wAvgReal, wGini,
-					wrAvg, wsAvg };
+double nonNeg[ ] = { Bon, Bon2, Gtrain, InLogSD, InMax, InMin, L1, L2, Ltrain,
+					 TaxW, TeAvg, TuAvg, sTsd, U, Ue, Us, U1, U2, U3, Vac, W,
+					 W1, W2, quits1, quits2, retires1, retires2, sTavg, sTmax,
+					 sVavg, sVsd, wAvg2, wAvg3, wAvg2real, wAvg3real, wLogSD,
+					 wLog1sd, wLog2sd, wLog3sd, wMax, wMax1, wMax2, wMax3, wMin,
+					 wMin1, wMin2, wMin3, wMinPol, wU, wrLogSD, wsLogSD, w2o2max,
+					 w2o3max, w2o1min, w2o2min, w2o2min };
+double posit[ ] = { InAvg, InAvgReal, L, Ls, appl, part, sAvg,
+					sTmin, searchProb, wAvg, wAvg1, wAvgReal, wAvg1real,
+					wCent, wGini, wMinPol, wU, wrAvg, wsAvg, w2o1max };
 double finite[ ] = { dUeB };
 
 dblVecT all ( nonNeg, END_ARR( nonNeg ) );
@@ -899,14 +965,14 @@ check_error( sTerr.size( ) > 0, "EXCESS-SKILL-WORKERS", sTerr.size( ), & errors 
 check_error( VintErr.size( ) > 0, "EXCESS-SKILL-WORKERS", VintErr.size( ), & errors );
 
 // wages
-LOG( "\n   + wAvg=%.2g wAvgEmp=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g",
-	 wAvg, wAvgEmp, wMin, wMax, wrAvg, wsAvg );
+LOG( "\n   + InAvg=%.2g wAvg=%.2g wMin=%.2g wMax=%.2g wrAvg=%.2g wsAvg=%.2g",
+	 InAvg, wAvg, wMin, wMax, wrAvg, wsAvg );
 
 check_error( W1 + W2 + Bon2 > ( 1 + TOL ) * ( v[6] + v[9] ) ||
 			 round( W ) != round( W1 + W2 ) || round( Bon ) != round( Bon2 ),
 			 "INCONSISTENT-PAYROLL", 0, & errors );
 
-check_error( wAvg > wAvgEmp || wrAvg < wsAvg || W <= TaxW,
+check_error( wAvg + Bon / L < InAvg || wrAvg < wsAvg || W <= TaxW,
 			 "INCONSISTENT-WAGES", 0, & errors );
 
 check_error( wChgErr.size( ) > 0, "LARGE-WAGE-CHANGE", wChgErr.size( ), & errors );
@@ -1003,6 +1069,9 @@ double Div1 = VS( CAPSECL1, "Div1" );
 double Eq1 = VS( CAPSECL1, "Eq1" );
 double F1 = VS( CAPSECL1, "F1" );
 double JO1 = VS( CAPSECL1, "JO1" );
+double JO11 = VS( CAPSECL1, "JO11" );
+double JO12 = VS( CAPSECL1, "JO12" );
+double JO13 = VS( CAPSECL1, "JO13" );
 double L1 = VS( CAPSECL1, "L1" );
 double L1d = VS( CAPSECL1, "L1d" );
 double L1dRD = VS( CAPSECL1, "L1dRD" );
@@ -1047,10 +1116,10 @@ double HP1 = VS( SECSTAL1, "HP1" );
 double RD = VS( SECSTAL1, "RD" );
 double age1avg = VS( SECSTAL1, "age1avg" );
 
-double nonNeg[ ] = { CD1, CD1c, CS1, D1, Deb1, Div1, Eq1, JO1, L1, L1d, L1dRD,
-					 L1rd, Q1, Q1e, S1, Tax1, W1, cEntry1, cExit1, fires1,
-					 hires1, i1, iD1, imi, inn, quits1, retires1, HH1, HP1, RD,
-					 age1avg };
+double nonNeg[ ] = { CD1, CD1c, CS1, D1, Deb1, Div1, Eq1, JO1, JO11, JO12, JO13,
+					 L1, L1d, L1dRD, L1rd, Q1, Q1e, S1, Tax1, W1, cEntry1,
+					 cExit1, fires1, hires1, i1, iD1, imi, inn, quits1, retires1,
+					 HH1, HP1, RD, age1avg };
 double posit[ ] = { A1, F1, PPI, p1avg, sT1min, w1avg };
 double finite[ ] = { NW1, entry1exit, Pi1 };
 
@@ -1083,8 +1152,9 @@ check_error( floor( Q1e ) > Q1 || floor( Q1 ) > D1,
 LOG( "\n   ^ JO1=%g L1d=%g L1=%g L1rd=%g ret1=%g quit1=%g fire1=%g hire1=%g",
 	 JO1, L1d, L1, L1rd, retires1, quits1, fires1, hires1 );
 
-check_error( ceil( L1dRD ) < L1rd || floor( L1rd ) > L1 || ceil( L1d ) < JO1 ||
-			 floor( L1 ) > Ls || ceil( L1 ) < v[5] || ceil( L1rd ) < v[6] ||
+check_error( JO1 != JO11 + JO12 + JO13 || ceil( L1dRD ) < L1rd ||
+			 floor( L1rd ) > L1 || ceil( L1d ) < JO1 || floor( L1 ) > Ls ||
+			 ceil( L1 ) < v[5] || ceil( L1rd ) < v[6] ||
 			 hires1 > ( 1 + TOL ) * ( L1d + quits1 + retires1 ),
 			 "INCONSISTENT-LABOR", 0, & errors );
 
@@ -1160,6 +1230,7 @@ if ( T == v[1] )
 double Lscale = VS( LABSUPL1, "Lscale" );		// labor scaling factor
 double mu20 = VS( CONSECL1, "mu20" );			// initial mark-up
 double wCap = VS( LABSUPL1, "wCap" );			// wage cap
+int flagEduc = VS( PARENT, "flagEduc" );		// education enabled?
 
 objVecT B2err, D2err, Kerr, L2err, Q2err, W2err,// vectors to save error firms
 		c2err, mu2err, sfcCerr, sfcKerr, w2oErr;
@@ -1171,8 +1242,6 @@ k = v[4] = v[5] = 0;							// accumulators
 
 v[10] = v[11] = v[12] = v[13] = v[14] = v[15] = v[16] = 0;
 v[20] = v[21] = v[22] = v[23] = 0;
-
-
 
 CYCLES( CONSECL1, cur, "Firm2" )
 {
@@ -1212,8 +1281,12 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	if ( VS( cur, "_mu2" ) < mu20 / 5 || VS( cur, "_mu2" ) > mu20 * 5 )
 		mu2err.push_back( cur );
 
-	if ( VS( cur, "_w2o" ) == VLS( cur, "_w2o", 1 ) * wCap ||
-		 VS( cur, "_w2o" ) == VLS( cur, "_w2o", 1 ) / wCap )
+	if ( VS( cur, "_w2o1" ) > VLS( cur, "_w2o1", 1 ) * wCap ||
+		 VS( cur, "_w2o1" ) < VLS( cur, "_w2o1", 1 ) / wCap || ( flagEduc &&
+		 ( VS( cur, "_w2o2" ) > VLS( cur, "_w2o2", 1 ) * wCap ||
+		   VS( cur, "_w2o2" ) < VLS( cur, "_w2o2", 1 ) / wCap ||
+		   VS( cur, "_w2o3" ) > VLS( cur, "_w2o3", 1 ) * wCap ||
+		   VS( cur, "_w2o3" ) < VLS( cur, "_w2o3", 1 ) / wCap ) ) )
 		 w2oErr.push_back( cur );
 
 	if ( abs( + VS( cur, "_S2" ) - VS( cur, "_W2" ) - VS( cur, "_Tax2" )
@@ -1249,6 +1322,9 @@ double Id = VS( CONSECL1, "Id" );
 double Inom = VS( CONSECL1, "Inom" );
 double Ireal = VS( CONSECL1, "Ireal" );
 double JO2 = VS( CONSECL1, "JO2" );
+double JO21 = VS( CONSECL1, "JO21" );
+double JO22 = VS( CONSECL1, "JO22" );
+double JO23 = VS( CONSECL1, "JO23" );
 double K = VS( CONSECL1, "K" );
 double Kd = VS( CONSECL1, "Kd" );
 double Knom = VS( CONSECL1, "Knom" );
@@ -1292,8 +1368,12 @@ double quits2 = VS( CONSECL1, "quits2" );
 double retires2 = VS( CONSECL1, "retires2" );
 double sV2avg = VS( CONSECL1, "sV2avg" );
 double w2avg = VS( CONSECL1, "w2avg" );
-double w2oAvg = VS( CONSECL1, "w2oAvg" );
-double w2oMax = VS( CONSECL1, "w2oMax" );
+double w2o1avg = VS( CONSECL1, "w2o1avg" );
+double w2o2avg = VS( CONSECL1, "w2o2avg" );
+double w2o3avg = VS( CONSECL1, "w2o3avg" );
+double w2o1max = VS( CONSECL1, "w2o1max" );
+double w2o2max = VS( CONSECL1, "w2o2max" );
+double w2o3max = VS( CONSECL1, "w2o3max" );
 double w2realAvg = VS( CONSECL1, "w2realAvg" );
 
 double Bon2_1 = VLS( CONSECL1, "Bon2", 1 );
@@ -1317,12 +1397,13 @@ double noWrk2 = VS( SECSTAL1, "noWrk2" );
 double s2avg = VS( SECSTAL1, "s2avg" );
 
 double nonNeg[ ] = { Bon2, CD2, CD2c, CS2, CPI, CI, D2, D2d, D2e, Deb2, Div2,
-					 EI, Eq2, Id, Inom, Ireal, JO2, K, Kavb, Kd, Knom, L2,
-					 L2d, N, Q2, Q2d, Q2e, Q2p, Q2u, SI, S2, Tax2, W2, cEntry2,
-					 cExit2, fires2, hires2, i2, iD2, quits2, retires2, l2avg, 
-					 l2max, l2min, HH2, HP2, noWrk2 };
-double posit[ ] = { A2, A2p, Eavg, F2, oldVint, p2avg, p2max, p2min, q2avg, 
-					q2max, q2min, s2avg, sV2avg, w2avg, w2oAvg, w2oMax,
+					 EI, Eq2, Id, Inom, Ireal, JO2, JO21, JO22, JO23, K, Kavb,
+					 Kd, Knom, L2, L2d, N, Q2, Q2d, Q2e, Q2p, Q2u, SI, S2, Tax2,
+					 W2, cEntry2, cExit2, fires2, hires2, i2, iD2, quits2,
+					 retires2, l2avg, l2max, l2min, HH2, HP2, noWrk2, w2o2avg,
+					 w2o3avg, w2o2max, w2o3max };
+double posit[ ] = { A2, A2p, Eavg, F2, oldVint, p2avg, p2max, p2min, q2avg,
+					q2max, q2min, s2avg, sV2avg, w2avg, w2o1avg, w2o1max,
 					w2realAvg, age2avg, mu2avg };
 double finite[ ] = { NW2, dCPI, entry2exit, Pi2, Pi2rateAvg };
 
@@ -1377,7 +1458,8 @@ check_error( Q2err.size( ) > 0, "NO-PROD-FIRMS", Q2err.size( ), & errors );
 LOG( "\n   & JO2=%g L2d=%g L2=%g ret2=%g quit2=%g fire2=%g hire2=%g",
 	 JO2, L2d, L2, retires2, quits2, fires2, hires2 );
 
-check_error( ceil( L2d ) < JO2 || floor( L2 ) > Ls ||
+check_error( JO2 != JO21 + JO22 + JO23 || ceil( L2d ) < JO2 ||
+			 floor( L2 ) > Ls ||
 			 hires2 > ( 1 + TOL ) * ( L2d + quits2 + retires2 ),
 			 "INCONSISTENT-LABOR", 0, & errors );
 
@@ -1708,6 +1790,7 @@ double iota = VS( CONSECL1, "iota" );			// production slack
 double m2 = VS( CONSECL1, "m2" );				// machine scale
 double mu20 = VS( CONSECL1, "mu20" );			// initial mark-up
 double wCap = VS( LABSUPL1, "wCap" );			// wage cap
+int flagEduc = VS( PARENT, "flagEduc" );		// education enabled?
 
 int errors = 0;									// error counter
 CYCLES( CONSECL1, cur, "Firm2" )
@@ -1816,11 +1899,15 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _EId = VS( cur, "_EId" );
 	double _Eq2 = VS( cur, "_Eq2" );
 	double _Inom = VS( cur, "_Inom" );
-	double _JO2 = VS( cur, "_JO2" );
+	double _JO21 = VS( cur, "_JO21" );
+	double _JO22 = VS( cur, "_JO22" );
+	double _JO23 = VS( cur, "_JO23" );
 	double _K = VS( cur, "_K" );
 	double _Kd = VS( cur, "_Kd" );
 	double _Knom = VS( cur, "_Knom" );
-	double _L2d = VS( cur, "_L2d" );
+	double _L2d1 = VS( cur, "_L2d1" );
+	double _L2d2 = VS( cur, "_L2d2" );
+	double _L2d3 = VS( cur, "_L2d3" );
 	double _L2vac = VS( cur, "_L2vac" );
 	double _N = VS( cur, "_N" );
 	double _NW2 = VS( cur, "_NW2" );
@@ -1855,7 +1942,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _sT2min = VS( cur, "_sT2min" );
 	double _t2ent = VS( cur, "_t2ent" );
 	double _w2avg = VS( cur, "_w2avg" );
-	double _w2o = VS( cur, "_w2o" );
+	double _w2o1 = VS( cur, "_w2o1" );
+	double _w2o2 = VS( cur, "_w2o2" );
+	double _w2o3 = VS( cur, "_w2o3" );
 	double _w2realAvg = VS( cur, "_w2realAvg" );
 
 	double _Bon2_1 = VLS( cur, "_Bon2", 1 );
@@ -1864,17 +1953,20 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double _Kavb = VLS( cur, "_K", 1 );
 	double _N_1 = VLS( cur, "_N", 1 );
 	double _NW2_1 = VLS( cur, "_NW2", 1 );
-	double _w2oPast = VLS( cur, "_w2o", 1 );
+	double _w2o1_1 = VLS( cur, "_w2o1", 1 );
+	double _w2o2_1 = VLS( cur, "_w2o2", 1 );
+	double _w2o3_1 = VLS( cur, "_w2o3", 1 );
 	double __pVint = ( cur1 != NULL && VS( cur1, "__tVint" ) == T ) ?
 					VS( cur1, "__pVint" ) : 0;
 
 	double nonNeg[ ] = { _A2, _A2p, _Bon2, _CD2, _CD2c, _CI, _CS2, _D2, _D2d,
 						 _D2e, _Deb2, _Deb2max, _Div2, _E, _EI, _EId, _Eq2,
-						 _JO2, _K, _Kavb, _Kd, _L2, _L2d, _L2vac, _N, _Q2, _Q2d,
-						 _Q2e, _Q2p, _Q2pe, _Q2u, _RS2, _S2, _SI, _SId, _Tax2,
-						 _W2, _c2, _c2e, _f2, _fires2, _hires2, _i2, _iD2, _l2,
-						 _life2cycle, _s2avg, _sT2min, __pVint, _qc2, _quits2,
-						 _retires2, _t2ent, _w2avg, _w2o, _w2realAvg };
+						 _JO21, _JO22, _JO23, _K, _Kavb, _Kd, _L2, _L2d1, _L2d2,
+						 _L2d3, _L2vac, _N, _Q2, _Q2d, _Q2e, _Q2p, _Q2pe, _Q2u,
+						 _RS2, _S2, _SI, _SId, _Tax2, _W2, _c2, _c2e, _f2,
+						 _fires2, _hires2, _i2, _iD2, _l2, _life2cycle, _s2avg,
+						 _sT2min, __pVint, _qc2, _quits2, _retires2, _t2ent,
+						 _w2avg, _w2o1, _w2o2, _w2o3, _w2realAvg };
 	double posit[ ] = { _mu2, _p2, _q2 };
 	double finite[ ] = { _NW2, _Pi2 };
 
@@ -1928,9 +2020,10 @@ CYCLES( CONSECL1, cur, "Firm2" )
 				 "INCONSISTENT-CAPITAL", 0, & errors );
 
 	LOG( "\n   # D2e=%g Q2d=%g Q2=%g Q2e=%g L2d=%g L2=%g c2=%.2g s2avg=%.2g",
-		 round( _D2e ), _Q2d, _Q2, round( _Q2e ), _L2d, _L2, _c2, _s2avg );
+		 round( _D2e ), _Q2d, _Q2, round( _Q2e ), _L2d1 + _L2d2 + _L2d3, _L2,
+		 _c2, _s2avg );
 	fprintf( firms2, ",%g,%g,%g,%g,%g,%g,%g,%g",
-		 _D2e, _Q2d, _Q2, _Q2e, _L2d, _L2, _c2, _s2avg );
+		 _D2e, _Q2d, _Q2, _Q2e, _L2d1 + _L2d2 + _L2d3, _L2, _c2, _s2avg );
 
 	check_error( ( _Q2d > 0 &&
 				 floor( _Q2d ) > ceil( ( 1 + iota ) * _D2e - _N_1 ) ) ||
@@ -1940,7 +2033,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	check_error( QvintErr.size( ) > 0,
 				 "INVALID-PROD-VINT", QvintErr.size( ), & errors );
 
-	check_error( _L2d > 0 && _L2 == 0, "NO-WORKER", 0, & errors );
+	check_error( _L2d1 + _L2d2 + _L2d3 > 0 && _L2 == 0, "NO-WORKER", 0, & errors );
 
 	check_error( v[9] > _L2 || v[9] > v[20], "INCONSISTENT-WORKER", 0, & errors );
 
@@ -1957,7 +2050,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 							   v[11] / v[9] > _s2avg * ( 1 + TOL ) ),
 				 "INCONSISTENT-SKILLS", 0, & errors );
 
-	check_error( _w2o == _w2oPast * wCap || _w2o == _w2oPast / wCap,
+	check_error( _w2o1 > _w2o1_1 * wCap || _w2o1 < _w2o1_1 / wCap || ( flagEduc &&
+				 ( _w2o2 > _w2o2_1 * wCap || _w2o2 < _w2o2_1 / wCap ||
+				   _w2o3 > _w2o3_1 * wCap || _w2o3 < _w2o3_1 / wCap ) ),
 				 "LARGE-WAGE-OFFER-CHANGE", 0, & errors );
 
 	check_error( round( v[10] ) != round( v[14] ),

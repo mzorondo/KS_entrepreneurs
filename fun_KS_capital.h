@@ -13,6 +13,7 @@
 EQUATION( "JO1" )
 /*
 Open job positions in capital-good sector
+Also updates 'JO11', 'JO12', 'JO13'
 */
 
 v[1] = VS( LABSUPL1, "Ls" );					// available labor force
@@ -30,7 +31,27 @@ v[3] -= v[2];									// labor used in production
 if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 	v[3] *= max( ( v[1] - v[2] ) / ( v[3] + v[4] ), 1 - V( "L1shortMax" ) );
 
-RESULT( max( ceil( v[2] + v[3] - v[5] ), 0 ) )	// hires scaled and rounded up
+v[0] = max( ceil( v[2] + v[3] - v[5] ), 0 );	// hires scaled and rounded up
+
+if ( VS( PARENT, "flagEduc" ) == 0 )			// no education?
+{
+	v[7] = v[0];								// category 1 jobs only
+	v[8] = v[9] = 0;
+}
+else
+{
+	v[6] = min( v[2] - VL( "L1rd", 1 ), v[0] );	// R&D jobs open (approx.)
+	v[8] = max( ceil( VS( LABSUPL1, "theta2" ) * ( v[0] - v[6] ) ), 0 );
+	v[9] = max( ceil( v[6] + VS( LABSUPL1, "theta3" ) * ( v[0] - v[6] ) ), 0 );
+	v[7] = max( v[0] - v[8] - v[9], 0 );		// cat. 1 jobs open is residual
+	v[0] = min( v[7] + v[8] + v[9], v[3] );		// prevent rounding errors
+}
+
+WRITE( "JO11", v[7] );
+WRITE( "JO12", v[8] );
+WRITE( "JO13", v[9] );
+
+RESULT( v[0] )
 
 
 EQUATION( "MC1" )
@@ -49,7 +70,9 @@ firms are deleted, so all active firms in period are considered
 Also updates 'F1', 'cEntry1', 'cExit1', 'exit1', 'entry1', 'exit1fail'
 */
 
-VS( CONSECL1, "K" );							// ensure canceled orders acct'd
+CYCLES( GRANDPARENT, cur, "Country" )			// in all countries
+	VS( V_EXTS( cur, countryE, conSec ), "K" );	// ensure canceled orders acct'd
+
 UPDATE;											// ensure aggregates are computed
 
 double MC1 = V( "MC1" );						// market conditions in sector 1
@@ -154,6 +177,8 @@ WRITE( "exit1", ( double ) j / F1 );
 WRITE( "entry1", ( double ) k / F1 );
 WRITES( SECSTAL1, "exit1fail", v[6] / F1 );
 RECALCS( FINSECL1, "BadDeb1" );					// update bad debt after exits
+RECALCS( WORLDL1, "FkW" );						// world firms after entry/exits
+UPDATES( WORLDL1 );								// force saving recalculated
 
 V( "f1rescale" );								// redistribute entrant m.s.
 INIT_TSEARCHT( "Firm1", i );					// prepare turbo search indexing
@@ -223,63 +248,61 @@ V( "fires1" );									// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
 VS( LABSUPL1, "appl" );							// and applications are done
 
-v[1] = VS( LABSUPL1, "Lscale" );				// labor scaling
+// split open positions between R&D and production (scaled figures)
+v[4] = VS( LABSUPL1, "Lscale" );				// labor scaling
+v[1] = ceil( V( "JO11" ) / v[4] );				// scaled cat. open 1 jobs
+v[21] = VS( CONSECL1, "w2o1max" );				// cat. 1 top wage offered
 
-j = ceil( V( "JO1" ) / v[1] );					// scaled open jobs in sector 1
-appLisT *appl = & V_EXTS( PARENT, countryE, firm1appl );
-												// pointer to applications pool
-// get current top wage offered
-v[2] = VS( CONSECL1, "w2oMax" );
-
-// sort sector 1 candidate list according to the defined mode
-order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
-
-// hire the ordered applications until queue is exhausted
-i = 0;											// counter to hired workers
-v[3] = DBL_MAX;									// minimum wage requested
-cur = NULL;										// pointer to worker asking it
-
-while ( j > 0 && appl->size( ) > 0 )
+if ( VS( PARENT, "flagEduc" ) == 0 )
 {
-	// get the candidate worker object element and a pointer to it
-	const application candidate = appl->front( );
-
-	// offered wage ok (ignore very small differences)?
-	if ( ROUND( candidate.w, v[2], 0.01 ) <= v[2] )
-	{
-		// already employed? First quit current job
-		if ( VS( candidate.wrk, "_employed" ) )
-			quit_worker( var, candidate.wrk );
-
-		// flag hiring and set wage, employer and vintage to be used by worker
-		hire_worker( candidate.wrk, 1, THIS, v[2] );// set firm, vintage & wage
-		++i;									// scaled count hire
-		--j;									// adjust scaled labor demand
-	}
-	else
-		if ( candidate.w < v[3] )
-		{
-			v[3] = candidate.w;
-			cur = candidate.wrk;
-		}
-
-	// remove worker from candidate queue
-	appl->pop_front();
+	k = 1;										// just category 1 to hire
+	v[2] = v[3] = 0;							// no category 2 & 3 workers
+}
+else
+{
+	k = 3;										// 3 categories to hire
+	v[2] = ceil( V( "JO12" ) / v[4] );			// scaled cat. 2 open jobs
+	v[3] = ceil( V( "JO13" ) / v[4] );			// scaled cat. 3 open jobs
+	v[22] = VS( CONSECL1, "w2o2max" );			// cat. 2/3 top wages offered
+	v[23] = VS( CONSECL1, "w2o3max" );
 }
 
-// try to hire at least one worker, at any wage
-if ( j > 0 && i == 0 && cur != NULL )			// none hired but someone avail?
-{
-	if ( VS( cur, "_employed" ) )				// quit job if needed
-		quit_worker( var, cur );
+// sort sector 1 candidate list according to the defined mode
+appLisT *appl = & V_EXTS( PARENT, countryE, firm1appl );
+order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
 
-	hire_worker( cur, 1, THIS, v[3] );			// pay requested wage
-	++i;
+for ( h = 0, j = k; j >= 1; --j )				// all categories, reverse order
+{
+	// hire the ordered applications until queue is exhausted for category
+	i = 0;										// hired workers in category
+	auto ita = appl->begin( );					// first application
+
+	while ( v[ j ] - i > 0 && ita != appl->end( ) )
+		if ( VS( ita->wrk, "_cat" ) != j )
+			++ita;								// ignore other worker categories
+		else
+		{
+			// offered wage ok (ignore very small differences)?
+			if ( ROUND( ita->w, v[ 20 + j ], 0.01 ) <= v[ 20 + j ] )
+			{
+				// flag hiring and set wage & employer of worker
+				hire_worker( var, ita->wrk, 1, THIS, v[ 20 + j ] );
+				++i;							// scaled count hire (category)
+			}
+
+			ita = appl->erase( ita );			// remove worker from list
+		}
+
+	// adjust lower categories demand to account for unfilled positions
+	if ( v[ j ] - i > 0 && j > 1 )
+		v[ j - 1 ] += v[ j ] - i;
+
+	h += i;										// total hired in sector
 }
 
 appl->clear( );									// clear job application queue
 
-RESULT( i * v[1] )
+RESULT( h * v[4] )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -466,6 +489,13 @@ CYCLE( cur, "Wrk1" )
 RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
 
+EQUATION( "X1" )
+/*
+Exports (machines) by firms in capital-good sector
+*/
+RESULT( SUM( "_X1" ) )
+
+
 EQUATION( "dA1b" )
 /*
 Notional productivity (bounded) rate of change in capital-good sector
@@ -630,6 +660,24 @@ RESULT( v[0] )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "JO11", "JO1" )
+/*
+Open job positions of category 1 in capital-good sector
+Updated in 'JO1'
+*/
+
+EQUATION_DUMMY( "JO12", "JO1" )
+/*
+Open job positions of category 2 in capital-good sector
+Updated in 'JO1'
+*/
+
+EQUATION_DUMMY( "JO13", "JO1" )
+/*
+Open job positions of category 3 in capital-good sector
+Updated in 'JO1'
+*/
 
 EQUATION_DUMMY( "cEntry1", "" )
 /*

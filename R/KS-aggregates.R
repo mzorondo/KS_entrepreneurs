@@ -11,8 +11,10 @@
 #******************************************************************
 
 folder    <- "data"                 # data files folder
-baseName  <- "Sim"                  # data files base name (same as .lsd file)
-nExp      <- 2                      # number of experiments
+baseName  <- "Sim1"                  # data files base name (same as .lsd file)
+nExp      <- 2                      # number of experiments/countries
+mCnt      <- TRUE                  # experiments from multiple countries?
+nCnt      <- 1                      # country to use (require mCnt = FALSE)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
 mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
@@ -21,25 +23,28 @@ bootR     <- 999                    # bootstrap replicates (bootCI != NULL)
 bootCI    <- NULL                   # bootstrap confidence interval method (SLOW)
                                     # (NULL (no bootstrap), "basic", or "bca")
 
-expVal <- c( "Fordist", "Competitive" )   # case parameter values
+expVal <- c( "Fordist", "Competitive" )   # experiment names
+cntVal <- c( "Country 1", "Country 2" )   # country names
 
 firmTypes = c( "Pre-change firms", "Post-change firms" )
 
 # Aggregated variables to use
-logVars <- c( "Creal", "GDPreal", "GDPnom", "G", "Gbail", "Tax", "Deb", "Def",
-              "DefP", "dN", "Ireal", "EI", "A", "A1", "A2", "S1", "S2", "Deb1",
-              "Deb2", "NWb", "NW1", "NW2", "W1", "W2", "wAvgReal", "BadDeb",
-              "TC", "Loans", "CD", "CS", "A2preChg", "A2posChg", "Bon2",
-              "Gtrain", "w2realPreChg","w2realPosChg" )
-aggrVars <- append( logVars, c( "dGDP", "dCPI", "dA", "dw", "CPI", "Q2u",
-                                "F1", "F2", "entry1", "entry2", "entry1exit",
-                                "entry2exit", "exit1", "exit2", "exit1fail",
-                                "exit2fail", "imi", "inn", "HH1", "HH2",
-                                "mu2avg", "U", "V", "r", "Bda", "Bfail",
-                                "DebGDP", "DefGDP", "DefPgdp", "A2sdPreChg",
-                                "A2sdPosChg", "Lent", "Lexit", "TeAvg", "Ue",
-                                "f2posChg", "part", "q2avg", "q2preChg",
-                                "q2posChg", "sTavg", "sVavg", "wGini", "wLogSD" ) )
+logVars <- c( "A", "A1", "A2", "A2preChg", "A2posChg", "BadDeb", "Bon2", "CD",
+              "CS", "Creal", "Deb", "Deb1", "Deb2", "Def", "DefP", "EI", "G",
+              "Gbail", "Ged", "Gtrain", "GDPreal", "GDPnom", "Im2", "Ireal",
+              "Loans", "NWb", "NW1", "NW2", "S1", "S2", "TC", "Tax", "W1", "W2",
+              "Xnet", "X1", "dN", "wAvgReal", "wAvg1real", "wAvg2real",
+              "wAvg3real", "w2realPreChg", "w2realPosChg" )
+aggrVars <- append( logVars, c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail",
+                                "CPI", "DebGDP", "DefGDP", "DefPgdp", "F1", "F2",
+                                "Gini", "HH1", "HH2", "Lent", "Lexit", "Q2u",
+                                "TeAvg", "U", "U1", "U2", "U3", "Ue", "V", "V1",
+                                "V2", "V3", "dA", "dCPI", "dGDP", "dw", "entry1",
+                                "entry2", "entry1exit", "entry2exit", "exit1",
+                                "exit2", "exit1fail", "exit2fail", "f2posChg",
+                                "imi", "inn", "mu2avg", "part", "q2avg",
+                                "q2preChg", "q2posChg", "r", "sTavg", "sVavg",
+                                "wGini", "wLogSD" ) )
 
 
 # ==== Process LSD result files ====
@@ -54,15 +59,20 @@ source( "KS-support-functions.R" )
 
 # Function to read one experiment data (to be parallelized)
 readExp <- function( exper ) {
-  if( nExp > 1 )
+  if( ! mCnt && nExp > 1 ) {
     myFiles <- list.files.lsd( folder, paste0( baseName, exper ) )
-  else
+    inst <- nCnt
+  } else {
     myFiles <- list.files.lsd( folder, baseName )
+    inst <- exper
+  }
 
   cat( "Data files: ", myFiles, "\n" )
 
   # Read data from text files and format it as a 3D array with labels
-  mc <- read.3d.lsd( myFiles, aggrVars, skip = iniDrop, nrows = nKeep, nnodes = 1 )
+  mc <- read.3d.lsd( myFiles, aggrVars, instance = inst, skip = iniDrop,
+                     nrows = nKeep, nnodes = 1 )
+  colnames( mc ) <- name.var.lsd( colnames( mc ) )
 
   # Get dimensions information
   nTsteps <- dim( mc )[ 1 ]              # number of time steps
@@ -188,14 +198,25 @@ if( repName == "" )
 
 # Generate fancy labels & build labels list legend
 legends <- vector( )
-legendList <- "Experiments: "
+
+if( ! mCnt ) {
+  legendList <- "Experiments: "
+  itemList <- "Case"
+} else {
+  expVal <- cntVal
+  legendList <- "Countries: "
+  itemList <- "Country"
+}
+
 for( k in 1 : nExp ) {
   if( is.na( expVal[ k ] ) || expVal[ k ] == "" )
-    legends[ k ] <- paste( "Case", k )
+    legends[ k ] <- paste( itemList, k )
   else
     legends[ k ] <- expVal[ k ]
+
   if( k != 1 )
     legendList <- paste0( legendList, ",  " )
+
   legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
 }
 

@@ -619,131 +619,25 @@ WRITE_HOOK( SUPPL, cur3 );						// pointer to current brochure
 RESULT( i )
 
 
-EQUATION( "_w2o" )
+EQUATION( "_w2o1" )
 /*
-Wage offer to workers in queue of firm in consumption-good sector
+Wage offer to category 1 workers in queue of firm in consumption-good sector
 */
+RESULT( wage_offer( THIS, 1 ) )
 
-if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
-{
-	v[0] = VS( LABSUPL2, "wCent" );				// single wage centrally defined
-	goto end_offer;
-}
 
-h = V( "_life2cycle" );							// firm status
-k = V( "_postChg" ) ? VS( GRANDPARENT, "flagWageOfferChg" ) :
-					  VS( GRANDPARENT, "flagWageOffer" );
+EQUATION( "_w2o2" )
+/*
+Wage offer to category 2 workers in queue of firm in consumption-good sector
+*/
+RESULT( wage_offer( THIS, 2 ) )
 
-if ( k == 0 )									// wage premium mode?
-{
-	if ( h == 0 )								// if entrant
-		v[0] = VLS( PARENT, "w2oAvg", 1 );		// use market average as base
-	else
-		v[0] = CURRENT;
 
-	switch ( ( int ) VS( GRANDPARENT, "flagWagePremium" ) )
-	{											// define wage premium type
-		case 0:									// no premium
-		default:
-			break;
-
-		case 1:									// indexed premium (WP1)
-			v[1] = VS( LABSUPL2, "psi1" );		// inflation adjust. parameter
-			v[2] = VS( LABSUPL2, "psi2" );		// general prod. adjust. param.
-			v[3] = VS( LABSUPL2, "psi3" );		// unemploym. adjust. parameter
-			v[4] = VS( LABSUPL2, "psi4" );		// firm prod. adjust. parameter
-			v[11] = VS( LABSUPL2, "psi5" );		// firm vacancy booster param.
-			v[5] = VLS( PARENT, "dCPIb", 1 );	// inflation variation
-			v[6] = VLS( GRANDPARENT, "dAb", 1 );// general productivity var.
-			v[7] = VLS( LABSUPL2, "dUeB", 1 );	// unemployment variation
-			v[12] = VL( "_L2vac", 1 );			// previous vacancy rate
-
-			// notional productivity variation (firm), consider entrants
-			v[8] = ( h == 0 ) ? 0 : VL( "_dA2b", 1 );
-
-			// make sure total productivity effect is bounded to 1
-			if ( ( v[2] + v[4] ) > 1 )
-				v[2] = max( 1 - v[4], 0 );		// adjust general prod. effect
-
-			v[0] *= 1 + v[1] * v[5] + v[2] * v[6] + v[3] * v[7] +
-					v[4] * v[8] + v[11] * v[12];
-			break;
-
-		case 2:									// endogenous mechanism (WP2)
-			v[9] = VLS( PARENT, "w2oAvg", 1 );
-			if ( v[0] != 0 )					// valid  offer last period?
-				v[0] *= 1 + max( v[9] / v[0] - 1, 0 );
-			else								// no: use market average
-				v[0] = VLS( PARENT, "w2oAvg", 1 );
-	}
-}
-else
-{												// lowest wage mode
-	VS( LABSUPL2, "appl" );						// ensure applications are done
-	j = ceil( ( V( "_L2d" ) - VL( "_L2", 1 ) ) * // number of workers (scaled)
-			  ( 1 + VS( LABSUPL2, "theta" ) ) / VS( LABSUPL2, "Lscale" ) );
-	j = max( j, 1 );							// minimum one worker for calc.
-
-	// sort firm's candidate list according to the defined strategy
-	int hOrder = V( "_postChg" ) ? VS( GRANDPARENT, "flagHireOrder2Chg" ) :
-								   VS( GRANDPARENT, "flagHireOrder2" );
-	order_applications( hOrder, & V_EXT( firm2E, appl ) );
-
-	// search applications set (increasing wage requests) for enough workers
-	i = 0;										// workers counter
-	v[0] = 0;									// highest wage found
-	appLisT::iterator its;
-	CYCLE_EXT( its, firm2E, appl )				// run over enough applications
-	{
-		if ( its->w > v[0] )					// new high wage request?
-			v[0] = its->w;						// i-th worker wage
-
-		if ( ++i >= j )
-			break;								// stop when enough workers
-	}
-
-	if ( v[0] == 0 )							// no worker in queue
-		v[0] = CURRENT;							// keep current offer
-}
-
-// check for abnormal change
-v[13] = VS( LABSUPL2, "wCap" );					// wage cap multiplier
-if ( h > 0 && v[13] > 0 )
-{
-	v[14] = v[0] / CURRENT;						// calculate multiple
-	v[15] = v[14] < 1 ? 1 / v[14] : v[14];
-	if ( v[15] > v[13] )						// explosive change?
-	{
-		v[16] = v[0];
-		v[0] = v[14] < 1 ? CURRENT / v[13] : CURRENT * v[13];
-	}
-}
-
-// check if non-entrant firm is able to pay wage
-if ( h > 0 )
-{
-	v[10] = VL( "_p2", 1 ) * VL( "_A2", 1 );
-												// max wage for minimum markup
-	if ( v[10] > 0 && v[0] > v[10] )			// over max?
-		v[0] = v[10];
-	else
-		if ( v[10] <= 0 )						// max can't be calculated?
-			v[0] = min( v[0], CURRENT );		// limit to current
-}
-
-// under unemployment benefit or minimum wage? Adjust if necessary
-v[0] = max( v[0], max( VS( LABSUPL2, "wU" ), VS( LABSUPL2, "wMinPol" ) ) );
-
-end_offer:
-
-// save offer in global offers set
-wageOffer woData;
-woData.offer = v[0];
-woData.workers = VL( "_L2", 1 );
-woData.firm = THIS;
-EXEC_EXTS( GRANDPARENT, countryE, firm2wo, push_back, woData );
-
-RESULT( v[0] )
+EQUATION( "_w2o3" )
+/*
+Wage offer to category 3 workers in queue of firm in consumption-good sector
+*/
+RESULT( wage_offer( THIS, 3 ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -752,6 +646,8 @@ EQUATION( "_CI" )
 /*
 Canceled investment of firm in consumption-good sector
 */
+
+V( "_supplier" );								// ensure new supplier is set
 
 cur = HOOK( SUPPL );							// pointer to current supplier
 VS( PARENTS( SHOOKS( cur ) ), "_Q1e" );			// make sure supplier produced
@@ -792,6 +688,20 @@ VS( PARENT, "CPI" );							// ensure m.s. updated
 RESULT( V( "_f2" ) * VS( PARENT, "D2d" ) )
 
 
+EQUATION( "_Im2" )
+/*
+Imports (machines) of firm in consumption-good sector
+*/
+
+k = VS( GRANDPARENT, "IDcnt" );					// firm country
+v[0] = V( "_Inom" );							// investment in period
+
+if ( v[0] > 0 && CNT( VS( HOOK( TOPVINT ), "__IDvint" ) ) == k )// same country?
+	v[0] = 0;									// ignore domestic investment
+
+RESULT( v[0] )
+
+
 EQUATION( "_Inom" )
 /*
 Investment (nominal/currency terms) of firm in consumption-good sector
@@ -809,17 +719,25 @@ else
 RESULT( v[0] )
 
 
-EQUATION( "_JO2" )
+EQUATION( "_JO21" )
 /*
-Open job positions for a firm in consumption-good sector
+Open category 1 job positions of firm in consumption-good sector
 */
+RESULT( open_positions( THIS, 1 ) )
 
-VS( CAPSECL2, "hires1" );						// ensure sector 1 is done
-V( "_fires2" );									// and fires are also done
 
-v[1] = V( "_L2d" ) - COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" );
+EQUATION( "_JO22" )
+/*
+Open category 2 job positions of firm in consumption-good sector
+*/
+RESULT( open_positions( THIS, 2 ) )
 
-RESULT( max( ceil( v[1] * ( 1 + VS( LABSUPL2, "theta" ) ) ), 0 ) )
+
+EQUATION( "_JO23" )
+/*
+Open category 3 job positions of firm in consumption-good sector
+*/
+RESULT( open_positions( THIS, 3 ) )
 
 
 EQUATION( "_K" )
@@ -923,18 +841,58 @@ RESULT( WHTAVE( "__nVint", "__pVint" ) )
 
 EQUATION( "_L2" )
 /*
-Effective (absolute) number of workers for firm in consumption-good sector
+Effective (absolute) number of workers of firm in consumption-good sector
 Result is scaled according to the defined scale
 */
-VS( PARENT, "hires2" );							// make sure hiring done
-RESULT( COUNT( "Wrk2" ) * VS( LABSUPL2, "Lscale" ) )
+RESULT( V( "_L21" ) + V( "_L22" ) + V( "_L23" ) )
 
 
-EQUATION( "_L2d" )
+EQUATION( "_L21" )
 /*
-Labor demand of firm in consumption-good sector
+Effective number of category 1 workers of firm in consumption-good sector
 */
-RESULT( V( "_life2cycle" ) > 0 ? ceil( V( "_Q2" ) / V( "_A2" ) ) : 0 )
+VS( PARENT, "hires2" );							// make sure hiring done
+RESULT( count_workers( THIS, 1 ) )
+
+
+EQUATION( "_L22" )
+/*
+Effective number of category 2 workers of firm in consumption-good sector
+*/
+VS( PARENT, "hires2" );							// make sure hiring done
+RESULT( count_workers( THIS, 2 ) )
+
+
+EQUATION( "_L23" )
+/*
+Effective number of category 3 workers of firm in consumption-good sector
+*/
+VS( PARENT, "hires2" );							// make sure hiring done
+RESULT( count_workers( THIS, 3 ) )
+
+
+EQUATION( "_L2d1" )
+/*
+Labor category 1 demand of firm in consumption-good sector
+*/
+RESULT( V( "_life2cycle" ) > 0 ?
+		ceil( V( "_Q2" ) / V( "_A2" ) ) - V( "_L2d2" ) - V( "_L2d3" ) : 0 )
+
+
+EQUATION( "_L2d2" )
+/*
+Labor category 2 demand of firm in consumption-good sector
+*/
+RESULT( VS( GRANDPARENT, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
+		ceil( VS( LABSUPL2, "theta2" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
+
+
+EQUATION( "_L2d3" )
+/*
+Labor category 3 demand of firm in consumption-good sector
+*/
+RESULT( VS( GRANDPARENT, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
+		ceil( VS( LABSUPL2, "theta3" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
 EQUATION( "_L2vac" )
@@ -944,7 +902,7 @@ consumption-good sector
 */
 
 v[1] = V( "_L2" );								// current number of workers
-v[2] = V( "_JO2" );								// current open positions
+v[2] = V( "_JO21" ) + V( "_JO22" ) + V( "_JO23" );// current open positions
 
 if( v[1] == 0 )									// firm has no worker?
 	v[0] = ( v[2] == 0 ) ? 0 : 1;				// handle limit case
@@ -1318,7 +1276,7 @@ Credit supplied to firm in consumption-good sector
 Updated in '_Deb2max', '_Q2', '_EI', '_SI', '_Tax2'
 */
 
-EQUATION_DUMMY( "_D2", "D2" )
+EQUATION_DUMMY( "_D2", "" )
 /*
 Demand fulfilled by firm in consumption-good sector
 Updated in 'D2'
@@ -1342,13 +1300,13 @@ Provision for production of firm in consumption-good sector
 Updated in '_Q2'
 */
 
-EQUATION_DUMMY( "_hires2", "hires2" )
+EQUATION_DUMMY( "_hires2", "" )
 /*
 Effective number of workers hired in period for firm in sector 2
 Updated in 'hires2'
 */
 
-EQUATION_DUMMY( "_l2", "D2" )
+EQUATION_DUMMY( "_l2", "" )
 /*
 Unfilled demand of firm in consumption-good sector
 Updated in 'D2'
@@ -1360,7 +1318,7 @@ Oldest vintage (ID) in use in period by firm in consumption-good sector
 Updated in '_K'
 */
 
-EQUATION_DUMMY( "_qc2", "cScores" )
+EQUATION_DUMMY( "_qc2", "" )
 /*
 Credit class of firm in sector 2 (1,2,3,4)
 Updated in 'cScores'

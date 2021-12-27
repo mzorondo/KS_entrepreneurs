@@ -3,7 +3,7 @@
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 
-	VERSION: 5.1.3 - Full LSD version
+	VERSION: 5.2.0 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
 	It contains only the scheduling equations 'runCountry' and 'timeStep',
@@ -37,6 +37,7 @@ MODELBEGIN
 // The equation files below contains all LSD equations, organized by the
 // container object.
 
+#include "fun_KS_world.h"						// world (root) object equations
 #include "fun_KS_country.h"						// Country object equations
 #include "fun_KS_financial.h"					// Financial object equations
 #include "fun_KS_bank.h"						// Bank objects equations
@@ -87,8 +88,7 @@ if ( RUN == 1 )									// first run only
 #endif
 }
 
-CYCLES( root, cur, "Country" )					// scan all country objects
-	VS( cur, "initCountry" );					// initialize country
+V( "initWorld" );								// initialize world
 
 RESULT( 1 )
 
@@ -99,6 +99,8 @@ EQUATION( "runCountry" )
 /*
 Execute the current time-step for all existing countries
 */
+
+V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
@@ -114,6 +116,9 @@ computation of key variables in the correct order
 In principle, the sequence defined here is embedded in the equations, so this
 equation is supposedly unnecessary (but may produce slightly different results)
 */
+
+if ( V( "IDcnt" ) > 1 )							// countries other than first?
+	END_EQUATION( T );							// already triggered by first
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly

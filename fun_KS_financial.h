@@ -196,6 +196,13 @@ V( "NWb" );										// make sure it is updated
 RESULT( SUM( "_Gbail" ) )						// sum-up banks bailouts
 
 
+EQUATION( "IntRes" )
+/*
+International reserves (foreign cash) hold by central bank
+*/
+RESULT( CURRENT + VS( PARENT, "Xnet" ) )
+
+
 EQUATION( "Loans" )
 /*
 Total banking sector loans (non-defaulted)
