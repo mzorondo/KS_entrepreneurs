@@ -185,6 +185,11 @@ Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 0 = only a fraction of new firms at t=TregChg change
 1 = all firms change at t=TregChg
 
+Capital-good sector technological imitation scope (parameter flagImit)
+-------------------------------------------------
+0 = only domestic firms can be imitated
+1 = firms in any country are (possibly) imitated
+
 Firm expectation in consumption-good sector (parameter flagExpect)
 -------------------------------------------
 0 = myopic expectations with 1-period memory

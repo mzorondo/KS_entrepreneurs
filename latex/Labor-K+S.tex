@@ -205,12 +205,12 @@ The process for hiring takes place one category at a time, from higher to lower 
 
 The search, wage determination and firing processes differ according to the configuration. When there is no bargaining, firm $j$ offers the wages:
 \begin{equation}
-	w_{j,t}^{o,1} = \min \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,1}, \quad p_{j,t-1} A_{j,t-1} \right),
+	w_{j,t}^{o,1} = \min \left( \left[ 1 + {WP}_{j,t} \right] w_{j,t-1}^{o,1}, \quad p_{j,t-1} A_{j,t-1} \right),
 \end{equation}
 \begin{equation}
-	w_{j,t}^{o,c} = \max \left( \left[ 1 + {WP}_{j,t} + \mathrm{N}\left( 0, w^o_{err} \right) \right] w_{j,t-1}^{o,c}, \quad \left[ 1 + \phi_c \right] w_{j,t}^{o,c-1} \right), \qquad c = 2, 3,
+	w_{j,t}^{o,c} = \max \left( \left[ 1 + {WP}_{j,t} \right] w_{j,t-1}^{o,c}, \quad \left[ 1 + \phi_c \right] w_{j,t}^{o,c-1} \right), \qquad c = 2, 3,
 \end{equation}
-where $ w^o_{err} \in \mathbb{R}$ is the standard deviation parameter, that is accepted by the worker if she has no better offer. The upper bound for category 1 wages is the break-even wage (zero-unit-profit myopic expectation) defined by firm price $p_{j,l}$, and the labour notional (single-stage) average productivity $A_{j,t}$. $(\phi_2, \phi_3) \in \mathbb{R}_+^2$ are parameters defining a lower bound to the wage-category structure. The wage premium is defined as:
+that are accepted by the worker if she has no better offer. The upper bound for category 1 wages is the break-even wage (zero-unit-profit myopic expectation) defined by firm price $p_{j,l}$, and the labour notional (single-stage) average productivity $A_{j,t}$. $(\phi_2, \phi_3) \in \mathbb{R}_+^2$ are parameters defining a lower bound to the wage-category structure. The wage premium is defined as:
 \begin{equation}
 	{WP}_{j,t} = \psi_2 \frac{ \Delta A_{t} }{ A_{t-1} } + \psi_4 \frac{ \Delta A_{j,t} }{ A_{j,t-1} }, \qquad \psi_2 + \psi_4 \leq 1,
 \end{equation}
@@ -688,7 +688,7 @@ $\mu^*$ statistic estimated using factors rescaled to $[0,1]$. $\mu^*$ significa
 \toprule
 						& \textbf{Workers}		& \multicolumn{2}{c|}{\textbf{Firms}}				& \textbf{Banks}	& \textbf{Central bank}	& \textbf{Government}	& \textbf{Foreign firms}	& \textbf{$\sum$} \\
 						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						&						&							& \\
-\hline                                                                                                                                          	
+\hline
 Fixed capital			&						&						& $+K^{nom}_t$				&					&						&						&							& $+K^{nom}_t$ \\
 Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&						&							& $0$ \\
 Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&						&							& $0$ \\
@@ -700,9 +700,9 @@ Liquidity facilities	&						&						&							& $-Loans^{cb}_t$	& $+Loans^{cb}_t$		
 Government bonds		&						& 						&							& $+Bonds^b_t$		& $+Bonds^{cb}_t$		& $-Deb_t$				&							& $0$ \\
 Government deposits		&						& 						&							&					& $-Depo^g_t$			& $+Depo^g_t$			&							& $0$ \\
 International reserves	&						& 						&							&					& $-IntRes_t$			&						& $+IntRes_t$				& $0$ \\
-\hline                                                                                                                                          	
+\hline
 Balance					& $-Bal_t$				& $-Bal^1_t$			& $-Bal^2_t$				& $-Bal^b_t$		& $-Bal^{cb}_t$			& $-Bal^g_t$			& $-Bal^w_t$				& $-K^{nom}_t$ \\
-\hline                                                                                                                                          	
+\hline
 $\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$					& $0$						& $0$ \\
 \bottomrule
 \end{tabular}%

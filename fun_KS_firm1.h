@@ -16,7 +16,7 @@ Labor productivity of new vintage of machine when employed for production
 Also updates '_Btau'
 */
 
-double Ainn, Binn, Aimi, Bimi, cImi, cInn, pImi, pInn;
+double Ainn, Binn, Aimi, Bimi, cImi, cInn, c2avg, pImi, pInn, p1avg;
 
 double Atau = CURRENT;							// previous period productivity
 double Btau = VL( "_Btau", 1 );
@@ -26,10 +26,13 @@ double m2 = VS( CONSECL2, "m2" );				// machine modularity in sector 2
 double mu1 = VS( PARENT, "mu1" );				// mark-up in sector 1
 double pTau = VL( "_p1", 1 );					// current price w/ exist. tech.
 double w1avg = VLS( PARENT, "w1avg", 1 );		// current domestic wage in s. 1
-double wCavgW = VLS( WORLDL2, "wCavgW", 1 );	// current world wage in s. 2
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
+int flagImit = VS( GRANDPARENT, "flagImit" );	// imitation setting
+	
+double w2avg = flagImit != 0 ? VLS( WORLDL2, "wCavgW", 1 ) : 
+							   VLS( CONSECL2, "w2avg", 1 );// avg. wage in s. 2
 
-double cTau = wCavgW / Atau;					// cur. op. cost. w/ exist. tech.
+double cTau = w2avg / Atau;					// cur. op. cost. w/ exist. tech.
 cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
 
 // normalized workers on R&D of the firm
@@ -53,7 +56,7 @@ if ( bernoulli( v[1] ) )						// innovation succeeded?
 
 	// price and operating cost of new machine
 	pInn = ( 1 + mu1 ) * w1avg / Binn / m1;
-	cInn = wCavgW / Ainn;
+	cInn = w2avg / Ainn;
 }
 
 // imitation process (success probability)
@@ -61,45 +64,56 @@ v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * L1rdN );
 
 if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 {
-	double cCw = VLS( WORLDL2, "cCw", 1 );		// world machine operating cost
-	double pKavgW = VLS( WORLDL2, "pKavgW", 1 );// average world machine price
+	if ( flagImit != 0 )						// international imitation?
+	{
+		c2avg = VLS( WORLDL2, "cCw", 1 );		// world machine operating cost
+		p1avg = VLS( WORLDL2, "pKavgW", 1 );	// average world machine price
+		k = VS( WORLDL2, "FkW" );				// number of s.1 firms worldwide
+	}
+	else
+	{
+		c2avg = VLS( CONSECL2, "c2", 1 );		// nat'l machine operating cost
+		p1avg = VLS( PARENT, "p1avg", 1 );		// average nat'l machine price
+		k = VS( PARENT, "F1" );					// number of s.1 firms in country
+	}
 
-	k = VS( WORLDL2, "FkW" );					// number of s.1 firms worldwide
 	dblVecT imiProb( k );						// vector for tech distance
 	intVecT firmEnd( 1, 0 );					// vector country end firm
 
 	// look for firms in the capital sector of all countries
 	v[3] = i = 0;								// inverse distance/firm accum.
 	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
-		CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
-			if ( cur == THIS )
-				imiProb[ i++ ] = 0;				// can't self-imitate
-			else
-			{
-				// price and operating cost of firm candidate for imitation
-				double p = ( 1 + mu1 ) * w1avg / VLS( cur, "_Btau", 1 ) / m1;
-				double c = wCavgW / VLS( cur, "_Atau", 1 );
+		if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
+			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+				if ( cur == THIS )
+					imiProb[ i++ ] = 0;			// can't self-imitate
+				else
+				{
+					// price and operating cost of firm candidate for imitation
+					double p = ( 1 + mu1 ) * w1avg / VLS( cur, "_Btau", 1 ) / m1;
+					double c = w2avg / VLS( cur, "_Atau", 1 );
 
-				// euclidian distance in 2-dimensional mean-standardized space
-				v[4] = sqrt( pow( ( p - pTau ) / pKavgW, 2 ) +
-							 pow( ( c - cTau ) / cCw, 2 ) );
+					// euclidian distance in 2-dimensional mean-standardized space
+					v[4] = sqrt( pow( ( p - pTau ) / p1avg, 2 ) +
+								 pow( ( c - cTau ) / c2avg, 2 ) );
 
-				v[3] += imiProb[ i++ ] = ( v[4] > 0 ) ? 1 / v[4] : 0;
-			}
+					v[3] += imiProb[ i++ ] = ( v[4] > 0 ) ? 1 / v[4] : 0;
+				}
 
 	if ( v[3] > 0 )
 	{
 		v[5] = i = 0;							// probabilities/firm accum.
 		CYCLES( WORLDL2, cur1, "Country" )		// 2nd run: cumulative imi. prob.
-		{
-			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+			if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
 			{
-				v[5] += imiProb[ i ] / v[3];	// normalize to add up to 1
-				imiProb[ i++ ] = v[5];
-			}
+				CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+				{
+					v[5] += imiProb[ i ] / v[3];// normalize to add up to 1
+					imiProb[ i++ ] = v[5];
+				}
 
-			firmEnd.push_back( i );				// first after last country firm
-		}
+				firmEnd.push_back( i );			// first after last country firm
+			}
 
 		// draw a firm to imitate according to the distance probabilities
 		j = upper_bound( imiProb.begin( ), imiProb.end( ), RND ) - imiProb.begin( );
@@ -108,19 +122,20 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 		{
 			h = 0;
 			CYCLES( WORLDL2, cur1, "Country" )	// 3rd run: find drawn country
-				if ( j < firmEnd[ ++h ] )		// firm in this country?
-				{
-					cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",
-									j - firmEnd[ h - 1 ] + 1 );// firm pointer
-					break;
-				}
+				if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
+					if ( j < firmEnd[ ++h ] )	// firm in this country?
+					{
+						cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",
+										j - firmEnd[ h - 1 ] + 1 );// firm pointer
+						break;
+					}
 
 			Aimi = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
 			Bimi = VLS( cur, "_Btau", 1 );
 
 			// price and operating cost of new machine
 			pImi = ( 1 + mu1 ) * w1avg / Bimi / m1;
-			cImi = wCavgW / Aimi;
+			cImi = w2avg / Aimi;
 		}
 	}
 }

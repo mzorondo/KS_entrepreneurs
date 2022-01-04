@@ -812,6 +812,7 @@ Label Root
 		Param: flagHireOrder2Chg
 		Param: flagHireSeq
 		Param: flagHireSeqChg
+		Param: flagImit
 		Param: flagIndexMinWage
 		Param: flagIndexMinWageChg
 		Param: flagIndexWage
@@ -916,6 +917,7 @@ Param: flagHireOrder2 0 n + n n	3
 Param: flagHireOrder2Chg 0 n + n n	6
 Param: flagHireSeq 0 n + n n	3
 Param: flagHireSeqChg 0 n + n n	2
+Param: flagImit 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
 Param: flagIndexMinWageChg 0 n + n n	0.99
 Param: flagIndexWage 0 n + n n	1
@@ -1938,6 +1940,14 @@ Parameter_flagHireSeqChg
 Consumption-good sector hiring sequence after regime change
 _INIT_
 All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagImit
+Capital-good sector technological imitation scope
+0 = only domestic firms can be imitated
+1 = firms in any country are (possibly) imitated
+_INIT_
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagIndexMinWage
