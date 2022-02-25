@@ -696,7 +696,7 @@ Imports (machines) of firm in consumption-good sector
 k = VS( GRANDPARENT, "IDcnt" );					// firm country
 v[0] = V( "_Inom" );							// investment in period
 
-if ( v[0] > 0 && CNT( VS( HOOK( TOPVINT ), "__IDvint" ) ) == k )// same country?
+if ( v[0] > 0 && CNT( VS( HOOK( TOPVINT ), "__IDvint" ) ) == ( ullongT ) k )
 	v[0] = 0;									// ignore domestic investment
 
 RESULT( v[0] )

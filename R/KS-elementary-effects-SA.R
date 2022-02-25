@@ -10,102 +10,169 @@
 #
 #*******************************************************************************
 
-# Database files / time steps to use
+# ====== User parameters ======
+
+# database files / time steps to use
 folder    <- "data"                 # data files folder
-baseName  <- "Sim3-ee"              # data files base name (same as .lsd file)
+baseName  <- "sa-ee"                # data files base name (same as .lsd file)
 varName   <- "U"                    # analysis variable name
+nCnt      <- 1                      # country to use (0=all)
+useStats  <- TRUE                   # add statistics to the set of variables
 iniDrop   <- 100                    # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
+coresExp  <- 0                      # max cores for experiments (0=all)
+savDat    <- TRUE                   # save data files and re-use if available?
 
-# Flags for removing outliers from DoE & validation samples (use with care!)
-remOutl   <- FALSE                  # remove outliers from DoE & validation samples?
-limOutl   <- 10                     # limit deviation (number of standard deviations)
+# caption and file names
+caption   <- "K+S EE DoE analysis"  # caption for logs
+repName   <- ""                     # report files base name (if "" same as baseName)
+datFilSfx <- "ee"                   # data file suffix
 
-# General flags
+# aggregated variables and statistics to import and add
+logVar    <- c( "A", "A1", "A2", "BadDeb", "Bon2", "C", "Creal", "Deb", "Deb1",
+                "Deb2", "Def", "DefP", "EI", "G", "Gbail", "Ged", "Gtrain",
+                "GDPreal", "GDPnom", "Im2", "Inom", "Ireal", "K", "Loans",
+                "NWb", "NW1", "NW2", "S1", "S2", "Tax", "W1", "W2", "Xnet",
+                "X1", "dNnom" )
+nlogVar   <- c( "CPI", "DebGDP", "DefPgdp", "F1", "F2", "L", "Ls", "L2", "Q2u",
+                "TeAvg", "U", "Ue", "dCPI", "dGDP", "entry1", "entry2",
+                "entry1exit", "entry2exit", "exit1", "exit2", "f2posChg", "imi",
+                "inn", "q2avg", "r", "sTavg", "sVavg" )
+logStat   <- c( "A2preChg", "A2posChg", "CD", "CS", "TC", "wAvgReal",
+                "wAvg1real", "wAvg2real", "wAvg3real", "w2realPreChg",
+                "w2realPosChg" )
+nlogStat  <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "DefGDP", "Gini",
+                "HH1", "HH2", "HP1", "HP2", "Lent", "Lexit", "U1", "U2", "U3",
+                "V", "dA", "dw", "exit1fail", "exit2fail", "mu2avg", "part",
+                "q2preChg", "q2posChg", "V1", "V2", "V3", "wGini", "wLogSD" )
+addVar    <- c( "GDP_sd", "cris_llh", "freq_FE", "rec_dur", "rec_loss",
+                "rec_num", "vu" )
+
+# general flags
 conf      <- 0.95                   # confidence level to use
 p         <- 4                      # number of levels of the design
 jump      <- 2                      # number of levels jumps when calculating EE
 
-# Report output configuration
+# remove outliers from DoE & validation samples (use with care!)
+remOutl   <- FALSE                  # remove outliers from DoE & validation samples?
+limOutl   <- 10                     # limit deviation (number of standard deviations)
+
+# parameters for variables creation and results evaluation
+smoothing <- 1e5                    # HP filter smoothing factor (lambda)
+crisisTh  <- -0.03                  # crisis growth threshold
+crisisLen <- 3                      # crisis minimum duration (periods)
+crisisPre <- 4                      # pre-crisis period to base trend start (>=1)
+
+# report output configuration
+raster    <- FALSE                  # raster or vector plots
+res       <- 600                    # resolution of raster mode (in dpi)
 plotRows  <- 1                      # number of plots per row in a page
 plotCols  <- 1                      # number of plots per column in a page
 plotW     <- 10                     # plot window width
 plotH     <- 7                      # plot window height
 
 # 3D surfaces visualization control
-surf3d    <- FALSE                  # ask to adjust 3D perspective of response surface
+surf3d    <- FALSE                  # ask the user to adjust a 3D perspective
 theta3d   <- 130                    # horizontal view angle
 phi3d     <- 30                     # vertical view angle
 
 
-# ==== Aggregated variables to consider ====
+# ==== Libraries, support functions and global options ====
 
-# Aggregated variables to use
-logVars <- c( "Creal", "GDPreal", "Ireal", "EI", "Deb1", "Deb2", "NWb", "NW1",
-              "NW2", "SI", "S1", "S2", "A", "wAvg", "G", "Gbail", "Gtrain",
-              "Tax", "Deb", "Def", "Loans", "W1", "W2", "Bon2" )
-aggrVars <- append( logVars, c( "dGDP", "dCPI", "Q2u", "F1", "F2", "entry1",
-                                "entry2", "exit1", "exit2", "imi", "inn", "r",
-                                "CPI", "U", "Ue", "TeAvg", "f2posChg", "sTavg",
-                                "sVavg", "q2avg" ) )
-newVars <- c( "freq_FE", "cris_llh", "GDP_sd" )
+source( "KS-support-functions.R" )  # load libraries and K+S support functions
 
+set.seed( 1, kind = "default" )     # set the random number generator
+options( warn = 0 )                 # -1=no warning/0:warnings at end/2:warnings stop
+options( scipen = 5 )               # max 5 digits
 
-# ====== External support functions & definitions ======
-
-# load support packages and functions
-source( "KS-support-functions.R" )
-
-# remove warnings for support functions
-# !diagnostics suppress = fit_subbotin, textplot, remove_outliers, log0, fmt
-# !diagnostics suppress = plot3d.morris, rgl.snapshot, rgl.close, hpfilter, notIn
+# remove RStudio warnings for support functions
+# !diagnostics suppress = textplot, log0, hpfilter, notIn, fmt, plot3d.morris
+# !diagnostics suppress = rgl.snapshot, rgl.close, read.doe.lsd
+# !diagnostics suppress = elementary.effects.lsd, sobol.decomposition.lsd
+# !diagnostics suppress = showStartMark, showEndMark, catchError
+# !diagnostics suppress = startTime, repFile, outDir, setCmdLinePars, saveCSV
 
 
-# ---- Make sure selected analysis variable is available ----
+# ==== Define function to create new variables ====
 
-if( ! ( varName %in% aggrVars ) && ! ( varName %in% newVars ) )
-  stop( "Invalid variable selected" )
-
-
-# ====== Function to evaluate the selected variables to 2D dataset (pool = TRUE) ======
-
+# function to evaluate the selected variables to 2D dataset (pool = TRUE)
 eval.vars <- function( data, vars ) {
 
   if( length( notIn( vars, colnames( data ) ) ) > 0 )
     cat( "Missing variables in data:", notIn( vars, colnames( data ) ), "\n" )
 
-  # ---- General variables ----
+  # ---- general variables ----
   tsteps <- nrow( data )
-  temp <- vector( "numeric" )
 
-  # ---- Reompute values for existing and create new variables ----
+  # ---- recompute values for existing and create new variables ----
 
   for( var in vars ) {
 
-    if( var %in% logVars ) {   # Consider the log values of fast growing variables
+    if( var %in% logVar ) {   # consider the log values of fast growing variables
 
       data[ , var ] <- log0( data[ , var ] )
 
-    } else if( var == "freq_FE" ) {   # add the frequency of crises variable to data set
-
-      # Format full employment series (1 = full employment, 0 = otherwise)
-      for( i in 1 : tsteps ) {
-        if( data[ i, "U" ] == 0 ) temp[ i ] <- 1 else temp[ i ] <- 0
-      }
-      data[ , var ] <- mean( temp )
-
-    } else if( var == "cris_llh" ) {   # add the crises likelihood variable to data set
-
-      # Mark crises periods (= 1) when GDP growth is less than -3%
-      temp[ 1 ] <- 0;
-      for( i in 2 : tsteps ) {
-        if( data[ i, "dGDP" ] < -0.03 ) temp[ i ] <- 1 else temp[ i ] <- 0
-      }
-      data[ , var ] <- mean( temp )
-
-    } else if( var == "GDP_sd" ) {   # add the GDP std. dev. variable to data set
+    } else if( var == "GDP_sd" ) {   # GDP std. dev.
 
       data[ , var ] <- sd( data[ , "dGDP" ], na.rm = TRUE )
+
+    } else if( var == "cris_llh" ) {   # crises likelihood
+
+      data[ , var ] <- sum( data[ , "dGDP" ] < -0.03, na.rm = TRUE ) /
+                       sum( ! is.na( data[ , "dGDP" ] ) )
+
+    } else if( var == "freq_FE" ) {   # frequency of crises
+
+      data[ , var ] <- sum( data[ , "U" ] == 0, na.rm = TRUE ) /
+                       sum( ! is.na( data[ , "U" ] ) )
+
+    } else if( var == "vu" && useStats ) {   # V/U (log)
+
+      data[ , var ] <- log( data[ , "V" ] * data[ , "Ls" ] + 1 ) -
+                       log( data[ , "U" ] * data[ , "Ls" ] + 1 )
+
+    } else if( var == "rec_num" ) {   # crisis recovery number, duration & losses
+
+      # calculate long-term ex post growth rate trend
+      growthTrend <- hpfilter( data[ , "dGDP" ], smoothing )$trend[ , 1 ]
+
+      # Calculate recovery statistics for GDP to the pre-crisis trend
+      recovery <- FALSE
+      recTime <- recCost <- vector( mode = "numeric" )
+      preCrisisGDP <- gTrend <- timeCrisis <- costCrisis <- NA
+      for( i in 2 : tsteps ) {
+        if( recovery ) {                                        # in a recovery?
+          preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
+          if( data[ i, "GDPreal" ] >= preCrisisGDP ) {          # recovery is over?
+            recovery <- FALSE
+            if( i - timeCrisis > crisisLen ) { # record crisis longer than x periods
+              recTime <- append( recTime, i - timeCrisis )
+              recCost <- append( recCost, costCrisis )
+            }
+          } else {                                              # recovery not over
+            gap <- preCrisisGDP - data[ i, "GDPreal" ]          # update statistics
+            costCrisis <- costCrisis + gap
+          }
+        }
+        if( ! recovery && data[ i, "dGDP" ] < crisisTh && i > crisisPre ) {
+          recovery <- TRUE
+          timeCrisis <- i
+          costCrisis <- 0
+          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDPreal" ] )
+          gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
+        }
+      }
+
+      # consolidate results (same values for all time steps)
+      if( length( recTime ) > 0 ) {
+        data[ , "rec_num" ] <- length( recTime )
+        data[ , "rec_dur" ] <- mean( recTime )
+        data[ , "rec_loss" ] <- mean( recCost )
+      } else {
+        data[ , "rec_num" ] <- 0
+        data[ , "rec_dur" ] <- 0
+        data[ , "rec_loss" ] <- 0
+      }
     }
   }
 
@@ -115,48 +182,133 @@ eval.vars <- function( data, vars ) {
 
 # ==== Process LSD result files ====
 
+showStartMark( caption )    # log start mark
+
+setCmdLinePars( sa = TRUE ) # read command line parameters (if any)
+
+if( repName == "" )
+  repName <- baseName
+
+# include statistics to the variable set
+if( useStats ) {
+  logVar <- c( logVar, logStat )
+  nlogVar <- c( nlogVar, nlogStat )
+}
+
+origVar <- c( logVar, nlogVar )
+
+# make sure selected analysis variable is available
+if( ! ( varName %in% origVar ) && ! ( varName %in% addVar ) )
+  stop( "Invalid variable selected" )
+
+# ---- Load result files ----
+
+cat( "Reading DoE files...\n\n" )
+
+if( nCnt == 0 ) posit <- NULL else posit <- paste0( "^", nCnt, "(_.+)?$" )
+
 data <- read.doe.lsd( folder, baseName, varName, iniDrop = iniDrop,
-                      nKeep = nKeep, saveVars = aggrVars, addVars = newVars,
-                      eval.vars = eval.vars, rm.outl = remOutl, lim.outl = limOutl )
+                      nKeep = nKeep, saveVars = origVar, addVars = addVar,
+                      eval.vars = eval.vars, nnodes = coresExp, posit = posit,
+                      posit.match = "regex", rm.outl = remOutl,
+                      lim.outl = limOutl, rm.temp = ! savDat )
 
 
-# ====== Do Elementary Effects analysis ======
+# ---- Elementary Effects analysis ----
+
+cat( "Estimating Elementary Effects...\n" )
 
 SA <- elementary.effects.lsd( data, p = p, jump = jump )
 
 
-# ====== Report generation start ======
+# ---- Sobol sensitivity analysis on experimental data ----
 
-# Open PDF plot file for output
-pdf( paste0( folder, "/", baseName, "_EE_", varName, ".pdf" ),
-     width = plotW, height = plotH )
-par( mfrow = c( plotRows, plotCols ) )             # define plots per page
-options( scipen = 5 )                              # max 5 digits
+cat( "\nCalculating Sobol indexes...\n\n" )
 
-# ------ Present sensitivity analysis for the EE model ------
-
-textplot( fmt( SA$table, 3 ) )
-title( main = paste0( "Elementary effects distributions statistics ( ", varName, " )" ),
-       sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0\nLevels (p) = ", p,
-                     ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
-                     ", trajectories (r) = ", SA$r,
-                     ", samples = ", SA$samples,
-                     ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
-
-# ------ EE SA plots ------
-
-try( plot( SA ) )
-title( main = paste0( "Elementary effects composition ( ", varName, " )" ),
-       sub = "mu.star: overall effects / sigma: non-linear/non-additive effects" )
-
-if( surf3d ) {                                    # 3D GL model
-  require( rgl, warn.conflicts = FALSE, quietly = TRUE )
-  plot3d.morris( SA )
-  readline( "Go to RGL window, resize it, adjust plot perspective and press enter when done" )
-  rgl.snapshot( paste0( folder, "/", baseName, "_ee_3d.png" ) )
-  rgl.close( )
-}
+sSA <- sobol.decomposition.lsd( data )
 
 
-# Close PDF plot file
-dev.off( )
+# ====== Report generation ======
+
+tryCatch( {   # enter error handling mode so PDF can be closed in case of error
+
+  cat( "\nGenerating reports...\n" )
+
+  # create the report file(s) in a daily output directory
+  repFile( repName, folder = folder, suffix = paste0( datFilSfx, "_", varName ),
+           width = plotW, height = plotH, rows = plotRows, cols = plotCols,
+           raster = raster, res = res )
+
+  # ------ Present sensitivity analysis for the EE model ------
+
+  textplot( fmt( SA$table, 3 ) )
+  title( main = paste0( "Elementary effects distributions statistics ( ",
+                        varName, " )" ),
+         sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0\nLevels (p) = ",
+                       p, ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
+                       ", trajectories (r) = ", SA$r,
+                       ", samples = ", SA$samples,
+                       ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
+  saveCSV( SA$table, baseName = repName, baseFolder = folder,
+           subFolder = outDir, suffix = datFilSfx, type = varName )
+
+
+  # ------ EE SA plots ------
+
+  try( plot( SA ) )
+  title( main = paste0( "Elementary effects composition ( ", varName, " )" ),
+         sub = "mu.star: overall effects / sigma: non-linear/non-additive effects" )
+
+  if( surf3d ) {                                    # 3D GL model
+    require( rgl, warn.conflicts = FALSE, quietly = TRUE )
+    plot3d.morris( SA )
+    readline( "Go to RGL window, resize it, adjust plot perspective, and press enter when done" )
+
+    if( raster ) {
+      rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_", datFilSfx,
+                            "_3d_%d.png" ) )
+    } else {
+      rgl.snapshot( paste0( folder, "/", outDir, "/", baseName, "_", datFilSfx,
+                            "_3d.png" ) )
+    }
+
+    rgl.close( )
+  }
+
+
+  # ------ Sobol sensitivity analysis table ------
+
+  if( ! is.null( sSA ) ) {
+
+    textplot( signif( sSA$sa, 3 ) )
+
+    title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+           sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0 / ",
+                         "interaction effects are linear approximations\n",
+                         "Levels (p) = ", p, ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
+                         ", trajectories (r) = ", SA$r, ", samples = ", SA$samples,
+                         ", time = [", iniDrop + 1, ",", nKeep, "]" ) )
+
+    barplot( t( sSA$sa ), col = c( "white", "gray" ), las = 2, ylim = c( 0, 1 ),
+             legend.text = c( "main effects", "interactions" ) )
+
+    title( main = paste0( "Sobol decomposition indexes ( ", varName, " )" ),
+           sub = paste0( "Variables rescaled to [0,1] / H0: mu.star = 0 / ",
+                         "interaction effects are linear approximations\n",
+                         "Levels (p) = ", p, ", delta = ", fmt( jump / ( p - 1 ) , 3 ),
+                         ", trajectories (r) = ", SA$r, ", samples = ", SA$samples,
+                         ", time = [", iniDrop + 1, ",", nKeep, "]" ),
+           ylab = "Sobol Index")
+
+    saveCSV( sSA$sa, baseName = repName, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx,
+             type = paste0( "sobol_", varName ) )
+
+  } else
+    textplot( "The B-spline modeling failed.\nSobol SA results are unavailable." )
+
+
+  # ------ End of report ------
+
+}, interrupt = catchError, error = catchError, finally = showEndMark( ) )

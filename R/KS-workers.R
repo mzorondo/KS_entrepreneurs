@@ -1,6 +1,6 @@
 #******************************************************************
 #
-# ---------------- K+S Worker-level analysis --------------------
+# ------------------- K+S worker analysis -----------------------
 #
 #******************************************************************
 
@@ -10,154 +10,121 @@
 #
 #******************************************************************
 
+# ====== User parameters ======
+
+# data import parameters
 folder    <- "data"                 # data files folder
-baseName  <- "Sim"                  # data files base name (same as .lsd file)
-nExp      <- 2                      # number of experiments
+baseName  <- "Sim1"                  # data files base name (same as .lsd file)
+nExp      <- 2                      # number of experiments/countries
+mCnt      <- TRUE                  # experiments from multiple countries?
+nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
+coresExp  <- 1                      # max cores for experiments (0=all)
+coresMC   <- 0                      # max cores for Monte Carlo (0=all)
+savDat    <- TRUE                  # save data files and re-use if available?
+mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
+CI        <- 0.95                   # confidence level
+bootR     <- 999                    # bootstrap replicates (bootCI != NULL)
+bootCI    <- NULL                   # bootstrap confidence interval method (SLOW)
+                                    # (NULL (no bootstrap), "basic", or "bca")
 
-expVal <- c( "Fordist", "Competitive" )   # case parameter values
+# caption and file names
+expVal    <- c( "Fordist", "Competitive" )                # experiment captions
+cntVal    <- c( "Country 1", "Country 2" )                # country captions
+caption   <- "K+S worker analysis"                        # caption for logs
+datFilSfx <- "worker"                                     # data file suffix
 
-# Worker-level variables to use
-workerVar <- c( "_wReal", "_s", "_Tu" )
-addWorkerVar <- c( "normRW", "normSK", "normTU", "normRWgrow", "normSKgrow",
-                   "normTUgrow" )
+# worker-level variables to import and add
+origVar   <- c( "_Tu", "_s", "_wReal" )
+addVar    <- c( "normRW", "normRWgrow", "normSK", "normSKgrow", "normTU",
+                "normTUgrow" )
+
+
+# ==== Libraries, support functions and global options ====
+
+source( "KS-support-functions.R" )
+
+options( warn = 0 )         # -1=no warning/0:warnings at end/2:warnings stop
+
+# remove RStudio warnings for support functions
+# !diagnostics suppress = showStartMark, showEndMark, setCmdLinePars, loadData
+# !diagnostics suppress = catchError, startTime, mean.clean, vector.clean
+# !diagnostics suppress = logNA, textplot, plot_lognorm, plot_norm, saveCSV
+# !diagnostics suppress = plot_laplace, plot_quant, comp_stats, comp_MC_stats
+# !diagnostics suppress = startCores, stopCores, autoLapply, clearTemp, repFile
+# !diagnostics suppress = mc, pool, nElem, nElemMC, nTsteps, nSize, legends
+# !diagnostics suppress = setLabels, outDir, expLeg, cntLeg, allLeg
+
+
+# ==== Define function to create new variables ====
+
+# function to add new variables to Monte Carlo sample (to be parallelized)
+addVarFn <- function( mc, nElemMC, nTsteps, nVar ) {
+
+  for( i in 1 : nTsteps ) {                # all time steps
+
+    mean.wReal <- mean.clean( vector.clean( mc[ i, "wReal", ] ) )
+    mean.s <- mean.clean( vector.clean( mc[ i, "s", ] ) )
+    mean.Tu <- mean.clean( vector.clean( mc[ i, "Tu", ] ) )
+
+    for( j in 1 : nElemMC ){             # and all element instances
+
+      # change zero values to NA to avoid artifacts in statistics
+      if( mc[ i, "wReal", j ] <= 0 )
+        mc[ i, "wReal", j ] <- NA
+      if( mc[ i, "s", j ] <= 0 )
+        mc[ i, "s", j ] <- NA
+      if( mc[ i, "Tu", j ] < 0 )
+        mc[ i, "Tu", j ] <- NA
+
+      # normalization of variables using the period average size
+      if( mean.wReal != 0 )
+        mc[ i, "normRW", j ] <- mc[ i, "wReal", j ] / mean.wReal
+      if( mean.s != 0 )
+        mc[ i, "normSK", j ] <- mc[ i, "s", j ] / mean.s
+      if( mean.Tu != 0 )
+        mc[ i, "normTU", j ] <- mc[ i, "Tu", j ] / mean.Tu
+
+      # growth rates are calculated only from 2nd period
+      if( i > 1 ){
+        if( ! is.na( mc[ i - 1, "normRW", j ] ) && ! is.na( mc[ i, "normRW", j ] ) )
+          mc[ i, "normRWgrow", j ] <- log( mc[ i, "normRW", j ] ) -
+            log( mc[ i - 1, "normRW", j ] )
+        if( ! is.na( mc[ i - 1, "normSK", j ] ) && ! is.na( mc[ i, "normSK", j ] ) )
+          mc[ i, "normSKgrow", j ] <- log( mc[ i, "normSK", j ] ) -
+            log( mc[ i - 1, "normSK", j ] )
+        if( ! is.na( mc[ i - 1, "normTU", j ] ) && ! is.na( mc[ i, "normTU", j ] ) )
+          mc[ i, "normTUgrow", j ] <- log( mc[ i, "normTU", j ] ) -
+            log( mc[ i - 1, "normTU", j ] )
+
+        if( is.infinite( mc[ i, "normRWgrow", j ] ) )
+          mc[ i, "normRWgrow", j ] <- NA
+        if( is.infinite( mc[ i, "normSKgrow", j ] ) )
+          mc[ i, "normSKgrow", j ] <- NA
+        if( is.infinite( mc[ i, "normTUgrow", j ] ) )
+          mc[ i, "normTUgrow", j ] <- NA
+      }
+    }
+  }
+
+  return( mc )
+}
 
 
 # ==== Process LSD result files ====
 
-# load support packages and functions
-source( "KS-support-functions.R" )
+showStartMark( caption )  # log start mark
 
-# remove warnings for saved data
-# !diagnostics suppress = mc, pool, nSize, nTsteps
+setCmdLinePars( )         # read command line parameters (if any)
 
-# ---- Read data files ----
-
-nWorkerVarNew <- length( addWorkerVar ) # number of new variables to add
-newWorkerVar <- append( name.nice.lsd( workerVar ), addWorkerVar ) # new label set
-nVar <- length( newWorkerVar )          # number of variables (worker-level)
-
-# Function to read one experiment data (to be parallelized)
-readExp <- function( exper ) {
-  if( nExp > 1 )
-    myFiles <- list.files.lsd( folder, paste0( baseName, exper ) )
-  else
-    myFiles <- list.files.lsd( folder, baseName )
-
-  cat( "Data files: ", myFiles, "\n" )
-
-  # Read data from text files and format it as 4D array with labels
-  mc <- read.4d.lsd( myFiles, col.names = workerVar, skip = iniDrop,
-                     nrows = nKeep, nnodes = 1 )
-
-  # Get dimensions information
-  nTsteps <- dim( mc )[ 1 ]              # number of time steps
-  nWorkers <- dim( mc )[ 3 ]             # number of workers (instances)
-  nSize  <- dim( mc )[ 4 ]               # Monte Carlo sample size
-
-  # Add new variables names (not in LSD files)
-  nWorkerVarNew <- length( addWorkerVar )# number of new variables to add
-  newWorkerVar <- append( name.nice.lsd( workerVar ), addWorkerVar ) # new label set
-  nVar <- length( newWorkerVar )         # number of variables (worker-level)
-
-  # ------ Add new variables to data set ------
-
-  # Increase array size to allow for new variables
-  mc <- abind( mc, array( as.numeric(NA),
-                          dim = c( nTsteps, nWorkerVarNew,
-                                   nWorkers, nSize ) ),
-               along = 2, use.first.dimnames = TRUE )
-  dimnames( mc )[[ 2 ]] <- newWorkerVar
-
-  # Compute values for new variables, preventing infinite values
-  for( m in 1 : nSize )                   # for all MC samples (files)
-    for( i in 1 : nTsteps ){              # all time steps
-      wReal <- as.vector( mc[ i, "wReal", , m ] )
-      wReal <- wReal[ is.finite( wReal ) ]
-      wReal <- wReal[ wReal > 0 ]
-      mean.wReal <- mean( wReal, na.rm = TRUE )
-
-      s <- as.vector( mc[ i, "s", , m ] )
-      s <- s[ is.finite( s ) ]
-      s <- s[ s > 0 ]
-      mean.s <- mean( s, na.rm = TRUE )
-
-      Tu <- as.vector( mc[ i, "Tu", , m ] )
-      Tu <- Tu[ is.finite( Tu ) ]
-      Tu <- Tu[ Tu >= 0 ]
-      mean.Tu <- mean( Tu, na.rm = TRUE )
-
-      if( ! is.finite( mean.wReal ) ) mean.wReal <- 0
-      if( ! is.finite( mean.s ) ) mean.s <- 0
-      if( ! is.finite( mean.Tu ) ) mean.Tu <- 0
-
-      for( j in 1 : nWorkers ){           # and all workers (instances)
-
-        # Change zero values to NA to avoid atifacts in statistics
-        if( mc[ i, "wReal", j, m ] <= 0 )
-          mc[ i, "wReal", j, m ] <- NA
-        if( mc[ i, "s", j, m ] <= 0 )
-          mc[ i, "s", j, m ] <- NA
-        if( mc[ i, "Tu", j, m ] < 0 )
-          mc[ i, "Tu", j, m ] <- NA
-
-        # Normalization of variables using the period average size
-        if( mean.wReal != 0 )
-          mc[ i, "normRW", j, m ] <- mc[ i, "wReal", j, m ] / mean.wReal
-        if( mean.s != 0 )
-          mc[ i, "normSK", j, m ] <- mc[ i, "s", j, m ] / mean.s
-        if( mean.Tu != 0 )
-          mc[ i, "normTU", j, m ] <- mc[ i, "Tu", j, m ] / mean.Tu
-
-        # Growth rates are calculated only from 2nd period
-        if( i > 1 ){
-          if( ! is.na( mc[ i - 1, "normRW", j, m ] ) && ! is.na( mc[ i, "normRW", j, m ] ) )
-            mc[ i, "normRWgrow", j, m ] <- log( mc[ i, "normRW", j, m ] ) -
-                                                log( mc[ i - 1, "normRW", j, m ] )
-          if( ! is.na( mc[ i - 1, "normSK", j, m ] ) && ! is.na( mc[ i, "normSK", j, m ] ) )
-            mc[ i, "normSKgrow", j, m ] <- log( mc[ i, "normSK", j, m ] ) -
-                                                log( mc[ i - 1, "normSK", j, m ] )
-          if( ! is.na( mc[ i - 1, "normTU", j, m ] ) && ! is.na( mc[ i, "normTU", j, m ] ) )
-            mc[ i, "normTUgrow", j, m ] <- log( mc[ i, "normTU", j, m ] ) -
-                                                log( mc[ i - 1, "normTU", j, m ] )
-
-          if( is.infinite( mc[ i, "normRWgrow", j, m ] ) )
-            mc[ i, "normRWgrow", j, m ] <- NA
-          if( is.infinite( mc[ i, "normSKgrow", j, m ] ) )
-            mc[ i, "normSKgrow", j, m ] <- NA
-          if( is.infinite( mc[ i, "normTUgrow", j, m ] ) )
-            mc[ i, "normTUgrow", j, m ] <- NA
-        }
-      }
-    }
-
-  # ---- Reorganize and save data ----
-
-  # Create "flatter" 3D arrray, appending workers from different MC runs in sequence
-  pool <- array( as.numeric( NA ), dim = c( nTsteps, nVar, nWorkers * nSize ),
-                 dimnames = list( c( ( iniDrop + 1 ) : ( iniDrop + nTsteps ) ),
-                                  newWorkerVar, c( 1 : ( nWorkers * nSize ) ) ) )
-  l <- rep( 1, nVar )                   # absolute variable instance (worker) counter
-
-  for( m in 1 : nSize )                 # MC sample
-    for( j in 1 : nVar )                # for all variables
-      for( i in 1 : nWorkers ){           # for all workers
-        pool[ , j, l[ j ]] <- mc[ , j, i, m ]
-        l[ j ] <- l[ j ] + 1
-      }
-
-  # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, exper, "_worker.Rdata" )
-  save( mc, pool, nTsteps, nVar, nSize, nWorkers, file = tmpFile )
-
-  return( tmpFile )
-}
-
-# load each experiment serially
-tmpFiles <- lapply( 1 : nExp, readExp )
-
-invisible( gc( verbose = FALSE ) )
+# read LSD files or load existing temporary files according to the case
+files <- loadData( savDat = savDat, nExp = nExp, mCnt = mCnt, nCnt = nCnt,
+                   folder = folder, baseName = baseName, iniDrop = iniDrop,
+                   nKeep = nKeep, origVar = origVar, addVar = addVar,
+                   addVarFn = addVarFn, datFilSfx = datFilSfx, CI = CI,
+                   coresExp = coresExp, coresMC = coresMC, mcStat = mcStat,
+                   bootR = bootR, bootCI = bootCI )
 
 
 #******************************************************************
@@ -168,364 +135,418 @@ invisible( gc( verbose = FALSE ) )
 
 # ====== User parameters ======
 
-CI        <- 0.95   # desired confidence interval
-nBins     <- 15     # number of bins to use in histograms
-outLim    <- 0.001  # outlier percentile (0=don't remove outliers)
-warmUp    <- 300    # number of "warm-up" runs
-nTstat    <- -1     # last period to consider for statistics (-1=all)
+nBins     <- 15       # number of bins to use in histograms
+outLim    <- 0.001    # outlier percentile (0=don't remove outliers)
+warmUp    <- 300      # number of "warm-up" runs
+nTstat    <- -1       # last period to consider for statistics (-1=all)
 
-repName   <- ""     # report files base name (if "" same baseName)
-sDigits   <- 4      # significant digits in tables
-plotRows  <- 1      # number of plots per row in a page
-plotCols  <- 1      # number of plots per column in a page
-plotW     <- 10     # plot window width
-plotH     <- 7      # plot window height
+cores     <- 5        # maximum number of cores to allocate (0=all)
+parStats  <- 10       # number of statistics to be computed in parallel
+repName   <- ""       # report files base name (if "" same baseName)
+sDigits   <- 4        # significant digits in tables
+plotRows  <- 1        # number of plots per row in a page
+plotCols  <- 1  	    # number of plots per column in a page
+plotW     <- 10       # plot window width
+plotH     <- 7        # plot window height
+raster    <- FALSE    # raster or vector plots
+res       <- 600      # resolution of raster mode (in dpi)
 
-# Colors assigned to each experiment's lines in graphics
-colors <- c( "black", "blue", "red", "orange", "green", "brown" )
+# colors assigned to each experiment's lines in graphics
+colors <- c( "black", "blue", "red", "orange", "green", "brown", "cyan",
+             "firebrick", "gray", "magenta", "orchid", "pink", "purple",
+             "salmon", "sienna", "tomato", "turquoise", "violet", "yellow" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
 
-# Line types assigned to each experiment
+# line types assigned to each experiment
 lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
 
-# Point types assigned to each experiment
+# point types assigned to each experiment
 pTypes <- c( 4, 4, 4, 4, 4, 4 )
-
-
-# ====== External support functions & definitions ======
-
-# remove warnings for support functions
-# !diagnostics suppress = logNA, log0, t.test0, se, bkfilter, adf.test, colSds
-# !diagnostics suppress = plot_lognorm, plot_norm, plot_laplace, textplot
-# !diagnostics suppress = fit_subbotin, comp_stats, comp_MC_stats, nCores
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ====== Support stuff ======
 
-if( repName == "" )
-  repName <- baseName
-
-# Generate fancy labels & build labels list legend
-legends <- vector( )
-legendList <- "Experiments: "
-for( k in 1 : nExp ) {
-  if( is.na( expVal[ k ]) || expVal[ k ] == "" )
-    legends[ k ] <- paste( "Case", k )
-  else
-    legends[ k ] <- expVal[ k ]
-  if( k != 1 )
-    legendList <- paste0( legendList, ",  " )
-  legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
-}
+# generate labels & build labels list legend
+setLabels( nExp, mCnt, nCnt )
 
 # load data from first experiment
-load( tmpFiles[[ 1 ]] )
+load( files[[ 1 ]]$pool )
 
-# Number of periods to show in graphics and use in statistics
+# number of periods to show in graphics and use in statistics
 if( nTstat < 1 || nTstat > nTsteps || nTstat <= warmUp )
   nTstat <- nTsteps
 TmaskStat <- ( warmUp + 1 ) : nTstat
 
 
-#
-# ====== Do pooled analysis ======
-#
+# ====== Monte Carlo stats function ======
 
-# Open PDF plot file for output
-pdf( paste0( folder, "/", repName, "_worker_pool.pdf" ),
-     width = plotW, height = plotH )
-par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
+# function to treat one Monte Carlo sample (to be parallelized)
+statsMC <- function( nMC, exper, nSize, filesMC ) {
 
-wData <- sData <- tData <- nwData <- nsData <- ntData <-
-  nwgData <- nsgData <- ntgData <- list( )
-
-# run over all experiments individually
-for( k in 1 : nExp ){
-
-  # load pooled data from temporary files (first already loaded)
-  if( k > 1 )
-    load( tmpFiles[[ k ]] )
-
-  rm( mc )                   # erase unused variables
-
-  #
-  # ------ Create data & statistics vectors ------
-  #
-
-  wData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "wReal", ] ) )
-  sData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "s", ] ) )
-  tData[[ k ]] <- as.vector( pool[ TmaskStat, "Tu", ] )
-  nwData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normRW", ] ) )
-  nsData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normSK", ] ) )
-  ntData[[ k ]] <- as.vector( logNA( pool[ TmaskStat, "normTU", ] ) )
-  nwgData[[ k ]] <- as.vector( pool[ TmaskStat, "normRWgrow", ] )
-  nsgData[[ k ]] <- as.vector( pool[ TmaskStat, "normSKgrow", ] )
-  ntgData[[ k ]] <- as.vector( pool[ TmaskStat, "normTUgrow", ] )
-
-  # remove NAs
-  nwData[[ k ]] <- nwData[[ k ]][ ! is.na( nwData[[ k ]] ) ]
-  nsData[[ k ]] <- nsData[[ k ]][ ! is.na( nsData[[ k ]] ) ]
-  ntData[[ k ]] <- ntData[[ k ]][ ! is.na( ntData[[ k ]] ) ]
-  nwgData[[ k ]] <- nwgData[[ k ]][ ! is.na( nwgData[[ k ]] ) ]
-  nsgData[[ k ]] <- nsgData[[ k ]][ ! is.na( nsgData[[ k ]] ) ]
-  ntgData[[ k ]] <- ntgData[[ k ]][ ! is.na( ntgData[[ k ]] ) ]
-
-  # compute each variable statistics in parallel
-  stats <- lapply( list( nwData[[ k ]], nsData[[ k ]], ntData[[ k ]],
-                         nwgData[[ k ]], nsgData[[ k ]], ntgData[[ k ]] ),
-                   comp_stats )
-
-  nw <- stats[[ 1 ]]
-  ns <- stats[[ 2 ]]
-  nt <- stats[[ 3 ]]
-  nwg <- stats[[ 4 ]]
-  nsg <- stats[[ 5 ]]
-  ntg <- stats[[ 6 ]]
-
-  #
-  # ------ Build statistics table ------
-  #
-
-  key.stats <- matrix( c( nw$avg, ns$avg, nt$avg, nwg$avg, nsg$avg, ntg$avg,
-
-                          nw$sd / sqrt( nSize ), ns$sd / sqrt( nSize ), nt$sd / sqrt( nSize ),
-                          nwg$sd / sqrt( nSize ), nsg$sd / sqrt( nSize ), ntg$sd / sqrt( nSize ),
-
-                          nw$sd, ns$sd, nt$sd, nwg$sd, nsg$sd, ntg$sd,
-
-                          nw$subbo$b, ns$subbo$b, nt$subbo$b,
-                          nwg$subbo$b, nsg$subbo$b, ntg$subbo$b,
-
-                          nw$subbo$a, ns$subbo$a, nt$subbo$a,
-                          nwg$subbo$a, nsg$subbo$a, ntg$subbo$a,
-
-                          nw$subbo$m, ns$subbo$m, nt$subbo$m,
-                          nwg$subbo$m, nsg$subbo$m, ntg$subbo$m,
-
-                          nw$jb$statistic, ns$jb$statistic, nt$jb$statistic,
-                          nwg$jb$statistic, nsg$jb$statistic, ntg$jb$statistic,
-
-                          nw$jb$p.value, ns$jb$p.value, nt$jb$p.value,
-                          nwg$jb$p.value, nsg$jb$p.value, ntg$jb$p.value,
-
-                          nw$ll$statistic, ns$ll$statistic, nt$ll$statistic,
-                          nwg$ll$statistic, nsg$ll$statistic, ntg$ll$statistic,
-
-                          nw$ll$p.value, ns$ll$p.value, nt$ll$p.value,
-                          nwg$ll$p.value, nsg$ll$p.value, ntg$ll$p.value,
-
-                          nw$ad$statistic, ns$ad$statistic, nt$ad$statistic,
-                          nwg$ad$statistic, nsg$ad$statistic, ntg$ad$statistic,
-
-                          nw$ad$p.value, ns$ad$p.value, nt$ad$p.value,
-                          nwg$ad$p.value, nsg$ad$p.value, ntg$ad$p.value,
-
-                          nw$ac$t1, ns$ac$t1, nt$ac$t1,
-                          nwg$ac$t1, nsg$ac$t1, ntg$ac$t1,
-
-                          nw$ac$t2, ns$ac$t2, nt$ac$t2,
-                          nwg$ac$t2, nsg$ac$t2, ntg$ac$t2 ),
-
-                       ncol = 6, byrow = TRUE )
-  colnames( key.stats ) <- c( "N.R.Wage(log)", "N.Skills(log)", "N.T.Unemp.(log)", "N.R.Wage Gr.",
-                              "N.Skills Gr.", "N.T.Unemp.Gr." )
-  rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b", " a", " m", "Jarque-Bera X2",
-                              " (p-val.)", "Lilliefors D", " (p-val.)", "Anderson-Darling t", " (p-val.)",
-                              "autocorr. t-1", "autocorr. t-2" )
-
-  textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
-  title <- paste( "Pooled worker-level statistics (", legends[ k ], ")" )
-  subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers * nSize ),
-                                           " workers / Period = ", .( warmUp + 1 ), "-",
-                                           .( nTstat ), " )" ) ) ),
-                     sep ="\n" )
-  title( main = title, sub = subTitle )
-}
-
-#
-# ====== Plot distributions ( overplots )  ======
-#
-
-# ------ Wages, skills & unemployment times distributions ( binned density x variable in log level )  ------
-
-plot_norm( nwData, "log(normalized real wage)", "Binned density",
-           "Pooled wages distribution ( all experiments )",
-           "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-plot_norm( nsData, "log(normalized skills level)", "Binned density",
-           "Pooled skills distribution ( all experiments )",
-           "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-plot_norm( ntData, "log(normalized time unemployed)", "Binned density",
-           "Pooled unemployment time distribution ( all experiments )",
-           "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-plot_norm( tData, "Time unemployed", "Binned density",
-           "Pooled unemployment time distribution ( all experiments )",
-           "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-# ------ Wages, skills & unemployment times distributions distributions ( log variable x rank )  ------
-
-plot_lognorm( lapply( nwData, exp ), "Normalized real wage", "Rank",
-              "Pooled wage distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes )
-
-plot_lognorm( lapply( nsData, exp ), "Normalized skills level", "Rank",
-              "Pooled skills distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes )
-
-plot_lognorm( lapply( nsData, exp ), "Normalized time unemployed", "Rank",
-              "Pooled unemployment time distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes )
-
-# ------ Growth rate distributions ( binned density x log growth rate )  ------
-
-plot_laplace( nwgData, "Normalized real wage growth rate", "Binned density",
-              "Pooled wage growth distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-plot_laplace( nsgData, "Normalized skills level growth rate", "Binned density",
-              "Pooled skills growth distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-plot_laplace( ntgData, "Normalized time unemployed growth rate", "Binned density",
-              "Pooled unemployment time growth distribution ( all experiments )",
-              "", outLim, nBins, legends, colors, lTypes, pTypes )
-
-# free memory
-rm( pool, wData, sData, tData, nwData, nsData, ntData, nwgData, nsgData, ntgData )
-invisible( gc( verbose = FALSE ) )
-
-# Close plot file
-dev.off()
-
-#
-# ===== Do sensitivity analysis =====
-#
-
-# Open PDF plot file for output
-pdf(paste0( folder, "/", repName, "_worker_MC.pdf" ),
-    width = plotW, height = plotH )
-par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
-
-for( k in 1 : nExp ){             # do for each experiment
+  cat( "  Monte Carlo case", nMC, "of", nSize, "\n" )
 
   # load MC data from temporary files
-  load( tmpFiles[[ k ]] )
-  file.remove( tmpFiles[[ k ]] )  # delete temporary file
-  rm( pool )          # erase unused variables
+  load( filesMC[ nMC ] )
 
-  #
-  # ------ Create MC statistics table ------
-  #
+  # ------ Update MC statistics lists ------
 
-  wMC <- sMC <- tMC <- nwMC <- nsMC <- ntMC <- nwgMC <- nsgMC <- ntgMC <- list( )
+  wData <- logNA( mc[ TmaskStat, "wReal", ] )
+  sData <- logNA( mc[ TmaskStat, "s", ] )
+  tData <- logNA( mc[ TmaskStat, "Tu", ] )
+  nwgData <- mc[ TmaskStat, "normRWgrow", ]
+  nsgData <- mc[ TmaskStat, "normSKgrow", ]
+  ntgData <- mc[ TmaskStat, "normTUgrow", ]
 
-  for( l in 1 : nSize ){          # for each MC run
+  rm( mc )
 
-    # ------ Update MC statistics lists ------
+  # initiate 2nd level cluster for parallel processing of statistics
+  cl2 <- startCores( cores, parStats )
 
-    wData <- logNA( mc[ TmaskStat, "wReal", , l ] )
-    sData <- logNA( mc[ TmaskStat, "s", , l ] )
-    tData <- logNA( mc[ TmaskStat, "Tu", , l ] )
-    nwgData <- mc[ TmaskStat, "normRWgrow", , l ]
-    nsgData <- mc[ TmaskStat, "normSKgrow", , l ]
-    ntgData <- mc[ TmaskStat, "normTUgrow", , l ]
+  # compute each variable statistics in parallel
+  stat <- autoLapply( cl2, list( wData, sData, tData, nwgData, nsgData, ntgData ),
+                      comp_stats )
 
-    # compute each variable statistics
-    stats <- lapply( list( wData, sData, tData, nwgData, nsgData,
-                           ntgData ), comp_stats )
+  stopCores( cl2 )          # stop 2nd level cluster
 
-    wMC[[l]] <- stats[[ 1 ]]
-    sMC[[l]] <- stats[[ 2 ]]
-    tMC[[l]] <- stats[[ 3 ]]
-    nwgMC[[l]] <- stats[[ 4 ]]
-    nsgMC[[l]] <- stats[[ 5 ]]
-    ntgMC[[l]] <- stats[[ 6 ]]
-  }
-
-  # ------ Compute MC statistics vectors ------
-
-  # compute each variable statistics
-  stats <- lapply( list( wMC, sMC, tMC, nwgMC, nsgMC, ntgMC ),
-                   comp_MC_stats )
-
-  w <- stats[[ 1 ]]
-  s <- stats[[ 2 ]]
-  t <- stats[[ 3 ]]
-  nwg <- stats[[ 4 ]]
-  nsg <- stats[[ 5 ]]
-  ntg <- stats[[ 6 ]]
-
-  # ------ Build statistics table ------
-
-  key.stats <- matrix( c( w$avg$avg, s$avg$avg, t$avg$avg,
-                          nwg$avg$avg, nsg$avg$avg, ntg$avg$avg,
-
-                          w$se$avg, s$se$avg, t$se$avg,
-                          nwg$se$avg, nsg$se$avg, ntg$se$avg,
-
-                          w$sd$avg, s$sd$avg, t$sd$avg,
-                          nwg$sd$avg, nsg$sd$avg, ntg$sd$avg,
-
-                          w$avg$subbo$b, s$avg$subbo$b, t$avg$subbo$b,
-                          nwg$avg$subbo$b, nsg$avg$subbo$b, ntg$avg$subbo$b,
-
-                          w$se$subbo$b, s$se$subbo$b, t$se$subbo$b,
-                          nwg$se$subbo$b, nsg$se$subbo$b, ntg$se$subbo$b,
-
-                          w$sd$subbo$b, s$sd$subbo$b, t$sd$subbo$b,
-                          nwg$sd$subbo$b, nsg$sd$subbo$b, ntg$sd$subbo$b,
-
-                          w$avg$subbo$a, s$avg$subbo$a, t$avg$subbo$a,
-                          nwg$avg$subbo$a, nsg$avg$subbo$a, ntg$avg$subbo$a,
-
-                          w$se$subbo$a, s$se$subbo$a, t$se$subbo$a,
-                          nwg$se$subbo$a, nsg$se$subbo$a, ntg$se$subbo$a,
-
-                          w$sd$subbo$a, s$sd$subbo$a, t$sd$subbo$a,
-                          nwg$sd$subbo$a, nsg$sd$subbo$a, ntg$sd$subbo$a,
-
-                          w$avg$subbo$m, s$avg$subbo$m, t$avg$subbo$m,
-                          nwg$avg$subbo$m, nsg$avg$subbo$m, ntg$avg$subbo$m,
-
-                          w$se$subbo$m, s$se$subbo$m, t$se$subbo$m,
-                          nwg$se$subbo$m, nsg$se$subbo$m, ntg$se$subbo$m,
-
-                          w$sd$subbo$m, s$sd$subbo$m, t$sd$subbo$m,
-                          nwg$sd$subbo$m, nsg$sd$subbo$m, ntg$sd$subbo$m,
-
-                          w$avg$ac$t1, s$avg$ac$t1, t$avg$ac$t1,
-                          nwg$avg$ac$t1, nsg$avg$ac$t1, ntg$avg$ac$t1,
-
-                          w$se$ac$t1, s$se$ac$t1, t$se$ac$t1,
-                          nwg$se$ac$t1, nsg$se$ac$t1, ntg$se$ac$t1,
-
-                          w$sd$ac$t1, s$sd$ac$t1, t$sd$ac$t1,
-                          nwg$sd$ac$t1, nsg$sd$ac$t1, ntg$sd$ac$t1,
-
-                          w$avg$ac$t2, s$avg$ac$t2, t$avg$ac$t2,
-                          nwg$avg$ac$t2, nsg$avg$ac$t2, ntg$avg$ac$t2,
-
-                          w$se$ac$t2, s$se$ac$t2, t$se$ac$t2,
-                          nwg$se$ac$t2, nsg$se$ac$t2, ntg$se$ac$t2,
-
-                          w$sd$ac$t2, s$sd$ac$t2, t$sd$ac$t2,
-                          nwg$sd$ac$t2, nsg$sd$ac$t2, ntg$sd$ac$t2 ),
-
-                       ncol = 6, byrow = TRUE )
-  colnames( key.stats ) <- c( "N.R.Wage(log)", "N.Skills(log)", "N.T.Unemp.(log)",
-                              "N.R.Wage Gr.", "N.Skills Gr.", "N.T.Unemp.Gr." )
-  rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b", " (s.e.)", " (s.d.)",
-                              "Subbotin a", " (s.e.)",  " (s.d.)", "Subbotin m", " (s.e.)", " (s.d.)",
-                              "autocorr. t-1", " (s.e.)",  " (s.d.)", "autocorr. t-2", " (s.e.)",  " (s.d.)" )
-
-  textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
-  title <- paste( "Monte Carlo worker-level statistics (", legends[ k ], ")" )
-  subTitle <- paste( eval( bquote( paste0( "( Sample size = ", .( nWorkers ), " workers / MC runs = ", nSize,
-                                        " / Period = ", .( warmUp + 1 ), "-", .( nTstat ), " )" ) ) ),
-                     sep ="\n" )
-  title( main = title, sub = subTitle )
+  return( list( wMC = stat[[ 1 ]], sMC = stat[[ 2 ]], tMC = stat[[ 3 ]],
+                nwgMC = stat[[ 4 ]], nsgMC = stat[[ 5 ]], ntgMC = stat[[ 6 ]],
+                nElemMC = nElemMC ) )
 }
 
-# Close PDF plot file
-dev.off( )
+
+# ====== Main code ======
+
+tryCatch( {   # enter error handling mode so PDF can be closed in case of error
+
+  # create the report file(s) in a daily output directory
+  repFile( repName, folder = folder, suffix = datFilSfx, width = plotW,
+           height = plotH, rows = plotRows, cols = plotCols,
+           raster = raster, res = res )
+
+  # initiate cluster for parallel loading and preset fixed objects
+  cl <- startCores( cores, max( parStats, nSize ), "cores", "parStats",
+                    "TmaskStat", "statsMC" )
+
+  #
+  # ====== Pooled analysis ======
+  #
+
+  cat( "\nGenerating pooled reports...\n" )
+
+  wData <- sData <- tData <- nwData <- nsData <- ntData <-
+  nwgData <- nsgData <- ntgData <- list( )
+
+  # run over all experiments individually
+  for( k in 1 : nExp ) {
+
+    cat( "", expLeg, k, "of", nExp, "\n" )
+
+    # load pooled data from temporary files (first already loaded)
+    if( k > 1 )
+      load( files[[ k ]]$pool )
+
+    #
+    # ------ Create data & statistics vectors ------
+    #
+
+    wData[[ k ]]    <- as.vector( logNA( pool[ TmaskStat, "wReal", ] ) )
+    sData[[ k ]]    <- as.vector( logNA( pool[ TmaskStat, "s", ] ) )
+    tData[[ k ]]    <- as.vector( pool[ TmaskStat, "Tu", ] )
+    nwData[[ k ]]   <- as.vector( logNA( pool[ TmaskStat, "normRW", ] ) )
+    nsData[[ k ]]   <- as.vector( logNA( pool[ TmaskStat, "normSK", ] ) )
+    ntData[[ k ]]   <- as.vector( logNA( pool[ TmaskStat, "normTU", ] ) )
+    nwgData[[ k ]]  <- as.vector( pool[ TmaskStat, "normRWgrow", ] )
+    nsgData[[ k ]]  <- as.vector( pool[ TmaskStat, "normSKgrow", ] )
+    ntgData[[ k ]]  <- as.vector( pool[ TmaskStat, "normTUgrow", ] )
+
+    rm( pool, P, S, C, c, M, m, n )
+
+    # remove NAs
+    nwData[[ k ]]   <- nwData[[ k ]][ ! is.na( nwData[[ k ]] ) ]
+    nsData[[ k ]]   <- nsData[[ k ]][ ! is.na( nsData[[ k ]] ) ]
+    ntData[[ k ]]   <- ntData[[ k ]][ ! is.na( ntData[[ k ]] ) ]
+    nwgData[[ k ]]  <- nwgData[[ k ]][ ! is.na( nwgData[[ k ]] ) ]
+    nsgData[[ k ]]  <- nsgData[[ k ]][ ! is.na( nsgData[[ k ]] ) ]
+    ntgData[[ k ]]  <- ntgData[[ k ]][ ! is.na( ntgData[[ k ]] ) ]
+
+    # compute each variable statistics in parallel
+    stats <- autoLapply( cl, list( nwData[[ k ]], nsData[[ k ]], ntData[[ k ]],
+                                   nwgData[[ k ]], nsgData[[ k ]], ntgData[[ k ]] ),
+                         comp_stats )
+
+    nw  <- stats[[ 1 ]]
+    ns  <- stats[[ 2 ]]
+    nt  <- stats[[ 3 ]]
+    nwg <- stats[[ 4 ]]
+    nsg <- stats[[ 5 ]]
+    ntg <- stats[[ 6 ]]
+
+    #
+    # ------ Build statistics table ------
+    #
+
+    ssz <- sqrt( nSize )
+    key.stats <- matrix( c( nw$avg, ns$avg, nt$avg, nwg$avg, nsg$avg, ntg$avg,
+
+                            nw$sd / ssz, ns$sd / ssz, nt$sd / ssz,
+                            nwg$sd / ssz, nsg$sd / ssz, ntg$sd / ssz,
+
+                            nw$sd, ns$sd, nt$sd, nwg$sd, nsg$sd, ntg$sd,
+
+                            nw$subbo$b, ns$subbo$b, nt$subbo$b,
+                            nwg$subbo$b, nsg$subbo$b, ntg$subbo$b,
+
+                            nw$subbo$a, ns$subbo$a, nt$subbo$a,
+                            nwg$subbo$a, nsg$subbo$a, ntg$subbo$a,
+
+                            nw$subbo$m, ns$subbo$m, nt$subbo$m,
+                            nwg$subbo$m, nsg$subbo$m, ntg$subbo$m,
+
+                            nw$jb$statistic, ns$jb$statistic, nt$jb$statistic,
+                            nwg$jb$statistic, nsg$jb$statistic, ntg$jb$statistic,
+
+                            nw$jb$p.value, ns$jb$p.value, nt$jb$p.value,
+                            nwg$jb$p.value, nsg$jb$p.value, ntg$jb$p.value,
+
+                            nw$ll$statistic, ns$ll$statistic, nt$ll$statistic,
+                            nwg$ll$statistic, nsg$ll$statistic, ntg$ll$statistic,
+
+                            nw$ll$p.value, ns$ll$p.value, nt$ll$p.value,
+                            nwg$ll$p.value, nsg$ll$p.value, ntg$ll$p.value,
+
+                            nw$ad$statistic, ns$ad$statistic, nt$ad$statistic,
+                            nwg$ad$statistic, nsg$ad$statistic, ntg$ad$statistic,
+
+                            nw$ad$p.value, ns$ad$p.value, nt$ad$p.value,
+                            nwg$ad$p.value, nsg$ad$p.value, ntg$ad$p.value,
+
+                            nw$ac$t1, ns$ac$t1, nt$ac$t1,
+                            nwg$ac$t1, nsg$ac$t1, ntg$ac$t1,
+
+                            nw$ac$t2, ns$ac$t2, nt$ac$t2,
+                            nwg$ac$t2, nsg$ac$t2, ntg$ac$t2 ),
+
+                         ncol = 6, byrow = TRUE )
+    colnames( key.stats ) <- c( "R.Wages", "Skills", "T.Un.", "R.Wages Gr.",
+                                "Skills Gr.", "T.Un.Gr." )
+    rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b",
+                                " a", " m", "Jar.-Bera X2", " (p-val.)",
+                                "Lilliefors D", " (p-val.)", "And.-Darling t",
+                                " (p-val.)", "autocorr. t-1", "autocorr. t-2" )
+
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
+    title <- paste( "Pooled worker-level statistics (", legends[ k ], ")" )
+    subTitle <- paste0( "( Log-normalized values / Sample size = ", nElem,
+                        " workers / Period = ", warmUp + 1, "-", nTstat, " ",
+                        cntLeg, " )" )
+    title( main = title, sub = subTitle )
+
+    saveCSV( key.stats, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "pool" )
+  }
+
+
+  #
+  # ====== Plot distributions (overplots)  ======
+  #
+
+  # ------ Wage, etc. distributions (binned density x log-level variable)  ------
+
+  plot_norm( nwData, xlab = "Pooled log-normalized real wage",
+             ylab = "Binned density",
+             tit = paste( "Wages distribution", allLeg ),
+             subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+             col = colors, lty = lTypes, pty = pTypes )
+
+  plot_norm( nsData, xlab = "Pooled log-normalized skills level",
+             ylab = "Binned density",
+             tit = paste( "Skills distribution", allLeg ),
+             subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+             col = colors, lty = lTypes, pty = pTypes )
+
+  plot_norm( ntData, xlab = "Pooled log-normalized time unemployed",
+             ylab = "Binned density",
+             tit = paste( "Unemployment time distribution", allLeg ),
+             subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+             col = colors, lty = lTypes, pty = pTypes )
+
+  plot_norm( tData, xlab = "Time unemployed",
+             ylab = "Binned density",
+             tit = paste( "Unemployment time distribution", allLeg ),
+             subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+             col = colors, lty = lTypes, pty = pTypes )
+
+  # ------ Wages, etc. distributions  (log variable x rank) ------
+
+  plot_lognorm( lapply( nwData, exp ), xlab = "Pooled normalized real wage",
+                ylab = "Rank",
+                tit = paste( "Wage distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes )
+
+  plot_lognorm( lapply( nsData, exp ), xlab = "Pooled normalized skills level",
+                ylab = "Rank",
+                tit = paste( "Skills distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes )
+
+  plot_lognorm( lapply( ntData, exp ), xlab = "Pooled normalized time unemployed",
+                ylab = "Rank",
+                tit = paste( "Unemployment time distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes )
+
+  # ------ Growth rate distributions (binned density x log growth rate)  ------
+
+  plot_laplace( nwgData, xlab = "Pooled normalized real wage growth rate",
+                ylab = "Binned density",
+                tit = paste( "Wage growth distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes, pty = pTypes )
+
+  plot_laplace( nsgData, xlab = "Pooled normalized skills level growth rate",
+                ylab = "Binned density",
+                tit = paste( "Skills growth distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes, pty = pTypes )
+
+  plot_laplace( ntgData, xlab = "Pooled normalized time unemployed growth rate",
+                ylab = "Binned density",
+                tit = paste( "Unemployment time growth distribution", allLeg ),
+                subtit = subTitle, outLim = outLim, bins = nBins, leg = legends,
+                col = colors, lty = lTypes, pty = pTypes )
+
+  rm( wData, sData, tData, nwData, nsData, ntData, nwgData, nsgData, ntgData )
+
+
+  #
+  # ===== Monte Carlo analysis =====
+  #
+
+  cat( "\nGenerating MC reports...\n" )
+
+  nElem <- rep( 0, nExp )
+
+  for( k in 1 : nExp ) {             # do for each experiment
+
+    cat( "", expLeg, k, "of", nExp, "\n" )
+
+    # ------ compute single MC statistics ------
+
+    # compute each MC case in parallel
+    stats <- autoLapply( cl, 1 : nSize, statsMC, k, nSize, files[[ k ]]$mc )
+
+    # reorganize data
+    wMC <- sMC <- tMC <- nwMC <- nsMC <- ntMC <- nwgMC <- nsgMC <- ntgMC <- list( )
+
+    for( l in 1 : nSize ) {         # for each MC run
+      nElem[ k ] <- nElem[ k ] + stats[[ l ]]$nElemMC
+      wMC[[l]]   <- stats[[ l ]]$wMC
+      sMC[[l]]   <- stats[[ l ]]$sMC
+      tMC[[l]]   <- stats[[ l ]]$tMC
+      nwgMC[[l]] <- stats[[ l ]]$nwgMC
+      nsgMC[[l]] <- stats[[ l ]]$nsgMC
+      ntgMC[[l]] <- stats[[ l ]]$ntgMC
+    }
+
+    # ------ Compute MC statistics vectors ------
+
+    # compute each variable statistics in parallel
+    stats <- autoLapply( cl, list( wMC, sMC, tMC, nwgMC, nsgMC, ntgMC ),
+                         comp_MC_stats )
+
+    w   <- stats[[ 1 ]]
+    s   <- stats[[ 2 ]]
+    t   <- stats[[ 3 ]]
+    nwg <- stats[[ 4 ]]
+    nsg <- stats[[ 5 ]]
+    ntg <- stats[[ 6 ]]
+
+    # ------ Build statistics table ------
+
+    key.stats <- matrix( c( w$avg$avg, s$avg$avg, t$avg$avg,
+                            nwg$avg$avg, nsg$avg$avg, ntg$avg$avg,
+
+                            w$se$avg, s$se$avg, t$se$avg,
+                            nwg$se$avg, nsg$se$avg, ntg$se$avg,
+
+                            w$sd$avg, s$sd$avg, t$sd$avg,
+                            nwg$sd$avg, nsg$sd$avg, ntg$sd$avg,
+
+                            w$avg$subbo$b, s$avg$subbo$b, t$avg$subbo$b,
+                            nwg$avg$subbo$b, nsg$avg$subbo$b, ntg$avg$subbo$b,
+
+                            w$se$subbo$b, s$se$subbo$b, t$se$subbo$b,
+                            nwg$se$subbo$b, nsg$se$subbo$b, ntg$se$subbo$b,
+
+                            w$sd$subbo$b, s$sd$subbo$b, t$sd$subbo$b,
+                            nwg$sd$subbo$b, nsg$sd$subbo$b, ntg$sd$subbo$b,
+
+                            w$avg$subbo$a, s$avg$subbo$a, t$avg$subbo$a,
+                            nwg$avg$subbo$a, nsg$avg$subbo$a, ntg$avg$subbo$a,
+
+                            w$se$subbo$a, s$se$subbo$a, t$se$subbo$a,
+                            nwg$se$subbo$a, nsg$se$subbo$a, ntg$se$subbo$a,
+
+                            w$sd$subbo$a, s$sd$subbo$a, t$sd$subbo$a,
+                            nwg$sd$subbo$a, nsg$sd$subbo$a, ntg$sd$subbo$a,
+
+                            w$avg$subbo$m, s$avg$subbo$m, t$avg$subbo$m,
+                            nwg$avg$subbo$m, nsg$avg$subbo$m, ntg$avg$subbo$m,
+
+                            w$se$subbo$m, s$se$subbo$m, t$se$subbo$m,
+                            nwg$se$subbo$m, nsg$se$subbo$m, ntg$se$subbo$m,
+
+                            w$sd$subbo$m, s$sd$subbo$m, t$sd$subbo$m,
+                            nwg$sd$subbo$m, nsg$sd$subbo$m, ntg$sd$subbo$m,
+
+                            w$avg$ac$t1, s$avg$ac$t1, t$avg$ac$t1,
+                            nwg$avg$ac$t1, nsg$avg$ac$t1, ntg$avg$ac$t1,
+
+                            w$se$ac$t1, s$se$ac$t1, t$se$ac$t1,
+                            nwg$se$ac$t1, nsg$se$ac$t1, ntg$se$ac$t1,
+
+                            w$sd$ac$t1, s$sd$ac$t1, t$sd$ac$t1,
+                            nwg$sd$ac$t1, nsg$sd$ac$t1, ntg$sd$ac$t1,
+
+                            w$avg$ac$t2, s$avg$ac$t2, t$avg$ac$t2,
+                            nwg$avg$ac$t2, nsg$avg$ac$t2, ntg$avg$ac$t2,
+
+                            w$se$ac$t2, s$se$ac$t2, t$se$ac$t2,
+                            nwg$se$ac$t2, nsg$se$ac$t2, ntg$se$ac$t2,
+
+                            w$sd$ac$t2, s$sd$ac$t2, t$sd$ac$t2,
+                            nwg$sd$ac$t2, nsg$sd$ac$t2, ntg$sd$ac$t2 ),
+
+                         ncol = 6, byrow = TRUE )
+    colnames( key.stats ) <- c( "R.Wages", "Skills", "T.Un.", "R.Wages Gr.",
+                                "Skills Gr.", "T.Un.Gr." )
+    rownames( key.stats ) <- c( "average", " (s.e.)", " (s.d.)", "Subbotin b",
+                                " (s.e.)", " (s.d.)", "Subbotin a", " (s.e.)",
+                                " (s.d.)", "Subbotin m", " (s.e.)", " (s.d.)",
+                                "autocorr. t-1", " (s.e.)",  " (s.d.)",
+                                "autocorr. t-2", " (s.e.)",  " (s.d.)" )
+
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 1.0 )
+    title <- paste( "Monte Carlo worker-level statistics (", legends[ k ], ")" )
+    subTitle <- paste0( "( Normalized log values / Sample size = ", sum( nElem ),
+                        " workers / MC runs = ", nSize, " / Period = ",
+                        warmUp + 1, "-", nTstat, " ", cntLeg, " )" )
+    title( main = title, sub = subTitle )
+
+    saveCSV( key.stats, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "MC" )
+  }
+
+
+  stopCores( cl )
+
+  clearTemp( savDat = savDat, files = files, nExp = nExp,
+             folder = folder, baseName = baseName, datFilSfx = datFilSfx )
+
+
+  # ------ End of report ------
+
+}, interrupt = catchError, error = catchError, finally = showEndMark( ) )

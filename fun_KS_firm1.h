@@ -85,6 +85,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
 		if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
 			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
+			{
 				if ( cur == THIS )
 					imiProb[ i++ ] = 0;			// can't self-imitate
 				else
@@ -99,6 +100,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 
 					v[3] += imiProb[ i++ ] = ( v[4] > 0 ) ? 1 / v[4] : 0;
 				}
+			}
 
 	if ( v[3] > 0 )
 	{
@@ -508,7 +510,8 @@ CYCLE( cur, "Cli" )
 	VS( PARENTS( SHOOKS( cur ) ), "_K" );		// ensure machines are accounted
 
 	// look for orders in this period, from clients in different country
-	if ( VS( cur, "__tOrd" ) == T && ID_CNT( VS( cur, "__IDc" ) ) != k )
+	if ( VS( cur, "__tOrd" ) == T && 
+		 ID_CNT( VS( cur, "__IDc" ) ) != ( ullongT ) k )
 		v[0] += VS( cur, "__nOrd" ) - VS( cur, "__nCan" );// delivered orders
 }
 

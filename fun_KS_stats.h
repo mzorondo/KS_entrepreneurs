@@ -895,17 +895,17 @@ for ( rank2InSum = InRank2Sum = k = 0; k < agtN; ++k )
 	InRank2Sum += rank2[ k ];
 }
 
-double wGini = ( double ) ( empN + 1 ) / ( empN - 1 ) -
-			   2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum );
-double Gini = ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
-			   2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum );
+double wGini = empN > 1 ? ( double ) ( empN + 1 ) / ( empN - 1 ) -
+						  2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum ) : 0;
+double Gini = agtN > 1 ? ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
+						 2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum ) : 0;
 
-double InLogSD = sqrt( max( ( InSqLogSum / wrkN ) -
-							pow( InLogSum / wrkN, 2 ), 0 ) );
-double wrLogSD = sqrt( max( ( wrSqLogSum / wrkN ) -
-							pow( wrLogSum / wrkN, 2 ), 0 ) );
-double wsLogSD = sqrt( max( ( wsSqLogSum / wrkN ) -
-							pow( wsLogSum / wrkN, 2 ), 0 ) );
+double InLogSD = wrkN > 0 ? sqrt( max( ( InSqLogSum / wrkN ) -
+									   pow( InLogSum / wrkN, 2 ), 0 ) ) : 0;
+double wrLogSD = wrkN > 0 ? sqrt( max( ( wrSqLogSum / wrkN ) -
+									   pow( wrLogSum / wrkN, 2 ), 0 ) ) : 0;
+double wsLogSD = wrkN > 0 ? sqrt( max( ( wsSqLogSum / wrkN ) -
+									   pow( wsLogSum / wrkN, 2 ), 0 ) ) : 0;
 
 if ( empN > 0 )
 {

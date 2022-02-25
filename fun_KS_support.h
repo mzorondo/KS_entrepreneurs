@@ -441,6 +441,7 @@ double scrap_vintage( variable *var, object *vint )
 
 // define worker education level and category in equations 'initCountry', '_age'
 
+#define EDU_MIN 0.1							// minimum schooling year
 #define EDU_MAX	16							// maximum schooling years
 #define EDU_SEC	9							// start year of secondary education
 #define EDU_TER	13							// start year of tertiary education
@@ -455,9 +456,9 @@ void set_education( object *worker )
 
 	object *lab = PARENTS( worker );
 	double g = pow( VS( lab, "epsilonEd" ) / VS( lab, "epsilonAd" ),
-					VS( lab, "varthetaEd" ) );	// gov. expenditure effect
-	double _ed = EDU_MAX * beta( g * VS( lab, "alphaEd" ),
-								 VS( lab, "betaEd" ) / g );// years of schooling
+					VS( lab, "varthetaEd" ) );// gov. expenditure effect
+	double _ed = max( EDU_MAX * beta( g * VS( lab, "alphaEd" ),// years schooling
+									  VS( lab, "betaEd" ) / g ), EDU_MIN );
 	double _cat = _ed < EDU_SEC ? 1 : ( _ed < EDU_TER ? 2 : 3 );// edu. category
 
 	WRITES( worker, "_ed", _ed );

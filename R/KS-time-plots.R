@@ -7,25 +7,34 @@
 # remove warnings for support functions
 # !diagnostics suppress = log0, plot_lists, hpfilter, colSds, colMins, colMaxs
 
+time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata, mcStat,
+                        nExp, nSize, nTsteps, mCnt, TmaskPlot, CI, legends,
+                        cntLeg, colors, lTypes, smoothing, transMk, firmTypes ) {
 
-time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
-                        mcStat, nExp, nSize, nTsteps, TmaskPlot, CI, legends,
-                        colors, lTypes, smoothing, transMk, firmTypes ) {
-
-  # ------ GDP, consumption and investment cases comparison charts ------
+  # ------ Real GDP, consumption and investment ------
 
   plot_lists( c( "GDPreal", "Ireal", "Creal" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               col = colors, mrk = transMk, lty = lTypes,
-              xlab = "Time", ylab = "Log real values",
-              tit = "GDP, investment and consumption",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              xlab = "Time", ylab = "Log real (initial prices) aggregate",
+              tit = "Real GDP, investment and consumption",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "GDP", "Investment", "Consumption" ) )
 
 
-  # ------ GDP Graphs ------
+  # ------ Nominal GDP, consumption and investment ------
 
-  # add the GDP @ 100% utilization series to dataset
+  plot_lists( c( "GDPnom", "Inom", "C" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
+              col = colors, mrk = transMk, lty = lTypes,
+              xlab = "Time", ylab = "Log nominal (current prices) aggregate",
+              tit = "Nominal GDP, investment and consumption",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "GDP", "Investment", "Consumption" ) )
+
+
+  # ------ Capacity utilization ------
+
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "GDP100" ] <- Pdata[[ k ]]$GDPreal / Pdata[[ k ]]$Q2u
     mdata[[ k ]][ "GDP100" ] <- mdata[[ k ]]$GDPreal / Pdata[[ k ]]$Q2u
@@ -36,8 +45,9 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( c( "GDPreal", "GDP100" ), Pdata, mdata, Mdata, sdMC = Sdata,
               statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
-              xlab = "Time", ylab = "Log real GDP",
-              tit = "GDP", subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              mCnt = mCnt, xlab = "Time", ylab = "Log real (initial prices) GDP",
+              tit = "Capacity utilization",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Effective GDP", "GDP @ 100% utilization" ) )
 
 
@@ -46,15 +56,14 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( c( "X1", "Im2" ), Pdata, mdata, Mdata, sdMC = Sdata,
               statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
-              xlab = "Time", ylab = "Log monetary values",
+              mCnt = mCnt, xlab = "Time", ylab = "Log monetary values",
               tit = "International trade",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Exports", "Imports" ) )
 
 
   # ------ Trade balance in GDP terms ------
 
-  # add the series to dataset
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "XnetGDP" ] <- Pdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
     mdata[[ k ]][ "XnetGDP" ] <- mdata[[ k ]]$Xnet / Pdata[[ k ]]$GDPnom
@@ -65,15 +74,14 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( "XnetGDP", Pdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              col = colors, mrk = transMk, lty = lTypes, xlab = "Time",
-              ylab = "Exports minus imports over GDP",
+              col = colors, mrk = transMk, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Exports minus imports over GDP",
               tit = "Balance of trade",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ) )
 
 
   # ------ Tax & government expenditures in GDP terms ------
 
-  # add the series to dataset
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "TaxGDP" ] <- Pdata[[ k ]]$Tax / Pdata[[ k ]]$GDPnom
     mdata[[ k ]][ "TaxGDP" ] <- mdata[[ k ]]$Tax / Pdata[[ k ]]$GDPnom
@@ -104,10 +112,10 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "TaxGDP", "GGDP", "GbailGDP", "GedGDP", "GtrainGDP" ), Pdata, mdata,
               Mdata, cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
-              CI = CI, mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Government tax income and expenditure over GDP",
+              CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Government tax income and expenditure over GDP",
               tit = "Government income and expenditure",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Tax", "Gov. expenditure", "Bank bail-out",
                         "Education exp.", "Training exp." ) )
 
@@ -116,11 +124,11 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "DefGDP", "DefPgdp" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
               xlab = "Time", ylab = "Government deficit over GDP",
               tit = "Government deficit",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-              leg2 = c( "Total", "Primary" ) )
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Total", "Primary" ), trend = "loess" )
 
 
   # ------ Government debt in GDP terms ------
@@ -129,12 +137,12 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time", ylab = "Government debt over GDP",
               tit = "Government debt",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              trend = "linear" )
 
 
   # ------ Total credit supply and loans in GDP terms ------
 
-  # add the series to dataset
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "TCGDP" ] <- Pdata[[ k ]]$TC / Pdata[[ k ]]$GDPnom
     mdata[[ k ]][ "TCGDP" ] <- mdata[[ k ]]$TC / Pdata[[ k ]]$GDPnom
@@ -150,16 +158,15 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "TCGDP", "LoansGDP" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Total bank credit available and firm debt stock over GDP",
               tit = "Bank credit supply and firm loans",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Credit available", "Loans" ) )
 
 
   # ------ Credit demand and supply in GDP terms ------
 
-  # add the series to dataset
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "CDGDP" ] <- Pdata[[ k ]]$CD / Pdata[[ k ]]$GDPnom
     mdata[[ k ]][ "CDGDP" ] <- mdata[[ k ]]$CD / Pdata[[ k ]]$GDPnom
@@ -175,21 +182,71 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "CDGDP", "CSGDP" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Effective total firm credit demand and bank credit supply over GDP",
               tit = "Credit demand and supply flow on GDP",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Demand", "Supply" ) )
+
+
+  # ------ Loans and bad debt in GDP terms ------
+
+  for( k in 1 : nExp ) {
+    Pdata[[ k ]][ "BadDebGDP" ] <- Pdata[[ k ]]$BadDeb / Pdata[[ k ]]$GDPnom
+    mdata[[ k ]][ "BadDebGDP" ] <- mdata[[ k ]]$BadDeb / Pdata[[ k ]]$GDPnom
+    Mdata[[ k ]][ "BadDebGDP" ] <- Mdata[[ k ]]$BadDeb / Pdata[[ k ]]$GDPnom
+    cdata[[ k ]][ "BadDebGDP" ] <- cdata[[ k ]]$BadDeb / Pdata[[ k ]]$GDPnom
+    Cdata[[ k ]][ "BadDebGDP" ] <- Cdata[[ k ]]$BadDeb / Pdata[[ k ]]$GDPnom
+  }
+
+  plot_lists( c( "LoansGDP", "BadDebGDP" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Firm debt stock and bad-debt on period over GDP",
+              tit = "Firm loans and bank bad debt",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Loans", "Bad debt" ) )
+
+
+  # ------ Bank fragility ------
+
+  plot_lists( "Bda", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
+              lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Accumulated banks bad debt over assets",
+              tit = "Bank fragility",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              trend = "loess" )
+
+
+  # ------ Capacity utilization and labor market participation rates ------
+
+  for( k in 1 : nExp ) {
+    Pdata[[ k ]][ "Lpart" ] <- Pdata[[ k ]]$L / Pdata[[ k ]]$Ls
+    mdata[[ k ]][ "Lpart" ] <- mdata[[ k ]]$L / Pdata[[ k ]]$Ls
+    Mdata[[ k ]][ "Lpart" ] <- Mdata[[ k ]]$L / Pdata[[ k ]]$Ls
+    cdata[[ k ]][ "Lpart" ] <- cdata[[ k ]]$L / Pdata[[ k ]]$Ls
+    Cdata[[ k ]][ "Lpart" ] <- Cdata[[ k ]]$L / Pdata[[ k ]]$Ls
+  }
+
+  plot_lists( c( "Q2u", "Lpart" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
+              lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Rates of capital utilization and labor participation",
+              tit = "Capacity utilization and labor participation",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Capacity utilization", "Labor participation" ),
+              trend = "loess" )
 
 
   # ------ Unemployment and vacancy rates ------
 
   plot_lists( c( "U", "V" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time",
+              lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Overall unemployment and vacancy rates",
               tit = "Unemployment and vacancy",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Unemployment", "Vacancy" ) )
 
 
@@ -197,9 +254,9 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "U1", "U2", "U3" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Unemployment rates",
+              lty = lTypes, mCnt = mCnt, xlab = "Time", ylab = "Unemployment rates",
               tit = "Unemployment by education level",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Primary education", "Secondary education",
                         "Tertiary education" ) )
 
@@ -208,9 +265,9 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "V1", "V2", "V3" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
-              lty = lTypes, xlab = "Time", ylab = "Vacancy rates",
+              lty = lTypes, mCnt = mCnt, xlab = "Time", ylab = "Vacancy rates",
               tit = "Vacancy by education level",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Primary education", "Secondary education",
                         "Tertiary education" ) )
 
@@ -219,9 +276,9 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( "wAvgReal", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE, mrk = transMk,
-              col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Log average overall real wage", tit = "Real wage",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Log average real wage", tit = "Real wage",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ) )
 
 
   # ------ Real wages by category ------
@@ -229,16 +286,27 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( c( "wAvg1real", "wAvg2real", "wAvg3real" ), Pdata, mdata, Mdata,
               cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, log0 = TRUE, mrk = transMk, col = colors, lty = lTypes,
-              xlab = "Time", ylab = "Log average real wage",
+              mCnt = mCnt, xlab = "Time", ylab = "Log average real wage",
               tit = "Wages by education level",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Primary education", "Secondary education",
                         "Tertiary education" ) )
 
 
-  # ------ Real wages share in GDP terms ------
+  # ------ Real wages by firm type ------
 
-  # add the series to dataset
+  plot_lists( c( "w2realPreChg", "w2realPosChg" ), Pdata, mdata, Mdata,
+              cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
+              CI = CI, log0 = TRUE, mrk = transMk, col = colors, lty = lTypes,
+              mCnt = mCnt, xlab = "Time", ylab = "Log average real wage",
+              tit = "Wages by firm type",
+              subtit = paste( "Consumption-good sector only / MC runs =",
+                              nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = firmTypes )
+
+
+  # ------ Wage and bonus share in GDP terms ------
+
   for( k in 1 : nExp ) {
     Pdata[[ k ]][ "WGDP" ] <- ( Pdata[[ k ]]$W1 + Pdata[[ k ]]$W2 ) /
       Pdata[[ k ]]$GDPnom
@@ -248,106 +316,147 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
       Pdata[[ k ]]$GDPnom
     Sdata[[ k ]][ "WGDP" ] <- sqrt( Sdata[[ k ]]$W1 ^ 2 + Sdata[[ k ]]$W2 ^ 2 ) /
       Pdata[[ k ]]$GDPnom
+    Pdata[[ k ]][ "Bon2GDP" ] <- Pdata[[ k ]]$Bon2 / Pdata[[ k ]]$GDPnom
+    mdata[[ k ]][ "Bon2GDP" ] <- mdata[[ k ]]$Bon2 / Pdata[[ k ]]$GDPnom
+    Mdata[[ k ]][ "Bon2GDP" ] <- Mdata[[ k ]]$Bon2 / Pdata[[ k ]]$GDPnom
+    Sdata[[ k ]][ "Bon2GDP" ] <- Sdata[[ k ]]$Bon2 / Pdata[[ k ]]$GDPnom
   }
 
-  plot_lists( "WGDP", Pdata, mdata, Mdata, sdMC = Sdata, leg = legends,
-              statMC = mcStat, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Total real wages on GDP",
+  plot_lists( c( "WGDP", "Bon2GDP" ), Pdata, mdata, Mdata, sdMC = Sdata,
+              leg = legends, statMC = mcStat, mask = TmaskPlot, nMC = nSize,
+              CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Total wages and bonus on GDP",
               tit = "Wage share",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ) )
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Wages", "Bonus" ), trend = "loess" )
+
+
+  # ------ Wages spread ------
+
+  plot_lists( "wLogSD", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Standard deviation of log real wage", tit = "Wage spread",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              trend = "loess" )
 
 
   # ------ Gini index ------
 
   plot_lists( c( "Gini", "wGini" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Gini index", tit = "Gini index",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-              leg2 = c( "Total income", "Wage income only" ) )
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Gini index", tit = "Gini index",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Total income", "Wage income only" ),
+              trend = "loess" )
 
 
   # ------ Average tenure and vintage skills ------
 
   plot_lists( c( "sTavg", "sVavg" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Average worker skills level", tit = "Workers' skills",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Average worker skills level",
+              tit = "Workers' skills",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Tenure skills", "Vintage skills" ) )
 
 
-  # ------ Innovation and imitation in sector 1 ------
+  # ------ Innovation and imitation ------
 
   plot_lists( c( "inn", "imi" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Share of innovating and imitating firms",
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Share of innovating and imitating firms",
               tit = "Innovation and imitation",
               subtit = paste( "Capital-good sector only / MC runs =", nSize,
-                              "/ MC", mcStat ),
-              leg2 = c( "Innovation", "Imitation" ) )
+                              "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Innovation", "Imitation" ), trend = "loess" )
 
 
-  # ------ Productivity ------
+  # ------ Productivity by sector ------
 
   plot_lists( c( "A", "A1", "A2" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log = TRUE,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Relative average log labor productivity",
-              tit = "Productivity",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Relative average log labor productivity",
+              tit = "Productivity by sector",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = c( "Overall", "Capital-good sector", "Consumption-good sector" ) )
 
 
-  # ------ Productivity by firm type in sector 2 ------
+  # ------ Productivity by firm type ------
 
   plot_lists( c( "A2preChg", "A2posChg" ), Pdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Relative average log labor productivity by firm type",
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Relative average log labor productivity",
               tit = "Productivity by firm type",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
               leg2 = firmTypes )
+
+
+  # ------ Productivity spread by firm type ------
+
+  plot_lists( c( "A2sdPreChg", "A2sdPosChg" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Standard deviation of firm log productivity",
+              tit = "Productivity spread",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = firmTypes )
+
+
+  # ------ Product quality by firm type ------
+
+  plot_lists( c( "q2preChg", "q2posChg" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time",
+              ylab = "Weighted average consumer-goods reference quality",
+              tit = "Product quality",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = firmTypes, trend = "loess" )
 
 
   # ------ Market share of post-change firms ------
 
   plot_lists( "f2posChg", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
-              col = colors, lty = lTypes, xlab = "Time",
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = paste( "Market share of", firmTypes[2] ),
               tit = paste( "Market share of", firmTypes[2] ),
               subtit = paste( "Consumption-good sector only / MC runs =",
-                              nSize, "/ MC", mcStat ) )
+                              nSize, "/ MC", mcStat, cntLeg ) )
 
 
-  # ------ Concentration ------
+  # ------ Firms in the market ------
 
-  plot_lists( c( "HH1", "HH2" ), Pdata, mdata, Mdata, cdata, Cdata,
-              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
-              mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Standardized Herfindahl-Hirschman index",
-              tit = "Market concentration",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-              leg2 = c( "Capital-good sector", "Consumption-good sector" ) )
-
-
-  # ------ Markup ------
-
-  plot_lists( "mu2avg", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+  plot_lists( c( "F2", "F1" ), Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
-              col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Weighted average mark-up rate",
-              tit = "Mark-up",
-              subtit = paste( "Consumption-good sector only / MC runs =", nSize,
-                              "/ MC", mcStat ) )
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Number of firms",
+              tit = "Firms operating in the market",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Consumption goods", "Capital goods" ) )
+
+
+  # ------ Firm entry and exit in the consumer market ------
+
+  plot_lists( c( "entry2", "exit2" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time",
+              ylab = "Share of total firms",
+              tit = "Firm entry and exit in the consumption-goods market",
+              subtit = paste( "Consumption-good sector only / MC runs =",
+                              nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Entry", "Exit" ), trend = "loess" )
 
 
   # ------ Firms net entry trend in the market ------
 
-  # add the series to dataset
   for( k in 1 : nExp ) {
     # calculate net entry rate trends per MC sample
     nEntT1 <- nEntT2 <- matrix( nrow = 0, ncol = nTsteps )
@@ -370,10 +479,44 @@ time_plots <- function( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   plot_lists( c( "nEntT1", "nEntT2" ), Pdata, mdata, Mdata, sdMC = Sdata,
               leg = legends, statMC = mcStat, mask = TmaskPlot, nMC = nSize,
-              CI = CI, mrk = transMk, col = colors, lty = lTypes, xlab = "Time",
-              ylab = "Number of net entrant firms (HP-filtered)",
+              CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Number of net entrant firms (HP-filtered)",
               tit = "Net entry of firms trend",
-              subtit = paste( "MC runs =", nSize, "/ MC", mcStat ),
-              leg2 = c( "Consumption-good sector", "Capital-good sector" ) )
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Capital-good sector", "Consumption-good sector" ) )
 
+
+  # ------ Market-share turbulence ------
+
+  plot_lists( c( "HP1", "HP2" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Hymer-Pashigian index",
+              tit = "Market-share turbulence",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Capital-good sector", "Consumption-good sector" ),
+              trend = "loess" )
+
+
+  # ------ Concentration ------
+
+  plot_lists( c( "HH1", "HH2" ), Pdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Standardized Herfindahl-Hirschman index",
+              tit = "Market concentration",
+              subtit = paste( "MC runs =", nSize, "/ MC", mcStat, cntLeg ),
+              leg2 = c( "Capital-good sector", "Consumption-good sector" ),
+              trend = "loess" )
+
+
+  # ------ Markup ------
+
+  plot_lists( "mu2avg", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Weighted average mark-up rate",
+              tit = "Mark-up",
+              subtit = paste( "Consumption-good sector only / MC runs =", nSize,
+                              "/ MC", mcStat, cntLeg ) )
 }

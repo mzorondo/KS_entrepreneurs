@@ -1,6 +1,6 @@
 #******************************************************************
 #
-# ----------------- K+S Aggregates analysis ---------------------
+# ----------------- K+S aggregates analysis ---------------------
 #
 #******************************************************************
 
@@ -10,133 +10,85 @@
 #
 #******************************************************************
 
+# ====== User parameters ======
+
+# data import parameters
 folder    <- "data"                 # data files folder
 baseName  <- "Sim1"                  # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
 mCnt      <- TRUE                  # experiments from multiple countries?
-nCnt      <- 1                      # country to use (require mCnt = FALSE)
+nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
+coresExp  <- 0                      # max cores for experiments (0=all)
+coresMC   <- 0                      # max cores for Monte Carlo (0=all)
+savDat    <- FALSE                  # save data files and re-use if available?
 mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
 CI        <- 0.95                   # confidence level
 bootR     <- 999                    # bootstrap replicates (bootCI != NULL)
 bootCI    <- NULL                   # bootstrap confidence interval method (SLOW)
                                     # (NULL (no bootstrap), "basic", or "bca")
 
-expVal <- c( "Fordist", "Competitive" )   # experiment names
-cntVal <- c( "Country 1", "Country 2" )   # country names
+# caption and file names
+expVal    <- c( "Fordist", "Competitive" )                # experiment captions
+cntVal    <- c( "Country 1", "Country 2" )                # country captions
+firmTypes <- c( "Pre-change firms", "Post-change firms" ) # firm-type captions
+caption   <- "K+S aggregate analysis"                     # log caption
+datFilSfx <- "aggr"                                       # data file suffix
 
-firmTypes = c( "Pre-change firms", "Post-change firms" )
+# aggregated variables to import and add
+logVar    <- c( "A", "A1", "A2", "A2preChg", "A2posChg", "BadDeb", "Bon2", "C",
+                "CD", "CS", "Creal", "Deb", "Deb1", "Deb2", "Def", "DefP", "EI",
+                "G", "Gbail", "Ged", "Gtrain", "GDPreal", "GDPnom", "Im2",
+                "Inom", "Ireal", "K", "Loans", "NWb", "NW1", "NW2", "S1", "S2",
+                "TC", "Tax", "W1", "W2","Xnet", "X1", "dNnom", "wAvgReal",
+                "wAvg1real", "wAvg2real", "wAvg3real", "w2realPreChg",
+                "w2realPosChg" )
+nlogVar   <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "CPI", "DebGDP",
+                "DefGDP", "DefPgdp", "F1", "F2", "Gini", "HH1", "HH2", "HP1",
+                "HP2", "L", "Lent", "Lexit", "Ls", "L2", "Q2u", "TeAvg", "U",
+                "U1", "U2", "U3", "Ue", "V", "dA", "dCPI", "dGDP", "dw",
+                "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
+                "exit1fail", "exit2", "exit2fail", "f2posChg", "imi", "inn",
+                "mu2avg", "part", "q2avg", "q2preChg", "q2posChg", "r", "sTavg",
+                "sVavg", "V1", "V2", "V3", "wGini", "wLogSD" )
+origVar   <- c( logVar, nlogVar )
+addVar    <- c( )
 
-# Aggregated variables to use
-logVars <- c( "A", "A1", "A2", "A2preChg", "A2posChg", "BadDeb", "Bon2", "CD",
-              "CS", "Creal", "Deb", "Deb1", "Deb2", "Def", "DefP", "EI", "G",
-              "Gbail", "Ged", "Gtrain", "GDPreal", "GDPnom", "Im2", "Ireal",
-              "Loans", "NWb", "NW1", "NW2", "S1", "S2", "TC", "Tax", "W1", "W2",
-              "Xnet", "X1", "dN", "wAvgReal", "wAvg1real", "wAvg2real",
-              "wAvg3real", "w2realPreChg", "w2realPosChg" )
-aggrVars <- append( logVars, c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail",
-                                "CPI", "DebGDP", "DefGDP", "DefPgdp", "F1", "F2",
-                                "Gini", "HH1", "HH2", "Lent", "Lexit", "Q2u",
-                                "TeAvg", "U", "U1", "U2", "U3", "Ue", "V", "V1",
-                                "V2", "V3", "dA", "dCPI", "dGDP", "dw", "entry1",
-                                "entry2", "entry1exit", "entry2exit", "exit1",
-                                "exit2", "exit1fail", "exit2fail", "f2posChg",
-                                "imi", "inn", "mu2avg", "part", "q2avg",
-                                "q2preChg", "q2posChg", "r", "sTavg", "sVavg",
-                                "wGini", "wLogSD" ) )
+
+# ==== Libraries, support functions and global options ====
+
+source( "KS-support-functions.R" )
+source( "KS-time-plots.R" )
+source( "KS-box-plots.R" )
+source( "KS-crisis-recover.R" )
+
+options( warn = 0 )         # -1=no warning/0:warnings at end/2:warnings stop
+
+# remove RStudio warnings for support functions
+# !diagnostics suppress = showStartMark, showEndMark, setCmdLinePars, loadData
+# !diagnostics suppress = catchError, startTime, clearTemp, setLabels, adrop
+# !diagnostics suppress = log0, logNA, abind, plot_lin, plot_bpf, plot_histo
+# !diagnostics suppress = textplot, corr_table, corr_struct, autocorr_table
+# !diagnostics suppress = spectrum_table, growth_stats, time_plots, box_plots
+# !diagnostics suppress = crisis_recover, ergod.test.lsd, repFile, saveCSV
+# !diagnostics suppress = mc, pool, P, S, C, c, M, m, n, nTsteps, nVar, nSize
+# !diagnostics suppress = legends, expLeg, listLeg, cntLeg, allLeg, outDir
 
 
 # ==== Process LSD result files ====
 
-# load support packages and functions
-source( "KS-support-functions.R" )
+showStartMark( caption )    # log start mark
 
-# remove warnings for saved data
-# !diagnostics suppress = A, S, M, m
+setCmdLinePars( )           # read command line parameters (if any)
 
-# ---- Read data files ----
-
-# Function to read one experiment data (to be parallelized)
-readExp <- function( exper ) {
-  if( ! mCnt && nExp > 1 ) {
-    myFiles <- list.files.lsd( folder, paste0( baseName, exper ) )
-    inst <- nCnt
-  } else {
-    myFiles <- list.files.lsd( folder, baseName )
-    inst <- exper
-  }
-
-  cat( "Data files: ", myFiles, "\n" )
-
-  # Read data from text files and format it as a 3D array with labels
-  mc <- read.3d.lsd( myFiles, aggrVars, instance = inst, skip = iniDrop,
-                     nrows = nKeep, nnodes = 1 )
-  colnames( mc ) <- name.var.lsd( colnames( mc ) )
-
-  # Get dimensions information
-  nTsteps <- dim( mc )[ 1 ]              # number of time steps
-  nVar <- dim( mc )[ 2 ]                 # number of variables
-  nSize  <- dim( mc )[ 3 ]               # Monte Carlo sample size
-
-  # Compute Monte Carlo averages and std. deviation and store in 2D arrrays
-  stats <- info.stats.lsd( mc, median = ( mcStat == "median" ), ci = mcStat,
-                           ci.conf = CI, ci.boot = bootCI, boot.R = bootR )
-
-  # Insert a t column
-  t <- as.integer( rownames( stats$avg ) )
-
-  if( mcStat == "median" )
-    P <- as.data.frame( cbind( t, stats$med ) )
-  else
-    P <- as.data.frame( cbind( t, stats$avg ) )
-
-  S <- as.data.frame( cbind( t, stats$sd ) )
-  M <- as.data.frame( cbind( t, stats$max ) )
-  m <- as.data.frame( cbind( t, stats$min ) )
-  C <- as.data.frame( cbind( t, stats$ci.hi ) )
-  c <- as.data.frame( cbind( t, stats$ci.lo ) )
-
-  # Save temporary results to disk to save memory
-  tmpFile <- paste0( folder, "/", baseName, exper, "_aggr.Rdata" )
-  save( mc, P, S, M, m, C, c, nTsteps, nVar, nSize, file = tmpFile )
-
-  return( tmpFile )
-}
-
-# load each experiment serially
-tmpFiles <- lapply( 1 : nExp, readExp )
-
-# ---- Organize data read from files ----
-
-# fill the lists to hold data
-mcData <- Pdata <- Sdata <- Mdata <- mdata <- Cdata <- cdata <- list( )
-nTsteps.1 <- nSize.1 <- 0
-
-for( k in 1 : nExp ) {                      # relocate data in separate lists
-
-  load( tmpFiles[[ k ]] )                   # pick data from disk
-  file.remove( tmpFiles[[ k ]] )            # and delete temporary file
-
-  if( k > 1 && ( nTsteps != nTsteps.1 || nSize != nSize.1 ) )
-    stop( "Inconsistent data files.\nSame number of time steps and of MC runs is required." )
-
-  mcData[[ k ]] <- mc
-  rm( mc )
-
-  Pdata[[ k ]] <- P
-  Sdata[[ k ]] <- S
-  Mdata[[ k ]] <- M
-  mdata[[ k ]] <- m
-  Cdata[[ k ]] <- C
-  cdata[[ k ]] <- c
-  nTsteps.1 <- nTsteps
-  nSize.1 <- nSize
-}
-
-# free memory
-rm( tmpFiles, P, S, M, m, C, c, nTsteps.1, nSize.1 )
-invisible( gc( verbose = FALSE ) )
+# read LSD files or load existing temporary files according to the case
+files <- loadData( savDat = savDat, nExp = nExp, mCnt = mCnt, nCnt = nCnt,
+                   folder = folder, baseName = baseName, iniDrop = iniDrop,
+                   nKeep = nKeep, origVar = origVar, addVar = addVar,
+                   datFilSfx = datFilSfx, coresExp = coresExp,
+                   coresMC = coresMC, mcStat = mcStat, CI = CI,
+                   bootR = bootR, bootCI = bootCI )
 
 
 #******************************************************************
@@ -156,71 +108,84 @@ nTstat    <- -1     # last period to consider for statistics (-1=all)
 lowP      <- 6      # bandpass filter minimum period
 highP     <- 32     # bandpass filter maximum period
 bpfK      <- 12     # bandpass filter order
-lags      <- 4      # lags to analyze
+lags      <- 4      # lags to analyze (short term) (must be even)
+lagsLT    <- 20     # lags to analyze (long term)
 bPlotCoef <- 1.5    # boxplot whiskers extension from the box (0=extremes)
 bPlotNotc <- FALSE  # use boxplot notches
 smoothing <- 1e5    # HP filter smoothing factor (lambda)
+crisisTh  <- -0.03  # crisis growth threshold
+crisisLen <- 3      # crisis minimum duration (periods)
+crisisPre <- 4      # pre-crisis period to base trend start (>=1)
+crisisRun <- 0      # the crisis case to be plotted (0=auto)
 
 repName   <- ""     # report files base name (if "" same baseName)
-transMk   <- 100    # regime transition mark after warm-up (-1:none)
+transMk   <- -1     # regime transition mark after warm-up (-1:none)
 sDigits   <- 4      # significant digits in tables
 plotRows  <- 1      # number of plots per row in a page
 plotCols  <- 1  	  # number of plots per column in a page
 plotW     <- 10     # plot window width
 plotH     <- 7      # plot window height
+raster    <- FALSE  # raster (TRUE) or vector (FALSE) plots
+res       <- 600    # resolution of raster mode (in dpi)
 
-# Colors assigned to each experiment's lines in graphics
-colors <- c( "black", "blue", "red", "orange", "green", "brown" )
+# colors assigned to each experiment's lines in graphics
+colors <- c( "black", "blue", "red", "orange", "green", "brown", "cyan",
+             "firebrick", "gray", "magenta", "orchid", "pink", "purple",
+             "salmon", "sienna", "tomato", "turquoise", "violet", "yellow" )
+#colors <- c( "black", "black", "black", "black", "black", "black" )
 
-# Line types assigned to each experiment
+# line types assigned to each experiment
 lTypes <- c( "solid", "solid", "solid", "solid", "solid", "solid" )
+#lTypes <- c( "solid", "dashed", "dotted", "dotdash", "longdash", "twodash" )
 
-# Point types assigned to each experiment
+# point types assigned to each experiment
 pTypes <- c( 4, 4, 4, 4, 4, 4 )
-
-
-# ====== External support functions & definitions ======
-
-source( "KS-time-plots.R" )
-source( "KS-box-plots.R" )
-
-# remove warnings for support functions and saved data
-# !diagnostics suppress = mc, nTsteps, nKeep, nVar, nSize, log0, t.test0
-# !diagnostics suppress = bkfilter, hpfilter, adf.test, abind, textplot, colSds
-# !diagnostics suppress = plot_recovery, plot_bpf, plot_histo, corr_table
-# !diagnostics suppress = growth_stats, corr_struct, time_plots, box_plots
+#pTypes <- c( 4, 0, 1, 2, 3, 5 )
 
 
 # ==== Support stuff ====
 
-if( repName == "" )
-  repName <- baseName
+# generate labels & build labels list legend
+setLabels( nExp, mCnt, nCnt )
 
-# Generate fancy labels & build labels list legend
-legends <- vector( )
+# organize data read from temporary files
+mcData <- Pdata <- Sdata <- Cdata <- cdata <- Mdata <- mdata <- list()
+nTsteps.1 <- nVar.1 <- nSize.1 <- 0
 
-if( ! mCnt ) {
-  legendList <- "Experiments: "
-  itemList <- "Case"
-} else {
-  expVal <- cntVal
-  legendList <- "Countries: "
-  itemList <- "Country"
+for( k in 1 : nExp ) {                      # realocate data in separate lists
+
+  load( files[[ k ]]$pool )                 # pooled data
+
+  if( k > 1 && ( nTsteps != nTsteps.1 || nVar != nVar.1 || nSize != nSize.1 ) )
+    stop( "Inconsistent data files.\nSame number of time steps, variables and of MC runs is required." )
+
+  Pdata[[ k ]] <- P
+  Sdata[[ k ]] <- S
+  Cdata[[ k ]] <- C
+  cdata[[ k ]] <- c
+  Mdata[[ k ]] <- M
+  mdata[[ k ]] <- m
+  nTsteps.1 <- nTsteps
+  nVar.1 <- nVar
+  nSize.1 <- nSize
+
+  mcData[[ k ]] <- array( dim = c( nTsteps, nVar, nSize ),
+                          dimnames = list( dimnames( pool )[[ 1 ]],
+                                           dimnames( pool )[[ 2 ]],
+                                           1 : nSize ) )
+
+  for( j in 1 : nSize ) {                    # for each MC case
+
+    # load MC data from temporary files and remove instance dimension (always 1)
+    load( files[[ k ]]$mc[ j ] )
+    mc <- adrop( mc[ , , 1, drop = FALSE ], drop = 3 )
+    mcData[[ k ]][ , , j ] <- mc
+  }
 }
 
-for( k in 1 : nExp ) {
-  if( is.na( expVal[ k ] ) || expVal[ k ] == "" )
-    legends[ k ] <- paste( itemList, k )
-  else
-    legends[ k ] <- expVal[ k ]
+rm( pool, mc, P, S, C, c, M, m, n )
 
-  if( k != 1 )
-    legendList <- paste0( legendList, ",  " )
-
-  legendList <- paste0( legendList, "[", k, "] ", legends[ k ] )
-}
-
-# Number of periods to show in graphics and use in statistics
+# number of periods to show in graphics and use in statistics
 if( nTplot < 1 || nTplot > nTsteps || nTplot <= warmUpPlot )
   nTplot <- nTsteps
 if( nTstat < 1 || nTstat > nTsteps || nTstat <= warmUpStat )
@@ -232,248 +197,372 @@ TmaskPlot <- ( warmUpPlot + 1 ) : nTplot
 TmaskStat <- ( warmUpStat + 1 ) : nTstat
 TmaskBpf <- ( bpfK + 1 ) : ( TmaxStat - bpfK )
 
-# Calculates the critical correlation limit for significance (under heroic assumptions!)
-critCorr <- qnorm( 1 - ( 1 - CI ) / 2 ) / sqrt( nTstat )
 
+# ==== Main code ====
 
-# ==== Create PDF ====
-
-pdf( paste0( folder, "/", repName, "_aggr_plots_", mcStat, ".pdf" ),
-     width = plotW, height = plotH )
-par( mfrow = c ( plotRows, plotCols ) )             # define plots per page
-
-
-#
-# ====== Experiment comparison plots & statistics ======
-#
-
-time_plots( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata, mcStat, nExp,
-			nSize, nTsteps, TmaskPlot, CI, legends, colors, lTypes, smoothing,
-			transMk, firmTypes )
-
-box_plots( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat, warmUpStat, nTstat,
-           legends, legendList, sDigits, bPlotCoef, bPlotNotc, folder, repName )
-
-#
-# ====== Experiment-specific plots & statistics ======
-#
-
-for( k in 1 : nExp ) { # Experiment k
+tryCatch( {   # enter error handling mode so PDF can be closed in case of error
 
   #
-  # ---- MC experiment distribution plots ----
+  # ==== Crisis-recovery analysis ====
   #
 
-  # cross-section times selection
-  csT <- c( round( ( warmUpPlot + nTplot + 1 ) / 2 ), nTplot )
+  # close main MC report and open new one
+  repFile( repName, folder = folder, width = plotW, height = plotH,
+           suffix = paste0( datFilSfx, "_", mcStat, "_crisis" ),
+           rows = plotRows, cols = plotCols, raster = raster, res = res )
 
-  plot_histo( csT, mcData[[ k ]][ , "GDPreal", ], log = 3, bins = nBins,
-              tit = paste( "GDP distribution (",
+  cat( "\nGenerating crisis-recovery report...\n" )
+
+  rec.stats <- crisis_recover( mcData, nExp, nSize, TmaskStat, warmUpPlot,
+                               warmUpStat, nTstat, crisisLen, crisisPre,
+                               crisisTh, crisisRun, legends, expLeg, cntLeg,
+                               allLeg, sDigits, smoothing, transMk, mCnt,
+                               folder, outDir, repName, datFilSfx )
+
+
+  #
+  # ====== Pooled analysis ======
+  #
+
+  # create the report file(s) in a daily output directory
+  repFile( repName, folder = folder, width = plotW, height = plotH,
+           suffix = paste0( datFilSfx, "_", mcStat, "_pool" ),
+           rows = plotRows, cols = plotCols, raster = raster, res = res )
+
+  cat( "\nGenerating pooled reports...\n" )
+
+  #
+  # ------ time plots ------
+  #
+
+  time_plots( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata, mcStat, nExp,
+              nSize, nTsteps, mCnt, TmaskPlot, CI, legends, cntLeg, colors,
+              lTypes, smoothing, transMk, firmTypes )
+
+  #
+  # ------ comparison of experiments ------
+  #
+
+  box_plots( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat, TmaskStat,
+             warmUpStat, nTstat, legends, listLeg, cntLeg, allLeg, sDigits,
+             bPlotCoef, bPlotNotc, folder, outDir, repName, datFilSfx )
+
+
+  #
+  # ====== Case-specific analysis ======
+  #
+
+  cat( "\nGenerating case-specific reports...\n" )
+
+  # close previous report and open new one
+  repFile( repName, folder = folder, width = plotW, height = plotH,
+           suffix = paste0( datFilSfx, "_", mcStat, "_cases"),
+           rows = plotRows, cols = plotCols, raster = raster, res = res )
+
+  for( k in 1 : nExp ) {
+
+    cat( "", expLeg, k, "of", nExp, "\n" )
+
+    #
+    # ---- experiment's distribution plots ----
+    #
+
+    # cross-section times selection
+    csT <- c( round( ( warmUpPlot + nTplot + 1 ) / 2 ), nTplot )
+
+    plot_histo( csT, mcData[[ k ]][ , "GDPreal", ], log = 3, bins = nBins,
+                tit = paste( "GDP distribution (",
+                             legends[ k ], ")" ),
+                subtit = paste( "( mean at dotted line / cross sections at (",
+                                paste( csT, collapse = ", " ), ") / MC runs =",
+                                nSize, cntLeg, ")" ),
+                labVar = "Log real gross domestic product",
+                leg = paste( csT ) )
+
+    plot_histo( csT, mcData[[ k ]][ , "A", ], log = 1, bins = nBins,
+                tit = paste( "Productivity distribution (",
+                             legends[ k ], ")" ),
+                subtit = paste( "( mean at dotted line / cross sections at (",
+                                paste( csT, collapse = ", " ), ") / MC runs =",
+                                nSize, cntLeg, ")" ),
+                labVar = "Relative log labor productivity",
+                leg = paste( csT ) )
+
+    plot_histo( csT, mcData[[ k ]][ , "wAvgReal", ], log = 1, bins = nBins,
+                tit = paste( "Real wage distribution (",
+                             legends[ k ], ")" ),
+                subtit = paste( "( mean at dotted line / cross sections at (",
+                                paste( csT, collapse = ", " ), ") / MC runs =",
+                                nSize, cntLeg, ")" ),
+                labVar = "Log real wage",
+                leg = paste( csT ) )
+
+    plot_histo( csT, mcData[[ k ]][ , "wGini", ], bins = nBins,
+                tit = paste( "Worker inequality (",
+                             legends[ k ], ")" ),
+                subtit = paste( "( mean at dotted line / cross sections at (",
+                                paste( csT, collapse = ", " ), ") / MC runs =",
+                                nSize, cntLeg, ")" ),
+                labVar = "Gini index for worker income",
+                leg = paste( csT ) )
+
+    plot_histo( csT, mcData[[ k ]][ , "DebGDP", ], bins = nBins,
+                tit = paste( "Government debt distribution (",
+                             legends[ k ], ")" ),
+                subtit = paste( "( mean at dotted line / cross sections at (",
+                                paste( csT, collapse = ", " ), ") / MC runs =",
+                                nSize, cntLeg, ")" ),
+                labVar = "Government debt over GDP",
+                leg = paste( csT ) )
+
+    #
+    # ---- bandpass-filtered series plots ----
+    #
+
+    bpfMsg <- paste0( "Baxter-King bandpass-filtered series, low =", lowP,
+                      "Q / high = ", highP, "Q / order = ", bpfK )
+
+    plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), log0( Pdata[[ k ]]$Creal ),
+                    log0( Pdata[[ k ]]$Ireal ), log0( Pdata[[ k ]]$A ) ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              mrk = transMk, col = colors, lty = lTypes,
+              leg = c("GDP", "Consumption", "Investment", "Productivity" ),
+              xlab = "Time", ylab = "Filtered series",
+              tit = paste( "GDP cycles (", legends[ k ], ")" ),
+              subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
+                              "/ MC ", mcStat, cntLeg, ")" ) )
+
+    plot_bpf( list( Pdata[[ k ]]$U, Pdata[[ k ]]$V ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              mrk = transMk, col = colors, lty = lTypes,
+              leg = c( "Productivity", "Unemployment", "Vacancy" ),
+              xlab = "Time", ylab = "Filtered series",
+              tit = paste( "Shimer puzzle (", legends[ k ], ")" ),
+              subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
+                              "/ MC ", mcStat, cntLeg, ")" ) )
+
+    plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), Pdata[[ k ]]$entry1exit,
+                    Pdata[[ k ]]$entry2exit ),
+              pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
+              resc = c( 0.5, NA ), mrk = transMk, col = colors, lty = lTypes,
+              leg = c( "GDP", "Net entry (capital)",
+                       "Net entry (consumption)" ),
+              xlab = "Time", ylab = "Filtered series (rescaled)",
+              tit = paste( "Net entry and business cycle (", legends[ k ], ")" ),
+              subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
+                              "/ MC ", mcStat, cntLeg, ")" ) )
+
+    #
+    # ---- GDP autocorrelation ----
+    #
+
+    acf( logNA( Pdata[[ k ]]$GDPreal[ TmaskStat ] ), lag.max = 150, ci = CI,
+         xlab = "GDP lag periods", ylab = "Real GDP average autocorrelation",
+         main = paste( "GDP autocorrelation (", legends[ k ], ")" ),
+         sub = paste0( "( blue: ", CI * 100, "% confidence level / MC runs = ",
+                       nSize, " ", cntLeg, " )" ) )
+
+    gdp.acf.stats <- autocorr_table( mcData[[ k ]][ TmaskStat, "GDPreal", ],
+                                     lagsLT, logVar = 3, CI = CI )
+
+    textplot( formatC( gdp.acf.stats, digits = sDigits, format = "g" ), cmar = 2,
+              show.rownames = FALSE )
+    title <- paste( "GDP autocorrelation MC results (", legends[ k ], ")" )
+    subTitle <- paste( paste0( "( auto-correlation function estimation means / MC runs = ",
+                               nSize, " / period = ", warmUpStat + 1, "-", nTstat,
+                               " ", cntLeg, " )" ),
+                       paste0( "( test H0: lag is not significant at ",
+                               ( 1 - CI ) * 100, "% level )" ), sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    saveCSV( gdp.acf.stats, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "gdp_autocorr" )
+
+    #
+    # ---- GDP spectral analysis ----
+    #
+
+    spectrum( logNA( Pdata[[ k ]]$GDPreal[ TmaskStat ] ), spans = 4,
+              detrend = TRUE, ci = CI, xlab="Frequency (1/period)",
+              ylab="Log real GDP average spectral density",
+              main = paste( "GDP spectral analysis (", legends[ k ], ")" ) )
+
+    gdp.spec.stats <- spectrum_table( mcData[[ k ]][ TmaskStat, "GDPreal", ],
+                                      lagsLT, logVar = 3, CI = CI )
+
+    textplot( formatC( gdp.spec.stats, digits = sDigits, format = "g" ), cmar = 2,
+              show.rownames = FALSE )
+    title <- paste( "GDP spectral analysis MC results (", legends[ k ], ")" )
+    subTitle <- paste( paste0( "( spectral densities estimation means / MC runs = ",
+                               nSize, " / period = ", warmUpStat + 1, "-", nTstat,
+                               " ", cntLeg, " )" ),
+                       paste0( "( test H0: period is not significant at ",
+                               ( 1 - CI ) * 100, "% level )" ), sep ="\n" )
+    title( main = title, sub = subTitle )
+
+    saveCSV( gdp.spec.stats, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "gdp_spectrum" )
+
+    #
+    # ---- A = f( K / L ) ----
+    #
+
+    plot_lin( Pdata[[ k ]]$K[ TmaskStat ] / Pdata[[ k ]]$L2[ TmaskStat ],
+              Pdata[[ k ]]$A2[ TmaskStat ],
+              xlab = "Number of machines to workers ratio",
+              ylab = "Average labor productivity",
+              tit = paste( "Process innovation in consumption-good industries (",
                            legends[ k ], ")" ),
-              subtit = paste( "( mean at dotted line / cross sections at (",
-                              paste( csT, collapse = ", " ), ") / MC runs =",
-                              nSize, ")" ),
-              labVar = "Log real gross domestic product",
-              leg = paste( csT ) )
+              subtit = paste( "( MC runs =", nSize, cntLeg, ")" ), invleg = TRUE )
 
-  plot_histo( csT, mcData[[ k ]][ , "A", ], log = 1, bins = nBins,
-              tit = paste( "Productivity distribution (",
-                           legends[ k ], ")" ),
-              subtit = paste( "( mean at dotted line / cross sections at (",
-                              paste( csT, collapse = ", " ), ") / MC runs =",
-                              nSize, ")" ),
-              labVar = "Relative log labor productivity",
-              leg = paste( csT ) )
+    #
+    # ---- correlation table ----
+    #
 
-  plot_histo( csT, mcData[[ k ]][ , "wAvgReal", ], log = 1, bins = nBins,
-              tit = paste( "Real wage distribution (",
-                           legends[ k ], ")" ),
-              subtit = paste( "( mean at dotted line / cross sections at (",
-                              paste( csT, collapse = ", " ), ") / MC runs =",
-                              nSize, ")" ),
-              labVar = "Log real wage",
-              leg = paste( csT ) )
+    corr_table( c( "GDPreal", "Creal", "Ireal", "CPI", "A", "U", "wAvgReal",
+                   "mu2avg", "r", "DebGDP", "TC", "Loans", "BadDeb", "entry1exit",
+                   "entry2exit", "sTavg", "TeAvg" ),
+                mcData[[ k ]], plot = TRUE,
+                logVars = c( 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0 ),
+                mask = TmaskStat, pl = lowP, pu = highP, nfix = bpfK,
+                tit = paste( "Pearson correlation coefficients (", legends[ k ], ")" ),
+                subtit = paste0( "( insignificant values at ", ( 1 - CI ) * 100,
+                                 "% in white / MC runs = ", nSize, " / period = ",
+                                 warmUpStat + 1, " - ", nTstat, " ", cntLeg, " )" ),
+                labVars = c( "GDP", "Consumption", "Investment", "Cons. price",
+                             "L. productivity", "Unemployment", "Wage", "Mark-up",
+                             "Interest", "Gov. debt", "Credit supply", "Loans",
+                             "Bad debt", "Net entry (cap.)", "Net entry (cons.)",
+                             "Skills", "Tenure" ) )
 
-  plot_histo( csT, mcData[[ k ]][ , "wGini", ], bins = nBins,
-              tit = paste( "Worker inequality (",
-                           legends[ k ], ")" ),
-              subtit = paste( "( mean at dotted line / cross sections at (",
-                              paste( csT, collapse = ", " ), ") / MC runs =",
-                              nSize, ")" ),
-              labVar = "Gini index for worker income",
-              leg = paste( csT ) )
+    #
+    # ---- correlation structure tables ----
+    #
 
-  plot_histo( csT, mcData[[ k ]][ , "DebGDP", ], bins = nBins,
-              tit = paste( "Government debt distribution (",
-                           legends[ k ], ")" ),
-              subtit = paste( "( mean at dotted line / cross sections at (",
-                              paste( csT, collapse = ", " ), ") / MC runs =",
-                              nSize, ")" ),
-              labVar = "Government debt over GDP",
-              leg = paste( csT ) )
+    # add additional composed variables to dataset
+    newVar <- dim( mcData[[ k ]] )[[ 2 ]] + 1
+    mcData[[ k ]] <- abind( mcData[[ k ]],
+                            mcData[[ k ]][ , "Deb1", ] + mcData[[ k ]][ , "Deb2", ],
+                            ( mcData[[ k ]][ , "NW1", ] + mcData[[ k ]][ , "NW2", ] ) /
+                              ( mcData[[ k ]][ , "S1", ] + mcData[[ k ]][ , "S2", ] ),
+                            mcData[[ k ]][ , "exit1fail", ] * mcData[[ k ]][ , "F1", ] +
+                              mcData[[ k ]][ , "exit2fail", ] * mcData[[ k ]][ , "F2", ],
+                            mcData[[ k ]][ , "entry1", ] * mcData[[ k ]][ , "F1", ] +
+                              mcData[[ k ]][ , "entry2", ] * mcData[[ k ]][ , "F2", ],
+                            mcData[[ k ]][ , "entry1exit", ] +
+                              mcData[[ k ]][ , "entry2exit", ],
+                            along = 2 )
+    dimnames( mcData[[ k ]] )[[ 2 ]][ seq( newVar, newVar - 1 + 5 ) ] <-
+      c( "Deb12", "NWS12", "exit12fail", "entry12", "netEntr12" )
 
+    corr.struct.1 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "EI", "dNnom",
+                                                "U", "A", "mu2avg", "Deb12",
+                                                "NWS12", "exit12fail" ),
+                                  mcData[[ k ]], labRef = "GDP (output)",
+                                  labVars = c( "Consumption", "Investment",
+                                               "Net investment", "Change in inventories",
+                                               "Unemployment rate", "Productivity",
+                                               "Mark-up (cons.)", "Total firm debt",
+                                               "Liquidity-to-sales ratio",
+                                               "Bankruptcy rate" ),
+                                  logVars = c( 1, 1, 1, 2, 0, 1, 0, 2, 2, 0 ),
+                                  logRef = 2, mask = TmaskStat, lags = lags,
+                                  pl = lowP, pu = highP, nfix = bpfK, CI = CI )
 
-  #
-  # ---- Bandpass filtered series plots ----
-  #
+    textplot( formatC( corr.struct.1, digits = sDigits, format = "g" ), cmar = 1 )
 
-  bpfMsg <- paste0( "Baxter-King bandpass-filtered series, low =", lowP,
-                    "Q / high = ", highP, "Q / order = ", bpfK )
+    title <- paste( "Correlation structure for GDP (1) (", legends[ k ], ")" )
+    testMsg <- paste0( "( test H0: lag coefficient is not significant at ",
+                       ( 1 - CI ) * 100, "% level", " )" )
+    subTitle <- paste( paste0( "( ", bpfMsg, " / MC runs = ", nSize, " / period = ",
+                               warmUpStat + 1, " - ", nTstat, " ", cntLeg, " )" ),
+                       testMsg, sep = "\n" )
+    title( main = title, sub = subTitle )
 
-  plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), log0( Pdata[[ k ]]$Creal ),
-                  log0( Pdata[[ k ]]$Ireal ), log0( Pdata[[ k ]]$A ) ),
-            pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
-            mrk = transMk, col = colors, lty = lTypes,
-            leg = c("GDP", "Consumption", "Investment", "Productivity" ),
-            xlab = "Time", ylab = "Filtered series",
-            tit = paste( "GDP cycles (", legends[ k ], ")" ),
-            subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                            "/ MC ", mcStat, ")" ) )
+    corr.struct.2 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "A", "netEntr12",
+                                                "wAvgReal", "U", "V", "sTavg",
+                                                "TeAvg", "Lent", "Lexit" ),
+                                  mcData[[ k ]], labRef = "GDP (output)",
+                                  labVars = c( "Consumption", "Investment",
+                                               "Productivity", "Net entry",
+                                               "Wage", "Unemployment rate",
+                                               "Vacancy rate", "Skills",
+                                               "Tenure", "Hiring", "Firing" ),
+                                  logVars = c( 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0 ),
+                                  logRef = 2, mask = TmaskStat, lags = lags,
+                                  pl = lowP, pu = highP, nfix = bpfK, CI = CI )
 
-  plot_bpf( list( Pdata[[ k ]]$U, Pdata[[ k ]]$V ),
-            pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
-            mrk = transMk, col = colors, lty = lTypes,
-            leg = c( "Productivity", "Unemployment", "Vacancy" ),
-            xlab = "Time", ylab = "Filtered series",
-            tit = paste( "Shimer puzzle (", legends[ k ], ")" ),
-            subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                            "/ MC ", mcStat, ")" ) )
+    textplot( formatC( corr.struct.2, digits = sDigits, format = "g" ), cmar = 1 )
 
-  plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), Pdata[[ k ]]$entry1exit,
-                  Pdata[[ k ]]$entry2exit ),
-            pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
-            resc = c( 0.5, NA ), mrk = transMk, col = colors, lty = lTypes,
-            leg = c( "GDP", "Net entry (capital)",
-            "Net entry (consumption)" ),
-            xlab = "Time", ylab = "Filtered series (rescaled)",
-            tit = paste( "Net entry and business cycle (", legends[ k ], ")" ),
-            subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                            "/ MC ", mcStat, ")" ) )
+    title <- paste( "Correlation structure for GDP (2) (", legends[ k ], ")" )
+    title( main = title, sub = subTitle )
 
-  #
-  # ---- Correlation table ----
-  #
+    saveCSV( rbind( corr.struct.1, corr.struct.2 ), baseName = repName, num = k,
+             baseFolder = folder, subFolder = outDir, suffix = datFilSfx,
+             type = "corr_struct" )
 
-  corr_table( c( "GDPreal", "Creal", "Ireal", "CPI", "A", "U", "wAvgReal",
-                 "mu2avg", "r", "DebGDP", "TC", "Loans", "BadDeb", "entry1exit",
-                 "entry2exit", "sTavg", "TeAvg" ),
-              mcData[[1]], plot = TRUE,
-              logVars = c( 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0 ),
-              mask = TmaskStat, pl = lowP, pu = highP, nfix = bpfK,
-              tit = paste( "Pearson correlation coefficients (", legends[ k ], ")" ),
-              subtit = paste0( "( insignificant values at ", ( 1 - CI ) * 100,
-                               "% in white / MC runs = ", nSize, " / period = ",
-                               warmUpStat + 1, " - ", nTstat, " )" ),
-              labVars = c( "GDP", "Consumption", "Investment", "Cons. price",
-                           "L. productivity", "Unemployment", "Wage", "Mark-up",
-                           "Interest", "Gov. debt", "Credit supply", "Loans",
-                           "Bad debt", "Net entry K", "Net entry C", "Skills",
-                           "Tenure" ) )
+    #
+    # ---- MC growth statistics and unit root tests ----
+    #
 
-  #
-  # ---- Correlation structure tables ----
-  #
+    key.stats <- growth_stats( c( "GDPreal", "Creal", "Ireal", "A", "wAvgReal",
+                                  "sTavg", "TeAvg" ),
+                               mcData[[ k ]], mask = TmaskStat,
+                               labVars = c( "GDP (output)", "Consumption",
+                                            "Investment", "Product.", "Real wage",
+                                            "Skills", "Tenure" ),
+                               pl = lowP, pu = highP, nfix = bpfK, CI = CI )
 
-  # add additional composed variables to dataset
-  newVar <- dim( mcData[[ k ]] )[[ 2 ]] + 1
-  mcData[[ k ]] <- abind( mcData[[ k ]],
-                          mcData[[ k ]][ , "Deb1", ] + mcData[[ k ]][ , "Deb2", ],
-                          ( mcData[[ k ]][ , "NW1", ] + mcData[[ k ]][ , "NW2", ] ) /
-                            ( mcData[[ k ]][ , "S1", ] + mcData[[ k ]][ , "S2", ] ),
-                          mcData[[ k ]][ , "exit1fail", ] * mcData[[ k ]][ , "F1", ] +
-                            mcData[[ k ]][ , "exit2fail", ] * mcData[[ k ]][ , "F2", ],
-                          mcData[[ k ]][ , "entry1", ] * mcData[[ k ]][ , "F1", ] +
-                            mcData[[ k ]][ , "entry2", ] * mcData[[ k ]][ , "F2", ],
-                          mcData[[ k ]][ , "entry1exit", ] +
-                            mcData[[ k ]][ , "entry2exit", ],
-                          along = 2 )
-  dimnames( mcData[[ k ]] )[[ 2 ]][ seq( newVar, newVar - 1 + 5 ) ] <-
-    c( "Deb12", "NWS12", "exit12fail", "entry12", "netEntr12" )
+    textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 2 )
 
-  corr.struct.1 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "EI", "dN", "U",
-                                              "A", "mu2avg", "Deb12", "NWS12",
-                                              "exit12fail" ),
-                                mcData[[ k ]], labRef = "GDP (output)",
-                                labVars = c( "Consumption", "Investment",
-                                             "Net investment", "Change in inventories",
-                                             "Unemployment rate", "Productivity",
-                                             "Mark-up (sector 2)", "Total firm debt",
-                                             "Liquidity-to-sales ratio",
-                                             "Bankruptcy rate" ),
-                                logVars = c( 1, 1, 1, 2, 0, 1, 0, 2, 2, 0 ),
-                                logRef = 2, mask = TmaskStat, lags = lags,
-                                pl = lowP, pu = highP, nfix = bpfK, CI = CI )
+    title <- paste( "Growth statistics and unit roots tests (",
+                    legends[ k ], ")" )
+    testMsg <- paste0( "( test H0: there are unit roots / non-stationary at ",
+                       ( 1 - CI ) * 100, "% level", " )" )
+    subTitle <- paste( paste0( "( ", bpfMsg," / MC runs = ", nSize, " / period = ",
+                               warmUpStat + 1, " - ", nTstat, " ", cntLeg, " )" ),
+                       testMsg, sep = "\n" )
+    title( main = title, sub = subTitle )
 
-  textplot( formatC( corr.struct.1, digits = sDigits, format = "g" ), cmar = 1 )
+    saveCSV( key.stats, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "key_stats" )
 
-  title <- paste( "Correlation structure for GDP (1) (", legends[ k ], ")" )
-  testMsg <- paste0( "( test H0: lag coefficient is not significant at ",
-                     ( 1 - CI ) * 100, "% level", " )" )
-  subTitle <- paste( paste0( "( ", bpfMsg, " / MC runs = ", nSize, " / period = ",
-                             warmUpStat + 1, " - ", nTstat, " )" ),
-                     testMsg, sep = "\n" )
-  title( main = title, sub = subTitle )
+    #
+    # ------ Stationarity & ergodicity tests ------
+    #
 
-  corr.struct.2 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "A", "entry12",
-                                              "netEntr12", "wAvgReal", "U", "V",
-                                              "sTavg", "TeAvg" ),
-                                mcData[[ k ]], labRef = "GDP (output)",
-                                labVars = c( "Consumption", "Investment",
-                                             "Productivity", "Entry", "Net entry",
-                                             "Wage", "Unemployment rate",
-                                             "Vacancy rate", "Skills",
-                                             "Tenure" ),
-                                logVars = c( 1, 1, 1, 0, 0, 1, 0, 0, 0, 0 ),
-                                logRef = 2, mask = TmaskStat, lags = lags,
-                                pl = lowP, pu = highP, nfix = bpfK, CI = CI )
+    statErgo <- ergod.test.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
+                                vars = c( "dGDP", "dA", "dw", "wGini", "wLogSD",
+                                          "V", "U", "mu2avg", "HH1", "HH2",
+                                          "entry1", "entry2", "exit1", "exit2" ) )
+    rownames( statErgo ) <- c( "GDP g.r.", "Prod.g.r.", "Wage g.r.", "Wage Gini",
+                               "Wage spread", "Vacancy", "Unemployment",
+                               "Mark-up", "Conc. (cap.)", "Conc. (cons.)",
+                               "Entry (cap.)", "Entry (cons.)", "Exit (cap.)",
+                               "Exit (cons.)" )
 
-  textplot( formatC( corr.struct.2, digits = sDigits, format = "g" ), cmar = 1 )
+    textplot( statErgo, cmar = 1 )
 
-  title <- paste( "Correlation structure for GDP (2) (", legends[ k ], ")" )
-  title( main = title, sub = subTitle )
+    title <- paste( "Stationarity, i.i.d. and ergodicity tests (",
+                    legends[ k ], ")" )
+    testMsg <- paste(
+      "( ADF/PP H0: non-stationary, KPSS H0: stationary, BDS H0: i.i.d., KS/AD/WW H0: ergodic )" ,
+      paste0( "( significance = ", ( 1 - CI ) * 100, "% )" ), sep = "\n" )
+    subTitle <- paste( paste(
+      "( average p-values for testing H0 and rate of rejection of H0 / MC runs =",
+      nSize, "/ period =", warmUpStat + 1, "-", nTstat, cntLeg, ")" ), testMsg,
+      sep = "\n" )
+    title( main = title, sub = subTitle )
 
-  #
-  # ---- MC growth statistics and unit root tests ----
-  #
-
-  key.stats <- growth_stats( c( "GDPreal", "Creal", "Ireal", "A", "wAvgReal", "sTavg" ),
-                             mcData[[ k ]], mask = TmaskStat,
-                             labVars = c( "GDP (output)", "Consumption",
-                                          "Investment", "Product.", "Real wage",
-                                          "Skills" ),
-                             pl = lowP, pu = highP, nfix = bpfK, CI = CI )
-
-  textplot( formatC( key.stats, digits = sDigits, format = "g" ), cmar = 2 )
-
-  title <- paste( "Key statistics and unit roots tests for cycles (",
-                  legends[ k ], ")" )
-  testMsg <- paste0( "( test H0: there are unit roots / non-stationary at ",
-                     ( 1 - CI ) * 100, "% level", " )" )
-  subTitle <- paste( paste0( "( ", bpfMsg," / MC runs = ", nSize, " / period = ",
-                             warmUpStat + 1, " - ", nTstat, " )" ), testMsg, sep = "\n" )
-  title( main = title, sub = subTitle )
-
-  #
-  # ------ Stationarity & ergodicity tests ------
-  #
-
-  statErgo <- ergod.test.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
-                              vars = c( "dGDP", "dA", "dw", "V", "U", "mu2avg",
-                                        "HH1", "HH2", "entry1", "entry2", "wGini" ) )
-
-  textplot( statErgo, cmar = 1 )
-
-  title <- paste( "Stationarity, i.i.d. and ergodicity tests (", legends[ k ], ")" )
-  testMsg <- paste(
-    "( ADF/PP H0: non-stationary, KPSS H0: stationary, BDS H0: i.i.d., KS/AD/WW H0: ergodic )" ,
-    paste0( "( significance = ", ( 1 - CI ) * 100, "% )" ), sep = "\n" )
-  subTitle <- paste( paste(
-    "( average p-values for testing H0 and rate of rejection of H0 / MC runs =",
-    nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")" ), testMsg, sep = "\n" )
-  title( main = title, sub = subTitle )
-
-}
+    saveCSV( statErgo, baseName = repName, num = k, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "ergod" )
+  }
 
 
-# Close plot file
-dev.off( )
+  clearTemp( savDat = savDat, files = files, nExp = nExp,
+             folder = folder, baseName = baseName, datFilSfx = datFilSfx )
+
+
+  # ------ End of report ------
+
+}, interrupt = catchError, error = catchError, finally = showEndMark( ) )

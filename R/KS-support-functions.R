@@ -21,9 +21,12 @@ def.digits      <- 4          # default number of digits after comma for printin
 suppressPackageStartupMessages( require( LSDinterface, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( LSDsensitivity, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( abind, warn.conflicts = FALSE ) )
+suppressPackageStartupMessages( require( dplyr, warn.conflicts = FALSE ) )
+suppressPackageStartupMessages( require( robustbase, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( normalp, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( rmutil, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( nortest, warn.conflicts = FALSE ) )
+suppressPackageStartupMessages( require( zoo, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( gplots, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( plotrix, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( parallel, warn.conflicts = FALSE ) )
@@ -34,15 +37,16 @@ suppressPackageStartupMessages( require( tseries, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( np, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( extrafont, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( mFilter, warn.conflicts = FALSE ) )
+suppressPackageStartupMessages( require( tools, warn.conflicts = FALSE ) )
 
 # check minimum required versions
-if( packageVersion( "LSDinterface" ) < "1.1.0" )
+if( packageVersion( "LSDinterface" ) < "1.2.0" )
   stop( "Please update LSDinterface package to current version")
-if( packageVersion( "LSDsensitivity" ) < "1.1.0" )
+if( packageVersion( "LSDsensitivity" ) < "1.2.0" )
   stop( "Please update LSDsensitivity package to current version")
 
 # remove warnings for support functions
-# !diagnostics suppress = paramp
+# !diagnostics suppress = paramp, CI
 
 
 # ==== Basic functions ====
@@ -82,7 +86,7 @@ is.nan.data.frame <- function( x ) {
 
 
 #
-# ====== function [] = is.nan.data.frame ======
+# ====== function [] = is.finite.data.frame ======
 #
 # Expand is.finite to handle data frames
 #
@@ -159,6 +163,8 @@ logX <- function( x, type ) {
         logX <- logNA( x )
       else
         logX <- x
+
+  return( logX )
 }
 
 
@@ -208,6 +214,146 @@ se <- function( x, na.rm = TRUE ) {
     n <- length( x )
 
   return( sd( x, na.rm = na.rm ) / sqrt( n ) )
+}
+
+
+# ==== Support functions ====
+
+#
+# ====== function [] = notIn ======
+#
+# Test if all strings in a vector are contained in another vector
+#
+# Output:
+#   missing values or an empty string if none
+#
+# Input:
+#   a, b: two vectors of strings
+#
+
+notIn <- function( a, b ) {
+  res <- c( )
+  for( x in a )
+    if( ! x %in% b )
+      res <- append( res, x )
+
+  return( res )
+}
+
+
+#
+# ====== function [] = alignSeries ======
+#
+# Align series in named vectors to a reference, if possible
+#
+# Output:
+#   a list of series containing only the time steps as in the reference series
+#
+# Input:
+#   series: a list containing the series (named vectors) to align
+#   ref: list index to the series to be used as reference
+#
+
+alignSeries <- function( series, ref ) {
+
+  start <- as.numeric( names( series[[ ref ]][ 1 ] ) )
+  end <- as.numeric( names( series[[ ref ]][ length( series[[ ref ]] ) ] ) )
+
+  for( i in 1 : length( series ) ) {
+
+    if( as.numeric( names( series[[ i ]][ 1 ] ) ) > start ||
+        as.numeric( names( series[[ i ]][ length( series[[ i ]] ) ] ) ) < end ) {
+      series[[ i ]] <- NA
+
+    } else {
+
+      while( as.numeric( names( series[[ i ]][ 1 ] ) ) < start )
+        series[[ i ]] <- series[[ i ]][ 2 : length( series[[ i ]] ) ]
+
+      while( as.numeric( names( series[[ i ]][ length( series[[ i ]] ) ] ) ) > end )
+        series[[ i ]] <- series[[ i ]][ 1 : ( length( series[[ i ]] ) - 1) ]
+    }
+  }
+
+  return( series )
+}
+
+
+#
+# ====== function [] = findYlim ======
+#
+# Define plot window y limits
+#
+# Output:
+#   two-value vector mith minimum and maximum values for y axis
+#
+# Input:
+#   yMin: minimum value in data
+#   yMax: maximum value in data
+#   zero: limit bottom margin to zero if TRUE
+#
+# Environment:
+#   botMargin: bottom margin of plot area
+#   topMargin: top margin of plot area
+#
+
+findYlim <- function( yMin, yMax, zero = FALSE ) {
+  ylim <- c( yMin - botMargin * ( yMax - yMin ),
+             yMax + topMargin * ( yMax - yMin ) )
+  if( zero ) {
+    if( ylim[ 1 ] <= 0 )
+      ylim[ 1 ] <- yMin * ( 1 - botMargin )
+    if( ylim[ 2 ] <= ylim[ 1 ] )
+      ylim[ 2 ] <- yMax * ( 1 + topMargin )
+  }
+
+  return( ylim )
+}
+
+
+#
+# ====== function [] = vector.clean ======
+#
+# Clean a set of values and format it as a vector
+#
+# Output:
+#   vector without infinite values and above the given minimum
+#
+# Input:
+#   x : vector of data to clean
+#   min: minimum value for data
+#   na.rm: remove NAs if TRUE
+#
+
+vector.clean <- function( x, min = 0, na.rm = FALSE ) {
+  if( ! is.vector( x ) )
+    x <- as.vector( x )
+  x <- x[ is.finite( x ) ]
+  x <- x[ x >= min ]
+  if ( na.rm )
+    x <- x[ ! is.na( x ) ]
+  return( x )
+}
+
+
+#
+# ====== function [] = mean.clean ======
+#
+# Clean average, with default value
+#
+# Output:
+#   vector data average with a default value if mean doesn't exist
+#
+# Input:
+#   x : vector of data to use
+#   default: default average value
+#   na.rm: remove NAs if TRUE
+#
+
+mean.clean <- function( x, default = 0, na.rm = TRUE ) {
+  mean.x <- mean( x, na.rm = na.rm )
+  if( ! is.finite( mean.x ) ) mean.x <- default
+  return( mean.x )
 }
 
 
@@ -287,37 +433,7 @@ transp_color <- function( color, factor = 0.5, name = NULL ) {
 }
 
 
-#
-# ====== function [] = findYlim ======
-#
-# Define plot window y limits
-#
-# Output:
-#   two-value vector mith minimum and maximum values for y axis
-#
-# Input:
-#   yMin: minimum value in data
-#   yMax: maximum value in data
-#   zero: limit bottom margin to zero if TRUE
-#
-# Environment:
-#   botMargin: bottom margin of plot area
-#   topMargin: top margin of plot area
-#
-
-findYlim <- function( yMin, yMax, zero = FALSE ) {
-  ylim <- c( yMin - botMargin * ( yMax - yMin ),
-             yMax + topMargin * ( yMax - yMin ) )
-  if( zero ) {
-    if( ylim[ 1 ] <= 0 )
-      ylim[ 1 ] <- yMin * ( 1 - botMargin )
-    if( ylim[ 2 ] <= ylim[ 1 ] )
-      ylim[ 2 ] <- yMax * ( 1 + topMargin )
-  }
-
-  return( ylim )
-}
-
+# ==== Parallel processing functions ====
 
 #
 # ====== function [] = nCores ======
@@ -355,28 +471,901 @@ nCores <- function( cores = 0, nStats = 0 ) {
 
 
 #
-# ====== function [] = notIn ======
+# ====== function [] = startCores ======
 #
-# Test if all strings in a vector are contained in another vector
+# Start and initialize cores for parallel processing
 #
 # Output:
-#   missing values or an empty string if none
+#   valid handle to cluster if more than one core is used,
+#   NULL otherwise
 #
 # Input:
-#   a, b: two vectors of strings
+#   cores: desired number of cores to use
+#   nStats: maximum number of statistics to compute in parallel
+#   ...: object names to be exported to the cluster environments
 #
 
-notIn <- function( a, b ) {
-  res <- c( )
-  for( x in a )
-    if( ! x %in% b )
-      res <- append( res, x )
+startCores <- function( cores = 0, nStats = 0, ... ) {
+
+  nc <- nCores( cores, nStats )
+
+  if( nc > 1 ) {
+    # start cores and initialize them
+    cl <- makeCluster( nc )
+    invisible( clusterEvalQ( cl, source( "KS-support-functions.R" ) ) )
+
+    if( length( list( ... ) ) > 0 )
+      invisible( clusterExport( cl, c( ... ) ) )
+  } else {
+    cl <- NULL
+  }
+
+  return( cl )
+}
+
+
+#
+# ====== function [] = stopCores ======
+#
+# Start and initialize cores for parallel processing
+#
+# Output:
+#   none but cluster is destroyed
+#
+# Input:
+#   cl: handle to cluster, NULL accepted (do nothing)
+#
+
+stopCores <- function( cl ) {
+  if( ! is.null( cl ) )
+    stopCluster( cl )
+}
+
+
+#
+# ====== function [] = autoLapply ======
+#
+# function to perform parallel or serial lapply
+#
+# Output:
+#   result list of lapply
+#
+# Input:
+#   cl: handle to existing cluster or NULL to process serially
+#
+#
+
+autoLapply <- function( cl, list, fun, ... ) {
+
+  res <- NULL
+
+  if( is.null( cl ) )
+    suppressWarnings( res <- lapply( list, fun, ... ) )
+  else
+    suppressWarnings( res <- parLapplyLB( cl, list, fun, ... ) )
 
   return( res )
 }
 
 
+# ==== Script general functions ====
+
+#
+# ====== function [] = setCmdLinePars ======
+#
+# Set command line file parameters passed to script
+#
+# Output:
+#   set of changed variables in the caller environment
+#
+# Input:
+#   sa: if TRUE use the alternative sensitivity analysis variable set
+#
+
+setCmdLinePars <- function( sa = FALSE ) {
+
+  args <- commandArgs( trailingOnly = TRUE )
+  cat( "Command line arguments: ", args, "\n" )
+
+  if( length ( args ) > 0 )
+    folder <<- args [ 1 ]
+
+  if( length ( args ) > 1 )
+    baseName <<- args [ 2 ]
+
+  if( length ( args ) > 3 )
+    iniDrop <<- as.integer( args [ 4 ] )
+
+  if( length ( args ) > 4 )
+    nKeep <<- as.integer( args [ 5 ] )
+
+  if( length ( args ) > 5 )
+    coresExp <<- as.integer( args [ 6 ] )
+
+  if( length ( args ) > 7 )
+    savDat <<- as.logical( args [ 8 ] )
+
+  if( length ( args ) > 8 )
+    nCnt <<- as.integer( args [ 9 ] )
+
+  # SA-specific parameters
+  if( sa ) {
+
+    if( length ( args ) > 2 )
+      varName <<- args [ 3 ]
+
+    if( length ( args ) > 6 )
+      remOutl <<- as.logical( args [ 7 ] )
+
+  } else {
+
+    if( length ( args ) > 2 )
+      nExp <<- as.integer( args [ 3 ] )
+
+    if( length ( args ) > 6 )
+      coresMC <<- as.integer( args [ 7 ] )
+
+    if( length ( args ) > 9 )
+      mCnt <<- as.logical( args [ 10 ] )
+
+  }
+
+  cat( " Folder =", folder, "\n" )
+  cat( " Base name =", baseName, "\n" )
+
+  if( sa )
+    cat( " Variable name =", varName, "\n" )
+  else {
+    cat( " Multi-country report =", mCnt, "\n" )
+
+    if( mCnt )
+      cat( " Number of countries =", nExp, "\n" )
+    else
+      cat( " Number of experiments =", nExp, "\n" )
+  }
+
+  cat( " Country to use =", nCnt, "\n" )
+  cat( " Initial time steps to drop =", iniDrop, "\n" )
+  cat( " Time steps to keep =", nKeep, "\n" )
+  cat( " Maximum cores to use (exp.) =", coresExp, "\n" )
+
+  if( sa )
+    cat( " Remove outliers =", remOutl, "\n" )
+  else
+    cat( " Maximum cores to use (MC) =", coresMC, "\n" )
+
+  cat( " Re-use data files =", savDat, "\n\n" )
+}
+
+
+#
+# ====== function [] = showStartMark ======
+#
+# Show the log start mark
+#
+# Output:
+#   a formatted string in the log (terminal)
+#
+# Input:
+#   caption: string with the desired caption text
+#
+
+showStartMark <- function( caption ) {
+  underline = strrep( "=", nchar( caption ) )
+  cat( "\n" )
+  cat( caption, "\n" )
+  cat( underline, "\n\n" )
+  cat( as.character( Sys.time( ) ), "-> Start processing...\n\n" )
+  startTime <<- proc.time( )       # register current time
+}
+
+
+#
+# ====== function [] = showEndMark ======
+#
+# Show the log end mark
+#
+# Output:
+#   a formatted string in the log (terminal)
+#
+# !diagnostics suppress = startTime
+
+showEndMark <- function( ) {
+  dev.off( )            # Close PDF report file
+
+  if( ! exists( "endMsg" ) )
+    endMsg <- "Done!"
+
+  cat( paste0( "\n", endMsg, "\n\n" ) )
+  rm( endMsg )
+
+  cat( as.character( Sys.time( ) ), "-> Releasing resources...\n\n" )
+  totalTime <- proc.time( ) - startTime
+  print( totalTime )
+}
+
+
+#
+# ====== function [] = catchError ======
+#
+# Handle interrupts in tryCatch blocks
+#
+# Output:
+#   a formatted string in the log (terminal) and the report
+#
+# Input:
+#   ex: string with the exception description
+#
+
+catchError <- function( ex ) {
+  cat( "\n" )
+  print( ex )
+  textplot( "Incomplete report" )
+  endMsg <<- "Problem detected! (incomplete report)"
+}
+
+
+#
+# ====== function [] = setLabels ======
+#
+# Generate labels & build labels list legend
+#
+# Output:
+#   set of changed variables in the caller environment
+#
+# Input:
+#	  nExp: total number of experiments/countries
+#   mCnt: multi-country report? (TRUE/FALSE)
+#   nCnt: country to use (mCnt = FALSE) (0 = all)
+#
+# !diagnostics suppress = repName, baseName, cntVal, expVal, sector
+
+setLabels <- function( nExp, mCnt, nCnt ) {
+
+  if( repName == "" )
+    repName <<- baseName
+
+  legends <<- vector( )
+  listLeg <<- cntLeg <<- ""
+
+  if( ! mCnt ) {
+    expLeg <<- "Experiment"
+    listLeg <<- "Experiments: "
+    allLeg <<- "( all experiments )"
+    itemList <- "Case"
+
+    if( nCnt > 0 ) {
+      if( is.na( cntVal[ nCnt ] ) || cntVal[ nCnt ] == "" )
+        cntLeg <<- paste( "/ Country", nCnt )
+      else
+        cntLeg <<- paste( "/", cntVal[ nCnt ] )
+    }
+
+  } else {
+
+    for( k in 1 : nExp ) {
+      if( is.na( cntVal[ k ] ) || cntVal[ k ] == "" )
+        expVal[ k ] <<- paste( "Country", k )
+      else
+        expVal[ k ] <<- cntVal[ k ]
+    }
+
+    expLeg <<- "Country"
+    listLeg <<- "Countries: "
+    allLeg <<- "( all countries )"
+    itemList <- "Country"
+  }
+
+  for( k in 1 : nExp ) {
+    if( is.na( expVal[ k ] ) || expVal[ k ] == "" )
+      legends[ k ] <<- paste( itemList, k )
+    else
+      legends[ k ] <<- expVal[ k ]
+
+    if( k != 1 )
+      listLeg <<- paste0( listLeg, ",  " )
+
+    listLeg <<- paste0( listLeg, "[", k, "] ", legends[ k ] )
+  }
+
+  if( cntLeg != "" && exists( "sector") && is.character( sector ) )
+    sector <<- paste( sector, cntLeg )
+}
+
+
+#
+# ====== function [] = repFile ======
+#
+# Create report folder and files and connect output to it
+#
+# Output:
+#   open output device is created
+#   caller 'outDir' variable is updated/created
+#
+# Input:
+#   name: base name of report
+#   folder: relative folder to use
+#   suffix: suffix to apply to base name
+#   width: report page width
+#   height: report page height
+#   rows: number of plotting rows
+#   cols: number of plotting columns
+#   raster: create PNG output if TRUE and PDF if FALSE
+#   res: resolution to use if PNG output is selected
+#
+# !diagnostics suppress = fn
+
+repFile <- function( name, folder = ".", suffix = "",
+                     width = 10, height = 7, rows = 1, cols = 1,
+                     raster = FALSE, res = 300 ) {
+
+  # create a daily output directory
+  outDir <<- format( Sys.time(), "%Y-%m-%d" )
+  if( ! dir.exists( paste0( folder, "/", outDir ) ) )
+    dir.create( paste0( folder, "/", outDir ) )
+
+  if( dev.cur( )[ 1 ] == 1 )
+    cat( paste( "\nSaving results to:", paste0( folder, "/", outDir ), "\n" ) )
+  else
+    dev.off( )                # closes open output device
+
+  errF <- function( ex ) {
+    stop( "Cannot write report to '", fn, "'\nPlease close file if open" )
+  }
+
+  # select type of output
+  if( raster ){
+    # Open PNG (bitmap) files for output
+    fn <- paste0( folder, "/", outDir, "/", name, "_", suffix, "_%d.png" )
+    tryCatch( {
+      png( fn, width = width, height = height, units = "in", res = res )
+    }, error = errF )
+
+  } else {
+    # Open PDF plot file for output
+    fn <- paste0( folder, "/", outDir, "/", name, "_", suffix, "_plots.pdf" )
+    tryCatch( {
+      pdf( fn, width = width, height = height )
+    }, error = errF )
+    par( mfrow = c ( rows, cols ) )             # define plots per page
+  }
+}
+
+
+#
+# ====== function [] = saveCSV ======
+#
+# Save data frame to .csv file (Excel readable)
+#
+# Output:
+#   desired file is created
+#
+# Input:
+#   df: data frame to save
+#   baseName: base name of report
+#   baseFolder: relative base folder to use
+#   subFolder: sub folder inside base folder to use/create
+#   num: experiment/country number, if required
+#   suffix: suffix to apply to base name/experiment/country number
+#   type: additional suffix indicating the type of data
+#
+saveCSV <- function( df, baseName, baseFolder = ".", subFolder = NULL,
+                     num = NULL, suffix = "", type = "" ) {
+  if( ! is.null( subFolder ) ) {
+
+    folder <- paste0( baseFolder, "/", subFolder )
+
+    if( ! dir.exists( folder ) )
+      dir.create( folder )
+
+  } else {
+
+    folder <- baseFolder
+  }
+
+  if( is.null( num ) )
+    fn <- paste0( folder, "/", baseName, "_", suffix, "_", type, ".csv" )
+  else
+    fn <- paste0( folder, "/", baseName, "_", num, "_", suffix, "_", type, ".csv" )
+
+  write.csv( df, quote = FALSE, file = fn )
+}
+
+
+#
+# ====== function [] = readMC ======
+# Function to read one Monte Carlo run data in reports (to be parallelized)
+# Also adds new variables to dataset
+#
+# Output:
+#   Array containing Monte Carlo data
+#
+# Input:
+#   nMC: sequential number of Monte Carlo runs (1, 2, ..., nSize)
+#   exper: sequential number of experiment/country (1, 2, ..., nExp)
+#   posit: country instance prefix (1_*, 2_*, ...)
+#	  nSize: total number of Monte Carlo runs
+#	  nExp: total number of experiments/countries
+#   nVar: total number of variables in dataset (original+added)
+#   nAddVar: number of variables to be added to dataset
+#   addVar: new variables in the dataset
+#   addVarFn: function to create new variables in the dataset
+#   niceVarName: remove starting underscores from variable names (TRUE)
+#   resFiles: vector of Monte Carlo run file names
+#
+# Caller environment:
+#	  folder: data file folder to use (relative to current or absolute)
+#	  baseName: data file base name (same as .lsd file)
+#   iniDrop: initial time steps to drop from analysis (0=none)
+#   nKeep: number of time steps to keep (-1=all)
+#   origVar: original variables in dataset (from LSD)
+#   datFilSfx: data file name suffix
+#
+# !diagnostics suppress = folder, baseName, posit, iniDrop, nKeep
+# !diagnostics suppress = datFilSfx, mcStat, CI, bootCI, bootR, niceVarName
+
+readMC <- function( nMC, exper, posit, nSize, nExp, nVar, nAddVar, origVar,
+                    addVar, addVarFn, niceVarName, resFiles ) {
+
+  cat( "\n Monte Carlo run", nMC, "of", nSize )
+
+  # read as a 4D multi-MC array of a single MC sample, drop 1 dimension, add space
+  mc <- read.4d.lsd( resFiles[ nMC ], col.names = origVar, skip = iniDrop,
+                     nrows = nKeep, posit = posit, posit.match = "regex" )
+
+  mc <- adrop( mc[ , , , 1, drop = FALSE ], drop = 4 )
+
+  nTsteps <- dim( mc )[ 1 ]
+  nElemMC <- dim( mc )[ 3 ]
+  newVar <- c( dimnames( mc )[[ 2 ]], name.var.lsd( addVar ) )
+  mc <- abind( mc, array( as.numeric( NA ),
+                          dim = c( nTsteps, nAddVar, nElemMC ) ),
+               along = 2, use.first.dimnames = TRUE )
+
+  if( niceVarName )
+    dimnames( mc )[[ 2 ]] <- name.nice.lsd( newVar )
+  else
+    dimnames( mc )[[ 2 ]] <- newVar
+
+  cat( " (", nElemMC, "instance(s) )" )
+
+  # add new variables to dataset
+  if( ! is.null( addVarFn ) )
+    mc <- addVarFn( mc, nElemMC, nTsteps, nVar )
+
+  # save temporary single MC results to disk to save memory
+  mcFile <- paste0( folder, "/", baseName, "_", exper, "_", datFilSfx, "_mc", "/",
+                    baseName, "_", exper, "_", datFilSfx, "_mc_", nMC, ".Rdata" )
+  save( mc, nMC, exper, nElemMC, file = mcFile )
+
+  return( list( mcFile = mcFile, nElemMC = nElemMC, newVar = newVar ) )
+}
+
+
+#
+# ====== function [] = readExp ======
+# Function to read one experiment/country data in reports (to be parallelized)
+# Also computes Monte Carlo statistics
+#
+# Output:
+#   Name of file containing pooled data
+#
+# Input:
+#   exper: sequential number of experiment/country (1, 2, ..., nExp)
+#   nExp: total number of experiments/countries
+#   mCnt: multi-country analysis? (TRUE/FALSE)
+#   nCnt: number of country to use (mCnt=TRUE)
+#   origVar: original variables in dataset (from LSD)
+#   addVar: variables to be added to dataset
+#   addVarFn: function to create new variables in the dataset
+#   niceVarName: remove starting underscores from variable names (TRUE)
+#   coresMC: max cores to allocate for Monte Carlo (0=all)
+#
+# Caller environment:
+#	  folder: data file folder to use (relative to current or absolute)
+#	  baseName: data file base name (same as .lsd file)
+#   iniDrop: initial time steps to drop from analysis (0=none)
+#   nKeep: number of time steps to keep (-1=all)
+#   datFilSfx: data file name suffix
+#
+
+readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
+                     addVarFn, niceVarName, coresMC ) {
+  if( mCnt ) {
+    lab <- "country"
+    posit <- paste0( "^", exper, "(_.+)?$" )
+  } else {
+    lab <- "experiment"
+
+    if( nCnt > 0 )
+      posit <- paste0( "^", nCnt, "(_.+)?$" )
+    else
+      posit <- NULL
+  }
+
+  if( ! mCnt && nExp > 1 )
+    resFiles <- list.files.lsd( folder, paste0( baseName, exper ) )
+  else
+    resFiles <- list.files.lsd( folder, baseName )
+
+  nSize <- length( resFiles )            # Monte Carlo sample size
+  if( nSize < 1 )
+    stop( "Data files not found. Check 'folder', 'baseName' and 'nExp' parameters." )
+
+  cat( "\nLoading", lab, exper, "of", nExp, "\n\nData files:", resFiles, "\n" )
+
+  # Read data (first MC sample) from text file just to set array dimensions
+  mc <- read.4d.lsd( resFiles[ 1 ], col.names = origVar, skip = iniDrop,
+                     nrows = nKeep, posit = posit, posit.match = "regex" )
+
+  # set basic information
+  nTsteps <- dim( mc )[ 1 ]              # number of time steps
+  origNvar <- dim( mc )[ 2 ]             # number of variables (original)
+  nElem <- dim( mc )[ 3 ]                # number of elements (instances)
+  nAddVar <- length( addVar )            # number of new variables to add
+  nVar <- length( origVar ) + nAddVar    # number of variables (worker-level)
+
+  cat( "\n" )
+  cat( toTitleCase( lab ), "details:\n" )
+  cat( " Number of MC runs =", nSize, "\n" )
+  cat( " Number of original variables =", origNvar, "\n" )
+  cat( " Number of total variables =", nVar, "\n" )
+  cat( " Number of instances (first file) =", nElem, "\n" )
+  cat( " Number of used periods =", nTsteps, "\n\n" )
+
+  rm( mc )
+
+  cat( "Creating new variables and saving Monte Carlo data..." )
+
+  # create the output directory if needed
+  if( ! dir.exists( paste0( folder, "/", baseName, "_", exper, "_", datFilSfx,
+                            "_mc" ) ) )
+    dir.create( paste0( folder, "/", baseName, "_", exper, "_", datFilSfx,
+                        "_mc" ) )
+
+  # ---- configure clusters for parallel loading ----
+
+  # initiate and configure cluster for parallel loading
+  # export required variables from global environment
+  cl <- startCores( coresMC, 0, "folder", "baseName", "iniDrop", "nKeep",
+                    "datFilSfx" )
+
+  # load each experiment/country in parallel, with current function variables
+  mcRes <- autoLapply( cl, 1 : nSize, readMC, exper = exper, posit = posit,
+                       nSize = nSize, nExp = nExp, nVar = nVar,
+                       nAddVar = nAddVar, origVar = origVar, addVar = addVar,
+                       addVarFn = addVarFn, niceVarName = niceVarName,
+                       resFiles = resFiles )
+
+  stopCores( cl )
+
+  # ---- reorganize and save data ----
+
+  cat( "\n\nConsolidating data and computing Monte Carlo statistics...\n" )
+
+  nElem <- 0
+  for( i in 1 : length( mcRes ) )
+    nElem <- nElem + mcRes[[ i ]]$nElemMC
+
+  if( niceVarName )
+    newVar <- name.nice.lsd( mcRes[[ 1 ]]$newVar )
+  else
+    newVar <- mcRes[[ 1 ]]$newVar
+
+  # Create "flatter" 2D/3D arrays, appending data from different MC runs in sequence
+  pool <- array( as.numeric( NA ), dim = c( nTsteps, nVar, nElem ),
+                 dimnames = list( c( ( iniDrop + 1 ) : ( iniDrop + nTsteps ) ),
+                                  newVar, c( 1 : nElem ) ) )
+  mcFiles <- vector( "character", length = nSize )
+  l <- rep( 1, nVar )                   # absolute variable x element instance counter
+  netElemMC <- 0                        # net elements added (ignoring all NA elements)
+
+  # reorganize multiple MC data tables into the 2D/3D arrays
+  for( h in 1 : nSize ) {               # for all MC samples (files)
+
+    mcFiles[ h ] <- mcRes[[ h ]]$mcFile
+    load( mcFiles[ h ] )
+
+    if( dim( mc )[ 1 ] != nTsteps || dim( mc )[ 2 ] != nVar )
+      stop( "Inconsistent data files.\nSame number of time steps and variables is required." )
+
+    cat( " Monte Carlo run", h, "of", nSize )
+
+    for( j in 1 : nVar ) {              # for all variables
+
+      for( i in 1 : dim( mc )[ 3 ] ) {  # for all element instances
+
+        pool[ , j, l[ j ] ] <- mc[ , j, i ]
+        l[ j ] <- l[ j ] + 1
+      }
+    }
+
+    lastElemMC <- netElemMC
+    netElemMC <- ncol( Filter( function( x ) ! all( is.na( x ) ),
+                               as.data.frame( pool[ , dim( mc )[ 2 ], ] ) ) )
+    cat( " (", netElemMC - lastElemMC, "+", mcRes[[ h ]]$nElemMC -
+           ( netElemMC - lastElemMC ), "of", nElem, "instance(s) )\n" )
+  }
+
+  rm( mc )
+
+  # Compute Monte Carlo averages and std. deviation and store in 2D arrays
+  stats <- info.stats.lsd( pool, median = ( mcStat == "median" ), ci = mcStat,
+                           ci.conf = CI, ci.boot = bootCI, boot.R = bootR )
+
+  if( mcStat == "median" )
+    P <- as.data.frame( stats$med )
+  else
+    P <- as.data.frame( stats$avg )
+
+  S <- as.data.frame( stats$sd )
+  M <- as.data.frame( stats$max )
+  m <- as.data.frame( stats$min )
+  C <- as.data.frame( stats$ci.hi )
+  c <- as.data.frame( stats$ci.lo )
+  n <- as.data.frame( stats$n )
+
+  # save Monte Carlo statistics
+  saveCSV( P, baseName = baseName, num = exper, baseFolder = folder,
+           suffix = datFilSfx, type = mcStat )
+  saveCSV( S, baseName = baseName, num = exper, baseFolder = folder,
+           suffix = datFilSfx, type = "sd" )
+  saveCSV( M, baseName = baseName, num = exper, baseFolder = folder,
+           suffix = datFilSfx, type = "max" )
+  saveCSV( m, baseName = baseName, num = exper, baseFolder = folder,
+           suffix = datFilSfx, type = "min" )
+  saveCSV( n, baseName = baseName, num = exper, baseFolder = folder,
+           suffix = datFilSfx, type = "num" )
+
+  # save temporary results to disk to save memory
+  poolFile <- paste0( folder, "/", baseName, "_", exper, "_", datFilSfx,
+                      "_pool.Rdata" )
+  save( pool, P, S, C, c, M, m, n, exper, nTsteps, nVar, nElem, nSize,
+        file = poolFile )
+
+  return( list( pool = poolFile, mc = mcFiles ) )
+}
+
+
+#
+# ====== function [] = loadData ======
+# Function to load LSD data in reports
+# Output:
+#   Vector of file names containing pooled data
+#
+# Input:
+#   savDat: flag defining if temporary data files should be saved/used
+#	  nExp: total number of experiments/countries
+#   mCnt: multi-country report? (TRUE/FALSE)
+#   nCnt: country to use (mCnt = FALSE) (0 = all)
+#	  folder: data file folder to use (relative to current or absolute)
+#	  baseName: data file base name (same as .lsd file)
+#   iniDrop: initial time steps to drop from analysis (0=none)
+#   nKeep: number of time steps to keep (-1=all)
+#   origVar: original variables in dataset (from LSD)
+#   addVar: variables to be added to dataset
+#   niceVarName: remove starting underscores from variable names (TRUE)
+#   datFilSfx: data file name suffix
+#   coresExp: max cores to allocate for experiments/countries (0=all)
+#   coresMC: max cores to allocate for Monte Carlo (0=all)
+#   addVarFn: function to create new variables in the dataset
+#   mcStat: statistic to use
+#   CI: confidence level
+#   bootR: number of bootstrap samples
+#   bootCI: type of bootstrap confidence interval
+#
+
+loadData <- function( savDat, nExp = 1, mCnt = FALSE, nCnt = 0, folder = ".",
+                      baseName, iniDrop = 0, nKeep = -1, origVar, addVar = "",
+                      niceVarName = TRUE, datFilSfx = "", coresExp = 0,
+                      coresMC = 0, addVarFn = NULL, mcStat = "mean", CI = 0.95,
+                      bootR = 999, bootCI = NULL ) {
+
+  # only reprocess results file if requested/needed
+  if( savDat ) {
+
+    files <- list( )
+    noDat <- FALSE
+
+    # check all .dat files exist and are newer than .res files
+    for( i in 1 : nExp ) {
+      if( ! mCnt && nExp > 1 )
+        resFiles <- list.files.lsd( folder, paste0( baseName, i ) )
+      else
+        resFiles <- list.files.lsd( folder, baseName )
+
+      poolFile <- paste0( folder, "/", baseName, "_", i, "_", datFilSfx,
+                          "_pool.Rdata" )
+      mcFiles <- list.files( path = paste0( folder, "/", baseName, "_", i, "_",
+                                            datFilSfx, "_mc" ),
+                             pattern = paste0( baseName, "_", i, "_", datFilSfx,
+                                               "_mc_[0-9]+.Rdata" ),
+                             full.names = TRUE )
+
+      # if any .Rdata file is missing or .res file is newer, redo everything
+      if( ! file.exists( poolFile ) || length( mcFiles ) != length( resFiles ) ||
+          file.mtime( poolFile ) < max( file.mtime( resFiles ) ) ) {
+
+        if( file.exists( poolFile ) )
+          file.remove( poolFile )
+
+        if( length( mcFiles ) > 0 )
+          file.remove( mcFiles )
+
+        files[[ i ]] <- list( pool = "", mc = c( ) )
+        noDat <- TRUE
+
+        if( ! noDat )
+          cat( "New/missing data files, removing previously saved data...\n\n" )
+      } else {
+        files[[ i ]] <- list( pool = poolFile, mc = mcFiles )
+      }
+    }
+
+    if( ! noDat )
+      cat( "Re-using previously saved data...\n" )
+  }
+
+  if( ! savDat || noDat ) {
+
+    cat( "Reading data from files...\n" )
+
+    # configure clusters for 2 level parallel loading, prioritize MC usage
+    if( coresExp == 0 )
+      coresExp <- min( nExp, detectCores( ) )
+    else
+      coresExp <- min( coresExp, nExp, detectCores( ) )
+
+    if( coresMC == 0 )
+      coresMC <- detectCores( )
+    else
+      coresMC <- min( coresMC, detectCores( ) )
+
+    if( ( coresExp + coresMC ) > detectCores( ) ) {
+      coresExp <- detectCores( ) - coresMC
+      if( coresExp < 1 ) {
+        coresExp <- 1
+        coresMC <- detectCores( ) - 1
+      }
+    }
+
+    # initiate cluster for parallel loading
+    cl <- startCores( coresExp, 0, "folder", "baseName", "iniDrop", "nKeep",
+                      "datFilSfx", "mcStat", "CI", "bootCI", "bootR" )
+
+    # load each experiment/country in parallel
+    files <- autoLapply( cl, 1 : nExp, readExp, nExp = nExp, mCnt = mCnt,
+                         nCnt = nCnt, origVar = origVar, addVar = addVar,
+                         addVarFn = addVarFn, niceVarName = niceVarName,
+                         coresMC = coresMC )
+    stopCores( cl )
+  }
+
+  return( files )
+}
+
+
+#
+# ====== function [] = clearTemp ======
+# Remove temporary files if temporary data files are disabled
+#
+# Input:
+#   savDat: flag defining if temporary data files should be saved/used
+#   files: list of file names containing data
+#	  nExp: total number of experiments/countries
+#	  folder: data file folder to use (relative to current or absolute)
+#	  baseName: data file base name (same as .lsd file)
+#   datFilSfx: data file name suffix
+#
+
+clearTemp <- function( savDat, files, nExp, folder, baseName, datFilSfx ) {
+
+  if( ! savDat ) {                    # delete temporary files, if needed
+    for( k in 1 : nExp ) {            # do for each experiment/country
+      file.remove( files[[ k ]]$pool )        # pooled data files
+      lapply( files[[ k ]]$mc, file.remove )  # MC data files
+    }
+
+    unlink( paste0( folder, "/", baseName, "_", k, "_", datFilSfx, "_mc" ),
+            recursive = TRUE )
+  }
+}
+
+
 # ==== Statistical functions ====
+
+#
+# ====== function [] = rem_dec ======
+#
+# Smooth series and remove decreasing periods
+# in a growth curve (to allow first difference logs)
+#
+# Output:
+#   smoothed vector of data
+#
+# Input:
+#   x : vector of data to smooth
+#
+
+rem_dec <- function( x ) {
+
+  # smooth the series
+  x <- supsmu( 1 : length( x ), x )$y
+
+  # if beginning is decreasing, try to find another peak
+  if( which.max( x ) == 1 ) {
+    i <- 1
+    while( i < length( x ) && x[ i ] > x[ i + 1 ] )
+      i <- i + 1
+    x <- x[ i : length( x ) ]
+  }
+
+  x <- x[ 1 : which.max( x ) ]
+
+  last <- 0
+  for( i in 1 : length( x ) ) {
+    if( x[ i ] < last + .0001 )
+      x[ i ] <- last + .0001
+
+    last <- x[ i ]
+  }
+  return( x )
+}
+
+
+#
+# ====== function [] = compertz_model ======
+#
+# Fit a Compertz (sigmoid) growth model to data
+#
+# Output:
+#  List with Compertz model estimated parameters
+#
+# Input:
+#   x: series
+#
+
+compertz_model <- function( x ) {
+  # prepare dataset for nonlinear regression
+  dlx <- diff( log( x ) )
+  t <- 1 : length( dlx )
+
+  # estimate initial values for nonlinear regression (Jukic et al 2004)
+  last <- length( x )
+  mid <- ceiling( last / 2 )
+  gamma0 <- - ( 2 / ( last - 1 ) ) * log( ( log( x[ last ] ) - log( x[ mid ] ) ) /
+                                            ( log( x[ mid ] ) - log( x[ 1 ] ) ) )
+  beta0 <- - ( ( log( x[ mid ] ) - log( x[ 1 ] ) ) ^ 2 /
+                 ( log( x[ last ] ) - 2 * log( x[ mid ] ) + log( x[ 1 ] ) ) )
+  gamma0 <- max( gamma0, 0.01 )
+  beta0 <- max( beta0, 0.01 )
+
+  # try to fit a Compertz growth curve to data with nonlinear LS (Franses, 1994)
+  model <- NULL
+  try( model <- nls( logNA( dlx ) ~ -gamma * t + logNA( beta * exp( gamma ) - beta ),
+                     start = list( gamma = gamma0, beta = beta0 ),
+                     na.action = na.exclude ), silent = TRUE )
+
+  if( is.null( model ) )
+    return( list( model = NA, beta = NA, gamma = NA, betaSE = NA, betaPr = NA,
+                  gammaSE = NA, gammaPr = NA, corr = NA, R2 = NA ) )
+
+  # some notional (non-precise) measures of the fitting
+  corr <- cor( log( dlx ), predict( model ) )
+
+  R2 <- 1 - sum( residuals( model ) ^ 2 ) /
+    sum( ( log( dlx ) - mean( log( dlx ) ) ) ^ 2 )
+
+  return( list( model = model,
+                beta = coef( model )[ "beta" ],
+                gamma = coef( model )[ "gamma" ],
+                betaSE = summary( model )$parameters[ "beta", "Std. Error" ],
+                betaPr = summary( model )$parameters[ "beta", "Pr(>|t|)" ],
+                gammaSE = summary( model )$parameters[ "gamma", "Std. Error" ],
+                gammaPr = summary( model )$parameters[ "gamma", "Pr(>|t|)" ],
+                corr = corr, R2 = R2 ) )
+}
+
 
 #
 # ====== function [] = fit_subbotin ======
@@ -385,6 +1374,7 @@ notIn <- function( a, b ) {
 #
 # Input:
 #   x: series
+#   silent: no warnings if TRUE
 #
 
 exec_subbofit <- function( x, type  = "symmetric" ) {
@@ -396,7 +1386,7 @@ exec_subbofit <- function( x, type  = "symmetric" ) {
   else
     command <- "subbofit"
 
-  cat( "", as.character( Sys.time( ) ), "->", type, "subbofit, n =", length( x ), "... " )
+  cat( "  ", type, "subbofit, n =", length( x ), "... " )
 
   outStr <- system2( command, args = "-O 3", input = as.character( x ),
                      stdout = TRUE, stderr = FALSE )
@@ -408,12 +1398,13 @@ exec_subbofit <- function( x, type  = "symmetric" ) {
     se <- paste( subboFit[ 6 ], subboFit[ 7 ] )
   else
     se <- subboFit[ 4 ]
-  cat( "done, b_se =", se, "\n" )
+  cat( "b_se =", se, "\n" )
 
   return( subboFit )
 }
 
-fit_subbotin <- function( x ){
+fit_subbotin <- function( x, silent = FALSE ) {
+
   # default return in case of error
   subboFit <- c( as.numeric( NA ), as.numeric( NA ), as.numeric( NA ) )
 
@@ -421,16 +1412,19 @@ fit_subbotin <- function( x ){
   x <- x[ !is.na( x ) ]
   if( length( x ) > subboMaxSample )
     x <- sample( x, subboMaxSample )
-  if( length( x ) < subboMinSample ){
-    warning( "Too few observations to fit Subbotin: returning NA")
-    return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
+
+  if( length( x ) < subboMinSample ) {
+    if( ! silent )
+      warning( "Too few observations to fit Subbotin: returning NA")
+    return( list( b = subboFit[ 1 ], a = subboFit[ 2 ], m = subboFit[ 3 ] ) )
   }
 
   if( useSubbotools && length( x ) >= 50 )
     subboFit <- exec_subbofit( x )
-  else{       # Alternative calculation using the normalp package
+  else {       # Alternative calculation using the normalp package
     sf <- paramp( x )
     sf$p <- estimatep( x, mu = sf$mean, p = sf$p, method = "inverse" )
+
     # use Subbotools when p < 1, as normalp doesn't work in this condition
     if( sf$p <= 1.01 )
       subboFit <- exec_subbofit( x )
@@ -441,7 +1435,8 @@ fit_subbotin <- function( x ){
   # check for degenerated distribution
   if( subboBlimit != 0 && ! is.na( subboFit[1] ) && subboFit[1] > subboBlimit ){
     subboFit <- c( as.numeric( NA ), as.numeric( NA ), as.numeric( NA ) )
-    warning( "Degenerated Subbotin distribution: returning NA")
+    if( ! silent )
+      warning( "Degenerated Subbotin distribution: returning NA")
   }
 
   return( list( b = subboFit[1], a = subboFit[2], m = subboFit[3] ) )
@@ -462,6 +1457,8 @@ fit_subbotin <- function( x ){
 remove_extremes <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
   if( length( x ) == 0 )
     return( c( ) )
+  if( quant <= 0 || quant > 1 )
+    return( x )
   qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
   y <- x
   y[ x < qnt[1] ] <- NA
@@ -538,11 +1535,11 @@ nOutliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
 remove_outliers <- function( x, quant = 0.25, na.rm = TRUE, ... ) {
   if( length( x ) == 0 )
     return( c( ) )
-  qnt <- quantile( x, probs=c( quant, 1 - quant ), na.rm = na.rm, ... )
+  qnt <- quantile( x, probs = c( quant, 1 - quant ), na.rm = na.rm, ... )
   H <- 1.5 * ( IQR( x, na.rm = na.rm ) / 0.5 ) * 2 * quant
   y <- x
-  y[ x < ( qnt[1] - H ) ] <- NA
-  y[ x > ( qnt[2] + H ) ] <- NA
+  y[ x < ( qnt[ 1 ] - H ) ] <- NA
+  y[ x > ( qnt[ 2 ] + H ) ] <- NA
   if( na.rm )
     y <- y[ ! is.na( y ) ]
   return( y )
@@ -582,10 +1579,12 @@ remove_outliers_table <- function( x, quant = 0.25, ... ) {
   # check abnormal number of outliers
   outPerc <- length( outList ) / iniLen
   if( outPerc > 2 * quant && outPerc > 0.05 )
-    warning( "Too many outliers:", outPerc * 100, "%" )
+    warning( "Many outliers:", outPerc * 100, "%" )
 
-  # remove outliers' lines from table
-  return( x[ - outList, , drop = FALSE ] )
+  if( outPerc == 0 )
+    return( x )                               # no outlier
+  else
+    return( x[ - outList, , drop = FALSE ] )  # remove outliers' lines from table
 }
 
 
@@ -660,7 +1659,7 @@ comp_stats <- function ( x ){
   sx <- sd( x )
   if( is.nan( sx ) )
     sx <- as.numeric( NA )
-  subbox <- fit_subbotin( x )
+  subbox <- fit_subbotin( x, silent = TRUE )
   try( jbx <- jarque.bera.test( x ), silent = TRUE )
   try( llx <- lillie.test( x ), silent = TRUE )
   try( adx <- ad.test( x ), silent = TRUE )
@@ -764,7 +1763,7 @@ comp_MC_stats <- function ( x ){
 #   tit, subtit: title/subtitle of the plot
 #   outLim: limit for outliers (0=nolimit)
 #	bins: number of bins to use in histogram
-#	leg: experiments legends
+#	leg: experiments/countries legends
 #	col, lty, pty: colors, line and point types
 #
 
@@ -774,6 +1773,9 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
 
   if( ! is.list( x ) )
     x <- list( x )
+
+  if( length( x[[ 1 ]] ) == 0 )
+    return( )
 
   nExp <- length( x )
 
@@ -808,8 +1810,8 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 2 * outLim )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+    if( outPerc > 2 * outLim && outPerc > 0.05 )
+      warning( "Many outliers:", outPerc * 100, "%, series:", k )
 
     rank[[ k ]] <- n - c( 1 : n ) + 1    # rank support for distribution
     mxx <- mean( log( xx[[ k ]] ) )      # parameters of observed data
@@ -841,7 +1843,7 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
               col = col[ k ], cex = 2 )
 
     # plot fitted distribution
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = light_color( col[ k ] ), lty = lty[ k ] )
   }
 
   if( nExp > 1 )
@@ -850,18 +1852,19 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
             lty = c( rep( NA, nExp ), lty[ 1 ] ),
             lwd = c( rep( NA, nExp ), 1 ),
             pch = c( rep( 20, nExp ), NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
+            col = c( col[ 1 : nExp ], light_color( "black" ) ) )
   else
     legend( legend = c( "Model", "Log-normal fit" ), x = "bottomleft",
             inset = 0.03, adj = 0.1, cex = 0.8,
             lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( 20, NA ), col = "black" )
+            pch = c( 20, NA ), col = c( "black", light_color( "black" ) ) )
 }
 
+
 #
-# ====== function [] = plot_norm ======
+# ====== function [] = plot_loglin ======
 # Output:
-#  binned densities plot against normal distribution
+#  binned densities plot against log-linear distribution
 #
 # Input:
 #   x: list of vectors of data
@@ -869,16 +1872,19 @@ plot_lognorm <- function( x, xlab = "", ylab = "", tit, subtit = "",
 #   tit, subtit: title/subtitle of the plot
 #   outLim: limit for outliers (0=nolimit)
 #	bins: number of bins to use in histogram
-#	leg: experiments legends
+#	leg: experiments/countries legends
 #	col, lty, pty: colors, line and point types
 #
 
-plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
+plot_loglin <- function( x, xlab = "", ylab = "", tit, subtit = "",
                        outLim = 0, bins = 15, leg = NULL,
                        col = NULL, lty = NULL, pty = NULL ) {
 
   if( ! is.list( x ) )
     x <- list( x )
+
+  if( length( x[[ 1 ]] ) == 0 )
+    return( )
 
   nExp <- length( x )
 
@@ -914,8 +1920,117 @@ plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 2 * outLim )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+    if( outPerc > 2 * outLim && outPerc > 0.05 )
+      warning( "Many outliers:", outPerc * 100, "%, series:", k )
+
+    hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
+
+    # compute fitted theoretical distribution
+    fit[[ k ]] <- exp( ltsReg( log( hist[[ k ]]$density ) ~ hist[[ k ]]$mids )$
+                         fitted.values )
+
+    # find y and x limits
+    yMax = max( yMax, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    yMin = min( yMin, hist[[ k ]]$density[ hist[[ k ]]$density > 0 ] )
+    xMax = max( xMax, xx[[ k ]] )
+    xMin = min( xMin, xx[[ k ]] )
+  }
+
+  # adjust margins for legends
+  ylim <- findYlim( yMin, yMax, zero = TRUE )
+
+  # now do the plots in the correct scale
+  for( k in 1 : nExp ) {
+
+    # plot histogram points, avoiding log(0) warnings
+    if( k == 1 )
+      suppressWarnings( plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y",
+                              type = "p", pch = pty[ k ], col = col[ k ],
+                              main = tit, sub = subtit, xlab = xlab, ylab = ylab,
+                              xlim = c( xMin, xMax ), ylim = ylim ) )
+    else
+      suppressWarnings( points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+                                pch = pty[ k ], col = col[ k ] ) )
+
+    # plot fitted distribution, if available
+    if( ! is.na( fit[[ k ]][ 1 ] ) )
+      suppressWarnings( lines( hist[[ k ]]$mids, fit[[ k ]], lwd = 1,
+                               col = light_color( col[ k ] ), lty = lty[ k ] ) )
+  }
+
+  if( nExp > 1 )
+    legend( x = "topright", inset = 0.03, adj = 0.1, cex = 0.8,
+            legend = c( leg, "LTS fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
+            lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
+            col = c( col[ 1 : nExp ], light_color( "black" ) ) )
+  else
+    legend( x = "topright", legend = c( "Model", "LTS fit" ), inset = 0.03,
+            adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
+            pch = c( pty[ 1 ], NA ), col = c( "black", light_color( "black" ) ) )
+}
+
+
+#
+# ====== function [] = plot_norm ======
+# Output:
+#  binned densities plot against normal distribution
+#
+# Input:
+#   x: list of vectors of data
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#   outLim: limit for outliers (0=nolimit)
+#	bins: number of bins to use in histogram
+#	leg: experiments/countries legends
+#	col, lty, pty: colors, line and point types
+#
+
+plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
+                       outLim = 0, bins = 15, leg = NULL,
+                       col = NULL, lty = NULL, pty = NULL ) {
+
+  if( ! is.list( x ) )
+    x <- list( x )
+
+  if( length( x[[ 1 ]] ) == 0 )
+    return( )
+
+  nExp <- length( x )
+
+  # fill default values
+  if( is.null( leg ) )
+    leg <- 1 : nExp
+  if( is.null( col ) )
+    col <- rep( "black", nExp )
+  if( is.null( lty ) )
+    lty <- rep( "solid", nExp )
+  if( is.null( pty ) )
+    pty <- rep( 4, nExp )
+
+  yMax <- xMax <- -Inf
+  yMin <- xMin <- Inf
+  xx <- hist <- fit <- list( )
+
+  # compute statistics and find the right plot scale
+  for( k in 1 : nExp ) {
+
+    # remove NAs and limit number of points to make pdf's lighter
+    xx[[ k ]] <- as.vector( x[[ k ]][ ! is.na( x[[ k ]] ) ] )
+    if( length( xx[[ k ]] ) > maxSample )
+      xx[[ k ]] <- sample( xx[[ k ]], maxSample )
+
+    xx[[ k ]] <- sort( xx[[ k ]] )       # filter in ascending order
+    iniLen <- length( xx[[ k ]] )        # initial number of observations
+    if( outLim > 0 )                     # remove outliers
+      xx[[ k ]] <- xx[[ k ]][ nOutliers( xx[[ k ]], outLim ) ]
+    n <- length( xx[[ k ]] )             # final number of observations
+    if( n == 0 ){
+      warning( paste( "No remaining data to plot:", tit, ", series:", k ) )
+      return( )
+    }
+    outPerc <- ( iniLen - n ) / iniLen
+    if( outPerc > 2 * outLim && outPerc > 0.05 )
+      warning( "Many outliers:", outPerc * 100, "%, series:", k )
 
     hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
     mxx <- mean( xx[[ k ]] )             # parameters of observed data
@@ -937,29 +2052,33 @@ plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
   # now do the plots in the correct scale
   for( k in 1 : nExp ) {
 
-    # plot histogram points
+    # plot histogram points, avoiding log(0) warnings
     if( k == 1 )
-      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
-            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
-            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ), ylim = ylim )
+      suppressWarnings( plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y",
+                              type = "p", pch = pty[ k ], col = col[ k ],
+                              main = tit, sub = subtit, xlab = xlab, ylab = ylab,
+                              xlim = c( xMin, xMax ), ylim = ylim ) )
     else
-      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
-            pch = pty[ k ], col = col[ k ] )
+      suppressWarnings( points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+                                pch = pty[ k ], col = col[ k ] ) )
 
-    # plot fitted distribution
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+    # plot fitted distribution, if available
+    if( ! is.na( fit[[ k ]][ 1 ] ) )
+      suppressWarnings( lines( xx[[ k ]], fit[[ k ]], lwd = 1,
+                               col = light_color( col[ k ] ), lty = lty[ k ] ) )
   }
 
   if( nExp > 1 )
     legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
             legend = c( leg, "Normal fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
             lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
+            col = c( col[ 1 : nExp ], light_color( "black" ) ) )
   else
     legend( x = "topleft", legend = c( "Model", "Normal fit" ), inset = 0.03,
             adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( pty[ 1 ], NA ), col = "black" )
+            pch = c( pty[ 1 ], NA ), col = c( "black", light_color( "black" ) ) )
 }
+
 
 #
 # ====== function [] = plot_laplace ======
@@ -972,7 +2091,7 @@ plot_norm <- function( x, xlab = "", ylab = "", tit, subtit = "",
 #   tit, subtit: title/subtitle of the plot
 #   outLim: limit for outliers (0=nolimit)
 #	bins: number of bins to use in histogram
-#	leg: experiments legends
+#	leg: experiments/countries legends
 #	col, lty, pty: colors, line and point types
 #
 
@@ -982,6 +2101,9 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
 
   if( ! is.list( x ) )
     x <- list( x )
+
+  if( length( x[[ 1 ]] ) == 0 )
+    return( )
 
   nExp <- length( x )
 
@@ -1017,8 +2139,8 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
       return( )
     }
     outPerc <- ( iniLen - n ) / iniLen
-    if( outPerc > 2 * outLim )
-      warning( "Too many outliers:", outPerc * 100, "%, series:", k )
+    if( outPerc > 2 * outLim && outPerc > 0.05 )
+      warning( "Many outliers:", outPerc * 100, "%, series:", k )
 
     hist[[ k ]] <- hist( xx[[ k ]], breaks = bins, plot = FALSE )
     mxx <- median( xx[[ k ]] )             # parameters of observed data
@@ -1043,40 +2165,76 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
   # now do the plots in the correct scale
   for( k in 1 : nExp ) {
 
-    # plot histogram points
+    # plot histogram points, avoiding log(0) warnings
     if( k == 1 )
-      plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y", type = "p",
-            pch = pty[ k ], col = col[ k ], main = tit, sub = subtit,
-            xlab = xlab, ylab = ylab, xlim = c( xMin, xMax ), ylim = ylim )
+      suppressWarnings( plot( hist[[ k ]]$mids, hist[[ k ]]$density, log = "y",
+                              type = "p", pch = pty[ k ], col = col[ k ],
+                              main = tit, sub = subtit, xlab = xlab, ylab = ylab,
+                              xlim = c( xMin, xMax ), ylim = ylim ) )
     else
-      points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
-              pch = pty[ k ], col = col[ k ] )
+      suppressWarnings( points( hist[[ k ]]$mids, hist[[ k ]]$density, type = "p",
+                                pch = pty[ k ], col = col[ k ] ) )
 
-  # plot fitted distribution, if available
-	if( ! is.na( fit[[ k ]][ 1 ] ) )
-    lines( xx[[ k ]], fit[[ k ]], lwd = 1, col = col[ k ], lty = lty[ k ] )
+    # plot fitted distribution, if available
+    if( ! is.na( fit[[ k ]][ 1 ] ) )
+      suppressWarnings( lines( xx[[ k ]], fit[[ k ]], lwd = 1,
+                               col = light_color( col[ k ] ), lty = lty[ k ] ) )
   }
 
   if( nExp > 1 )
     legend( x = "topleft", inset = 0.03, adj = 0.1, cex = 0.8,
             legend = c( leg, "Laplace fits" ), lty = c( rep( NA, nExp ), lty[ 1 ] ),
             lwd = c( rep( NA, nExp ), 1 ), pch = c( pty[ 1 : nExp ], NA ),
-            col = c( col[ 1 : nExp ], "black" ) )
+            col = c( col[ 1 : nExp ], light_color( "black" ) ) )
   else
     legend( x = "topleft", legend = c( "Model", "Laplace fit" ), inset = 0.03,
             adj = 0.1, cex = 0.8, lty = c( NA, lty[ 1 ] ), lwd = c( NA, 1 ),
-            pch = c( pty[ 1 ], NA ), col = "black" )
+            pch = c( pty[ 1 ], NA ), col = c( "black", light_color( "black" ) ) )
+}
+
+
+#
+# ====== function [] = plot_quant ======
+# Output:
+#  binned values plot against distribution quantiles
+#
+# Input:
+#   x: vector of data to be distributed
+#   y: vector of data defining quantiles
+#   xlab, ylab: label of x and y axes
+#   tit, subtit: title/subtitle of the plot
+#	  bins: number of quantiles to distribute data
+#	  col, lty, pty: colors, line and point types
+#
+
+plot_quant <- function( x, y, bins = 10, xlab = "", ylab = "",
+                        tit = "", subtit = "" ) {
+
+  if( length( x ) == 0 || length( y ) == 0 )
+    return( )
+
+  dist <- data.frame( y = y, x = x )
+  dist$q <- ntile( dist$x, bins )
+  dist <- dist[ order( dist$q ), ]
+  dist <- dist %>%
+    select( y, x ) %>%
+    group_by( dist$q ) %>%
+    summarise( y = mean( y ), .groups = 'drop' )
+
+  barplot( dist$y, names.arg = rownames( dist ), ylim = c( 0, 1.2 * max( dist$y ) ),
+           ylab = ylab, xlab = xlab )
+  title( main = tit, sub = subtit )
 }
 
 
 #
 # ====== function [] = plot_lists ======
 # Output:
-#  Time series plot of multiple experiments
+#  Time series plot of multiple experiments/countries
 #
 # Input:
 #   avg: list of variable names to plot
-#	  Pdata, mdata, Mdata, Sdata, cdata, Cdata: lists of lists of experiments
+#	  Pdata, mdata, Mdata, Sdata, cdata, Cdata: lists of experiments/countries
 #     statistic (mean or median), min, max, std. dev., conf. interval low and up
 #     (all with the same dimensions)
 #   stat: type of plot statistic (mean or median)
@@ -1084,18 +2242,20 @@ plot_laplace <- function( x, xlab = "", ylab = "", tit, subtit = "",
 #   CI: confidence for confidence interval
 #   log, log0: log or zero-bounded log to be applied on series
 #   mrk: plot vertical dotted lin in timestep (only if >0)
-#	  leg: vector of experiment names
-#	  col, lty: vectors of experiments colors and line types
+#	  leg: vector of experiment/country names
+#	  col, lty: vectors of experiment/country colors and line types
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #	  leg2: legends fot type of plots
+#   trend: show trend line ("lin", "loess" )
 #
 
 plot_lists <- function( vars, Pdata, mdata, Mdata, cdata = NULL, Cdata = NULL,
-                        nMC, sdMC = NULL, statMC = "mean", mask = NULL,
-                        CI = 0.95, log = FALSE, log0 = FALSE, na0 = FALSE,
-                        mrk = -1, xlab = "", ylab = "", tit = "", subtit = "",
-                        leg = NULL, leg2 = NULL, col = NULL, lty = NULL ) {
+                        nMC, sdMC = NULL, mCnt = FALSE, statMC = "mean",
+                        mask = NULL, CI = 0.95, log = FALSE, log0 = FALSE,
+                        na0 = FALSE, mrk = -1, xlab = "", ylab = "", tit = "",
+                        subtit = "", leg = NULL, leg2 = NULL, col = NULL,
+                        lty = NULL, trend = "" ) {
 
   nVar <- length( vars )
   nExp <- length( Pdata )
@@ -1188,56 +2348,68 @@ plot_lists <- function( vars, Pdata, mdata, Mdata, cdata = NULL, Cdata = NULL,
   xM <- xm <- yM <- ym <- array( dim = c( nExp, nVar ) )
 
   for( k in 1 : nExp )
-    for( j in 1 : length( plt[[k]] ) ){
+    for( j in 1 : length( plt[[ k ]] ) ) {
       # find first and last valid times
-      xM[k,j] <- xm[k,j] <- 1
-      for( i in 1 : length( plt[[k]][[j]] ) ){
-        if( is.finite( plt[[k]][[j]][i] ) ){
-          xM[k,j] <- i
+      xM[ k, j ] <- xm[ k, j ] <- 1
+      for( i in 1 : length( plt[[ k ]][[ j ]] ) ) {
+        if( is.finite( plt[[ k ]][[ j ]][ i ] ) ) {
+          xM[ k, j ] <- i
         } else {
-          if( xM[k,j] == 1 ){
-            xm[k,j] <- i + 1
+          if( xM[ k, j ] == 1 ) {
+            xm[ k, j ] <- i + 1
           }
         }
       }
 
-      yM[k,j] <- max( plt[[k]][[j]], na.rm = TRUE )
-      ym[k,j] <- min( plt[[k]][[j]], na.rm = TRUE )
-      yMax = max( yMax, yM[k,j] )
-      yMin = min( yMin, ym[k,j] )
-      xMax = max( xMax, xM[k,j] )
-      xMin = min( xMin, xm[k,j] )
+      suppressWarnings( yM[ k, j ] <- max( plt[[ k ]][[ j ]], na.rm = TRUE ) )
+      suppressWarnings( ym[ k, j ] <- min( plt[[ k ]][[ j ]], na.rm = TRUE ) )
+      yMax = max( yMax, yM[ k, j ] )
+      yMin = min( yMin, ym[ k, j ] )
+      xMax = max( xMax, xM[ k, j ] )
+      xMin = min( xMin, xm[ k, j ] )
     }
 
   # adjust margins for legends
   ylim <- findYlim( yMin, yMax )
 
-  # Plot base frame
+  if( ! is.finite( xMin ) || ! is.finite( xMax ) ||
+      ! is.finite( ylim[ 1 ] ) || ! is.finite( ylim[ 2 ] ) )
+    stop( paste( "Invalid series data (", var, ")" ) )
 
-  title <- paste( tit, " ( all experiments )" )
+  # plot base frame
+  if( mCnt )
+    title <- paste( tit, "( all countries )" )
+  else
+    title <- paste( tit, "( all experiments )" )
+
   if( mrk > 0 )
     sub <- paste( "vertical dotted line: regime change /", subtit )
   else
     sub <- subtit
 
-  plot( x = c( xMin : xMax ), y = plt[[1]][[1]][ xMin : xMax ], type = "l",
+  plot( x = c( xMin : xMax ), y = plt[[ 1 ]][[ 1 ]][ xMin : xMax ], type = "l",
         main = title, sub = paste( "(", sub, ")" ), xlab = xlab, ylab = ylab,
-        col = col[1], lty = lty[1], ylim = ylim )
+        col = col[ 1 ], lty = lty[ 1 ], ylim = ylim )
 
   if( nExp > 1 )
     for( k in 2 : nExp )
-      lines( x = c( xm[k,1] : xM[k,1] ), y = plt[[k]][[1]][ xm[k,1] : xM[k,1] ],
-             col = col[k], lty = lty[k] )
+      lines( x = c( xm[ k, 1 ] : xM[ k, 1 ] ),
+             y = plt[[ k ]][[ 1 ]][ xm[ k, 1 ] : xM[ k, 1 ] ],
+             col = col[ k ], lty = lty[ k ] )
 
   if( nVar > 1 )
     for( k in 1 : nExp )
       for( j in 2 : nVar )
-        if( lty[ 1 ] == lty[ length( lty ) ] )
-          lines( x = c( xm[k,j] : xM[k,j] ), y = plt[[k]][[j]][ xm[k,j] : xM[k,j] ],
-                 col = col[k], lty = j )
-        else
-          lines( x = c( xm[k,j] : xM[k,j] ), y = plt[[k]][[j]][ xm[k,j] : xM[k,j] ],
-                 col = col[k], lty = lty[k], lwd = j )
+        if( is.finite( xm[ k, j ] ) && is.finite( xM[ k, j ] ) ) {
+          if( lty[ 1 ] == lty[ length( lty ) ] )
+            lines( x = c( xm[ k, j ] : xM[ k, j ] ),
+                   y = plt[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                   col = col[ k ], lty = j )
+          else
+            lines( x = c( xm[ k, j ] : xM[ k, j ] ),
+                   y = plt[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                   col = col[ k ], lty = lty[ k ], lwd = j )
+        }
 
   # plot regime transition mark
   if( mrk > 0 )
@@ -1253,49 +2425,81 @@ plot_lists <- function( vars, Pdata, mdata, Mdata, cdata = NULL, Cdata = NULL,
       legend( x = "topright", legend = leg2, inset = 0.03,
               cex = 0.8, lty = 1, lwd = 1 : nVar )
 
-  # Each experiment averages with confidence and max/min intervals
+  if( trend == "" )
+    tl <- ""
+  else
+    tl <- paste( trend, "trend in blue / " )
 
-  for( k in 1 : nExp ){
+  # each experiment/country averages with confidence and max/min intervals
+  for( k in 1 : nExp ) {
 
     # find y limits
-    xMax <- max( xM[k, ] )
-    xMin <- min( xm[k, ] )
-    yMax <- max( yM[k, ] )
-    yMin <- min( ym[k, ] )
+    xMax <- max( xM[ k, ], na.rm = TRUE )
+    xMin <- min( xm[ k, ], na.rm = TRUE )
+    yMax <- max( yM[ k, ], na.rm = TRUE )
+    yMin <- min( ym[ k, ], na.rm = TRUE )
 
     # adjust margins for legends
     ylim <- findYlim( yMin, yMax )
 
     title <- paste( tit, "(", leg[k], ")" )
-    subTitle <- as.expression( bquote( paste( "( ", .(CI * 100),
-                                              "% confidence band in gray, min/max values in light gray / ",
-                                              .(sub), " )" ) ) )
-    plot( x = c( xMin : xMax ), y = plt[[k]][[1]][ xMin : xMax ], type = "l",
+    subTitle <- paste0( "( gray: ", CI * 100,
+                        "% confidence / light gray: min/max / ", tl, sub, " )" )
+    plot( x = c( xMin : xMax ), y = plt[[ k ]][[ 1 ]][ xMin : xMax ], type = "l",
           main = title, sub = subTitle, xlab = xlab, ylab = ylab, ylim = ylim )
 
-    # Plot max/min area first for all series in experiment
+    # plot max/min area first for all series in experiment/country
     if( length( min ) == nExp && length( max ) == nExp )
       for( j in 1 : length( plt[[k]] ) )
-        if( length( min[[k]][[j]] ) == length( plt[[k]][[j]] ) &&
-            length( max[[k]][[j]] ) == length( plt[[k]][[j]] ) )
-          polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
-                   c( pmin( max[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 2 ], na.rm = TRUE ),
-                      rev( pmax( min[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 1 ], na.rm = TRUE ) ) ),
+        if( length( min[[ k ]][[ j ]] ) == length( plt[[ k ]][[ j ]] ) &&
+            length( max[[ k ]][[ j ]] ) == length( plt[[ k ]][[ j ]] ) &&
+            is.finite( xm[ k, j ] ) && is.finite( xM[ k, j ] ) )
+          polygon( c( xm[ k, j ] : xM[ k, j ], xM[ k, j ] : xm[ k, j ] ),
+                   c( pmin( max[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                            ylim[ 2 ], na.rm = TRUE ),
+                      rev( pmax( min[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                                 ylim[ 1 ], na.rm = TRUE ) ) ),
                    col = "gray90", border = NA )
 
-    # Then plot confidence interval area for all series
+    # then plot confidence interval area for all series
     if( length( CIlo ) == nExp && length( CIhi ) == nExp )
-      for( j in 1 : length( plt[[k]] ) )
-        if( length( CIhi[[k]][[j]] ) == length( plt[[k]][[j]] ) &&
-            length( CIlo[[k]][[j]] ) == length( plt[[k]][[j]] ) )
-          polygon( c( xm[k,j] : xM[k,j], xM[k,j] : xm[k,j] ),
-                   c( pmin( CIhi[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 2 ], na.rm = TRUE ),
-                      rev( pmax( CIlo[[k]][[j]][ xm[k,j] : xM[k,j] ], ylim[ 1 ], na.rm = TRUE ) ) ),
+      for( j in 1 : length( plt[[ k ]] ) )
+        if( length( CIhi[[ k ]][[ j ]] ) == length( plt[[ k ]][[ j ]] ) &&
+            length( CIlo[[ k ]][[ j ]] ) == length( plt[[ k ]][[ j ]] ) &&
+            is.finite( xm[ k, j ] ) && is.finite( xM[ k, j ] ) )
+          polygon( c( xm[ k, j ] : xM[ k, j ], xM[ k, j ] : xm[ k, j ] ),
+                   c( pmin( CIhi[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                            ylim[ 2 ], na.rm = TRUE ),
+                      rev( pmax( CIlo[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ],
+                                 ylim[ 1 ], na.rm = TRUE ) ) ),
                    col = "gray70", border = NA )
 
-    # And finally plot the series lines, on top of all
-    for( j in 1 : length( plt[[k]] ) )
-		lines( x = c( xm[k,j] : xM[k,j] ), y = plt[[k]][[j]][ xm[k,j] : xM[k,j] ], lty = j )
+    # and finally plot the series lines/trends, on top of all
+    for( j in 1 : length( plt[[ k ]] ) )
+      if( is.finite( xm[ k, j ] ) && is.finite( xM[ k, j ] ) ) {
+
+        y <- plt[[ k ]][[ j ]][ xm[ k, j ] : xM[ k, j ] ]
+        y[ is.infinite( y ) ] <- NA
+        y[ is.nan( y ) ] <- NA
+
+        if( length( y ) == 0 || all( is.na( y ) ) )
+          next
+
+        lines( x = c( xm[ k, j ] : xM[ k, j ] ), y = y, lty = j )
+
+        # plot trend line, if any
+        if( trend == "linear" || trend == "loess" ) {
+
+          if( trend == "linear" )
+            pred <- predict( lm( y ~ c( xm[ k, j ] : xM[ k, j ] ) ),
+                             na.action = na.exclude )
+          else
+            pred <- predict( loess( y ~ c( xm[ k, j ] : xM[ k, j ] ) ),
+                             na.action = na.exclude )
+
+          lines( pred, col = "turquoise", lty = j )
+        }
+      }
 
     # plot regime transition mark
     if( mrk > 0 )
@@ -1311,16 +2515,16 @@ plot_lists <- function( vars, Pdata, mdata, Mdata, cdata = NULL, Cdata = NULL,
 #
 # ====== function [] = plot_bpf ======
 # Output:
-#   BK band-pass filtered time series plot of multiple experiments
+#   BK band-pass filtered time series plot of multiple experiments/countries
 #
 # Input:
-#   x: list of experiments containing 1 time series each
-#   resc: vextor indicating rescaling factors for experiments (NA=no rescale)
+#   x: list of experiments/countries containing 1 time series each
+#   resc: vector indicating rescaling factors (NA=no rescale)
 #   pl, pu, nfix: BK band-pass filter parameters
 #   mask: vector with the time mask to plot
 #   mrk: plot vertical dotted lin in timestep (only if >0)
-#	  leg: vector of experiment names
-#	  col, lty: vectors of experiments colors and line types
+#	  leg: vector of experiment/country names
+#	  col, lty: vectors of experiments/countries colors and line types
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #
@@ -1360,7 +2564,7 @@ plot_bpf <- function( x, pl, pu, nfix, mask, resc = NA, mrk = -1,
   # adjust margins for legends
   ylim <- findYlim( - maxY, maxY )
 
-  # plot frame & first experiment
+  # plot frame & first experiment/country
   plot( x.plot[[ 1 ]] * scaleY[ 1 ], ylim = ylim, type = "l",
         col = col[ 1 ], lty = lty[ 1 ], main = tit, sub = subtit,
         xlab = xlab, ylab = ylab )
@@ -1456,7 +2660,7 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
   plot( x = mask - warm, y = y, ylim = ylim, type = "l",
         main = tit, sub = subtit, xlab = xlab, ylab = ylab )
 
-  if( is.na( strt ) || is.na( dur ) )
+  if( is.null( strt ) || is.na( strt ) || is.null( dur ) || is.na( dur ) )
     return( )
 
   growthTrend <- hpfilter( growth, smoothing ) $ trend[ , 1 ]
@@ -1498,10 +2702,11 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
 #   xlab, ylab: label of x and y axes
 #   tit, subtit: title/subtitle of the plot
 #   invleg: invert legends positions
+#   legalign: legends aligned (side-by-side)
 #
 
 plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "",
-                      invleg = FALSE ) {
+                      invleg = FALSE, legalign = FALSE ) {
 
   if( length( x ) == 0 || length( y ) == 0 ) {
     warning( "Zero x and/or y observations, cannot plot" )
@@ -1519,11 +2724,21 @@ plot_lin <- function( x, y, xlab = "", ylab = "", tit, subtit = "",
   abline( y.lm, col = "gray" )
 
   if( invleg ) {
-    l1 = "bottomright"
-    l2 = "topleft"
+    if ( legalign ) {
+      l1 = "bottomleft"
+      l2 = "bottomright"
+    } else {
+      l1 = "bottomright"
+      l2 = "topleft"
+    }
   } else {
-    l1 = "topright"
-    l2 = "bottomleft"
+    if ( legalign ) {
+      l1 = "topleft"
+      l2 = "topright"
+    } else {
+      l1 = "topright"
+      l2 = "bottomleft"
+    }
   }
 
   legend( x = l1, legend = c( "Data", "Linear fit" ),
@@ -1614,7 +2829,7 @@ plot_epanechnikov <- function( lFit, ekOrd = 4, CI = 0.95, xlab = "", ylab = "",
 #
 # Input:
 #   times: vector of time cross-sections to use
-#	  data: Monte Carlo experiment table (time x mc)
+#	  data: Monte Carlo experiment/country table (time x mc)
 #   bins: number of bins in histogram
 #   log: take log of variable (0=no log, 1=log, 2=log0, 3=logNA)
 #   labVar: text label for variable
@@ -1758,7 +2973,8 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
     gSD <- append( gSD, logNA( sd( set[ , 3 ] ) ) )
   }
 
-  return( list( s1avg = s1avg, s2avg = s2avg, sLagAvg = sLagAvg, gAvg = gAvg, gSD = gSD ) )
+  return( list( s1avg = s1avg, s2avg = s2avg, sLagAvg = sLagAvg, gAvg = gAvg,
+                gSD = gSD ) )
 }
 
 
@@ -1769,7 +2985,7 @@ size_bins <- function( s, sLag, g, bins = 30, outLim = 0 ) {
 #
 # Input:
 #   vars: vector of variable names to include in table
-#	  data: Monte Carlo experiment dataset (time x vars x mc)
+#	  data: Monte Carlo experiment/country dataset (time x vars x mc)
 #   labVars: optional vector of text label for variables
 #	  mask: vector of (continuous) range of time steps to use
 #	  pl, pu: BK-filter lower/upper band-pass period parameter
@@ -1854,7 +3070,7 @@ growth_stats <- function( vars, data, labVars = NULL, mask = NULL,
 #
 # Input:
 #   vars: vector of variable names to include in table
-#	  data: Monte Carlo experiment dataset (time x vars x mc)
+#	  data: Monte Carlo experiment/country dataset (time x vars x mc)
 #   logVars: vector of variables to take log (0=no log, 1=log, 2=log0)
 #   labVars: optional vector of text label for variables
 #	  mask: vector of (continuous) range of time steps to use
@@ -1897,7 +3113,8 @@ corr_table <- function( vars, data, logVars = NULL, labVars = NULL,
 
       for( h in 1 : i )
         pval[ i, h, j ] <- pval[ h, i, j ] <- tryCatch( suppressWarnings(
-          cor.test( mat[ , i ], mat[ , h ], conf.level = CI )$p.value ), error = function( cond ) return( 1 ) )
+          cor.test( mat[ , i ], mat[ , h ], conf.level = CI )$p.value ),
+          error = function( cond ) return( 1 ) )
     }
 
     corr[ , , j ] <- suppressWarnings( cor( mat ) )
@@ -1933,7 +3150,7 @@ corr_table <- function( vars, data, logVars = NULL, labVars = NULL,
 # Input:
 #   ref: reference variable to use
 #   vars: vector of variable names to include in table
-#	  data: Monte Carlo experiment dataset (time x vars x mc)
+#	  data: Monte Carlo experiment/country dataset (time x vars x mc)
 #   logRef: take log of reference variable (0=no log, 1=log, 2=log0)
 #   logVars: vector of variables to take log (0=no log, 1=log, 2=log0)
 #   labRef: optional text label for reference variable
@@ -2028,4 +3245,76 @@ corr_struct <- function( ref, vars, data, logRef = 0, logVars = NULL,
   rownames( tab ) <- rowNames
 
   return( tab )
+}
+
+
+#
+# ====== function [] = autocorr_table ======
+# Output:
+#   Long-term auto-correlation table for variable
+#
+# Input:
+#	  data: Monte Carlo experiment/country data for variable (time x mc)
+#   lagsLT: number of lags to analyze (up to 150)
+#   logVar: take log of variable (0=no log, 1=log, 2=log0, 3=logNA)
+#   CI: confidence level
+#
+
+autocorr_table <- function( data, lagsLT, logVar = 0, CI = 0.95 ) {
+
+  acfx <- matrix( nrow = lagsLT, ncol = 0 )
+
+  for( j in 1 : ncol( data ) )
+    acfx <- cbind( acfx, acf( logX( data, logVar ), lag.max = 150, ci = CI,
+                              plot = FALSE )$acf[ 1 : lagsLT ] )
+
+  table <- cbind( 1 : lagsLT,
+                  rowMeans( acfx ),
+                  rowSds( acfx ) / sqrt( ncol( data ) ),
+                  apply( acfx, 1, t.test0, 0, CI ),
+                  rowMaxs( acfx ),
+                  rowMins( acfx ) )
+
+  colnames( table ) <- c( "Lag", "Mean effect", "Std. err.",
+                          "p-value", "Max.", "Min." )
+
+  return( table )
+}
+
+
+#
+# ====== function [] = spectrum_table ======
+# Output:
+#   Frequency-domain spectrum table for variable
+#
+# Input:
+#	  data: Monte Carlo experiment/country data for variable (time x mc)
+#   lagsLT: number of lags to analyze (up to 150)
+#   logVar: take log of variable (0=no log, 1=log, 2=log0, 3=logNA)
+#   CI: confidence level
+#
+
+spectrum_table <- function( data, lagsLT, logVar = 0, CI = 0.95 ) {
+
+  specx <- matrix( nrow = lagsLT, ncol = 0 )
+
+  for( j in 1 : ncol( data ) ) {
+    spec <- spectrum( logX( data, logVar ), spans = 4, detrend = TRUE, ci = CI,
+                      plot = FALSE )
+    specx <- cbind( specx, spec$spec[ 1 : lagsLT ] )
+  }
+
+  freq <- spec$freq[ 1 : lagsLT ]
+
+  table <- cbind( 1 / freq,
+                  rowMeans( specx ),
+                  rowSds( specx ) / sqrt( ncol( data ) ),
+                  apply( specx, 1, t.test0, 0, CI ),
+                  rowMaxs( specx ),
+                  rowMins( specx ) )
+
+  colnames( table ) <- c( "Period", "Mean density", "Std. err.",
+                          "p-value", "Max.", "Min." )
+
+  return( table )
 }

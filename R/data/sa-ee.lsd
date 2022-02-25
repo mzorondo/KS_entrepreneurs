@@ -1529,7 +1529,7 @@ Object: Wrk2 N	1	1
 Param: __IDw2 0 n + n n	0	0
 Param: __key2 0 n + n n	0	0
 
-Object: Stats N	1	1
+Object: Stats C	1	1
 Param: testCtIni 0 n + n n	1	1
 Param: testCtEnd 0 n + n n	0	0
 Param: testFtIni 0 n + n n	1	1

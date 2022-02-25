@@ -5,12 +5,12 @@
 #******************************************************************
 
 # remove warnings for support functions
-# !diagnostics suppress = log0, colSds, na.remove, rec.stats, textplot
+# !diagnostics suppress = log0, colSds, na.remove, rec.stats, textplot, saveCSV
 
-
-box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
-                       warmUpStat, nTstat, legends, legendList, sDigits,
-                       bPlotCoef, bPlotNotc, folder, repName ) {
+box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
+                       TmaskStat, warmUpStat, nTstat, legends, listLeg, cntLeg,
+                       allLeg, sDigits, bPlotCoef, bPlotNotc, folder, outDir,
+                       repName, datFilSfx ) {
 
   # ======= COMPARISON OF EXPERIMENTS =======
 
@@ -48,6 +48,11 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
   for( k in 1 : nExp ) {
     stat <- 1
 
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "dGDP", ],
+                                        na.rm = TRUE ),
+                     tit = "GDP growth",
+                     ylab = "Average real GDP growth rate" )
+
     # Calculates periodic GDP growth rates for each MC series
     for( j in 1 : nSize )
       for( i in TmaskStat )
@@ -55,15 +60,11 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
           temp[ i - warmUpStat, j ] <- 0
         } else {
           temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
-                                         log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
+                                           log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
         }
 
     # Remove +/-infinite values and replace by +/-1
     temp[ is.infinite( temp ) ] <- sign( temp[ is.infinite( temp ) ] )
-    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
-                     tit = "GDP growth",
-                     ylab = "Average real GDP growth rate" )
-
     stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
                      tit = "Volatility of GDP growth",
                      ylab = "Standard deviation of real GDP growth rate" )
@@ -88,10 +89,18 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Likelihood of GDP crises",
                      ylab = "Probability of GDP reductions over 3%" )
 
+    stat <- addStat( stat, k, na.remove( rec.stats[ 2, , k ] ),
+                     tit = "Recovery from GDP crises",
+                     ylab = "Average GDP crises recovery period" )
+
+    stat <- addStat( stat, k, na.remove( rec.stats[ 5, , k ] ),
+                     tit = "Losses from GDP crises",
+                     ylab = "Average GDP losses during crises recovery" )
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Q2u", ],
                                         na.rm = TRUE ),
                      tit = "Capacity utilization",
-                     ylab = "Average capacity utilization rate in Consumption-good sector" )
+                     ylab = "Average capacity utilization rate in consumption-good sector" )
 
     temp <- mcData[[ k ]][ TmaskStat, "dCPI", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -117,21 +126,30 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Government expenditure",
                      ylab = "Total government expenditure over GDP" )
 
+    temp <- mcData[[ k ]][ TmaskStat, "Gtrain", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Government training expenditure",
+                     ylab = "Government costs to provide training over GDP" )
+
     temp <- mcData[[ k ]][ TmaskStat, "Gbail", ] / mcData[[k]][ TmaskStat, "GDPnom", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government bank bail-out expenditure",
                      ylab = "Government costs to bail-out banks over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Def", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefGDP", ],
+                                        na.rm = TRUE ),
                      tit = "Government deficit",
                      ylab = "Government deficit over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Deb", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
-    temp[ ! is.finite( temp ) ] <- NA
-    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefPgdp", ],
+                                        na.rm = TRUE ),
+                     tit = "Government primary deficit",
+                     ylab = "Government primary deficit over GDP" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DebGDP", ],
+                                        na.rm = TRUE ),
                      tit = "Government debt",
                      ylab = "Government debt over GDP" )
 
@@ -153,21 +171,25 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Bad debt",
                      ylab = "Total bank bad debt over GDP" )
 
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Bda", ],
+                                        na.rm = TRUE ),
+                     tit = "Financial fragility",
+                     ylab = "Accumulated banks bad debt over assets" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[k]][ TmaskStat, "Bfail", ],
+                                        na.rm = TRUE ),
+                     tit = "Bank failures",
+                     ylab = "Average bank failures per period" )
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U", ],
                                         na.rm = TRUE ),
                      tit = "Unemployment",
                      ylab = "Overal unemployment rate" )
 
-    # Format full employment MC series (1 = full employment, 0 = otherwise)
-    for( j in 1 : nSize )
-      for( i in TmaskStat )
-        if( mcData[[ k ]][ i, "U", j ] == 0 )
-          temp[ i - warmUpStat, j ] <- 1
-        else
-          temp[ i - warmUpStat, j ] <- 0
-    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
-                     tit = "Full employment frequency",
-                     ylab = "Probability of zero unemployment rate" )
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Ue", ],
+                                        na.rm = TRUE ),
+                     tit = "Unemployment ex-discouraged",
+                     ylab = "Average unemployment rate excluding discouraged workers" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "U1", ],
                                         na.rm = TRUE ),
@@ -184,10 +206,26 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Unemployment (tertiary education)",
                      ylab = "Unemployment rate for workers with tertiary education" )
 
+    # Format full employment MC series (1 = full employment, 0 = otherwise)
+    for( j in 1 : nSize )
+      for( i in TmaskStat )
+        if( mcData[[ k ]][ i, "U", j ] == 0 )
+          temp[ i - warmUpStat, j ] <- 1
+        else
+          temp[ i - warmUpStat, j ] <- 0
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Full employment frequency",
+                     ylab = "Probability of zero unemployment rate" )
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "V", ],
                                         na.rm = TRUE ),
                      tit = "Vacancy",
                      ylab = "Overall Vacancy rate" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Lent", ],
+                                        na.rm = TRUE ),
+                     tit = "Entry rate of labor",
+                     ylab = "Hires over total labor force" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wAvgReal", ],
                                         na.rm = TRUE ),
@@ -222,8 +260,13 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wGini", ],
                                         na.rm = TRUE ),
-                     tit = "Gini index",
+                     tit = "Gini index (wages)",
                      ylab = "Gini index on workers' income" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Gini", ],
+                                        na.rm = TRUE ),
+                     tit = "Gini index (all income)",
+                     ylab = "Gini index on overall income" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "TeAvg", ],
                                         na.rm = TRUE ),
@@ -256,8 +299,10 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                      tit = "Productivity growth",
                      ylab = "Labor productivity growth rate" )
 
-    temp <- ( 1 - mcData[[ k ]][ TmaskStat, "f2posChg", ] ) * mcData[[ k ]][ TmaskStat, "A2sdPreChg", ] +
-            mcData[[ k ]][ TmaskStat, "f2posChg", ] * mcData[[ k ]][ TmaskStat, "A2sdPosChg", ]
+    temp <- ( 1 - mcData[[ k ]][ TmaskStat, "f2posChg", ] ) *
+      mcData[[ k ]][ TmaskStat, "A2sdPreChg", ] +
+            mcData[[ k ]][ TmaskStat, "f2posChg", ] *
+      mcData[[ k ]][ TmaskStat, "A2sdPosChg", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Productivity spread",
@@ -266,23 +311,38 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "q2avg", ],
                                         na.rm = TRUE ),
                      tit = "Quality",
-                     ylab = "Weighted average product quality in Consumption-good sector" )
-
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "HH2", ],
-                                        na.rm = TRUE ),
-                     tit = "Market concentration",
-                     ylab = "Standardized Herfindahl-Hirschman index in Consumption-good sector" )
-
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "mu2avg", ],
-                                        na.rm = TRUE ),
-                     tit = "Mark-up",
-                     ylab = "Weighted average mark-up rate in Consumption-good sector" )
+                     ylab = "Weighted average product quality in consumption-good sector" )
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "entry1exit", ] +
                                           mcData[[ k ]][ TmaskStat, "entry2exit", ],
                                         na.rm = TRUE ),
                      tit = "Net entry of firms",
                      ylab = "Number of net entrant firms in all sectors" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "HP1", ],
+                                        na.rm = TRUE ),
+                     tit = "Market-share turbulence in capital-good sector",
+                     ylab = "Hymer-Pashigian index in capital-good sector" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "HP2", ],
+                                        na.rm = TRUE ),
+                     tit = "Market-share turbulence in consumption-good sector",
+                     ylab = "Hymer-Pashigian index in consumption-good sector" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "HH1", ],
+                                        na.rm = TRUE ),
+                     tit = "Market concentration in capital-good sector",
+                     ylab = "Standardized Herfindahl-Hirschman index in capital-good sector" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "HH2", ],
+                                        na.rm = TRUE ),
+                     tit = "Market concentration in consumption-good sector",
+                     ylab = "Standardized Herfindahl-Hirschman index in consumption-good sector" )
+
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "mu2avg", ],
+                                        na.rm = TRUE ),
+                     tit = "Mark-up in consumption-good sector",
+                     ylab = "Weighted average mark-up rate in consumption-good sector" )
   }
 
   # remove unused stats space
@@ -342,9 +402,9 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
                       out = outVal, group = outGrp, names = legends )
 
     title <- names[[ stat ]]
-    subTitle <- as.expression(bquote(paste(
+    subTitle <- paste0(
       "( bar: median / box: 2nd-3rd quartile / whiskers: max-min / points: outliers / MC runs = ",
-      .( nSize ), " / period = ", .( warmUpStat + 1 ), " - ", .( nTstat ), " )" ) ) )
+      nSize, " / period = ", warmUpStat + 1, "-", nTstat, " ", cntLeg, " )" )
     tryCatch( bxp( listBp, range = bPlotCoef, notch = bPlotNotc, main = title,
                    sub = subTitle, ylab = units[[ stat ]] ),
               error = function( e ) {
@@ -416,11 +476,14 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
   rownames( table.stats ) <- names
 
   textplot( formatC( table.stats, digits = sDigits, format = "g" ), cmar = 1 )
-  title <- paste( "Monte Carlo descriptive statistics ( all experiments )" )
-  subTitle <- paste( "( numbers in brackets indicate the experiment number / MC runs =",
-                     nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")" )
+  title <- paste( "Monte Carlo descriptive statistics", allLeg )
+  subTitle <- paste( "( numbers in brackets: experiment number / MC runs =",
+                     nSize, "/ period =", warmUpStat + 1, "-", nTstat, cntLeg, ")" )
   title( main = title, sub = subTitle )
-  mtext( legendList, side = 1, line = -2, outer = TRUE )
+  mtext( listLeg, side = 1, line = -2, outer = TRUE )
+
+  saveCSV( table.stats, baseName = repName, baseFolder = folder,
+           subFolder = outDir, suffix = datFilSfx, type = "exp_stat" )
 
   if( nExp > 1 ) {
 
@@ -430,12 +493,15 @@ box_plots <- function( mcData, mcStat, nExp, nSize, TmaxStat, TmaskStat,
     rownames( perf.comp ) <- names
 
     textplot( formatC( perf.comp, digits = sDigits, format = "g" ), cmar = 1 )
-    title <- paste( "Performance comparison ( all experiments )" )
+    title <- paste( "Performance comparison", allLeg )
     subTitle <- paste(
       "( experiment number in brackets /", tlab,
       "H0: no difference with baseline / MC runs =",
-      nSize, "/ period =", warmUpStat + 1, "-", nTstat, ")" )
+      nSize, "/ period =", warmUpStat + 1, "-", nTstat, cntLeg, ")" )
     title( main = title, sub = subTitle )
-    mtext( legendList, side = 1, line = -2, outer = TRUE )
+    mtext( listLeg, side = 1, line = -2, outer = TRUE )
+
+    saveCSV( perf.comp, baseName = repName, baseFolder = folder,
+             subFolder = outDir, suffix = datFilSfx, type = "exp_comp" )
   }
 }

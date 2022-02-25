@@ -277,7 +277,8 @@ vintMapT *vint = & EXTS( PARENT, countryE ).vintProd;// vintage map
 vintMapT::iterator itm;
 
 // remove unused vintages from the map
-for( itm = vint->begin( ); T0( itm->first ) < h && itm != vint->end( ); ++itm );
+for( itm = vint->begin( ); T0( itm->first ) < ( ullongT ) h && 
+						   itm != vint->end( ); ++itm );
 
 vint->erase( vint->begin( ), itm );
 
@@ -823,7 +824,8 @@ EQUATION( "w2o1avg" )
 Weighted average wage offered to category 1 workers in consumption-good sector
 */
 v[1] = WHTAVE( "_w2o1", "_L2d1" );
-RESULT( v[1] > 0 ? v[1] / V( "L2d1" ) : CURRENT )
+v[2] = V( "L2d1" );
+RESULT( v[1] > 0 && v[2] > 0 ? v[1] / v[2] : CURRENT )
 
 
 EQUATION( "w2o2avg" )
@@ -831,7 +833,8 @@ EQUATION( "w2o2avg" )
 Weighted average wage offered to category 2 workers in consumption-good sector
 */
 v[1] = WHTAVE( "_w2o2", "_L2d2" );
-RESULT( v[1] > 0 ? v[1] / V( "L2d2" ) : CURRENT )
+v[2] = V( "L2d2" );
+RESULT( v[1] > 0 && v[2] > 0 ? v[1] / v[2] : CURRENT )
 
 
 EQUATION( "w2o3avg" )
@@ -839,7 +842,8 @@ EQUATION( "w2o3avg" )
 Weighted average wage offered to category 3 workers in consumption-good sector
 */
 v[1] = WHTAVE( "_w2o3", "_L2d3" );
-RESULT( v[1] > 0 ? v[1] / V( "L2d3" ) : CURRENT )
+v[2] = V( "L2d3" );
+RESULT( v[1] > 0 && v[2] > 0 ? v[1] / v[2] : CURRENT )
 
 
 EQUATION( "w2o1max" )
