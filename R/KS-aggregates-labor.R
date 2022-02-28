@@ -14,9 +14,9 @@
 
 # data import parameters
 folder    <- "data"                 # data files folder
-baseName  <- "Sim1"                  # data files base name (same as .lsd file)
+baseName  <- "Sim1"                 # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
-mCnt      <- TRUE                  # experiments from multiple countries?
+mCnt      <- TRUE                   # experiments from multiple countries?
 nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)

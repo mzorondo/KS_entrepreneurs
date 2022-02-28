@@ -1470,7 +1470,7 @@ Var: _Q2 0 n + n n
 Var: _Q2d 0 n + n n
 Var: _Q2e 2 s + n n	0	0
 Var: _Q2p 0 n + n n
-Var: _Q2pe 0 n + n N
+Var: _Q2pe 0 n + n n
 Var: _Q2u 0 n + n n
 Var: _RS2 0 n + n n
 Var: _SI 0 n + n n
@@ -6012,8 +6012,9 @@ EQ_FILE
 // disable/enable full logging (FASTMODE=0/1/2)
 #define FASTMODE 0
 
-// do not initialize and check LSD pointers
-//#define NO_POINTER_INIT
+// do not initialize and check LSD pointers (comment for debugging!)
+#define NO_POINTER_INIT
+#define NO_POINTER_CHECK
 
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/

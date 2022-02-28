@@ -15,8 +15,9 @@
 // disable/enable full logging (FASTMODE=0/1/2)
 #define FASTMODE 0
 
-// do not initialize and check LSD pointers
-//#define NO_POINTER_INIT
+// do not initialize and check LSD pointers (comment for debugging!)
+#define NO_POINTER_INIT
+#define NO_POINTER_CHECK
 
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/

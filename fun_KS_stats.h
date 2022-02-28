@@ -772,13 +772,14 @@ Wages include unemployment benefits (if available) but not bonuses.
 Income includes wages and bonuses.
 */
 
-double _In, _w, _wR, _wS, InSum, InLogSum, InSqLogSum, InMax, InMin,
+double _In, _w, _wR, _wS,
+	   Gini, InSum, InLogSD, InLogSum, InSqLogSum, InMax, InMin,
 	   rank1wSum, wRank1Sum, rank2InSum, InRank2Sum, wAvgReal, wLogSD,
-	   wAvg1, wAvg2, wAvg3, wAvg1real, wAvg2real, wAvg3real,
+	   wAvg1, wAvg2, wAvg3, wAvg1real, wAvg2real, wAvg3real, wGini,
 	   wLog1sd, wLog2sd, wLog3sd,
 	   wSum, wLogSum, wSqLogSum, wMax, wMin,
-	   wsSum, wsLogSum, wsSqLogSum, wsMax, wsMin,
-	   wrSum, wrLogSum, wrSqLogSum, wrMax, wrMin,
+	   wsSum, wsLogSum, wsSqLogSum, wsMax, wsMin, wsLogSD,
+	   wrSum, wrLogSum, wrSqLogSum, wrMax, wrMin, wrLogSD,
 	   w1sum, wLog1sum, wSqLog1sum, wMax1, wMin1,
 	   w2sum, wLog2sum, wSqLog2sum, wMax2, wMin2,
 	   w3sum, wLog3sum, wSqLog3sum, wMax3, wMin3;
@@ -895,17 +896,29 @@ for ( rank2InSum = InRank2Sum = k = 0; k < agtN; ++k )
 	InRank2Sum += rank2[ k ];
 }
 
-double wGini = empN > 1 ? ( double ) ( empN + 1 ) / ( empN - 1 ) -
-						  2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum ) : 0;
-double Gini = agtN > 1 ? ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
-						 2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum ) : 0;
+if ( empN > 1 && wRank1Sum > 0 )
+	wGini = ( double ) ( empN + 1 ) / ( empN - 1 ) -
+			2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum );
+else
+	wGini = 0;
 
-double InLogSD = wrkN > 0 ? sqrt( max( ( InSqLogSum / wrkN ) -
-									   pow( InLogSum / wrkN, 2 ), 0 ) ) : 0;
-double wrLogSD = wrkN > 0 ? sqrt( max( ( wrSqLogSum / wrkN ) -
-									   pow( wrLogSum / wrkN, 2 ), 0 ) ) : 0;
-double wsLogSD = wrkN > 0 ? sqrt( max( ( wsSqLogSum / wrkN ) -
-									   pow( wsLogSum / wrkN, 2 ), 0 ) ) : 0;
+if ( agtN > 1 && InRank2Sum > 0 )
+	Gini = ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
+		   2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum );
+else
+	Gini = 0;
+
+if ( wrkN > 0 )
+{
+	InLogSD = sqrt( max( ( InSqLogSum / wrkN ) -
+						 pow( InLogSum / wrkN, 2 ), 0 ) );
+	wrLogSD = sqrt( max( ( wrSqLogSum / wrkN ) -
+						 pow( wrLogSum / wrkN, 2 ), 0 ) );
+	wsLogSD = sqrt( max( ( wsSqLogSum / wrkN ) -
+						 pow( wsLogSum / wrkN, 2 ), 0 ) );
+}
+else
+	InLogSD = wrLogSD = wsLogSD = 0;
 
 if ( empN > 0 )
 {
@@ -1167,13 +1180,13 @@ Updated in 'wAvgReal'
 
 EQUATION_DUMMY( "wAvg1", "wAvgReal" )
 /*
-Average wage of category 1 workers  (excluding bonus & unemployment benefits)
+Average wage of category 1 workers	(excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 
 EQUATION_DUMMY( "wAvg1real", "wAvgReal" )
 /*
-Average real wage of category 1 workers  (excluding bonus & unemployment benefits)
+Average real wage of category 1 workers	 (excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 
@@ -1197,13 +1210,13 @@ Updated in 'wAvgReal'
 
 EQUATION_DUMMY( "wAvg2", "wAvgReal" )
 /*
-Average wage of category 2 workers  (excluding bonus & unemployment benefits)
+Average wage of category 2 workers	(excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 
 EQUATION_DUMMY( "wAvg2real", "wAvgReal" )
 /*
-Average real wage of category 2 workers  (excluding bonus & unemployment benefits)
+Average real wage of category 2 workers	 (excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 
@@ -1227,13 +1240,13 @@ Updated in 'wAvgReal'
 
 EQUATION_DUMMY( "wAvg3", "wAvgReal" )
 /*
-Average wage of category 3 workers  (excluding bonus & unemployment benefits)
+Average wage of category 3 workers	(excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 
 EQUATION_DUMMY( "wAvg3real", "wAvgReal" )
 /*
-Average real wage of category 3 workers  (excluding bonus & unemployment benefits)
+Average real wage of category 3 workers	 (excluding bonus & unemployment benefits)
 Updated in 'wAvgReal'
 */
 

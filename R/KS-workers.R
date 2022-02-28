@@ -14,15 +14,15 @@
 
 # data import parameters
 folder    <- "data"                 # data files folder
-baseName  <- "Sim1"                  # data files base name (same as .lsd file)
+baseName  <- "Sim1"                 # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
-mCnt      <- TRUE                  # experiments from multiple countries?
+mCnt      <- TRUE                   # experiments from multiple countries?
 nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
 coresExp  <- 1                      # max cores for experiments (0=all)
 coresMC   <- 0                      # max cores for Monte Carlo (0=all)
-savDat    <- TRUE                  # save data files and re-use if available?
+savDat    <- FALSE                  # save data files and re-use if available?
 mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
 CI        <- 0.95                   # confidence level
 bootR     <- 999                    # bootstrap replicates (bootCI != NULL)

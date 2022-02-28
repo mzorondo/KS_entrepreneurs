@@ -21,7 +21,7 @@ useStats  <- TRUE                   # add statistics to the set of variables
 iniDrop   <- 100                    # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
 coresExp  <- 0                      # max cores for experiments (0=all)
-savDat    <- TRUE                   # save data files and re-use if available?
+savDat    <- FALSE                  # save data files and re-use if available?
 
 # caption and file names
 caption   <- "K+S EE DoE analysis"  # caption for logs
@@ -232,7 +232,7 @@ sSA <- sobol.decomposition.lsd( data )
 
 tryCatch( {   # enter error handling mode so PDF can be closed in case of error
 
-  cat( "\nGenerating reports...\n" )
+  cat( "Generating reports...\n" )
 
   # create the report file(s) in a daily output directory
   repFile( repName, folder = folder, suffix = paste0( datFilSfx, "_", varName ),
