@@ -2,6 +2,14 @@
 #
 # ------------- Plot, fit and support functions -----------------
 #
+#   Written by Marcelo C. Pereira, University of Campinas
+#
+#   Copyright Marcelo C. Pereira
+#   Distributed under the GNU General Public License
+#
+#   Script used by other scripts.
+#   This script should not be executed directly.
+#
 #******************************************************************
 
 # ==== User parameters ====
@@ -40,10 +48,10 @@ suppressPackageStartupMessages( require( mFilter, warn.conflicts = FALSE ) )
 suppressPackageStartupMessages( require( tools, warn.conflicts = FALSE ) )
 
 # check minimum required versions
-if( packageVersion( "LSDinterface" ) < "1.2.0" )
-  stop( "Please update LSDinterface package to current version")
-if( packageVersion( "LSDsensitivity" ) < "1.2.0" )
-  stop( "Please update LSDsensitivity package to current version")
+if( packageVersion( "LSDinterface" ) < "1.2.1" )
+  stop( "Please update LSDinterface package to current version" )
+if( packageVersion( "LSDsensitivity" ) < "1.2.1" )
+  stop( "Please update LSDsensitivity package to current version" )
 
 # remove warnings for support functions
 # !diagnostics suppress = paramp, CI
@@ -913,6 +921,7 @@ readMC <- function( nMC, exper, posit, nSize, nExp, nVar, nAddVar, origVar,
   mc <- read.4d.lsd( resFiles[ nMC ], col.names = origVar, skip = iniDrop,
                      nrows = nKeep, posit = posit, posit.match = "regex" )
 
+  mcOrigFile <- dimnames( mc )[[ 4 ]]
   mc <- adrop( mc[ , , , 1, drop = FALSE ], drop = 4 )
 
   nTsteps <- dim( mc )[ 1 ]
@@ -938,7 +947,8 @@ readMC <- function( nMC, exper, posit, nSize, nExp, nVar, nAddVar, origVar,
                     baseName, "_", exper, "_", datFilSfx, "_mc_", nMC, ".Rdata" )
   save( mc, nMC, exper, nElemMC, file = mcFile )
 
-  return( list( mcFile = mcFile, nElemMC = nElemMC, newVar = newVar ) )
+  return( list( mcFile = mcFile, mcOrigFile = mcOrigFile, nElemMC = nElemMC,
+                newVar = newVar ) )
 }
 
 
@@ -968,6 +978,7 @@ readMC <- function( nMC, exper, posit, nSize, nExp, nVar, nAddVar, origVar,
 #   nKeep: number of time steps to keep (-1=all)
 #   datFilSfx: data file name suffix
 #
+# !diagnostics suppress = mcDist
 
 readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
                      addVarFn, niceVarName, coresMC ) {
@@ -1056,7 +1067,7 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
   pool <- array( as.numeric( NA ), dim = c( nTsteps, nVar, nElem ),
                  dimnames = list( c( ( iniDrop + 1 ) : ( iniDrop + nTsteps ) ),
                                   newVar, c( 1 : nElem ) ) )
-  mcFiles <- vector( "character", length = nSize )
+  mcFiles <- mcOrigFiles <- vector( "character", length = nSize )
   l <- rep( 1, nVar )                   # absolute variable x element instance counter
   netElemMC <- 0                        # net elements added (ignoring all NA elements)
 
@@ -1064,6 +1075,7 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
   for( h in 1 : nSize ) {               # for all MC samples (files)
 
     mcFiles[ h ] <- mcRes[[ h ]]$mcFile
+    mcOrigFiles[ h ] <- mcRes[[ h ]]$mcOrigFile
     load( mcFiles[ h ] )
 
     if( dim( mc )[ 1 ] != nTsteps || dim( mc )[ 2 ] != nVar )
@@ -1093,17 +1105,42 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
   stats <- info.stats.lsd( pool, median = ( mcStat == "median" ), ci = mcStat,
                            ci.conf = CI, ci.boot = bootCI, boot.R = bootR )
 
-  if( mcStat == "median" )
+  if( mcStat == "median" ) {
     P <- as.data.frame( stats$med )
-  else
+    S <- as.data.frame( stats$mad )
+  } else {
     P <- as.data.frame( stats$avg )
+    S <- as.data.frame( stats$sd )
+  }
 
-  S <- as.data.frame( stats$sd )
   M <- as.data.frame( stats$max )
   m <- as.data.frame( stats$min )
   C <- as.data.frame( stats$ci.hi )
   c <- as.data.frame( stats$ci.lo )
   n <- as.data.frame( stats$n )
+
+  if( ! is.null( mcDist ) && mcDist != "" ) {   # use typical runs?
+
+    if( nElem != nSize )
+      stop( "More than one variable instance selected in a single MC run" )
+
+    dimnames( pool )[[ 3 ]] <- mcOrigFiles
+
+    d <- info.distance.lsd( pool, P, distance = mcDist, rank = TRUE )
+
+    mcP <- d$close[ 1, ]
+    P <- matrix( nrow = nTsteps, ncol = 0 )
+    for( i in 1 : length( mcP ) )
+      P <- cbind( P, pool[ , names( mcP[ i ] ), mcP[ i ] ] )
+
+    dimnames( P ) <- list( dimnames( pool )[[ 1 ]], names( mcP ) )
+    P <- as.data.frame( P )
+
+    mcX <- names( d$rank )[ 1 ]
+    X <- as.data.frame( pool[ , , mcX ] )
+  } else
+    mcP <- mcX <- X <- NULL
+
 
   # save Monte Carlo statistics
   saveCSV( P, baseName = baseName, num = exper, baseFolder = folder,
@@ -1120,8 +1157,8 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
   # save temporary results to disk to save memory
   poolFile <- paste0( folder, "/", baseName, "_", exper, "_", datFilSfx,
                       "_pool.Rdata" )
-  save( pool, P, S, C, c, M, m, n, exper, nTsteps, nVar, nElem, nSize,
-        file = poolFile )
+  save( pool, mcP, mcX, P, X, S, C, c, M, m, n, exper, nTsteps, nVar, nElem,
+        nSize, file = poolFile )
 
   return( list( pool = poolFile, mc = mcFiles ) )
 }
@@ -1158,8 +1195,8 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
 loadData <- function( savDat, nExp = 1, mCnt = FALSE, nCnt = 0, folder = ".",
                       baseName, iniDrop = 0, nKeep = -1, origVar, addVar = "",
                       niceVarName = TRUE, datFilSfx = "", coresExp = 0,
-                      coresMC = 0, addVarFn = NULL, mcStat = "mean", CI = 0.95,
-                      bootR = 999, bootCI = NULL ) {
+                      coresMC = 0, addVarFn = NULL, mcStat = "mean",
+                      mcDist = NULL, CI = 0.95, bootR = 999, bootCI = NULL ) {
 
   # only reprocess results file if requested/needed
   if( savDat ) {
@@ -1231,7 +1268,7 @@ loadData <- function( savDat, nExp = 1, mCnt = FALSE, nCnt = 0, folder = ".",
 
     # initiate cluster for parallel loading
     cl <- startCores( coresExp, 0, "folder", "baseName", "iniDrop", "nKeep",
-                      "datFilSfx", "mcStat", "CI", "bootCI", "bootR" )
+                      "datFilSfx", "mcStat", "mcDist", "CI", "bootCI", "bootR" )
 
     # load each experiment/country in parallel
     files <- autoLapply( cl, 1 : nExp, readExp, nExp = nExp, mCnt = mCnt,

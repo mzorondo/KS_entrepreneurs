@@ -2,6 +2,33 @@
 #
 # ------------------- K+S worker analysis -----------------------
 #
+#   Written by Marcelo C. Pereira, University of Campinas
+#
+#   Copyright Marcelo C. Pereira
+#   Distributed under the GNU General Public License
+#
+#   The default configuration assumes that the supplied LSD
+#   simulation configurations (basename Sim):
+#     R/data/Sim1.lsd
+#     R/data/Sim2.lsd
+#   are executed before this script is used.
+#
+#   To execute the simulations, (1) open LSD Model Manager (LMM),
+#   (2) in LSD Model Browser, open the model which contains this
+#   script (double click), (3) in LMM, compile and run the model
+#   (menu Model>Compile and Run), (4) in LSD Model Browser, load
+#   the desired configuration (menu File>Load), (5) execute the
+#   configuration (menu Run>Run or Run> Parallel Run), accepting
+#   the defaults (parallel run is optional but typically saves
+#   significant execution time).
+#
+#   IMPORTANT: this script assumes the R working directory is set
+#   to the R subfolder where this script file is stored. This can
+#   be done automatically in RStudio if a project is created at
+#   this subfolder, or using the command setwd(). The "folder"
+#   variable below must always point to a (relative) subfolder
+#   of the R working directory.
+#
 #******************************************************************
 
 #******************************************************************
@@ -20,7 +47,7 @@ mCnt      <- TRUE                   # experiments from multiple countries?
 nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
-coresExp  <- 1                      # max cores for experiments (0=all)
+coresExp  <- 0                      # max cores for experiments (0=all)
 coresMC   <- 0                      # max cores for Monte Carlo (0=all)
 savDat    <- FALSE                  # save data files and re-use if available?
 mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")

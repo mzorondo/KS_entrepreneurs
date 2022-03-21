@@ -1,6 +1,33 @@
 #******************************************************************
 #
-# ----------------- K+S aggregates analysis ---------------------
+# ----------------- K+S Aggregates analysis ---------------------
+#
+#   Written by Marcelo C. Pereira, University of Campinas
+#
+#   Copyright Marcelo C. Pereira
+#   Distributed under the GNU General Public License
+#
+#   The default configuration assumes that the supplied LSD
+#   simulation configurations (basename Sim):
+#     R/data/Sim1.lsd
+#     R/data/Sim2.lsd
+#   are executed before this script is used.
+#
+#   To execute the simulations, (1) open LSD Model Manager (LMM),
+#   (2) in LSD Model Browser, open the model which contains this
+#   script (double click), (3) in LMM, compile and run the model
+#   (menu Model>Compile and Run), (4) in LSD Model Browser, load
+#   the desired configuration (menu File>Load), (5) execute the
+#   configuration (menu Run>Run or Run> Parallel Run), accepting
+#   the defaults (parallel run is optional but typically saves
+#   significant execution time).
+#
+#   IMPORTANT: this script assumes the R working directory is set
+#   to the R subfolder where this script file is stored. This can
+#   be done automatically in RStudio if a project is created at
+#   this subfolder, or using the command setwd(). The "folder"
+#   variable below must always point to a (relative) subfolder
+#   of the R working directory.
 #
 #******************************************************************
 
@@ -24,6 +51,7 @@ coresExp  <- 0                      # max cores for experiments (0=all)
 coresMC   <- 0                      # max cores for Monte Carlo (0=all)
 savDat    <- FALSE                  # save data files and re-use if available?
 mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
+mcDist    <- ""                     # distance metric to find MC typical run
 CI        <- 0.95                   # confidence level
 bootR     <- 999                    # bootstrap replicates (bootCI != NULL)
 bootCI    <- NULL                   # bootstrap confidence interval method (SLOW)
@@ -72,8 +100,9 @@ options( warn = 0 )         # -1=no warning/0:warnings at end/2:warnings stop
 # !diagnostics suppress = textplot, corr_table, corr_struct, autocorr_table
 # !diagnostics suppress = spectrum_table, growth_stats, time_plots, box_plots
 # !diagnostics suppress = crisis_recover, ergod.test.lsd, repFile, saveCSV
-# !diagnostics suppress = mc, pool, P, S, C, c, M, m, n, nTsteps, nVar, nSize
-# !diagnostics suppress = legends, expLeg, listLeg, cntLeg, allLeg, outDir
+# !diagnostics suppress = mc, mcP, mcX, pool, P, X, S, C, c, M, m, n, nTsteps
+# !diagnostics suppress = nVar, nSize, legends, expLeg, listLeg, cntLeg, allLeg
+# !diagnostics suppress = outDir
 
 
 # ==== Process LSD result files ====
@@ -87,8 +116,8 @@ files <- loadData( savDat = savDat, nExp = nExp, mCnt = mCnt, nCnt = nCnt,
                    folder = folder, baseName = baseName, iniDrop = iniDrop,
                    nKeep = nKeep, origVar = origVar, addVar = addVar,
                    datFilSfx = datFilSfx, coresExp = coresExp,
-                   coresMC = coresMC, mcStat = mcStat, CI = CI,
-                   bootR = bootR, bootCI = bootCI )
+                   coresMC = coresMC, mcStat = mcStat, mcDist = mcDist,
+                   CI = CI, bootR = bootR, bootCI = bootCI )
 
 
 #******************************************************************
@@ -149,7 +178,8 @@ pTypes <- c( 4, 4, 4, 4, 4, 4 )
 setLabels( nExp, mCnt, nCnt )
 
 # organize data read from temporary files
-mcData <- Pdata <- Sdata <- Cdata <- cdata <- Mdata <- mdata <- list()
+mcData <- mcPtag <- mcXtag <- Pdata <- Xdata <- Sdata <- Cdata <- cdata <-
+  Mdata <- mdata <- list()
 nTsteps.1 <- nVar.1 <- nSize.1 <- 0
 
 for( k in 1 : nExp ) {                      # realocate data in separate lists
@@ -169,6 +199,13 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
   nVar.1 <- nVar
   nSize.1 <- nSize
 
+  if( ! is.null( mcDist ) && mcDist != "" ) {   # use typical runs?
+    mcPtag[[ k ]] <- mcP
+    mcXtag[[ k ]] <- mcX
+    Xdata[[ k ]] <- X
+  } else
+    Xdata[[ k ]] <- P
+
   mcData[[ k ]] <- array( dim = c( nTsteps, nVar, nSize ),
                           dimnames = list( dimnames( pool )[[ 1 ]],
                                            dimnames( pool )[[ 2 ]],
@@ -183,7 +220,26 @@ for( k in 1 : nExp ) {                      # realocate data in separate lists
   }
 }
 
-rm( pool, mc, P, S, C, c, M, m, n )
+rm( pool, mc, mcP, mcX, P, X, S, C, c, M, m, n )
+
+# create tags for MC-specific plots
+if( ! is.null( mcDist ) && mcDist != "" ) {   # use typical runs?
+  Ptag <- c( )
+  for( i in 1 : length( mcPtag[[ 1 ]] ) ) {
+    Ptag[ i ] <- mcPtag[[ 1 ]][ i ]
+    if( length( mcPtag ) > 1 )
+      for( j in 2 : length( mcPtag ) )
+        Ptag[ i ] <- paste( Ptag[ i ], mcPtag[[ j ]][ i ], sep = "|" )
+  }
+  names( Ptag ) <- names( mcPtag[[ 1 ]] )
+  Xtag <- unlist( mcXtag )
+  fileTag <- paste0( "_", ifelse( length( mcXtag ) > 1, "multi-mc", mcXtag[[ 1 ]] ) )
+} else {
+  Ptag <- rep( mcStat, nVar )
+  names( Ptag ) <- dimnames( mcData[[ 1 ]] )[[ 2 ]]
+  Xtag <- rep( mcStat, nExp )
+  fileTag <- ""
+}
 
 # number of periods to show in graphics and use in statistics
 if( nTplot < 1 || nTplot > nTsteps || nTplot <= warmUpPlot )
@@ -208,7 +264,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
 
   # close main MC report and open new one
   repFile( repName, folder = folder, width = plotW, height = plotH,
-           suffix = paste0( datFilSfx, "_", mcStat, "_crisis" ),
+           suffix = paste0( datFilSfx, "_", mcStat, fileTag, "_crisis" ),
            rows = plotRows, cols = plotCols, raster = raster, res = res )
 
   cat( "\nGenerating crisis-recovery report...\n" )
@@ -226,7 +282,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
 
   # create the report file(s) in a daily output directory
   repFile( repName, folder = folder, width = plotW, height = plotH,
-           suffix = paste0( datFilSfx, "_", mcStat, "_pool" ),
+           suffix = paste0( datFilSfx, "_", mcStat, fileTag, "_pool" ),
            rows = plotRows, cols = plotCols, raster = raster, res = res )
 
   cat( "\nGenerating pooled reports...\n" )
@@ -235,9 +291,9 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
   # ------ time plots ------
   #
 
-  time_plots( mcData, Pdata, mdata, Mdata, Sdata, cdata, Cdata, mcStat, nExp,
-              nSize, nTsteps, mCnt, TmaskPlot, CI, legends, cntLeg, colors,
-              lTypes, smoothing, transMk, firmTypes )
+  time_plots( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata, mcStat,
+              nExp, nSize, nTsteps, mCnt, TmaskPlot, CI, Ptag, Xtag, legends,
+              cntLeg, colors, lTypes, smoothing, transMk, firmTypes )
 
   #
   # ------ comparison of experiments ------
@@ -256,7 +312,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
 
   # close previous report and open new one
   repFile( repName, folder = folder, width = plotW, height = plotH,
-           suffix = paste0( datFilSfx, "_", mcStat, "_cases"),
+           suffix = paste0( datFilSfx, "_", mcStat, fileTag, "_cases"),
            rows = plotRows, cols = plotCols, raster = raster, res = res )
 
   for( k in 1 : nExp ) {
@@ -322,27 +378,27 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     bpfMsg <- paste0( "Baxter-King bandpass-filtered series, low =", lowP,
                       "Q / high = ", highP, "Q / order = ", bpfK )
 
-    plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), log0( Pdata[[ k ]]$Creal ),
-                    log0( Pdata[[ k ]]$Ireal ), log0( Pdata[[ k ]]$A ) ),
+    plot_bpf( list( log0( Xdata[[ k ]]$GDPreal ), log0( Xdata[[ k ]]$Creal ),
+                    log0( Xdata[[ k ]]$Ireal ), log0( Xdata[[ k ]]$A ) ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               mrk = transMk, col = colors, lty = lTypes,
               leg = c("GDP", "Consumption", "Investment", "Productivity" ),
               xlab = "Time", ylab = "Filtered series",
               tit = paste( "GDP cycles (", legends[ k ], ")" ),
               subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                              "/ MC ", mcStat, cntLeg, ")" ) )
+                              "/ MC", Xtag[ k ], cntLeg, ")" ) )
 
-    plot_bpf( list( Pdata[[ k ]]$U, Pdata[[ k ]]$V ),
+    plot_bpf( list( Xdata[[ k ]]$U, Xdata[[ k ]]$V ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               mrk = transMk, col = colors, lty = lTypes,
               leg = c( "Productivity", "Unemployment", "Vacancy" ),
               xlab = "Time", ylab = "Filtered series",
               tit = paste( "Shimer puzzle (", legends[ k ], ")" ),
               subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                              "/ MC ", mcStat, cntLeg, ")" ) )
+                              "/ MC", Xtag[ k ], cntLeg, ")" ) )
 
-    plot_bpf( list( log0( Pdata[[ k ]]$GDPreal ), Pdata[[ k ]]$entry1exit,
-                    Pdata[[ k ]]$entry2exit ),
+    plot_bpf( list( log0( Xdata[[ k ]]$GDPreal ), Xdata[[ k ]]$entry1exit,
+                    Xdata[[ k ]]$entry2exit ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               resc = c( 0.5, NA ), mrk = transMk, col = colors, lty = lTypes,
               leg = c( "GDP", "Net entry (capital)",
@@ -350,17 +406,17 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
               xlab = "Time", ylab = "Filtered series (rescaled)",
               tit = paste( "Net entry and business cycle (", legends[ k ], ")" ),
               subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
-                              "/ MC ", mcStat, cntLeg, ")" ) )
+                              "/ MC", Xtag[ k ], cntLeg, ")" ) )
 
     #
     # ---- GDP autocorrelation ----
     #
 
-    acf( logNA( Pdata[[ k ]]$GDPreal[ TmaskStat ] ), lag.max = 150, ci = CI,
+    acf( logNA( Xdata[[ k ]]$GDPreal[ TmaskStat ] ), lag.max = 150, ci = CI,
          xlab = "GDP lag periods", ylab = "Real GDP average autocorrelation",
          main = paste( "GDP autocorrelation (", legends[ k ], ")" ),
          sub = paste0( "( blue: ", CI * 100, "% confidence level / MC runs = ",
-                       nSize, " ", cntLeg, " )" ) )
+                       nSize, " / MC ", Xtag[ k ], " ", cntLeg, " )" ) )
 
     gdp.acf.stats <- autocorr_table( mcData[[ k ]][ TmaskStat, "GDPreal", ],
                                      lagsLT, logVar = 3, CI = CI )
@@ -368,11 +424,12 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     textplot( formatC( gdp.acf.stats, digits = sDigits, format = "g" ), cmar = 2,
               show.rownames = FALSE )
     title <- paste( "GDP autocorrelation MC results (", legends[ k ], ")" )
-    subTitle <- paste( paste0( "( auto-correlation function estimation means / MC runs = ",
-                               nSize, " / period = ", warmUpStat + 1, "-", nTstat,
-                               " ", cntLeg, " )" ),
-                       paste0( "( test H0: lag is not significant at ",
-                               ( 1 - CI ) * 100, "% level )" ), sep ="\n" )
+    subTitle <- paste( paste0(
+                    "( auto-correlation function estimation means / MC runs = ",
+                    nSize, " / MC ", mcStat, " / period = ", warmUpStat + 1, "-",
+                    nTstat, " ", cntLeg, " )" ),
+                    paste0( "( test H0: lag is not significant at ",
+                            ( 1 - CI ) * 100, "% level )" ), sep ="\n" )
     title( main = title, sub = subTitle )
 
     saveCSV( gdp.acf.stats, baseName = repName, num = k, baseFolder = folder,
@@ -382,7 +439,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- GDP spectral analysis ----
     #
 
-    spectrum( logNA( Pdata[[ k ]]$GDPreal[ TmaskStat ] ), spans = 4,
+    spectrum( logNA( Xdata[[ k ]]$GDPreal[ TmaskStat ] ), spans = 4,
               detrend = TRUE, ci = CI, xlab="Frequency (1/period)",
               ylab="Log real GDP average spectral density",
               main = paste( "GDP spectral analysis (", legends[ k ], ")" ) )
@@ -394,8 +451,8 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
               show.rownames = FALSE )
     title <- paste( "GDP spectral analysis MC results (", legends[ k ], ")" )
     subTitle <- paste( paste0( "( spectral densities estimation means / MC runs = ",
-                               nSize, " / period = ", warmUpStat + 1, "-", nTstat,
-                               " ", cntLeg, " )" ),
+                               nSize, " / MC ", Xtag[ k ], " / period = ",
+                               warmUpStat + 1, "-", nTstat, " ", cntLeg, " )" ),
                        paste0( "( test H0: period is not significant at ",
                                ( 1 - CI ) * 100, "% level )" ), sep ="\n" )
     title( main = title, sub = subTitle )
@@ -407,13 +464,14 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- A = f( K / L ) ----
     #
 
-    plot_lin( Pdata[[ k ]]$K[ TmaskStat ] / Pdata[[ k ]]$L2[ TmaskStat ],
-              Pdata[[ k ]]$A2[ TmaskStat ],
+    plot_lin( Xdata[[ k ]]$K[ TmaskStat ] / Xdata[[ k ]]$L2[ TmaskStat ],
+              Xdata[[ k ]]$A2[ TmaskStat ],
               xlab = "Number of machines to workers ratio",
               ylab = "Average labor productivity",
               tit = paste( "Process innovation in consumption-good industries (",
                            legends[ k ], ")" ),
-              subtit = paste( "( MC runs =", nSize, cntLeg, ")" ), invleg = TRUE )
+              subtit = paste( "( MC runs =", nSize, "/ MC", Xtag[ k ], cntLeg, ")" ),
+              invleg = TRUE )
 
     #
     # ---- correlation table ----
