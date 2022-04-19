@@ -503,6 +503,13 @@ Change in total inventories (real terms)
 RESULT( VS( CONSECL2, "N" ) - VLS( CONSECL2, "N", 1 ) )
 
 
+EQUATION( "ed2avg" )
+/*
+Average education level in consumption-good sector
+*/
+RESULT( AVE_CNDS( LABSUPL2, "_ed", "_employed", "==", 2 ) )
+
+
 EQUATION( "mu2avg" )
 /*
 Weighted average mark-up of consumption-good sector
@@ -715,6 +722,13 @@ Nominal average wage growth rate
 v[1] = VLS( LABSUPL2, "wAvg", 1 );
 v[2] = VS( LABSUPL2, "wAvg" );
 RESULT( v[1] > 0 && v[2] > 0 ? log( v[2] ) - log( v[1] ) : 0 )
+
+
+EQUATION( "edAvg" )
+/*
+Average education level
+*/
+RESULT( AVES( LABSUPL2, "_ed" ) )
 
 
 EQUATION( "part" )

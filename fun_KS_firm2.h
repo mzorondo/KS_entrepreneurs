@@ -582,6 +582,7 @@ Also set firm 'hook' pointers to supplier firm object
 
 VS( CAPSECL2, "inn" );							// ensure innovation is done and
 												// brochures distributed
+k = VS( GRANDPARENT, "flagTrade1" );			// international trade mode
 v[1] = VS( PARENT, "m2" );						// machine modularity
 v[2] = V( "_postChg" ) ? VS( PARENT, "bChg" ) : VS( PARENT, "b" );// req payback
 v[3] = VL( "_w2avg", 1 );						// average firm wage
@@ -592,6 +593,9 @@ cur2 = cur3 = NULL;
 CYCLE( cur, "Broch" )							// use brochures to find supplier
 {
 	cur1 = PARENTS( SHOOKS( cur ) );			// pointer to supplier object
+
+	if ( k == 0 && GRANDPARENTS( cur1 ) != GRANDPARENT )// no intl trade?
+		continue;
 
 	// compare total machine unit cost (acquisition + operation for payback period)
 	v[5] = VS( cur1, "_p1" ) / v[1] + v[2] * v[3] / VS( cur1, "_Atau" );

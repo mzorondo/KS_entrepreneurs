@@ -192,6 +192,8 @@ Number of workers fired in capital-good sector
 Process required firing
 */
 
+VS( PARENT, "regChg" );							// ensure reg. regime has changed
+
 V( "retires1" );								// process retirements
 VS( CONSECL1, "retires2" );
 V( "quits1" );									// process quits
@@ -504,6 +506,20 @@ Notional productivity (bounded) rate of change in capital-good sector
 Used for wages adjustment only
 */
 RESULT( mov_avg_bound( THIS, "A1", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
+
+
+EQUATION( "ed1avg" )
+/*
+Average education level in capital-good sector
+*/
+
+v[1] = V( "L1" );								// ensure hiring is done
+
+v[2] = 0;										// schooling-years accumulator
+CYCLE( cur, "Wrk1" )
+	v[2] += VS( SHOOKS( cur ), "_ed" );			// go through all workers
+
+RESULT( v[1] > 0 ? v[2] * VS( LABSUPL1, "Lscale" ) / v[1] : CURRENT )
 
 
 EQUATION( "i1" )

@@ -319,55 +319,57 @@ Produces a labor market regime change at the time step defined in TregChg
 If TregChg is zero, there is no regime change
 Changed parameters:
 	Global:
-		flagSearchMode -> flagSearchModeChg
-		flagIndexMinWage -> flagIndexMinWageChg
-		flagHireSeq -> flagHireSeqChg
-		flagHireOrder1 -> flagHireOrder1Chg
-		flagFireOrder1 -> flagFireOrder1Chg
-		tr -> trChg
-		Lambda -> LambdaChg
-		muRes -> muResChg
-		tauB -> tauBchg
-		rT -> rTchg
-		Ts -> TsChg
-		phi -> phiChg
-		e0 -> e0Chg
-		mu20 -> mu20Chg
-		omega -> omegaPosChg
+		flagFireOrder1		-> flagFireOrder1Chg
+		flagHireOrder1		-> flagHireOrder1Chg
+		flagHireSeq 		-> flagHireSeqChg
+		flagIndexMinWage	-> flagIndexMinWageChg
+		flagSearchMode		-> flagSearchModeChg
+		flagTrade1 			-> flagTrade1Chg
+		tr		-> trChg
+		Lambda	-> LambdaChg
+		muRes	-> muResChg
+		rT		-> rTchg
+		tauB	-> tauBchg
+		Ts		-> TsChg
+		omega	-> omegaPreChg/omegaPosChg
+		phi		-> phiChg
+		e0		-> e0Chg
+		mu20	-> mu20Chg
 	Firm-specific:
-		flagHireOrder2 -> flagHireOrder2Chg
-		flagFireOrder2 -> flagFireOrder2Chg
-		flagFireRule -> flagFireRuleChg
-		flagWageOffer -> flagWageOfferChg
-		flagIndexWage -> flagIndexWageChg
-		b -> bChg
+		flagFireOrder2		-> flagFireOrder2Chg
+		flagFireRule		-> flagFireRuleChg
+		flagHireOrder2		-> flagHireOrder2Chg
+		flagIndexWage		-> flagIndexWageChg
+		flagWageOffer		-> flagWageOfferChg
+		b		-> bChg
 */
 
 if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
-	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
-	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
-	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
-	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
+	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
+	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
+	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
+	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
+	WRITE( "flagTrade1", V( "flagTrade1Chg" ) );
 	WRITE( "tr", V( "trChg" ) );
 	WRITES( FINSECL0, "Lambda", VS( FINSECL0, "LambdaChg" ) );
 	WRITES( FINSECL0, "muRes", VS( FINSECL0, "muResChg" ) );
-	WRITES( FINSECL0, "tauB", VS( FINSECL0, "tauBchg" ) );
 	WRITES( FINSECL0, "rT", VS( FINSECL0, "rTchg" ) );
+	WRITES( FINSECL0, "tauB", VS( FINSECL0, "tauBchg" ) );
 	WRITES( LABSUPL0, "Ts", VS( LABSUPL0, "TsChg" ) );
-	WRITES( LABSUPL0, "phi", VS( LABSUPL0, "phiChg" ) );
 	WRITES( LABSUPL0, "omega", VS( LABSUPL0, "omegaPosChg" ) );
+	WRITES( LABSUPL0, "phi", VS( LABSUPL0, "phiChg" ) );
 	WRITES( CONSECL0, "e0", VS( CONSECL0, "e0Chg" ) );
 	WRITES( CONSECL0, "mu20", VS( CONSECL0, "mu20Chg" ) );
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
-		WRITE( "flagHireOrder2", V( "flagHireOrder2Chg" ) );
 		WRITE( "flagFireOrder2", V( "flagFireOrder2Chg" ) );
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
-		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
+		WRITE( "flagHireOrder2", V( "flagHireOrder2Chg" ) );
 		WRITE( "flagIndexWage", V( "flagIndexWageChg" ) );
+		WRITE( "flagWageOffer", V( "flagWageOfferChg" ) );
 		WRITES( CONSECL0, "b", VS( CONSECL0, "bChg" ) );
 
 		CYCLES( CONSECL0, cur, "Firm2" )

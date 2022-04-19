@@ -353,6 +353,7 @@ Label Root
 			Var: entry1exit
 			Var: exit1
 			Var: dA1b
+			Var: ed1avg
 			Var: fires1
 			Var: hires1
 			Var: i1
@@ -680,6 +681,7 @@ Label Root
 				Var: age1avg
 				Var: age2avg
 				Var: dN
+				Var: ed2avg
 				Var: exit1fail
 				Var: exit2fail
 				Var: mu2avg
@@ -724,6 +726,7 @@ Label Root
 				Var: V2
 				Var: V3
 				Var: dw
+				Var: edAvg
 				Var: part
 				Var: w2avgLarg
 				Var: w2o1min
@@ -796,6 +799,7 @@ Label Root
 		Param: flagCons
 		Param: flagCreditRule
 		Param: flagEduc
+		Param: flagEducChg
 		Param: flagExpect
 		Param: flagFireOrder1
 		Param: flagFireOrder1Chg
@@ -812,7 +816,6 @@ Label Root
 		Param: flagHireOrder2Chg
 		Param: flagHireSeq
 		Param: flagHireSeqChg
-		Param: flagImit
 		Param: flagIndexMinWage
 		Param: flagIndexMinWageChg
 		Param: flagIndexWage
@@ -822,6 +825,8 @@ Label Root
 		Param: flagSearchMode
 		Param: flagSearchModeChg
 		Param: flagTax
+		Param: flagTrade1
+		Param: flagTrade1Chg
 		Param: flagWageOffer
 		Param: flagWageOfferChg
 		Param: flagWagePremium
@@ -897,51 +902,53 @@ Var: wCavgW 1 n + n n	0
 
 Object: Country C	2
 Param: flagAddWorkers 0 n + n n	0	0
-Param: flagAllFirmsChg 0 n + n n	0	0
+Param: flagAllFirmsChg 0 n + n n	1	1
 Param: flagCons 0 n + n n	2	2
 Param: flagCreditRule 0 n + n n	0	0
-Param: flagEduc 0 n + n n	1	1
+Param: flagEduc 0 n + n n	0	0
+Param: flagEducChg 0 n + n n	1	1
 Param: flagExpect 0 n + n n	0	0
 Param: flagFireOrder1 0 n + n n	4	4
-Param: flagFireOrder1Chg 0 n + n n	5	5
+Param: flagFireOrder1Chg 0 n + n n	4	4
 Param: flagFireOrder2 0 n + n n	4	4
-Param: flagFireOrder2Chg 0 n + n n	5	5
+Param: flagFireOrder2Chg 0 n + n n	4	4
 Param: flagFireRule 0 n + n n	3	3
-Param: flagFireRuleChg 0 n + n n	2	2
+Param: flagFireRuleChg 0 n + n n	3	3
 Param: flagFiscalRule 0 n + n n	0	0
 Param: flagGovExp 0 n + n n	3	3
 Param: flagHeterWage 0 n + n n	1	1
 Param: flagHireOrder1 0 n + n n	3	3
-Param: flagHireOrder1Chg 0 n + n n	6	6
+Param: flagHireOrder1Chg 0 n + n n	3	3
 Param: flagHireOrder2 0 n + n n	3	3
-Param: flagHireOrder2Chg 0 n + n n	6	6
+Param: flagHireOrder2Chg 0 n + n n	3	3
 Param: flagHireSeq 0 n + n n	3	3
-Param: flagHireSeqChg 0 n + n n	2	2
-Param: flagImit 0 n + n n	1	1
+Param: flagHireSeqChg 0 n + n n	3	3
 Param: flagIndexMinWage 0 n + n n	1	1
-Param: flagIndexMinWageChg 0 n + n n	0.99	0.99
+Param: flagIndexMinWageChg 0 n + n n	1	1
 Param: flagIndexWage 0 n + n n	1	1
-Param: flagIndexWageChg 0 n + n n	0	0
+Param: flagIndexWageChg 0 n + n n	1	1
 Param: flagLearn1 0 n + n n	2	2
 Param: flagSearchDisc 0 n + n n	0	0
 Param: flagSearchMode 0 n + n n	1	1
-Param: flagSearchModeChg 0 n + n n	0	0
+Param: flagSearchModeChg 0 n + n n	1	1
 Param: flagTax 0 n + n n	0	0
+Param: flagTrade1 0 n + n n	0	0
+Param: flagTrade1Chg 0 n + n n	2	2
 Param: flagWageOffer 0 n + n n	0	0
-Param: flagWageOfferChg 0 n + n n	1	1
+Param: flagWageOfferChg 0 n + n n	0	0
 Param: flagWagePremium 0 n + n n	1	1
 Param: flagWorkerLBU 0 n + n n	2	2
 Param: flagWorkerSkProd 0 n + n n	2	2
 Param: Crec 0 n + n n	0.2	0.2
 Param: IDcnt 0 n + n n	0	0
-Param: TregChg 0 n + n n	0	0
+Param: TregChg 0 n + n n	100	100
 Param: gG 0 n + n n	0.005	0.005
 Param: mLim 0 n + n n	1	1
 Param: mPer 0 n + n n	4	4
 Param: omicron 0 n + n n	0.5	0.5
 Param: stick 0 n + n n	1	1
 Param: tr 0 n + n n	0.15	0.15
-Param: trChg 0 n + n n	0.1	0.1
+Param: trChg 0 n + n n	0.15	0.15
 Param: x2inf 0 n + n n	-0.15	-0.15
 Param: x2sup 0 n + n n	0.15	0.15
 Var: A 4 s + n n	0	0	0	0	0	0	0	0
@@ -978,7 +985,7 @@ Param: DebRule 0 n + n n	0.6	0.6
 Param: DefPrule 0 n + n n	0.03	0.03
 Param: EqB0 0 n + n n	1	1
 Param: Lambda 0 n + n n	2	2
-Param: LambdaChg 0 n + n n	3	3
+Param: LambdaChg 0 n + n n	2	2
 Param: Lambda0 0 n + n n	1000	1000
 Param: PhiB 0 n + n n	0.5	0.5
 Param: Trule 0 n + n n	100	100
@@ -1081,21 +1088,21 @@ Param: Tc 0 n + n n	1	1
 Param: Tp 0 n + n n	0	0
 Param: Tr 0 n + n n	120	120
 Param: Ts 0 n + n n	0	0
-Param: TsChg 0 n + n n	4	4
+Param: TsChg 0 n + n n	0	0
 Param: alphaEd 0 n + n n	6.56	6.56
 Param: betaEd 0 n + n n	3.6	3.6
 Param: delta 0 n + n n	0	0
 Param: epsilon 0 n + n n	0.02	0.02
 Param: epsilonAd 0 n + n n	0.05	0.05
-Param: epsilonEd 0 n + n n	0.05	0.05
+Param: epsilonEd 0 n + n n	0.05	0.04
 Param: kappa 0 n + n n	1	1
 Param: lambda 0 n + n n	1	1
 Param: omega 0 n + n n	0	0
-Param: omegaPosChg 0 n + n n	5	5
-Param: omegaPreChg 0 n + n n	2	2
+Param: omegaPosChg 0 n + n n	0	0
+Param: omegaPreChg 0 n + n n	0	0
 Param: omegaU 0 n + n n	10	10
 Param: phi 1 n + n n	0.4	0.4
-Param: phiChg 0 n + n n	0.2	0.2
+Param: phiChg 0 n + n n	0.4	0.4
 Param: phi2 0 n + n n	0.25	0.25
 Param: phi3 0 n + n n	0.2	0.2
 Param: psi1 0 n + n n	0	0
@@ -1173,7 +1180,7 @@ Var: _wS 0 n + n n
 
 Object: Capital C	1	1
 Param: Deb10ratio 0 n + n n	1	1
-Param: F10 0 n + n n	20	20
+Param: F10 0 n + n n	10	10
 Param: F1max 0 n + n n	100	100
 Param: F1min 0 n + n n	1	1
 Param: L1rdMax 0 n + n n	0.2	0.2
@@ -1230,6 +1237,7 @@ Var: entry1 0 s + n n
 Var: entry1exit 0 s + n n
 Var: exit1 0 s + n n
 Var: dA1b 1 s + n n	0	0
+Var: ed1avg 1 s + n n	0	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
 Var: i1 0 s + n n
@@ -1394,7 +1402,7 @@ Var: entry2 0 s + n n
 Var: entry2exit 0 s + n n
 Var: exit2 0 s + n p
 Var: f2critChg 0 n + n n
-Var: f2posChg 0 s + n p
+Var: f2posChg 0 s + n n
 Var: fires2 0 s + n n
 Var: hires2 0 s + n n
 Var: i2 0 s + n n
@@ -1453,7 +1461,7 @@ Var: _JO23 0 n + n n
 Var: _K 1 n + n n	0	0
 Var: _Kd 0 n + n n
 Var: _Knom 0 n + n n
-Var: _L2 1 s + n n	0	0
+Var: _L2 1 n + n n	0	0
 Var: _L21 1 n + n n	0	0
 Var: _L22 1 n + n n	0	0
 Var: _L23 1 n + n n	0	0
@@ -1505,7 +1513,7 @@ Var: _w2avg 1 n + n N	0	0
 Var: _w2o1 1 n + n n	0	0
 Var: _w2o2 1 n + n n	0	0
 Var: _w2o3 1 n + n n	0	0
-Var: _w2realAvg 0 s + n n
+Var: _w2realAvg 0 n + n n
 
 Object: Broch N	1	1
 Param: __IDs 0 n + n n	0	0
@@ -1577,7 +1585,7 @@ Var: A2sdPreChg 0 s + n n
 Var: AtauAvg 0 s + n n
 Var: B2payers 0 s + n n
 Var: Bda 0 s + n n
-Var: Bfail 0 s + n p
+Var: Bfail 0 s + n n
 Var: BadDebAcc 0 s + n n
 Var: BtauAvg 0 s + n n
 Var: CD1 0 s + n n
@@ -1603,6 +1611,7 @@ Var: SId 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
 Var: dN 0 s + n n
+Var: ed2avg 0 s + n n
 Var: exit1fail 0 s + n n
 Var: exit2fail 0 s + n n
 Var: mu2avg 0 s + n p
@@ -1643,6 +1652,7 @@ Var: V1 0 s + n n
 Var: V2 0 s + n n
 Var: V3 0 s + n n
 Var: dw 0 s + n n
+Var: edAvg 0 s + n n
 Var: part 0 s + n n
 Var: w2avgLarg 0 n + n n
 Var: w2o1min 0 n + n n
@@ -1753,7 +1763,7 @@ Capital-good sector firm-specific regime change
 0 = only a fraction of new firms at t=TregChg change
 1 = all firms change at t=TregChg
 _INIT_
-All 1 instances equal to 0.
+All 2 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagCons
@@ -1777,9 +1787,9 @@ END_DESCRIPTION
 Parameter_flagEduc
 Worker education mode
 0 = homogeneous education, no goverment expenditure on education
-1 = heterogeneus education, distribution according to gevernmend expenditure
+1 = heterogeneus education, distribution according to gevernment expenditure
 _INIT_
-All 1 instances equal to 1
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagExpect
@@ -1811,7 +1821,7 @@ END_DESCRIPTION
 Parameter_flagFireOrder1Chg
 Firing order in capital-good sector after regime change
 _INIT_
-All 1 instances equal to 5.
+All 2 instances equal to 4
 END_DESCRIPTION
 
 Parameter_flagFireOrder2
@@ -1832,7 +1842,7 @@ END_DESCRIPTION
 Parameter_flagFireOrder2Chg
 Firing order in consumption-good sector after regime change
 _INIT_
-All 1 instances equal to 5.
+All 2 instances equal to 4
 END_DESCRIPTION
 
 Parameter_flagFireRule
@@ -1851,7 +1861,7 @@ END_DESCRIPTION
 Parameter_flagFireRuleChg
 Consumption-good sector firing rule operation after regime change
 _INIT_
-All 3 instances equal to 2.
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_flagFiscalRule
@@ -1902,7 +1912,7 @@ END_DESCRIPTION
 Parameter_flagHireOrder1Chg
 Hiring order in capital-good sector after regime change
 _INIT_
-All 1 instances equal to 6.
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_flagHireOrder2
@@ -1923,7 +1933,7 @@ END_DESCRIPTION
 Parameter_flagHireOrder2Chg
 Hiring order in consumption-good sector after regime change
 _INIT_
-All 1 instances equal to 6.
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_flagHireSeq
@@ -1939,15 +1949,7 @@ END_DESCRIPTION
 Parameter_flagHireSeqChg
 Consumption-good sector hiring sequence after regime change
 _INIT_
-All 1 instances equal to 2.
-END_DESCRIPTION
-
-Parameter_flagImit
-Capital-good sector technological imitation scope
-0 = only domestic firms can be imitated
-1 = firms in any country are (possibly) imitated
-_INIT_
-All 2 instances equal to 1
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_flagIndexMinWage
@@ -1961,7 +1963,7 @@ END_DESCRIPTION
 Parameter_flagIndexMinWageChg
 Minimum wage indexation after regime change
 _INIT_
-All 1 instances equal to 0.99.
+All 2 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagIndexWage
@@ -1976,7 +1978,7 @@ END_DESCRIPTION
 Parameter_flagIndexWageChg
 Wage indexation after regime change
 _INIT_
-All 1 instances equal to 0.
+All 2 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagLearn1
@@ -2010,7 +2012,7 @@ END_DESCRIPTION
 Parameter_flagSearchModeChg
 Job search mode after regime change
 _INIT_
-All 1 instances equal to 0.
+All 2 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagTax
@@ -2021,6 +2023,21 @@ Taxation
 2 = taxes on firm profits and worker and capitalist income
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagTrade1
+Capital-good international trade and imitation
+0 = only domestic trade of machines and imitation
+1 = international trade of machines but domestic imitation
+2 = international trade of machines and imitation
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagTrade1Chg
+Capital-good international trade and imitation after regime change
+_INIT_
+All 2 instances equal to 2
 END_DESCRIPTION
 
 Parameter_flagWageOffer
@@ -2034,7 +2051,7 @@ END_DESCRIPTION
 Parameter_flagWageOfferChg
 Wage offer mode after regime change
 _INIT_
-All 1 instances equal to 1.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagWagePremium
@@ -2084,7 +2101,7 @@ Regime change period (new policies introduction)
 If set to zero, there is no regime change
 (>=0)
 _INIT_
-All 1 instances equal to 0.
+All 2 instances equal to 100
 END_DESCRIPTION
 
 Parameter_gG
@@ -2133,7 +2150,7 @@ Parameter_trChg
 Tax rate after regime change
 (>=0)
 _INIT_
-All 1 instances equal to 0.1.
+All 2 instances equal to 0.15
 END_DESCRIPTION
 
 Parameter_x2inf
@@ -2339,7 +2356,7 @@ END_DESCRIPTION
 Parameter_LambdaChg
 Credit limit as a multiple of sales or net worth after regime change
 _INIT_
-All 1 instances equal to 3.
+All 2 instances equal to 2
 END_DESCRIPTION
 
 Parameter_Lambda0
@@ -2507,14 +2524,14 @@ Parameter_tauB
 Minimum bank capital adequacy rate
 (]0,1[)
 _INIT_
-All 1 instances equal to 0.08.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_tauBchg
 Minimum bank capital adequacy rate after regime change
 (]0,1[)
 _INIT_
-All 1 instances equal to 0.08.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_thetaBonds
@@ -2933,7 +2950,7 @@ Parameter_TsChg
 Number of past periods to define requested wage after regime change
 ([0,4], 0=no memory)
 _INIT_
-All 1 instances equal to 4.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_alphaEd
@@ -2974,7 +2991,7 @@ END_DESCRIPTION
 Parameter_epsilonEd
 epsilonEd = public education expenditure as share of GDP (>=0)
 _INIT_
-All 1 instances equal to 0.05
+All 2 instances increasing from 0.05 with step -0.01
 END_DESCRIPTION
 
 Parameter_kappa
@@ -3002,14 +3019,14 @@ Parameter_omegaPosChg
 Average number of job applications by employed worker in post-change-type firms after regime change
 (>0)
 _INIT_
-All 1 instances equal to 5.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_omegaPreChg
 Average number of job applications by employed worker in pre-change-type firms after regime change
 (>0)
 _INIT_
-All 1 instances equal to 2.
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_omegaU
@@ -3031,7 +3048,7 @@ Unemployment benefit as share of average nominal wage
  after regime change
 (>=0)
 _INIT_
-All 1 instances equal to 0.2.
+All 2 instances equal to 0.4
 END_DESCRIPTION
 
 Parameter_phi2
@@ -3109,7 +3126,7 @@ Parameter_tauEd
 Education level leverage on productivity
 (>0)
 _INIT_
-All 1 instances equal to 1
+All 2 instances equal to 1
 END_DESCRIPTION
 
 Parameter_tauG
@@ -3466,7 +3483,7 @@ Parameter_F10
 Initial number of firms in capital-good sector
 (1<=F1min<=F10<=F1max)
 _INIT_
-All 1 instances equal to 20.
+All 2 instances equal to 10
 END_DESCRIPTION
 
 Parameter_F1max
@@ -3791,6 +3808,12 @@ Variable_dA1b
 Labor productivity (bounded) rate of change in capital-good sector
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_ed1avg
+Average education level in capital-good sector
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Variable_fires1
@@ -5653,6 +5676,10 @@ Variable_dN
 Change in total inventories (real terms)
 END_DESCRIPTION
 
+Variable_ed2avg
+Average education level in consumption-good sector
+END_DESCRIPTION
+
 Variable_exit1fail
 Rate of exiting bankrupt firms in capital-good sector
 END_DESCRIPTION
@@ -5816,6 +5843,10 @@ END_DESCRIPTION
 
 Variable_dw
 Nominal wage growth rate
+END_DESCRIPTION
+
+Variable_edAvg
+Average education level
 END_DESCRIPTION
 
 Variable_part
@@ -6101,6 +6132,9 @@ Execute the current time-step for all existing countries
 V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
+	VS( cur, "regChg" );						// do regulatory regime change
+
+CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
 
 RESULT( T )
@@ -6116,7 +6150,7 @@ equation is supposedly unnecessary (but may produce slightly different results)
 */
 
 if ( V( "IDcnt" ) > 1 )							// countries other than first?
-	END_EQUATION( T );							// already triggered by first
+	END_EQUATION( T );							// likely triggered by first
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly

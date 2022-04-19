@@ -168,17 +168,36 @@ $\epsilon_{ed} \in [0, 1]$ is a parameter, and $Y_t$, the nominal GDP. To obtain
 
 To represent the effect of public expenditure on education, for each worker $\ell$ entering the labour market in $t$, the education level is draw from a beta distribution with the support proportionally adjusted to the (past) government expenditure:
 \begin{equation}
-	{ed}_\ell \sim 16 \thickspace \mathrm{beta} \left( g \alpha_{ed}, \beta_{ed} / g \right), \qquad g = \left( \frac{ \epsilon_{ed} }{ \epsilon_{ad} } \right)^{\vartheta_{ed}},
+	{ed}_\ell \sim 16 \thickspace \mathrm{beta} \left( g \, \alpha_{ed}, \beta_{ed} / g \right), \qquad
+	g = \left( \frac{ \epsilon_{ed} }{ \epsilon_{ad} } \right)^{\vartheta_{ed}},
+	\label{educDist}
 \end{equation}
 where $(\alpha_{ed}, \beta_{ed}) \in \mathbb{R}_+^2$ are parameters defining the beta PDF that proxy the educational attainment distribution of an advanced country ($g = 1$), mapped to the $[0, 16]$ support. $\vartheta_{ed} \in \mathbb{R}_+$, a parameter, is the sensitivity of the distribution shape when $\epsilon_{ed} \ne \epsilon_{ad}$.
 
-Worker $\ell$ (fixed) education level ${ed}_\ell$ affects productivity and, together with current (learning-by-doing) skills $s_{\ell,t}$, define her individual labour productivity:
+Country R\&D performance is influenced by the education expenditure, which modulates the probability of firm $i$ obtaining access to innovation ($\theta_{i,t}^{in}$) and to imitation ($\theta_{i,t}^{im}$) in $t$:
 \begin{equation}
-	A_{\ell,t} = \log \left( 1 + \tau_{ed} {ed}_\ell \right) \frac{s_{\ell,t}}{\bar{s}_t} A_i^\tau,
-\label{prod}
+	\theta_{i,t}^{in} = 1 - e^{ -\zeta_1 \, g \, IN_{i,t}' },
+	\label{innoProb}
 \end{equation}
-being $\tau_{ed} \in \mathbb{R}_+^*$ an education-leverage parameter, $\bar{s}_t$ the average overall skill level, and $A_i^\tau$ the standard notional productivity of the specific machinery vintage in whose operation the worker is involved (see Appendix A for details).
+\begin{equation}
+	\theta_{i,t}^{im} = 1 - e^{ -\zeta_2 \, g \, IM_{i,t}' }.
+	\label{imiProb}
+\end{equation}
+$(\zeta_1, \zeta_2) \in \mathbb{R}_+^2$ are parameters, and $(IN_{i,t}', IM_{i,t}')$ are the standardized share of workers allocated to innovative (Eq. \ref{innoL}) and imitative (Eq. \ref{imiL}) R\&D activities, respectively. The innovation and imitation processes are detailed in Appendix A.
 
+Worker $\ell$ individual (fixed) education level ${ed}_\ell$ drives consumption-good firm productivity and, together with current (learning-by-doing) skills $s_{\ell,t}$, define her individual labour productivity:
+\begin{equation}
+	A_{\ell,t} = \frac{s_{\ell,t}}{\bar{s}_t} A_i^\tau \left( \frac{ {ed}_\ell }{ {\overline{ed}_{ad}} } \right)^{\tau_{ed}},
+	\label{prod2}
+\end{equation}
+being $\bar{s}_t$ is the average overall skill level, and $A_i^\tau$, the standard notional productivity of the specific machinery vintage in whose operation the worker is involved (see Appendix A for details). $\tau_{ed} \in \mathbb{R}_+$ a scaling parameter defining the effect intensity of a deviation from the expected education level of an advanced country $\overline{ed}_{ad} = 16 \, \alpha_{ed} / \left( \alpha_{ed} + \beta_{ed} \right)$, as defined in Eq. \ref{educDist}.
+
+Capital-good sector productivity is affected by labour force education as well:
+\begin{equation}
+	B_{i,t} = B_i^\tau \left( \frac{ {ed}_{t-1}^1 }{ {\overline{ed}_{ad}} } \right)^{\tau_{ed}},
+	\label{prod1}
+\end{equation}
+where $B_{i,t}$ is the effective labour productivity of firm $i$ to produce machines at time $t$, $B_i^\tau$ is the notional labour productivity to produce the current machine vintage (see Appendix A), and ${ed}_t^1$, the average education level of workers in capital-good sector.
 
 \subsection{Labour search-and-match dynamics}
 
@@ -254,7 +273,18 @@ where $c_{i,t}^2$ is the unit cost of a (client) consumption-good firm when usin
 \begin{equation}
 	p_{i,t}^1 = \dfrac{ \left( 1 + \mu_1 \right) \bar{w}_{i,t}^1 }{ m_1 B_i^\tau }.
 \end{equation}
-$A_i^\tau$ is the machine labour productivity when producing consumption-goods, and $B_i^\tau$ is the labour productivity of firm $i$ when building the machine. $\tau$ represents the best technology known by firm $i$ at time $t$. $\bar{w}_t^{2w}$ is the world average wage at the consumption sector, and $\bar{w}_{i,t}^1$ is the average wage at firm $i$. $\mu_1 \in \mathbb{R}_+$ is the mark-up of capital-good firms, and $m_1 \in \mathbb{R}_+$, the capital productivity, both parameters (see Appendix A for details).
+$A_i^\tau$ is the machine labour productivity when producing consumption-goods, and $B_i^\tau$ is the labour productivity of firm $i$ when building the machine. $\tau$ represents the best technology known by firm $i$ at time $t$. $\bar{w}_t^{2w}$ is the world average wage at the consumption sector, and $\bar{w}_{i,t}^1$ is the average wage at firm $i$. $\mu_1 \in \mathbb{R}_+$ is the mark-up of capital-good firms, and $m_1 \in \mathbb{R}_+$, the capital productivity, both parameters.
+
+Once firm $i$ succeeds on imitating foreign firm $h$, the different education expenditures between the host countries imply in distinct absorptive capacities:
+\begin{equation}
+	A_{i,t}^{im} = \frac{ g_i }{ g_h } A_{h,t-1},
+	\label{imiProdA}
+\end{equation}
+\begin{equation}
+	B_{i,t}^{im} = \frac{ g_i }{ g_h } B_{h,t-1}.
+	\label{imiProdB}
+\end{equation}
+$(A_{i,t}^{im}, B_{i,t}^{im})$ are the productivities achieved by firm $i$ when imitating firm $h$  machines defined by $(A_{h,t-1}, B_{h,t-1})$. $( g_i, g_h )$ are the adjusted relative government expenditures $g$ of the countries where firms $i$ and $h$ are established, as defined in Eq. \ref{educDist}. See Appendix A for details on the imitation process.
 
 \bigskip
 
@@ -314,16 +344,14 @@ R\&D activity is performed by workers devoted to this activity, whose demand is:
 Firms split their R\&D workers $L_{i,t}^{RD}$ between innovation (${IN}_{i,t}$) and imitation (${IM}_{i,t}$) activities according to the parameter $\xi \in [0,1]$:
 \begin{equation}
 	IN_{i,t} = \xi L_{i,t}^{RD},
+	\label{innoL}
 \end{equation}
 \begin{equation}
 	IM_{i,t} = ( 1 - \xi ) L_{i,t}^{RD}.
+	\label{imiL}
 \end{equation}
 
-In-firm, incremental innovation is a two-step process. The first determines whether a firm obtains or not access to an innovation — irrespectively of whether it will ultimately be a success or a failure — through a draw from a Bernoulli distribution with mean:
-\begin{equation}
-	\theta_{i,t}^{in} = 1 - e^{ -\zeta_1 IN_{i,t}' },
-\end{equation}
-with parameter $\zeta_1 \in [0,1]$, and $IN_{i,t}'$ the normalized share of R\&D workers dedicated to innovation. If a firm innovates, it may draw a new machine-embodying technology $(A_{i,t}^{in},B_{i,t}^{in})$ according to:
+In-firm, incremental innovation is a two-step process. The first determines whether a firm obtains or not access to an innovation — irrespectively of whether it will ultimately be a success or a failure — through a draw from a Bernoulli distribution with mean $\theta_{i,t}^{in}$ (Eq. \ref{innoProb}). If a firm innovates, it may draw a new machine-embodying technology $(A_{i,t}^{in}, B_{i,t}^{in})$ according to:
 \begin{equation}
 	A_{i,t}^{in} = A_{i,t} \left( 1 + x_{i,t}^A \right),
 \end{equation}
@@ -332,21 +360,17 @@ with parameter $\zeta_1 \in [0,1]$, and $IN_{i,t}'$ the normalized share of R\&D
 \end{equation}
 where $x_{i,t}^A$ and $x_{i,t}^B$ are two independent draws from a $\mathrm{beta}{(\alpha_1,\beta_1)}$ distribution, $(\alpha_1,\beta_1) \in \mathbb{R}^2_+$ over the fixed support $[\munderbar{x}_1,\bar{x}_1] \subset \mathbb{R}$.
 
-Imitation also follows a two-step procedure. As before, the access to imitation come from sampling a Bernoulli with mean:
-\begin{equation}
-	\theta_{i,t}^{im} = 1 - e^{ -\zeta_2 IM_{i,t}' },
-\end{equation}
-being parameter $\zeta_2 \in [0,1]$, and $IM_{i,t}'$ the normalized share of imitative R\&D workers. Firms accessing the second stage may copy technology $(A_i^{im},B_i^{im})$ more likely from technology-closer competitors, and select the machine to produce using the rule:
+Imitation also follows a two-step procedure. As before, the access to imitation come from sampling a Bernoulli with mean $\theta_{i,t}^{im}$ (Eq. \ref{imiProb}). Firms accessing the second stage may copy technology $(A_i^{im},B_i^{im})$ more likely from technology-closer competitors, and select the machine to produce using the rule:
 \begin{equation}
 	\min \left[ p_{i,t}^m + bc_{A_{i,t}^m}^m \right], \quad m = \tau, g, in, im,
 \end{equation}
 where $b \in \mathbb{R}_+$ is a payback parameter used by firms' clients (see below).
 
-Firms in consumption-good sector do not conduct R\&D. Instead, they access new technologies incorporating machines to their existing capital stock $\Xi_{j,t}$. The firm effective, machine-level labour productivity $A_{j,t}$ results from both machine (single-stage) notional productivity $A_i^\tau$ and worker skills $s_{\ell,t}$, as described later, and is computed as:
+Firms in consumption-good sector do not conduct R\&D. Instead, they access new technologies incorporating machines to their existing capital stock $\Xi_{j,t}$. The firm effective, machine-level labour productivity $A_{j,t}$ results from both machine (single-stage) notional productivity $A_i^\tau$, and worker skills $s_{\ell,t}$ and education $ed_\ell$, as described previously, and is computed as:
 \begin{equation}
 	A_{j,t} = \frac{1}{L_{j,t}} \sum_{\ell \in \{L_{j,t}\}} A_{\ell,t},
 \end{equation}
-where, $L_{j,t}$ is the number of workers at firm $j$, and $\{L_{j,t}\}$ is the set of these workers. $A_{\ell,t}$ is worker $\ell$ productivity. $A_{j,t}$ and $A_{\ell,t}$ are machine-level labour productivities. So, if the mean wage paid by $j$ is $w_{j,t}$, the average unit cost is given by:
+where, $L_{j,t}$ is the number of workers at firm $j$, and $\{L_{j,t}\}$ is the set of these workers. $A_{\ell,t}$ is worker $\ell$ productivity (Eq. \ref{prod2}). $A_{j,t}$ and $A_{\ell,t}$ are machine-level labour productivities. So, if the mean wage paid by $j$ is $w_{j,t}$, the average unit cost is given by:
 \begin{equation}
 	c_{j,t} = \frac{ w_{j,t} }{ m_2 A_{j,t} }.
 \end{equation}
@@ -664,7 +688,7 @@ $L^S$ 							& Number of workers 									& $2.5 10^5$		& $1.3 10^5$	& $5.0 10^5
 $\Lambda_{0}$					& Prudential limit on debt (initial fixed floor)		& 1000				& 500			& 2000			& 					& 					& 	 \\
 $B$								& Number of banks										& 10				& 5				& 15			& 					& 					& 	 \\
 $NW^b_0$						& Multiple on minimum initial net wealth of banks		& 10				& 1				& 100				& 					& 					& 	 \\
-$(F^1_0,F^2_0)$					& Initial number of capital/consumption-good firms		& (20,50)			& (10,20)		& (40,200)		& (,)				& (,)				& (,) \\
+$(F^1_0,F^2_0)$					& Initial number of capital/consumption-good firms		& (10,50)			& (5,20)		& (20,200)		& (,)				& (,)				& (,) \\
 $(NW^1_0,NW^2_0)$ 				& Multiple on initial net wealth for capital/consumption	& (1,2)				& (0,0)		& (10,10)			& (,)				& (,)				& (,) \\
 \bottomrule
 \end{tabular}

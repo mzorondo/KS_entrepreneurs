@@ -277,7 +277,7 @@ vintMapT *vint = & EXTS( PARENT, countryE ).vintProd;// vintage map
 vintMapT::iterator itm;
 
 // remove unused vintages from the map
-for( itm = vint->begin( ); T0( itm->first ) < ( ullongT ) h && 
+for( itm = vint->begin( ); T0( itm->first ) < ( ullongT ) h &&
 						   itm != vint->end( ); ++itm );
 
 vint->erase( vint->begin( ), itm );

@@ -353,6 +353,7 @@ Label Root
 			Var: entry1exit
 			Var: exit1
 			Var: dA1b
+			Var: ed1avg
 			Var: fires1
 			Var: hires1
 			Var: i1
@@ -680,6 +681,7 @@ Label Root
 				Var: age1avg
 				Var: age2avg
 				Var: dN
+				Var: ed2avg
 				Var: exit1fail
 				Var: exit2fail
 				Var: mu2avg
@@ -724,6 +726,7 @@ Label Root
 				Var: V2
 				Var: V3
 				Var: dw
+				Var: edAvg
 				Var: part
 				Var: w2avgLarg
 				Var: w2o1min
@@ -812,7 +815,6 @@ Label Root
 		Param: flagHireOrder2Chg
 		Param: flagHireSeq
 		Param: flagHireSeqChg
-		Param: flagImit
 		Param: flagIndexMinWage
 		Param: flagIndexMinWageChg
 		Param: flagIndexWage
@@ -822,6 +824,8 @@ Label Root
 		Param: flagSearchMode
 		Param: flagSearchModeChg
 		Param: flagTax
+		Param: flagTrade1
+		Param: flagTrade1Chg
 		Param: flagWageOffer
 		Param: flagWageOfferChg
 		Param: flagWagePremium
@@ -917,7 +921,6 @@ Param: flagHireOrder2 0 n + n n	3
 Param: flagHireOrder2Chg 0 n + n n	3
 Param: flagHireSeq 0 n + n n	1
 Param: flagHireSeqChg 0 n + n n	1
-Param: flagImit 0 n + n n	1
 Param: flagIndexMinWage 0 n + n n	1
 Param: flagIndexMinWageChg 0 n + n n	1
 Param: flagIndexWage 0 n + n n	1
@@ -927,6 +930,8 @@ Param: flagSearchDisc 0 n + n n	0
 Param: flagSearchMode 0 n + n n	1
 Param: flagSearchModeChg 0 n + n n	1
 Param: flagTax 0 n + n n	0
+Param: flagTrade1 0 n + n n	0
+Param: flagTrade1Chg 0 n + n n	0
 Param: flagWageOffer 0 n + n n	0
 Param: flagWageOfferChg 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
@@ -1230,6 +1235,7 @@ Var: entry1 0 s + n n
 Var: entry1exit 0 s + n n
 Var: exit1 0 s + n n
 Var: dA1b 1 s + n n	0
+Var: ed1avg 1 s + n n	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
 Var: i1 0 s + n n
@@ -1603,6 +1609,7 @@ Var: SId 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
 Var: dN 0 s + n n
+Var: ed2avg 0 s + n n
 Var: exit1fail 0 s + n n
 Var: exit2fail 0 s + n n
 Var: mu2avg 0 s + n p
@@ -1643,6 +1650,7 @@ Var: V1 0 s + n n
 Var: V2 0 s + n n
 Var: V3 0 s + n n
 Var: dw 0 s + n n
+Var: edAvg 0 s + n n
 Var: part 0 s + n n
 Var: w2avgLarg 0 n + n n
 Var: w2o1min 0 n + n n
@@ -1777,7 +1785,7 @@ END_DESCRIPTION
 Parameter_flagEduc
 Worker education mode
 0 = homogeneous education, no goverment expenditure on education
-1 = heterogeneus education, distribution according to gevernmend expenditure
+1 = heterogeneus education, distribution according to gevernment expenditure
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -1942,14 +1950,6 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
-Parameter_flagImit
-Capital-good sector technological imitation scope
-0 = only domestic firms can be imitated
-1 = firms in any country are (possibly) imitated
-_INIT_
-All 1 instances equal to 1
-END_DESCRIPTION
-
 Parameter_flagIndexMinWage
 Minimum wage indexation
 0 = no minimum wage adjustment
@@ -2021,6 +2021,21 @@ Taxation
 2 = taxes on firm profits and worker and capitalist income
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_flagTrade1
+Capital-good international trade and imitation
+0 = only domestic trade of machines and imitation
+1 = international trade of machines but domestic imitation
+2 = international trade of machines and imitation
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagTrade1Chg
+Capital-good international trade and imitation after regime change
+_INIT_
+All 2 instances equal to 2
 END_DESCRIPTION
 
 Parameter_flagWageOffer
@@ -3791,6 +3806,12 @@ Variable_dA1b
 Labor productivity (bounded) rate of change in capital-good sector
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_ed1avg
+Average education level in capital-good sector
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Variable_fires1
@@ -5653,6 +5674,10 @@ Variable_dN
 Change in total inventories (real terms)
 END_DESCRIPTION
 
+Variable_ed2avg
+Average education level in consumption-good sector
+END_DESCRIPTION
+
 Variable_exit1fail
 Rate of exiting bankrupt firms in capital-good sector
 END_DESCRIPTION
@@ -5816,6 +5841,10 @@ END_DESCRIPTION
 
 Variable_dw
 Nominal wage growth rate
+END_DESCRIPTION
+
+Variable_edAvg
+Average education level
 END_DESCRIPTION
 
 Variable_part
@@ -6012,8 +6041,9 @@ EQ_FILE
 // disable/enable full logging (FASTMODE=0/1/2)
 #define FASTMODE 0
 
-// do not initialize and check LSD pointers
-//#define NO_POINTER_INIT
+// do not initialize and check LSD pointers (comment for debugging!)
+#define NO_POINTER_INIT
+#define NO_POINTER_CHECK
 
 
 /*======================== ADDITIONAL CODE TO INCLUDE ========================*/
@@ -6100,6 +6130,9 @@ Execute the current time-step for all existing countries
 V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
+	VS( cur, "regChg" );						// do regulatory regime change
+
+CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
 
 RESULT( T )
@@ -6115,7 +6148,7 @@ equation is supposedly unnecessary (but may produce slightly different results)
 */
 
 if ( V( "IDcnt" ) > 1 )							// countries other than first?
-	END_EQUATION( T );							// already triggered by first
+	END_EQUATION( T );							// likely triggered by first
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly

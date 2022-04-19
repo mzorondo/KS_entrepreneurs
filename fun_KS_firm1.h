@@ -16,7 +16,7 @@ Labor productivity of new vintage of machine when employed for production
 Also updates '_Btau'
 */
 
-double Ainn, Binn, Aimi, Bimi, cImi, cInn, c2avg, pImi, pInn, p1avg;
+double Ainn, Binn, Aimi, Bimi, cImi, cInn, c2avg, g, pImi, pInn, p1avg;
 
 double Atau = CURRENT;							// previous period productivity
 double Btau = VL( "_Btau", 1 );
@@ -27,10 +27,10 @@ double mu1 = VS( PARENT, "mu1" );				// mark-up in sector 1
 double pTau = VL( "_p1", 1 );					// current price w/ exist. tech.
 double w1avg = VLS( PARENT, "w1avg", 1 );		// current domestic wage in s. 1
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
-int flagImit = VS( GRANDPARENT, "flagImit" );	// imitation setting
-	
-double w2avg = flagImit != 0 ? VLS( WORLDL2, "wCavgW", 1 ) : 
-							   VLS( CONSECL2, "w2avg", 1 );// avg. wage in s. 2
+int flagTrade1 = VS( GRANDPARENT, "flagTrade1" );// international trade setting
+
+double w2avg = flagTrade1 > 1 ? VLS( WORLDL2, "wCavgW", 1 ) :
+								VLS( CONSECL2, "w2avg", 1 );// avg. wage in s. 2
 
 double cTau = w2avg / Atau;					// cur. op. cost. w/ exist. tech.
 cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
@@ -38,8 +38,14 @@ cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
 // normalized workers on R&D of the firm
 double L1rdN = VL( "_L1rd", 1 ) * VS( LABSUPL2, "Ls0" ) / VLS( LABSUPL2, "Ls", 1 );
 
+if ( VS( GRANDPARENT, "flagEduc" ) == 0 )
+	g = 1;
+else
+	g = pow( VS( LABSUPL2, "epsilonEd" ) / VS( LABSUPL2, "epsilonAd" ),
+			 VS( LABSUPL2, "varthetaEd" ) );	// gov. educ. expenditure effect
+
 // innovation process (success probability)
-v[1] = 1 - exp( - VS( PARENT, "zeta1" ) * xi * L1rdN );
+v[1] = 1 - exp( - VS( PARENT, "zeta1" ) * g * xi * L1rdN );
 
 if ( bernoulli( v[1] ) )						// innovation succeeded?
 {
@@ -60,11 +66,11 @@ if ( bernoulli( v[1] ) )						// innovation succeeded?
 }
 
 // imitation process (success probability)
-v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * ( 1 - xi ) * L1rdN );
+v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * g * ( 1 - xi ) * L1rdN );
 
 if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 {
-	if ( flagImit != 0 )						// international imitation?
+	if ( flagTrade1 > 1 )						// international imitation?
 	{
 		c2avg = VLS( WORLDL2, "cCw", 1 );		// world machine operating cost
 		p1avg = VLS( WORLDL2, "pKavgW", 1 );	// average world machine price
@@ -83,7 +89,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	// look for firms in the capital sector of all countries
 	v[3] = i = 0;								// inverse distance/firm accum.
 	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
-		if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
+		if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
 			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 			{
 				if ( cur == THIS )
@@ -106,7 +112,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	{
 		v[5] = i = 0;							// probabilities/firm accum.
 		CYCLES( WORLDL2, cur1, "Country" )		// 2nd run: cumulative imi. prob.
-			if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
+			if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
 			{
 				CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 				{
@@ -124,7 +130,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 		{
 			h = 0;
 			CYCLES( WORLDL2, cur1, "Country" )	// 3rd run: find drawn country
-				if ( flagImit != 0 || cur1 == GRANDPARENT )// consider country?
+				if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
 					if ( j < firmEnd[ ++h ] )	// firm in this country?
 					{
 						cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",
@@ -132,8 +138,12 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 						break;
 					}
 
-			Aimi = VLS( cur, "_Atau", 1 );		// get imitated firm productivities
-			Bimi = VLS( cur, "_Btau", 1 );
+			v[5] = pow( VS( LABSUPL2, "epsilonEd" ) /
+							 VS( SEARCHS( cur1, "Labor" ), "epsilonEd" ),
+						VS( LABSUPL2, "varthetaEd" ) );
+
+			Aimi = v[5] * VLS( cur, "_Atau", 1 );// get imitated firm productivities
+			Bimi = v[5] * VLS( cur, "_Btau", 1 );
 
 			// price and operating cost of new machine
 			pImi = ( 1 + mu1 ) * w1avg / Bimi / m1;
@@ -220,14 +230,18 @@ Number of new client firms in the period.
 Also creates the client-supplier connecting objects.
 */
 
-v[1] = 0;										// world number sector 1 firms
 firmMapT firms, *firmsC;						// firm lists (world/country)
+
+i = VS( GRANDPARENT, "flagTrade1" );			// international trade mode
+v[1] = 0;										// world number sector 1 firms
+
 CYCLES( PARENTS( GRANDPARENT ), cur, "Country" )// search all countries
-{
-	v[1] += VS( V_EXTS( cur, countryE, capSec ), "F1" );// country s.1 firm #
-	firmsC = & V_EXTS( cur, countryE, firm2map );// country's s.2 firms
-	firms.insert( firmsC->begin( ), firmsC->end( ) );// add to world list
-}
+	if ( i > 0 || cur == GRANDPARENT )			// international trade?
+	{
+		v[1] += VS( V_EXTS( cur, countryE, capSec ), "F1" );// country s.1 firm #
+		firmsC = & V_EXTS( cur, countryE, firm2map );// country's s.2 firms
+		firms.insert( firmsC->begin( ), firmsC->end( ) );// add to world list
+	}
 
 k = firms.size( );								// number firms in all sectors 2
 h = V( "_HC" );									// number of historical clients
@@ -510,7 +524,7 @@ CYCLE( cur, "Cli" )
 	VS( PARENTS( SHOOKS( cur ) ), "_K" );		// ensure machines are accounted
 
 	// look for orders in this period, from clients in different country
-	if ( VS( cur, "__tOrd" ) == T && 
+	if ( VS( cur, "__tOrd" ) == T &&
 		 ID_CNT( VS( cur, "__IDc" ) ) != ( ullongT ) k )
 		v[0] += VS( cur, "__nOrd" ) - VS( cur, "__nCan" );// delivered orders
 }
@@ -523,8 +537,21 @@ EQUATION( "_c1" )
 Unit cost of production (1 machine) of firm in capital-good sector.
 Use sectoral average (pool of sector 1 workers).
 */
+
 V( "_Atau" );									// ensure innovation process ok
-RESULT( VLS( PARENT, "w1avg", 1 ) / ( V( "_Btau" ) * VS( PARENT, "m1" ) ) )
+
+v[1] = VLS( PARENT, "ed1avg", 1 );				// average education in sector 1
+
+if ( v[1] == 0 || VS( GRANDPARENT, "flagEduc" ) == 0 )
+	v[2] = 1;
+else
+{
+	v[3] = VS( LABSUPL2, "alphaEd" );
+	v[2] = pow( v[1] / ( 16 * v[3] / ( v[3] + VS( LABSUPL2, "betaEd" ) ) ),
+				VS( LABSUPL2, "tauEd" ) );
+}
+
+RESULT( VLS( PARENT, "w1avg", 1 ) / ( v[2] * V( "_Btau" ) * VS( PARENT, "m1" ) ) )
 
 
 EQUATION( "_f1" )

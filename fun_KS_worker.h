@@ -161,8 +161,22 @@ EQUATION( "_edS" )
 /*
 Worker compounded education and skills effect on productivity
 */
-RESULT( VS( GRANDPARENT, "flagEduc" ) > 0 ?
-		log( 1 + VS( PARENT, "tauEd" ) * V( "_ed" ) ) * V( "_s" ) : V( "_s" ) )
+
+if ( VS( GRANDPARENT, "flagEduc" ) == 0 )
+	END_EQUATION( V( "_s" ) );
+
+v[1] = V( "_ed" );
+
+if ( v[1] == 0 )
+	v[0] = V( "_s" );
+else
+{
+	v[2] = VS( PARENT, "alphaEd" );
+	v[0] = pow( v[1] / ( 16 * v[2] / ( v[2] + VS( PARENT, "betaEd" ) ) ),
+				VS( PARENT, "tauEd" ) ) * V( "_s" );
+}
+
+RESULT( v[0] )
 
 
 EQUATION( "_s" )

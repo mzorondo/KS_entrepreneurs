@@ -62,7 +62,7 @@ Cent_wage-Benchmark_v1.lsd = centralized wage, no worker/firm skills, homogeneou
 
 Cent_wage-Baseline_v2.lsd = centralized wage, no worker/firm skills, homogeneous consumption-good, regular financial market (10 banks, variable interest rates, bank credit limits, monetary policy), fixed number of firms, no regulatory shock, close to configuration in 2015 paper (v0.2.1)
 
-Educ-Ten_skills-Free_entry-Bas_fin.lsd = two countries, worker education and tenure skills, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, regulatory shock at t=200 with pre/post-change firms competing
+Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=laggard), worker education and tenure skills, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, international trade introduced at t=100
 
 No-skills-Fix_entry-No_fin.lsd = no worker/firm skills, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), fixed number of firms, no regulatory shock, close to configuration in 2017 paper model (Fordist regime)
 
@@ -117,30 +117,31 @@ t = regime change in time t
 		  
 Global changes (see affected flags and parameters below)
 --------------
-flagSearchMode -> flagSearchModeChg
-flagIndexMinWage -> flagIndexMinWageChg
-flagHireSeq -> flagHireSeqChg
-flagHireOrder1 -> flagHireOrder1Chg
-flagFireOrder1 -> flagFireOrder1Chg
-Lambda -> LambdaChg		(max credit multiple)
-muRes -> muResChg		(markup for bank reserves interest)
-tauB -> tauBchg			(bank max equity to loans ratio)
-rT -> rTchg				(target interest rate)
-tr -> trChg				(tax rate)
-e0 -> e0Chg				("animal spirits" in [0, 1])
-mu20 -> mu20Chg			(initial consumption-good firm mark-up)
-omega -> omegaPreChg/omegaPostChg	(number of firms employed workers queue for jobs)
-phi -> phiChg			(unemployment benefit target as fraction of average wage)
-Ts -> TsChg				(wage memory in periods)
+flagFireOrder1		-> flagFireOrder1Chg
+flagHireOrder1		-> flagHireOrder1Chg
+flagHireSeq			-> flagHireSeqChg
+flagIndexMinWage	-> flagIndexMinWageChg
+flagSearchMode		-> flagSearchModeChg
+flagTrade1 			-> flagTrade1Chg
+tr		-> trChg					(tax rate)
+Lambda	-> LambdaChg				(max credit multiple)
+muRes	-> muResChg					(markup for bank reserves interest)
+rT		-> rTchg					(target interest rate)
+tauB	-> tauBchg					(bank max equity to loans ratio)
+Ts		-> TsChg					(wage memory in periods)
+omega	-> omegaPreChg/omegaPostChg	(number of firms employed workers queue for jobs)
+phi		-> phiChg					(unemployment benefit target as fraction of average wage)
+e0		-> e0Chg					("animal spirits" in [0, 1])
+mu20	-> mu20Chg					(initial consumption-good firm mark-up)
 
 Firm-specific changes (pre-change firms are not updated if flagAllFirmsChg=0)
 ---------------------
-flagHireOrder2 -> flagHireOrder2Chg
-flagFireOrder2 -> flagFireOrder2Chg
-flagFireRule -> flagFireRuleChg
-flagWageOffer -> flagWageOfferChg
-flagIndexWage -> flagIndexWageChg
-b -> bChg				(machine pay-back period)
+flagFireOrder2		-> flagFireOrder2Chg
+flagFireRule		-> flagFireRuleChg
+flagHireOrder2		-> flagHireOrder2Chg
+flagIndexWage		-> flagIndexWageChg
+flagWageOffer		-> flagWageOfferChg
+b		-> bChg						(machine pay-back period)
 
 
 Model control flags
@@ -179,6 +180,12 @@ Government fiscal rule (parameter flagFiscalRule)
 2 = soft balanced budget rule with maximum deficit on GDP (only if GDP growing)
 3 = balanced budget rule with maximum debt and deficit on GDP
 4 = soft balanced budget rule with maximum debt and deficit on GDP (only if GDP growing)
+
+Capital-good international trade and imitation (parameter flagTrade1)
+----------------------------------------------
+0 = only domestic trade of machines and technological imitation
+1 = international trade of machines but only domestic technological imitation
+2 = international trade of machines and technological imitation
 
 Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 -----------------------------------------------
@@ -279,7 +286,7 @@ Minimum wage indexation (parameter flagIndexMinWage)
 Worker education mode (parameter flagEduc)
 ---------------------
 0 = homogeneous education, no goverment expenditure on education
-1 = heterogeneus education, distribution according to gevernmend expenditure
+1 = heterogeneus education, distribution according to gevernment expenditure
 
 Worker-level learning in capital-good sector (parameter flagLearn1)
 --------------------------------------------

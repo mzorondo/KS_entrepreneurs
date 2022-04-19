@@ -104,6 +104,9 @@ Execute the current time-step for all existing countries
 V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
+	VS( cur, "regChg" );						// do regulatory regime change
+
+CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
 
 RESULT( T )
@@ -119,7 +122,7 @@ equation is supposedly unnecessary (but may produce slightly different results)
 */
 
 if ( V( "IDcnt" ) > 1 )							// countries other than first?
-	END_EQUATION( T );							// already triggered by first
+	END_EQUATION( T );							// likely triggered by first
 
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly
