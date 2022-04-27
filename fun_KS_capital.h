@@ -314,7 +314,7 @@ EQUATION( "A1" )
 Labor productivity of capital-good sector
 */
 V( "PPI" );										// ensure m.s. are updated
-RESULT( V( "Q1e" ) > 0 ? WHTAVE( "_Btau", "_f1" ) : CURRENT )
+RESULT( WHTAVE( "_Btau", "_f1" ) )
 
 
 EQUATION( "D1" )
@@ -563,7 +563,7 @@ EQUATION( "p1avg" )
 Weighted average price charged in capital-good sector
 */
 v[1] = V( "Q1e" );
-RESULT( v[1] > 0 ? WHTAVE( "_p1", "_Q1e" ) / v[1] : CURRENT )
+RESULT( v[1] > 0 ? WHTAVE( "_p1", "_Q1e" ) / v[1] : AVE( "_p1" ) )
 
 
 EQUATION( "quits1" )

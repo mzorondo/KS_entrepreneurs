@@ -242,10 +242,42 @@ object *send_brochure( object *suppl, object *client )
 
 object *set_supplier( object *firm )
 {
-	object *broch, *suppl,
-		   *cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
+	int i, F1w;
+	double _p1;
+	object *broch, *cnt, *suppl;
 
-	suppl = RNDDRAWS( cap, "Firm1", "_Atau" );	// draw capital supplier
+	if ( VS( GRANDPARENTS( firm ), "flagTrade1" ) > 0 )// int'l machine trade?
+	{
+		object *cheap, *wrld = PARENTS( GRANDPARENTS( firm ) );
+		double pKavgW = VLS( wrld, "pKavgW", 1 );// world average machine price
+
+		F1w = 0;
+		CYCLES( wrld, cnt, "Country" )			// find total suppliers in world
+			F1w += SUMS( V_EXTS( cnt, countryE, capSec ), "F1" );
+
+		for ( i = 0, cheap = suppl = NULL; i < F1w && suppl == NULL; ++i )
+		{
+			// draw machine supplier worldwide
+			cnt = RNDDRAW_FAIRS( wrld, "Country" );	// draw supplier country
+			suppl = RNDDRAWS( V_EXTS( cnt, countryE, capSec ), "Firm1", "_Atau" );
+			_p1 = VS( suppl, "_p1" );			// drawn supplier price
+
+			if ( _p1 > pKavgW )					// over the world average?
+			{
+				if ( cheap == NULL || _p1 < VS( cheap, "_p1" ) )
+					cheap = suppl;				// save cheapest so far
+
+				suppl = NULL;					// keep searching
+			}
+		}
+
+		if ( suppl == NULL )					// none below average?
+			suppl = cheap;						// use cheapest
+	}
+	else
+		suppl = RNDDRAWS( V_EXTS( GRANDPARENTS( firm ), countryE, capSec ),
+						  "Firm1", "_Atau" );	// draw domestic mach. supplier
+
 	broch = send_brochure( suppl, firm );		// get supplier brochure
 	WRITE_HOOKS( firm, SUPPL, broch );			// pointer to current supplier
 	INCRS( suppl, "_NC", 1 );					// update supplier's clients #
@@ -1160,7 +1192,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	double _Atau, _Btau, _D10, _Deb1, _Eq1, _L1rd, _NW1, _NW10, _RD0, _c1, _f1,
 		   _p1, _sV, AtauMax, BtauMax, Deb1, Eq1, NW1, w1avg, mult;
 	int _ID1, _t1ent;
-	object *firm, *bank,
+	object *firm, *bank, *cap, *cnt,
 		   *cons = V_EXTS( PARENTS( sector ), countryE, conSec ),
 		   *lab = V_EXTS( PARENTS( sector ), countryE, labSup );
 
@@ -1203,12 +1235,27 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		_f1 = 0;								// no market share
 		_sV = INISKILL;							// worker vintage skills
 		_t1ent = T;								// entered now
-		AtauMax = MAXS( sector, "_Atau" );		// best machine productivity
-		BtauMax = MAXS( sector, "_Btau" );		// best productivity in sector 1
 		w1avg = VS( sector, "w1avg" );			// average wage in sector 1
 
 		// initial demand equal to 1 machine per client under fair share entry
 		_D10 = VS( cons, "F2" ) / VS( sector, "F1" );
+
+		if ( VS( PARENTS( sector ), "flagTrade1" ) > 1 )// int'l imitation?
+		{
+			// find best technologies worldwide
+			AtauMax = BtauMax = 0;
+			CYCLES( GRANDPARENTS( sector ), cnt, "Country" )
+			{
+				cap = V_EXTS( cnt, countryE, capSec );// country's capital sector
+				AtauMax = max( AtauMax, MAXS( cap, "_Atau" ) );
+				BtauMax = max( BtauMax, MAXS( cap, "_Btau" ) );
+			}
+		}
+		else
+		{
+			AtauMax = MAXS( sector, "_Atau" );	// best machine productivity
+			BtauMax = MAXS( sector, "_Btau" );	// best productivity in sector 1
+		}
 	}
 
 	// add entrant firms (end of period, don't try to sell)
@@ -1330,7 +1377,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	double m2 = VS( sector, "m2" );				// machine output per period
 	double p10 = VLS( cap, "p1avg", 1 );		// initial machine price
 	double u = VS( sector, "u" );				// desired capital utilization
-	double sV = VLS( lab, "sAvg", 1 );			// initial worker vintage skills
+	double sAvg = VLS( lab, "sAvg", 1 );		// initial worker compound skills
 	int IDcnt = VS( PARENTS( sector ), "IDcnt" );// country ID
 	int TregChg = VS( PARENTS( sector ), "TregChg" );// time for regime change
 
@@ -1455,7 +1502,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		WRITELLS( firm, "_mu2", mu20, _t2ent, 1 );
 		WRITELLS( firm, "_p2", _p2, _t2ent, 1 );
 		WRITELLS( firm, "_qc2", 4, _t2ent, 1 );
-		WRITELLS( firm, "_s2avg", sV, _t2ent, 1 );
+		WRITELLS( firm, "_s2avg", sAvg, _t2ent, 1 );
 		WRITELLS( firm, "_sT2min", INISKILL, _t2ent, 1 );
 		WRITELLS( firm, "_w2avg", w2avg, _t2ent, 1 );
 		WRITELLS( firm, "_w2o1", w2o1avg, _t2ent, 1 );
@@ -1492,7 +1539,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 			WRITES( firm, "_mu2", mu20 );
 			WRITES( firm, "_p2", _p2 );
 			WRITES( firm, "_q2", _q2 );
-			WRITES( firm, "_s2avg", sV );
+			WRITES( firm, "_s2avg", sAvg );
 			WRITES( firm, "_w2avg", w2avg );
 			WRITES( firm, "_w2o1", w2o1avg );
 			WRITES( firm, "_w2o2", w2o2avg );

@@ -41,7 +41,7 @@
 
 # data import parameters
 folder    <- "data"                 # data files folder
-baseName  <- "Sim1"                 # data files base name (same as .lsd file)
+baseName  <- "educ2"                # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
 mCnt      <- TRUE                   # experiments from multiple countries?
 nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
@@ -57,7 +57,7 @@ bootCI    <- NULL                   # bootstrap confidence interval method (SLOW
                                     # (NULL (no bootstrap), "basic", or "bca")
 
 # caption and file names
-expVal    <- c( "Fordist", "Competitive" )                # experiment captions
+expVal    <- c( "No trade", "Int'l machine trade" )       # experiment captions
 cntVal    <- c( "Country 1", "Country 2" )                # country captions
 caption   <- "K+S capital-good firm analysis"             # caption for logs
 sector    <- "Capital-goods sector"                       # caption for plots

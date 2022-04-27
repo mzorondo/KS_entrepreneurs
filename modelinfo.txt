@@ -1,6 +1,6 @@
 K+S (education)
-5.2.0
-09 December, 2021
+5.2.1
+21 April, 2022
 #
 #
 #

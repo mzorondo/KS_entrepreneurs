@@ -310,7 +310,6 @@ if ( h >= 2 )
 }
 else
 {
-	v[0] = INISKILL;
 	WRITE( "sTavg", INISKILL );
 	WRITE( "sTsd", 0 );
 	WRITE( "sTmax", INISKILL );
@@ -324,7 +323,6 @@ if ( h == 1 || h == 3 )
 }
 else
 {
-	v[0] = INISKILL;
 	WRITE( "sVavg", INISKILL );
 	WRITE( "sVsd", 0 );
 }

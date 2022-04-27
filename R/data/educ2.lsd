@@ -799,7 +799,6 @@ Label Root
 		Param: flagCons
 		Param: flagCreditRule
 		Param: flagEduc
-		Param: flagEducChg
 		Param: flagExpect
 		Param: flagFireOrder1
 		Param: flagFireOrder1Chg
@@ -906,7 +905,6 @@ Param: flagAllFirmsChg 0 n + n n	1	1
 Param: flagCons 0 n + n n	2	2
 Param: flagCreditRule 0 n + n n	0	0
 Param: flagEduc 0 n + n n	0	0
-Param: flagEducChg 0 n + n n	1	1
 Param: flagExpect 0 n + n n	0	0
 Param: flagFireOrder1 0 n + n n	4	4
 Param: flagFireOrder1Chg 0 n + n n	4	4

@@ -1,4 +1,4 @@
-Labor- and finance-augmented K+S Model (version 5.2.0)
+Labor- and finance-augmented K+S Model (version 5.2.1)
 ======================================================
 
 This version copyright by Marcelo C. Pereira.
@@ -12,6 +12,13 @@ LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaK
 Change log
 ==========
 v5.2.0            - initial version based on v5.1.3
+v5.2.1 (21/04/22) - change specification effect of education effect on productivity
+                  - make inovation and imitation processes to depend on education
+                  - add int'l machine trade to the set of possible policy changes
+                  - micro-level and sensitivity R analysis scripts updated
+                  - R scripts now allow country and experiment comparisons
+                  - fix initial allocation of machine supplier in int'l trade scenario
+                  - fix tenure skills firm startup
 
 
 Relevant references

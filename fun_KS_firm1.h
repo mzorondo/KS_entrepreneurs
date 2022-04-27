@@ -27,6 +27,7 @@ double mu1 = VS( PARENT, "mu1" );				// mark-up in sector 1
 double pTau = VL( "_p1", 1 );					// current price w/ exist. tech.
 double w1avg = VLS( PARENT, "w1avg", 1 );		// current domestic wage in s. 1
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
+int flagEduc = VS( GRANDPARENT, "flagEduc" );	// worker education setting
 int flagTrade1 = VS( GRANDPARENT, "flagTrade1" );// international trade setting
 
 double w2avg = flagTrade1 > 1 ? VLS( WORLDL2, "wCavgW", 1 ) :
@@ -38,7 +39,7 @@ cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
 // normalized workers on R&D of the firm
 double L1rdN = VL( "_L1rd", 1 ) * VS( LABSUPL2, "Ls0" ) / VLS( LABSUPL2, "Ls", 1 );
 
-if ( VS( GRANDPARENT, "flagEduc" ) == 0 )
+if ( flagEduc == 0 )
 	g = 1;
 else
 	g = pow( VS( LABSUPL2, "epsilonEd" ) / VS( LABSUPL2, "epsilonAd" ),
@@ -138,9 +139,12 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 						break;
 					}
 
-			v[5] = pow( VS( LABSUPL2, "epsilonEd" ) /
-							 VS( SEARCHS( cur1, "Labor" ), "epsilonEd" ),
-						VS( LABSUPL2, "varthetaEd" ) );
+			if ( flagEduc == 0 )
+				v[5] = 1;
+			else
+				v[5] = pow( VS( LABSUPL2, "epsilonEd" ) /
+							VS( SEARCHS( cur1, "Labor" ), "epsilonEd" ),
+							VS( LABSUPL2, "varthetaEd" ) );
 
 			Aimi = v[5] * VLS( cur, "_Atau", 1 );// get imitated firm productivities
 			Bimi = v[5] * VLS( cur, "_Btau", 1 );
@@ -557,10 +561,10 @@ RESULT( VLS( PARENT, "w1avg", 1 ) / ( v[2] * V( "_Btau" ) * VS( PARENT, "m1" ) )
 EQUATION( "_f1" )
 /*
 Market share of firm in capital-good sector
-Keep market share if sector didn't produce
+Fair market share if sector didn't produce
 */
 v[1] = VS( PARENT, "Q1e" );
-RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : CURRENT )
+RESULT( v[1] > 0 ? V( "_Q1e" ) / v[1] : 1 / VS( PARENT, "F1" ) )
 
 
 EQUATION( "_i1" )

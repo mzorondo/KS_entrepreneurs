@@ -58,7 +58,7 @@ bootCI    <- NULL                   # bootstrap confidence interval method (SLOW
                                     # (NULL (no bootstrap), "basic", or "bca")
 
 # caption and file names
-expVal    <- c( "No education", "Education" )             # experiment captions
+expVal    <- c( "No trade", "Int'l machine trade" )       # experiment captions
 cntVal    <- c( "Country 1", "Country 2" )                # country captions
 firmTypes <- c( "Pre-change firms", "Post-change firms" ) # firm-type captions
 caption   <- "K+S aggregate analysis"                     # log caption
