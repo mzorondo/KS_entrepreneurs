@@ -1111,11 +1111,11 @@ Param: psi5 0 n + n n	0
 Param: psi6 0 n + n n	0.2
 Param: rho 0 n + n n	1
 Param: sigma 0 n + n n	0.5
-Param: tauEd 0 n + n n	1
+Param: tauEd 0 n + n n	0.5
 Param: tauG 0 n + n n	0
 Param: tauT 0 n + n n	0.01
 Param: tauU 0 n + n n	0.01
-Param: varthetaEd 0 n + n n	1
+Param: varthetaEd 0 n + n n	0.5
 Param: theta 0 n + n n	0
 Param: theta2 0 n + n n	0.55
 Param: theta3 0 n + n n	0.25
@@ -3122,9 +3122,9 @@ END_DESCRIPTION
 
 Parameter_tauEd
 Education level leverage on productivity
-(>0)
+(>=0)
 _INIT_
-All 1 instances equal to 1
+All 1 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_tauG
@@ -3152,7 +3152,7 @@ Parameter_varthetaEd
 Sensitivity of education level distribution to education expenditure
 (>=0)
 _INIT_
-All 1 instances equal to 1
+All 1 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_theta
