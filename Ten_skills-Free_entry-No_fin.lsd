@@ -142,6 +142,7 @@ Label Root
 				Var: _dQb
 				Var: _discouraged
 				Var: _edS
+				Var: _emig
 				Var: _employed
 				Var: _s
 				Var: _sT
@@ -167,6 +168,8 @@ Label Root
 			Param: alphaEd
 			Param: betaEd
 			Param: delta
+			Param: deltaChg
+			Param: deltaF
 			Param: epsilon
 			Param: epsilonAd
 			Param: epsilonEd
@@ -212,6 +215,7 @@ Label Root
 			Var: W
 			Var: appl
 			Var: dUeB
+			Var: emig
 			Var: sAvg
 			Var: sTavg
 			Var: sTmax
@@ -261,6 +265,7 @@ Label Root
 				Var: _Deb1max
 				Var: _Div1
 				Var: _HC
+				Var: _HCw
 				Var: _L1
 				Var: _L1d
 				Var: _L1dRD
@@ -668,6 +673,7 @@ Label Root
 				Var: Deb2max
 				Var: EId
 				Var: HCavg
+				Var: HCwAvg
 				Var: HHb
 				Var: HH1
 				Var: HH2
@@ -794,7 +800,6 @@ Label Root
 
 		}
 
-		Param: flagAddWorkers
 		Param: flagAllFirmsChg
 		Param: flagCons
 		Param: flagCreditRule
@@ -900,7 +905,6 @@ Var: pKavgW 1 n + n n	0
 Var: wCavgW 1 n + n n	0
 
 Object: Country C	1
-Param: flagAddWorkers 0 n + n n	0
 Param: flagAllFirmsChg 0 n + n n	1
 Param: flagCons 0 n + n n	2
 Param: flagCreditRule 0 n + n n	0
@@ -1090,6 +1094,8 @@ Param: TsChg 0 n + n n	4
 Param: alphaEd 0 n + n n	6.56
 Param: betaEd 0 n + n n	3.6
 Param: delta 0 n + n n	0
+Param: deltaChg 0 n + n n	0
+Param: deltaF 0 n + n n	0
 Param: epsilon 0 n + n n	0.02
 Param: epsilonAd 0 n + n n	0.05
 Param: epsilonEd 0 n + n n	0.05
@@ -1135,6 +1141,7 @@ Var: Us 0 n + n n
 Var: W 0 s + n n
 Var: appl 0 s + n n
 Var: dUeB 1 s + n n	0
+Var: emig 0 s + n n
 Var: sAvg 1 s + n n	0
 Var: sTavg 1 s + n n	0
 Var: sTmax 0 n + n n
@@ -1165,6 +1172,7 @@ Var: _appl 0 n + n n
 Var: _dQb 0 n + n n
 Var: _discouraged 0 n + n n
 Var: _edS 0 n + n n
+Var: _emig 0 n + n n
 Var: _employed 0 n + n n
 Var: _s 0 s + n N
 Var: _sT 1 n + n n	0
@@ -1266,6 +1274,7 @@ Var: _Deb1 1 n + n n	0
 Var: _Deb1max 0 n + n n
 Var: _Div1 1 n + n n	0
 Var: _HC 0 n + n n
+Var: _HCw 0 n + n n
 Var: _L1 0 n + n n
 Var: _L1d 0 n + n n
 Var: _L1dRD 0 n + n n
@@ -1363,7 +1372,7 @@ Var: Im2 0 s + n n
 Var: Id 0 s + n n
 Var: Inom 0 s + n n
 Var: Ireal 0 s + n n
-Var: JO2 0 n + n n
+Var: JO2 0 s + n n
 Var: JO21 0 n + n n
 Var: JO22 0 n + n n
 Var: JO23 0 n + n n
@@ -1596,6 +1605,7 @@ Var: Deb1max 0 s + n n
 Var: Deb2max 0 s + n n
 Var: EId 0 s + n n
 Var: HCavg 0 s + n n
+Var: HCwAvg 0 s + n n
 Var: HHb 0 s + n n
 Var: HH1 0 s + n n
 Var: HH2 0 s + n n
@@ -1746,14 +1756,6 @@ END_DESCRIPTION
 
 Object_Country
 Country object
-END_DESCRIPTION
-
-Parameter_flagAddWorkers
-Additional (migrant) workers on full employment
-0 = vegetative worker population growth (as per parameter delta)
-1 = additional growth (delta+1%) during full employment (Ue<1%) periods
-_INIT_
-All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_flagAllFirmsChg
@@ -2028,14 +2030,15 @@ Capital-good international trade and imitation
 0 = only domestic trade of machines and imitation
 1 = international trade of machines but domestic imitation
 2 = international trade of machines and imitation
+3 = international trade of machines (to incumbents only) and technological imitation
 _INIT_
-All 2 instances equal to 0
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagTrade1Chg
 Capital-good international trade and imitation after regime change
 _INIT_
-All 2 instances equal to 2
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagWageOffer
@@ -2967,6 +2970,20 @@ END_DESCRIPTION
 
 Parameter_delta
 Labor force growth rate
+[-1,1]
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter_deltaChg
+Labor force growth rate after regime change
+[-1,1]
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_deltaF
+labor force additional growth rate on full employment
 (>=0)
 _INIT_
 All 1 instances equal to 0.
@@ -3262,6 +3279,10 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_emig
+Number of leaving emigrants
+END_DESCRIPTION
+
 Variable_sAvg
 Average worker compound (tenure+vintage) skills
 _INIT_
@@ -3412,6 +3433,10 @@ END_DESCRIPTION
 
 Variable__edS
 Worker compounded education and skills effect on productivity
+END_DESCRIPTION
+
+Variable__emig
+Flag to indicate if worker is emigrating
 END_DESCRIPTION
 
 Variable__employed
@@ -3957,6 +3982,10 @@ END_DESCRIPTION
 
 Variable__HC
 Number of historical clients of capital-good firm
+END_DESCRIPTION
+
+Variable__HCw
+Number of historical foreign client firms from consumer-good sector
 END_DESCRIPTION
 
 Variable__L1
@@ -5620,6 +5649,10 @@ END_DESCRIPTION
 
 Variable_HCavg
 Number of historical clients of capital-good sector
+END_DESCRIPTION
+
+Variable_HCwAvg
+Average number of international historical clients of capital-good firms
 END_DESCRIPTION
 
 Variable_HHb

@@ -3,6 +3,11 @@
 	LABOR MARKET OBJECT EQUATIONS
 	-----------------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the Labor Market objects in the K+S LSD
 	model are coded below.
 
@@ -33,47 +38,81 @@ Result is scaled according to the defined scale
 */
 
 v[1] = V( "Lscale" );							// labor scaling
+v[2] = V( "delta" );							// population growth rate
+
 i = COUNT( "Worker" );							// count the worker objects
 h = i * v[1];									// adjust for scale
 
-v[0] = V( "delta" );							// population growth rate
-
 // growing workforce and demand is higher than labor supply?
-if ( VS( PARENT, "flagAddWorkers" ) == 1 &&
-	 VS( CAPSECL1, "L1d" ) + VS( CONSECL1, "L2d" ) > h )
-	v[0] += 0.01;								// lump grow in labor supply
+if ( VS( CAPSECL1, "L1d" ) + VS( CONSECL1, "L2d" ) > h )
+	v[2] += V( "deltaF" );						// lump grow in labor supply
 
-j = h * ( 1 + v[0] );							// grow population
+v[0] = round( CURRENT * ( 1 + v[2] ) );			// update population
+j = ceil( v[0] / v[1] ) * v[1];					// rounded-up effective population
 
-v[2] = V( "wU" );								// unemployed wage (benefit)
-v[3] = V( "Tc" );								// contract term
-v[4] = V( "sigma" );							// public vintage skills
-v[5] = VS( PARENT, "flagWorkerLBU" );			// learning mode
-
-if ( v[5] == 1 || v[5] == 3 )					// vintage skills in use?
-	v[6] = v[4];								// get public skills
-else
-	v[6] = INISKILL;
-
-for ( ; h < j ; h += v[1] )						// add missing workers
+if ( j > h )									// growing?
 {
-	cur = ADDOBJL( "Worker", T - 1 );			// insert object to be updated
-	ADDHOOKS( cur, WORKERHK );					// add object hooks
-	set_education( cur );						// draw education
+	v[3] = V( "wU" );							// unemployed wage (benefit)
+	v[4] = V( "Tc" );							// contract term
+	v[5] = VS( PARENT, "flagWorkerLBU" );		// learning mode
 
-	WRITES( cur, "_ID", ++i );					// new ID
-	WRITES( cur, "_Tc", v[3] );					// set work contract term,
-	WRITES( cur, "_wRes", v[2] );				// reservation wage
-	WRITES( cur, "_employed", 0 );
+	if ( v[5] == 1 || v[5] == 3 )				// vintage skills in use?
+		v[6] = V( "sigma" );					// public vintage skills
+	else
+		v[6] = INISKILL;
 
-	for ( i = 1; i <= 8; ++i )					// lagged wage memory
-		WRITELLS( cur, "_w", v[2], T - 1, i );
+	for ( ; j > h ; h += v[1] )					// add missing workers
+	{
+		cur = ADDOBJL( "Worker", T - 1 );		// insert object to be updated
+		ADDHOOKS( cur, WORKERHK );				// add object hooks
+		set_education( cur );					// draw education
 
-	WRITELLS( cur, "_sV", v[6], T - 1, 1 );
-	WRITELLS( cur, "_sT", INISKILL, T - 1, 1 );
+		WRITES( cur, "_ID", ++i );				// new ID
+		WRITES( cur, "_Tc", v[4] );				// set work contract term,
+		WRITES( cur, "_wRes", v[3] );			// reservation wage
+		WRITES( cur, "_emig", 0 );
+		WRITES( cur, "_employed", 0 );
+
+		for ( i = 1; i <= 8; ++i )				// lagged wage memory
+			WRITELLS( cur, "_w", v[3], T - 1, i );
+
+		WRITELLS( cur, "_sV", v[6], T - 1, 1 );
+		WRITELLS( cur, "_sT", INISKILL, T - 1, 1 );
+	}
 }
+else
+	for ( k = 0; j < h && k < i; ++k )			// shrink labor force if needed
+	{
+		cur = RNDDRAW_FAIR( "Worker" );			// pick worker at chance
+		if ( ! VS( cur, "_emig" ) )				// not already emigrating?
+		{
+			WRITES( cur, "_emig", 1 );			// mark for emigration
+			h -= v[1];							// account scaled emigrants
+		}
+	}
 
-RESULT( h )
+RESULT( v[0] )
+
+
+EQUATION( "emig" )
+/*
+Number of leaving emigrants
+*/
+
+VS( CAPSECL1, "fires1" );						// make sure firing is done
+VS( CONSECL1, "fires2" );						// in both sectors
+
+v[1] = V( "Lscale" );							// labor scaling
+
+v[0] = 0;										// emigrant counter
+CYCLE_SAFE( cur, "Worker" )
+	if ( VS( cur, "_emig" ) )					// emigrating?
+	{
+		DELETE( cur );							// remove from country
+		v[0] += v[1];
+	}
+
+RESULT( v[0] )
 
 
 EQUATION( "searchProb" )

@@ -1119,7 +1119,7 @@ readExp <- function( exper, nExp, mCnt, nCnt, origVar, addVar,
   c <- as.data.frame( stats$ci.lo )
   n <- as.data.frame( stats$n )
 
-  if( ! is.null( mcDist ) && mcDist != "" ) {   # use typical runs?
+  if( exists( "mcDist" ) && ! is.null( mcDist ) && mcDist != "" ) { # use typical runs?
 
     if( nElem != nSize )
       stop( "More than one variable instance selected in a single MC run" )
@@ -2697,7 +2697,7 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
   plot( x = mask - warm, y = y, ylim = ylim, type = "l",
         main = tit, sub = subtit, xlab = xlab, ylab = ylab )
 
-  if( is.null( strt ) || is.na( strt ) || is.null( dur ) || is.na( dur ) )
+  if( is.null( strt ) || is.null( dur ) )
     return( )
 
   growthTrend <- hpfilter( growth, smoothing ) $ trend[ , 1 ]
@@ -2705,8 +2705,13 @@ plot_recovery <- function( x, growth, strt, dur, per, mask, warm = 0, mrk = -1,
   # mark crisis and plot trend lines
   preCrisisTrend <- c( rep( NA , length( x ) ) )
   for( i in 1 : length( strt ) ) {
+
     start <- strt[ i ]
     end <- start + dur[ i ]
+
+    if( is.na( end ) )
+      next
+
     polygon( x = c( start, start, end, end ) - warm,
              y = c( rev( ylim ), ylim ),
              col = "gray90", border = NA )

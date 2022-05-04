@@ -44,7 +44,7 @@ folder    <- "data"                 # data files folder
 baseName  <- "educ2"                # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
 mCnt      <- TRUE                   # experiments from multiple countries?
-nCnt      <- 2                      # country to use (mCnt = FALSE) (0=all)
+nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
 coresExp  <- 0                      # max cores for experiments (0=all)

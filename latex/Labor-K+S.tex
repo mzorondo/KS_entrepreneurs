@@ -199,6 +199,7 @@ Capital-good sector productivity is affected by labour force education as well:
 \end{equation}
 where $B_{i,t}$ is the effective labour productivity of firm $i$ to produce machines at time $t$, $B_i^\tau$ is the notional labour productivity to produce the current machine vintage (see Appendix A), and ${ed}_t^1$, the average education level of workers in capital-good sector.
 
+
 \subsection{Labour search-and-match dynamics}
 
 In the labour market, workers are grouped in three categories $c = 1, 2, 3$, according to the levels of education. Accordingly, firm labour demand $L_{j,t}^d$ in both sectors (see Appendix A for details) is segmented:
@@ -251,7 +252,6 @@ $w_{\ell,t}$ is the current wage for the employed workers and $\epsilon \in \mat
 being $T_s \in \mathbb{N}$, the moving average time-span parameter.
 
 An employed worker of category $c$ accepts the best offer $w_{j,t}^{o,c}$, if any, she receives for this category, if higher than current wage $w_{\ell,{t}}$. An unemployed worker always accepts the best offer if at least equal to the unemployment benefit $w_{t}^u$ and for a category $c$ compatible with her education $ed_{\ell}$. She may also consider offers for categories below her education with probability $1 - \Delta c / 2 T_{\ell,t}^u$, where $\Delta c = 0, 1, 2$ is the category difference (actual vs. offered position), and $T_{\ell,t}^u$ is the number of periods the worker has been unemployed.
-
 
 
 \subsection{International trade and technical change}
@@ -598,13 +598,14 @@ The SVD results (Table \ref{Par}) indicate a smaller subset of XX \emph{importan
 $\epsilon_{ed}$					& Public education expenditure as share of GDP			& 0.050				& 0.010			& 0.100			&					&					&	 \\
 $\epsilon_{ad}$					& Education expenditure of advanced country (\%GDP)		& 0.050				& 0.040			& 0.100			&					&					&	 \\
 $\vartheta_{ed}$				& Sensitivity of education attainment to expenditure	& 0.500				& 0.000			& 2.000			&					&					&	 \\
-$\tau_{ed}$						& Leverage of education on productivity					& 1.000				& 0.500			& 2.000			&					&					&	 \\
+$\tau_{ed}$						& Leverage of education on productivity					& 0.500				& 0.000			& 2.000			&					&					&	 \\
 $(\alpha_{ed},\beta_{ed})$		& Beta distribution parameters (education attainment)	& (6.560,3.600)		& (4.000,5.000)	& (9.000,2.000)	&					&					&	 \\
 $(\theta_2,\theta_3)$			& Labour demand share for secondary/tertiary education	& (0.550,0.250)		& (0.300,0.100)	& (0.700,0.300)	&					&					&	 \\
 $(\phi_2,\phi_3)$				& Wage premium from secondary/tertiary education		& (0.250,0.200)		& (0.000,0.000)	& (1.000,1.000)	&					&					&	 \\
 \midrule
 \multicolumn{2}{l}{\textbf{Labour market}} \\
 $w^o_{err}$						& SD of error when evaluating the market wage			& 0.100				& 0.000			& 1.000			& 					& 					& 	 \\
+$\delta$							& Labour force growth rate (per country)				& (0.001,-0.001)	& (0.000,-0.002)& (0.002,0.000)	& 					& 					& 	 \\
 $\epsilon$						& Minimum desired wage increase rate					& 0.020				& 0.005			& 0.200			& 					& 					& 	 \\
 $\tau_T$						& Skills accumulation rate on tenure					& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\
 $\tau_U$						& Skills deterioration rate on unemployment				& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\

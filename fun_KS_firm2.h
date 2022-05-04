@@ -3,6 +3,11 @@
 	FIRM2 OBJECT EQUATIONS
 	----------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the Firm2 objects in the K+S LSD model
 	are coded below.
 
@@ -1129,14 +1134,12 @@ Updated in 'hires1' and 'hires2'
 
 V( "_retires2" );								// ensure retiring is done
 
-if ( VS( GRANDPARENT, "flagGovExp" ) < 2 )		// unemployment benefit exists?
-	END_EQUATION( 0 );
-
 v[1] = VS( LABSUPL2, "wU" );					// unemployment benefit in t
 
 h = 0;
 CYCLE_SAFE( cur, "Wrk2" )
-	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// under unemp. benefit?
+	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] ||	// under unemp. benefit?
+		 VS( SHOOKS( cur ), "_emig" ) )			// or emigrating?
 	{
 		fire_worker( var, SHOOKS( cur ) );
 		++h;

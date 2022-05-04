@@ -3,6 +3,11 @@
 	FIRM1 OBJECT EQUATIONS
 	----------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the Firm1 objects in the K+S LSD model
 	are coded below.
 
@@ -425,11 +430,12 @@ RESULT( SUM_CND( "__nOrd", "__tOrd", "==", T ) )
 
 EQUATION( "_HC" )
 /*
-Number of historical client firms from consumer-good sector.
-Also removes old, non-buying clients.
+Number of historical client firms from consumer-good sector
+Removes old, non-buying clients
+Also updates '_HCw'
 */
 
-i = 0;											// client counter
+i = j = 0;										// client counter
 CYCLE_SAFE( cur, "Cli" )						// remove old clients
 {
 	if ( VS( cur, "__tSel" ) < T - 1 )			// last selection is old?
@@ -438,8 +444,15 @@ CYCLE_SAFE( cur, "Cli" )						// remove old clients
 		DELETE( cur );							// remove client entry
 	}
 	else
+	{
 		++i;
+
+		if ( ID_CNT( VS( cur, "__IDc" ) ) != ID_CNT( V( "_ID1" ) ) )
+			++j;								// foreign clients
+	}
 }
+
+WRITE( "_HCw", j );
 
 RESULT( i )
 
@@ -639,6 +652,12 @@ EQUATION_DUMMY( "_Deb1", "" )
 /*
 Stock of bank debt of firm in capital-good sector
 Updated in '_Q1', '_Tax1'
+*/
+
+EQUATION_DUMMY( "_HCw", "_HC" )
+/*
+Number of historical foreign client firms from consumer-good sector
+Updated in '_HC'
 */
 
 EQUATION_DUMMY( "_L1", "" )

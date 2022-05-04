@@ -3,6 +3,11 @@
 	SUPPORT C FUNCTIONS
 	-------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Pure C support functions used in the objects in the K+S LSD model are
 	coded below.
 
@@ -246,7 +251,9 @@ object *set_supplier( object *firm )
 	double _p1;
 	object *broch, *cnt, *suppl;
 
-	if ( VS( GRANDPARENTS( firm ), "flagTrade1" ) > 0 )// int'l machine trade?
+	int flagTrade1 = VS( GRANDPARENTS( firm ), "flagTrade1" );// trade mode
+
+	if ( flagTrade1 > 0 && flagTrade1 != 3 )	// int'l machine trade available?
 	{
 		object *cheap, *wrld = PARENTS( GRANDPARENTS( firm ) );
 		double pKavgW = VLS( wrld, "pKavgW", 1 );// world average machine price
@@ -568,17 +575,17 @@ void hire_worker( variable *var, object *worker, int sec, object *firm,
 	int _ID = VS( worker, "_ID" );
 	int _employed = VS( worker, "_employed" );
 
-	if ( _employed )								// worker must quit first?
+	if ( _employed )							// worker must quit first?
 	{
 		double Lscale = VS( PARENTS( worker ), "Lscale" );// labor scaling
 
-		if ( _employed == 1 )						// sector 1?
+		if ( _employed == 1 )					// sector 1?
 			INCRS( V_EXTS( GRANDPARENTS( worker ), countryE, capSec ), "quits1",
 				   Lscale );
-		else										// no: assume sector 2
+		else									// no: assume sector 2
 			INCRS( PARENTS( HOOKS( worker, FWRK ) ), "_quits2", Lscale );
 
-		fire_worker( var, worker );					// register fire
+		fire_worker( var, worker );				// register fire
 	}
 
 	WRITES( worker, "_employed", sec );
@@ -1172,7 +1179,7 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 
 		if ( fire )								// if marked, process firing
 		{
-			fire_worker( var, worker );				// register fire
+			fire_worker( var, worker );			// register fire
 			*redCap += VLS( worker, "_Q", 1 ) * Lscale;// pot. fired capacity
 			++i;								// scaled equivalent fires
 		}

@@ -3,6 +3,11 @@
 	STATISTICS EQUATIONS
 	--------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are not required for the model to run but may produce
 	useful country- or sector-level statistics for analysis.
 
@@ -170,9 +175,16 @@ RESULT( SUMS( CAPSECL2, "_Deb1max" ) )
 
 EQUATION( "HCavg" )
 /*
-Number of historical clients of capital-good firms
+Average number of historical clients of capital-good firms
 */
 RESULT( AVES( CAPSECL2, "_HC" ) )
+
+
+EQUATION( "HCwAvg" )
+/*
+Average number of international historical clients of capital-good firms
+*/
+RESULT( AVES( CAPSECL2, "_HCw" ) )
 
 
 EQUATION( "HH1" )

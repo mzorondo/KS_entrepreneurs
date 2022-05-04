@@ -3,6 +3,11 @@
 	COUNTRY OBJECT EQUATIONS
 	------------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the Country objects in the K+S LSD model
 	are coded below. Also the general country-level initialization is
 	defined below.
@@ -358,6 +363,7 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITES( FINSECL0, "rT", VS( FINSECL0, "rTchg" ) );
 	WRITES( FINSECL0, "tauB", VS( FINSECL0, "tauBchg" ) );
 	WRITES( LABSUPL0, "Ts", VS( LABSUPL0, "TsChg" ) );
+	WRITES( LABSUPL0, "delta", VS( LABSUPL0, "deltaChg" ) );
 	WRITES( LABSUPL0, "omega", VS( LABSUPL0, "omegaPosChg" ) );
 	WRITES( LABSUPL0, "phi", VS( LABSUPL0, "phiChg" ) );
 	WRITES( CONSECL0, "e0", VS( CONSECL0, "e0Chg" ) );
@@ -600,6 +606,7 @@ CYCLES( cur4, cur, "Worker" )
 	WRITES( cur, "_Tc", Tc );
 	WRITES( cur, "_age", v[1] );
 	WRITES( cur, "_wRes", wRes );
+	WRITES( cur, "_emig", 0 );
 	WRITES( cur, "_employed", 0 );
 	WRITELS( cur, "_sT", INISKILL, -1 );
 	WRITELS( cur, "_sV", sV0, -1 );

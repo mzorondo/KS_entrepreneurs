@@ -3,6 +3,11 @@
 	CAPITAL-GOODS MARKET OBJECT EQUATIONS
 	-------------------------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the capital-goods market objects in the
 	K+S LSD model are coded below.
 
@@ -248,6 +253,7 @@ Start the labor market hiring all workers needed in capital-good sector
 
 V( "fires1" );									// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
+VS( LABSUPL1, "emig" );							// emigration is done
 VS( LABSUPL1, "appl" );							// and applications are done
 
 // split open positions between R&D and production (scaled figures)
@@ -574,14 +580,12 @@ Updated in 'hires1' and 'hires2'
 
 V( "retires1" );								// ensure retiring is done
 
-if ( VS( PARENT, "flagGovExp" ) < 2 )			// unemployment benefit exists?
-	END_EQUATION( 0 );
-
 v[1] = VS( LABSUPL1, "wU" );					// unemployment benefit in t
 
 i = 0;
 CYCLE_SAFE( cur, "Wrk1" )
-	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] )	// wage under unemp. benefit?
+	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] ||	// wage under unemp. benefit?
+		 VS( SHOOKS( cur ), "_emig" ) )			// or emigrating?
 	{
 		fire_worker( var, SHOOKS( cur ) );		// register quit
 		++i;									// scaled equivalent fires
@@ -594,6 +598,8 @@ EQUATION( "retires1" )
 /*
 Workers retiring (not fired) in capital-good sector
 */
+
+VS( LABSUPL1, "Ls" );							// ensure emigration is done
 
 if ( VS( LABSUPL1, "Tr" ) == 0 )				// retirement disabled?
 	END_EQUATION( 0 )

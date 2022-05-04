@@ -3,6 +3,11 @@
 	WORKER OBJECT EQUATIONS
 	-----------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	Equations that are specific to the worker objects in the K+S LSD model
 	are coded below.
 
@@ -46,6 +51,9 @@ at least for one firm
 */
 
 VS( CONSECL2, "fires2" );						// ensure firing done
+
+if ( V( "_emig") )								// emigrating?
+	END_EQUATION( 0 );
 
 k = V( "_employed" );							// employment status
 
@@ -552,9 +560,15 @@ Flag to indicate if worker is discouraged to search for a job in the period
 Updated in '_appl'
 */
 
+EQUATION_DUMMY( "_emig", "" )
+/*
+Flag to indicate if worker is emigrating
+Updated in 'Ls'
+*/
+
 EQUATION_DUMMY( "_employed", "" )
 /*
 Flag to indicate if worker is employed at a firm in sector 1 (=1),
 sector 2 (=2) or unemployed (=0)
-Updated in 'firing' and 'hiring'
+Updated in 'fires1', 'fires2', 'hires1', 'hires2'
 */

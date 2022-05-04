@@ -136,6 +136,7 @@ muRes	-> muResChg					(markup for bank reserves interest)
 rT		-> rTchg					(target interest rate)
 tauB	-> tauBchg					(bank max equity to loans ratio)
 Ts		-> TsChg					(wage memory in periods)
+delta	-> deltaChg					(labor force growth rate)
 omega	-> omegaPreChg/omegaPostChg	(number of firms employed workers queue for jobs)
 phi		-> phiChg					(unemployment benefit target as fraction of average wage)
 e0		-> e0Chg					("animal spirits" in [0, 1])
@@ -193,6 +194,7 @@ Capital-good international trade and imitation (parameter flagTrade1)
 0 = only domestic trade of machines and technological imitation
 1 = international trade of machines but only domestic technological imitation
 2 = international trade of machines and technological imitation
+3 = international trade of machines (to incumbents only) and technological imitation
 
 Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 -----------------------------------------------
@@ -211,11 +213,6 @@ Firm expectation in consumption-good sector (parameter flagExpect)
 2 = accelerating GD expectations
 3 = 1st order adaptive expectations
 4 = extrapolative-accelerating expectations
-
-Additional (migrant) workers on full employment (parameter flagAddWorkers)
------------------------------------------------
-0 = vegetative worker population growth (as per parameter delta)
-1 = additional growth (delta+1%) during full employment (Ue<1%) periods
 
 Job search mode (parameter flagSearchMode)
 ---------------
@@ -428,7 +425,8 @@ Tp = number of periods after firing is not allowed (>=0, 0=no protection)
 Tr = number of periods a worker stay in firm before retiring (>=0, 0=no retirement)
 Ts/TsChg = number of periods to define requested wage (pre/post-change) ([0,4], 0=no memory)
 alphaEd/betaEd = education level beta distribution parameters (>0)
-delta = labor force growth rate (>=0)
+delta = labor force growth rate ([-1,1])
+deltaF = labor force additional growth rate on full employment ([-1,1])
 epsilon = minimum wage increment to change jobs (>0)
 epsilonAd = public education expenditure of advanced countries as share of GDP (>=0)
 epsilonEd = public education expenditure as share of GDP (>=0)

@@ -3,6 +3,11 @@
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
 	VERSION: 5.2.0 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
