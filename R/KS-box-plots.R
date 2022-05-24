@@ -61,7 +61,7 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
                      tit = "GDP growth",
                      ylab = "Average real GDP growth rate" )
 
-    # Calculates periodic GDP growth rates for each MC series
+    # calculates periodic GDP growth rates for each MC series
     for( j in 1 : nSize )
       for( i in TmaskStat )
         if( i == 1 ) {
@@ -71,13 +71,13 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
                                            log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
         }
 
-    # Remove +/-infinite values and replace by +/-1
+    # remove +/-infinite values and replace by +/-1
     temp[ is.infinite( temp ) ] <- sign( temp[ is.infinite( temp ) ] )
     stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
                      tit = "Volatility of GDP growth",
                      ylab = "Standard deviation of real GDP growth rate" )
 
-    # Mark crises periods (= 1) when GDP growth is less than -3%
+    # mark crises periods (= 1) when GDP growth is less than -3%
     for( j in 1 : nSize ) {
       for( i in TmaskStat ) {
         if( i == 1 ){
@@ -104,6 +104,30 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
     stat <- addStat( stat, k, na.remove( rec.stats[ 5, , k ] ),
                      tit = "Losses from GDP crises",
                      ylab = "Average GDP losses during crises recovery" )
+
+    # GDP gap among experiments or countries
+    if( mCnt && nExp > 1 ) {
+
+      for( j in 1 : nSize )
+        for( i in TmaskStat )
+          if( i == 1 ) {
+            temp[ i - warmUpStat, j ] <- 0
+          } else {
+            if( k < nExp )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "GDPreal", j ] -
+                                               mcData[[ k + 1 ]][ i, "GDPreal", j ] ) /
+                                               mcData[[ k ]][ i, "GDPreal", j ] )
+            else
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "GDPreal", j ] -
+                                               mcData[[ k ]][ i, "GDPreal", j ] ) /
+                                               mcData[[ k ]][ i, "GDPreal", j ] )
+          }
+
+      temp[ ! is.finite( temp ) ] <- NA
+      stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
+                       tit = "GDP gap",
+                       ylab = "GDP gap between countries over GDP" )
+    }
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Q2u", ],
                                         na.rm = TRUE ),
@@ -214,6 +238,30 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
                      tit = "Unemployment (tertiary education)",
                      ylab = "Unemployment rate for workers with tertiary education" )
 
+    # unemployment gap among countries
+    if( mCnt && nExp > 1 ) {
+
+      for( j in 1 : nSize )
+        for( i in TmaskStat )
+          if( i == 1 ) {
+            temp[ i - warmUpStat, j ] <- 0
+          } else {
+            if( k < nExp )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "U", j ] -
+                                                 mcData[[ k + 1 ]][ i, "U", j ] ) /
+                                               mcData[[ k ]][ i, "U", j ] )
+            else
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "U", j ] -
+                                                 mcData[[ k ]][ i, "U", j ] ) /
+                                               mcData[[ k ]][ i, "U", j ] )
+          }
+
+      temp[ ! is.finite( temp ) ] <- NA
+      stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
+                       tit = "Unemployment gap",
+                       ylab = "Unemployment rate gap over unemployment rate" )
+    }
+
     # Format full employment MC series (1 = full employment, 0 = otherwise)
     for( j in 1 : nSize )
       for( i in TmaskStat )
@@ -229,6 +277,30 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
                                         na.rm = TRUE ),
                      tit = "Vacancy",
                      ylab = "Overall Vacancy rate" )
+
+    # vacancy gap among countries
+    if( mCnt && nExp > 1 ) {
+
+      for( j in 1 : nSize )
+        for( i in TmaskStat )
+          if( i == 1 ) {
+            temp[ i - warmUpStat, j ] <- 0
+          } else {
+            if( k < nExp )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "V", j ] -
+                                                 mcData[[ k + 1 ]][ i, "V", j ] ) /
+                                               mcData[[ k ]][ i, "V", j ] )
+            else
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "V", j ] -
+                                                 mcData[[ k ]][ i, "V", j ] ) /
+                                               mcData[[ k ]][ i, "V", j ] )
+          }
+
+      temp[ ! is.finite( temp ) ] <- NA
+      stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
+                       tit = "Vacancy gap",
+                       ylab = "Vacancy rate gap over vacancy rate" )
+    }
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Lent", ],
                                         na.rm = TRUE ),
@@ -254,6 +326,30 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
                                         na.rm = TRUE ),
                      tit = "Real wage (tertiary education)",
                      ylab = "Average log real wage for workers with tertiary education" )
+
+    # real wage gap among countries
+    if( mCnt && nExp > 1 ) {
+
+      for( j in 1 : nSize )
+        for( i in TmaskStat )
+          if( i == 1 ) {
+            temp[ i - warmUpStat, j ] <- 0
+          } else {
+            if( k < nExp )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "wAvgReal", j ] -
+                                                 mcData[[ k + 1 ]][ i, "wAvgReal", j ] ) /
+                                               mcData[[ k ]][ i, "wAvgReal", j ] )
+            else
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "wAvgReal", j ] -
+                                                 mcData[[ k ]][ i, "wAvgReal", j ] ) /
+                                               mcData[[ k ]][ i, "wAvgReal", j ] )
+          }
+
+      temp[ ! is.finite( temp ) ] <- NA
+      stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
+                       tit = "Wage gap",
+                       ylab = "Log average real wage gap over real wage" )
+    }
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "wLogSD", ],
                                         na.rm = TRUE ),
@@ -315,6 +411,30 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Productivity spread",
                      ylab = "Standard deviation of log productivity in consumption-good sector" )
+
+    # productivity gap among countries
+    if( mCnt && nExp > 1 ) {
+
+      for( j in 1 : nSize )
+        for( i in TmaskStat )
+          if( i == 1 ) {
+            temp[ i - warmUpStat, j ] <- 0
+          } else {
+            if( k < nExp )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "A1", j ] -
+                                                 mcData[[ k + 1 ]][ i, "A1", j ] ) /
+                                               mcData[[ k ]][ i, "A1", j ] )
+            else
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "A1", j ] -
+                                                 mcData[[ k - 1 ]][ i, "A1", j ] ) /
+                                               mcData[[ k ]][ i, "A1", j ] )
+          }
+
+      temp[ ! is.finite( temp ) ] <- NA
+      stat <- addStat( stat, k, colSds( temp, na.rm = TRUE ),
+                       tit = "Productivity gap",
+                       ylab = "Capital-good log labor productivity gap over productivity" )
+    }
 
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "q2avg", ],
                                         na.rm = TRUE ),

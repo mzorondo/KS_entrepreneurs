@@ -49,24 +49,25 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ GDP gap ------
 
-  var <- "GDPreal"
-  varNew <- "GDPgap"
-
   if ( nExp > 1 ) {
+
+    var <- "GDPreal"
+    varNew <- "GDPgap"
+
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        log0( Xdata[[ k ]][ , var ] ) - log0( Xdata[[ k + 1 ]][ , var ] )
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      log0( Xdata[[ nExp ]][ , var ] ) - log0( Xdata[[ nExp - 1 ]][ , var ] )
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
     plot_lists( varNew, Xdata, mdata, Mdata, sdMC = Sdata,
                 statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
                 CI = CI, col = colors, mrk = transMk, lty = lTypes,
-                mCnt = mCnt, xlab = "Time", ylab = "Relative GDP gap",
+                mCnt = mCnt, xlab = "Time", ylab = "Log gross domestic product gap",
                 tit = "GDP gap",
                 subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
   }
@@ -290,31 +291,6 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               leg2 = c( "Unemployment", "Vacancy" ) )
 
 
-  # ------ Unemployment gap ------
-
-  var <- "U"
-  varNew <- "Ugap"
-
-  if ( nExp > 1 ) {
-    for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
-    }
-
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
-
-    plot_lists( varNew, Xdata, mdata, Mdata, sdMC = Sdata,
-                statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
-                CI = CI, col = colors, mrk = transMk, lty = lTypes,
-                mCnt = mCnt, xlab = "Time", ylab = "Unemployment ratio gap",
-                tit = "Unemployment gap",
-                subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
-  }
-
-
   # ------ Unemployment rates by category ------
 
   plot_lists( c( "U1", "U2", "U3" ), Xdata, mdata, Mdata, cdata, Cdata, leg = legends,
@@ -324,6 +300,60 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = c( "Primary education", "Secondary education",
                         "Tertiary education" ) )
+
+
+  # ------ Unemployment gap by category ------
+
+  if ( nExp > 1 ) {
+
+    var <- "U1"
+    varNew <- "U1gap"
+
+    for( k in 1 : ( nExp - 1 ) ) {
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    }
+
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+
+    var <- "U2"
+    varNew <- "U2gap"
+
+    for( k in 1 : ( nExp - 1 ) ) {
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    }
+
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+
+    var <- "U3"
+    varNew <- "U3gap"
+
+    for( k in 1 : ( nExp - 1 ) ) {
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    }
+
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+
+    plot_lists( c( "U1gap", "U2gap", "U3gap" ), Xdata, mdata, Mdata, sdMC = Sdata,
+                statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
+                CI = CI, col = colors, mrk = transMk, lty = lTypes,
+                mCnt = mCnt, xlab = "Time", ylab = "Unemployment ratio gap",
+                tit = "Unemployment gap",
+                subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
+                leg2 = c( "Primary education", "Secondary education",
+                          "Tertiary education" ) )
+  }
 
 
   # ------ Vacancy rates by category ------
@@ -337,28 +367,57 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
                         "Tertiary education" ) )
 
 
-  # ------ Vacancy gap ------
-
-  var <- "V"
-  varNew <- "Vgap"
+  # ------ Vacancy gap by category ------
 
   if ( nExp > 1 ) {
+
+    var <- "V1"
+    varNew <- "V1gap"
+
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
-    plot_lists( varNew, Xdata, mdata, Mdata, sdMC = Sdata,
+    var <- "V2"
+    varNew <- "V2gap"
+
+    for( k in 1 : ( nExp - 1 ) ) {
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    }
+
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+
+    var <- "V3"
+    varNew <- "V3gap"
+
+    for( k in 1 : ( nExp - 1 ) ) {
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        Xdata[[ k ]][ , var ] - Xdata[[ k + 1 ]][ , var ]
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    }
+
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      Xdata[[ nExp ]][ , var ] - Xdata[[ nExp - 1 ]][ , var ]
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+
+    plot_lists( c( "V1gap", "V2gap", "V3gap" ), Xdata, mdata, Mdata, sdMC = Sdata,
                 statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
                 CI = CI, col = colors, mrk = transMk, lty = lTypes,
                 mCnt = mCnt, xlab = "Time", ylab = "Vacancy ratio gap",
                 tit = "Vacancy gap",
-                subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
+                subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
+                leg2 = c( "Primary education", "Secondary education",
+                          "Tertiary education" ) )
   }
 
 
@@ -370,32 +429,6 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               ylab = "Log average real wage", tit = "Real wage",
               subtit = paste( "MC runs =", nSize, "/ MC", Ptag[ "wAvgReal" ],
                               cntLeg ) )
-
-
-  # ------ Wage gap ------
-
-  var <- "wAvgReal"
-  varNew <- "wGap"
-
-  if ( nExp > 1 ) {
-    for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
-    }
-
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
-
-    plot_lists( varNew, Xdata, mdata, Mdata, sdMC = Sdata,
-                statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
-                CI = CI, col = colors, mrk = transMk, lty = lTypes,
-                mCnt = mCnt, xlab = "Time", ylab = "Relative average real wage gap",
-                tit = "Wage gap",
-                subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
-  }
-
 
   # ------ Real wages by category ------
 
@@ -412,49 +445,50 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Wage gap by category ------
 
   if ( nExp > 1 ) {
+
     var <- "wAvg1real"
     varNew <- "w1gap"
 
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        log0( Xdata[[ k ]][ , var ] ) - log0( Xdata[[ k + 1 ]][ , var ] )
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      log0( Xdata[[ nExp ]][ , var ] ) - log0(  Xdata[[ nExp - 1 ]][ , var ] )
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
     var <- "wAvg2real"
     varNew <- "w2gap"
 
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        log0( Xdata[[ k ]][ , var ] ) - log0( Xdata[[ k + 1 ]][ , var ] )
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      log0( Xdata[[ nExp ]][ , var ] ) - log0(  Xdata[[ nExp - 1 ]][ , var ] )
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
     var <- "wAvg3real"
     varNew <- "w3gap"
 
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        log0( Xdata[[ k ]][ , var ] ) - log0( Xdata[[ k + 1 ]][ , var ] )
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      log0( Xdata[[ nExp ]][ , var ] ) - log0(  Xdata[[ nExp - 1 ]][ , var ] )
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
     plot_lists( c( "w1gap", "w2gap", "w3gap" ), Xdata, mdata, Mdata, sdMC = Sdata,
             statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
             CI = CI, col = colors, mrk = transMk, lty = lTypes,
-            mCnt = mCnt, xlab = "Time", ylab = "Relative average real wage gap ",
+            mCnt = mCnt, xlab = "Time", ylab = "Log average real wage gap",
             tit = "Wage gap",
             subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
             leg2 = c( "Primary education", "Secondary education",
@@ -550,7 +584,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( c( "A", "A1", "A2" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log = TRUE,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
-              xlab = "Time", ylab = "Relative average log labor productivity",
+              xlab = "Time", ylab = "Average log labor productivity",
               tit = "Productivity by sector",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = c( "Overall", "Capital-good sector", "Consumption-good sector" ) )
@@ -558,24 +592,25 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Productivity gap ------
 
-  var <- "A1"
-  varNew <- "A1gap"
-
   if ( nExp > 1 ) {
+
+    var <- "A1"
+    varNew <- "A1gap"
+
     for( k in 1 : ( nExp - 1 ) ) {
-      Xdata[[ k ]][ varNew ] <- Xdata[[ k ]][ , var ] / Xdata[[ k + 1 ]][ , var ] - 1
-      mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
-        Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+      Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
+        log0( Xdata[[ k ]][ , var ] ) - log0( Xdata[[ k + 1 ]][ , var ] )
+      Sdata[[ k ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
     }
 
-    Xdata[[ nExp ]][ varNew ] <- Xdata[[ nExp ]][ , var ] / Xdata[[ nExp - 1 ]][ , var ] - 1
-    mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
-      Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
+    Xdata[[ nExp ]][ varNew ] <- mdata[[ nExp ]][ varNew ] <- Mdata[[ nExp ]][ varNew ] <-
+      log0( Xdata[[ nExp ]][ , var ] ) - log0( Xdata[[ nExp - 1 ]][ , var ] )
+    Sdata[[ nExp ]][ varNew ] <- rep( 0, length( Xdata[[ k ]][ , var ] ) )
 
     plot_lists( varNew, Xdata, mdata, Mdata, sdMC = Sdata,
                 statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
                 CI = CI, col = colors, mrk = transMk, lty = lTypes,
-                mCnt = mCnt, xlab = "Time", ylab = "Relative capital-good productivity gap",
+                mCnt = mCnt, xlab = "Time", ylab = "Capital-good log labor productivity gap",
                 tit = "Productivity gap",
                 subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
   }
@@ -586,7 +621,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   plot_lists( c( "A2preChg", "A2posChg" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
-              ylab = "Relative average log labor productivity",
+              ylab = "Average log labor productivity",
               tit = "Productivity by firm type",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = firmTypes )
