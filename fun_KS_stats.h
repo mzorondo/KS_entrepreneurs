@@ -519,7 +519,8 @@ EQUATION( "ed2avg" )
 /*
 Average education level in consumption-good sector
 */
-RESULT( AVE_CNDS( LABSUPL2, "_ed", "_employed", "==", 2 ) )
+v[0] = AVE_CNDS( LABSUPL2, "_ed", "_employed", "==", 2 );
+RESULT( is_nan( v[0] ) ? 0 : v[0] )
 
 
 EQUATION( "mu2avg" )
