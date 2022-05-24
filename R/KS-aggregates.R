@@ -299,7 +299,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
   # ------ comparison of experiments ------
   #
 
-  box_plots( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat, TmaskStat,
+  box_plots( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat, TmaskStat,
              warmUpStat, nTstat, legends, listLeg, cntLeg, allLeg, sDigits,
              bPlotCoef, bPlotNotc, folder, outDir, repName, datFilSfx )
 

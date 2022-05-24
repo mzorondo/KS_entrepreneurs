@@ -15,7 +15,7 @@
 # remove warnings for support functions
 # !diagnostics suppress = log0, colSds, na.remove, rec.stats, textplot, saveCSV
 
-box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, TmaxStat,
+box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
                        TmaskStat, warmUpStat, nTstat, legends, listLeg, cntLeg,
                        allLeg, sDigits, bPlotCoef, bPlotNotc, folder, outDir,
                        repName, datFilSfx ) {
