@@ -536,8 +536,6 @@ Requested/required wage to accept job offer
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
 
-VS( CONSECL2, "fires2" );						// ensure firing done
-
 h = V( "_employed" );							// employment situation
 
 if ( ! h )										// unemployed?
@@ -604,7 +602,7 @@ Dividends received by worker
 */
 v[1] = VS( PARENT, "Eq" );
 RESULT( v[1] > 0 ? ( VS( CAPSECL2, "Div1" ) + VS( CONSECL2, "Div2" ) +
-					 VS( FINSECL0, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 )
+					 VS( FINSECL2, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 )
 
 
 EQUATION( "_In" )

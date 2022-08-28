@@ -849,6 +849,7 @@ Label Root
 		Param: flagFireRuleChg
 		Param: flagFiscalRule
 		Param: flagFiscalShock
+		Param: flagFiscalShockChg
 		Param: flagGovExp
 		Param: flagHeterWage
 		Param: flagHireOrder1
@@ -876,7 +877,6 @@ Label Root
 		Param: Tmt
 		Param: TregChg
 		Param: Tsh
-		Param: T0sh
 		Param: g0
 		Param: mLim
 		Param: mPer
@@ -885,6 +885,7 @@ Label Root
 		Param: tr
 		Param: trChg
 		Param: trIn
+		Param: trInChg
 		Param: x2inf
 		Param: x2sup
 		Param: ySh
@@ -958,6 +959,7 @@ Param: flagFireRule 0 n + n n	3
 Param: flagFireRuleChg 0 n + n n	2
 Param: flagFiscalRule 0 n + n n	0
 Param: flagFiscalShock 0 n + n n	0
+Param: flagFiscalShockChg 0 n + n n	0
 Param: flagGovExp 0 n + n n	3
 Param: flagHeterWage 0 n + n n	1
 Param: flagHireOrder1 0 n + n n	3
@@ -985,7 +987,6 @@ Param: IDcnt 0 n + n n	0
 Param: Tmt 0 n + n n	16
 Param: TregChg 0 n + n n	200
 Param: Tsh 0 n + n n	20
-Param: T0sh 0 n + n n	201
 Param: g0 0 n + n n	0
 Param: mLim 0 n + n n	1
 Param: mPer 0 n + n n	1
@@ -994,9 +995,10 @@ Param: stick 0 n + n n	1
 Param: tr 0 n + n n	0.15
 Param: trChg 0 n + n n	0.1
 Param: trIn 0 n + n n	0
+Param: trInChg 0 n + n n	0
 Param: x2inf 0 n + n n	-0.15
 Param: x2sup 0 n + n n	0.15
-Param: ySh 0 n + n n	0
+Param: ySh 0 n + n n	0.01
 Var: A 4 s + n n	0	0	0	0
 Var: C 0 s + n n
 Var: Cd 0 s + n n
@@ -1019,10 +1021,10 @@ Var: dY 1 s + n n	0
 Var: entryExit 0 n + n n
 Var: initCountry 0 n + n n
 Var: regChg 0 n + n n
-Var: sG 0 s + n n
-Var: sGt 0 s + n n
-Var: sIn 0 s + n n
-Var: sInT 0 s + n n
+Var: sG 0 n + n n
+Var: sGt 0 n + n n
+Var: sIn 0 n + n n
+Var: sInT 0 n + n n
 Var: timeStep 0 n + n n
 
 Object: Financial C	1
@@ -1942,7 +1944,7 @@ END_DESCRIPTION
 Parameter_flagFireRuleChg
 Consumption-good sector firing rule operation after regime change
 _INIT_
-All 3 instances equal to 2.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagFiscalRule
@@ -1962,6 +1964,12 @@ Government fiscal policy shock
 1 = one (random) time public consumption positive shock
 2 = one (random) time income tax rate negative shock
 3 = 1 plus 2
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagFiscalShockChg
+Government fiscal policy shock after regime change
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -2193,13 +2201,6 @@ _INIT_
 All 1 instances equal to 20
 END_DESCRIPTION
 
-Parameter_T0sh
-Initial (reference) time for fiscal policy shock
-(>0)
-_INIT_
-All 1 instances equal to 201
-END_DESCRIPTION
-
 Parameter_g0
 Desired public consumption on GDP
 (>=0)
@@ -2256,6 +2257,13 @@ _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
+Parameter_trInChg
+Tax rate on income after regime change
+(>=0)
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Parameter_x2inf
 Lower support for entry draw distribution
 (-1<x2inf<=x2sup<1)
@@ -2273,6 +2281,8 @@ END_DESCRIPTION
 Parameter_ySh
 Fiscal policy shock as share of GDP per period
 (>0)
+_INIT_
+All 1 instances equal to 0.01
 END_DESCRIPTION
 
 Variable_A
@@ -5646,7 +5656,7 @@ Parameter_testCtEnd
 Last period for 'testCountry'
 Set to zero to disable 'testCountry'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_testFtIni
@@ -5659,7 +5669,7 @@ Parameter_testFtEnd
 Last period for 'testFin'
 Set to zero to disable 'testFin'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_testLtIni
@@ -5672,7 +5682,7 @@ Parameter_testLtEnd
 Last period for 'testLabor'
 Set to zero to disable 'testLabor'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_test1StIni
@@ -5685,7 +5695,7 @@ Parameter_test1StEnd
 Last period for 'test1sec'
 Set to zero to disable 'test1sec'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_test2StIni
@@ -5698,7 +5708,7 @@ Parameter_test2StEnd
 Last period for 'test2sec'
 Set to zero to disable 'test2sec'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_test1tIni
@@ -5711,7 +5721,7 @@ Parameter_test1tEnd
 Last period for 'test1firm'
 Set to zero to disable 'test1firm'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_test1idIni
@@ -5737,7 +5747,7 @@ Parameter_test2tEnd
 Last period for 'test2firm'
 Set to zero to disable 'test2firm'
 _INIT_
-All 1 instances equal to 0
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_test2idIni

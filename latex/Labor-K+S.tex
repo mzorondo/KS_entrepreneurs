@@ -713,9 +713,17 @@ $(\alpha_{ed},\beta_{ed})$		& Beta distribution parameters (education attainment
 $(\theta_2,\theta_3)$			& Labour demand share for secondary/tertiary education	& (0.550,0.250)		& (0.300,0.100)	& (0.700,0.300)	&					&					&	 \\
 $(\phi_2,\phi_3)$				& Wage premium from secondary/tertiary education		& (0.250,0.200)		& (0.000,0.000)	& (1.000,1.000)	&					&					&	 \\
 \midrule
+\multicolumn{2}{l}{\textbf{Consumption}} \\
+$C_{rec}$ 						& Unfilled past consumption recover limit				& 0.200				& 0.100			& 0.500			& 					& 					& 	 \\
+$T_{exp}$ 						& Time horizon to prices expectation formation			& 4.000				& 1.000			& 8.000			& 					& 					& 	 \\
+$\alpha_c$ 						& Importance of current income on current consumption	& 0.360				& 0.200			& 0.500			& 					& 					& 	 \\
+$\beta_c$ 						& Importance of past consumption on current consumption	& 0.610				& 0.400			& 0.700			& 					& 					& 	 \\
+$\gamma_c$ 						& Consumption-reduction floor factor					& 0.950				& 0.700			& 0.990			& 					& 					& 	 \\
+$\omega_c$ 						& Past-consumption time weight							& 0.330				& 0.200			& 0.500			& 					& 					& 	 \\
+\midrule
 \multicolumn{2}{l}{\textbf{Labour market}} \\
 $w^o_{err}$						& SD of error when evaluating the market wage			& 0.100				& 0.000			& 1.000			& 					& 					& 	 \\
-$\delta$							& Labour force growth rate (per country)				& (0.001,-0.001)	& (0.000,-0.002)& (0.002,0.000)	& 					& 					& 	 \\
+$\delta$						& Labour force growth rate (per country)				& (0.001,-0.001)	& (0.000,-0.002)& (0.002,0.000)	& 					& 					& 	 \\
 $\epsilon$						& Minimum desired wage increase rate					& 0.020				& 0.005			& 0.200			& 					& 					& 	 \\
 $\tau_T$						& Skills accumulation rate on tenure					& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\
 $\tau_U$						& Skills deterioration rate on unemployment				& 0.010				& 0.001			& 0.100			& 					& 					& 	 \\
@@ -726,17 +734,6 @@ $\omega_u$						& Number of firms to send applications (unempl.)		& 10				& 1			
 $\psi_2$ 						& Aggregate productivity pass-trough					& 1.000				& 0.950			& 1.050			& 					& 					& 	 \\
 $\psi_4$ 						& Firm-level productivity pass-trough					& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
 $\psi_6$						& Share of firm free cash flow paid as bonus			& 0.200				& 0.000			& 0.500			& 					& 					& 	 \\
-\midrule
-\multicolumn{2}{l}{\textbf{Policy and credit market}} \\
-$C_{rec}$ 						& Unfilled past consumption recover limit				& 0.200				& 0.100			& 0.500			& 					& 					& 	 \\
-$\Phi^b$ 						& Bail-out reference as share of incumbent net wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
-$\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
-$tr$ 							& Tax rate 												& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
-$r$ 							& Prime interest rate 									& 0.010				& 0.005			& 0.050			& 					& 					& 	 \\
-$r_D$							& Interest rate	on bank deposits						& 0.000				& 0.000			& 0.010			& 					& 					& 	 \\
-$\mu_{deb}$						& Mark-up of interest on debt over prime rate			& 0.300				& 0.100			& 0.500			& 					& 					& 	 \\
-$\mu_{res}$						& Mark-up of interest on reserve to prime rate			& -0.500			& -0.200		& -1.000		& 					& 					& 	 \\
-$\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
 \bottomrule
 (continue...)
 \end{tabular}
@@ -792,6 +789,27 @@ $[F^2_{min},F^2_{max}]$			& Min/max number of consumer-good firms					& [1,100]	
 \begin{tabular}{llcccccc}
 \toprule
 \textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Financial market}} \\
+$k_{const}$						& Interest rate difference between credit score steps	& 0.100				& 0.000			& 0.250			& 					& 					& 	 \\
+$r_T$ 							& Target prime interest rate 							& 0.010				& 0.005			& 0.050			& 					& 					& 	 \\
+$\beta_b$						& Bank sensitivity to financial fragility			 	& 1.000				& 0.500			& 2.000			& 					& 					& 	 \\
+$\mu_D$							& Mark-down of interest on deposits under prime rate 	& 0.900				& 0.750			& 1.000			& 					& 					& 	 \\
+$\mu_{bonds}$					& Mark-down of interest on bonds under prime rate		& 0.500				& 0.250			& 1.000			& 					& 					& 	 \\
+$\mu_{deb}$						& Mark-up of interest on debt over prime rate			& 0.300				& 0.100			& 0.500			& 					& 					& 	 \\
+$\mu_{res}$						& Mark-down of interest on reserves to prime rate		& 1.000				& 0.500			& 1.000			& 					& 					& 	 \\
+$\tau_b$						& Minimum bank capital adequacy rate					& 0.080				& 0.050			& 0.150			& 					& 					& 	 \\
+$\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Policy}} \\
+$T_{mt}$ 						& Medium-term GDP evaluation period						& 16.00				& 8.000			& 20.00			& 					& 					& 	 \\
+$T_{sh}$ 						& Fiscal policy shock period							& 20.00				& 10.00			& 40.00			& 					& 					& 	 \\
+$g_0$ 							& Target public consumption to GDP ratio				& 0.100				& 0.000			& 0.200			& 					& 					& 	 \\
+$tr$ 							& Tax rate on firm and bank profits						& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
+$tr_{in}$						& Tax rate on worker income								& 0.150				& 0.000			& 0.300			& 					& 					& 	 \\
+$y_{sh}$ 						& Fiscal policy size per period as fraction of GDP		& 0.010				& 0.005			& 0.020			& 					& 					& 	 \\
+$\Phi_b$ 						& Bank bail-out reference as share of incumbent	wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
 \midrule
 \multicolumn{2}{l}{\textbf{Initial conditions}} \\
 $\mu_0$							& Initial mark-up in consumption-good industries		& (0.2,0.3)			& (0.1,0.1)		& (0.5,1.0)		& 					& 					& 	 \\

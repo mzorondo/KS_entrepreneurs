@@ -95,7 +95,7 @@ Fiscal policy shock (in money terms) on public consumption
 */
 
 h = V( "flagFiscalShock" );						// type(s) of fiscal shock
-j = V( "T0sh");									// minimum period for shock
+j = V( "TregChg");								// minimum period for shock
 k = V( "Tsh");									// shock duration
 
 v[0] = CURRENT;									// default is keep current state
@@ -126,7 +126,7 @@ Fiscal policy shock (in percentage points) on income tax rate
 */
 
 h = V( "flagFiscalShock" );						// type(s) of fiscal shock
-j = V( "T0sh");									// minimum period for shock
+j = V( "TregChg");								// minimum period for shock
 k = V( "Tsh");									// shock duration
 
 v[0] = CURRENT;									// default is keep current state
@@ -307,6 +307,7 @@ Produces a labor market regime change at the time step defined in TregChg
 If TregChg is zero, there is no regime change
 Changed parameters:
 	Global:
+		flagFiscalShock		-> flagFiscalShockChg
 		flagFireOrder1		-> flagFireOrder1Chg
 		flagHireOrder1		-> flagHireOrder1Chg
 		flagHireSeq			-> flagHireSeqChg
@@ -314,6 +315,7 @@ Changed parameters:
 		flagSearchMode		-> flagSearchModeChg
 		flagTrade1			-> flagTrade1Chg
 		tr		-> trChg
+		trIn	-> trInChg
 		Lambda	-> LambdaChg
 		muRes	-> muResChg
 		rT		-> rTchg
@@ -334,6 +336,7 @@ Changed parameters:
 
 if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 {
+	WRITE( "flagFiscalShock", V( "flagFiscalShockChg" ) );
 	WRITE( "flagFireOrder1", V( "flagFireOrder1Chg" ) );
 	WRITE( "flagHireOrder1", V( "flagHireOrder1Chg" ) );
 	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
@@ -341,6 +344,7 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
 	WRITE( "flagTrade1", V( "flagTrade1Chg" ) );
 	WRITE( "tr", V( "trChg" ) );
+	WRITE( "trIn", V( "trInChg" ) );
 	WRITES( FINSECL0, "Lambda", VS( FINSECL0, "LambdaChg" ) );
 	WRITES( FINSECL0, "muRes", VS( FINSECL0, "muResChg" ) );
 	WRITES( FINSECL0, "rT", VS( FINSECL0, "rTchg" ) );

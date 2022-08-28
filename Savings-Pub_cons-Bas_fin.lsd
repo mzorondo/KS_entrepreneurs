@@ -849,6 +849,7 @@ Label Root
 		Param: flagFireRuleChg
 		Param: flagFiscalRule
 		Param: flagFiscalShock
+		Param: flagFiscalShockChg
 		Param: flagGovExp
 		Param: flagHeterWage
 		Param: flagHireOrder1
@@ -876,7 +877,6 @@ Label Root
 		Param: Tmt
 		Param: TregChg
 		Param: Tsh
-		Param: T0sh
 		Param: g0
 		Param: mLim
 		Param: mPer
@@ -885,6 +885,7 @@ Label Root
 		Param: tr
 		Param: trChg
 		Param: trIn
+		Param: trInChg
 		Param: x2inf
 		Param: x2sup
 		Param: ySh
@@ -947,56 +948,57 @@ Var: wCavgW 1 n + n n	0
 Object: Country C	1
 Param: flagAllFirmsChg 0 n + n n	0
 Param: flagCons 0 n + n n	3
-Param: flagCreditRule 0 n + n n	0
+Param: flagCreditRule 0 n + n n	1
 Param: flagEduc 0 n + n n	0
-Param: flagExpect 0 n + n n	0
-Param: flagFireOrder1 0 n + n n	4
+Param: flagExpect 0 n + n n	1
+Param: flagFireOrder1 0 n + n n	5
 Param: flagFireOrder1Chg 0 n + n n	5
-Param: flagFireOrder2 0 n + n n	4
+Param: flagFireOrder2 0 n + n n	5
 Param: flagFireOrder2Chg 0 n + n n	5
-Param: flagFireRule 0 n + n n	3
+Param: flagFireRule 0 n + n n	2
 Param: flagFireRuleChg 0 n + n n	2
 Param: flagFiscalRule 0 n + n n	0
 Param: flagFiscalShock 0 n + n n	0
+Param: flagFiscalShockChg 0 n + n n	0
 Param: flagGovExp 0 n + n n	3
 Param: flagHeterWage 0 n + n n	1
-Param: flagHireOrder1 0 n + n n	3
+Param: flagHireOrder1 0 n + n n	6
 Param: flagHireOrder1Chg 0 n + n n	6
-Param: flagHireOrder2 0 n + n n	3
+Param: flagHireOrder2 0 n + n n	6
 Param: flagHireOrder2Chg 0 n + n n	6
-Param: flagHireSeq 0 n + n n	3
+Param: flagHireSeq 0 n + n n	2
 Param: flagHireSeqChg 0 n + n n	2
-Param: flagIndexMinWage 0 n + n n	1
+Param: flagIndexMinWage 0 n + n n	0.99
 Param: flagIndexMinWageChg 0 n + n n	0.99
-Param: flagIndexWage 0 n + n n	1
+Param: flagIndexWage 0 n + n n	0
 Param: flagIndexWageChg 0 n + n n	0
 Param: flagLearn1 0 n + n n	2
 Param: flagSearchDisc 0 n + n n	0
-Param: flagSearchMode 0 n + n n	1
+Param: flagSearchMode 0 n + n n	0
 Param: flagSearchModeChg 0 n + n n	0
 Param: flagTrade1 0 n + n n	0
 Param: flagTrade1Chg 0 n + n n	0
-Param: flagWageOffer 0 n + n n	0
+Param: flagWageOffer 0 n + n n	1
 Param: flagWageOfferChg 0 n + n n	1
 Param: flagWagePremium 0 n + n n	1
 Param: flagWorkerLBU 0 n + n n	2
 Param: flagWorkerSkProd 0 n + n n	2
 Param: IDcnt 0 n + n n	0
 Param: Tmt 0 n + n n	16
-Param: TregChg 0 n + n n	200
+Param: TregChg 0 n + n n	201
 Param: Tsh 0 n + n n	20
-Param: T0sh 0 n + n n	201
 Param: g0 0 n + n n	0.1
 Param: mLim 0 n + n n	1
 Param: mPer 0 n + n n	1
 Param: omicron 0 n + n n	0.5
 Param: stick 0 n + n n	1
-Param: tr 0 n + n n	0.15
+Param: tr 0 n + n n	0.1
 Param: trChg 0 n + n n	0.1
 Param: trIn 0 n + n n	0.15
+Param: trInChg 0 n + n n	0.15
 Param: x2inf 0 n + n n	-0.15
 Param: x2sup 0 n + n n	0.15
-Param: ySh 0 n + n n	0
+Param: ySh 0 n + n n	0.01
 Var: A 4 s + n n	0	0	0	0
 Var: C 0 s + n n
 Var: Cd 0 s + n n
@@ -1031,25 +1033,25 @@ Param: DebRule 0 n + n n	0.6
 Param: DefPrule 0 n + n n	0.03
 Param: EqB0 0 n + n n	1
 Param: Lambda 0 n + n n	2
-Param: LambdaChg 0 n + n n	3
-Param: Lambda0 0 n + n n	1000
+Param: LambdaChg 0 n + n n	2
+Param: Lambda0 0 n + n n	20000
 Param: PhiB 0 n + n n	0.5
 Param: Trule 0 n + n n	100
 Param: Ut 0 n + n n	0.015
-Param: alphaB 0 n + n n	100
+Param: alphaB 0 n + n n	10
 Param: betaB 0 n + n n	1
 Param: dB 0 n + n n	0
 Param: deltaB 0 n + n n	1
 Param: deltaDeb 0 n + n n	0.05
 Param: gammaPi 0 n + n n	0
 Param: gammaU 0 n + n n	0
-Param: kConst 0 n + n n	0
+Param: kConst 0 n + n n	0.1
 Param: mPerB 0 n + n n	4
 Param: muBonds 0 n + n n	0.5
-Param: muD 0 n + n n	1
+Param: muD 0 n + n n	0.7
 Param: muDeb 0 n + n n	0.3
-Param: muRes 0 n + n n	0.5
-Param: muResChg 0 n + n n	0.5
+Param: muRes 0 n + n n	1
+Param: muResChg 0 n + n n	1
 Param: piT 0 n + n n	0
 Param: rAdj 0 n + n n	0.0025
 Param: rT 0 n + n n	0.01
@@ -1135,7 +1137,7 @@ Param: Tc 0 n + n n	1
 Param: Texp 0 n + n n	4
 Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
-Param: Ts 0 n + n n	0
+Param: Ts 0 n + n n	4
 Param: TsChg 0 n + n n	4
 Param: alphaC 0 n + n n	0.36
 Param: alphaEd 0 n + n n	6.56
@@ -1150,13 +1152,13 @@ Param: epsilonEd 0 n + n n	0.05
 Param: gammaC 0 n + n n	0.95
 Param: kappa 0 n + n n	1
 Param: lambda 0 n + n n	1
-Param: omega 0 n + n n	0
-Param: omegaPosChg 0 n + n n	5
-Param: omegaPreChg 0 n + n n	2
+Param: omega 0 n + n n	1
+Param: omegaPosChg 0 n + n n	1
+Param: omegaPreChg 0 n + n n	1
 Param: omegaC 0 n + n n	0.33
-Param: omegaU 0 n + n n	10
-Param: phi 1 n + n n	0.4
-Param: phiChg 0 n + n n	0.2
+Param: omegaU 0 n + n n	5
+Param: phi 1 n + n n	0.3
+Param: phiChg 0 n + n n	0.3
 Param: phi2 0 n + n n	0.25
 Param: phi3 0 n + n n	0.2
 Param: psi1 0 n + n n	0
@@ -1172,7 +1174,7 @@ Param: tauG 0 n + n n	0
 Param: tauT 0 n + n n	0.01
 Param: tauU 0 n + n n	0.01
 Param: varthetaEd 0 n + n n	0.5
-Param: theta 0 n + n n	0
+Param: theta 0 n + n n	0.01
 Param: theta2 0 n + n n	0.55
 Param: theta3 0 n + n n	0.25
 Param: w0min 0 n + n n	0.5
@@ -1267,7 +1269,7 @@ Param: F1max 0 n + n n	100
 Param: F1min 0 n + n n	1
 Param: L1rdMax 0 n + n n	0.2
 Param: L1shortMax 0 n + n n	1
-Param: NW10 0 n + n n	1000
+Param: NW10 0 n + n n	10000
 Param: Phi3 0 n + n n	0.1
 Param: Phi4 0 n + n n	0.9
 Param: alpha1 0 n + n n	3
@@ -1277,8 +1279,8 @@ Param: beta2 0 n + n n	4
 Param: d1 0 n + n n	0
 Param: gamma 0 n + n n	0.5
 Param: lastID1 0 n + n n	0
-Param: m1 0 n + n n	0.1
-Param: mu1 0 n + n n	0.1
+Param: m1 0 n + n n	0.2
+Param: mu1 0 n + n n	0.15
 Param: n1 0 n + n n	8
 Param: nu 0 n + n n	0.04
 Param: pK0 0 n + n n	0
@@ -1392,15 +1394,15 @@ Param: Deb20 0 n + n n	1
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
-Param: NW20 0 n + n n	0
+Param: NW20 0 n + n n	5000
 Param: Phi1 0 n + n n	0.1
 Param: Phi2 0 n + n n	0.9
-Param: b 0 n + n n	4
-Param: bChg 0 n + n n	4
+Param: b 0 n + n n	6
+Param: bChg 0 n + n n	6
 Param: chi 0 n + n n	1
 Param: d2 0 n + n n	0
-Param: e0 0 n + n n	0.5
-Param: e0Chg 0 n + n n	0.5
+Param: e0 0 n + n n	1
+Param: e0Chg 0 n + n n	1
 Param: e1 0 n + n n	1
 Param: e2 0 n + n n	1
 Param: e3 0 n + n n	1
@@ -1862,7 +1864,7 @@ Bank total credit supply rule
 1 = deposits multiplier credit limit but no capital adequacy rule or bank bail-out
 2 = Basel-like bank capital adequacy rule and bank bail-out if net worth is negative
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagEduc
@@ -1881,7 +1883,7 @@ Firm expectation in consumption-good sector
 3 = 1st order adaptive expectations
 4 = extrapolative-accelerating expectations
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagFireOrder1
@@ -1896,7 +1898,7 @@ Firing order in capital-good sector
 7 = old hired workers first
 8 = recent hired workers first
 _INIT_
-All 1 instances equal to 4.
+All 1 instances equal to 5
 END_DESCRIPTION
 
 Parameter_flagFireOrder1Chg
@@ -1917,7 +1919,7 @@ Firing order in consumption-good sector
 7 = old hired workers first
 8 = recent hired workers first
 _INIT_
-All 1 instances equal to 4.
+All 1 instances equal to 5
 END_DESCRIPTION
 
 Parameter_flagFireOrder2Chg
@@ -1936,13 +1938,13 @@ Consumption-good sector firing rule operation
 5 = always fire when contract ends ("Brazilian mode")
 6 = regime 5 until t=T and then regime Y ("increasing protection")
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 2
 END_DESCRIPTION
 
 Parameter_flagFireRuleChg
 Consumption-good sector firing rule operation after regime change
 _INIT_
-All 3 instances equal to 2.
+All 1 instances equal to 2.
 END_DESCRIPTION
 
 Parameter_flagFiscalRule
@@ -1962,6 +1964,12 @@ Government fiscal policy shock
 1 = one (random) time public consumption positive shock
 2 = one (random) time income tax rate negative shock
 3 = 1 plus 2
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagFiscalShockChg
+Government fiscal policy shock after regime change
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -1997,7 +2005,7 @@ Hiring order in capital-good sector
 7 = old hired workers first
 8 = recent hired workers first
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 6
 END_DESCRIPTION
 
 Parameter_flagHireOrder1Chg
@@ -2018,7 +2026,7 @@ Hiring order in consumption-good sector
 7 = old hired workers first
 8 = recent hired workers first
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 6
 END_DESCRIPTION
 
 Parameter_flagHireOrder2Chg
@@ -2034,7 +2042,7 @@ Consumption-good sector hiring sequence
 2 = firms without workers hire first then random order
 3 = firms without workers hire first then higher wages order
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 2
 END_DESCRIPTION
 
 Parameter_flagHireSeqChg
@@ -2048,7 +2056,7 @@ Minimum wage indexation
 0 = no minimum wage adjustment
 1 = periodic minimum wage adjustment (value in ]0,1] to weight indexation)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.99
 END_DESCRIPTION
 
 Parameter_flagIndexMinWageChg
@@ -2063,7 +2071,7 @@ Wage indexation
 1 = periodic wage adjustment (according to flagHeterWages)
 2 = current wage offer replication to existing workers (consumption-good sector only)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagIndexWageChg
@@ -2097,7 +2105,7 @@ Job search mode
 1 = search only if unemployed
 2 = search if wage is below average
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagSearchModeChg
@@ -2127,7 +2135,7 @@ Wage offer mode
 0 = propose wage premium (don't consider requested wages)
 1 = propose lowest possible wage based on workers' requested wages
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_flagWageOfferChg
@@ -2183,7 +2191,7 @@ Regime change period (new policies introduction)
 If set to zero, there is no regime change
 (>=0)
 _INIT_
-All 1 instances equal to 200.
+All 1 instances equal to 201
 END_DESCRIPTION
 
 Parameter_Tsh
@@ -2191,13 +2199,6 @@ Fiscal policy shock duration
 (>0)
 _INIT_
 All 1 instances equal to 20
-END_DESCRIPTION
-
-Parameter_T0sh
-Initial (reference) time for fiscal policy shock
-(>0)
-_INIT_
-All 1 instances equal to 201
 END_DESCRIPTION
 
 Parameter_g0
@@ -2239,7 +2240,7 @@ Parameter_tr
 Tax rate on profits
 (>=0)
 _INIT_
-All 1 instances equal to 0.15.
+All 1 instances equal to 0.1
 END_DESCRIPTION
 
 Parameter_trChg
@@ -2251,6 +2252,13 @@ END_DESCRIPTION
 
 Parameter_trIn
 Tax rate on income
+(>=0)
+_INIT_
+All 1 instances equal to 0.15
+END_DESCRIPTION
+
+Parameter_trInChg
+Tax rate on income after regime change
 (>=0)
 _INIT_
 All 1 instances equal to 0.15
@@ -2273,6 +2281,8 @@ END_DESCRIPTION
 Parameter_ySh
 Fiscal policy shock as share of GDP per period
 (>0)
+_INIT_
+All 1 instances equal to 0.01
 END_DESCRIPTION
 
 Variable_A
@@ -2448,14 +2458,14 @@ END_DESCRIPTION
 Parameter_LambdaChg
 Credit limit as a multiple of sales or net worth after regime change
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 2
 END_DESCRIPTION
 
 Parameter_Lambda0
 Credit limit initial absolute floor
 (>=0)
 _INIT_
-All 1 instances equal to 1000.
+All 1 instances equal to 20000
 END_DESCRIPTION
 
 Parameter_PhiB
@@ -2483,7 +2493,7 @@ Parameter_alphaB
 Pareto distribution shape parameter defining bank size heterogeneity
 (>0)
 _INIT_
-All 1 instances equal to 100.
+All 1 instances equal to 10
 END_DESCRIPTION
 
 Parameter_betaB
@@ -2532,7 +2542,7 @@ Parameter_kConst
 Interest rate ramping parameter for firms debt by credit class
 (>=0)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0.1
 END_DESCRIPTION
 
 Parameter_mPerB
@@ -2553,7 +2563,7 @@ Parameter_muD
 Bank spread (mark-down) on deposits (from central bank prime rate)
 ([0,1])
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 0.7
 END_DESCRIPTION
 
 Parameter_muDeb
@@ -2567,14 +2577,14 @@ Parameter_muRes
 Central bank spread (mark-down) on reserves (from central bank prime rate)
 ([0,1])
 _INIT_
-All 1 instances equal to 0.5.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_muResChg
 Central bank spread (mark-down) on reserves after regime change
 ([0,1])
 _INIT_
-All 1 instances equal to 0.5.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_piT
@@ -3049,7 +3059,7 @@ Parameter_Ts
 Number of past periods (memory) to define requested wage
 ([0,4], 0=no memory)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 4
 END_DESCRIPTION
 
 Parameter_TsChg
@@ -3153,21 +3163,21 @@ Parameter_omega
 Average number of job applications by employed worker
 (>0)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_omegaPosChg
 Average number of job applications by employed worker in post-change-type firms after regime change
 (>0)
 _INIT_
-All 1 instances equal to 5.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_omegaPreChg
 Average number of job applications by employed worker in pre-change-type firms after regime change
 (>0)
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_omegaC
@@ -3181,14 +3191,14 @@ Parameter_omegaU
 Average number of job applications by unemployed worker
 (>0)
 _INIT_
-All 1 instances equal to 10.
+All 1 instances equal to 5
 END_DESCRIPTION
 
 Parameter_phi
 Unemployment benefit as share of average nominal wage
 (>=0)
 _INIT_
-All 1 instances equal to 0.4.
+All 1 instances equal to 0.3
 END_DESCRIPTION
 
 Parameter_phiChg
@@ -3196,7 +3206,7 @@ Unemployment benefit as share of average nominal wage
  after regime change
 (>=0)
 _INIT_
-All 1 instances equal to 0.2.
+All 1 instances equal to 0.3
 END_DESCRIPTION
 
 Parameter_phi2
@@ -3309,7 +3319,7 @@ Parameter_theta
 Share of extra capacity (slack) when hiring
 (>=0)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 0.01
 END_DESCRIPTION
 
 Parameter_theta2
@@ -3804,7 +3814,7 @@ Parameter_NW10
 Average initial net worth of capital-good firm
 (>=0)
 _INIT_
-All 1 instances equal to 1000.
+All 1 instances equal to 10000
 END_DESCRIPTION
 
 Parameter_Phi3
@@ -3873,14 +3883,14 @@ Parameter_m1
 Worker output in machine units per period in capital-good sector
 (>0)
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.2
 END_DESCRIPTION
 
 Parameter_mu1
 Mark-up in capital-good sector
 (>0)
 _INIT_
-All 1 instances equal to 0.1.
+All 1 instances equal to 0.15
 END_DESCRIPTION
 
 Parameter_n1
@@ -4453,7 +4463,7 @@ Parameter_NW20
 Average initial net worth in consumption-good sector
 (>=0)
 _INIT_
-All 1 instances equal to 0.
+All 1 instances equal to 5000
 END_DESCRIPTION
 
 Parameter_Phi1
@@ -4474,7 +4484,7 @@ Parameter_b
 Number of pay-back periods before machine scrapping
 (>1)
 _INIT_
-All 1 instances equal to 4
+All 1 instances equal to 6
 END_DESCRIPTION
 
 Parameter_bChg
@@ -4482,7 +4492,7 @@ Number of pay-back periods before machine scrapping
  after regime change
 (>1)
 _INIT_
-All 1 instances equal to 4
+All 1 instances equal to 6
 END_DESCRIPTION
 
 Parameter_chi
@@ -4503,14 +4513,14 @@ Parameter_e0
 Weight of potential demand on expectations (animal spirits)
 ([0,1])
 _INIT_
-All 1 instances equal to 0.5
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_e0Chg
 Weight of potential demand on expectations after regime change
 ([0,1])
 _INIT_
-All 1 instances equal to 0.5
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_e1

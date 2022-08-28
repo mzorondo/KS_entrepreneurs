@@ -73,7 +73,7 @@ Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=lag
 
 No-skills-Fix_entry-No_fin.lsd = no worker/firm skills, no savings or public consumption, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), fixed number of firms, no regulatory shock, close to configuration in 2017 paper model (Fordist regime)
 
-Savings-Pub_cons-Bas_fin.lsd.lsd = worker savings and tenure skills, public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, regulatory shock at t=200 with pre/post-change firms competing, close to configuration in 2021 paper
+Savings-Pub_cons-Bas_fin.lsd.lsd = worker savings and tenure skills, public consumption, quality differentiated consumption-good, regular financial market (10 banks, fixed interest rates, Basel-like bank credit limit), variable number of firms, close to configuration in 2021 paper
 
 Ten-skills-Free_entry-No_fin.lsd = worker tenure skills, no savings or public consumption, quality differentiated consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), entrant firm capital provided by workers (stock equity), variable number of firms, regulatory shock at t=200, close to configuration in 2018 paper (Fordist to Competitive regime transition)
 
@@ -126,13 +126,15 @@ t = regime change in time t
 		  
 Global changes (see affected flags and parameters below)
 --------------
+flagFiscalShock		-> flagFiscalShockChg
 flagFireOrder1		-> flagFireOrder1Chg
 flagHireOrder1		-> flagHireOrder1Chg
 flagHireSeq			-> flagHireSeqChg
 flagIndexMinWage	-> flagIndexMinWageChg
 flagSearchMode		-> flagSearchModeChg
 flagTrade1 			-> flagTrade1Chg
-tr		-> trChg					(tax rate)
+tr		-> trChg					(tax rate on profit)
+trIn	-> trInChg					(tax rate on income)
 Lambda	-> LambdaChg				(max credit multiple)
 muRes	-> muResChg					(markup for bank reserves interest)
 rT		-> rTchg					(target interest rate)
@@ -329,7 +331,6 @@ Country-level parameters (object Country)
 Tmt = medium-term GDP horizon in number of periods (>0)
 TregChg = regime change period (0=no change) (>=0)
 Tsh = fiscal policy shock number of periods (>0)
-T0sh = initial (reference) time for fiscal policy shock (>0)
 g0 = desired public consumption on GDP (>=0)
 mLim = absolute cap on moving-average growth calculation (>=0, 0=no limit)
 mPer = number of periods on moving-average growth calculation (>=1)

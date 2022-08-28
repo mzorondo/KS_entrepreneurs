@@ -132,8 +132,20 @@ Label Root
 				Param: _wfull
 				Var: _Bon
 				Var: _CQ
+				Var: _C
+				Var: _Cd
+				Var: _CdReal
+				Var: _CrefReal
+				Var: _Div
+				Var: _Eq
+				Var: _EqEntry
+				Var: _Gtrf
+				Var: _In
+				Var: _NWexit
 				Var: _Q
-				Var: _TaxW
+				Var: _Tax
+				Var: _Sav
+				Var: _SavAcc
 				Var: _Tc
 				Var: _Te
 				Var: _Tu
@@ -144,6 +156,7 @@ Label Root
 				Var: _edS
 				Var: _emig
 				Var: _employed
+				Var: _iD
 				Var: _s
 				Var: _sT
 				Var: _sV
@@ -156,16 +169,20 @@ Label Root
 
 			}
 
+			Param: Crec
 			Param: Gamma
 			Param: GammaCost
 			Param: Ls0
 			Param: Lscale
 			Param: Tc
+			Param: Texp
 			Param: Tp
 			Param: Tr
 			Param: Ts
 			Param: TsChg
+			Param: alphaC
 			Param: alphaEd
+			Param: betaC
 			Param: betaEd
 			Param: delta
 			Param: deltaChg
@@ -173,11 +190,13 @@ Label Root
 			Param: epsilon
 			Param: epsilonAd
 			Param: epsilonEd
+			Param: gammaC
 			Param: kappa
 			Param: lambda
 			Param: omega
 			Param: omegaPosChg
 			Param: omegaPreChg
+			Param: omegaC
 			Param: omegaU
 			Param: phi
 			Param: phiChg
@@ -201,12 +220,24 @@ Label Root
 			Param: theta3
 			Param: w0min
 			Param: wCap
+			Func: EqAlloc
 			Var: Bon
+			Var: CPIexp
+			Var: CdW
+			Var: Cw
+			Var: Div
+			Var: Eq
+			Var: EqEntry
 			Var: Ged
 			Var: Gtrain
+			Var: Gtrf
+			Var: In
 			Var: L
 			Var: Ls
 			Var: Ltrain
+			Var: NWexit
+			Var: Sav
+			Var: SavAcc
 			Var: TaxW
 			Var: TeAvg
 			Var: U
@@ -216,6 +247,7 @@ Label Root
 			Var: appl
 			Var: dUeB
 			Var: emig
+			Var: iDw
 			Var: sAvg
 			Var: sTavg
 			Var: sTmax
@@ -300,7 +332,7 @@ Label Root
 
 			}
 
-			Param: Deb10ratio
+			Param: Deb10
 			Param: F10
 			Param: F1max
 			Param: F1min
@@ -333,6 +365,8 @@ Label Root
 			Var: Deb1
 			Var: Div1
 			Var: Eq1
+			Var: Eq1entry
+			Var: Eq1exit
 			Var: F1
 			Var: JO1
 			Var: JO11
@@ -344,6 +378,7 @@ Label Root
 			Var: L1rd
 			Var: MC1
 			Var: NW1
+			Var: NW1exit
 			Var: PPI
 			Var: Pi1
 			Var: Q1
@@ -352,8 +387,6 @@ Label Root
 			Var: Tax1
 			Var: W1
 			Var: X1
-			Var: cEntry1
-			Var: cExit1
 			Var: entry1
 			Var: entry1exit
 			Var: exit1
@@ -504,7 +537,7 @@ Label Root
 
 			}
 
-			Param: Deb20ratio
+			Param: Deb20
 			Param: F20
 			Param: F2max
 			Param: F2min
@@ -560,6 +593,8 @@ Label Root
 			Var: Eavg
 			Var: EI
 			Var: Eq2
+			Var: Eq2entry
+			Var: Eq2exit
 			Var: F2
 			Var: Im2
 			Var: Id
@@ -580,6 +615,7 @@ Label Root
 			Var: MC2
 			Var: N
 			Var: NW2
+			Var: NW2exit
 			Var: Pi2
 			Var: Pi2rateAvg
 			Var: Q2
@@ -593,10 +629,9 @@ Label Root
 			Var: W2
 			Var: c2
 			Var: c2e
-			Var: cEntry2
-			Var: cExit2
 			Var: dCPI
 			Var: dCPIb
+			Var: dN
 			Var: dNnom
 			Var: entry2
 			Var: entry2exit
@@ -640,9 +675,9 @@ Label Root
 				Var: CD
 				Var: CDc
 				Var: CS
-				Var: DefGDP
-				Var: GDI
-				Var: GDPdefl
+				Var: DefY
+				Var: Yinc
+				Var: Ydefl
 				Var: Gini
 				Var: TC
 				Var: dA
@@ -686,7 +721,6 @@ Label Root
 				Var: SId
 				Var: age1avg
 				Var: age2avg
-				Var: dN
 				Var: ed2avg
 				Var: exit1fail
 				Var: exit2fail
@@ -703,6 +737,7 @@ Label Root
 			Son: Lab
 			Label Lab
 			{
+				Var: BonPayers
 				Var: InAvg
 				Var: InAvgReal
 				Var: InLogSD
@@ -722,7 +757,9 @@ Label Root
 				Var: L2ent
 				Var: L2exit
 				Var: L2larg
+				Var: Lpart
 				Var: L2v
+				Var: SavAccY
 				Var: TuAvg
 				Var: U1
 				Var: U2
@@ -733,7 +770,6 @@ Label Root
 				Var: V3
 				Var: dw
 				Var: edAvg
-				Var: part
 				Var: w2avgLarg
 				Var: w2o1min
 				Var: w2o2min
@@ -812,6 +848,8 @@ Label Root
 		Param: flagFireRule
 		Param: flagFireRuleChg
 		Param: flagFiscalRule
+		Param: flagFiscalShock
+		Param: flagFiscalShockChg
 		Param: flagGovExp
 		Param: flagHeterWage
 		Param: flagHireOrder1
@@ -828,7 +866,6 @@ Label Root
 		Param: flagSearchDisc
 		Param: flagSearchMode
 		Param: flagSearchModeChg
-		Param: flagTax
 		Param: flagTrade1
 		Param: flagTrade1Chg
 		Param: flagWageOffer
@@ -836,44 +873,48 @@ Label Root
 		Param: flagWagePremium
 		Param: flagWorkerLBU
 		Param: flagWorkerSkProd
-		Param: Crec
 		Param: IDcnt
+		Param: Tmt
 		Param: TregChg
-		Param: gG
+		Param: Tsh
+		Param: g0
 		Param: mLim
 		Param: mPer
 		Param: omicron
 		Param: stick
 		Param: tr
 		Param: trChg
+		Param: trIn
+		Param: trInChg
 		Param: x2inf
 		Param: x2sup
+		Param: ySh
 		Var: A
 		Var: C
 		Var: Cd
 		Var: Creal
 		Var: Deb
-		Var: DebGDP
+		Var: DebY
 		Var: Def
 		Var: DefP
-		Var: DefPgdp
-		Var: Div
-		Var: Eq
+		Var: DefPy
 		Var: G
-		Var: GDPnom
-		Var: GDPreal
-		Var: Sav
-		Var: SavAcc
+		Var: Gc
+		Var: Gcd
 		Var: Tax
-		Var: TaxDiv
 		Var: Xnet
-		Var: cEntry
-		Var: cExit
+		Var: Y
+		Var: Ymt
+		Var: Yreal
 		Var: dAb
-		Var: dGDP
+		Var: dY
 		Var: entryExit
 		Var: initCountry
 		Var: regChg
+		Var: sG
+		Var: sGt
+		Var: sIn
+		Var: sInT
 		Var: timeStep
 
 	}
@@ -917,6 +958,8 @@ Param: flagFireOrder2Chg 0 n + n n	4	4
 Param: flagFireRule 0 n + n n	3	3
 Param: flagFireRuleChg 0 n + n n	3	3
 Param: flagFiscalRule 0 n + n n	0	0
+Param: flagFiscalShock 0 n + n n	0	0
+Param: flagFiscalShockChg 0 n + n n	0	0
 Param: flagGovExp 0 n + n n	3	3
 Param: flagHeterWage 0 n + n n	1	1
 Param: flagHireOrder1 0 n + n n	3	3
@@ -933,7 +976,6 @@ Param: flagLearn1 0 n + n n	2	2
 Param: flagSearchDisc 0 n + n n	0	0
 Param: flagSearchMode 0 n + n n	1	1
 Param: flagSearchModeChg 0 n + n n	1	1
-Param: flagTax 0 n + n n	0	0
 Param: flagTrade1 0 n + n n	0	0
 Param: flagTrade1Chg 0 n + n n	3	3
 Param: flagWageOffer 0 n + n n	0	0
@@ -941,44 +983,48 @@ Param: flagWageOfferChg 0 n + n n	0	0
 Param: flagWagePremium 0 n + n n	1	1
 Param: flagWorkerLBU 0 n + n n	2	2
 Param: flagWorkerSkProd 0 n + n n	2	2
-Param: Crec 0 n + n n	0.2	0.2
 Param: IDcnt 0 n + n n	0	0
+Param: Tmt 0 n + n n	16	16
 Param: TregChg 0 n + n n	100	100
-Param: gG 0 n + n n	0.005	0.005
+Param: Tsh 0 n + n n	20	20
+Param: g0 0 n + n n	0	0
 Param: mLim 0 n + n n	1	1
 Param: mPer 0 n + n n	4	4
 Param: omicron 0 n + n n	0.5	0.5
 Param: stick 0 n + n n	1	1
 Param: tr 0 n + n n	0.15	0.15
 Param: trChg 0 n + n n	0.15	0.15
+Param: trIn 0 n + n n	0	0
+Param: trInChg 0 n + n n	0	0
 Param: x2inf 0 n + n n	-0.15	-0.15
 Param: x2sup 0 n + n n	0.15	0.15
+Param: ySh 0 n + n n	0.01	0.01
 Var: A 4 s + n n	0	0	0	0	0	0	0	0
 Var: C 0 s + n n
 Var: Cd 0 s + n n
 Var: Creal 0 s + n n
 Var: Deb 1 s + n n	0	0
-Var: DebGDP 1 s + n n	0	0
+Var: DebY 1 s + n n	0	0
 Var: Def 1 s + n n	0	0
 Var: DefP 0 s + n n
-Var: DefPgdp 1 s + n n	0	0
-Var: Div 1 s + n n	0	0
-Var: Eq 1 s + n n	0	0
-Var: G 1 s + n n	0	0
-Var: GDPnom 1 s + n n	0	0
-Var: GDPreal 1 s + n n	0	0
-Var: Sav 1 s + n n	0	0
-Var: SavAcc 1 s + n n	0	0
+Var: DefPy 1 s + n n	0	0
+Var: G 0 s + n n
+Var: Gc 0 s + n n
+Var: Gcd 0 s + n n
 Var: Tax 1 s + n n	0	0
-Var: TaxDiv 0 s + n n
 Var: Xnet 0 s + n n
-Var: cEntry 1 s + n n	0	0
-Var: cExit 1 s + n n	0	0
+Var: Y 20 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: Ymt 0 s + n n
+Var: Yreal 1 s + n n	0	0
 Var: dAb 1 s + n n	0	0
-Var: dGDP 1 s + n n	0	0
+Var: dY 1 s + n n	0	0
 Var: entryExit 0 n + n n
 Var: initCountry 0 n + n n
 Var: regChg 0 n + n n
+Var: sG 0 n + n n
+Var: sGt 0 n + n n
+Var: sIn 0 n + n n
+Var: sInT 0 n + n n
 Var: timeStep 0 n + n n
 
 Object: Financial C	1	1
@@ -1082,16 +1128,20 @@ Object: Cli2 N	1	1
 Param: __ID2 0 n + n n	0	0
 
 Object: Labor C	1	1
+Param: Crec 0 n + n n	0.2	0.2
 Param: Gamma 0 n + n n	0	0
 Param: GammaCost 0 n + n n	0.1	0.1
 Param: Ls0 0 n + n n	250000	250000
 Param: Lscale 0 n + n n	25	25
 Param: Tc 0 n + n n	1	1
+Param: Texp 0 n + n n	4	4
 Param: Tp 0 n + n n	0	0
 Param: Tr 0 n + n n	120	120
 Param: Ts 0 n + n n	0	0
 Param: TsChg 0 n + n n	0	0
+Param: alphaC 0 n + n n	0.36	0.36
 Param: alphaEd 0 n + n n	6.56	6.56
+Param: betaC 0 n + n n	0.61	0.61
 Param: betaEd 0 n + n n	3.6	3.6
 Param: delta 0 n + n n	0	0
 Param: deltaChg 0 n + n n	0.001	-0.001
@@ -1099,11 +1149,13 @@ Param: deltaF 0 n + n n	0	0
 Param: epsilon 0 n + n n	0.02	0.02
 Param: epsilonAd 0 n + n n	0.05	0.05
 Param: epsilonEd 0 n + n n	0.05	0.04
+Param: gammaC 0 n + n n	0.95	0.95
 Param: kappa 0 n + n n	1	1
 Param: lambda 0 n + n n	1	1
 Param: omega 0 n + n n	0	0
 Param: omegaPosChg 0 n + n n	0	0
 Param: omegaPreChg 0 n + n n	0	0
+Param: omegaC 0 n + n n	0.33	0.33
 Param: omegaU 0 n + n n	10	10
 Param: phi 1 n + n n	0.4	0.4
 Param: phiChg 0 n + n n	0.4	0.4
@@ -1127,12 +1179,24 @@ Param: theta2 0 n + n n	0.55	0.55
 Param: theta3 0 n + n n	0.25	0.25
 Param: w0min 0 n + n n	0.5	0.5
 Param: wCap 0 n + n n	11	11
+Func: EqAlloc 0 n + n n
 Var: Bon 1 s + n n	0	0
+Var: CPIexp 0 n + n n
+Var: CdW 0 s + n n
+Var: Cw 0 s + n n
+Var: Div 1 s + n n	0	0
+Var: Eq 1 s + n n	0	0
+Var: EqEntry 1 n + n n	0	0
 Var: Ged 1 s + n n	0	0
 Var: Gtrain 1 s + n n	0	0
+Var: Gtrf 0 s + n n
+Var: In 0 s + n n
 Var: L 0 s + n n
 Var: Ls 1 s + n n	0	0
 Var: Ltrain 0 s + n n
+Var: NWexit 1 n + n n	0	0
+Var: Sav 1 s + n n	0	0
+Var: SavAcc 1 s + n n	0	0
 Var: TaxW 0 s + n n
 Var: TeAvg 1 s + n n	0	0
 Var: U 0 s + n p
@@ -1142,6 +1206,7 @@ Var: W 0 s + n n
 Var: appl 0 s + n n
 Var: dUeB 1 s + n n	0	0
 Var: emig 0 s + n n
+Var: iDw 0 s + n n
 Var: sAvg 1 s + n n	0	0
 Var: sTavg 1 s + n n	0	0
 Var: sTmax 0 n + n n
@@ -1162,8 +1227,20 @@ Param: _ed 0 n + n n	0	0
 Param: _wfull 0 n + n n	0	0
 Var: _Bon 1 n + n n	0	0
 Var: _CQ 1 n + n n	0	0
+Var: _C 0 n + n n
+Var: _Cd 0 n + n n
+Var: _CdReal 8 n + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Var: _CrefReal 0 n + n n
+Var: _Div 1 n + n n	0	0
+Var: _Eq 1 n + n n	0	0
+Var: _EqEntry 1 n + n n	0	0
+Var: _Gtrf 0 n + n n
+Var: _In 0 n + n n
+Var: _NWexit 1 n + n n	0	0
 Var: _Q 4 n + n n	0	0	0	0	0	0	0	0
-Var: _TaxW 0 n + n n
+Var: _Tax 0 n + n n
+Var: _Sav 0 n + n n
+Var: _SavAcc 1 n + n n	0	0
 Var: _Tc 0 n + n n
 Var: _Te 1 n + n n	0	0
 Var: _Tu 0 s + n n
@@ -1174,6 +1251,7 @@ Var: _discouraged 0 n + n n
 Var: _edS 0 n + n n
 Var: _emig 0 n + n n
 Var: _employed 0 n + n n
+Var: _iD 0 n + n n
 Var: _s 0 s + n N
 Var: _sT 1 n + n n	0	0
 Var: _sV 1 n + n n	0	0
@@ -1185,7 +1263,7 @@ Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
 Object: Capital C	1	1
-Param: Deb10ratio 0 n + n n	1	1
+Param: Deb10 0 n + n n	1	1
 Param: F10 0 n + n n	10	10
 Param: F1max 0 n + n n	100	100
 Param: F1min 0 n + n n	1	1
@@ -1218,6 +1296,8 @@ Var: D1 0 s + n n
 Var: Deb1 1 s + n n	0	0
 Var: Div1 1 n + n n	0	0
 Var: Eq1 1 s + n n	0	0
+Var: Eq1entry 1 s + n n	0	0
+Var: Eq1exit 0 s + n n
 Var: F1 1 s + n n	0	0
 Var: JO1 0 s + n n
 Var: JO11 0 n + n n
@@ -1229,6 +1309,7 @@ Var: L1dRD 0 s + n n
 Var: L1rd 1 s + n n	0	0
 Var: MC1 1 s + n n	0	0
 Var: NW1 1 s + n n	0	0
+Var: NW1exit 1 s + n n	0	0
 Var: PPI 1 s + n n	0	0
 Var: Pi1 0 s + n n
 Var: Q1 0 s + n n
@@ -1237,8 +1318,6 @@ Var: S1 0 s + n n
 Var: Tax1 0 n + n n
 Var: W1 0 s + n n
 Var: X1 0 s + n n
-Var: cEntry1 1 s + n n	0	0
-Var: cExit1 1 s + n n	0	0
 Var: entry1 0 s + n n
 Var: entry1exit 0 s + n n
 Var: exit1 0 s + n n
@@ -1247,7 +1326,7 @@ Var: ed1avg 1 s + n n	0	0
 Var: fires1 0 s + n n
 Var: hires1 0 s + n n
 Var: i1 0 s + n n
-Var: iD1 0 n + n n
+Var: iD1 0 s + n n
 Var: imi 0 s + n n
 Var: inn 0 s + n n
 Var: p1avg 1 s + n n	0	0
@@ -1311,7 +1390,7 @@ Param: _IDw1 0 n + n n	0	0
 Param: _key1 0 n + n n	0	0
 
 Object: Consumption C	1	1
-Param: Deb20ratio 0 n + n n	1	1
+Param: Deb20 0 n + n n	1	1
 Param: F20 0 n + n n	200	200
 Param: F2max 0 n + n n	400	400
 Param: F2min 0 n + n n	1	1
@@ -1367,6 +1446,8 @@ Var: D2e 0 s + n n
 Var: Eavg 1 s + n n	0	0
 Var: EI 0 s + n n
 Var: Eq2 1 s + n n	0	0
+Var: Eq2entry 1 s + n n	0	0
+Var: Eq2exit 0 s + n n
 Var: F2 1 s + n n	0	0
 Var: Im2 0 s + n n
 Var: Id 0 s + n n
@@ -1387,6 +1468,7 @@ Var: L2d3 0 s + n n
 Var: MC2 1 s + n n	0	0
 Var: N 1 s + n n	0	0
 Var: NW2 1 s + n n	0	0
+Var: NW2exit 1 s + n n	0	0
 Var: Pi2 0 s + n n
 Var: Pi2rateAvg 1 n + n n	0	0
 Var: Q2 0 s + n n
@@ -1400,10 +1482,9 @@ Var: Tax2 0 n + n n
 Var: W2 0 s + n n
 Var: c2 1 s + n n	0	0
 Var: c2e 0 s + n n
-Var: cEntry2 1 s + n n	0	0
-Var: cExit2 1 s + n n	0	0
 Var: dCPI 1 s + n n	0	0
 Var: dCPIb 1 s + n n	0	0
+Var: dN 0 s + n n
 Var: dNnom 0 s + n n
 Var: entry2 0 s + n n
 Var: entry2exit 0 s + n n
@@ -1413,7 +1494,7 @@ Var: f2posChg 0 s + n n
 Var: fires2 0 s + n n
 Var: hires2 0 s + n n
 Var: i2 0 s + n n
-Var: iD2 0 n + n n
+Var: iD2 0 s + n n
 Var: l2avg 0 s + n n
 Var: l2max 1 n + n n	0	0
 Var: l2min 1 n + n n	0	0
@@ -1576,9 +1657,9 @@ Object: Mac C	1	1
 Var: CD 0 s + n n
 Var: CDc 0 s + n n
 Var: CS 0 s + n n
-Var: DefGDP 0 s + n n
-Var: GDI 0 s + n n
-Var: GDPdefl 0 s + n n
+Var: DefY 0 s + n n
+Var: Yinc 0 s + n n
+Var: Ydefl 0 s + n n
 Var: Gini 0 s + n n
 Var: TC 0 s + n n
 Var: dA 0 s + n n
@@ -1618,7 +1699,6 @@ Var: RS2 0 s + n n
 Var: SId 0 s + n n
 Var: age1avg 0 s + n n
 Var: age2avg 0 s + n n
-Var: dN 0 s + n n
 Var: ed2avg 0 s + n n
 Var: exit1fail 0 s + n n
 Var: exit2fail 0 s + n n
@@ -1631,6 +1711,7 @@ Var: s1avg 0 s + n n
 Var: s2avg 0 s + n n
 
 Object: Lab C	1	1
+Var: BonPayers 0 s + n n
 Var: InAvg 0 s + n n
 Var: InAvgReal 0 s + n n
 Var: InLogSD 0 s + n n
@@ -1650,7 +1731,9 @@ Var: L23 0 s + n n
 Var: L2ent 0 n + n n
 Var: L2exit 0 n + n n
 Var: L2larg 0 n + n n
+Var: Lpart 0 s + n n
 Var: L2v 0 n + n n
+Var: SavAccY 0 s + n n
 Var: TuAvg 0 s + n n
 Var: U1 0 s + n n
 Var: U2 0 s + n n
@@ -1661,7 +1744,6 @@ Var: V2 0 s + n n
 Var: V3 0 s + n n
 Var: dw 0 s + n n
 Var: edAvg 0 s + n n
-Var: part 0 s + n n
 Var: w2avgLarg 0 n + n n
 Var: w2o1min 0 n + n n
 Var: w2o2min 0 n + n n
@@ -1768,9 +1850,10 @@ END_DESCRIPTION
 
 Parameter_flagCons
 Consumption composition
-0 = C = Q2 + N (ignore unfilled past demand)
-1 = C = Q2 + N + Cpast (unfilled past consumption recovered at once)
-2 = C = Q2 + N + min( Cpast, Crec ) (recover past consumption with limit Crec)
+0 = all income, C = Q2 + N (ignore unfilled past demand savings)
+1 = all income, C = Q2 + N + Cpast (unfilled past demand savings spent at once)
+2 = all income, C = Q2 + N + min( Cpast, Crec ) (spend past demand up to Crec)
+3 = part of income and behavioral savings (according to alphaC/betaC)
 _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
@@ -1875,10 +1958,26 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_flagFiscalShock
+Government fiscal policy shock
+0 = no fiscal policy shock
+1 = one (random) time public consumption positive shock
+2 = one (random) time income tax rate negative shock
+3 = 1 plus 2
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagFiscalShockChg
+Government fiscal policy shock after regime change
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Parameter_flagGovExp
 Government expenditure
 0 = no public expenditure (except net interest and bail-outs)
-1 = growing fixed government expenditure
+1 = public consumption
 2 = pay unemployment benefit
 3 = pay unemployment benefit and spend government superavit if no public debt
 _INIT_
@@ -2012,16 +2111,6 @@ END_DESCRIPTION
 Parameter_flagSearchModeChg
 Job search mode after regime change
 _INIT_
-All 2 instances equal to 1
-END_DESCRIPTION
-
-Parameter_flagTax
-Taxation
-0 = taxes on firm profit only
-1 = taxes on firm profit and worker income (wage/bonus
-)
-2 = taxes on firm profits and worker and capitalist income
-_INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
@@ -2084,17 +2173,17 @@ _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
 
-Parameter_Crec
-Unfilled past consumption recover limit as fraction of current consumption
-(>0)
-_INIT_
-All 1 instances equal to 0.2.
-END_DESCRIPTION
-
 Parameter_IDcnt
 Sequential ID of country
 _INIT_
 All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_Tmt
+Medium-term GDP horizon in number of periods
+(>0)
+_INIT_
+All 1 instances equal to 16
 END_DESCRIPTION
 
 Parameter_TregChg
@@ -2105,11 +2194,18 @@ _INIT_
 All 2 instances equal to 100
 END_DESCRIPTION
 
-Parameter_gG
-Growth rate of fixed public expenditure
+Parameter_Tsh
+Fiscal policy shock duration
+(>0)
+_INIT_
+All 1 instances equal to 20
+END_DESCRIPTION
+
+Parameter_g0
+Desired public consumption on GDP
 (>=0)
 _INIT_
-All 1 instances equal to 0.005.
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_mLim
@@ -2141,17 +2237,31 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_tr
-Tax rate
+Tax rate on profits
 (>=0)
 _INIT_
 All 1 instances equal to 0.15.
 END_DESCRIPTION
 
 Parameter_trChg
-Tax rate after regime change
+Tax rate on profits after regime change
 (>=0)
 _INIT_
 All 2 instances equal to 0.15
+END_DESCRIPTION
+
+Parameter_trIn
+Tax rate on income
+(>=0)
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Parameter_trInChg
+Tax rate on income after regime change
+(>=0)
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Parameter_x2inf
@@ -2166,6 +2276,13 @@ Upper support for entry draw distribution
 (-1<x2inf<=x2sup<1)
 _INIT_
 All 1 instances equal to 0.15.
+END_DESCRIPTION
+
+Parameter_ySh
+Fiscal policy shock as share of GDP per period
+(>0)
+_INIT_
+All 1 instances equal to 0.01
 END_DESCRIPTION
 
 Variable_A
@@ -2192,7 +2309,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_DebGDP
+Variable_DebY
 Government debt on GDP ratio
 _INIT_
 All 1 instances equal to 0.
@@ -2208,52 +2325,22 @@ Variable_DefP
 Government primary deficit (negative if surplus)
 END_DESCRIPTION
 
-Variable_DefPgdp
+Variable_DefPy
 Government primary deficit on GDP ratio
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_Div
-Total dividends paid by firms and banks
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
-Variable_Eq
-Total firm equity hold by workers/households
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
 Variable_G
 Government expenditure (exogenous demand)
-_INIT_
-All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_GDPnom
-Gross domestic product in nominal (monetary) terms
-_INIT_
-All 1 instances equal to 0.
+Variable_Gc
+Government desired public consumption expenditure
 END_DESCRIPTION
 
-Variable_GDPreal
-Real (in initial prices terms) gross domestic product
-_INIT_
-All 1 instances equal to 0.
-END_DESCRIPTION
-
-Variable_Sav
-Residual nominal consumption in period (forced savings)
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
-Variable_SavAcc
-Accumulated nominal consumption from previous periods (forced savings)
-_INIT_
-All 1 instances equal to 0
+Variable_Gcd
+Government desired public consumption (in money terms) expenditure
 END_DESCRIPTION
 
 Variable_Tax
@@ -2262,24 +2349,22 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_TaxDiv
-Total taxes paid on dividends
-END_DESCRIPTION
-
 Variable_Xnet
 Net exports (exports - imports)
 END_DESCRIPTION
 
-Variable_cEntry
-Entry costs (from equity) in current period in both sectors
-(flow of money from households, creating equity stock)
+Variable_Y
+Gross domestic product in nominal (monetary) terms
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_cExit
-Exit credits from net cash in current period in both sectors
-(flow of money to households, creating consumption)
+Variable_Ymt
+Medium-term Gross domestic product trend (nominal/currency terms)
+END_DESCRIPTION
+
+Variable_Yreal
+Real (in initial prices terms) gross domestic product
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
@@ -2292,7 +2377,7 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_dGDP
+Variable_dY
 Gross domestic product (log) growth rate
 _INIT_
 All 1 instances equal to 0.
@@ -2309,6 +2394,22 @@ END_DESCRIPTION
 Variable_regChg
 Current labor market regime (pre- or post-change)
 It is 0 before a regime change and 1 afterwards
+END_DESCRIPTION
+
+Variable_sG
+Fiscal policy shock (in money terms) on public consumption
+END_DESCRIPTION
+
+Variable_sGt
+Time (last) public consumption shock started
+END_DESCRIPTION
+
+Variable_sIn
+Fiscal policy shock (in percentage points) on income tax rate
+END_DESCRIPTION
+
+Variable_sInT
+Time (last) income tax rate shock started
 END_DESCRIPTION
 
 Variable_timeStep
@@ -2890,6 +2991,13 @@ Object_Labor
 Labor supply object
 END_DESCRIPTION
 
+Parameter_Crec
+Unfilled past consumption recover limit as fraction of current consumption
+(>0)
+_INIT_
+All 1 instances equal to 0.2
+END_DESCRIPTION
+
 Parameter_Gamma
 Share of unemployed workers covered by government-supplied training
 ([0,1])
@@ -2926,6 +3034,13 @@ _INIT_
 All 1 instances equal to 1.
 END_DESCRIPTION
 
+Parameter_Texp
+Expectation formation time horizon periods
+(>0)
+_INIT_
+All 1 instances equal to 4
+END_DESCRIPTION
+
 Parameter_Tp
 Number of periods after firing is not allowed
 (>=0, 0=no protection)
@@ -2954,11 +3069,25 @@ _INIT_
 All 2 instances equal to 0
 END_DESCRIPTION
 
+Parameter_alphaC
+Importance of current income on consumption
+(0<alphaC+betaC<=1)
+_INIT_
+All 1 instances equal to 0.36
+END_DESCRIPTION
+
 Parameter_alphaEd
 Education level beta distribution first parameter
 (>0)
 _INIT_
 All 1 instances equal to 6.56
+END_DESCRIPTION
+
+Parameter_betaC
+Importance of past consumption on consumption
+(0<alphaC+betaC<=1)
+_INIT_
+All 1 instances equal to 0.61
 END_DESCRIPTION
 
 Parameter_betaEd
@@ -3009,6 +3138,13 @@ _INIT_
 All 2 instances increasing from 0.05 with step -0.01
 END_DESCRIPTION
 
+Parameter_gammaC
+Consumption reduction floor factor
+([0,1])
+_INIT_
+All 1 instances equal to 0.95
+END_DESCRIPTION
+
 Parameter_kappa
 Overall intensity for job searching of discouraged workers
 (>0)
@@ -3042,6 +3178,13 @@ Average number of job applications by employed worker in pre-change-type firms a
 (>0)
 _INIT_
 All 2 instances equal to 0
+END_DESCRIPTION
+
+Parameter_omegaC
+Past consumption time weight
+(>0)
+_INIT_
+All 1 instances equal to 0.33
 END_DESCRIPTION
 
 Parameter_omegaU
@@ -3207,10 +3350,45 @@ _INIT_
 All 1 instances equal to 11.
 END_DESCRIPTION
 
+Function_EqAlloc
+Allocate destroyed/created equity & liq. net worth from exit/entry to workers
+END_DESCRIPTION
+
 Variable_Bon
 Total (nominal) bonuses
 _INIT_
 All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_CPIexp
+Consumer price index expectation of workers
+END_DESCRIPTION
+
+Variable_CdW
+Desired consumption (in money terms) of workers
+END_DESCRIPTION
+
+Variable_Cw
+Effective nominal consumption (in money terms) of workers
+END_DESCRIPTION
+
+Variable_Div
+Total dividends paid by firms and banks
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_Eq
+Total firm equity hold by workers/households
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_EqEntry
+Cost of new equity from firm entries in both sectors
+(flow of money from households, creating equity stock)
+_INIT_
+All 1 instances equal to 0.
 END_DESCRIPTION
 
 Variable_Ged
@@ -3225,6 +3403,14 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Gtrf
+Government transfers (in money terms) to workers
+END_DESCRIPTION
+
+Variable_In
+Income received by workers (including bonus and unemployment benefits)
+END_DESCRIPTION
+
 Variable_L
 Labor aggregated demand
 END_DESCRIPTION
@@ -3237,6 +3423,25 @@ END_DESCRIPTION
 
 Variable_Ltrain
 Number of unemployed workers on government training
+END_DESCRIPTION
+
+Variable_NWexit
+Liquidation net worth returned from firm exits in both sectors
+(flow of money to households, creating consumption)
+_INIT_
+All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_Sav
+Residual nominal consumption in period (forced savings)
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_SavAcc
+Accumulated nominal consumption from previous periods (forced savings)
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable_TaxW
@@ -3281,6 +3486,10 @@ END_DESCRIPTION
 
 Variable_emig
 Number of leaving emigrants
+END_DESCRIPTION
+
+Variable_iDw
+Interest received from savings by workers
 END_DESCRIPTION
 
 Variable_sAvg
@@ -3389,14 +3598,74 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable__C
+Effective consumption (in money terms) of worker
+END_DESCRIPTION
+
+Variable__Cd
+Desired consumption (in money terms) of worker
+END_DESCRIPTION
+
+Variable__CdReal
+Desired real consumption (in good unit terms) of worker
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__CrefReal
+Real consumption reference (in good unit terms) of worker
+END_DESCRIPTION
+
+Variable__Div
+Dividends received by worker
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__Eq
+Equity from firms hold by worker
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__EqEntry
+Cost of new equity from firm entries to worker
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable__Gtrf
+Government transfers received by worker
+END_DESCRIPTION
+
+Variable__In
+Total (gross) income of worker
+END_DESCRIPTION
+
+Variable__NWexit
+Residual net worth from equity hold on exiting firms by worker
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Variable__Q
 Output of worker
 _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable__TaxW
-Tax paid by worker
+Variable__Tax
+Income tax paid by worker
+END_DESCRIPTION
+
+Variable__Sav
+Worker savings in period
+END_DESCRIPTION
+
+Variable__SavAcc
+Worker accumulated savings at the end of the period
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable__Tc
@@ -3444,6 +3713,10 @@ Indicate employment state of worker
 0 = unemployed
 1 = capital-good firm
 2 = consumption-good firm
+END_DESCRIPTION
+
+Variable__iD
+Interest received from savings by worker
 END_DESCRIPTION
 
 Variable__s
@@ -3495,7 +3768,7 @@ Object_Capital
 Capital-good sector object
 END_DESCRIPTION
 
-Parameter_Deb10ratio
+Parameter_Deb10
 Debt-to-equity initial ratio in capital-good sector
 ([0,1], 0=only equity)
 _INIT_
@@ -3715,6 +3988,16 @@ _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
+Variable_Eq1entry
+Cost of new equity from firm entries in capital-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_Eq1exit
+Destroyed equity from firm exits in capital-good sector
+END_DESCRIPTION
+
 Variable_F1
 Number of firms in capital-good sector
 _INIT_
@@ -3769,6 +4052,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_NW1exit
+Liquidation net worth returned from firm exits in capital-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Variable_PPI
 Producer price index
 _INIT_
@@ -3801,18 +4090,6 @@ END_DESCRIPTION
 
 Variable_X1
 Exports (machines) by firms in capital-good sector
-END_DESCRIPTION
-
-Variable_cEntry1
-Cost (new equity) of firm entries in capital-good sector
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
-Variable_cExit1
-Credits (returned equity) from firm exits in capital-good sector
-_INIT_
-All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable_entry1
@@ -4154,7 +4431,7 @@ Object_Consumption
 Consumer-good sector object
 END_DESCRIPTION
 
-Parameter_Deb20ratio
+Parameter_Deb20
 Debt-to-equity initial ratio in consumption-good sector
 ([0,1], 0=only equity)
 _INIT_
@@ -4515,6 +4792,16 @@ _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
+Variable_Eq2entry
+Cost of new equity from firm entries in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
+Variable_Eq2exit
+Destroyed equity from firm exits in consumption-good sector
+END_DESCRIPTION
+
 Variable_F2
 Number of firms in consumption-good sector
 _INIT_
@@ -4605,6 +4892,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_NW2exit
+Liquidation net worth returned from firm exits in consumption-good sector
+_INIT_
+All 1 instances equal to 0
+END_DESCRIPTION
+
 Variable_Pi2
 Total profits (before tax) of consumption-good sector
 END_DESCRIPTION
@@ -4663,18 +4956,6 @@ Variable_c2e
 Effective average unit cost in consumption-good sector
 END_DESCRIPTION
 
-Variable_cEntry2
-Cost (new equity) of firm entries in consumption-good sector
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
-Variable_cExit2
-Credits (returned equity) from firm exits in consumption-good sector
-_INIT_
-All 1 instances equal to 0
-END_DESCRIPTION
-
 Variable_dCPI
 Consumer price index inflation (change) rate
 _INIT_
@@ -4685,6 +4966,10 @@ Variable_dCPIb
 Consumer price index (bounded) rate of change
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Variable_dN
+Change in total inventories (real terms)
 END_DESCRIPTION
 
 Variable_dNnom
@@ -5538,15 +5823,15 @@ Variable_CS
 Total credit supplied
 END_DESCRIPTION
 
-Variable_DefGDP
+Variable_DefY
 Government deficit on GDP ratio
 END_DESCRIPTION
 
-Variable_GDI
+Variable_Yinc
 Gross domestic income
 END_DESCRIPTION
 
-Variable_GDPdefl
+Variable_Ydefl
 GDP price deflator
 END_DESCRIPTION
 
@@ -5703,10 +5988,6 @@ Variable_age2avg
 Average age of firm in consumption-good sector
 END_DESCRIPTION
 
-Variable_dN
-Change in total inventories (real terms)
-END_DESCRIPTION
-
 Variable_ed2avg
 Average education level in consumption-good sector
 END_DESCRIPTION
@@ -5751,6 +6032,10 @@ END_DESCRIPTION
 
 Object_Lab
 Labor supply statistics
+END_DESCRIPTION
+
+Variable_BonPayers
+Share of bonus paying firms in consumption-good sector
 END_DESCRIPTION
 
 Variable_InAvg
@@ -5836,8 +6121,16 @@ Variable_L2larg
 Number of workers of largest firm in consumption-good sector
 END_DESCRIPTION
 
+Variable_Lpart
+Participation rate of workers
+END_DESCRIPTION
+
 Variable_L2v
 Labor vacancy rate in consumption-good sector
+END_DESCRIPTION
+
+Variable_SavAccY
+Accumulated savings of workers over GDP
 END_DESCRIPTION
 
 Variable_TuAvg
@@ -5878,10 +6171,6 @@ END_DESCRIPTION
 
 Variable_edAvg
 Average education level
-END_DESCRIPTION
-
-Variable_part
-Participation rate of workers
 END_DESCRIPTION
 
 Variable_w2avgLarg
@@ -6062,7 +6351,12 @@ EQ_FILE
 	MAIN K+S LSD MODEL (including labor and finance extensions)
 	------------------
 
-	VERSION: 5.2.0 - Full LSD version
+	Written by Marcelo C. Pereira, University of Campinas
+
+	Copyright Marcelo C. Pereira
+	Distributed under the GNU General Public License
+
+	VERSION: 5.3.0 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
 	It contains only the scheduling equations 'runCountry' and 'timeStep',
@@ -6183,70 +6477,82 @@ equation is supposedly unnecessary (but may produce slightly different results)
 if ( V( "IDcnt" ) > 1 )							// countries other than first?
 	END_EQUATION( T );							// likely triggered by first
 
+i = 1;											// temporary variables index
+
 // central bank updates prime rate and the interest rate structure is adjusted
 // accordingly
-NEW_VS( v[1], FINSECL0, "r" );					// prime interest rate
-NEW_VS( v[2], FINSECL0, "rDeb" );				// interest rate on debt
-NEW_VS( v[3], FINSECL0, "rBonds" );				// interest rate on bonds
+NEW_VS( v[ i++ ], FINSECL0, "r" );				// prime interest rate
+NEW_VS( v[ i++ ], FINSECL0, "rDeb" );			// interest rate on debt
+NEW_VS( v[ i++ ], FINSECL0, "rBonds" );			// interest rate on bonds
 
 // consumption-good firms define expected demand, planned production,
 // labor demand, and desired investment for sector
-NEW_VS( v[4], CONSECL0, "D2e" );				// expected demand for goods
-NEW_VS( v[5], CONSECL0, "Q2" );					// planned goods production
-NEW_VS( v[6], CONSECL0, "L2d" );				// total desired labor
-NEW_VS( v[7], CONSECL0, "Id" );					// desired investment
+NEW_VS( v[ i++ ], CONSECL0, "D2e" );			// expected demand for goods
+NEW_VS( v[ i++ ], CONSECL0, "Q2" );				// planned goods production
+NEW_VS( v[ i++ ], CONSECL0, "L2d" );			// total desired labor
+NEW_VS( v[ i++ ], CONSECL0, "Id" );				// desired investment
 
 // capital-good firms do R&D, receive orders, define machine production,
 // and labor demand for sector
-NEW_VS( v[8], CAPSECL0, "D1" );					// orders for new machines
-NEW_VS( v[9], CAPSECL0, "Q1" );					// planned machine production
-NEW_VS( v[10], CAPSECL0, "L1d" );				// total desired labor
+NEW_VS( v[ i++ ], CAPSECL0, "D1" );				// orders for new machines
+NEW_VS( v[ i++ ], CAPSECL0, "Q1" );				// planned machine production
+NEW_VS( v[ i++ ], CAPSECL0, "L1d" );			// total desired labor
 
 // workers apply for jobs, firms define open job positions
 // and labor market search-and-match define effective employed labor
-NEW_VS( v[11], LABSUPL0, "appl" );				// applications posted by workers
-NEW_VS( v[12], CAPSECL0, "JO1" );				// open job positions in sector 1
-NEW_VS( v[13], CONSECL0, "JO2" );				// open job positions in sector 2
-NEW_VS( v[14], LABSUPL0, "L" );					// effective employed labor
+NEW_VS( v[ i++ ], LABSUPL0, "appl" );			// applications posted by workers
+NEW_VS( v[ i++ ], CAPSECL0, "JO1" );			// open job positions in sector 1
+NEW_VS( v[ i++ ], CONSECL0, "JO2" );			// open job positions in sector 2
+NEW_VS( v[ i++ ], LABSUPL0, "L" );				// effective employed labor
 
 // production is adjusted to labor effectively hired by firms
 // and firms set prices
-NEW_VS( v[15], CAPSECL0, "Q1e" );				// effective machine production
-NEW_VS( v[16], CONSECL0, "Q2e" );				// effective goods production
-NEW_VS( v[17], CAPSECL0, "p1avg" );				// average machine prices
-NEW_VS( v[18], CONSECL0, "p2avg" );				// average goods prices
+NEW_VS( v[ i++ ], CAPSECL0, "Q1e" );			// effective machine production
+NEW_VS( v[ i++ ], CONSECL0, "Q2e" );			// effective goods production
+NEW_VS( v[ i++ ], CAPSECL0, "p1avg" );			// average machine prices
+NEW_VS( v[ i++ ], CONSECL0, "p2avg" );			// average goods prices
 
-// government decides expenditure and workers set all income to buying goods,
+// government decides expenditure and workers set part of income to buy goods,
 // demand is matched to supply of goods, producing inventories or forced savings
-NEW_VS( v[19], THIS, "G" );						// public total expenditures
-NEW_VS( v[20], CONSECL0, "D2d" );				// desired goods demand
-NEW_VS( v[21], CONSECL0, "D2" );				// fulfilled demand for goods
-NEW_VS( v[22], CONSECL0, "N" );					// accumulated inventories
-NEW_VS( v[23], THIS, "Sav" );					// forced consumer savings
+NEW_VS( v[ i++ ], THIS, "Gcd" );				// desired public consumption
+NEW_VS( v[ i++ ], LABSUPL0, "CdW" );			// worker desired consumption
+NEW_VS( v[ i++ ], CONSECL0, "D2d" );			// desired total goods demand
+NEW_VS( v[ i++ ], CONSECL0, "D2" );				// fulfilled demand for goods
+NEW_VS( v[ i++ ], CONSECL0, "N" );				// accumulated inventories
 
-// firms determine profits, taxes, cash flows, and update net wealths
-NEW_VS( v[24], CAPSECL0, "Pi1" );				// profits of sector 1
-NEW_VS( v[25], CONSECL0, "Pi2" );				// profits of sector 2
-NEW_VS( v[26], FINSECL0, "PiB" );				// profits of banks
-NEW_VS( v[27], CAPSECL0, "Tax1" );				// tax paid by sector 1
-NEW_VS( v[28], CONSECL0, "Tax2" );				// tax paid by sector 2
-NEW_VS( v[29], FINSECL0, "TaxB" );				// tax paid by banks
-NEW_VS( v[30], CAPSECL0, "NW1" );				// net wealth of sector 1
-NEW_VS( v[31], CONSECL0, "NW2" );				// net wealth of sector 2
+// workers consolidate consumption and gross income, pay taxes, and save
+NEW_VS( v[ i++ ], LABSUPL0, "Cw" );				// workers total consumption
+NEW_VS( v[ i++ ], LABSUPL0, "In" );				// worker gross income
+NEW_VS( v[ i++ ], LABSUPL0, "TaxW" );			// tax paid by workers
+NEW_VS( v[ i++ ], LABSUPL0, "Sav" );			// current savings of workers
 
-// government collects taxes, compute public deficit or surplus form,
-// and adjust public debt accordingly
-NEW_VS( v[32], THIS, "Tax" );					// total tax income
-NEW_VS( v[33], THIS, "Def" );					// public total deficit
-NEW_VS( v[34], THIS, "Deb" );					// public accumulated debt
+// firms determine gross profits and taxes
+NEW_VS( v[ i++ ], CAPSECL0, "Pi1" );			// profits of sector 1
+NEW_VS( v[ i++ ], CONSECL0, "Pi2" );			// profits of sector 2
+NEW_VS( v[ i++ ], FINSECL0, "PiB" );			// profits of banks
+NEW_VS( v[ i++ ], CAPSECL0, "Tax1" );			// tax paid by sector 1
+NEW_VS( v[ i++ ], CONSECL0, "Tax2" );			// tax paid by sector 2
+NEW_VS( v[ i++ ], FINSECL0, "TaxB" );			// tax paid by banks
+
+// government collects taxes and compute public deficit or surplus
+NEW_VS( v[ i++ ], THIS, "G" );					// government total expenditure
+NEW_VS( v[ i++ ], THIS, "Tax" );				// total tax income
+NEW_VS( v[ i++ ], THIS, "Def" );				// public total deficit
+
+// agents' net wealths, savings, or public debt are updated
+NEW_VS( v[ i++ ], LABSUPL0, "SavAcc" );			// savings of workers
+NEW_VS( v[ i++ ], CAPSECL0, "NW1" );			// net wealth of sector 1
+NEW_VS( v[ i++ ], CONSECL0, "NW2" );			// net wealth of sector 2
+NEW_VS( v[ i++ ], FINSECL0, "NWb" );			// net wealth of banks
+NEW_VS( v[ i++ ], THIS, "Deb" );				// public accumulated debt
 
 // macro variables are computed by aggregation of micro-level data
-NEW_VS( v[35], THIS, "GDPreal" );				// real gross domestic product
-NEW_VS( v[36], THIS, "GDPnom" );				// nominal gross domestic product
+NEW_VS( v[ i++ ], THIS, "Yreal" );				// real gross domestic product
+NEW_VS( v[ i++ ], THIS, "Y" );					// nominal gross domestic product
 
 // exit and entry happens in both sectors and banks update credit scores
 // and pecking order of client firms
-NEW_VS( v[37], THIS, "entryExit" );				// net entry of firms
+NEW_VS( v[ i++ ], THIS, "entryExit" );			// net entry of firms
 
 RESULT( T )
 
