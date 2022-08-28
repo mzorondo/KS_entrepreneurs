@@ -15,6 +15,115 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "_Bon" )
+/*
+Bonus received by worker
+*/
+
+VS( CONSECL2, "hires2" );						// ensure hiring done
+
+if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
+	END_EQUATION( 0 );							// no bonus
+
+v[1] = VS( PARENTS( HOOK( FWRK ) ), "_W2" );	// total wages paid by firm
+v[2] = VS( PARENTS( HOOK( FWRK ) ), "_Bon2" );	// total bonuses paid by firm
+
+RESULT( v[1] > 0 ? v[2] * V( "_w" ) / v[1] : 0 )
+
+
+EQUATION( "_Cd" )
+/*
+Effective desired consumption (in money terms) of worker
+*/
+
+v[1] = V( "_In" ) - V( "_Tax" );				// nominal available income
+
+switch ( ( int ) VS( GRANDPARENT, "flagCons" ) )
+{
+	case 0:
+	default:
+		v[0] = v[1];							// use just current income
+		break;
+
+	case 1:
+		v[0] = v[1] + VL( "_SavAcc", 1 );		// use all available wealth
+		break;
+
+	case 2:										// use savings up to Crec
+		v[2] = VL( "_SavAcc", 1 );				// accumulated savings
+		v[3] = v[1] * VS( PARENT, "Crec" );		// max savings usage limit
+
+		if ( v[2] < v[3] )						// fit in limit?
+			v[0] = v[1] + v[2];					// yes: use all savings
+		else
+			v[0] = v[1] + v[3];					// no: spend the limit
+
+		break;
+
+	case 3:										// use behavioral rule to decide
+		v[0] = min( V( "_CdReal" ) / VS( PARENT, "CPIexp" ),
+					v[1] + VL( "_SavAcc", 1 ) );
+}
+
+RESULT( v[0] )
+
+
+EQUATION( "_CdReal" )
+/*
+Desired real consumption (in good unit terms) of worker
+*/
+
+if ( VS( GRANDPARENT, "flagCons" ) < 3 )
+	END_EQUATION( 0 );
+
+v[1] = V( "_CrefReal" );						// real consumption reference
+
+RESULT( max( VS( PARENT, "alphaC" ) * ( V( "_In" ) - V( "_Tax" ) ) /
+			 VS( PARENT, "CPIexp" ) + VS( PARENT, "betaC" ) * v[1],
+			 VS( PARENT, "gammaC" ) * v[1] ) )
+
+
+EQUATION( "_CrefReal" )
+/*
+Real consumption reference (in good unit terms) of worker
+*/
+
+if ( VS( GRANDPARENT, "flagCons" ) < 3 )
+	END_EQUATION( 0 );
+
+v[1] = VS( PARENT, "omegaC" );					// weight of time on expectation
+k = VS( PARENT, "Texp" );						// time horizon of expectation
+
+for ( v[2] = v[3] = 0, h = 1; h <= k; ++h )
+{
+	v[3] += v[5] = pow( v[1], h - 1);
+	v[2] += v[5] * VL( "_CdReal", h );
+}
+
+RESULT( v[2] / v[3] )
+
+
+EQUATION( "_Gtrf" )
+/*
+Government transfers received by worker
+*/
+
+VS( CONSECL2, "hires2" );						// ensure hiring done
+
+if ( V( "_employed" ) == 0 )					// unemployed?
+	if ( VS( GRANDPARENT, "flagGovExp" ) < 2 )	// work-or-die + subsistence?
+		v[0] = VS( PARENT, "w0min" );			// minimum income
+	else
+		v[0] = VS( PARENT, "wU" );				// unemployment benefit
+else
+	v[0] = 0;
+
+// other transfers (education & training teacher salaries) uniformly distributed
+v[0] += ( VS( PARENT, "Ged" ) + VS( PARENT, "Gtrain" ) ) / VS( PARENT, "Ls" );
+
+RESULT( v[0] )
+
+
 EQUATION( "_Q" )
 /*
 Production with worker education, current skills, and vintage in use
@@ -317,6 +426,10 @@ Adjust employed workers wages according to indexation rules
 */
 
 h = V( "_employed" );							// employment situation
+
+if ( h == 0 )									// unemployed?
+	END_EQUATION( 0 );
+
 v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
 
 // select the correct parameter values for post-change type of firms
@@ -339,72 +452,60 @@ if ( i )										// use pre-change values
 	v[16] = VS( GRANDPARENT, "flagFireRule" );	// firm firing rule
 }
 
-if ( h == 0 )									// unemployed?
-{	// unemployment wage available if flagGovExp == 2, 3
-	if ( ( int ) VS( GRANDPARENT, "flagGovExp" ) > 1 )
-		v[0] = VS( PARENT, "wU" );				// use benefit
-	else
-		v[0] = VS( PARENT, "w0min" );			// minimum subsistence
-
-	END_EQUATION( v[0] );
-}
-else
+if ( v[15] == 0 )								// no wage adjustment?
 {
-	if ( v[15] == 0 )							// no wage adjustment?
-	{
-		v[0] = CURRENT;
-		goto end_wage;							// still check for minimum wage
-	}
+	v[0] = CURRENT;
+	goto end_wage;								// still check for minimum wage
+}
 
-	if ( v[14] == 0 )							// homogeneous wages
-		END_EQUATION( VS( PARENT, "wCent" ) );	// single wage centrally defined
+if ( v[14] == 0 )								// homogeneous wages
+	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
 
-	if ( v[15] == 2 && h == 2 )					// homogeneous wages?
-		END_EQUATION( VS( cur, _w2oVar[ ( int ) V( "_cat" ) - 1 ] ) );
+if ( v[15] == 2 && h == 2 )						// homogeneous wages?
+	END_EQUATION( VS( cur, _w2oVar[ ( int ) V( "_cat" ) - 1 ] ) );
 												// use current offered wage
-	v[1] = VS( PARENT, "psi1" );				// inflation adjust. parameter
-	v[2] = VS( PARENT, "psi2" );				// general prod. adjust. param.
-	v[3] = VS( PARENT, "psi3" );				// unemploym. adjust. parameter
-	v[4] = VS( PARENT, "psi4" );				// firm prod. adjust. parameter
-	v[17] = VS( FINSECL2, "piT" );				// expected inflation
-	v[5] = VLS( CONSECL2, "dCPIb", 1 );			// current inflation
-	v[6] = VLS( GRANDPARENT, "dAb", 1 );		// general productivity variat.
-	v[7] = VLS( PARENT, "dUeB", 1 );			// unemployment variation
+v[1] = VS( PARENT, "psi1" );					// inflation adjust. parameter
+v[2] = VS( PARENT, "psi2" );					// general prod. adjust. param.
+v[3] = VS( PARENT, "psi3" );					// unemploym. adjust. parameter
+v[4] = VS( PARENT, "psi4" );					// firm prod. adjust. parameter
+v[17] = VS( FINSECL2, "piT" );					// expected inflation
+v[5] = VLS( CONSECL2, "dCPIb", 1 );				// current inflation
+v[6] = VLS( GRANDPARENT, "dAb", 1 );			// general productivity variat.
+v[7] = VLS( PARENT, "dUeB", 1 );				// unemployment variation
 
-	if ( h == 1 )								// worker in sector 1?
-	{
-		k = 4;									// just to silent comp. warning
-		v[8] = VLS( CAPSECL2, "dA1b", 1 );		// sector 1 productivity variat.
-	}
-	else										// sector 2 workers
-	{
-		k = VS( cur, "_life2cycle" );			// employer status
-		if ( k == 0 )							// handle entrants
-			v[8] = 0;
+if ( h == 1 )									// worker in sector 1?
+{
+	k = 4;										// just to silent comp. warning
+	v[8] = VLS( CAPSECL2, "dA1b", 1 );			// sector 1 productivity variat.
+}
+else											// sector 2 workers
+{
+	k = VS( cur, "_life2cycle" );				// employer status
+	if ( k == 0 )								// handle entrants
+		v[8] = 0;
+	else
+		if ( v[14] == 1 )						// how consider productivity?
+			v[8] = VLS( cur, "_dA2b", 1 );		// product. variation (firm)
 		else
-			if ( v[14] == 1 )					// how consider productivity?
-				v[8] = VLS( cur, "_dA2b", 1 );	// product. variation (firm)
-			else
-				v[8] = max( VL( "_dQb", 1 ), 0);// delta pot. prod. (worker)
-	}
+			v[8] = max( VL( "_dQb", 1 ), 0);	// delta pot. prod. (worker)
+}
 
-	// make sure total productivity effect is bounded to 1
-	if ( ( v[2] + v[4] ) > 1 )
-		v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
+// make sure total productivity effect is bounded to 1
+if ( ( v[2] + v[4] ) > 1 )
+	v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
 
-	// adjust wage by composite index
-	v[9] = 1 + v[17] + v[1] * ( v[5] - v[17] ) + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
-	v[0] = CURRENT * v[9];
+// adjust wage by composite index
+v[9] = 1 + v[17] + v[1] * ( v[5] - v[17] ) + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
+v[0] = CURRENT * v[9];
 
-	// labor sharing mode? (applicable only in sector 2, for non-entrants)
-	if ( h == 2 && v[16] == 1 && k > 0 )
-	{
-		v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
-		WRITE( "_wfull", v[10] );				// keep wage ceiling updated
-		// adjust wage as utilization changes but not over ceiling
-		v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / VLS( cur, "_Q2e", 1 );
-		v[0] = max( v[0], v[10] );
-	}
+// labor sharing mode? (applicable only in sector 2, for non-entrants)
+if ( h == 2 && v[16] == 1 && k > 0 )
+{
+	v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
+	WRITE( "_wfull", v[10] );				// keep wage ceiling updated
+	// adjust wage as utilization changes but not over ceiling
+	v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / VLS( cur, "_Q2e", 1 );
+	v[0] = max( v[0], v[10] );
 }
 
 // check for abnormal change
@@ -434,6 +535,8 @@ Requested/required wage to accept job offer
 
 if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
+
+VS( CONSECL2, "fires2" );						// ensure firing done
 
 h = V( "_employed" );							// employment situation
 
@@ -488,20 +591,6 @@ RESULT( v[0] / i )
 
 /*============================ SUPPORT EQUATIONS =============================*/
 
-EQUATION( "_Bon" )
-/*
-Bonus received in the period by worker
-*/
-
-if ( V( "_employed" ) != 2 )					// unemployed or sector 1?
-	END_EQUATION( 0 );							// no bonus
-
-v[1] = VS( PARENTS( HOOK( FWRK ) ), "_W2" );	// total wages paid by firm
-v[2] = VS( PARENTS( HOOK( FWRK ) ), "_Bon2" );	// total bonuses paid by firm
-
-RESULT( v[1] > 0 ? v[2] * V( "_w" ) / v[1] : 0 )
-
-
 EQUATION( "_CQ" )
 /*
 Cumulated production with current technology
@@ -509,12 +598,53 @@ Cumulated production with current technology
 RESULT( CURRENT + V( "_Q" ) )
 
 
-EQUATION( "_TaxW" )
+EQUATION( "_Div" )
 /*
-Tax paid by worker on wage
+Dividends received by worker
 */
-RESULT( VS( GRANDPARENT, "flagTax" ) >= 1 ?
-		VS( GRANDPARENT, "tr" ) * ( V( "_w" ) + VL( "_Bon", 1 ) ) : 0 )
+v[1] = VS( PARENT, "Eq" );
+RESULT( v[1] > 0 ? ( VS( CAPSECL2, "Div1" ) + VS( CONSECL2, "Div2" ) +
+					 VS( FINSECL0, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 )
+
+
+EQUATION( "_In" )
+/*
+Total (gross) income of worker
+*/
+v[1] = V( "_Gtrf" );							// ensure hires are done
+RESULT( V( "_w" ) + VL( "_Bon", 1 ) + VL( "_Div", 1 ) + VL( "_NWexit", 1 ) +
+		v[1] + V( "_iD" ) )
+
+
+EQUATION( "_iD" )
+/*
+Interest received from savings by worker
+*/
+RESULT( VLS( FINSECL2, "rD", 1 ) * VL( "_SavAcc", 1 ) )
+
+
+EQUATION( "_Sav" )
+/*
+Worker savings in period
+*/
+VS( CONSECL2, "D2" );							// ensure shortages allocated
+RESULT( V( "_In" ) - V( "_Tax" ) - V( "_C" ) )
+
+
+EQUATION( "_SavAcc" )
+/*
+Worker accumulated savings at the end of the period
+Also updated in 'entryExit'
+*/
+RESULT( CURRENT - VL( "_EqEntry", 1 ) + V( "_Sav" ) )
+
+
+EQUATION( "_Tax" )
+/*
+Income tax paid by worker
+*/
+v[1] = VS( GRANDPARENT, "sIn" );				// ensure shock is evaluated
+RESULT( max( ( VS( GRANDPARENT, "trIn" ) - v[1] ) * V( "_In" ), 0 ) )
 
 
 EQUATION( "_Te" )
@@ -528,6 +658,8 @@ EQUATION( "_Tu" )
 /*
 Number of periods of unemployment (0 if employed)
 */
+
+VS( CONSECL2, "hires2" );						// ensure hiring done
 
 if ( ! V( "_employed" ) )						// unemployed?
 	v[0] = CURRENT + 1;							// yes: one period more
@@ -547,6 +679,30 @@ RESULT( mov_avg_bound( THIS, "_Q", VS( GRANDPARENT, "mLim" ),
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "_C", "" )
+/*
+Effective consumption (in money terms) of worker
+Updated in 'D2'
+*/
+
+EQUATION_DUMMY( "_Eq", "" )
+/*
+Equity from firms hold by worker
+Updated in 'initCountry', 'entry1exit', 'entry2exit'
+*/
+
+EQUATION_DUMMY( "_EqEntry", "" )
+/*
+Cost of new equity from firm entries to worker
+Updated in 'entry1exit', 'entry2exit'
+*/
+
+EQUATION_DUMMY( "_NWexit", "" )
+/*
+Residual net worth from equity hold on exiting firms by worker
+Updated in 'entry1exit', 'entry2exit'
+*/
 
 EQUATION_DUMMY( "_Tc", "" )
 /*

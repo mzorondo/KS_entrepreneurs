@@ -296,10 +296,9 @@ Bank deposits
 Net deposits from exiting and entering firms in period not considered
 */
 
-VS( GRANDPARENT, "Sav" );						// ensure savings are calculated
 V( "_Loans" );									// ensure all transactions done
 
-v[0] = V( "_fD" ) * VS( GRANDPARENT, "SavAcc" );// workers deposits
+v[0] = V( "_fD" ) * VS( LABSUPL2, "SavAcc" );	// workers deposits
 
 CYCLE( cur, "Cli1" )							// sector 1 deposits
 	v[0] += max( VS( SHOOKS( cur ), "_NW1" ), 0 );
@@ -367,7 +366,7 @@ EQUATION( "_iDb" )
 Bank interest payments from deposits
 */
 
-v[0] = V( "_fD" ) * VLS( GRANDPARENT, "SavAcc", 1 );// workers deposits
+v[0] = V( "_fD" ) * VLS( LABSUPL2, "SavAcc", 1 );// workers deposits
 
 CYCLE( cur, "Cli1" )							// sector 1 deposits
 	v[0] += max( VLS( SHOOKS( cur ), "_NW1", 1 ), 0 );

@@ -56,7 +56,7 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
   for( k in 1 : nExp ) {
     stat <- 1
 
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "dGDP", ],
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "dY", ],
                                         na.rm = TRUE ),
                      tit = "GDP growth",
                      ylab = "Average real GDP growth rate" )
@@ -67,8 +67,8 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
         if( i == 1 ) {
           temp[ i - warmUpStat, j ] <- 0
         } else {
-          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
-                                           log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) )
+          temp[ i - warmUpStat, j ] <- ( log0( mcData[[ k ]][ i, "Yreal", j ] ) -
+                                           log0( mcData[[ k ]][ i - 1, "Yreal", j ] ) )
         }
 
     # remove +/-infinite values and replace by +/-1
@@ -83,8 +83,8 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
         if( i == 1 ){
           temp[ i - warmUpStat, j ] <- 0
         } else {
-          if( log0( mcData[[ k ]][ i, "GDPreal", j ] ) -
-              log0( mcData[[ k ]][ i - 1, "GDPreal", j ] ) < -0.03 ){
+          if( log0( mcData[[ k ]][ i, "Yreal", j ] ) -
+              log0( mcData[[ k ]][ i - 1, "Yreal", j ] ) < -0.03 ){
             temp[ i - warmUpStat, j ] <- 1
           } else {
             temp[ i - warmUpStat, j ] <- 0
@@ -114,13 +114,13 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
             temp[ i - warmUpStat, j ] <- 0
           } else {
             if( k < nExp )
-              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "GDPreal", j ] -
-                                               mcData[[ k + 1 ]][ i, "GDPreal", j ] ) /
-                                               mcData[[ k ]][ i, "GDPreal", j ] )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k ]][ i, "Yreal", j ] -
+                                               mcData[[ k + 1 ]][ i, "Yreal", j ] ) /
+                                               mcData[[ k ]][ i, "Yreal", j ] )
             else
-              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "GDPreal", j ] -
-                                               mcData[[ k ]][ i, "GDPreal", j ] ) /
-                                               mcData[[ k ]][ i, "GDPreal", j ] )
+              temp[ i - warmUpStat, j ] <- ( ( mcData[[ k - 1 ]][ i, "Yreal", j ] -
+                                               mcData[[ k ]][ i, "Yreal", j ] ) /
+                                               mcData[[ k ]][ i, "Yreal", j ] )
           }
 
       temp[ ! is.finite( temp ) ] <- NA
@@ -140,64 +140,64 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
                      tit = "Inflation",
                      ylab = "Consumer prices index average growth rate" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Xnet", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Xnet", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Balance of trade",
                      ylab = "Exports minus imports over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Tax", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Tax", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government income",
                      ylab = "Government tax income over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "G", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "G", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government expenditure",
                      ylab = "Total government expenditure over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Gtrain", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Gtrain", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government training expenditure",
                      ylab = "Government costs to provide training over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Gbail", ] / mcData[[k]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Gbail", ] / mcData[[k]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government bank bail-out expenditure",
                      ylab = "Government costs to bail-out banks over GDP" )
 
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefGDP", ],
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefY", ],
                                         na.rm = TRUE ),
                      tit = "Government deficit",
                      ylab = "Government deficit over GDP" )
 
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefPgdp", ],
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DefPy", ],
                                         na.rm = TRUE ),
                      tit = "Government primary deficit",
                      ylab = "Government primary deficit over GDP" )
 
-    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DebGDP", ],
+    stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "DebY", ],
                                         na.rm = TRUE ),
                      tit = "Government debt",
                      ylab = "Government debt over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "TC", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "TC", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Bank credit supply",
                      ylab = "Total bank credit available over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Loans", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "Loans", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Firm loans",
                      ylab = "Firm debt stock over GDP" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "BadDeb", ] / mcData[[ k ]][ TmaskStat, "GDPnom", ]
+    temp <- mcData[[ k ]][ TmaskStat, "BadDeb", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Bad debt",

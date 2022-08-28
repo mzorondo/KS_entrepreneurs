@@ -116,7 +116,7 @@ switch ( k )
 		v[2] = max( v[2], 1 );					// floor to positive only
 
 		v[0] = ( 1 + VS( PARENT, "e7" ) * ( v[1] - v[2] ) / v[2] +
-				 VS( PARENT, "e8" ) * VLS( GRANDPARENT, "dGDP", 1 ) ) * v[1];
+				 VS( PARENT, "e8" ) * VLS( GRANDPARENT, "dY", 1 ) ) * v[1];
 		break;
 }
 

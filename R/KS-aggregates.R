@@ -41,9 +41,9 @@
 
 # data import parameters
 folder    <- "data"                 # data files folder
-baseName  <- "educ2"                # data files base name (same as .lsd file)
+baseName  <- "sav"                  # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
-mCnt      <- TRUE                   # experiments from multiple countries?
+mCnt      <- FALSE                  # experiments from multiple countries?
 nCnt      <- 1                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
@@ -58,7 +58,7 @@ bootCI    <- NULL                   # bootstrap confidence interval method (SLOW
                                     # (NULL (no bootstrap), "basic", or "bca")
 
 # caption and file names
-expVal    <- c( "No trade", "Int'l machine trade" )       # experiment captions
+expVal    <- c( "No shock", "Random shock" )              # experiment captions
 cntVal    <- c( "Country 1", "Country 2" )                # country captions
 firmTypes <- c( "Pre-change firms", "Post-change firms" ) # firm-type captions
 caption   <- "K+S aggregate analysis"                     # log caption
@@ -67,18 +67,18 @@ datFilSfx <- "aggr"                                       # data file suffix
 # aggregated variables to import and add
 logVar    <- c( "A", "A1", "A2", "A2preChg", "A2posChg", "BadDeb", "Bon2", "C",
                 "CD", "CS", "Creal", "Deb", "Deb1", "Deb2", "Def", "DefP", "EI",
-                "G", "Gbail", "Ged", "Gtrain", "GDPreal", "GDPnom", "Im2",
-                "Inom", "Ireal", "K", "Loans", "NWb", "NW1", "NW2", "S1", "S2",
-                "TC", "Tax", "W1", "W2","Xnet", "X1", "dNnom", "wAvgReal",
+                "G", "Gbail", "Ged", "Gtrain", "Im2", "Inom", "Ireal", "K",
+                "Loans", "NWb", "NW1", "NW2", "S1", "S2", "TC", "Tax", "W1",
+                "W2","Xnet", "X1", "Yreal", "Y", "dNnom", "wAvgReal",
                 "wAvg1real", "wAvg2real", "wAvg3real", "w2realPreChg",
                 "w2realPosChg" )
-nlogVar   <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "CPI", "DebGDP",
-                "DefGDP", "DefPgdp", "F1", "F2", "Gini", "HH1", "HH2", "HP1",
-                "HP2", "L", "Lent", "Lexit", "Ls", "L2", "Q2u", "TeAvg", "U",
-                "U1", "U2", "U3", "Ue", "V", "dA", "dCPI", "dGDP", "dw",
-                "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
+nlogVar   <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "CPI", "DebY",
+                "DefY", "DefPy", "F1", "F2", "Gini", "HH1", "HH2", "HP1",
+                "HP2", "L", "Lent", "Lexit", "Lpart", "Ls", "L2", "Q2u",
+                "TeAvg", "U", "U1", "U2", "U3", "Ue", "V", "dA", "dCPI", "dY",
+                "dw", "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
                 "exit1fail", "exit2", "exit2fail", "f2posChg", "imi", "inn",
-                "mu2avg", "part", "q2avg", "q2preChg", "q2posChg", "r", "sTavg",
+                "mu2avg", "q2avg", "q2preChg", "q2posChg", "r", "sTavg",
                 "sVavg", "V1", "V2", "V3", "wGini", "wLogSD" )
 origVar   <- c( logVar, nlogVar )
 addVar    <- c( )
@@ -326,7 +326,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # cross-section times selection
     csT <- c( round( ( warmUpPlot + nTplot + 1 ) / 2 ), nTplot )
 
-    plot_histo( csT, mcData[[ k ]][ , "GDPreal", ], log = 3, bins = nBins,
+    plot_histo( csT, mcData[[ k ]][ , "Yreal", ], log = 3, bins = nBins,
                 tit = paste( "GDP distribution (",
                              legends[ k ], ")" ),
                 subtit = paste( "( mean at dotted line / cross sections at (",
@@ -362,7 +362,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
                 labVar = "Gini index for worker income",
                 leg = paste( csT ) )
 
-    plot_histo( csT, mcData[[ k ]][ , "DebGDP", ], bins = nBins,
+    plot_histo( csT, mcData[[ k ]][ , "DebY", ], bins = nBins,
                 tit = paste( "Government debt distribution (",
                              legends[ k ], ")" ),
                 subtit = paste( "( mean at dotted line / cross sections at (",
@@ -378,11 +378,11 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     bpfMsg <- paste0( "Baxter-King bandpass-filtered series, low =", lowP,
                       "Q / high = ", highP, "Q / order = ", bpfK )
 
-    plot_bpf( list( log0( Xdata[[ k ]]$GDPreal ), log0( Xdata[[ k ]]$Creal ),
+    plot_bpf( list( log0( Xdata[[ k ]]$Yreal ), log0( Xdata[[ k ]]$Creal ),
                     log0( Xdata[[ k ]]$Ireal ), log0( Xdata[[ k ]]$A ) ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               mrk = transMk, col = colors, lty = lTypes,
-              leg = c("GDP", "Consumption", "Investment", "Productivity" ),
+              leg = c( "GDP", "Consumption", "Investment", "Productivity" ),
               xlab = "Time", ylab = "Filtered series",
               tit = paste( "GDP cycles (", legends[ k ], ")" ),
               subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
@@ -397,7 +397,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
               subtit = paste( "(", bpfMsg, "/ MC runs =", nSize,
                               "/ MC", Xtag[ k ], cntLeg, ")" ) )
 
-    plot_bpf( list( log0( Xdata[[ k ]]$GDPreal ), Xdata[[ k ]]$entry1exit,
+    plot_bpf( list( log0( Xdata[[ k ]]$Yreal ), Xdata[[ k ]]$entry1exit,
                     Xdata[[ k ]]$entry2exit ),
               pl = lowP, pu = highP, nfix = bpfK, mask = TmaskPlot,
               resc = c( 0.5, NA ), mrk = transMk, col = colors, lty = lTypes,
@@ -412,13 +412,13 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- GDP autocorrelation ----
     #
 
-    acf( logNA( Xdata[[ k ]]$GDPreal[ TmaskStat ] ), lag.max = 150, ci = CI,
+    acf( logNA( Xdata[[ k ]]$Yreal[ TmaskStat ] ), lag.max = 150, ci = CI,
          xlab = "GDP lag periods", ylab = "Real GDP average autocorrelation",
          main = paste( "GDP autocorrelation (", legends[ k ], ")" ),
          sub = paste0( "( blue: ", CI * 100, "% confidence level / MC runs = ",
                        nSize, " / MC ", Xtag[ k ], " ", cntLeg, " )" ) )
 
-    gdp.acf.stats <- autocorr_table( mcData[[ k ]][ TmaskStat, "GDPreal", ],
+    gdp.acf.stats <- autocorr_table( mcData[[ k ]][ TmaskStat, "Yreal", ],
                                      lagsLT, logVar = 3, CI = CI )
 
     textplot( formatC( gdp.acf.stats, digits = sDigits, format = "g" ), cmar = 2,
@@ -439,12 +439,12 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- GDP spectral analysis ----
     #
 
-    spectrum( logNA( Xdata[[ k ]]$GDPreal[ TmaskStat ] ), spans = 4,
+    spectrum( logNA( Xdata[[ k ]]$Yreal[ TmaskStat ] ), spans = 4,
               detrend = TRUE, ci = CI, xlab="Frequency (1/period)",
               ylab="Log real GDP average spectral density",
               main = paste( "GDP spectral analysis (", legends[ k ], ")" ) )
 
-    gdp.spec.stats <- spectrum_table( mcData[[ k ]][ TmaskStat, "GDPreal", ],
+    gdp.spec.stats <- spectrum_table( mcData[[ k ]][ TmaskStat, "Yreal", ],
                                       lagsLT, logVar = 3, CI = CI )
 
     textplot( formatC( gdp.spec.stats, digits = sDigits, format = "g" ), cmar = 2,
@@ -477,8 +477,8 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- correlation table ----
     #
 
-    corr_table( c( "GDPreal", "Creal", "Ireal", "CPI", "A", "U", "wAvgReal",
-                   "mu2avg", "r", "DebGDP", "TC", "Loans", "BadDeb", "entry1exit",
+    corr_table( c( "Yreal", "Creal", "Ireal", "CPI", "A", "U", "wAvgReal",
+                   "mu2avg", "r", "DebY", "TC", "Loans", "BadDeb", "entry1exit",
                    "entry2exit", "sTavg", "TeAvg" ),
                 mcData[[ k ]], plot = TRUE,
                 logVars = c( 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0 ),
@@ -513,9 +513,9 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     dimnames( mcData[[ k ]] )[[ 2 ]][ seq( newVar, newVar - 1 + 5 ) ] <-
       c( "Deb12", "NWS12", "exit12fail", "entry12", "netEntr12" )
 
-    corr.struct.1 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "EI", "dNnom",
-                                                "U", "A", "mu2avg", "Deb12",
-                                                "NWS12", "exit12fail" ),
+    corr.struct.1 <- corr_struct( "Yreal", c( "Creal", "Ireal", "EI", "dNnom",
+                                              "U", "A", "mu2avg", "Deb12",
+                                              "NWS12", "exit12fail" ),
                                   mcData[[ k ]], labRef = "GDP (output)",
                                   labVars = c( "Consumption", "Investment",
                                                "Net investment", "Change in inventories",
@@ -537,9 +537,9 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
                        testMsg, sep = "\n" )
     title( main = title, sub = subTitle )
 
-    corr.struct.2 <- corr_struct( "GDPreal", c( "Creal", "Ireal", "A", "netEntr12",
-                                                "wAvgReal", "U", "V", "sTavg",
-                                                "TeAvg", "Lent", "Lexit" ),
+    corr.struct.2 <- corr_struct( "Yreal", c( "Creal", "Ireal", "A", "netEntr12",
+                                              "wAvgReal", "U", "V", "sTavg",
+                                              "TeAvg", "Lent", "Lexit" ),
                                   mcData[[ k ]], labRef = "GDP (output)",
                                   labVars = c( "Consumption", "Investment",
                                                "Productivity", "Net entry",
@@ -563,7 +563,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     # ---- MC growth statistics and unit root tests ----
     #
 
-    key.stats <- growth_stats( c( "GDPreal", "Creal", "Ireal", "A", "wAvgReal",
+    key.stats <- growth_stats( c( "Yreal", "Creal", "Ireal", "A", "wAvgReal",
                                   "sTavg", "TeAvg" ),
                                mcData[[ k ]], mask = TmaskStat,
                                labVars = c( "GDP (output)", "Consumption",
@@ -590,7 +590,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
     #
 
     statErgo <- ergod.test.lsd( mcData[[ k ]][ TmaskStat, , ], signif = 1 - CI,
-                                vars = c( "dGDP", "dA", "dw", "wGini", "wLogSD",
+                                vars = c( "dY", "dA", "dw", "wGini", "wLogSD",
                                           "V", "U", "mu2avg", "HH1", "HH2",
                                           "entry1", "entry2", "exit1", "exit2" ) )
     rownames( statErgo ) <- c( "GDP g.r.", "Prod.g.r.", "Wage g.r.", "Wage Gini",

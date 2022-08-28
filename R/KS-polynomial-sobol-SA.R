@@ -73,21 +73,20 @@ datFilSfx <- "poly"                 # data file suffix
 # aggregated variables and statistics to import and add
 logVar    <- c( "A", "A1", "A2", "BadDeb", "Bon2", "C", "Creal", "Deb", "Deb1",
                 "Deb2", "Def", "DefP", "EI", "G", "Gbail", "Ged", "Gtrain",
-                "GDPreal", "GDPnom", "Im2", "Inom", "Ireal", "K", "Loans",
-                "NWb", "NW1", "NW2", "S1", "S2", "Tax", "W1", "W2", "Xnet",
-                "X1", "dNnom" )
-nlogVar   <- c( "CPI", "DebGDP", "DefPgdp", "F1", "F2", "L", "Ls", "L2", "Q2u",
-                "TeAvg", "U", "Ue", "dCPI", "dGDP", "entry1", "entry2",
+                "Im2", "Inom", "Ireal", "K", "Loans", "NWb", "NW1", "NW2", "S1",
+                "S2", "Tax", "W1", "W2", "Xnet", "X1", "Y", "Yreal", "dNnom" )
+nlogVar   <- c( "CPI", "DebY", "DefPy", "F1", "F2", "L", "Ls", "L2", "Q2u",
+                "TeAvg", "U", "Ue", "dCPI", "dY", "entry1", "entry2",
                 "entry1exit", "entry2exit", "exit1", "exit2", "f2posChg", "imi",
                 "inn", "q2avg", "r", "sTavg", "sVavg" )
 logStat   <- c( "A2preChg", "A2posChg", "CD", "CS", "TC", "wAvgReal",
                 "wAvg1real", "wAvg2real", "wAvg3real", "w2realPreChg",
                 "w2realPosChg" )
-nlogStat  <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "DefGDP", "Gini",
-                "HH1", "HH2", "HP1", "HP2", "Lent", "Lexit", "U1", "U2", "U3",
-                "V", "dA", "dw", "exit1fail", "exit2fail", "mu2avg", "part",
+nlogStat  <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "DefY", "Gini",
+                "HH1", "HH2", "HP1", "HP2", "Lent", "Lexit", "Lpart", "U1",
+                "U2", "U3", "V", "dA", "dw", "exit1fail", "exit2fail", "mu2avg",
                 "q2preChg", "q2posChg", "V1", "V2", "V3", "wGini", "wLogSD" )
-addVar    <- c( "GDP_sd", "cris_llh", "freq_FE", "rec_dur", "rec_loss",
+addVar    <- c( "Y_sd", "cris_llh", "freq_FE", "rec_dur", "rec_loss",
                 "rec_num", "vu" )
 
 # general flags
@@ -167,14 +166,14 @@ eval.vars <- function( data, vars ) {
 
       data[ , var ] <- log0( data[ , var ] )
 
-    } else if( var == "GDP_sd" ) {   # add the GDP std. dev. variable to data set
+    } else if( var == "Y_sd" ) {   # add the GDP std. dev. variable to data set
 
-      data[ , var ] <- sd( data[ , "dGDP" ], na.rm = TRUE )
+      data[ , var ] <- sd( data[ , "dY" ], na.rm = TRUE )
 
     } else if( var == "cris_llh" ) {   # add the crises likelihood variable to data set
 
-      data[ , var ] <- sum( data[ , "dGDP" ] < -0.03, na.rm = TRUE ) /
-                       sum( ! is.na( data[ , "dGDP" ] ) )
+      data[ , var ] <- sum( data[ , "dY" ] < -0.03, na.rm = TRUE ) /
+                       sum( ! is.na( data[ , "dY" ] ) )
 
     } else if( var == "freq_FE" ) {   # add the frequency of crises variable to data set
 
@@ -189,31 +188,31 @@ eval.vars <- function( data, vars ) {
     } else if( var == "rec_num" ) {   # add crisis recovery number, duration & losses
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( data[ , "dGDP" ], smoothing )$trend[ , 1 ]
+      growthTrend <- hpfilter( data[ , "dY" ], smoothing )$trend[ , 1 ]
 
       # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
       recTime <- recCost <- vector( mode = "numeric" )
-      preCrisisGDP <- gTrend <- timeCrisis <- costCrisis <- NA
+      preCrisisY <- gTrend <- timeCrisis <- costCrisis <- NA
       for( i in 2 : tsteps ) {
         if( recovery ) {                                        # in a recovery?
-          preCrisisGDP <- preCrisisGDP + gTrend                 # update pre crisis trend
-          if( data[ i, "GDPreal" ] >= preCrisisGDP ) {          # recovery is over?
+          preCrisisY <- preCrisisY + gTrend                     # update pre crisis trend
+          if( data[ i, "Yreal" ] >= preCrisisY ) {              # recovery is over?
             recovery <- FALSE
             if( i - timeCrisis > crisisLen ) { # record crisis longer than x periods
               recTime <- append( recTime, i - timeCrisis )
               recCost <- append( recCost, costCrisis )
             }
           } else {                                              # recovery not over
-            gap <- preCrisisGDP - data[ i, "GDPreal" ]          # update statistics
+            gap <- preCrisisY - data[ i, "Yreal" ]              # update statistics
             costCrisis <- costCrisis + gap
           }
         }
-        if( ! recovery && data[ i, "dGDP" ] < crisisTh && i > crisisPre ) {
+        if( ! recovery && data[ i, "dY" ] < crisisTh && i > crisisPre ) {
           recovery <- TRUE
           timeCrisis <- i
           costCrisis <- 0
-          preCrisisGDP <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "GDPreal" ] )
+          preCrisisY <- mean( data[ ( i - crisisPre ) : ( i - 1 ), "Yreal" ] )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ], na.rm = TRUE )
         }
       }

@@ -36,30 +36,28 @@ Total credit supplied
 RESULT( VS( SECSTAL2, "CS1" ) + VS( SECSTAL2, "CS2" ) )
 
 
-EQUATION( "DefGDP" )
+EQUATION( "DefY" )
 /*
 Government deficit on GDP ratio
 */
-RESULT( VS( GRANDPARENT, "Def" ) / VS( GRANDPARENT, "GDPnom" ) )
+RESULT( VS( GRANDPARENT, "Def" ) / VS( GRANDPARENT, "Y" ) )
 
 
-EQUATION( "GDI" )
+EQUATION( "Yinc" )
 /*
 Gross domestic income (nominal terms)
 */
-RESULT( VS( LABSUPL2, "W" ) + VLS( LABSUPL2, "Bon", 1 ) +
-		VS( CAPSECL2, "Pi1" ) + VS( CONSECL2, "Pi2" ) +
-		VS( FINSECL2, "PiB" ) + VS( GRANDPARENT, "Div" ) +
-		VS( GRANDPARENT, "G" ) - VS( GRANDPARENT, "Tax" ) +
+RESULT( VS( LABSUPL2, "In" ) + VS( CAPSECL2, "Pi1" ) + VS( CONSECL2, "Pi2" ) +
+		VS( FINSECL2, "PiB" ) + VS( GRANDPARENT, "Gc" ) - VS( GRANDPARENT, "Tax" ) +
 		VS( CAPSECL2, "PPI" ) * VS( CONSECL2, "SI" ) / VS( CONSECL2, "m2" ) +
 		VS( GRANDPARENT, "Xnet") )
 
 
-EQUATION( "GDPdefl" )
+EQUATION( "Ydefl" )
 /*
 GDP price deflator
 */
-RESULT( VS( GRANDPARENT, "GDPnom" ) / VS( GRANDPARENT, "GDPreal" ) )
+RESULT( VS( GRANDPARENT, "Y" ) / VS( GRANDPARENT, "Yreal" ) )
 
 
 EQUATION( "dA" )
@@ -508,13 +506,6 @@ Average age of firms in consumption-good sector
 RESULT( T - AVES( CONSECL2, "_t2ent" ) )
 
 
-EQUATION( "dN" )
-/*
-Change in total inventories (real terms)
-*/
-RESULT( VS( CONSECL2, "N" ) - VLS( CONSECL2, "N", 1 ) )
-
-
 EQUATION( "ed2avg" )
 /*
 Average education level in consumption-good sector
@@ -632,7 +623,7 @@ Weighted average real wage paid by post-change firms in consumption-good sector
 */
 v[1] = SUM_CNDS( CONSECL2, "_L2", "_postChg", "!=", 0 );
 RESULT( v[1] > 0 ? WHTAVE_CNDS( CONSECL2, "_w2avg", "_L2", "_postChg", "!=", 0 ) /
-				   v[1] / VS( MACSTAL2, "GDPdefl" ) : 0 )
+				   v[1] / VS( MACSTAL2, "Ydefl" ) : 0 )
 
 
 EQUATION( "w2realPreChg" )
@@ -641,10 +632,26 @@ Weighted average real wage paid by pre-change firms in consumption-good sector
 */
 v[1] = SUM_CNDS( CONSECL2, "_L2", "_postChg", "==", 0 );
 RESULT( v[1] > 0 ? WHTAVE_CNDS( CONSECL2, "_w2avg", "_L2", "_postChg", "==", 0 ) /
-				   v[1] / VS( MACSTAL2, "GDPdefl" ) : 0 )
+				   v[1] / VS( MACSTAL2, "Ydefl" ) : 0 )
 
 
 /*============================= LABOR STATS ==================================*/
+
+EQUATION( "BonPayers" )
+/*
+Share of bonus paying firms in consumption-good sector
+*/
+
+i = j = 0;										// firm counter
+CYCLES( CONSECL2, cur1, "Firm2" )
+{
+	if ( VS( cur1, "_Bon2" ) > 0 )
+		++i;
+	++j;
+}
+
+RESULT( ( double ) i / j )
+
 
 EQUATION( "Lent" )
 /*
@@ -662,6 +669,20 @@ v[1] = VS( CAPSECL2, "fires1" ) + VS( CAPSECL2, "quits1" ) +
 	   VS( CAPSECL2, "retires1" ) + VS( CONSECL2, "fires2" ) +
 	   VS( CONSECL2, "quits2" ) + VS( CONSECL2, "retires2" );
 RESULT( v[1] / VS( LABSUPL2, "Ls" ) )
+
+
+EQUATION( "Lpart" )
+/*
+Participation rate of the work force (employed + looking for jobs)
+*/
+
+i = 0;
+CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
+	// but account only employed or searching workers
+	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
+		++i;
+
+RESULT( i * VS( LABSUPL2, "Lscale" ) / VS( LABSUPL2, "Ls" ) )
 
 
 EQUATION( "Ls1" )
@@ -686,6 +707,13 @@ Category 3 labor force size
 */
 RESULT( COUNT_CNDS( LABSUPL2, "Worker", "_cat", "==", 3 ) *
 		VS( LABSUPL2, "Lscale" ) )
+
+
+EQUATION( "SavAccY" )
+/*
+Accumulated savings of workers over GDP
+*/
+RESULT( VS( LABSUPL2, "SavAcc" ) / VS( GRANDPARENT, "Y" ) )
 
 
 EQUATION( "TuAvg" )
@@ -727,7 +755,6 @@ Category 3 worker vacancy rate
 RESULT( T > 1 ? min( ( VS( CAPSECL2, "JO13" ) + VS( CONSECL2, "JO23" ) ) /
 					 V( "Ls3" ), 1 ) : 0 )
 
-
 EQUATION( "dw" )
 /*
 Nominal average wage growth rate
@@ -742,20 +769,6 @@ EQUATION( "edAvg" )
 Average education level
 */
 RESULT( AVES( LABSUPL2, "_ed" ) )
-
-
-EQUATION( "part" )
-/*
-Participation rate of the work force (employed + looking for jobs)
-*/
-
-i = 0;
-CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
-	// but account only employed or searching workers
-	if ( VS( cur, "_employed" ) || VS( cur, "_appl" ) > 0 )
-		++i;
-
-RESULT( i * VS( LABSUPL2, "Lscale" ) / VS( LABSUPL2, "Ls" ) )
 
 
 EQUATION( "wAvgReal" )
@@ -795,7 +808,7 @@ Also updates several worker wage/income statistics at once for efficiency:
 	wsLogSD: log satisficing wage standard deviation
 	wsMax: highest satisficing wage of workers
 	wsMin: lowest satisficing wage of workers
-Wages include unemployment benefits (if available) but not bonuses.
+Wages do not include unemployment benefits (if available) or bonuses.
 Income includes wages and bonuses.
 */
 
@@ -812,7 +825,7 @@ double _In, _w, _wR, _wS,
 	   w3sum, wLog3sum, wSqLog3sum, wMax3, wMin3;
 
 int agtN, empN, emp1n, emp2n, emp3n, wrkN;
-double GDPdefl = VS( MACSTAL2, "GDPdefl" );		// GDP deflator
+double Ydefl = VS( MACSTAL2, "Ydefl" );			// GDP deflator
 double Lscale = VS( LABSUPL2, "Lscale" );		// workers per object
 
 wrkN = COUNTS( LABSUPL2, "Worker" );			// count scaled workers
@@ -831,8 +844,8 @@ InMin = wMin = wMin1 = wMin2 = wMin3 = wsMin = wrMin = DBL_MAX;
 
 CYCLES( LABSUPL2, cur, "Worker" )				// consider all workers
 {
-	_w = VS( cur, "_w" );						// current wage + unemp. benef.
-	_In = _w + VS( cur, "_Bon" );				// total worker income
+	_w = VS( cur, "_w" );						// current wage
+	_In = VS( cur, "_In" );						// total worker income
 	InSum += _In;								// sum of income
 	InLogSum += log( _In + 1 );					// sum of log income
 	InSqLogSum += pow( log( _In + 1 ), 2 );		// sum of sq. log income
@@ -949,7 +962,7 @@ else
 
 if ( empN > 0 )
 {
-	wAvgReal = wSum / empN / GDPdefl;
+	wAvgReal = wSum / empN / Ydefl;
 	wLogSD = sqrt( max( ( wSqLogSum / empN ) -
 						pow( wLogSum / empN, 2 ), 0 ) );
 }
@@ -959,7 +972,7 @@ else
 if ( emp1n > 0 )
 {
 	wAvg1 = w1sum / emp1n;
-	wAvg1real = wAvg1 / GDPdefl;
+	wAvg1real = wAvg1 / Ydefl;
 	wLog1sd = sqrt( max( ( wSqLog1sum / emp1n ) -
 						 pow( wLog1sum / emp1n, 2 ), 0 ) );
 }
@@ -969,7 +982,7 @@ else
 if ( emp2n > 0 )
 {
 	wAvg2 = w2sum / emp2n;
-	wAvg2real = wAvg2 / GDPdefl;
+	wAvg2real = wAvg2 / Ydefl;
 	wLog2sd = sqrt( max( ( wSqLog2sum / emp2n ) -
 						 pow( wLog2sum / emp2n, 2 ), 0 ) );
 }
@@ -979,7 +992,7 @@ else
 if ( emp3n > 0 )
 {
 	wAvg3 = w3sum / emp3n;
-	wAvg3real = wAvg3 / GDPdefl;
+	wAvg3real = wAvg3 / Ydefl;
 	wLog3sd = sqrt( max( ( wSqLog3sum / emp3n ) -
 						 pow( wLog3sum / emp3n, 2 ), 0 ) );
 }
@@ -991,7 +1004,7 @@ delete [] rank2;
 
 WRITES( MACSTAL2, "Gini", Gini );				// overall Gini index
 WRITES( LABSTAL2, "InAvg", InSum / wrkN );		// average income
-WRITES( LABSTAL2, "InAvgReal", InSum / wrkN / GDPdefl);// average income
+WRITES( LABSTAL2, "InAvgReal", InSum / wrkN / Ydefl);// average income
 WRITES( LABSTAL2, "InLogSD", InLogSD );			// log income SD
 WRITES( LABSTAL2, "InMax", InMax );				// max income
 WRITES( LABSTAL2, "InMin", InMin );				// min income
@@ -1099,7 +1112,7 @@ EQUATION( "_wReal" )
 /*
 Real wage received by worker
 */
-RESULT( V( "_w" ) / VS( MACSTAL2, "GDPdefl" ) )
+RESULT( V( "_w" ) / VS( MACSTAL2, "Ydefl" ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

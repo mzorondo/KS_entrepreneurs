@@ -71,7 +71,7 @@ Interest rate paid by government bonds to finance public debt
 
 v[0] = CURRENT;									// last period rate
 v[1] = V( "rAdj" );								// rate adjustment step
-v[2] = VLS( PARENT, "DebGDP", 1 );				// public debt over GDP
+v[2] = VLS( PARENT, "DebY", 1 );				// public debt over GDP
 
 v[3] = ( 1 - V( "muBonds" ) ) * V( "r" );		// bonds base rate
 

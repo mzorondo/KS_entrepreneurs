@@ -25,7 +25,7 @@ double mov_avg_bound( object *obj, const char *var, double lim, double per )
 
 	for ( sum_g = i = 0; i < per; ++i )
 	{
-		if ( t - i <= 0 )						// just go to t=0
+		if ( T - i <= 0 )						// just go to t=0
 			break;
 
 		prev = VLS( obj, var, i + 1 );
@@ -546,7 +546,9 @@ void fire_worker( variable *var, object *worker )
 {
 	WRITES( worker, "_employed", 0 );			// register fire
 	WRITES( worker, "_Te", 0 );
-	RECALCS( worker, "_w" );					// recalc. wage if already done
+
+	if ( LAST_CALCS( worker, "_In" ) != T )		// early fire?
+		WRITES( worker, "_w", 0 );				// no wage
 
 	// if already has a bridge object, destroy it first
 	if ( HOOKS( worker, FWRK ) != NULL )
@@ -1203,7 +1205,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		   *cons = V_EXTS( PARENTS( sector ), countryE, conSec ),
 		   *lab = V_EXTS( PARENTS( sector ), countryE, labSup );
 
-	double Deb10ratio = VS( sector, "Deb10ratio" );// bank fin. to equity ratio
+	double Deb10 = VS( sector, "Deb10" );		// bank fin. to equity ratio
 	double Phi3 = VS( sector, "Phi3" );			// lower support for wealth share
 	double Phi4 = VS( sector, "Phi4" );			// upper support for wealth share
 	double alpha2 = VS( sector, "alpha2" );		// lower support for imitation
@@ -1301,8 +1303,8 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 
 		// accumulate capital costs
 		NW1 += _NW1 = mult * _NW10;
-		Deb1 += _Deb1 = _NW1 * Deb10ratio;
-		Eq1 += _Eq1 = _NW1 * ( 1 - Deb10ratio );
+		Deb1 += _Deb1 = _NW1 * Deb10;
+		Eq1 += _Eq1 = _NW1 * ( 1 - Deb10 );
 
 		// initialize variables
 		WRITES( firm, "_Eq1", _Eq1 );
@@ -1351,7 +1353,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	else										// just account new equity
 	{
 		INCRS( sector, "Eq1", Eq1 );
-		INCRS( sector, "cEntry1", Eq1 );
+		INCRS( sector, "Eq1entry", Eq1 );
 	}
 
 	return Eq1;
@@ -1374,7 +1376,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 	bool AllFirmsChg = VS( PARENTS( sector ), "flagAllFirmsChg" );// change at once?
 	bool f2critChg = VS( sector, "f2critChg" );	// critical change thresh. met?
-	double Deb20ratio = VS( sector, "Deb20ratio" );// bank fin. to equity ratio
+	double Deb20 = VS( sector, "Deb20" );		// bank fin. to equity ratio
 	double Phi1 = VS( sector, "Phi1" );			// lower support for K share
 	double Phi2 = VS( sector, "Phi2" );			// upper support for K share
 	double ent2HldShr = VS( sector, "ent2HldShr" );// hold share post-chg firms
@@ -1395,17 +1397,16 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		double c10 = p10 / ( 1 + VS( cap, "mu1" ) );// initial unit cost sec. 1
 		double c20 = wAvg / INIPROD;			// initial unit cost sec. 2
 		double p20 = ( 1 + mu20 ) * c20;		// initial consumer-good price
-		double trW = VS( PARENTS( sector ), "flagTax" ) > 0 ?
-					 VS( PARENTS( sector ), "tr" ) : 0;// tax rate on wages
+		double trIn = VS( PARENTS( sector ), "trIn" );// tax rate on income
 		double K0 = ceil( VS( lab, "Ls0" ) * wAvg /
 						  p20 / n / m2 ) * m2;	// full employment K required
 		double SIr0 = n * K0 / m2 / VS( sector, "eta" );// substit. real invest.
 		double RD0 = VS( cap, "nu" ) * SIr0 * p10;// initial R&D expense
 
 		// initial steady state demand under fair share
-		_D20 = ( ( SIr0 * c10 + RD0 ) * ( 1 - phi - trW ) +
+		_D20 = ( ( SIr0 * c10 + RD0 ) * ( 1 - phi - trIn ) +
 				VS( lab, "Ls0" ) * wAvg * phi ) /
-			  ( mu20 + phi + trW ) * c20 / n;
+			  ( mu20 + phi + trIn ) * c20 / n;
 		_E = VLS( sector, "Eavg", 1 );			// initial competitiveness
 		_K = K0;								// initial capital in sector 2
 		_N = iota * _D20;						// initial inventories
@@ -1495,8 +1496,8 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 		// initial equity must pay initial capital and wages
 		NW2 += _NW2 = newInd ? _NW2f : VS( suppl, "_p1" ) * _K / m2 + _NW2f;
-		Deb2 += _Deb2 = _NW2 * Deb20ratio;
-		Eq2 += _Eq2 = _NW2 * ( 1 - Deb20ratio );// accumulated equity (all firms)
+		Deb2 += _Deb2 = _NW2 * Deb20;
+		Eq2 += _Eq2 = _NW2 * ( 1 - Deb20 );		// accumulated equity (all firms)
 
 		// initialize variables
 		WRITES( firm, "_Eq2", _Eq2 );
@@ -1570,7 +1571,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	else										// just account new equity
 	{
 		INCRS( sector, "Eq2", Eq2 );
-		INCRS( sector, "cEntry2", Eq2 );
+		INCRS( sector, "Eq2entry", Eq2 );
 	}
 
 	return Eq2;
@@ -1582,32 +1583,35 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 const char *_BadDebVar[ ] = { "_BadDeb1", "_BadDeb2" },
 		   *_EqVar[ ] = { "_Eq1", "_Eq2" },
 		   *EqVar[ ] = { "Eq1", "Eq2" },
-		   *cExitVar[ ] = { "cExit1", "cExit2" },
+		   *EqExitVar[ ] = { "Eq1exit", "Eq2exit" },
+		   *NWexitVar[ ] = { "NW1exit", "NW2exit" },
 		   *CliBrochObj[ ] = { "Cli", "Broch" };
 
 double exit_firm( variable *var, object *firm, double *firesAcc )
 {
-	double fires, liqEq, liqVal;
+	double  _Eq, _NWexit, fires, liqVal;
 	object *bank, *cli;
 	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
 
 	// remove equity from sector total
-	INCRS( PARENTS( firm ), EqVar[ sec ], - VS( firm, _EqVar[ sec ] ) );
+	_Eq = VS( firm, _EqVar[ sec ] );			// firm equity
+	INCRS( PARENTS( firm ), EqVar[ sec ], - _Eq );
+	INCRS( PARENTS( firm ), EqExitVar[ sec ], _Eq );
 
 	// account liquidation equity credit of shareholder or bad debt cost of bank
 	liqVal = VS( firm, _NWvar[ sec ] ) - VS( firm, _DebVar[ sec ] );
 
 	if ( liqVal < 0 )							// account bank losses, if any
 	{
-		liqEq = 0;								// no liquidation equity
+		_NWexit = 0;							// no exit net worth
 		bank = HOOKS( firm, BANK );				// exiting firm bank
 		VS( bank, _BadDebVar[ sec ] );			// ensure reset in t
 		INCRS( bank, _BadDebVar[ sec ], - liqVal );// accumulate bank losses
 	}
 	else
 	{
-		liqEq = ROUND( liqVal, 0, 0.01 );		// no liquidation equity credit
-		INCRS( PARENTS( firm ), cExitVar[ sec ], liqEq );
+		_NWexit = ROUND( liqVal, 0, 0.01 );		// exit net worth remaining
+		INCRS( PARENTS( firm ), NWexitVar[ sec ], _NWexit );
 	}
 
 	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
@@ -1631,5 +1635,5 @@ double exit_firm( variable *var, object *firm, double *firesAcc )
 
 	DELETE( firm );
 
-	return liqEq;
+	return _Eq;
 }

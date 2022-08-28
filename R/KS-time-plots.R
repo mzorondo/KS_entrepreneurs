@@ -27,7 +27,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Real GDP, consumption and investment ------
 
-  plot_lists( c( "GDPreal", "Ireal", "Creal" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "Yreal", "Ireal", "Creal" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               col = colors, mrk = transMk, lty = lTypes,
               xlab = "Time", ylab = "Log real (initial prices) aggregate",
@@ -38,7 +38,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Nominal GDP, consumption and investment ------
 
-  plot_lists( c( "GDPnom", "Inom", "C" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "Y", "Inom", "C" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               col = colors, mrk = transMk, lty = lTypes,
               xlab = "Time", ylab = "Log nominal (current prices) aggregate",
@@ -51,8 +51,8 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   if ( nExp > 1 ) {
 
-    var <- "GDPreal"
-    varNew <- "GDPgap"
+    var <- "Yreal"
+    varNew <- "Ygap"
 
     for( k in 1 : ( nExp - 1 ) ) {
       Xdata[[ k ]][ varNew ] <- mdata[[ k ]][ varNew ] <- Mdata[[ k ]][ varNew ] <-
@@ -76,13 +76,13 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Capacity utilization ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "GDP100" ] <- Xdata[[ k ]]$GDPreal / Xdata[[ k ]]$Q2u
-    mdata[[ k ]][ "GDP100" ] <- mdata[[ k ]]$GDPreal / Xdata[[ k ]]$Q2u
-    Mdata[[ k ]][ "GDP100" ] <- Mdata[[ k ]]$GDPreal / Xdata[[ k ]]$Q2u
-    Sdata[[ k ]][ "GDP100" ] <- sqrt( Sdata[[ k ]]$GDPreal ^ 2 + Sdata[[ k ]]$Q2u ^ 2 )
+    Xdata[[ k ]][ "Y100" ] <- Xdata[[ k ]]$Yreal / Xdata[[ k ]]$Q2u
+    mdata[[ k ]][ "Y100" ] <- mdata[[ k ]]$Yreal / Xdata[[ k ]]$Q2u
+    Mdata[[ k ]][ "Y100" ] <- Mdata[[ k ]]$Yreal / Xdata[[ k ]]$Q2u
+    Sdata[[ k ]][ "Y100" ] <- sqrt( Sdata[[ k ]]$Yreal ^ 2 + Sdata[[ k ]]$Q2u ^ 2 )
   }
 
-  plot_lists( c( "GDPreal", "GDP100" ), Xdata, mdata, Mdata, sdMC = Sdata,
+  plot_lists( c( "Yreal", "Y100" ), Xdata, mdata, Mdata, sdMC = Sdata,
               statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
               mCnt = mCnt, xlab = "Time", ylab = "Log real (initial prices) GDP",
@@ -105,14 +105,14 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Trade balance in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "XnetGDP" ] <- Xdata[[ k ]]$Xnet / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "XnetGDP" ] <- mdata[[ k ]]$Xnet / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "XnetGDP" ] <- Mdata[[ k ]]$Xnet / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "XnetGDP" ] <- cdata[[ k ]]$Xnet / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "XnetGDP" ] <- Cdata[[ k ]]$Xnet / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "XnetY" ] <- Xdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "XnetY" ] <- mdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "XnetY" ] <- Mdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "XnetY" ] <- cdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "XnetY" ] <- Cdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
   }
 
-  plot_lists( "XnetGDP", Xdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
+  plot_lists( "XnetY", Xdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               col = colors, mrk = transMk, lty = lTypes, mCnt = mCnt,
               xlab = "Time", ylab = "Exports minus imports over GDP",
@@ -123,34 +123,34 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Tax & government expenditures in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "TaxGDP" ] <- Xdata[[ k ]]$Tax / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "TaxGDP" ] <- mdata[[ k ]]$Tax / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "TaxGDP" ] <- Mdata[[ k ]]$Tax / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "TaxGDP" ] <- cdata[[ k ]]$Tax / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "TaxGDP" ] <- Cdata[[ k ]]$Tax / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "GGDP" ] <- Xdata[[ k ]]$G / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "GGDP" ] <- mdata[[ k ]]$G / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "GGDP" ] <- Mdata[[ k ]]$G / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "GGDP" ] <- cdata[[ k ]]$G / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "GGDP" ] <- Cdata[[ k ]]$G / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "GbailGDP" ] <- Xdata[[ k ]]$Gbail / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "GbailGDP" ] <- mdata[[ k ]]$Gbail / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "GbailGDP" ] <- Mdata[[ k ]]$Gbail / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "GbailGDP" ] <- cdata[[ k ]]$Gbail / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "GedGDP" ] <- Cdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "GedGDP" ] <- Xdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "GedGDP" ] <- mdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "GedGDP" ] <- Mdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "GedGDP" ] <- cdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "GedGDP" ] <- Cdata[[ k ]]$Ged / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "GtrainGDP" ] <- Xdata[[ k ]]$Gtrain / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "GtrainGDP" ] <- mdata[[ k ]]$Gtrain / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "GtrainGDP" ] <- Mdata[[ k ]]$Gtrain / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "GtrainGDP" ] <- cdata[[ k ]]$Gtrain / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "GtrainGDP" ] <- Cdata[[ k ]]$Gtrain / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "TaxY" ] <- Xdata[[ k ]]$Tax / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "TaxY" ] <- mdata[[ k ]]$Tax / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "TaxY" ] <- Mdata[[ k ]]$Tax / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "TaxY" ] <- cdata[[ k ]]$Tax / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "TaxY" ] <- Cdata[[ k ]]$Tax / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "GY" ] <- Xdata[[ k ]]$G / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "GY" ] <- mdata[[ k ]]$G / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "GY" ] <- Mdata[[ k ]]$G / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "GY" ] <- cdata[[ k ]]$G / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "GY" ] <- Cdata[[ k ]]$G / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "GbailY" ] <- Xdata[[ k ]]$Gbail / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "GbailY" ] <- mdata[[ k ]]$Gbail / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "GbailY" ] <- Mdata[[ k ]]$Gbail / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "GbailY" ] <- cdata[[ k ]]$Gbail / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "GedY" ] <- Cdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "GedY" ] <- Xdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "GedY" ] <- mdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "GedY" ] <- Mdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "GedY" ] <- cdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "GedY" ] <- Cdata[[ k ]]$Ged / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "GtrainY" ] <- Xdata[[ k ]]$Gtrain / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "GtrainY" ] <- mdata[[ k ]]$Gtrain / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "GtrainY" ] <- Mdata[[ k ]]$Gtrain / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "GtrainY" ] <- cdata[[ k ]]$Gtrain / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "GtrainY" ] <- Cdata[[ k ]]$Gtrain / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "TaxGDP", "GGDP", "GbailGDP", "GedGDP", "GtrainGDP" ), Xdata, mdata,
+  plot_lists( c( "TaxY", "GY", "GbailY", "GedY", "GtrainY" ), Xdata, mdata,
               Mdata, cdata, Cdata, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
               xlab = "Time", ylab = "Government tax income and expenditure over GDP",
@@ -162,7 +162,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Government deficit in GDP terms------
 
-  plot_lists( c( "DefGDP", "DefPgdp" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "DefY", "DefPy" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
               xlab = "Time", ylab = "Government deficit over GDP",
@@ -173,11 +173,11 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Government debt in GDP terms ------
 
-  plot_lists( "DebGDP", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+  plot_lists( "DebY", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
               mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk, col = colors,
               lty = lTypes, xlab = "Time", ylab = "Government debt over GDP",
               tit = "Government debt",
-              subtit = paste( "MC runs =", nSize, "/ MC", Ptag[ "DebGDP" ],
+              subtit = paste( "MC runs =", nSize, "/ MC", Ptag[ "DebY" ],
                               cntLeg ),
               trend = "linear" )
 
@@ -185,19 +185,19 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Total credit supply and loans in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "TCGDP" ] <- Xdata[[ k ]]$TC / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "TCGDP" ] <- mdata[[ k ]]$TC / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "TCGDP" ] <- Mdata[[ k ]]$TC / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "TCGDP" ] <- cdata[[ k ]]$TC / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "TCGDP" ] <- Cdata[[ k ]]$TC / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "LoansGDP" ] <- Xdata[[ k ]]$Loans / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "LoansGDP" ] <- mdata[[ k ]]$Loans / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "LoansGDP" ] <- Mdata[[ k ]]$Loans / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "LoansGDP" ] <- cdata[[ k ]]$Loans / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "LoansGDP" ] <- Cdata[[ k ]]$Loans / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "TCY" ] <- Xdata[[ k ]]$TC / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "TCY" ] <- mdata[[ k ]]$TC / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "TCY" ] <- Mdata[[ k ]]$TC / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "TCY" ] <- cdata[[ k ]]$TC / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "TCY" ] <- Cdata[[ k ]]$TC / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "LoansY" ] <- Xdata[[ k ]]$Loans / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "LoansY" ] <- mdata[[ k ]]$Loans / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "LoansY" ] <- Mdata[[ k ]]$Loans / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "LoansY" ] <- cdata[[ k ]]$Loans / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "LoansY" ] <- Cdata[[ k ]]$Loans / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "TCGDP", "LoansGDP" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "TCY", "LoansY" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Total bank credit available and firm debt stock over GDP",
@@ -209,19 +209,19 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Credit demand and supply in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "CDGDP" ] <- Xdata[[ k ]]$CD / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "CDGDP" ] <- mdata[[ k ]]$CD / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "CDGDP" ] <- Mdata[[ k ]]$CD / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "CDGDP" ] <- cdata[[ k ]]$CD / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "CDGDP" ] <- Cdata[[ k ]]$CD / Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "CSGDP" ] <- Xdata[[ k ]]$CS / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "CSGDP" ] <- mdata[[ k ]]$CS / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "CSGDP" ] <- Mdata[[ k ]]$CS / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "CSGDP" ] <- cdata[[ k ]]$CS / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "CSGDP" ] <- Cdata[[ k ]]$CS / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "CDY" ] <- Xdata[[ k ]]$CD / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "CDY" ] <- mdata[[ k ]]$CD / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "CDY" ] <- Mdata[[ k ]]$CD / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "CDY" ] <- cdata[[ k ]]$CD / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "CDY" ] <- Cdata[[ k ]]$CD / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "CSY" ] <- Xdata[[ k ]]$CS / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "CSY" ] <- mdata[[ k ]]$CS / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "CSY" ] <- Mdata[[ k ]]$CS / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "CSY" ] <- cdata[[ k ]]$CS / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "CSY" ] <- Cdata[[ k ]]$CS / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "CDGDP", "CSGDP" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "CDY", "CSY" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Effective total firm credit demand and bank credit supply over GDP",
@@ -233,14 +233,14 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Loans and bad debt in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "BadDebGDP" ] <- Xdata[[ k ]]$BadDeb / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "BadDebGDP" ] <- mdata[[ k ]]$BadDeb / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "BadDebGDP" ] <- Mdata[[ k ]]$BadDeb / Xdata[[ k ]]$GDPnom
-    cdata[[ k ]][ "BadDebGDP" ] <- cdata[[ k ]]$BadDeb / Xdata[[ k ]]$GDPnom
-    Cdata[[ k ]][ "BadDebGDP" ] <- Cdata[[ k ]]$BadDeb / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "BadDebY" ] <- Xdata[[ k ]]$BadDeb / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "BadDebY" ] <- mdata[[ k ]]$BadDeb / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "BadDebY" ] <- Mdata[[ k ]]$BadDeb / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "BadDebY" ] <- cdata[[ k ]]$BadDeb / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "BadDebY" ] <- Cdata[[ k ]]$BadDeb / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "LoansGDP", "BadDebGDP" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "LoansY", "BadDebY" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Firm debt stock and bad-debt on period over GDP",
@@ -511,21 +511,21 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
   # ------ Wage and bonus share in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "WGDP" ] <- ( Xdata[[ k ]]$W1 + Xdata[[ k ]]$W2 ) /
-      Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "WGDP" ] <- ( mdata[[ k ]]$W1 + mdata[[ k ]]$W2 ) /
-      Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "WGDP" ] <- ( Mdata[[ k ]]$W1 + Mdata[[ k ]]$W2 ) /
-      Xdata[[ k ]]$GDPnom
-    Sdata[[ k ]][ "WGDP" ] <- sqrt( Sdata[[ k ]]$W1 ^ 2 + Sdata[[ k ]]$W2 ^ 2 ) /
-      Xdata[[ k ]]$GDPnom
-    Xdata[[ k ]][ "Bon2GDP" ] <- Xdata[[ k ]]$Bon2 / Xdata[[ k ]]$GDPnom
-    mdata[[ k ]][ "Bon2GDP" ] <- mdata[[ k ]]$Bon2 / Xdata[[ k ]]$GDPnom
-    Mdata[[ k ]][ "Bon2GDP" ] <- Mdata[[ k ]]$Bon2 / Xdata[[ k ]]$GDPnom
-    Sdata[[ k ]][ "Bon2GDP" ] <- Sdata[[ k ]]$Bon2 / Xdata[[ k ]]$GDPnom
+    Xdata[[ k ]][ "WY" ] <- ( Xdata[[ k ]]$W1 + Xdata[[ k ]]$W2 ) /
+      Xdata[[ k ]]$Y
+    mdata[[ k ]][ "WY" ] <- ( mdata[[ k ]]$W1 + mdata[[ k ]]$W2 ) /
+      Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "WY" ] <- ( Mdata[[ k ]]$W1 + Mdata[[ k ]]$W2 ) /
+      Xdata[[ k ]]$Y
+    Sdata[[ k ]][ "WY" ] <- sqrt( Sdata[[ k ]]$W1 ^ 2 + Sdata[[ k ]]$W2 ^ 2 ) /
+      Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "Bon2Y" ] <- Xdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "Bon2Y" ] <- mdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "Bon2Y" ] <- Mdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
+    Sdata[[ k ]][ "Bon2Y" ] <- Sdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "WGDP", "Bon2GDP" ), Xdata, mdata, Mdata, sdMC = Sdata,
+  plot_lists( c( "WY", "Bon2Y" ), Xdata, mdata, Mdata, sdMC = Sdata,
               leg = legends, statMC = mcStat, mask = TmaskPlot, nMC = nSize,
               CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
               xlab = "Time", ylab = "Total wages and bonus on GDP",

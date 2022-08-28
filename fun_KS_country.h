@@ -16,119 +16,141 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
-EQUATION( "Cd" )
+EQUATION( "Gcd" )
 /*
-Nominal (monetary terms) desired aggregated consumption
+Government desired public consumption (in money terms) expenditure
 */
 
-// workers' net income after taxes
-// wages and unemployment bonuses this period and past period bonuses+dividends
-v[0] = VS( LABSUPL0, "W" ) + V( "G" ) + VLS( LABSUPL0, "Bon", 1 ) -
-	   VS( LABSUPL0, "TaxW" ) + VL( "Div", 1 ) - V( "TaxDiv" );
+i = V( "flagGovExp" );							// government expenditure mode
 
-// handle accumulated forced savings from the past
-switch ( ( int ) V( "flagCons" ) )
-{
-	case 0:										// ignore unfilled past demand
-		break;
+if ( i == 0 )									// no government expending?
+	END_EQUATION( 0 );
 
-	case 1:
-		// spend all savings, deducted from entry/exit public cost/credit
-		v[0] += V( "SavAcc" );
-		WRITE( "SavAcc", 0 );
-		break;
+v[1] = VLS( FINSECL0, "DepoG", 1 );				// accumulated surplus
 
-	case 2:
-	default:
-		// slow spend of unfulfilled past consumption is necessary to avoid
-		// economy overheating, so recover up to a limit of current consumption
-		v[1] = V( "SavAcc" );					// accumulated forced savings
-		v[2] = v[0] * V( "Crec" );				// max recover limit
+v[0] = V( "g0" ) * V( "Ymt" ) + V( "sG" );		// desired consumption
 
-		if ( v[1] <= v[2] )						// fit in limit?
-		{
-			v[0] += v[1];						// yes: use all savings
-			WRITE( "SavAcc", 0 );
-		}
-		else
-		{
-			v[0] += v[2];						// no: spend the limit
-			INCR( "SavAcc", - v[2] );			// update forced savings
-		}
-}
-
-RESULT( v[0] )
-
-
-EQUATION( "G" )
-/*
-Government expenditure (exogenous demand)
-*/
-
-i = V( "flagGovExp" );							// type of govt. exped.
-j = V( "flagFiscalRule" );						// fiscal rule to apply
-
-v[2] = VS( LABSUPL0, "Ls" ) - VS( LABSUPL0, "L" );// unemployed workers
-v[3] = VLS( FINSECL0, "DepoG", 1 );				// accumulated surplus
-
-if ( i < 2 )									// work-or-die + min
-	v[0] = v[2] * VS( LABSUPL0, "w0min" );		// minimum income
-else
-	v[0] = v[2] * VS( LABSUPL0, "wU" );			// pay unemployment benefit
-
-// general education and worker training expediture
-v[0] += VS( LABSUPL0, "Ged" ) + VS( LABSUPL0, "Gtrain" );
-
-if ( i == 1 )
-	v[0] += ( 1 + V( "gG" ) ) * ( CURRENT - VLS( LABSUPL0, "Ged", 1 ) -
-								  VLS( LABSUPL0, "Gtrain", 1 ) );
-
-if ( v[3] > 0 )
+// adjustments to desired consumption
+if ( v[1] >= 0 )								// accumulated past surplus?
 {
 	if ( i == 3 )								// spend accumulated surplus
-		v[0] += min( v[3], max( 0, - VL( "Def", 1 ) ) );// limit to cur. deficit
+		v[0] += min( v[1], max( 0, - VL( "Def", 1 ) ) );// limit to cur. deficit
 }
-else
-{	// apply fiscal rule if soft balanced budget rule not binding, after warm-up
-	if ( ( j == 1 || j == 3 || ( j > 0 && VL( "dGDP", 1 ) > 0 ) ) &&
+else											// there is public debt
+{
+	j = V( "flagFiscalRule" );					// fiscal rule to apply
+
+	// apply fiscal rule if soft balanced budget rule not binding, after warm-up
+	if ( ( j == 1 || j == 3 || ( j > 0 && VL( "dY", 1 ) > 0 ) ) &&
 		 T >= VS( FINSECL0, "Trule" ) )
 	{
-		v[5] = VS( FINSECL0, "DebRule" );		// primary deficit rule limit
-		v[6] = VS( FINSECL0, "DefPrule" );		// primary deficit rule limit
-		v[7] = VL( "Tax", 1 );					// tax income
-		v[8] = VL( "Deb", 1 );					// public debt
-		v[9] = VL( "GDPnom", 1 );				// current GDP in nominal terms
+		v[10] = VS( FINSECL0, "DebRule" );		// primary deficit rule limit
+		v[11] = VS( FINSECL0, "DefPrule" );		// primary deficit rule limit
+		v[12] = VL( "Tax", 1 );					// tax income
+		v[13] = VL( "Deb", 1 );					// public debt
+		v[14] = VL( "Y", 1 );					// current GDP in nominal terms
 
-		if ( j > 2 && v[8] / v[9] > v[5] )		// debt rule applies?
+		if ( j > 2 && v[13] / v[14] > v[10] )	// debt rule applies?
 		{
 			// desired surplus
-			v[10] = - VS( FINSECL0, "deltaDeb" ) * ( v[8] / v[9] - v[5] ) * v[8];
+			v[15] = - VS( FINSECL0, "deltaDeb" ) * ( v[13] / v[14] - v[10] ) * v[13];
 
-			if ( v[0] - v[7] > v[10] )			// expected surplus not enough?
-				v[0] = v[7] + v[10];			// adjust to the desired surplus
+			if ( v[0] - v[12] > v[15] )			// expected surplus not enough?
+				v[0] = v[12] + v[15];			// adjust to the desired surplus
 		}
 		else
-			if ( v[0] - v[7] > v[6] * v[9] )	// deficit rule applies?
-				v[0] = v[7] + v[6] * v[9];		// apply limit
+			if ( v[0] - v[12] > v[11] * v[14] )	// deficit rule applies?
+				v[0] = v[12] + v[11] * v[14];	// apply limit
 	}
 }
 
 RESULT( max( v[0], 0 ) )
 
 
-EQUATION( "SavAcc" )
+EQUATION( "Ymt" )
 /*
-Accumulated nominal consumption from previous periods (forced savings)
-Also updated in 'Cd', 'Sav'
+Medium-term Gross domestic product trend (nominal/currency terms)
 */
 
-// apply interest to the savings balance
-v[0] = CURRENT * ( 1 + VLS( FINSECL0, "rD", 1 ) );// update savings
+k = V( "Tmt" );									// medium-term time horizon
 
-// add entry (equity) / exit (net cash) cost/credit incurred by households
-v[0] += - VL( "cEntry", 1 ) + VL( "cExit", 1 );
+// compute log-linear trend
+for ( v[1] = v[2] = v[3] = 0, h = 1; h <= k; ++h )
+{
+	v[1] += v[4] = log( VL( "Y", k - h + 1 ) );	// accumulate nominal GDP
+	v[2] += h * v[4];
+	v[3] += pow( h, 2 );
+}
 
-RESULT( ROUND( v[0], 0, 0.001 ) )				// avoid rounding errors on zero
+v[5] = v[1] / k;								// average log GDP
+v[6] = ( k * ( k + 1 ) * v[5] - v[2] ) / ( k * pow( k + 1, 2 ) - v[3] );// b
+v[7] = v[5] - v[6] * ( k + 1 );					// a
+
+RESULT( exp( v[7] + v[6] * ( k + 1 ) ) )
+
+
+EQUATION( "sG" )
+/*
+Fiscal policy shock (in money terms) on public consumption
+*/
+
+h = V( "flagFiscalShock" );						// type(s) of fiscal shock
+j = V( "T0sh");									// minimum period for shock
+k = V( "Tsh");									// shock duration
+
+v[0] = CURRENT;									// default is keep current state
+
+if ( CURRENT == 0 )								// shock not running?
+{
+	if ( h & 0x1 && T >= j && V( "sGt" ) == 0 )	// single shock pending?
+	{
+		v[1] = 1 / ( LAST_T - k - j + 1 );		// shock probability
+
+		if ( v[1] > RND )						// draw if shock happens now
+		{
+			v[0] = V( "ySh" ) * VL( "Y", 1 );	// shock size
+			WRITE( "sGt", T );					// save shock time
+		}
+	}
+}
+else
+	if ( h & 0x1 && V( "sGt" ) < T - k + 1 )	// single shock to clear?
+		v[0] = 0;								// clear shock
+
+RESULT( v[0] )
+
+
+EQUATION( "sIn" )
+/*
+Fiscal policy shock (in percentage points) on income tax rate
+*/
+
+h = V( "flagFiscalShock" );						// type(s) of fiscal shock
+j = V( "T0sh");									// minimum period for shock
+k = V( "Tsh");									// shock duration
+
+v[0] = CURRENT;									// default is keep current state
+
+if ( CURRENT == 0 )								// shock not running?
+{
+	if ( h & 0x2 && T >= j && V( "sInT" ) == 0 )// single shock pending?
+	{
+		v[1] = 1 / ( LAST_T - k - j + 1 );		// shock probability
+
+		if ( v[1] > RND )						// draw if shock happens now
+		{
+			v[0] = V( "trIn" ) * V( "ySh" ) * VL( "Y", 1 ) /
+				   VLS( LABSUPL0, "TaxW", 1 );
+												// shock size
+			WRITE( "sInT", T );					// save shock time
+		}
+	}
+}
+else
+	if ( h & 0x2 && V( "sInT" ) < T - k + 1 )	// single shock to clear?
+		v[0] = 0;								// clear shock
+
+RESULT( v[0] )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -138,7 +160,7 @@ EQUATION( "A" )
 Overall labor productivity
 */
 v[1] = VS( LABSUPL0, "L" );
-RESULT( v[1] > 0 ? V( "GDPreal" ) / v[1] : CURRENT )
+RESULT( v[1] > 0 ? V( "Yreal" ) / v[1] : CURRENT )
 
 
 EQUATION( "C" )
@@ -148,11 +170,18 @@ Nominal (monetary terms) aggregated consumption
 RESULT( VS( CONSECL0, "S2" ) )
 
 
+EQUATION( "Cd" )
+/*
+Nominal (monetary terms) desired aggregated consumption
+*/
+RESULT( VS( LABSUPL0, "CdW" ) + V( "Gcd" ) )
+
+
 EQUATION( "Creal" )
 /*
 Real (in initial prices terms) aggregated consumption
 */
-RESULT( VS( CONSECL0, "Q2e" ) * VS( CONSECL0, "pC0" ) )
+RESULT( ( VS( CONSECL0, "Q2e" ) - VS( CONSECL0, "dN" ) ) * VS( CONSECL0, "pC0" ) )
 
 
 EQUATION( "Deb" )
@@ -162,11 +191,11 @@ Accumulated (gross) government debt
 RESULT( VS( FINSECL0, "BondsB" ) + VS( FINSECL0, "BondsCB" ) )
 
 
-EQUATION( "DebGDP" )
+EQUATION( "DebY" )
 /*
 Government debt on GDP ratio
 */
-RESULT( V( "Deb" ) / V( "GDPnom" ) )
+RESULT( V( "Deb" ) / V( "Y" ) )
 
 
 EQUATION( "Def" )
@@ -186,54 +215,34 @@ Government primary deficit (negative if surplus)
 RESULT( V( "G" ) - V( "Tax" ) )
 
 
-EQUATION( "DefPgdp" )
+EQUATION( "DefPy" )
 /*
 Government primary deficit on GDP ratio
 */
-RESULT( V( "DefP" ) / V( "GDPnom" ) )
+RESULT( V( "DefP" ) / V( "Y" ) )
 
 
-EQUATION( "Div" )
+EQUATION( "G" )
 /*
-Total dividends paid by firms and banks
+Government expenditure (exogenous demand)
 */
-RESULT( VS( CAPSECL0, "Div1" ) + VS( CONSECL0, "Div2" ) + VS( FINSECL0, "DivB" ) )
+VS( CONSECL0, "D2" );							// ensure effective demand ok
+RESULT( VS( LABSUPL0, "Gtrf" ) + V( "Gc" ) )
 
 
-EQUATION( "Eq" )
-/*
-Total firm equity hold by workers/households
-*/
-RESULT( VS( CAPSECL0, "Eq1" ) + VS( CONSECL0, "Eq2" ) )
-
-
-EQUATION( "GDPreal" )
+EQUATION( "Yreal" )
 /*
 Real (in initial prices terms) gross domestic product
 */
-RESULT( max( VS( CONSECL0, "Ireal" ) + V( "Creal" ), 1 ) )
+RESULT( max( V( "Creal" ) + VS( CONSECL0, "Ireal" ) +
+			 VS( CONSECL0, "dN" ) * VS( CONSECL0, "pC0" ), 1 ) )
 
 
-EQUATION( "GDPnom" )
+EQUATION( "Y" )
 /*
 Gross domestic product (nominal/currency terms)
 */
 RESULT( max( V( "C" ) + VS( CONSECL0, "Inom" ) + VS( CONSECL0, "dNnom" ), 1 ) )
-
-
-EQUATION( "Sav" )
-/*
-Residual nominal consumption in period (forced savings in currency terms)
-*/
-
-// unfilled demand=forced savings
-v[0] = V( "Cd" ) - V( "C" );
-v[0] = ROUND( v[0], 0, 0.001 );					// avoid rounding errors on zero
-
-V( "SavAcc" );									// ensure up-to-date before
-INCR( "SavAcc", v[0] );							// updating accumulated
-
-RESULT( v[0] )
 
 
 EQUATION( "Tax" )
@@ -241,14 +250,7 @@ EQUATION( "Tax" )
 Government tax income
 */
 RESULT( VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" ) + VS( FINSECL0, "TaxB" ) +
-		VS( LABSUPL0, "TaxW" ) + V( "TaxDiv" ) )
-
-
-EQUATION( "TaxDiv" )
-/*
-Total taxes paid on dividends
-*/
-RESULT( V( "flagTax" ) >= 2 ? VL( "Div", 1 ) * V( "tr" ) : 0 )
+		VS( LABSUPL0, "TaxW" ) )
 
 
 EQUATION( "Xnet" )
@@ -256,22 +258,6 @@ EQUATION( "Xnet" )
 Net exports (exports - imports)
 */
 RESULT( VS( CAPSECL0, "X1" ) - VS( CONSECL0, "Im2" ) )
-
-
-EQUATION( "cEntry" )
-/*
-Cost (new equity) of firm entries in both industrial sectors
-This variable must be explicitly recalculated after entry/exit
-*/
-RESULT( VS( CAPSECL0, "cEntry1" ) + VS( CONSECL0, "cEntry2" ) )
-
-
-EQUATION( "cExit" )
-/*
-Credits (returned equity) from firm exits in both industrial sectors
-This variable must be explicitly recalculated after entry/exit
-*/
-RESULT( VS( CAPSECL0, "cExit1" ) + VS( CONSECL0, "cExit2" ) )
 
 
 EQUATION( "dAb" )
@@ -282,11 +268,11 @@ Used for wages adjustment only
 RESULT( mov_avg_bound( THIS, "A", V( "mLim" ), V( "mPer" ) ) )
 
 
-EQUATION( "dGDP" )
+EQUATION( "dY" )
 /*
 Gross domestic product (log) growth rate
 */
-RESULT( T > 1 ? log( V( "GDPreal" ) ) - log( VL( "GDPreal", 1 ) ) : 0 )
+RESULT( T > 1 ? log( V( "Yreal" ) ) - log( VL( "Yreal", 1 ) ) : 0 )
 
 
 EQUATION( "entryExit" )
@@ -297,22 +283,19 @@ Perform the entry and exit process in all sectors
 // ensure aggregates depending on firm objects are computed in all countries
 CYCLES( WORLDL0, cur, "Country" )
 {
-	UPDATES( cur );									// country variables
-	UPDATES( V_EXTS( cur, countryE, finSec ) );		// financial sector variables
-	UPDATES( V_EXTS( cur, countryE, labSup ) );		// labor-supply variables
-	UPDATES( V_EXTS( cur, countryE, macSta ) );		// statistics-only variables
+	UPDATES( cur );								// country variables
+	UPDATES( V_EXTS( cur, countryE, finSec ) );	// financial sector variables
+	UPDATES( V_EXTS( cur, countryE, labSup ) );	// labor-supply variables
+	UPDATES( V_EXTS( cur, countryE, macSta ) );	// statistics-only variables
 	UPDATES( V_EXTS( cur, countryE, secSta ) );
 	UPDATES( V_EXTS( cur, countryE, labSta ) );
 }
 
 v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 
-// recompute variables affected by entry/exit
-RECALC( "Eq" );									// total equity after exit/entry
-RECALC( "cEntry" );								// new equity after exit/entry
-RECALC( "cExit" );								// returned equity from exits
 RECALCS( FINSECL0, "BadDeb" );					// bad debt update after exits
 
+VS( LABSUPL0, "EqAlloc" );						// reallocate equity to workers
 VS( FINSECL0, "cScores" );						// set the credit pecking order
 
 RESULT( v[0] )
@@ -326,10 +309,10 @@ Changed parameters:
 	Global:
 		flagFireOrder1		-> flagFireOrder1Chg
 		flagHireOrder1		-> flagHireOrder1Chg
-		flagHireSeq 		-> flagHireSeqChg
+		flagHireSeq			-> flagHireSeqChg
 		flagIndexMinWage	-> flagIndexMinWageChg
 		flagSearchMode		-> flagSearchModeChg
-		flagTrade1 			-> flagTrade1Chg
+		flagTrade1			-> flagTrade1Chg
 		tr		-> trChg
 		Lambda	-> LambdaChg
 		muRes	-> muResChg
@@ -485,6 +468,7 @@ double rT = VS( cur3, "rT" );					// prime rate target
 double tauB = VS( cur3, "tauB" );				// minimum capital adequacy rate
 double theta2 = VS( cur4, "theta2" );			// secondary educ. labor share
 double theta3 = VS( cur4, "theta3" );			// tertiary educ. labor share
+double trIn = V( "trIn" );						// tax rate on worker income
 double w0min = VS( cur4, "w0min" );				// absolute/initial minimum wage
 int B = VS( cur3, "B" );						// number of banks
 int F10 = VS( cur1, "F10" );					// initial firms in sector 1
@@ -492,7 +476,10 @@ int F20 = VS( cur2, "F20" );					// initial firms in sector 2
 int F2max = VS( cur2, "F2max" );				// max firms in sector 2
 int Ls0 = VS( cur4, "Ls0" );					// initial labor supply
 int Tc = VS( cur4, "Tc" );						// work-contract term
+int Texp = VS( cur4, "Texp" );					// expectation formation period
+int Tmt = V( "Tmt" );							// medium-term GDP horizon
 int Tr = VS( cur4, "Tr" );						// work-life duration
+int Ts = VS( cur4, "Ts" );						// wage memory
 int flagWorkerLBU = V( "flagWorkerLBU" );		// worker learning-by-use mode
 int flagEduc = V( "flagEduc" );					// education mode
 
@@ -500,28 +487,29 @@ double w2o2avg = flagEduc ? ( 1 + phi2 ) * INIWAGE : 0;// initial offered wages
 double w2o3avg = flagEduc ? ( 1 + phi3 ) * w2o2avg : 0;
 double w0 = flagEduc == 0 ? INIWAGE : ( 1 - theta2 - theta3 ) * INIWAGE +
 			theta2 * w2o2avg + theta3 * w2o3avg;// initial average wage
-double Btau0 = ( 1 + mu1 ) * INIPROD /			// initial productivity in sec. 1
-			   ( m1 * m2 * VS( cur2, "b" ) );
+double Btau0 = ( 1 + mu1 ) * INIPROD / ( m1 * m2 * VS( cur2, "b" ) );
+												// initial productivity in sec. 1
 double c10 = w0 / ( Btau0 * m1 );				// initial cost in sector 1
 double c20 = w0 / INIPROD;						// initial cost in sector 2
 double p10 = ( 1 + mu1 ) * c10;					// initial price sector 1
 double p20 = ( 1 + mu20 ) * c20;				// initial price sector 2
-double trW = V( "flagTax" ) > 0 ? V( "tr" ) : 0;// tax rate on wages
 double K0 = Ls0 * w0 / p20;						// full employment K required
 double D10 = K0 / ( m2 * eta );					// initial demand for sector 1
 double RD0 = VS( cur1, "nu" ) * D10 * p10;		// initial R&D expense
-double D20 = ( ( D10 * c10 + RD0 ) * ( 1 - phi - trW ) + Ls0 * w0 * phi ) /
-			 ( mu20 + phi + trW ) * c20;		// initial demand for sector 2
+double D20 = ( ( D10 * c10 + RD0 ) * ( 1 - phi - trIn ) + Ls0 * w0 * phi ) /
+			 ( mu20 + phi + trIn ) * c20;		// initial demand for sector 2
 double Ld10 = RD0 / w0 + D10 / ( Btau0 * m1 );	// initial labor demand sec. 1
 double Ld20 = D20 / INIPROD;					// initial labor demand sector 2
-double A0 = ( D10 * p10 + D20 * p20 ) / ( Ld10 + Ld20 );// initial prod.
+double Y0 = D10 * p10 + D20 * p20;				// initial GDP
+double A0 = Y0 / ( Ld10 + Ld20 );				// initial productivity
+double CdReal0 = ( VS( cur4, "alphaC" ) / ( 1 - VS( cur4, "betaC" ) ) ) *
+				 w0 * ( 1 - trIn ) / p20;		// initial desired real cons.
 double Eavg0 = ( VS( cur2, "omega1" ) + VS( cur2, "omega2" ) +
 				 VS( cur2, "omega3" ) ) / 3;	// initial competitiveness
 double rBonds = rT * ( 1 - VS( cur3, "muBonds" ) );// initial interest on bonds
 double rD = rT * ( 1 - VS( cur3, "muD" ) );		// initial interest on deposits
 double rDeb = rT * ( 1 + VS( cur3, "muDeb" ) );	// initial interest on debt
 double rRes = rT * ( 1 - VS( cur3, "muRes" ) );	// initial interest on reserves
-double G0 = V( "gG" ) * Ls0;					// initial public spending
 double sV0 = ( flagWorkerLBU == 0 || flagWorkerLBU == 2 ) ?
 			 INISKILL : VS( cur4, "sigma" );	// initial vintage skills
 double wRes = phi * w0;							// initial reservation wage
@@ -538,7 +526,6 @@ WRITES( cur2, "lastID2", 0 );
 
 // initialize lagged variables depending on parameters
 WRITEL( "A", A0, -1 );
-WRITEL( "G", G0, -1 );
 WRITES( cur1, "pK0", p10 );
 WRITES( cur2, "pC0", p20 );
 WRITELS( cur1, "A1", Btau0, -1 );
@@ -547,7 +534,6 @@ WRITELS( cur1, "PPI", p10, -1 );
 WRITELS( cur1, "p1avg", p10, -1 );
 WRITELS( cur1, "sT1min", INISKILL, -1 );
 WRITELS( cur1, "w1avg", w0, -1 );
-WRITELS( cur2, "CPI", p20, -1 );
 WRITELS( cur2, "Eavg", Eavg0, -1 );
 WRITELS( cur2, "F2", F20, -1 );
 WRITELS( cur2, "c2", c20, -1 );
@@ -568,6 +554,12 @@ WRITELS( cur4, "sTmin", INISKILL, -1 );
 WRITELS( cur4, "wAvg", w0, -1 );
 WRITELS( cur4, "wCent", w0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
+
+for ( i = 1; i <= Tmt; ++i )
+	WRITEL( "Y", Y0, - i );						// GDP medium-term memory
+
+for ( i = 1; i <= Texp; ++i )
+	WRITELS( cur2, "CPI", p20, - i );			// expected CPI memory
 
 // create banks' objects and set initial values
 k = 1;											// initial bank ID
@@ -592,28 +584,6 @@ CYCLES( cur3, cur, "Bank" )
 
 VS( cur3, "banksMaps" );						// update the mapping vectors
 
-// create workers' objects and set initial values
-k = 1;											// initial worker ID
-ADDNOBJLS( cur4, "Worker", ceil( Ls0 / Lscale ) - 1, 0 );// recalculate in t
-CYCLES( cur4, cur, "Worker" )
-{
-	v[1] = uniform_int( 1, Tr );				// draw worker age in [1, Tr]
-
-	ADDHOOKS( cur, WORKERHK );					// add worker hooks
-	set_education( cur );						// draw education
-
-	WRITES( cur, "_ID", k );
-	WRITES( cur, "_Tc", Tc );
-	WRITES( cur, "_age", v[1] );
-	WRITES( cur, "_wRes", wRes );
-	WRITES( cur, "_emig", 0 );
-	WRITES( cur, "_employed", 0 );
-	WRITELS( cur, "_sT", INISKILL, -1 );
-	WRITELS( cur, "_sV", sV0, -1 );
-
-	++k;
-}
-
 // create firms' objects and set initial values
 DELETE( SEARCHS( cur1, "Firm1" ) );				// remove empty instances
 DELETE( SEARCHS( cur2, "Firm2" ) );
@@ -624,8 +594,6 @@ INIT_TSEARCHTS( cur1, "Firm1", F10 );			// prepare turbo search indexing
 
 v[1] += entry_firm2( var, cur2, F20, true );	// add consumer-good firms
 VS( cur2, "firm2maps" );						// update the mapping vectors
-
-WRITEL( "Eq", v[1], -1 );						// save existing equity
 
 // set banks initial assets according to existing loans to firms
 v[2] = v[3] = v[4] = v[5] = v[6] = 0;			// accumulators
@@ -670,19 +638,53 @@ WRITELS( cur3, "Res", v[4], -1 );
 WRITELS( cur3, "ExRes", v[5], -1 );
 WRITELS( cur3, "NWb", v[6], -1 );
 
+// create workers' objects and set initial values
+k = 1;											// initial worker ID
+ADDNOBJLS( cur4, "Worker", ceil( Ls0 / Lscale ) - 1, 0 );// recalculate in t
+CYCLES( cur4, cur, "Worker" )
+{
+	ADDHOOKS( cur, WORKERHK );					// add worker hooks
+	set_education( cur );						// draw education
+
+	WRITES( cur, "_ID", k );
+	WRITES( cur, "_Tc", Tc );
+	WRITES( cur, "_age", uniform_int( 1, Tr ) );
+	WRITES( cur, "_wRes", wRes );
+	WRITES( cur, "_emig", 0 );
+	WRITES( cur, "_employed", 0 );
+	WRITELS( cur, "_Eq", v[1] / Ls0, -1 );
+	WRITELS( cur, "_sT", INISKILL, -1 );
+	WRITELS( cur, "_sV", sV0, -1 );
+
+	for ( i = 1; i <= max( Ts, Texp ); ++i )	// fill multi-lag variables
+	{
+		WRITELS( cur, "_CdReal", CdReal0, - i );
+		WRITELS( cur, "_w", w0, - i );
+	}
+	++k;
+}
+
+WRITELS( cur4, "Eq", v[1], -1 );				// save existing equity
+
 RESULT( 1 )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "cEntry", "" )
+EQUATION_DUMMY( "Gc", "D2" )
 /*
-Entry costs (from equity) in current period in both sectors
-Updated in 'initCountry', 'entry1exit', 'entry2exit'
+Government desired public consumption expenditure
+Updated in 'D2'
 */
 
-EQUATION_DUMMY( "cExit", "" )
+EQUATION_DUMMY( "sGt", "sG" )
 /*
-Exit credits (from net cash) in current period in both sectors
-Updated in 'entry1exit', 'entry2exit'
+Time (last) public consumption shock started
+Updated in 'sG'
+*/
+
+EQUATION_DUMMY( "sInT", "sIn" )
+/*
+Time (last) income tax rate shock started
+Updated in 'sIn'
 */

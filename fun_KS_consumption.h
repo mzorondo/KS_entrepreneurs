@@ -17,8 +17,8 @@
 
 EQUATION( "D2" )
 /*
-Demand fulfilled by firms in consumption-good sector
-Update '_D2', '_l2'
+Demand (in product units) fulfilled by firms in consumption-good sector
+Update 'Gc', '_C', '_D2', '_l2'
 */
 
 k = V( "F2" );									// number of firms
@@ -89,6 +89,16 @@ while ( v[1] > 0.01 )
 	++i;
 }
 
+// compute final effective consumption, allocating possible shortages
+v[6] = VS( LABSUPL1, "CdW" );					// workers desired consumption
+v[7] = VS( PARENT, "Gcd" );						// government desired consumption
+v[8] = 1 - v[2] / ( v[6] + v[7] );				// rationing factor
+
+WRITES( PARENT, "Gc", v[7] * v[8] );
+
+CYCLES( LABSUPL1, cur, "Worker" )
+	WRITES( cur, "_C", VS( cur, "_Cd" ) * v[8] );
+
 RESULT( v[0] )
 
 
@@ -105,7 +115,7 @@ Net (number of) entrant firms in consumer-good sector
 Perform entry and exit of firms in the consumer-good sector
 All relevant aggregate variables in sector must be computed before existing
 firms are deleted, so all active firms in period are considered
-Also updates 'F2', 'cEntry2', 'cExit2', 'exit2', 'entry2', 'exit2fail'
+Also updates 'F2', 'Eq2entry', 'Eq2exit', 'NW2exit', 'exit2', 'entry2', 'exit2fail'
 */
 
 SUM( "_D2d" );									// desired demand before chg
@@ -129,8 +139,9 @@ int F2min = V( "F2min" );						// min firms in sector 2
 
 vector < bool > quit( F2, false );				// vector of firms' quit status
 
-WRITE( "cEntry2", 0 );							// reset exit/entry accumulators
-WRITE( "cExit2", 0 );
+WRITE( "Eq2entry", 0 );							// reset exit/entry accumulators
+WRITE( "Eq2exit", 0 );
+WRITE( "NW2exit", 0 );
 
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
 h = F2;											// initial number of firms
@@ -172,7 +183,7 @@ CYCLE_SAFE( cur, "Firm2" )
 			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
 				++v[6];
 
-			exit_firm( var, cur, & v[2] );		// del obj & collect liq. val.
+			exit_firm( var, cur, & v[2] );		// delete object properly
 		}
 		else
 			if ( h == 0 && i == k )				// best firm must get new equity
@@ -211,7 +222,7 @@ entry_firm2( var, THIS, k, false );				// add entrant-firm objects
 
 v[0] = k - j;									// net number of entrants
 INCR( "F2", v[0] );								// update the number of firms
-INCR( "cEntry2", v[1] );						// add cost of additional equity
+INCR( "Eq2entry", v[1] );						// add cost of additional equity
 INCR( "fires2", v[2] );							// update fires
 WRITE( "exit2", ( double ) j / F2 );
 WRITE( "entry2", ( double ) k / F2 );
@@ -670,6 +681,13 @@ Consumer price index inflation (change) rate
 RESULT( mov_avg_bound( THIS, "CPI", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
 
 
+EQUATION( "dN" )
+/*
+Change in total inventories (real terms)
+*/
+RESULT( V( "N" ) - VL( "N", 1 ) )
+
+
 EQUATION( "dNnom" )
 /*
 Change in total nominal inventories (currency terms)
@@ -974,15 +992,21 @@ RESULT( i )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "cEntry2", "" )
+EQUATION_DUMMY( "Eq2entry", "" )
 /*
-Cost (new equity) of firm entries in consumption-good sector
+Cost of new equity from firm entries in consumption-good sector
 Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "cExit2", "" )
+EQUATION_DUMMY( "Eq2exit", "" )
 /*
-Credits (returned equity) from firm exits in consumption-good sector
+Destroyed equity from firm exits in consumption-good sector
+Updated in 'entry2exit'
+*/
+
+EQUATION_DUMMY( "NW2exit", "" )
+/*
+Liquidation net worth returned from firm exits in consumption-good sector
 Updated in 'entry2exit'
 */
 

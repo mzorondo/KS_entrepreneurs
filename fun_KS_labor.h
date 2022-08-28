@@ -15,19 +15,32 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "CPIexp" )
+/*
+Consumer price index expectation of workers
+*/
+
+k = V( "Texp" );								// time horizon of expectation
+
+for ( v[1] = 0, h = 1; h <= k; ++h )
+	v[1] += VLS( CONSECL1, "CPI", h );			// sum CPI on time horizon
+
+RESULT( v[1] / k )
+
+
 EQUATION( "Ged" )
 /*
 Public expenditure on education
 */
 RESULT( VS( PARENT, "flagEduc" ) == 0 ? 0 :
-		V( "epsilonEd" ) * VLS( PARENT, "GDPnom", 1 ) )
+		V( "epsilonEd" ) * VLS( PARENT, "Y", 1 ) )
 
 
 EQUATION( "Gtrain" )
 /*
 Public expenditure on unemployed worker training
 */
-RESULT( V( "Ltrain" ) * V( "GammaCost" ) * V( "wAvg" ) )
+RESULT( V( "GammaCost" ) * V( "wAvg" ) * V( "Ltrain" ) )
 
 
 EQUATION( "Ls" )
@@ -54,12 +67,13 @@ if ( j > h )									// growing?
 {
 	v[3] = V( "wU" );							// unemployed wage (benefit)
 	v[4] = V( "Tc" );							// contract term
-	v[5] = VS( PARENT, "flagWorkerLBU" );		// learning mode
+	v[5] = max( V( "Ts" ), V( "Texp" ) );		// wage or expectation memory
+	v[6] = VS( PARENT, "flagWorkerLBU" );		// learning mode
 
-	if ( v[5] == 1 || v[5] == 3 )				// vintage skills in use?
-		v[6] = V( "sigma" );					// public vintage skills
+	if ( v[6] == 1 || v[6] == 3 )				// vintage skills in use?
+		v[7] = V( "sigma" );					// public vintage skills
 	else
-		v[6] = INISKILL;
+		v[7] = INISKILL;
 
 	for ( ; j > h ; h += v[1] )					// add missing workers
 	{
@@ -73,10 +87,13 @@ if ( j > h )									// growing?
 		WRITES( cur, "_emig", 0 );
 		WRITES( cur, "_employed", 0 );
 
-		for ( i = 1; i <= 8; ++i )				// lagged wage memory
-			WRITELLS( cur, "_w", v[3], T - 1, i );
+		for ( i = 1; i <= v[5]; ++i )			// fill multi-lag variables
+		{
+			WRITELLS( cur, "_CdReal", v[3], T - 1, i );// desired cons. memory
+			WRITELLS( cur, "_w", v[3], T - 1, i );// wage memory
+		}
 
-		WRITELLS( cur, "_sV", v[6], T - 1, 1 );
+		WRITELLS( cur, "_sV", v[7], T - 1, 1 );
 		WRITELLS( cur, "_sT", INISKILL, T - 1, 1 );
 	}
 }
@@ -198,6 +215,57 @@ Total (nominal) bonuses
 RESULT( SUM( "_Bon" ) * V( "Lscale" ) )
 
 
+EQUATION( "CdW" )
+/*
+Desired consumption (in money terms) of workers
+*/
+RESULT( SUM( "_Cd" ) * V( "Lscale" ) )
+
+
+EQUATION( "Cw" )
+/*
+Effective nominal consumption (in money terms) of workers
+*/
+RESULT( SUM( "_C" ) * V( "Lscale" ) )
+
+
+EQUATION( "Div" )
+/*
+Net equity stock change result (in money terms) for worker
+*/
+RESULT( SUM( "_Div" ) * V( "Lscale" ) )
+
+
+EQUATION( "Eq" )
+/*
+Equity from firms hold by workers
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( SUM( "_Eq" ) * V( "Lscale" ) )
+
+
+EQUATION( "EqEntry" )
+/*
+Cost of new equity from firm entries to workers
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( SUM( "_EqEntry" ) * V( "Lscale" ) )
+
+
+EQUATION( "Gtrf" )
+/*
+Government transfers (in money terms) to workers
+*/
+RESULT( SUM( "_Gtrf" ) * V( "Lscale" ) )
+
+
+EQUATION( "In" )
+/*
+Income received by workers (including bonus and unemployment benefits)
+*/
+RESULT( SUM( "_In" ) * V( "Lscale" ) )
+
+
 EQUATION( "L" )
 /*
 Labor aggregated demand
@@ -212,11 +280,33 @@ Number of workers under government-supplied training
 RESULT( ( V( "Ls" ) - V( "L" ) ) * V( "Gamma" ) )// workers under training
 
 
+EQUATION( "NWexit" )
+/*
+Residual net worth from equity hold on exiting firms by workers
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( SUM( "_NWexit" ) * V( "Lscale" ) )
+
+
+EQUATION( "Sav" )
+/*
+Savings of workers (in money terms) in period
+*/
+RESULT( SUM( "_Sav" ) * V( "Lscale" ) )
+
+
+EQUATION( "SavAcc" )
+/*
+Accumulated savings (in money terms) of workers at the end of the period
+*/
+RESULT( ROUND( SUM( "_SavAcc" ) * V( "Lscale" ), 0, 0.01 ) )
+
+
 EQUATION( "TaxW" )
 /*
-Total taxes paid by workers on wages
+Total taxes paid by workers on income
 */
-RESULT( SUM( "_TaxW" ) )
+RESULT( SUM( "_Tax" ) * V( "Lscale" ) )
 
 
 EQUATION( "Ue" )
@@ -228,6 +318,8 @@ Also updates:
 	Us: Short term unemployment rate (workers unemployed for less than 1 period)
 	TeAvg: Average number of periods in the current job
 */
+
+VS( CONSECL1, "hires2" );						// ensure hiring done
 
 v[7] = V( "Ls" );								// available workers
 v[8] = V( "Lscale" );							// labor scaling
@@ -272,9 +364,9 @@ RESULT( v[12] > 0 ? ( h - i ) * v[8] / v[12] : 1 )
 
 EQUATION( "W" )
 /*
-Total (nominal) wages
+Total (nominal) wages (excluding bonus & unemployment benefits)
 */
-RESULT( SUM_CND( "_w", "_employed", ">", 0 ) * V( "Lscale" ) )
+RESULT( SUM( "_w" ) * V( "Lscale" ) )
 
 
 EQUATION( "appl" )
@@ -290,6 +382,13 @@ Notional unemployment (bounded) rate of change
 Used for wages adjustment only
 */
 RESULT( mov_avg_bound( THIS, "Ue", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
+
+
+EQUATION( "iDw" )
+/*
+Interest received from savings by workers
+*/
+RESULT( SUM( "_iD" ) * V( "Lscale" ) )
 
 
 EQUATION( "sAvg" )
@@ -373,14 +472,74 @@ EQUATION( "wAvg" )
 /*
 Average wage received by workers (excluding bonus & unemployment benefits)
 */
-v[0] = AVE_CND( "_w", "_employed", ">", 0 );
+v[0] = AVE( "_w" );
 RESULT( ! isnan( v[0] ) ? v[0] : CURRENT )
 
 
 /*========================== SUPPORT LSD FUNCTIONS ===========================*/
 
+EQUATION( "EqAlloc" )
+/*
+Allocate destroyed/created equity & liq. net worth from exit/entry to workers
+*/
+
+v[1] = VS( CAPSECL1, "Eq1entry" ) + VS( CONSECL1, "Eq2entry" );// equity created
+v[2] = VS( CAPSECL1, "Eq1exit" ) + VS( CONSECL1, "Eq2exit" );// equity destroyed
+v[3] = VS( CAPSECL1, "NW1exit" ) + VS( CONSECL1, "NW2exit" );// liq. net worth
+
+v[4] = V( "Lscale" );							// labor scaling
+v[5] = SUM_CND( "_SavAcc", "_SavAcc", ">", 0 ) * v[4];// total positive savings
+v[6] = VL( "Eq", 1 );							// current total equity
+
+if ( v[5] == 0 )								// handle no savings case
+	v[5] = V( "Ls" );							// split equally among workers
+
+if ( v[6] == 0 )								// handle no equity case
+	v[7] = 1 / V( "Ls" );						// worker share (all equal)
+
+CYCLE( cur, "Worker" )
+{
+	if ( v[6] > 0 )								// is equity being used?
+	{
+		v[8] = VLS( cur, "_Eq", 1 ) * v[4];		// current equity stock
+		v[7] = v[8] / v[6];						// existing equity share
+	}
+
+	v[9] = max( VS( cur, "_SavAcc" ) * v[4] / v[5], 0 );// new equity share
+	v[10] = v[9] * v[1] - v[7] * v[2];			// new equity stock
+
+	WRITES( cur, "_Eq", v[10] );				// update equity
+	WRITES( cur, "_EqEntry", v[9] * v[1] );		// new worker equity
+	WRITES( cur, "_NWexit", v[7] * v[3] );		// paid liquidation net worth
+}
+
+// update again variables affected by entry/exit
+RECALC( "Eq" );
+RECALC( "EqEntry" );
+RECALC( "NWexit" );
+
+RESULT( v[1] - v[2] )
+
 
 /*============================= DUMMY EQUATIONS ==============================*/
+
+EQUATION_DUMMY( "TeAvg", "" )
+/*
+Average number of periods in the current job
+Updated in 'Ue'
+*/
+
+EQUATION_DUMMY( "U", "" )
+/*
+Unemployment rate including discouraged workers
+Updated in 'Ue'
+*/
+
+EQUATION_DUMMY( "Us", "" )
+/*
+Short term unemployment rate (workers unemployed for less than 1 period)
+Updated in 'Ue'
+*/
 
 EQUATION_DUMMY( "sTavg", "sAvg" )
 /*
@@ -416,22 +575,4 @@ EQUATION_DUMMY( "sVsd", "sAvg" )
 /*
 Workers vintage skills standard deviation in all sectors
 Updated in 'sAvg'
-*/
-
-EQUATION_DUMMY( "TeAvg", "" )
-/*
-Average number of periods in the current job
-Updated in 'Ue'
-*/
-
-EQUATION_DUMMY( "U", "" )
-/*
-Unemployment rate including discouraged workers
-Updated in 'Ue'
-*/
-
-EQUATION_DUMMY( "Us", "" )
-/*
-Short term unemployment rate (workers unemployed for less than 1 period)
-Updated in 'Ue'
 */

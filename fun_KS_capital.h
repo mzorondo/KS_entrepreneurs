@@ -72,7 +72,7 @@ Net (number of) entrant firms in capital-good sector
 Perform entry and exit of firms in the capital-good sector
 All relevant aggregate variables in sector must be computed before existing
 firms are deleted, so all active firms in period are considered
-Also updates 'F1', 'cEntry1', 'cExit1', 'exit1', 'entry1', 'exit1fail'
+Also updates 'F1', 'Eq1entry', 'Eq1exit', 'NW1exit', 'exit1', 'entry1', 'exit1fail'
 */
 
 CYCLES( GRANDPARENT, cur, "Country" )			// in all countries
@@ -95,10 +95,11 @@ int F1min = V( "F1min" );						// min firms in sector 1
 
 vector < bool > quit( F1, false );				// vector of firms' quit status
 
-WRITE( "cEntry1", 0 );							// reset exit/entry accumulators
-WRITE( "cExit1", 0 );
+WRITE( "Eq1entry", 0 );							// reset exit/entry accumulators
+WRITE( "Eq1exit", 0 );
+WRITE( "NW1exit", 0 );
 
-// mark bankrupt and market-share-irrelevant firms to quit the market
+// mark bankrupt and market-share-irrelevant incumbent firms to quit the market
 h = F1;											// initial number of firms
 v[1] = v[3] = i = k = 0;						// accum., counters, registers
 CYCLE( cur, "Firm1" )
@@ -138,7 +139,7 @@ CYCLE_SAFE( cur, "Firm1" )
 			if ( VS( cur, "_NW1" ) < 0 )		// count bankruptcies
 				++v[6];
 
-			exit_firm( var, cur, NULL );		// del obj & collect liq. value
+			exit_firm( var, cur, NULL );		// delete object properly
 		}
 		else
 			if ( h == 0 && i == k )				// best firm must get new equity
@@ -177,7 +178,7 @@ entry_firm1( var, THIS, k, false );				// add entrant-firm objects
 
 v[0] = k - j;									// net number of entrants
 i = INCR( "F1", v[0] );							// update the number of firms
-INCR( "cEntry1", v[1] );						// add cost of additional equity
+INCR( "Eq1entry", v[1] );						// add cost of additional equity
 WRITE( "exit1", ( double ) j / F1 );
 WRITE( "entry1", ( double ) k / F1 );
 WRITES( SECSTAL1, "exit1fail", v[6] / F1 );
@@ -689,6 +690,18 @@ RESULT( v[0] )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
+EQUATION_DUMMY( "Eq1entry", "" )
+/*
+Cost of new equity from firm entries in capital-good sector
+Updated in 'entry1exit'
+*/
+
+EQUATION_DUMMY( "Eq1exit", "" )
+/*
+Destroyed equity from firm exits in capital-good sector
+Updated in 'entry1exit'
+*/
+
 EQUATION_DUMMY( "JO11", "JO1" )
 /*
 Open job positions of category 1 in capital-good sector
@@ -707,15 +720,9 @@ Open job positions of category 3 in capital-good sector
 Updated in 'JO1'
 */
 
-EQUATION_DUMMY( "cEntry1", "" )
+EQUATION_DUMMY( "NW1exit", "" )
 /*
-Cost (new equity) of firm entries in capital-good sector
-Updated in 'entry1exit'
-*/
-
-EQUATION_DUMMY( "cExit1", "" )
-/*
-Credits (returned equity) from firm exits in capital-good sector
+Liquidation net worth returned from firm exits in capital-good sector
 Updated in 'entry1exit'
 */
 

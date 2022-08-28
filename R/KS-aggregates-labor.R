@@ -63,8 +63,8 @@ caption   <- "K+S labor analysis"                         # caption for logs
 datFilSfx <- "labor"                                      # data file suffix
 
 # aggregated variables to import and add
-logVar    <- c( "A", "GDPreal", "wAvg", "wAvgReal" )
-nlogVar   <- c( "Ls", "Lent", "Lexit", "TuAvg", "U", "V", "dGDP" )
+logVar    <- c( "A", "Yreal", "wAvg", "wAvgReal" )
+nlogVar   <- c( "Ls", "Lent", "Lexit", "TuAvg", "U", "V", "dY" )
 origVar   <- c( logVar, nlogVar )
 addVar    <- c( )
 
@@ -253,7 +253,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
         temp.series[ 9, i ] <- temp.series[ 1, i ] - temp.series[ 1, i - 1 ]
 
       # Calculates detrended GDP log growth for selected MC series
-      series <- log0( mc[ TmaskStat, "GDPreal" ] )
+      series <- log0( mc[ TmaskStat, "Yreal" ] )
       trend <- hpfilter( series, smoothing )$trend
       temp.series[ 10, 1 ] <- 0
       for( i in 2 : TmaxStat ) {
@@ -308,7 +308,7 @@ tryCatch( {   # enter error handling mode so PDF can be closed in case of error
           if( i - lastCrisis > crisisLen ) # record only if lasting more x periods
             recTime <- append( recTime, i - lastCrisis )
         }
-        if( ! recovery && mc[ i, "dGDP" ] < crisisTh ) {
+        if( ! recovery && mc[ i, "dY" ] < crisisTh ) {
           recovery <- TRUE
           lastCrisis <- i
           preCrisisTuAvg <- mc[ i - 1, "TuAvg" ]

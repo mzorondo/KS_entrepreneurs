@@ -66,7 +66,7 @@ EQUATION( "testTBw" )
 Test the countries' balances of trade consistency
 */
 
-v[0] = ROUND( SUM( "Xnet" ) / SUM( "GDPnom" ), 0, SFCTHRD );// net exports / GDP
+v[0] = ROUND( SUM( "Xnet" ) / SUM( "Y" ), 0, SFCTHRD );// net exports / GDP
 
 // don't show messages if not called from 'testXXXX' equations
 if ( CALLER != NULL && strcmp( NAMES( CALLER ), "Stats" ) == 0 )

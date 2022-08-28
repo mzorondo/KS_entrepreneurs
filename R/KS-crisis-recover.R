@@ -33,20 +33,20 @@ crisis_recover <- function( mcData, nExp, nSize, TmaskStat, warmUpPlot,
     for( j in 1 : nSize ) {       # for each MC case
 
       # calculate long-term ex post growth rate trend
-      growthTrend <- hpfilter( mcData[[ k ]][ , "dGDP", j ],
+      growthTrend <- hpfilter( mcData[[ k ]][ , "dY", j ],
                                smoothing )$trend[ , 1 ]
 
       # Calculate recovery statistics for GDP to the pre-crisis trend
       recovery <- FALSE
       recStart <- recTime <- recDepth <- recCost <- vector( mode = "numeric" )
-      preCrisisGDP <- gTrend <- timeCrisis <- depthCrisis <- costCrisis <- NA
+      preCrisisY <- gTrend <- timeCrisis <- depthCrisis <- costCrisis <- NA
 
       for( i in TmaskStat ) {
         if( recovery ) {                         # in a recovery?
-          preCrisisGDP <- preCrisisGDP + gTrend  # update pre crisis trend
+          preCrisisY <- preCrisisY + gTrend  # update pre crisis trend
 
           # recovery is over?
-          if( log( mcData[[ k ]][ i, "GDPreal", j ] ) >= preCrisisGDP ) {
+          if( log( mcData[[ k ]][ i, "Yreal", j ] ) >= preCrisisY ) {
             recovery <- FALSE
 
             # record only crisis lasting longer than x periods
@@ -59,23 +59,23 @@ crisis_recover <- function( mcData, nExp, nSize, TmaskStat, warmUpPlot,
           } else {    # recovery not over
 
             # update statistics
-            gap <- preCrisisGDP - log( mcData[[ k ]][ i, "GDPreal", j ] )
+            gap <- preCrisisY - log( mcData[[ k ]][ i, "Yreal", j ] )
             depthCrisis <- max( depthCrisis, gap )
             costCrisis <- costCrisis + gap
           }
         }
 
-        if( ! recovery && mcData[[ k ]][ i, "dGDP", j ] < crisisTh &&
+        if( ! recovery && mcData[[ k ]][ i, "dY", j ] < crisisTh &&
             i > crisisPre ) {
           recovery <- TRUE
           timeCrisis <- i
           depthCrisis <- costCrisis <- 0
-          preCrisisGDP <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ),
-                                                    "GDPreal", j ] ) )
+          preCrisisY <- log( mean( mcData[[ k ]][ ( i - crisisPre ) : ( i - 1 ),
+                                                  "Yreal", j ] ) )
           gTrend <- mean( growthTrend[ ( i - crisisPre ) : ( i - 1 ) ],
                           na.rm = TRUE )
-          depthCrisis <- costCrisis <- preCrisisGDP -
-            log( mcData[[ k ]][ i, "GDPreal", j ] )
+          depthCrisis <- costCrisis <- preCrisisY -
+            log( mcData[[ k ]][ i, "Yreal", j ] )
         }
       }
 
@@ -162,8 +162,8 @@ crisis_recover <- function( mcData, nExp, nSize, TmaskStat, warmUpPlot,
     if( j == 0 )                                        # no crisis?
       j <- 1                                            # pick first
 
-    plot_recovery( mcData[[ k ]][ , "GDPreal", j ],
-                   mcData[[ k ]][ , "dGDP", j ],
+    plot_recovery( mcData[[ k ]][ , "Yreal", j ],
+                   mcData[[ k ]][ , "dY", j ],
                    mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                    strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                    per = crisisPre, xlab = "Time",
@@ -182,8 +182,8 @@ crisis_recover <- function( mcData, nExp, nSize, TmaskStat, warmUpPlot,
   # Plot all GDP recovery runs
   for( k in 1 : nExp )                                  # for each experiment
     for( j in 1 : nSize )                               # for each MC case
-      plot_recovery( mcData[[ k ]][ , "GDPreal", j ],
-                     mcData[[ k ]][ , "dGDP", j ],
+      plot_recovery( mcData[[ k ]][ , "Yreal", j ],
+                     mcData[[ k ]][ , "dY", j ],
                      mask = TmaskStat, warm = warmUpPlot, mrk = transMk,
                      strt = rec.starts[[ j, k ]], dur = rec.times[[ j, k ]],
                      per = crisisPre, xlab = "Time",

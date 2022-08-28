@@ -29,7 +29,7 @@ The R statistical scripts also have two more critical variable to set:
  . "mCnt": if set to FALSE, only a single country will be analyzed, either for single or multiple MC experiments (according to nExp). If set to TRUE, a single MC experiment will be used (as named by baseName), but data from different countries (as defined by nExp) will be compared.
  
  The scripts for sensitivity analysis also have another critical variable:
- . "varName" (default is "U"): defines the name of the K+S model variable to be used for sensitivity analysis. For instance, if you want to check the sensitivity of the GDP growth rate, you must set "varName" to "dGDP" (varName <- "dGDP")
+ . "varName" (default is "U"): defines the name of the K+S model variable to be used for sensitivity analysis. For instance, if you want to check the sensitivity of the GDP growth rate, you must set "varName" to "dY" (varName <- "dY")
  
  Some other important variables for all scripts:
  . "nCnt" (default is 1): the number of country to use (starting from 1) in the analysis. If set to zero, data from all countries is pooled together. This variable is considered only if mCnt = FALSE, otherwise (mCnt = TRUE or absent) nCnt is ignored.
