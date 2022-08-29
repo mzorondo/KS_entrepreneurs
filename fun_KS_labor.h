@@ -483,34 +483,41 @@ EQUATION( "EqAlloc" )
 Allocate destroyed/created equity & liq. net worth from exit/entry to workers
 */
 
-v[1] = VS( CAPSECL1, "Eq1entry" ) + VS( CONSECL1, "Eq2entry" );// equity created
+v[1] = VS( CAPSECL1, "NW1exit" ) + VS( CONSECL1, "NW2exit" );// liq. net worth
 v[2] = VS( CAPSECL1, "Eq1exit" ) + VS( CONSECL1, "Eq2exit" );// equity destroyed
-v[3] = VS( CAPSECL1, "NW1exit" ) + VS( CONSECL1, "NW2exit" );// liq. net worth
+v[3] = VS( CAPSECL1, "Eq1entry" ) + VS( CONSECL1, "Eq2entry" );// equity created
+v[4] = VL( "Eq", 1 );							// current total equity
 
-v[4] = V( "Lscale" );							// labor scaling
-v[5] = SUM_CND( "_SavAcc", "_SavAcc", ">", 0 ) * v[4];// total positive savings
-v[6] = VL( "Eq", 1 );							// current total equity
+v[5] = SUM_CND( "_SavAcc", "_SavAcc", ">", 0 ) * V( "Lscale" );
+												// total positive savings
+if ( v[4] == 0 )								// handle no equity case
+{
+	v[6] = 1 / V( "Ls" );						// split exit NW equally
+	v[7] = 0;									// zero total equity
+}
+else
+	v[8] = 1 - v[2] / v[4];						// equity shrink factor
 
 if ( v[5] == 0 )								// handle no savings case
-	v[5] = V( "Ls" );							// split equally among workers
+	v[9] = 1 / V( "Ls" );						// split new equity equally
 
-if ( v[6] == 0 )								// handle no equity case
-	v[7] = 1 / V( "Ls" );						// worker share (all equal)
-
-CYCLE( cur, "Worker" )
+CYCLE( cur, "Worker" )							// update each worker
 {
-	if ( v[6] > 0 )								// is equity being used?
+	if ( v[4] > 0 )								// is equity being used?
 	{
-		v[8] = VLS( cur, "_Eq", 1 ) * v[4];		// current equity stock
-		v[7] = v[8] / v[6];						// existing equity share
+		v[10] = VLS( cur, "_Eq", 1 );			// current equity
+		v[6] = v[10] / v[4];					// current equity share
+		v[7] = v[8] * v[10];					// equity after exits
 	}
 
-	v[9] = max( VS( cur, "_SavAcc" ) * v[4] / v[5], 0 );// new equity share
-	v[10] = v[9] * v[1] - v[7] * v[2];			// new equity stock
+	if ( v[5] > 0 )								// are savings available?
+		v[9] = max( VS( cur, "_SavAcc" ), 0 ) / v[5];
 
-	WRITES( cur, "_Eq", v[10] );				// update equity
-	WRITES( cur, "_EqEntry", v[9] * v[1] );		// new worker equity
-	WRITES( cur, "_NWexit", v[7] * v[3] );		// paid liquidation net worth
+	v[11] = v[9] * v[3];						// new equity because entry
+
+	WRITES( cur, "_NWexit", v[6] * v[1] );		// paid liquidation net worth
+	WRITES( cur, "_EqEntry", v[11] );
+	WRITES( cur, "_Eq", v[7] + v[11] );			// equity after exits & entries
 }
 
 // update again variables affected by entry/exit
