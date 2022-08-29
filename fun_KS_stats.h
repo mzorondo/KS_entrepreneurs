@@ -937,14 +937,14 @@ for ( rank2InSum = InRank2Sum = k = 0; k < agtN; ++k )
 }
 
 if ( empN > 1 && wRank1Sum > 0 )
-	wGini = ( double ) ( empN + 1 ) / ( empN - 1 ) -
-			2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum );
+	wGini = ROUND( ( double ) ( empN + 1 ) / ( empN - 1 ) -
+				   2 * rank1wSum / ( ( empN - 1 ) * wRank1Sum ), 0, 0.01 );
 else
 	wGini = 0;
 
 if ( agtN > 1 && InRank2Sum > 0 )
-	Gini = ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
-		   2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum );
+	Gini = ROUND( ( double ) ( agtN + 1 ) / ( agtN - 1 ) -
+				  2 * rank2InSum / ( ( agtN - 1 ) * InRank2Sum ), 0, 0.01 );
 else
 	Gini = 0;
 

@@ -399,8 +399,8 @@ check_error( ceil( Cd + Gcd ) < floor( C ), "INCONSISTENT-CONSUMPTION", 0, & err
 
 check_error( ceil( Gtrf + Gcd ) < floor( G ), "INCONSISTENT-GOV-EXPEND", 0, & errors );
 
-check_error( Y > ( 1 + 2 * TOL ) * ( Q1e * PPI + Q2e * CPI ) ||
-			 Y < ( 1 - 2 * TOL ) * ( Q1e * PPI + Q2e * CPI ) ||
+check_error( Y > ( 1 + TOL ) * ( Q1e * PPI + ( Q2e - dN ) * CPI ) ||
+			 Y < ( 1 - TOL ) * ( Q1e * PPI + ( Q2e - dN ) * CPI ) ||
 			 Y > ( 1 + TOL ) * ( C + Inom + dNnom ) ||
 			 Y < ( 1 - TOL ) * ( C + Inom + dNnom ),
 			 "INCONSISTENT-GDP", 0, & errors );
@@ -766,7 +766,7 @@ CYCLES( LABSUPL1, cur, "Worker" )
 	v[13] += VS( cur, "_Sav" ) * Lscale;
 	v[14] += VS( cur, "_SavAcc" ) * Lscale;
 	v[15] += VLS( cur, "_SavAcc", 1 ) * Lscale;
-	v[16] += VLS( cur, "_EqEntry", 1 ) * Lscale;
+	v[16] += VLS( cur, "_NWexit", 1 ) * Lscale;
 
 	if ( VS( cur, "_employed" ) > 0 )
 	{
@@ -946,13 +946,13 @@ double nonNeg[ ] = { Bon, CdW, Cw, Div, Eq, EqEntry, Ged, Gtrain, Gtrf,
 					 InLogSD, In, InMax, InMin, L1, L2, Ltrain, NWexit, TaxW,
 					 TeAvg, TuAvg, sTsd, U, Ue, Us, U1, U2, U3, Vac, W, W1, W2,
 					 iDw, quits1, quits2, retires1, retires2, sTavg, sTmax,
-					 sVavg, sVsd, wAvg2, wAvg3, wAvg2real, wAvg3real, wLogSD,
-					 wLog1sd, wLog2sd, wLog3sd, wMax, wMax1, wMax2, wMax3, wMin,
-					 wMin1, wMin2, wMin3, wMinPol, wU, wrLogSD, wsLogSD,
-					 w2o2max, w2o3max, w2o1min, w2o2min, w2o2min };
+					 sVavg, sVsd, wAvg2, wAvg3, wAvg2real, wAvg3real, wGini,
+					 wLogSD, wLog1sd, wLog2sd, wLog3sd, wMax, wMax1, wMax2,
+					 wMax3, wMin, wMin1, wMin2, wMin3, wMinPol, wU, wrLogSD,
+					 wsLogSD, w2o2max, w2o3max, w2o1min, w2o2min, w2o2min };
 double posit[ ] = { InAvg, InAvgReal, L, Ls, appl, Lpart, sAvg,
 					sTmin, searchProb, wAvg, wAvg1, wAvgReal, wAvg1real,
-					wCent, wGini, wMinPol, wU, wrAvg, wsAvg, w2o1max };
+					wCent, wMinPol, wU, wrAvg, wsAvg, w2o1max };
 double finite[ ] = { dUeB };
 
 dblVecT all ( nonNeg, END_ARR( nonNeg ) );
@@ -1033,9 +1033,10 @@ LOG( "\n   + W=%.2g Bon=%.2g Div=%.2g EqEntry=%.2g NWexit=%.2g Sav=%.2g",
 	 W / Y, Bon_1 / Y, Div_1 / Y, EqEntry_1 / Y, NWexit_1 / Y, SavAcc / Y );
 
 check_error( round( W1 + W2 + Bon2_1 + Div_1 + NWexit_1 + Gtrf + iDw ) !=
-			 round( In ) ||
-			 round( In ) != round( v[6] + v[9] + v[7] + v[8] + rD_1 * v[15] ) ||
-			 round( In ) != round( v[10] ) || round( TaxW ) != round( v[4] ),
+			 round( In ) || round( v[10] ) != round( In ) ||
+			 round( v[6] + v[9] + v[7] + v[16] + v[8] + rD_1 * v[15] ) !=
+			 round( In ) || round( NWexit_1 ) != round( v[16] ) ||
+			 round( TaxW ) != round( v[4] ),
 			 "INCONSISTENT-INCOME", 0, & errors );
 
 check_error( round( Cw ) != round( v[11] ) || round( CdW ) != round( v[12] ) ||
@@ -1048,7 +1049,6 @@ check_error( Sav / Y > 5 * TOL, "HIGH-SAVINGS", 0, & errors );
 
 check_error( round( Sav ) != round( v[13] ) || round( SavAcc ) != round( v[14] ) ||
 			 round( SavAcc_1 ) != round( v[15] ) ||
-			 round( EqEntry_1 ) != round( v[16] ) ||
 			 round( abs( Sav ) ) > round( abs( SavAcc - SavAcc_1 ) ) ||
 			 round( Sav ) != round( In - TaxW - Cw ) || round( SavAcc ) !=
 			 round( SavAcc_1 - EqEntry_1 + Sav ),

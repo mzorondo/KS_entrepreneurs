@@ -1050,7 +1050,7 @@ Param: mPerB 0 n + n n	4
 Param: muBonds 0 n + n n	0.5
 Param: muD 0 n + n n	0.7
 Param: muDeb 0 n + n n	0.3
-Param: muRes 0 n + n n	1
+Param: muRes 0 n + n n	0.6
 Param: muResChg 0 n + n n	1
 Param: piT 0 n + n n	0
 Param: rAdj 0 n + n n	0.0025
@@ -2577,7 +2577,7 @@ Parameter_muRes
 Central bank spread (mark-down) on reserves (from central bank prime rate)
 ([0,1])
 _INIT_
-All 1 instances equal to 1
+All 1 instances equal to 0.6
 END_DESCRIPTION
 
 Parameter_muResChg
