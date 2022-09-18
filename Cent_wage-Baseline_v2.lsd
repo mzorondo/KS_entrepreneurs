@@ -1248,7 +1248,7 @@ Var: _age 0 n + n n
 Var: _appl 0 n + n n
 Var: _dQb 0 n + n n
 Var: _discouraged 0 n + n n
-Var: _edS 0 n + n n
+Var: _edS 1 n + n n	0
 Var: _emig 0 n + n n
 Var: _employed 0 n + n n
 Var: _iD 0 n + n n
@@ -3702,6 +3702,8 @@ END_DESCRIPTION
 
 Variable__edS
 Worker compounded education and skills effect on productivity
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable__emig

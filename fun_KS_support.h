@@ -809,11 +809,11 @@ void order_workers( int order, int obj, object *caller )
 			strcpy( dir, "DOWN" );
 			break;
 		case 1:									// higher wage first order
-			strcpy( keyN, "_wR" );
+			strcpy( keyN, "_w" );
 			strcpy( dir, "DOWN" );
 			break;
 		case 2:									// lower wage first order
-			strcpy( keyN, "_wR" );
+			strcpy( keyN, "_w" );
 			strcpy( dir, "UP" );
 			break;
 		case 7:									// old hires first order
@@ -831,13 +831,13 @@ void order_workers( int order, int obj, object *caller )
 			keyV = RND;
 		else
 			if ( order == 1 || order == 2 || order == 7 || order == 8 )
-				keyV = VS( SHOOKS( wrk ), keyN );
+				keyV = VLS( SHOOKS( wrk ), keyN, 1 );
 			else
 			{
-				keyV = VS( SHOOKS( wrk ), "_edS" );
+				keyV = VLS( SHOOKS( wrk ), "_edS", 1 );
 
 				if ( order == 5 || order == 6 )
-					keyV = VS( SHOOKS( wrk ), "_wR" ) / keyV;
+					keyV = VLS( SHOOKS( wrk ), "_w", 1 ) / keyV;
 			}
 
 		WRITES( wrk, keyName[ obj ], keyV );	// copy key to bridge obj
@@ -1153,16 +1153,14 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 			case MODE_IPROT:					// fire only unprotected
 				// vintage-unallocated worker or not enough fires?
 				if ( HOOKS( worker, VWRK ) == NULL || *redCap < xsCap )
-				{
 					if ( Te <= Tp )				// is worker yet unprotected
 						fire = true;
-				}
 
 				break;
 
 			case MODE_PBACK:					// fire negative paybacks
 				// insufficient payback
-				if ( VS( worker, "_wR" ) / w2avg / VS( worker, "_edS" ) > 1 )
+				if ( VLS( worker, "_w", 1 ) / w2avg / VLS( worker, "_edS", 1 ) > 1 )
 					fire = true;
 				// no 'break' here, even if payback is ok, fire if excess
 
