@@ -61,7 +61,7 @@ switch ( ( int ) VS( GRANDPARENT, "flagCons" ) )
 		break;
 
 	case 3:										// use behavioral rule to decide
-		v[0] = min( V( "_CdReal" ) / VS( PARENT, "CPIexp" ),
+		v[0] = min( V( "_CdReal" ) * VS( PARENT, "CPIexp" ),
 					v[1] + VL( "_SavAcc", 1 ) );
 }
 
