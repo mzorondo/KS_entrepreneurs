@@ -35,6 +35,12 @@ if ( v[1] >= 0 )								// accumulated past surplus?
 {
 	if ( i == 3 )								// spend accumulated surplus
 		v[0] += min( v[1], max( 0, - VL( "Def", 1 ) ) );// limit to cur. deficit
+
+	if ( i == 4 )								// try to cover GDP gap + surplus
+	{
+		v[0] += v[2] = min( v[1], max( 0, VL( "Ymt", 1 ) - VL( "Y", 1 ) ) );
+		v[0] += min( v[1] - v[2], max( 0, - VL( "Def", 1 ) ) );
+	}
 }
 else											// there is public debt
 {

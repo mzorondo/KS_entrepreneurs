@@ -171,9 +171,10 @@ Consumption composition (parameter flagCons)
 Government expenditure (parameter flagGovExp)
 ----------------------
 0 = minimum subsistency income (w0min) plus net interest and bail-outs
-1 = 0 plus public consumption at level g0
+1 = 0 plus public consumption at level g0 of GDP medium-term trend
 2 = 1 plus unemployment benefit instead of minimum subsistency income
-3 = 2 plus spend government superavit if no public debt
+3 = 2 plus consumption of government current surplus if no public debt
+4 = 3 plus consumption of accumulated surpluses to cover GDP gap
 
 Bank total credit supply rule (parameter flagCreditRule)
 -----------------------------

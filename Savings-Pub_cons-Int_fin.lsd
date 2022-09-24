@@ -989,7 +989,7 @@ Param: TregChg 0 n + n n	201
 Param: Tsh 0 n + n n	20
 Param: g0 0 n + n n	0.1
 Param: mLim 0 n + n n	1
-Param: mPer 0 n + n n	1
+Param: mPer 0 n + n n	4
 Param: omicron 0 n + n n	0.5
 Param: stick 0 n + n n	1
 Param: tr 0 n + n n	0.1
@@ -2219,7 +2219,7 @@ Parameter_mPer
 Number of periods on moving-average calculation
 (>=1)
 _INIT_
-All 1 instances equal to 1.
+All 1 instances equal to 4
 END_DESCRIPTION
 
 Parameter_omicron
