@@ -522,7 +522,7 @@ double rDeb = rT * ( 1 + VS( cur3, "muDeb" ) );	// initial interest on debt
 double rRes = rT * ( 1 - VS( cur3, "muRes" ) );	// initial interest on reserves
 double sV0 = ( flagWorkerLBU == 0 || flagWorkerLBU == 2 ) ?
 			 INISKILL : VS( cur4, "sigma" );	// initial vintage skills
-double wRes = phi * w0;							// initial reservation wage
+double wU = V( "flagGovExp" ) >= 2 ? phi * w0 : w0min;// initial unempl. benefit
 
 // reserve space for country-level non-initialized vectors
 EXEC_EXT( countryE, firm2ptr, reserve, F2max );	// sector 2 firm objects
@@ -564,6 +564,7 @@ WRITELS( cur4, "sTmin", INISKILL, -1 );
 WRITELS( cur4, "wAvg", w0, -1 );
 WRITELS( cur4, "wCent", w0, -1 );
 WRITELS( cur4, "wMinPol", w0min, -1 );
+WRITELS( cur4, "wU", wU, -1 );
 
 for ( i = 1; i <= Tmt; ++i )
 	WRITEL( "Y", Y0, - i );						// GDP medium-term memory
@@ -659,7 +660,6 @@ CYCLES( cur4, cur, "Worker" )
 	WRITES( cur, "_ID", k );
 	WRITES( cur, "_Tc", Tc );
 	WRITES( cur, "_age", uniform_int( 1, Tr ) );
-	WRITES( cur, "_wRes", wRes );
 	WRITES( cur, "_emig", 0 );
 	WRITES( cur, "_employed", 0 );
 	WRITELS( cur, "_Eq", v[1] / Ls0, -1 );

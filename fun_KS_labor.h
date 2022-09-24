@@ -83,7 +83,6 @@ if ( j > h )									// growing?
 
 		WRITES( cur, "_ID", ++i );				// new ID
 		WRITES( cur, "_Tc", v[4] );				// set work contract term,
-		WRITES( cur, "_wRes", v[3] );			// reservation wage
 		WRITES( cur, "_emig", 0 );
 		WRITES( cur, "_employed", 0 );
 
@@ -201,9 +200,10 @@ RESULT( v[0] < v[8] ? v[8] : v[0] )
 
 EQUATION( "wU" )
 /*
-Unemployment benefit ("wage") paid by government
+Unemployment benefit ("wage") paid by government (or minimum income otherwise)
 */
-RESULT( V( "phi" ) * VL( "wAvg", 1 ) )
+RESULT( VS( PARENT, "flagGovExp" ) >= 2 ? V( "phi" ) * VL( "wAvg", 1 ) :
+										  V( "w0min" ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/

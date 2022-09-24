@@ -164,7 +164,6 @@ Label Root
 				Var: _w
 				Var: _wR
 				Var: _wReal
-				Var: _wRes
 				Var: _wS
 
 			}
@@ -1014,7 +1013,7 @@ Var: Gcd 0 s + n n
 Var: Tax 1 s + n n	0
 Var: Xnet 0 s + n n
 Var: Y 20 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: Ymt 0 s + n n
+Var: Ymt 1 s + n n	0
 Var: Yreal 1 s + n n	0
 Var: dAb 1 s + n n	0
 Var: dY 1 s + n n	0
@@ -1139,9 +1138,9 @@ Param: Tp 0 n + n n	0
 Param: Tr 0 n + n n	120
 Param: Ts 0 n + n n	0
 Param: TsChg 0 n + n n	0
-Param: alphaC 0 n + n n	0.36
+Param: alphaC 0 n + n n	0.5
 Param: alphaEd 0 n + n n	6.56
-Param: betaC 0 n + n n	0.61
+Param: betaC 0 n + n n	0.5
 Param: betaEd 0 n + n n	3.6
 Param: delta 0 n + n n	0
 Param: deltaChg 0 n + n n	0
@@ -1149,7 +1148,7 @@ Param: deltaF 0 n + n n	0
 Param: epsilon 0 n + n n	0.02
 Param: epsilonAd 0 n + n n	0.05
 Param: epsilonEd 0 n + n n	0.05
-Param: gammaC 0 n + n n	0.95
+Param: gammaC 0 n + n n	1
 Param: kappa 0 n + n n	1
 Param: lambda 0 n + n n	0.1
 Param: omega 0 n + n n	0
@@ -1218,7 +1217,7 @@ Var: searchProb 0 n + n n
 Var: wAvg 1 s + n n	0
 Var: wCent 1 s + n n	0
 Var: wMinPol 1 s + n n	0
-Var: wU 0 s + n n
+Var: wU 8 s + n n	0	0	0	0	0	0	0	0
 
 Object: Worker C	1
 Param: _ID 0 n + n n	0
@@ -1259,7 +1258,6 @@ Var: _searchProb 0 n + n n
 Var: _w 8 n + n N	0	0	0	0	0	0	0	0
 Var: _wR 1 n + n n	0
 Var: _wReal 0 s + n n
-Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
 Object: Capital C	1
@@ -1976,10 +1974,11 @@ END_DESCRIPTION
 
 Parameter_flagGovExp
 Government expenditure
-0 = no public expenditure (except net interest and bail-outs)
-1 = public consumption
-2 = pay unemployment benefit
-3 = pay unemployment benefit and spend government superavit if no public debt
+0 = minimum subsistency income (w0min) plus net interest and bail-outs
+1 = 0 plus public consumption at level g0 of GDP medium-term trend
+2 = 1 plus unemployment benefit instead of minimum subsistency income
+3 = 2 plus consumption of government current surplus if no public debt
+4 = 3 plus consumption of accumulated surpluses to cover GDP gap
 _INIT_
 All 1 instances equal to 2.
 END_DESCRIPTION
@@ -2361,6 +2360,8 @@ END_DESCRIPTION
 
 Variable_Ymt
 Medium-term Gross domestic product trend (nominal/currency terms)
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable_Yreal
@@ -3073,7 +3074,7 @@ Parameter_alphaC
 Importance of current income on consumption
 (0<alphaC+betaC<=1)
 _INIT_
-All 1 instances equal to 0.36
+All 1 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_alphaEd
@@ -3087,7 +3088,7 @@ Parameter_betaC
 Importance of past consumption on consumption
 (0<alphaC+betaC<=1)
 _INIT_
-All 1 instances equal to 0.61
+All 1 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_betaEd
@@ -3142,7 +3143,7 @@ Parameter_gammaC
 Consumption reduction floor factor
 ([0,1])
 _INIT_
-All 1 instances equal to 0.95
+All 1 instances equal to 1
 END_DESCRIPTION
 
 Parameter_kappa
@@ -3550,6 +3551,8 @@ END_DESCRIPTION
 
 Variable_wU
 Unemployment benefit paid by government
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Object_Worker
@@ -3756,10 +3759,6 @@ END_DESCRIPTION
 
 Variable__wReal
 Real income of worker
-END_DESCRIPTION
-
-Variable__wRes
-Reservation wage of worker
 END_DESCRIPTION
 
 Variable__wS

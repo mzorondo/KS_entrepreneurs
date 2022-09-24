@@ -11,7 +11,7 @@ LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaK
 
 Change log
 ==========
-v5.3.0            - initial version based on v5.2.1
+v5.3.0            - initial version based on v5.2.2
 
 
 Relevant references
@@ -69,11 +69,11 @@ Cent_wage-Benchmark_v1.lsd = centralized wage, no worker/firm skills, no savings
 
 Cent_wage-Baseline_v2.lsd = centralized wage, no worker/firm skills, no savings or public consumption, homogeneous consumption-good, regular financial market (10 banks, variable interest rates, bank credit limits, monetary policy), fixed number of firms, no regulatory shock, close to configuration in 2015 paper (v0.2.1)
 
-Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=laggard), worker education and tenure skills, no savings or public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, international trade introduced at t=100
+Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=laggard), worker education and tenure skills, no savings or public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, international trade (machines only) introduced at t=100
 
 No-skills-Fix_entry-No_fin.lsd = no worker/firm skills, no savings or public consumption, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), fixed number of firms, no regulatory shock, close to configuration in 2017 paper model (Fordist regime)
 
-Savings-Pub_cons-Bas_fin.lsd.lsd = worker savings and tenure skills, public consumption, quality differentiated consumption-good, regular financial market (10 banks, fixed interest rates, Basel-like bank credit limit), variable number of firms, close to configuration in 2021 paper
+Savings-Pub_cons-Int_fin.lsd.lsd = worker savings and tenure skills, no worker education, public consumption, quality differentiated consumption-good, intermediate financial market (10 banks, fixed interest rates, bank credit limit, no fiscal policy), variable number of firms, close to configuration in 2021 paper
 
 Ten-skills-Free_entry-No_fin.lsd = worker tenure skills, no savings or public consumption, quality differentiated consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), entrant firm capital provided by workers (stock equity), variable number of firms, regulatory shock at t=200, close to configuration in 2018 paper (Fordist to Competitive regime transition)
 

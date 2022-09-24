@@ -164,7 +164,6 @@ Label Root
 				Var: _w
 				Var: _wR
 				Var: _wReal
-				Var: _wRes
 				Var: _wS
 
 			}
@@ -960,7 +959,7 @@ Param: flagFireRuleChg 0 n + n n	2
 Param: flagFiscalRule 0 n + n n	0
 Param: flagFiscalShock 0 n + n n	0
 Param: flagFiscalShockChg 0 n + n n	0
-Param: flagGovExp 0 n + n n	3
+Param: flagGovExp 0 n + n n	4
 Param: flagHeterWage 0 n + n n	1
 Param: flagHireOrder1 0 n + n n	6
 Param: flagHireOrder1Chg 0 n + n n	6
@@ -1014,7 +1013,7 @@ Var: Gcd 0 s + n n
 Var: Tax 1 s + n n	0
 Var: Xnet 0 s + n n
 Var: Y 20 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-Var: Ymt 0 s + n n
+Var: Ymt 1 s + n n	0
 Var: Yreal 1 s + n n	0
 Var: dAb 1 s + n n	0
 Var: dY 1 s + n n	0
@@ -1032,8 +1031,8 @@ Param: B 0 n + n n	10
 Param: DebRule 0 n + n n	0.6
 Param: DefPrule 0 n + n n	0.03
 Param: EqB0 0 n + n n	1
-Param: Lambda 0 n + n n	2
-Param: LambdaChg 0 n + n n	2
+Param: Lambda 0 n + n n	10
+Param: LambdaChg 0 n + n n	10
 Param: Lambda0 0 n + n n	20000
 Param: PhiB 0 n + n n	0.5
 Param: Trule 0 n + n n	100
@@ -1218,7 +1217,7 @@ Var: searchProb 0 n + n n
 Var: wAvg 1 s + n n	0
 Var: wCent 1 s + n n	0
 Var: wMinPol 1 s + n n	0
-Var: wU 0 s + n n
+Var: wU 8 s + n n	0	0	0	0	0	0	0	0
 
 Object: Worker C	1
 Param: _ID 0 n + n n	0
@@ -1259,7 +1258,6 @@ Var: _searchProb 0 n + n n
 Var: _w 8 n + n N	0	0	0	0	0	0	0	0
 Var: _wR 1 n + n n	0
 Var: _wReal 0 s + n n
-Var: _wRes 0 n + n n
 Var: _wS 0 n + n n
 
 Object: Capital C	1
@@ -1422,8 +1420,8 @@ Param: kappaMax 0 n + n n	0.5
 Param: kappaMin 0 n + n n	0
 Param: lastID2 0 n + n n	0
 Param: m2 0 n + n n	40
-Param: mu20 0 n + n n	0.2
-Param: mu20Chg 0 n + n n	0.2
+Param: mu20 0 n + n n	0.25
+Param: mu20Chg 0 n + n n	0.25
 Param: n2 0 n + n n	1
 Param: omega1 0 n + n n	1
 Param: omega2 0 n + n n	1
@@ -1976,12 +1974,13 @@ END_DESCRIPTION
 
 Parameter_flagGovExp
 Government expenditure
-0 = no public expenditure (except net interest and bail-outs)
-1 = public consumption
-2 = pay unemployment benefit
-3 = pay unemployment benefit and spend government superavit if no public debt
+0 = minimum subsistency income (w0min) plus net interest and bail-outs
+1 = 0 plus public consumption at level g0 of GDP medium-term trend
+2 = 1 plus unemployment benefit instead of minimum subsistency income
+3 = 2 plus consumption of government current surplus if no public debt
+4 = 3 plus consumption of accumulated surpluses to cover GDP gap
 _INIT_
-All 1 instances equal to 3.
+All 1 instances equal to 4
 END_DESCRIPTION
 
 Parameter_flagHeterWage
@@ -2361,6 +2360,8 @@ END_DESCRIPTION
 
 Variable_Ymt
 Medium-term Gross domestic product trend (nominal/currency terms)
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Variable_Yreal
@@ -2452,13 +2453,13 @@ Parameter_Lambda
 Credit limit as a multiple of sales or net worth
 (>0)
 _INIT_
-All 1 instances equal to 2.
+All 1 instances equal to 10
 END_DESCRIPTION
 
 Parameter_LambdaChg
 Credit limit as a multiple of sales or net worth after regime change
 _INIT_
-All 1 instances equal to 2
+All 1 instances equal to 10
 END_DESCRIPTION
 
 Parameter_Lambda0
@@ -3550,6 +3551,8 @@ END_DESCRIPTION
 
 Variable_wU
 Unemployment benefit paid by government
+_INIT_
+All 1 instances equal to 0
 END_DESCRIPTION
 
 Object_Worker
@@ -3756,10 +3759,6 @@ END_DESCRIPTION
 
 Variable__wReal
 Real income of worker
-END_DESCRIPTION
-
-Variable__wRes
-Reservation wage of worker
 END_DESCRIPTION
 
 Variable__wS
@@ -4661,7 +4660,7 @@ Parameter_mu20
 Initial mark-up in consumption-good sector
 (>0)
 _INIT_
-All 1 instances equal to 0.2
+All 1 instances equal to 0.25
 END_DESCRIPTION
 
 Parameter_mu20Chg
@@ -4669,7 +4668,7 @@ Initial mark-up in consumption-good sector
  after regime change
 (>0)
 _INIT_
-All 1 instances equal to 0.2
+All 1 instances equal to 0.25
 END_DESCRIPTION
 
 Parameter_n2

@@ -111,10 +111,7 @@ Government transfers received by worker
 VS( CONSECL2, "hires2" );						// ensure hiring done
 
 if ( V( "_employed" ) == 0 )					// unemployed?
-	if ( VS( GRANDPARENT, "flagGovExp" ) < 2 )	// work-or-die + subsistence?
-		v[0] = VS( PARENT, "w0min" );			// minimum income
-	else
-		v[0] = VS( PARENT, "wU" );				// unemployment benefit
+	v[0] = VS( PARENT, "wU" );					// unemployment income
 else
 	v[0] = 0;
 
@@ -432,6 +429,9 @@ if ( h == 0 )									// unemployed?
 
 v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
 
+if ( v[14] == 0 )								// homogeneous wages
+	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
+
 // select the correct parameter values for post-change type of firms
 i = 1;											// assume pre-change firm
 if ( h == 2 )									// employed in sector 2?
@@ -457,9 +457,6 @@ if ( v[15] == 0 )								// no wage adjustment?
 	v[0] = CURRENT;
 	goto end_wage;								// still check for minimum wage
 }
-
-if ( v[14] == 0 )								// homogeneous wages
-	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
 
 if ( v[15] == 2 && h == 2 )						// homogeneous wages?
 	END_EQUATION( VS( cur, _w2oVar[ ( int ) V( "_cat" ) - 1 ] ) );
@@ -492,7 +489,7 @@ else											// sector 2 workers
 
 // make sure total productivity effect is bounded to 1
 if ( ( v[2] + v[4] ) > 1 )
-	v[2] = max( 1 - v[4], 0 );				// adjust general prod. effect
+	v[2] = max( 1 - v[4], 0 );					// adjust general prod. effect
 
 // adjust wage by composite index
 v[9] = 1 + v[17] + v[1] * ( v[5] - v[17] ) + v[2] * v[6] + v[3] * v[7] + v[4] * v[8];
@@ -501,8 +498,9 @@ v[0] = CURRENT * v[9];
 // labor sharing mode? (applicable only in sector 2, for non-entrants)
 if ( h == 2 && v[16] == 1 && k > 0 )
 {
-	v[10] = V( "_wfull" ) * v[9];			// pre sharing wage ceiling
-	WRITE( "_wfull", v[10] );				// keep wage ceiling updated
+	v[10] = V( "_wfull" ) * v[9];				// pre sharing wage ceiling
+	WRITE( "_wfull", v[10] );					// keep wage ceiling updated
+
 	// adjust wage as utilization changes but not over ceiling
 	v[0] *= 1 + VS( PARENT, "rho" ) * VS( cur, "_dQ2d" ) / VLS( cur, "_Q2e", 1 );
 	v[0] = max( v[0], v[10] );
@@ -539,7 +537,7 @@ if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
 h = V( "_employed" );							// employment situation
 
 if ( ! h )										// unemployed?
-	v[0] = max( V( "_wRes" ), V( "_wS" ) );		// yes: base on satisfacing wage
+	v[0] = V( "_wS" );							// yes: base on satisfacing wage
 else
 	v[0] = V( "_w" ) * ( 1 + VS( PARENT, "epsilon" ) );	// no: base on last wage
 
@@ -561,30 +559,31 @@ if ( CURRENT > 0 && v[1] > 0 )
 RESULT( v[0] )
 
 
-EQUATION( "_wRes" )
-/*
-Reservation wage
-*/
-RESULT( VS( PARENT, "wU" ) )					// unemployed wage (benefit)
-
-
 EQUATION( "_wS" )
 /*
 Satisfacing wage
 */
 
 j = VS( PARENT, "Ts" );							// wage memory
+v[1] = VS( PARENT, "wU" );						// unemployment subsidy
 
 if ( j == 0 )									// no memory?
-	END_EQUATION( V( "_wRes" ) )
+	END_EQUATION( v[1] );
 
 for ( v[0] = 0, i = 1; i <= j; ++i )
 	if ( T - i >= 0 )							// just go to t=0
-		v[0] += VL( "_w", i );					// sum past wages
+	{
+		v[2] = VL( "_w", i );					// past wage
+
+		if ( v[2] > 0 )
+			v[0] += v[2];						// sum past wages
+		else
+			v[0] += VLS( PARENT, "wU", i );		// or unemployment benefit
+	}
 	else
 		break;
 
-RESULT( v[0] / i )
+RESULT( max( v[1], v[0] / ( i - 1 ) ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
