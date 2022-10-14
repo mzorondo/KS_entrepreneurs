@@ -67,16 +67,16 @@ datFilSfx <- "aggr"                                       # data file suffix
 # aggregated variables to import and add
 logVar    <- c( "A", "A1", "A2", "A2preChg", "A2posChg", "BadDeb", "Bon2", "C",
                 "CD", "CS", "Creal", "Deb", "Deb1", "Deb2", "Def", "DefP", "EI",
-                "G", "Gbail", "Ged", "Gtrain", "Im2", "Inom", "Ireal", "K",
-                "Loans", "NWb", "NW1", "NW2", "S1", "S2", "TC", "Tax", "W1",
-                "W2","Xnet", "X1", "Yreal", "Y", "dNnom", "wAvgReal",
-                "wAvg1real", "wAvg2real", "wAvg3real", "w2realPreChg",
-                "w2realPosChg" )
+                "G", "Gc", "Gbail", "Ged", "Gtrain", "In", "Inom", "Ireal", "K",
+                "Loans", "M", "Mk", "Mc", "NWb", "NW1", "NW2", "Sav", "SavAcc",
+                "S1", "S2", "TC", "Tax", "W1", "W2", "X", "Xk", "Xc", "Yreal",
+                "Y", "dNnom", "wAvgReal", "wAvg1real", "wAvg2real", "wAvg3real",
+                "w2realPreChg", "w2realPosChg" )
 nlogVar   <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "CPI", "DebY",
                 "DefY", "DefPy", "F1", "F2", "Gini", "HH1", "HH2", "HP1",
                 "HP2", "L", "Lent", "Lexit", "Lpart", "Ls", "L2", "Q2u",
                 "TeAvg", "U", "U1", "U2", "U3", "Ue", "V", "dA", "dCPI", "dY",
-                "dw", "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
+                "dw", "e", "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
                 "exit1fail", "exit2", "exit2fail", "f2posChg", "imi", "inn",
                 "mu2avg", "q2avg", "q2preChg", "q2posChg", "r", "sTavg",
                 "sVavg", "V1", "V2", "V3", "wGini", "wLogSD" )

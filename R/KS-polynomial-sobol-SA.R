@@ -72,11 +72,12 @@ datFilSfx <- "poly"                 # data file suffix
 
 # aggregated variables and statistics to import and add
 logVar    <- c( "A", "A1", "A2", "BadDeb", "Bon2", "C", "Creal", "Deb", "Deb1",
-                "Deb2", "Def", "DefP", "EI", "G", "Gbail", "Ged", "Gtrain",
-                "Im2", "Inom", "Ireal", "K", "Loans", "NWb", "NW1", "NW2", "S1",
-                "S2", "Tax", "W1", "W2", "Xnet", "X1", "Y", "Yreal", "dNnom" )
+                "Deb2", "Def", "DefP", "EI", "G", "Gbail", "Gc", "Ged", "Gtrain",
+                "M", "Mk", "Mc", "In", "Inom", "Ireal", "K", "Loans", "NWb",
+                "NW1", "NW2", "Sav", "SavAcc", "S1", "S2", "Tax", "W1", "W2",
+                "X", "Xk", "Xc", "Y", "Yreal", "dNnom" )
 nlogVar   <- c( "CPI", "DebY", "DefPy", "F1", "F2", "L", "Ls", "L2", "Q2u",
-                "TeAvg", "U", "Ue", "dCPI", "dY", "entry1", "entry2",
+                "TeAvg", "U", "Ue", "dCPI", "dY", "e", "entry1", "entry2",
                 "entry1exit", "entry2exit", "exit1", "exit2", "f2posChg", "imi",
                 "inn", "q2avg", "r", "sTavg", "sVavg" )
 logStat   <- c( "A2preChg", "A2posChg", "CD", "CS", "TC", "wAvgReal",

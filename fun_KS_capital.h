@@ -38,7 +38,7 @@ if ( ( v[3] + v[4] ) > ( v[1] - v[2] ) )
 
 v[0] = max( ceil( v[2] + v[3] - v[5] ), 0 );	// hires scaled and rounded up
 
-if ( VS( PARENT, "flagEduc" ) == 0 )			// no education?
+if ( VS( COUNTRL1, "flagEduc" ) == 0 )			// no education?
 {
 	v[7] = v[0];								// category 1 jobs only
 	v[8] = v[9] = 0;
@@ -75,7 +75,7 @@ firms are deleted, so all active firms in period are considered
 Also updates 'F1', 'Eq1entry', 'Eq1exit', 'NW1exit', 'exit1', 'entry1', 'exit1fail'
 */
 
-CYCLES( GRANDPARENT, cur, "Country" )			// in all countries
+CYCLES( WORLDL1, cur, "Country" )				// in all countries
 	VS( V_EXTS( cur, countryE, conSec ), "K" );	// ensure canceled orders acct'd
 
 UPDATE;											// ensure aggregates are computed
@@ -84,10 +84,10 @@ double MC1 = V( "MC1" );						// market conditions in sector 1
 double MC1_1 = VL( "MC1", 1 );					// market conditions in sector 1
 double NW10u = V( "NW10" ) * V( "PPI" ) / V( "pK0" );// minimum wealth in s. 1
 double n1 = V( "n1" );							// market participation period
-double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond
-double stick = VS( PARENT, "stick" );			// stickiness in number of firms
-double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
-double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
+double omicron = VS( COUNTRL1, "omicron" );		// entry sensitivity to mkt cond
+double stick = VS( COUNTRL1, "stick" );			// stickiness in number of firms
+double x2inf = VS( COUNTRL1, "x2inf" );			// entry lower distrib. support
+double x2sup = VS( COUNTRL1, "x2sup" );			// entry upper distrib. support
 int F1 = V( "F1" );								// current number of firms
 int F10 = V( "F10" );							// initial number of firms
 int F1max = V( "F1max" );						// max firms in sector 1
@@ -198,7 +198,7 @@ Number of workers fired in capital-good sector
 Process required firing
 */
 
-VS( PARENT, "regChg" );							// ensure reg. regime has changed
+VS( COUNTRL1, "regChg" );						// ensure reg. regime has changed
 
 V( "retires1" );								// process retirements
 VS( CONSECL1, "retires2" );
@@ -226,7 +226,7 @@ if ( j >= v[6] )
 	j = v[6] - 1;								// keep at least 1 scaled worker
 
 // order firing list
-order_workers( ( int ) VS( PARENT, "flagFireOrder1" ), OBJ_WRK1, THIS );
+order_workers( ( int ) VS( COUNTRL1, "flagFireOrder1" ), OBJ_WRK1, THIS );
 
 // then check firing worker by worker in sector 1 pool
 i = 0;
@@ -262,7 +262,7 @@ v[4] = VS( LABSUPL1, "Lscale" );				// labor scaling
 v[1] = ceil( V( "JO11" ) / v[4] );				// scaled cat. open 1 jobs
 v[21] = VS( CONSECL1, "w2o1max" );				// cat. 1 top wage offered
 
-if ( VS( PARENT, "flagEduc" ) == 0 )
+if ( VS( COUNTRL1, "flagEduc" ) == 0 )
 {
 	k = 1;										// just category 1 to hire
 	v[2] = v[3] = 0;							// no category 2 & 3 workers
@@ -277,8 +277,8 @@ else
 }
 
 // sort sector 1 candidate list according to the defined mode
-appLisT *appl = & V_EXTS( PARENT, countryE, firm1appl );
-order_applications( ( int ) VS( PARENT, "flagHireOrder1" ), appl );
+appLisT *appl = & V_EXTS( COUNTRL1, countryE, firm1appl );
+order_applications( ( int ) VS( COUNTRL1, "flagHireOrder1" ), appl );
 
 for ( h = 0, j = k; j >= 1; --j )				// all categories, reverse order
 {
@@ -326,9 +326,9 @@ RESULT( WHTAVE( "_Btau", "_f1" ) )
 
 EQUATION( "D1" )
 /*
-Potential demand (orders) received by firms in capital-good sector
+Total demand orders (in product units) received by capital-good sector
 */
-RESULT( SUM( "_D1" ) )
+RESULT( SUM( "_D1l" ) + SUM( "_D1x" ) )
 
 
 EQUATION( "Deb1" )
@@ -476,14 +476,44 @@ EQUATION( "S1" )
 /*
 Total sales of capital-good sector
 */
-RESULT( SUM( "_S1" ) )
+RESULT( V( "S1l" ) + V( "S1x" ) )
+
+
+EQUATION( "S1l" )
+/*
+Local sales of capital-good sector
+*/
+RESULT( SUM( "_S1l" ) )
+
+
+EQUATION( "S1x" )
+/*
+Export sales of capital-good sector
+*/
+RESULT( SUM( "_S1x" ) )
 
 
 EQUATION( "Tax1" )
 /*
-Total taxes paid by firms in capital-good sector
+Taxes on profits paid by firms in capital-good sector
 */
 RESULT( SUM( "_Tax1" ) )
+
+
+EQUATION( "TaxM1f" )
+/*
+Foreign import duties (in domestic currency) paid by capital-good sector
+*/
+V( "S1x" );										// ensure foreign sales processed
+RESULT( SUM( "_TaxM1f" ) )
+
+
+EQUATION( "TaxX1" )
+/*
+Local export duties (in domestic currency) paid by capital-good sector
+*/
+V( "S1x" );										// ensure foreign sales processed
+RESULT( SUM( "_TaxX1" ) )
 
 
 EQUATION( "W1" )
@@ -502,8 +532,9 @@ RESULT( v[0] * VS( LABSUPL1, "Lscale" ) )		// consider labor scaling
 
 EQUATION( "X1" )
 /*
-Exports (machines) by firms in capital-good sector
+Exports (in domestic currency including duties) by capital-good sector
 */
+V( "S1x" );										// ensure foreign sales processed
 RESULT( SUM( "_X1" ) )
 
 
@@ -512,7 +543,7 @@ EQUATION( "dA1b" )
 Notional productivity (bounded) rate of change in capital-good sector
 Used for wages adjustment only
 */
-RESULT( mov_avg_bound( THIS, "A1", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
+RESULT( mov_avg_bound( THIS, "A1", VS( COUNTRL1, "mLim" ), VS( COUNTRL1, "mPer" ) ) )
 
 
 EQUATION( "ed1avg" )
@@ -621,7 +652,7 @@ EQUATION( "sT1min" )
 Minimum workers tenure skills in capital-good sector
 */
 
-i = VS( PARENT, "flagWorkerLBU" );				// worker-level learning mode
+i = VS( COUNTRL1, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 1 )							// no tenure learning?
 	END_EQUATION( 1 );							// skills = 1
 

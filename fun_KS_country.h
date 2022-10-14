@@ -16,6 +16,34 @@
 
 /*============================== KEY EQUATIONS ===============================*/
 
+EQUATION( "Ec" )
+/*
+Competitiveness of country in exporting consumption goods
+*/
+
+v[1] = log( VLS( WORLDL0, "pCmaxW", 1 ) + 1 );	// market parameters
+v[2] = log( VLS( WORLDL0, "pCminW", 1 ) + 1 );
+v[3] = log( VLS( WORLDL0, "qCmaxW", 1 ) + 1 );
+v[4] = log( VLS( WORLDL0, "qCminW", 1 ) + 1 );
+v[5] = VS( WORLDL0, "delta1" );					// competitiveness weights
+v[6] = VS( WORLDL0, "delta2" );
+
+// compute country weighted averages in int'l currency
+v[7] = SUML( "Q2e", 1 );					// effective goods productions
+v[8] = v[7] > 0 ? log( V( "e" ) * ( 1 + AVE( "trX2" ) ) *
+					   WHTAVEL( "p2avg", "Q2e", 1 ) / v[7] + 1 ) : v[1];
+v[9] = v[7] > 0 ? log( WHTAVEL( "q2avg", "Q2e", 1 ) / v[7] + 1 ) : v[4];
+
+// normalize price and quality to [0.1, 0.9]
+// zero competitiveness is avoided to prevent weirdness in replicator
+v[10] = v[1] > v[2] ? min( max( ( v[8] - v[2] ) / ( v[1] - v[2] ), 0 ), 1 ) : 0.5;
+v[11] = v[3] > v[4] ? min( max( ( v[9] - v[4] ) / ( v[3] - v[4] ), 0 ), 1 ) : 0.5;
+v[12] = 0.1 + 0.8 * v[10];
+v[13] = 0.1 + 0.8 * v[11];
+
+RESULT( ( v[5] * ( 1 - v[12] ) + v[6] * v[13] ) / ( v[5] + v[6] ) )
+
+
 EQUATION( "Gcd" )
 /*
 Government desired public consumption (in money terms) expenditure
@@ -93,6 +121,32 @@ v[6] = ( k * ( k + 1 ) * v[5] - v[2] ) / ( k * pow( k + 1, 2 ) - v[3] );// b
 v[7] = v[5] - v[6] * ( k + 1 );					// a
 
 RESULT( exp( v[7] + v[6] * ( k + 1 ) ) )
+
+
+EQUATION( "e" )
+/*
+Exchange rate (in domestic currency) to the international currency
+*/
+RESULT( CURRENT * ( 1 - V( "gammaE" ) * ( VL( "X", 1 ) - VL( "M", 1 ) ) /
+										( CURRENT * VLS( WORLDL0, "Yw", 1 ) ) ) )
+
+
+EQUATION( "fMC" )
+/*
+Desired market share of consumption-good imports
+*/
+RESULT( min( max( CURRENT * ( 1 + V( "chiM" ) * ( VS( WORLDL0, "EcAvgW" ) /
+								  ( 1 + V( "trMC" ) ) / V( "Ec" ) - 1 ) ),
+				  VS( WORLDL0, "f0" ) ), V( "fMax" ) ) )
+
+
+EQUATION( "fXC" )
+/*
+Desired market share of worldwide consumption-good exports
+*/
+RESULT( max( CURRENT * ( 1 + VS( WORLDL0, "chiX" ) *
+							 ( V( "Ec" ) / VS( WORLDL0, "EcAvgW" ) - 1 ) ),
+			 VS( WORLDL0, "f0" ) ) )
 
 
 EQUATION( "sG" )
@@ -173,7 +227,8 @@ EQUATION( "C" )
 /*
 Nominal (monetary terms) aggregated consumption
 */
-RESULT( VS( CONSECL0, "S2" ) )
+VS( CONSECL0, "D2" );							// ensure shortages allocated
+RESULT( VS( LABSUPL0, "Cw" ) + V( "Gc" ) )
 
 
 EQUATION( "Cd" )
@@ -181,13 +236,6 @@ EQUATION( "Cd" )
 Nominal (monetary terms) desired aggregated consumption
 */
 RESULT( VS( LABSUPL0, "CdW" ) + V( "Gcd" ) )
-
-
-EQUATION( "Creal" )
-/*
-Real (in initial prices terms) aggregated consumption
-*/
-RESULT( ( VS( CONSECL0, "Q2e" ) - VS( CONSECL0, "dN" ) ) * VS( CONSECL0, "pC0" ) )
 
 
 EQUATION( "Deb" )
@@ -232,23 +280,30 @@ EQUATION( "G" )
 /*
 Government expenditure (exogenous demand)
 */
-VS( CONSECL0, "D2" );							// ensure effective demand ok
+VS( CONSECL0, "D2" );							// ensure shortages allocated
 RESULT( VS( LABSUPL0, "Gtrf" ) + V( "Gc" ) )
 
 
-EQUATION( "Yreal" )
+EQUATION( "M" )
 /*
-Real (in initial prices terms) gross domestic product
+Total imports (in domestic currency) including domestic and foreign duties
 */
-RESULT( max( V( "Creal" ) + VS( CONSECL0, "Ireal" ) +
-			 VS( CONSECL0, "dN" ) * VS( CONSECL0, "pC0" ), 1 ) )
+VS( CONSECL0, "D2" );							// ensure shortages allocated
+RESULT( V( "Mk" ) + V( "Mc" ) )
 
 
-EQUATION( "Y" )
+EQUATION( "Mc" )
 /*
-Gross domestic product (nominal/currency terms)
+Imports (in domestic currency) of consumption goods
 */
-RESULT( max( V( "C" ) + VS( CONSECL0, "Inom" ) + VS( CONSECL0, "dNnom" ), 1 ) )
+RESULT( V( "McD" ) )
+
+
+EQUATION( "Mk" )
+/*
+Imports (in domestic currency) of capital goods
+*/
+RESULT( SUM( "M2" ) )
 
 
 EQUATION( "Tax" )
@@ -256,14 +311,66 @@ EQUATION( "Tax" )
 Government tax income
 */
 RESULT( VS( CAPSECL0, "Tax1" ) + VS( CONSECL0, "Tax2" ) + VS( FINSECL0, "TaxB" ) +
-		VS( LABSUPL0, "TaxW" ) )
+		VS( LABSUPL0, "TaxW" ) + V( "TaxM" ) + V( "TaxX" ) )
 
 
-EQUATION( "Xnet" )
+EQUATION( "TaxM" )
 /*
-Net exports (exports - imports)
+Duties collected on imports by local government
 */
-RESULT( VS( CAPSECL0, "X1" ) - VS( CONSECL0, "Im2" ) )
+RESULT( SUM( "TaxM2" ) +
+		V( "trMC" ) * V( "Mc" ) * ( 1 - VS( WORLDL0, "trXCavgW" ) ) )
+
+
+EQUATION( "TaxMf" )
+/*
+Duties collected on imports by foreign governments
+*/
+RESULT( SUM( "TaxM1f" ) + SUM( "TaxM2f" ) )
+
+
+EQUATION( "TaxX" )
+/*
+Duties collected on exports
+*/
+RESULT( SUM( "TaxX1" ) + SUM( "TaxX2" ) )
+
+
+EQUATION( "X" )
+/*
+Total exports (in domestic currency including duties)
+*/
+RESULT( V( "Xk" ) + V( "Xc" ) )
+
+
+EQUATION( "Xc" )
+/*
+Exports (in domestic currency) of consumption goods
+*/
+RESULT( SUM( "X2" ) )
+
+
+EQUATION( "Xk" )
+/*
+Exports (in domestic currency) of capital goods
+*/
+RESULT( SUM( "X1" ) )
+
+
+EQUATION( "Y" )
+/*
+Gross domestic product (nominal/currency terms)
+*/
+RESULT( max( V( "C" ) + VS( CONSECL0, "Inom" ) + VS( CONSECL0, "dNnom" ) +
+			 V( "X" ) - V( "M" ), 1 ) )
+
+
+EQUATION( "Yreal" )
+/*
+Real (in initial prices terms) gross domestic product
+*/
+RESULT( max( VS( CAPSECL0, "Q1e" ) * VS( CAPSECL0, "pK0" ) +
+			 VS( CONSECL0, "Q2e" ) * VS( CONSECL0, "pC0" ), 1 ) )
 
 
 EQUATION( "dAb" )
@@ -319,7 +426,8 @@ Changed parameters:
 		flagHireSeq			-> flagHireSeqChg
 		flagIndexMinWage	-> flagIndexMinWageChg
 		flagSearchMode		-> flagSearchModeChg
-		flagTrade1			-> flagTrade1Chg
+		flagTradeC			-> flagTradeCchg
+		flagTradeK			-> flagTradeKchg
 		tr		-> trChg
 		trIn	-> trInChg
 		Lambda	-> LambdaChg
@@ -348,7 +456,8 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITE( "flagHireSeq", V( "flagHireSeqChg" ) );
 	WRITE( "flagIndexMinWage", V( "flagIndexMinWageChg" ) );
 	WRITE( "flagSearchMode", V( "flagSearchModeChg" ) );
-	WRITE( "flagTrade1", V( "flagTrade1Chg" ) );
+	WRITE( "flagTradeC", V( "flagTradeCchg" ) );
+	WRITE( "flagTradeK", V( "flagTradeKchg" ) );
 	WRITE( "tr", V( "trChg" ) );
 	WRITE( "trIn", V( "trInChg" ) );
 	WRITES( FINSECL0, "Lambda", VS( FINSECL0, "LambdaChg" ) );
@@ -394,7 +503,7 @@ Initialize the K+S country object. It is run only once per country.
 
 PARAMETER;										// execute only once per country
 
-WRITE( "IDcnt", INCRS( PARENT, "last_IDcnt", 1 ) );// new country ID
+WRITE( "IDcnt", INCRS( WORLDL0, "last_IDcnt", 1 ) );// new country ID
 
 // create the new country as an extension to current 'Country' object
 ADDEXT_INIT( countryE );
@@ -514,8 +623,8 @@ double Y0 = D10 * p10 + D20 * p20;				// initial GDP
 double A0 = Y0 / ( Ld10 + Ld20 );				// initial productivity
 double CdReal0 = ( VS( cur4, "alphaC" ) / ( 1 - VS( cur4, "betaC" ) ) ) *
 				 w0 * ( 1 - trIn ) / p20;		// initial desired real cons.
-double Eavg0 = ( VS( cur2, "omega1" ) + VS( cur2, "omega2" ) +
-				 VS( cur2, "omega3" ) ) / 3;	// initial competitiveness
+double E2avg0 = ( VS( cur2, "omega1" ) + VS( cur2, "omega2" ) +
+				  VS( cur2, "omega3" ) ) / 3;	// initial competitiveness
 double rBonds = rT * ( 1 - VS( cur3, "muBonds" ) );// initial interest on bonds
 double rD = rT * ( 1 - VS( cur3, "muD" ) );		// initial interest on deposits
 double rDeb = rT * ( 1 + VS( cur3, "muDeb" ) );	// initial interest on debt
@@ -536,6 +645,7 @@ WRITES( cur2, "lastID2", 0 );
 
 // initialize lagged variables depending on parameters
 WRITEL( "A", A0, -1 );
+WRITEL( "e", INIEXCH, -1 );
 WRITES( cur1, "pK0", p10 );
 WRITES( cur2, "pC0", p20 );
 WRITELS( cur1, "A1", Btau0, -1 );
@@ -544,7 +654,7 @@ WRITELS( cur1, "PPI", p10, -1 );
 WRITELS( cur1, "p1avg", p10, -1 );
 WRITELS( cur1, "sT1min", INISKILL, -1 );
 WRITELS( cur1, "w1avg", w0, -1 );
-WRITELS( cur2, "Eavg", Eavg0, -1 );
+WRITELS( cur2, "E2avg", E2avg0, -1 );
 WRITELS( cur2, "F2", F20, -1 );
 WRITELS( cur2, "c2", c20, -1 );
 WRITELS( cur2, "oldVint", 1, -1 );
@@ -681,10 +791,22 @@ RESULT( 1 )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "Gc", "D2" )
+EQUATION_DUMMY( "Gc", "" )
 /*
 Government desired public consumption expenditure
 Updated in 'D2'
+*/
+
+EQUATION_DUMMY( "McD", "" )
+/*
+Desired imports (in domestic currency) of consumption goods
+Updated in 'XcW'
+*/
+
+EQUATION_DUMMY( "XcD", "" )
+/*
+Exports (in domestic currency) of consumption goods
+Updated in 'XcW'
 */
 
 EQUATION_DUMMY( "sGt", "sG" )

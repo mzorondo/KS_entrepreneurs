@@ -17,14 +17,16 @@
 
 EQUATION( "D2" )
 /*
-Demand (in product units) fulfilled by firms in consumption-good sector
-Update 'Gc', '_C', '_D2', '_l2'
+Total demand (in product units) fulfilled by firms in consumption-good sector
+Also allocates demand to firms
+Update 'Gc', '_C', '_D2l', '_D2x', '_l2'
 */
 
-k = V( "F2" );									// number of firms
-v[1] = VS( PARENT, "Cd" );						// nominal demand
+v[1] = V( "D2xD" ) * V( "CPI" );				// committed $ exports
+v[2] = VS( COUNTRL1, "Cd" ) - VS( COUNTRL1, "McD" );// local desired $ demand
 
 // create and fill temporary share and supply vectors & initialize firm demand
+k = V( "F2" );									// number of firms
 dblVecT f2( k ), p2( k ), sup2( k );
 
 j = 0;
@@ -33,43 +35,70 @@ CYCLE( cur, "Firm2" )
 	sup2[ j ] = VS( cur, "_Q2e" ) + VLS( cur, "_N", 1 );// firm available supply
 	f2[ j ] = VS( cur, "_f2" );					// firm market share
 	p2[ j ] = VS( cur, "_p2" );					// firm price
-	WRITES( cur, "_D2", 0 );					// demand fulfilled accumulator
+	WRITES( cur, "_D2l", 0 );					// local demand fulf. accum.
+	WRITES( cur, "_D2x", 0 );					// exports fulfilled accumulator
 	WRITES( cur, "_l2", 0 );					// assume no unsatisfied demand
 	++j;
 }
 
 // cycle through firms until all demand is allocated or no more product to sell
 v[0] = i = 0;									// fulfilled demand accumulator
-while ( v[1] > 0.01 )
+while ( v[1] > 0.01 || v[2] > 0.01 )			// while unfilled demand exists
 {
-	v[2] = v[1];								// remaining unallocated $ demand
-	v[3] = j = 0;								// shares yet unallocated
+	v[3] = v[1];								// remaining unallocated $ export
+	v[4] = v[2];								// remaining unallocated $ demand
+
+	v[5] = j = 0;								// shares yet unallocated
 	CYCLE( cur, "Firm2" )
 	{
-		if ( f2[ j ] > 0 )						// firm has demand to supply
+		if ( f2[ j ] > 0 )						// firm has share to supply?
 		{
 			if ( sup2[ j ] > 0 )				// product to supply?
 			{
-				v[4] = v[1] * f2[ j ];			// firm $ demand allocation
-				v[5] = v[4] / p2[ j ];			// firm # demand allocation
-
-				if ( v[5] <= sup2[ j ] )		// can supply all demanded?
+				if ( v[3] > 0.01 )				// committed foreign demand?
 				{
-					INCRS( cur, "_D2", v[5] );	// supply all demanded
-					v[0] += v[5];				// accumulate to total # demand
-					v[2] -= v[4];				// discount from desired $ demand
-					v[3] += f2[ j ];			// save share yet to allocate
-					sup2[ j ] -= v[5];			// make supplied # unavailable
+					v[6] = v[1] * f2[ j ];		// firm $ exports allocation
+					v[7] = v[6] / p2[ j ];		// firm # exports allocation
+
+					if ( v[7] <= sup2[ j ] )	// can supply all exports?
+					{
+						INCRS( cur, "_D2x", v[7] );// supply all exports
+						v[0] += v[7];			// accumulate to total # demand
+						v[3] -= v[6];			// discount from $ exports
+						v[5] += f2[ j ];		// save share yet to allocate
+						sup2[ j ] -= v[7];		// make supplied # unavailable
+					}
+					else
+					{
+						INCRS( cur, "_D2x", sup2[ j ] );// supply # available
+						v[0] += sup2[ j ];		// accumulate to total # demand
+						v[3] -= sup2[ j ] * p2[ j ];// discount from $ exports
+						f2[ j ] = sup2[ j ] = 0;// nothing else to supply
+					}
 				}
 				else
 				{
-					if ( i == 0 )				// unsatisfied demand metric
-						WRITES( cur, "_l2", v[5] - sup2[ j ] );
+					v[6] = v[2] * f2[ j ];		// firm $ demand allocation
+					v[7] = v[6] / p2[ j ];		// firm # demand allocation
 
-					INCRS( cur, "_D2", sup2[ j ] );// supply all # available
-					v[0] += sup2[ j ];			// accumulate to total # demand
-					v[2] -= sup2[ j ] * p2[ j ];// discount from desired $ demand
-					f2[ j ] = sup2[ j ] = 0;	// nothing else to supply
+					if ( v[7] <= sup2[ j ] )	// can supply all demanded?
+					{
+						INCRS( cur, "_D2l", v[7] );// supply all demanded
+						v[0] += v[7];			// accumulate to total # demand
+						v[4] -= v[6];			// discount from desired $ demand
+						v[5] += f2[ j ];		// save share yet to allocate
+						sup2[ j ] -= v[7];		// make supplied # unavailable
+					}
+					else
+					{
+						if ( i == 0 )			// unsatisfied demand metric
+							WRITES( cur, "_l2", v[7] - sup2[ j ] );
+
+						INCRS( cur, "_D2l", sup2[ j ] );// supply all # available
+						v[0] += sup2[ j ];		// accumulate to total # demand
+						v[4] -= sup2[ j ] * p2[ j ];// discount from $ demand
+						f2[ j ] = sup2[ j ] = 0;// nothing else to supply
+					}
 				}
 			}
 			else
@@ -79,25 +108,25 @@ while ( v[1] > 0.01 )
 		++j;
 	}
 
-	if ( v[3] > 0 )								// unallocated shares remaining?
+	if ( v[5] > 0 )								// unallocated shares remaining?
 		for ( j = 0; j < k; ++j )
-			f2[ j ] /= v[3];					// rescale remaining firms
+			f2[ j ] /= v[5];					// rescale remaining firms
 	else
 		break;									// nothing else to supply
 
-	v[1] = v[2];								// update unallocated
+	v[1] = v[3];								// update unallocated
+	v[2] = v[4];
 	++i;
 }
 
 // compute final effective consumption, allocating possible shortages
-v[6] = VS( LABSUPL1, "CdW" );					// workers desired consumption
-v[7] = VS( PARENT, "Gcd" );						// government desired consumption
-v[8] = 1 - v[2] / ( v[6] + v[7] );				// rationing factor
+v[8] = VS( COUNTRL1, "Gcd" );					// government desired consumption
+v[9] = 1 - v[4] / ( VS( LABSUPL1, "CdW" ) + v[8] );// rationing factor
 
-WRITES( PARENT, "Gc", v[7] * v[8] );
+WRITES( COUNTRL1, "Gc", v[8] * v[9] );			// effective government cons.
 
 CYCLES( LABSUPL1, cur, "Worker" )
-	WRITES( cur, "_C", VS( cur, "_Cd" ) * v[8] );
+	WRITES( cur, "_C", VS( cur, "_Cd" ) * v[9] );// effective worker consumption
 
 RESULT( v[0] )
 
@@ -128,10 +157,10 @@ double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "pK0" );
 												// minimum wealth in sector 2
 double f2min = V( "f2min" );					// min market share in sector 2
 double n2 = V( "n2" );							// market participation period
-double omicron = VS( PARENT, "omicron" );		// entry sensitivity to mkt cond
-double stick = VS( PARENT, "stick" );			// stickiness in number of firms
-double x2inf = VS( PARENT, "x2inf" );			// entry lower distrib. support
-double x2sup = VS( PARENT, "x2sup" );			// entry upper distrib. support
+double omicron = VS( COUNTRL1, "omicron" );		// entry sensitivity to mkt cond
+double stick = VS( COUNTRL1, "stick" );			// stickiness in number of firms
+double x2inf = VS( COUNTRL1, "x2inf" );			// entry lower distrib. support
+double x2sup = VS( COUNTRL1, "x2sup" );			// entry upper distrib. support
 int F2 = V( "F2" );								// current number of firms
 int F20 = V( "F20" );							// initial number of firms
 int F2max = V( "F2max" );						// max firms in sector 2
@@ -244,19 +273,19 @@ Updates '_hires2'
 
 VS( CAPSECL1, "hires1" );						// ensure sector 1 is done
 
-i = VS( PARENT, "flagHeterWage" );				// heterogeneous wages flag
+i = VS( COUNTRL1, "flagHeterWage" );			// heterogeneous wages flag
 
 // organize applications to the selected hiring order
 CYCLE( cur, "Firm2" )
 {
-	j = VS( cur, "_postChg" ) ? VS( PARENT, "flagWageOfferChg" ) :
-								VS( PARENT, "flagWageOffer" );
+	j = VS( cur, "_postChg" ) ? VS( COUNTRL1, "flagWageOfferChg" ) :
+								VS( COUNTRL1, "flagWageOffer" );
 
 	if ( i == 0 || j == 0 )						// avoid re-sorting the applics.
 	{
 		// sort firm's candidate list according to the defined strategy
-		k = VS( cur, "_postChg" ) ? VS( PARENT, "flagHireOrder2Chg" ) :
-									VS( PARENT, "flagHireOrder2" );
+		k = VS( cur, "_postChg" ) ? VS( COUNTRL1, "flagHireOrder2Chg" ) :
+									VS( COUNTRL1, "flagHireOrder2" );
 		order_applications( k, & V_EXTS( cur, firm2E, appl ) );
 	}
 
@@ -264,7 +293,7 @@ CYCLE( cur, "Firm2" )
 }
 
 v[0] = 0;
-if ( VS( PARENT, "flagEduc" ) > 0 )				// education enabled?
+if ( VS( COUNTRL1, "flagEduc" ) > 0 )			// education enabled?
 {
 	v[0] += hire_workers( var, THIS, 3 );		// hire upper categories workers
 	v[0] += hire_workers( var, THIS, 2 );
@@ -289,7 +318,7 @@ Also updates the map of vintage productivity and skill
 h = T0( VL( "oldVint", 1 ) );					// time of oldest vintage
 v[1] = VS( LABSUPL1, "Lscale" );				// workers to objects ratio
 
-vintMapT *vint = & EXTS( PARENT, countryE ).vintProd;// vintage map
+vintMapT *vint = & EXTS( COUNTRL1, countryE ).vintProd;// vintage map
 vintMapT::iterator itm;
 
 // remove unused vintages from the map
@@ -315,8 +344,8 @@ CYCLES( LABSUPL1, cur, "Worker" )				// scan all workers
 	{
 		i = VS( PARENTS( cur1 ), "__IDvint" );	// vintage ID
 		v[2] = VLS( cur, "_sV", 1 ) * v[1];		// last skills (weighted)
-		EXTS( PARENT, countryE ).vintProd[ i ].sVavg += v[2];
-		EXTS( PARENT, countryE ).vintProd[ i ].workers += v[1];
+		EXTS( COUNTRL1, countryE ).vintProd[ i ].sVavg += v[2];
+		EXTS( COUNTRL1, countryE ).vintProd[ i ].workers += v[1];
 		v[0] += v[2];
 		v[2] += v[1];
 	}
@@ -333,7 +362,7 @@ for( itm = vint->begin( ); itm != vint->end( ); ++itm )
 		itm->second.sVavg = itm->second.sVp;
 }
 
-RESULT( v[2] > 0 ? v[0] / v[2] : 0 )
+RESULT( v[2] > 0 ? v[0] / v[2] : INISKILL )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -378,18 +407,27 @@ V( "f2rescale" );								// ensure m.s. computed/rescaled
 RESULT( WHTAVE( "_p2", "_f2" ) )
 
 
-EQUATION( "D2d" )
-/*
-Desired demand for firms in consumption-good sector
-*/
-RESULT( VS( PARENT, "Cd" ) / V( "CPI" ) )
-
-
 EQUATION( "D2e" )
 /*
-Demand expectation of firms in consumer-good sector
+Total demand expectation (in product units) of firms in consumer-good sector
 */
 RESULT( SUM( "_D2e" ) )
+
+
+EQUATION( "D2lD" )
+/*
+Desired local demand (in product units) for firms in consumption-good sector
+*/
+RESULT( VS( COUNTRL1, "Cd" ) / V( "CPI" ) )
+
+
+EQUATION( "D2xD" )
+/*
+Desired export demand (in product units) for firms in in consumption-good sector
+*/
+VS( WORLDL1, "XcW" );							// ensure import/export done
+RESULT( VS( COUNTRL1, "XcD" ) * ( 1 - VS( WORLDL1, "trMCavgW" ) ) *
+								( 1 - V( "trX2" ) ) / V( "CPI" ) )
 
 
 EQUATION( "Deb2" )
@@ -415,7 +453,7 @@ V( "CI" );										// ensure cancellations acct'd
 RESULT( SUM( "_EI" ) )
 
 
-EQUATION( "Eavg" )
+EQUATION( "E2avg" )
 /*
 Weighted average competitiveness of firms in consumption-good sector
 */
@@ -423,7 +461,7 @@ Weighted average competitiveness of firms in consumption-good sector
 v[0] = 0;
 CYCLE( cur, "Firm2" )
 	if ( VS( cur, "_life2cycle" ) > 0 )			// consider only non-entrants
-		v[0] += VS( cur, "_E" ) * VLS( cur, "_f2", 1 );
+		v[0] += VS( cur, "_E2" ) * VLS( cur, "_f2", 1 );
 												// compute weighted average
 RESULT( v[0] )
 
@@ -440,13 +478,6 @@ EQUATION( "F2" )
 Number of firms in consumption-good sector
 */
 RESULT( COUNT( "Firm2" ) )
-
-
-EQUATION( "Im2" )
-/*
-Imports (machines) of firms in consumption-good sector
-*/
-RESULT( SUM( "_Im2" ) )
 
 
 EQUATION( "Id" )
@@ -556,6 +587,13 @@ Total category 3 labor demand from firms in consumption-good sector
 RESULT( SUM( "_L2d3" ) )
 
 
+EQUATION( "M2" )
+/*
+Machine imports (in domestic currency including duties) by consumption-good sector
+*/
+RESULT( SUM( "_M2" ) )
+
+
 EQUATION( "N" )
 /*
 Total inventories (real terms)
@@ -626,7 +664,28 @@ EQUATION( "S2" )
 /*
 Total sales of consumption-good sector
 */
-RESULT( SUM( "_S2" ) )
+RESULT( V( "S2l" ) + V( "S2x" ) )
+
+
+EQUATION( "S2d" )
+/*
+Total desired sales of consumption-good sector
+*/
+RESULT( SUM( "_S2d" ) )
+
+
+EQUATION( "S2l" )
+/*
+Local sales of consumption-good sector
+*/
+RESULT( SUM( "_S2l" ) )
+
+
+EQUATION( "S2x" )
+/*
+Export sales of consumption-good sector
+*/
+RESULT( SUM( "_S2x" ) )
 
 
 EQUATION( "SI" )
@@ -639,9 +698,30 @@ RESULT( SUM( "_SI" ) )
 
 EQUATION( "Tax2" )
 /*
-Total taxes paid by firms in consumption-good sector
+Taxes on profits paid by firms in consumption-good sector
 */
 RESULT( SUM( "_Tax2" ) )
+
+
+EQUATION( "TaxM2" )
+/*
+Local import duties (in domestic currency) paid by consumption-good sector
+*/
+RESULT( SUM( "_TaxM2" ) )
+
+
+EQUATION( "TaxM2f" )
+/*
+Foreign import duties (in domestic currency) paid by consumption-good sector
+*/
+RESULT( SUM( "_TaxM2f" ) )
+
+
+EQUATION( "TaxX2" )
+/*
+Local export duties (in domestic currency) paid by consumption-good sector
+*/
+RESULT( SUM( "_TaxX2" ) )
 
 
 EQUATION( "W2" )
@@ -649,6 +729,13 @@ EQUATION( "W2" )
 Total wages paid by all firms in sector 2
 */
 RESULT( SUM( "_W2" ) )
+
+
+EQUATION( "X2" )
+/*
+Exports (in domestic currency including duties) by consumption-good sector
+*/
+RESULT( SUM( "_X2" ) )
 
 
 EQUATION( "c2" )
@@ -678,7 +765,7 @@ EQUATION( "dCPIb" )
 /*
 Consumer price index inflation (change) rate
 */
-RESULT( mov_avg_bound( THIS, "CPI", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
+RESULT( mov_avg_bound( THIS, "CPI", VS( COUNTRL1, "mLim" ), VS( COUNTRL1, "mPer" ) ) )
 
 
 EQUATION( "dN" )
@@ -703,7 +790,7 @@ Two criteria: 1. minimum entry holding period
 			  2. entrants jointly acquire a certain market share
 */
 
-if ( T >= VS( PARENT, "TregChg" ) + V( "ent2HldPer" ) &&
+if ( T >= VS( COUNTRL1, "TregChg" ) + V( "ent2HldPer" ) &&
 	 V( "f2posChg" ) >= V( "f2trdChg" ) )
 {
 	v[0] = 1;									// threshold was met
@@ -943,9 +1030,9 @@ Only to be called if firm objects in sector 2 are created or destroyed
 */
 
 // clear vectors
-EXEC_EXTS( PARENT, countryE, firm2map, clear );
-EXEC_EXTS( PARENT, countryE, firm2ptr, clear );
-EXEC_EXTS( PARENT, countryE, firm2wgtd, clear );
+EXEC_EXTS( COUNTRL1, countryE, firm2map, clear );
+EXEC_EXTS( COUNTRL1, countryE, firm2ptr, clear );
+EXEC_EXTS( COUNTRL1, countryE, firm2wgtd, clear );
 
 v[1] = V( "f2min" );							// market exit threshold
 v[2] = max( 1 / VL( "F2", 1 ), 2 * v[1] );		// entrant bounded fair share
@@ -972,9 +1059,9 @@ CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 	// log transform market share
 	v[3] += v[5] = max( log( v[4] / v[1] + 1 ), 0 );
 
-	EXEC_EXTS( PARENT, countryE, firm2wgtd, push_back, v[5] );
-	EXEC_EXTS( PARENT, countryE, firm2ptr, push_back, cur );// pointer to firm
-	EXEC_EXTS( PARENT, countryE, firm2map, insert, // save in firm's map
+	EXEC_EXTS( COUNTRL1, countryE, firm2wgtd, push_back, v[5] );
+	EXEC_EXTS( COUNTRL1, countryE, firm2ptr, push_back, cur );// pointer to firm
+	EXEC_EXTS( COUNTRL1, countryE, firm2map, insert,// save in firm's map
 			   firmPairT( ( int ) VS( cur, "_ID2" ), cur ) );
 
 	++i;
@@ -983,8 +1070,8 @@ CYCLE( cur, "Firm2" )							// do for all firms in sector 2
 // rescale the transformed shares to 1 and accumulate them
 for ( v[6] = 0, j = 0; j < i; ++j )
 {
-	v[6] += V_EXTS( PARENT, countryE, firm2wgtd [ j ] ) / v[3];
-	WRITE_EXTS( PARENT, countryE, firm2wgtd[ j ], min( v[6], 1 ) );
+	v[6] += V_EXTS( COUNTRL1, countryE, firm2wgtd [ j ] ) / v[3];
+	WRITE_EXTS( COUNTRL1, countryE, firm2wgtd[ j ], min( v[6], 1 ) );
 }
 
 RESULT( i )

@@ -37,7 +37,14 @@ v[3] = VS( PARENT, "_postChg" ) ? VS( GRANDPARENT, "bChg" ) :
 
 // if new machine cost is not better in absolute terms or
 // payback period of replacing current vintage is over b
-if ( v[2] <= 0 || VS( cur, "_p1" ) / VS( GRANDPARENT, "m2" ) / v[2] > v[3] )
+v[4] = VS( cur, "_p1" );						// machine FOB price
+
+if ( GRANDPARENTS( cur ) != COUNTRL3 )			// foreign? use CIF price
+	v[4] *= ( VS( COUNTRL3, "e" ) / VS( GRANDPARENTS( cur ), "e" ) ) /
+			( ( 1 - VS( COUNTRL3, "trMK" ) ) *
+			  ( 1 - VS( PARENTS( cur ), "trX1" ) ) );
+
+if ( v[2] <= 0 || v[4] / VS( GRANDPARENT, "m2" ) / v[2] > v[3] )
 	END_EQUATION( 0 );							// nothing to scrap
 
 RESULT( V( "__nVint" ) )						// scrap if can be replaced
@@ -48,7 +55,7 @@ EQUATION( "__dLdVint" )
 Additional labor required for required utilization of vintage
 */
 
-h = VS( PARENTS( GRANDPARENT ), "flagWorkerLBU" );// worker-level learning mode
+h = VS( COUNTRL3, "flagWorkerLBU" );			// worker-level learning mode
 v[1] = V( "__Avint" ) * VS( LABSUPL3, "Lscale" );// vintage notional production
 v[2] = V( "__toUseVint" ) * VS( GRANDPARENT, "m2" );// machine required capacity
 
@@ -79,7 +86,7 @@ else
 		if ( h != 0 && h != 2 )					// learning by vintage mode?
 		{										// worker has public skills
 			i = V( "__IDvint" );
-			v[7] = V_EXTS( GRANDPARENT, countryE, vintProd[ i ].sVp );
+			v[7] = V_EXTS( COUNTRL3, countryE, vintProd[ i ].sVp );
 		}
 		else
 			v[7] = 1;							// no skill factor

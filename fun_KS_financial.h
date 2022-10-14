@@ -21,7 +21,7 @@ Sovereign bond supply (new issues) from government
 Also updates 'DepoG'
 */
 
-v[1] = VS( PARENT, "Def" );						// public deficit
+v[1] = VS( COUNTRL1, "Def" );					// public deficit
 v[2] = VL( "DepoG", 1 );						// government deposits at c.b.
 v[3] = ( VL( "BondsB", 1 ) + VL( "BondsCB", 1 ) ) / V( "thetaBonds" );
 												// bonds maturing in period
@@ -71,7 +71,7 @@ Interest rate paid by government bonds to finance public debt
 
 v[0] = CURRENT;									// last period rate
 v[1] = V( "rAdj" );								// rate adjustment step
-v[2] = VLS( PARENT, "DebY", 1 );				// public debt over GDP
+v[2] = VLS( COUNTRL1, "DebY", 1 );				// public debt over GDP
 
 v[3] = ( 1 - V( "muBonds" ) ) * V( "r" );		// bonds base rate
 
@@ -205,7 +205,8 @@ EQUATION( "IntRes" )
 /*
 International reserves (foreign cash) hold by central bank
 */
-RESULT( CURRENT + VS( PARENT, "Xnet" ) )
+RESULT( CURRENT + VS( COUNTRL1, "X" ) - VS( COUNTRL1, "M" ) +
+		VS( COUNTRL1, "TaxM" ) - VS( COUNTRL1, "TaxMf" ) )
 
 
 EQUATION( "Loans" )
@@ -284,18 +285,18 @@ choosing a bank
 */
 
 // clear vectors
-EXEC_EXTS( PARENT, countryE, bankPtr, clear );
-EXEC_EXTS( PARENT, countryE, bankWgtd, clear );
+EXEC_EXTS( COUNTRL1, countryE, bankPtr, clear );
+EXEC_EXTS( COUNTRL1, countryE, bankWgtd, clear );
 
 // add-up market share
 i = 0;											// bank index in vector
 v[0] = v[1] = 0;								// cumulative market share
 CYCLE( cur, "Bank" )
 {
-	EXEC_EXTS( PARENT, countryE, bankPtr, push_back, cur );// pointer to bank
+	EXEC_EXTS( COUNTRL1, countryE, bankPtr, push_back, cur );// pointer to bank
 
 	v[1] += v[2] = max( VS( cur, "_fD" ), 0 );
-	EXEC_EXTS( PARENT, countryE, bankWgtd, push_back, v[2] );
+	EXEC_EXTS( COUNTRL1, countryE, bankWgtd, push_back, v[2] );
 
 	++i;
 }
@@ -303,8 +304,8 @@ CYCLE( cur, "Bank" )
 // rescale the shares to 1 (just in case) and accumulate them
 for ( j = 0; j < i; ++j )
 {
-	v[0] += V_EXTS( PARENT, countryE, bankWgtd[ j ] ) / v[1];
-	WRITE_EXTS( PARENT, countryE, bankWgtd[ j ], min( v[0], 1 ) );
+	v[0] += V_EXTS( COUNTRL1, countryE, bankWgtd[ j ] ) / v[1];
+	WRITE_EXTS( COUNTRL1, countryE, bankWgtd[ j ], min( v[0], 1 ) );
 }
 
 RESULT( i )
@@ -322,7 +323,7 @@ firmLisT rank1, rank2;
 CYCLES( CAPSECL1, cur, "Firm1" )				// rank entire sector 1
 {
 	v[1] = VLS( cur, "_NW1", 1 );				// net worth
-	v[2] = VLS( cur, "_S1", 1 );				// sales
+	v[2] = VLS( cur, "_S1l", 1 ) + VLS( cur, "_S1x", 1 );// total sales
 	firmData.NWtoS = ( v[1] > 0 && v[2] > 0 ) ? v[1] / v[2] : 0;
 	firmData.firm = cur;
 	rank1.push_back( firmData );
@@ -331,7 +332,7 @@ CYCLES( CAPSECL1, cur, "Firm1" )				// rank entire sector 1
 CYCLES( CONSECL1, cur, "Firm2" )				// rank entire sector 2
 {
 	v[1] = VLS( cur, "_NW2", 1 );				// net worth
-	v[2] = VLS( cur, "_S2", 1 );				// sales
+	v[2] = VLS( cur, "_S2l", 1 ) + VLS( cur, "_S2x", 1 );// total sales
 	firmData.NWtoS = ( v[1] > 0 && v[2] > 0 ) ? v[1] / v[2] : 0;
 	firmData.firm = cur;
 	rank2.push_back( firmData );
@@ -365,7 +366,7 @@ of banks
 
 //V( "banksMaps" );								// ensure vector updated
 
-dblVecT *weight = & V_EXTS( PARENT, countryE, bankWgtd );// bank weights
+dblVecT *weight = & V_EXTS( COUNTRL1, countryE, bankWgtd );// bank weights
 
 // see which bank is in the RND position for accumulated market share
 // in practice, it draws banks with probability proportional to m.s.

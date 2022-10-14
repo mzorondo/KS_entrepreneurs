@@ -109,7 +109,10 @@ Execute the current time-step for all existing countries
 V( "init" );									// ensure initialization done
 
 CYCLE( cur, "Country" )
+{
 	VS( cur, "regChg" );						// do regulatory regime change
+	VS( cur, "e" );								// update exchange rates
+}
 
 CYCLE( cur, "Country" )
 	VS( cur, "timeStep" );
@@ -146,7 +149,7 @@ NEW_VS( v[ i++ ], CONSECL0, "Id" );				// desired investment
 
 // capital-good firms do R&D, receive orders, define machine production,
 // and labor demand for sector
-NEW_VS( v[ i++ ], CAPSECL0, "D1" );				// orders for new machines
+NEW_VS( v[ i++ ], CAPSECL0, "D1" );				// total orders for new machines
 NEW_VS( v[ i++ ], CAPSECL0, "Q1" );				// planned machine production
 NEW_VS( v[ i++ ], CAPSECL0, "L1d" );			// total desired labor
 
@@ -168,7 +171,8 @@ NEW_VS( v[ i++ ], CONSECL0, "p2avg" );			// average goods prices
 // demand is matched to supply of goods, producing inventories or forced savings
 NEW_VS( v[ i++ ], THIS, "Gcd" );				// desired public consumption
 NEW_VS( v[ i++ ], LABSUPL0, "CdW" );			// worker desired consumption
-NEW_VS( v[ i++ ], CONSECL0, "D2d" );			// desired total goods demand
+NEW_VS( v[ i++ ], CONSECL0, "D2lD" );			// desired local goods demand
+NEW_VS( v[ i++ ], CONSECL0, "D2xD" );			// desired export goods demand
 NEW_VS( v[ i++ ], CONSECL0, "D2" );				// fulfilled demand for goods
 NEW_VS( v[ i++ ], CONSECL0, "N" );				// accumulated inventories
 

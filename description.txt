@@ -4,7 +4,7 @@ Labor- and finance-augmented K+S Model (version 5.3.0)
 This version copyright by Marcelo C. Pereira.
 The original K+S code was developed by Andrea Roventini and other contributors.
 
-This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including worker behavioral consumption and savings, and dynamic autonomous government expenditure. There is no guarantee this version matches the results of original versions, due to the additions and the intrinsic differences between the programming approach from legacy versions.
+This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including worker behavioral consumption and savings, dynamic autonomous government expenditure, and international trade of consumption goods.
 
 LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaKS/LSD
 
@@ -31,11 +31,13 @@ Model description
 
 The K+S model is a general disequilibrium, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms, and banks which behave according to bounded-rational rules. The model set-up allows for the simultaneous analysis of the macro and microeconomic dynamics, including the endogenous growth paths of the productivity and the GDP, and provides details on the coupled operation of labor and financial markets. 
 
-The three-sector economy in the K+S model is composed by four populations of heterogeneous agents: workers/consumers, capital-good firms, consumption-good firms, and banks, plus the central bank and the government. 
+The three-sector economy in the K+S model is composed by four populations of heterogeneous agents: workers/consumers, capital-good firms, consumption-good firms, and banks, plus the central bank and the government. More than one country may exist.
 
-Capital-good firms invest in R&D and produce heterogeneous machine-tools whose stochastic productivity evolves endogenously over time. Consumption-good firms combine machines bought from capital-good firms and labor in order to produce a industry-homogeneous, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks which take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs, and firms hire workers according to their individual demand expectation. The central bank manages the monetary policy, imposes regulatory reserves to the banks, and bails out the failing ones. The government levies taxes on firm/bank profits and worker income, pays unemployment benefits, provides education, offers training for the unemployed, consumes goods, imposes a minimum wage, absorbs excess profits and losses from the central bank, and keeps a non-explosive public debt trajectory in the long run. 
+Capital-good firms invest in R&D and produce heterogeneous machine-tools whose stochastic productivity evolves endogenously over time. Consumption-good firms combine machines bought from capital-good firms and labor in order to produce a industry-homogeneous, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks which take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs, and firms hire workers according to their individual demand expectation. The central bank manages the monetary policy, imposes regulatory reserves to the banks, and bails out the failing ones. The government levies taxes on firm/bank profits and worker income, pays unemployment benefits, provides education, offers training for the unemployed, consumes goods, imposes a minimum wage, absorbs excess profits and losses from the central bank, and keeps a non-explosive public debt trajectory in the long run.
 
-Firms in both real sectors hold a fixed relationship with a (randomly-chosen) single bank. Banks are heterogeneous under a fixed size distribution. Banks take deposits from firms (net wealth) and workers (savings) and pay interest. On request, banks evaluate the provision of loans to firms bounded by each bank's capital and Basel-type regulatory capital-adequacy constraints. Available (limited) credit is allocated by each bank according to a pecking order whereby demanding clients are ranked by credit score. Firm limits are based on past sales performance, according to a loan-to-value ratio rule, and the score is based on clients' relative solvency index. Total credit supply by the financial sector is elastic and unconstrained by the aggregate supply side, adapting to credit demand and prudential requirements. Credit rationed firms are not able to fully accomplish their investment plans.
+Countries trade capital and consumption goods. Machine producers send brochures to potential clients worldwide, and consumption-good firms choose suppliers from the brochures received. Countries compete on the consumption-good world market, and the export shares (imperfectly) evolve based on a replicator dynamics: more (price and quality) competitive countries export more, and conversely. Exports and imports incur in (constant) transaction costs. There is no international flow of labor or finance. International prices are affected by (relative) nominal exchange rates which evolve according to countries' trade balances. Currencies are fully convertible and there is no balance of trade constraints.
+
+Firms in both real sectors hold a fixed relationship with a (randomly-chosen) single bank. Banks are heterogeneous under a fixed size distribution. Banks take deposits from firms (net wealth) and workers (savings) and pay interest. On request, banks evaluate the provision of loans to firms bounded by each bank's capital and Basel-type regulatory capital-adequacy constraints. Available (limited) credit is allocated by each bank according to a pecking order whereby demanding clients are ranked by credit score. Firm limits are based on past sales performance, according to a loan-to-value ratio rule, and the score is based on clients' relative solvency index. Total credit supply by the financial sector is elastic and unconstrained by the aggregate supply side, adapting to credit demand and prudential requirements. Credit-rationed firms are not able to fully accomplish their investment plans.
 
 The capital-good sector is the locus of endogenous innovation in the model. Capital-good firms develop new machine-embodied techniques (innovation) or imitate the ones of their (worldwide) technologically-closer competitors in order to produce and sell more productive and cheaper machinery. Innovation is "incremental", gradually increasing existing technologies' productivity both on new machine construction and usage. On demand, capital-good firms supply universal-application machine-tools to consumption-good firms in all countries, producing with labor as the only input. Firms have access to bank loans to cover their possible liquidity requirements (up to a limit). The capital-good market is characterized by imperfect information and Schumpeterian competition driven by technological innovation. Firms signal the price and productivity of machines to their current worldwide customers as well as to a subset of potential new ones, and invest a fraction of past revenues in R&D aimed at searching for better machines or copy existing ones. Prices are set using a fixed mark-up over (labor) costs of production. 
 
@@ -53,9 +55,9 @@ Workers of firms presenting above-average profits may receive a share of the pos
 
 The central bank fixes the prime interest rate using a single or dual mandate Taylor rule, depending on the policy set-up. A share of banks' deposits are held by the central bank as compulsory reserves. The interest rate structure is such that the prime rate stands between the interest rate on deposits, as the lower bound, the interest rate on bank reserves, and the rate on loans, as the upper bound. The latter are defined according to mark-down and mark-up rules on the prime, respectively. Central bank bails out the banking sector whenever the total net worth turns negative by absorbing the failed bank liabilities and injecting a fixed amount of new capital. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. As the model is stock-flow consistent: the bail-out costs correspond to an increase of government expenditure and, likely, to an increment of the public debt. As banks and workers do not repay bail-out funds, the associated expenses worsen the conditions of public finance, potentially violating the set fiscal rules, thus triggering government expenditure cuts. However, as bail-outs repeat over time, the accumulated debt must be repaid to ensure a balanced public debt growth path. Hence the target tax rate is adjusted accordingly.
 
-The government charges taxes on profits and income, provides education, pays unemployment benefits and worker training, and do procurement of goods. Education, unemployment benefits, and training are represented as transfers to workers. Goods procurement represent demand to consumption good sector. Public consumption over GDP fluctuates countercyclically around a fixed value. The government still enforces a minimum wage indexed (partly or fully) to the aggregate productivity of the economy.
+The government charges taxes on profits and income, applies duties on international trade, provides education, pays unemployment benefits and worker training, and do procurement of goods. Education, unemployment benefits, and training are represented as transfers to workers. Goods procurement represent demand to consumption good sector. Public consumption over GDP fluctuates counter-cyclically around a fixed value. The government still enforces a minimum wage indexed (partly or fully) to the aggregate productivity of the economy.
 
-The model is fully stock-and-flow consistent, at the macro (world and country), micro (sector), and individual (firm and worker) levels. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) workers income, according to the configuration. 
+The model is fully stock-and-flow consistent, at the macro (world and country), micro (sector), and individual (firm and worker) levels. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) worker-owned stock, according to the configuration. 
 
 The model supports an institutional change (shock) at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms ("post-change" vs. "pre-change" types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
 
@@ -80,6 +82,8 @@ Ten-skills-Free_entry-No_fin.lsd = worker tenure skills, no savings or public co
 Ten-skills-Free_entry-Full_fin.lsd = worker tenure skills, no savings or public consumption, quality differentiated consumption-good, full financial market (10 banks, Taylor rule monetary policy, interest structure, Basel-like bank credit limit, soft fiscal-compact rule, bonds-spread adjustment), variable number of firms, unemployed training, regulatory shock at t=200, close to configuration in 2019 paper (Fordist to Competitive FC regime transition)
 
 Ten-skills-Free_entry-Bas_fin.lsd = worker tenure skills, no savings or public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, regulatory shock at t=200 with pre/post-change firms competing, close to configuration in 2020 paper (invasion scenario)
+
+Two_ctry-Sav-Pub_cons-Bas_fin.lsd = two countries (1=small, 2=large), worker savings and tenure skills, no worker education, public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, international trade (machines and goods), regulatory shock at t=200 (Fordist to Competitive regime)
 
 Some set-ups include a regulatory shock at t=200 (parameter TregChg). In some cases, new, post-change entrant firms may compete with the existing pre-change incumbents. The parameters affected by the shock are identified by the suffix "Chg" in the names.
 
@@ -132,7 +136,8 @@ flagHireOrder1		-> flagHireOrder1Chg
 flagHireSeq			-> flagHireSeqChg
 flagIndexMinWage	-> flagIndexMinWageChg
 flagSearchMode		-> flagSearchModeChg
-flagTrade1 			-> flagTrade1Chg
+flagTradeC 			-> flagTradeCchg
+flagTradeK 			-> flagTradeKchg
 tr		-> trChg					(tax rate on profit)
 trIn	-> trInChg					(tax rate on income)
 Lambda	-> LambdaChg				(max credit multiple)
@@ -197,7 +202,12 @@ Government fiscal policy shock (parameter flagFiscalShock)
 2 = one (random) time income tax rate negative shock (length Tsh and strength ySh)
 3 = 1 plus 2
 
-Capital-good international trade and imitation (parameter flagTrade1)
+Consumption-good international trade (parameter flagTradeC)
+----------------------------------------------
+0 = no international trade of goods
+1 = international trade of goods
+
+Capital-good international trade and imitation (parameter flagTradeK)
 ----------------------------------------------
 0 = only domestic trade of machines and technological imitation
 1 = international trade of machines but only domestic technological imitation
@@ -327,18 +337,28 @@ Model parameters
 
 The model parameters control both the initial conditions applied to lagged variables as well the particular values used in the model's equations (some parameters are used only when the appropriate control flags are set):
 
+World-level parameters (object Root)
+----------------------
+chiX = replicator dynamics coefficients for exports (>0)
+delta1, delta2 = competitiveness weight of price/quality in consumption-good exports (>=0)
+f0 = minimum exports/imports share in international trade (]0,1[)
+
 Country-level parameters (object Country)
 ------------------------
 Tmt = medium-term GDP horizon in number of periods (>0)
 TregChg = regime change period (0=no change) (>=0)
 Tsh = fiscal policy shock number of periods (>0)
+chiM = replicator dynamics coefficients for imports (>0)
+fMax = maximum imports share in consumption good domestic market (]f0,1[)
 g0 = desired public consumption on GDP (>=0)
+gammaE = sensitivity of exchange rates to trade unbalance (>=0)
 mLim = absolute cap on moving-average growth calculation (>=0, 0=no limit)
 mPer = number of periods on moving-average growth calculation (>=1)
 omicron = sensitivity of entry to market conditions (liquid assets vs. debt ratio) ([0,1])
 stick = stickiness of the number of firms (return to average) (>=0)
 tr/trChg = tax rate on profits (pre/post-change) (>=0)
 trIn = tax rate on income (>=0)
+trMC, trMK = duty rates on import of consumer/capital goods ([0,1[)
 x2inf/x2sup = lower/upper support for entry draw distribution (-1<x2inf<=x2sup<1)
 ySh = fiscal policy shock as share of GDP per period (>0)
 
@@ -390,6 +410,7 @@ m1 = worker output in capital-good units per period (>0)
 mu1 = mark-up of firms in the capital-good sector (>0)
 n1 = number of periods for evaluating market share in capital-good sector (1-8)
 nu = share of revenue applied in R&D by firm in the capital-good sector (]0,1[)
+trX1 = duty rate on export of capital goods ([0,1[)
 x1inf/x1sup = lower/upper support for new machine productivity change (x1inf<x1sup)
 x5 = upper share limit for productivity improvement of capital-good entrant (>=0)
 xi = share of R&D expenses in innovation ([0,1])
@@ -422,6 +443,7 @@ m2 = machine output in consumption-good units per period (>0)
 mu20/mu20Chg = initial mark-up of firms in the consumption-good sector (pre/post-change) (>0)
 n2 = number of periods for evaluating market share in consumption-good sector (1-5)
 omega1/omega2/omega3 = competitiveness weight of price/unfilled demand/quality (>=0)
+trX2 = duty rate on export of consumption goods ([0,1[)
 u = planned utilization of machinery (]0,1])
 upsilon = sensitivity of mark-up adjustment (>0)
 

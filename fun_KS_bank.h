@@ -108,7 +108,7 @@ v[0] = V( "_Loans" ) + V( "_Res" ) + V( "_ExRes" ) + V( "_BondsB" ) -
 	   V( "_Depo" ) - V( "_LoansCB" );
 
 // government rescue bank when net worth is negative (Basel-like rule)
-if ( v[0] < 0 && VS( GRANDPARENT, "flagCreditRule" ) == 2 )
+if ( v[0] < 0 && VS( COUNTRL2, "flagCreditRule" ) == 2 )
 {
 	// use fraction of weighted average bank market to adjust net worth
 	v[1] = max( VL( "_fB", 1 ), V( "_fD" ) );	// lower bounded market share
@@ -143,7 +143,7 @@ Total credit supply provided by bank to firms.
 Negative value (-1) means unlimited credit.
 */
 
-k = VS( GRANDPARENT, "flagCreditRule" );		// credit limit & bail-out rule
+k = VS( COUNTRL2, "flagCreditRule" );			// credit limit & bail-out rule
 
 if ( k == 1 )									// deposits multiplier rule?
 	v[0] = VL( "_Depo", 1 ) / VS( PARENT, "tauB" );// 1/tauB = bank multiplier
@@ -169,7 +169,7 @@ Minimum bank total credit supply to firms in capital-good sector
 Updated in 'update_debt1' support function
 */
 
-if ( VS( GRANDPARENT, "flagCreditRule" ) > 0 )
+if ( VS( COUNTRL2, "flagCreditRule" ) > 0 )
 {
 	v[1] = VL( "_CD1b", 1 );					// credit demand from sector 1
 	v[2] = VL( "_CD2b", 1 );					// credit demand from sector 2
@@ -192,7 +192,7 @@ EQUATION( "_TC2free" )
 Maximum bank total credit supply to firms in consumption-good sector
 */
 
-if ( VS( GRANDPARENT, "flagCreditRule" ) > 0 )
+if ( VS( COUNTRL2, "flagCreditRule" ) > 0 )
 {
 	v[1] = VL( "_CD1b", 1 );					// credit demand from sector 1
 	v[2] = VL( "_CD2b", 1 );					// credit demand from sector 2
@@ -351,7 +351,7 @@ EQUATION( "_TaxB" )
 /*
 Tax paid by bank in consumption-good sector
 */
-RESULT( max( V( "_PiB" ) * VS( GRANDPARENT, "tr" ), 0 ) )
+RESULT( max( V( "_PiB" ) * VS( COUNTRL2, "tr" ), 0 ) )
 
 
 EQUATION( "_fB" )
@@ -390,7 +390,8 @@ vector < firmRank > rank1, rank2;
 CYCLE( cur, "Cli1" )							// rank sector 1 clients
 {
 	v[1] = VLS( SHOOKS( cur ), "_NW1", 1 );		// net worth
-	v[2] = VLS( SHOOKS( cur ), "_S1", 1 );		// sales
+	v[2] = VLS( SHOOKS( cur ), "_S1l", 1 ) +
+		   VLS( SHOOKS( cur ), "_S1x", 1 );		// total sales
 	firmData.NWtoS = ( v[1] > 0 && v[2] > 0 ) ? v[1] / v[2] : 0;
 	firmData.firm = SHOOKS( cur );
 	rank1.push_back( firmData );
@@ -399,7 +400,8 @@ CYCLE( cur, "Cli1" )							// rank sector 1 clients
 CYCLE( cur, "Cli2" )							// rank sector 2 clients
 {
 	v[1] = VLS( SHOOKS( cur ), "_NW2", 1 );		// net worth
-	v[2] = VLS( SHOOKS( cur ), "_S2", 1 );		// sales
+	v[2] = VLS( SHOOKS( cur ), "_S2l", 1 ) +
+		   VLS( SHOOKS( cur ), "_S2x", 1 );		// total sales
 	firmData.NWtoS = ( v[1] > 0 && v[2] > 0 ) ? v[1] / v[2] : 0;
 	firmData.firm = SHOOKS( cur );
 	rank2.push_back( firmData );

@@ -27,13 +27,13 @@ RESULT( v[1] > 0 && v[2] > 0 && v[1] / v[2] > VLS( PARENT, "Pi2rateAvg", 1 ) &&
 
 EQUATION( "_Deb2max" )
 /*
-Prudential maximum bank debt of firm in consumer-good sector
+Prudential maximum bank debt of firm in consumption-good sector
 Also updates '_CD2', '_CD2c', '_CS2'
 */
 
 // maximum debt allowed to firm, considering net worth and operating margin
-v[1] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW2", 1 ),
-									   VL( "_S2", 1 ) - VL( "_W2", 1 ) );
+v[1] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW2", 1 ),  VL( "_S2l", 1 ) +
+									   VL( "_S2x", 1 ) - VL( "_W2", 1 ) );
 
 // apply an absolute floor to maximum debt prudential limit
 v[0] = max( v[1], VS( FINSECL2, "Lambda0" ) * VLS( CAPSECL2, "PPI", 1 ) /
@@ -56,21 +56,21 @@ RESULT( max( VS( PARENT, "d2" ) * ( V( "_Pi2" ) - V( "_Tax2" ) - V( "_Bon2" ) ),
 
 EQUATION( "_D2e" )
 /*
-Adaptive demand expectation of firm in consumer-good sector
+Total demand expectation (in product units) of consumption-good firm
 */
 
 if ( V( "_life2cycle" ) < 3 )					// entrant?
 	// myopic-optimistic expectations
 	END_EQUATION( max( VL( "_D2d", 1 ), CURRENT ) );
 
-k = VS( GRANDPARENT, "flagExpect" );			// expectation form
+k = VS( COUNTRL2, "flagExpect" );				// expectation form
 j = ( k == 0 || k > 4 ) ? 1 : ( k == 1 ) ? 4 : 2;// req. number of data periods
 
 // compute the mix between fulfilled and potential demand (orders)
 v[9] = VS( PARENT, "e0" );						// animal spirits parameter
 for ( i = 1; i <= j; ++i )
 {
-	v[10] = VL( "_D2", i );
+	v[10] = VL( "_D2l", i ) + VL( "_D2x", i );
 	v[ i ] = max( ( 1 - v[9] ) * v[10] + v[9] * VL( "_D2d", i ), v[10] );
 }
 
@@ -116,21 +116,21 @@ switch ( k )
 		v[2] = max( v[2], 1 );					// floor to positive only
 
 		v[0] = ( 1 + VS( PARENT, "e7" ) * ( v[1] - v[2] ) / v[2] +
-				 VS( PARENT, "e8" ) * VLS( GRANDPARENT, "dY", 1 ) ) * v[1];
+				 VS( PARENT, "e8" ) * VLS( COUNTRL2, "dY", 1 ) ) * v[1];
 		break;
 }
 
 RESULT( v[0] )
 
 
-EQUATION( "_E" )
+EQUATION( "_E2" )
 /*
 Effective competitiveness of a firm in sector 2, considering the price,
 unfilled demand and the quality of the product for the consumer
 */
 
 if ( V( "_life2cycle" ) == 0 )
-	END_EQUATION( VLS( PARENT, "Eavg", 1 ) );	// non-producing entrant
+	END_EQUATION( VLS( PARENT, "E2avg", 1 ) );	// non-producing entrant
 
 v[1] = VS( PARENT, "p2min" );					// market parameters
 v[2] = VS( PARENT, "p2max" );
@@ -302,14 +302,14 @@ RESULT( invest( THIS, V( "_SId" ) ) )
 
 EQUATION( "_Tax2" )
 /*
-Tax paid by firm in consumption-good sector
+Tax on profits paid by firm in consumption-good sector
 Also updates '_NW2', '_Deb2', _CD2', '_CD2c', '_CS2'
 */
 
 v[1] = V( "_Pi2" );								// firm profit in period
 
 if ( v[1] > 0 )									// profits?
-	v[0] = v[1] * VS( GRANDPARENT, "tr" );		// tax to government
+	v[0] = v[1] * VS( COUNTRL2, "tr" );			// tax to government
 else
 	v[0] = 0;									// no tax on losses
 
@@ -331,7 +331,7 @@ V( "_L2" );										// ensure hiring is done
 V( "_c2" );										// ensure machines are allocated
 SUM( "__dLdVint" );								// unallocate unneeded workers
 
-h = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+h = VS( COUNTRL2, "flagWorkerLBU" );			// worker-level learning mode
 bool vint_learn = ( h != 0 && h != 2 );			// learning-by-vintage in use?
 
 // first, allocate unallocated workers to top vintages
@@ -468,14 +468,14 @@ switch( ( int ) V( "_life2cycle" ) )			// entrant firm state
 	case 2:										// 2nd-4th-period entrant
 		// replicator equation
 		v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) *
-								  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
+								  ( V( "_E2" ) / VS( PARENT, "E2avg" ) - 1 ) );
 		v[0] = max( v[0], v[1] );				// but over minimum
 		break;
 
 	case 3:										// incumbent
 		// replicator equation
 		v[0] = VL( "_f2", 1 ) * ( 1 + VS( PARENT, "chi" ) *
-								  ( V( "_E" ) / VS( PARENT, "Eavg" ) - 1 ) );
+								  ( V( "_E2" ) / VS( PARENT, "E2avg" ) - 1 ) );
 }
 
 // lower-bounded slightly below (multi-period) exit threshold
@@ -499,8 +499,8 @@ v[2] = VS( LABSUPL2, "Lscale" ) * V( "_A2" );	// prod.-adjusted module size
 v[1] = floor( v[1] / v[2] ) * v[2];				// rounded down capacity shrink
 
 // pick the appropriate firing rule
-int fRule = V( "_postChg" ) ? VS( GRANDPARENT, "flagFireRuleChg" ) :
-							  VS( GRANDPARENT, "flagFireRule" );
+int fRule = V( "_postChg" ) ? VS( COUNTRL2, "flagFireRuleChg" ) :
+							  VS( COUNTRL2, "flagFireRule" );
 switch ( fRule )
 {
 	case 0:										// never fire (exc. retirement)
@@ -587,7 +587,7 @@ Also set firm 'hook' pointers to supplier firm object
 
 VS( CAPSECL2, "inn" );							// ensure innovation is done and
 												// brochures distributed
-k = VS( GRANDPARENT, "flagTrade1" );			// international trade mode
+k = VS( COUNTRL2, "flagTradeK" );				// international trade mode
 v[1] = VS( PARENT, "m2" );						// machine modularity
 v[2] = V( "_postChg" ) ? VS( PARENT, "bChg" ) : VS( PARENT, "b" );// req payback
 v[3] = VL( "_w2avg", 1 );						// average firm wage
@@ -599,14 +599,22 @@ CYCLE( cur, "Broch" )							// use brochures to find supplier
 {
 	cur1 = PARENTS( SHOOKS( cur ) );			// pointer to supplier object
 
-	if ( k == 0 && GRANDPARENTS( cur1 ) != GRANDPARENT )// no intl trade?
+	if ( k == 0 && GRANDPARENTS( cur1 ) != COUNTRL2 )// no intl trade?
 		continue;
 
 	// compare total machine unit cost (acquisition + operation for payback period)
-	v[5] = VS( cur1, "_p1" ) / v[1] + v[2] * v[3] / VS( cur1, "_Atau" );
-	if ( v[5] < v[4] )							// best so far?
+	v[5] = VS( cur1, "_p1" );					// machine FOB price
+
+	if ( GRANDPARENTS( cur1 ) != COUNTRL2 )		// foreign? use CIF price
+		v[5] *= ( VS( COUNTRL2, "e" ) / VS( GRANDPARENTS( cur1 ), "e" ) ) /
+				( ( 1 - VS( COUNTRL2, "trMK" ) ) *
+				  ( 1 - VS( PARENTS( cur1 ), "trX1" ) ) );
+
+	v[6] = v[5] / v[1] + v[2] * v[3] / VS( cur1, "_Atau" );
+
+	if ( v[6] < v[4] )							// best so far?
 	{
-		v[4] = v[5];							// save current best supplier
+		v[4] = v[6];							// save current best supplier
 		i = VS( cur1, "_ID1" );					// supplier ID
 		cur2 = SHOOKS( cur );					// own entry on supplier list
 		cur3 = cur;								// best supplier brochure
@@ -666,10 +674,16 @@ k = VS( SHOOKS( cur ), "__tOrd" );				// time of canceled order
 
 if ( k == T && v[1] > 0 )
 {
+	cur1 = PARENTS( SHOOKS( cur ) );			// supplier firm object
 	v[2] = VS( PARENT, "m2" );					// machine output per period
 	v[3] = V( "_SI" ) / v[2];					// machines to substitute
 	v[4] = V( "_EI" ) / v[2];					// machines to expand
-	v[5] = VS( PARENTS( SHOOKS( cur ) ), "_p1" );// machine price
+	v[5] = VS( cur1, "_p1" );					// machine FOB price
+
+	if ( GRANDPARENTS( cur1 ) != COUNTRL2 )		// foreign? use CIF price
+		v[5] *= ( VS( COUNTRL2, "e" ) / VS( GRANDPARENTS( cur1 ), "e" ) ) /
+				( ( 1 - VS( COUNTRL2, "trMK" ) ) *
+				  ( 1 - VS( PARENTS( cur1 ), "trX1" ) ) );
 
 	if ( v[1] > v[3] )							// no space for substitution?
 	{
@@ -691,18 +705,18 @@ RESULT( v[0] )
 
 EQUATION( "_D2d" )
 /*
-Desired (potential) demand for firm in consumption-good sector
+Desired total demand (in product units) for firm in consumption-good sector
 */
 VS( PARENT, "CPI" );							// ensure m.s. updated
-RESULT( V( "_f2" ) * VS( PARENT, "D2d" ) )
+RESULT( V( "_f2" ) * ( VS( PARENT, "D2lD" ) + VS( PARENT, "D2xD" ) ) )
 
 
-EQUATION( "_Im2" )
+EQUATION( "_M2" )
 /*
-Imports (machines) of firm in consumption-good sector
+Machine imports (in domestic currency) of firm in consumption-good sector
 */
 
-k = VS( GRANDPARENT, "IDcnt" );					// firm country
+k = VS( COUNTRL2, "IDcnt" );					// firm country
 v[0] = V( "_Inom" );							// investment in period
 
 if ( v[0] > 0 && CNT( VS( HOOK( TOPVINT ), "__IDvint" ) ) == ( ullongT ) k )
@@ -752,6 +766,7 @@ RESULT( open_positions( THIS, 3 ) )
 EQUATION( "_K" )
 /*
 Capital employed by firm in consumption-good sector
+Also updates '_oldVint'
 */
 
 V( "_CI" );										// ensure cancel investment done
@@ -892,7 +907,7 @@ EQUATION( "_L2d2" )
 /*
 Labor category 2 demand of firm in consumption-good sector
 */
-RESULT( VS( GRANDPARENT, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
+RESULT( VS( COUNTRL2, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
 		ceil( VS( LABSUPL2, "theta2" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
@@ -900,7 +915,7 @@ EQUATION( "_L2d3" )
 /*
 Labor category 3 demand of firm in consumption-good sector
 */
-RESULT( VS( GRANDPARENT, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
+RESULT( VS( COUNTRL2, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
 		ceil( VS( LABSUPL2, "theta3" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
@@ -925,12 +940,8 @@ EQUATION( "_N" )
 /*
 Inventories (unsold output) of firm in consumption-good sector
 */
-
 VS( PARENT, "D2" );								// ensure demand is allocated
-
-v[0] = CURRENT + V( "_Q2e" ) - V( "_D2" );
-
-RESULT( ROUND( v[0], 0, 0.001 ) )				// avoid rounding errors on zero
+RESULT( ROUND( CURRENT + V( "_Q2e" ) - V( "_D2l" ) - V( "_D2x" ), 0, 0.001 ) )
 
 
 EQUATION( "_Pi2rate" )
@@ -945,7 +956,7 @@ EQUATION( "_Pi2" )
 /*
 Profit of firm (before taxes) in consumption-good sector
 */
-RESULT( V( "_S2" ) + V( "_iD2" ) - V( "_W2" ) - V( "_i2" ) )
+RESULT( V( "_S2l" ) + V( "_S2x" ) + V( "_iD2" ) - V( "_W2" ) - V( "_i2" ) )
 
 
 EQUATION( "_Q2e" )
@@ -986,12 +997,27 @@ v[1] = V( "_Q2p" );
 RESULT( v[1] > 0 ? V( "_Q2e" ) / v[1] : VLS( PARENT, "Q2u", 1 ) )
 
 
-EQUATION( "_S2" )
+EQUATION( "_S2d" )
 /*
-Sales of firm in consumption-good sector
+Desired sales of firm in consumption-good sector
+*/
+RESULT( V( "_p2" ) * ( V( "_Q2e" ) + VL( "_N", 1 ) ) )
+
+
+EQUATION( "_S2l" )
+/*
+Local sales of firm in consumption-good sector
 */
 VS( PARENT, "D2" );								// ensure demand is allocated
-RESULT( V( "_p2" ) * V( "_D2" ) )
+RESULT( V( "_p2" ) * V( "_D2l" ) )
+
+
+EQUATION( "_S2x" )
+/*
+Export sales of firm in consumption-good sector
+*/
+VS( PARENT, "D2" );								// ensure demand is allocated
+RESULT( V( "_p2" ) * V( "_D2x" ) )
 
 
 EQUATION( "_SId" )
@@ -1018,6 +1044,37 @@ v[5] = floor( v[4] / v[1] );					// machines to remove from K
 RESULT( max( v[2] - v[5], 0 ) * v[1] )
 
 
+EQUATION( "_TaxM2" )
+/*
+Local import duties (in domestic currency) paid by firm in consumption-good sector
+*/
+
+V( "_K" );										// ensure capital is deployed
+
+cur = HOOK( TOPVINT );							// last capital vintage
+
+if ( cur != NULL && VS( cur, "__tVint" ) == T )	// capital deployed in period?
+	v[0] = VS( cur, "__TaxMvint" );
+else
+	v[0] = 0;
+
+RESULT( v[0] )
+
+
+EQUATION( "_TaxM2f" )
+/*
+Foreign import duties (in domestic currency) paid by firm in consumption-good sector
+*/
+RESULT( V( "_X2" ) - V( "_S2x" ) - V( "_TaxX2" ) )
+
+
+EQUATION( "_TaxX2" )
+/*
+Local export duties (in domestic currency) paid by firm in consumption-good sector
+*/
+RESULT( V( "_S2x" ) * ( 1 / ( 1 - VS( PARENT, "trX2" ) ) - 1 ) )
+
+
 EQUATION( "_W2" )
 /*
 Total wages paid by firm in sector 2
@@ -1030,6 +1087,13 @@ CYCLE( cur, "Wrk2" )
 	v[0] += VS( SHOOKS( cur ), "_w" );			// adding wages
 
 RESULT( v[0] * VS( LABSUPL2, "Lscale" ) )		// consider labor scaling
+
+
+EQUATION( "_X2" )
+/*
+Exports (in domestic currency including duties) of firm in consumption-good sector
+*/
+RESULT( ( V( "_S2x" ) + V( "_TaxX2" ) ) / ( 1 - VS( WORLDL2, "trMCavgW" ) ) )
 
 
 EQUATION( "_c2e" )
@@ -1046,8 +1110,8 @@ EQUATION( "_dA2b" )
 Notional productivity (bounded) rate of change of firm in consumption-good sector
 Used for wages adjustment only
 */
-RESULT( mov_avg_bound( THIS, "_A2", VS( GRANDPARENT, "mLim" ),
-					   VS( GRANDPARENT, "mPer" ) ) )
+RESULT( mov_avg_bound( THIS, "_A2", VS( COUNTRL2, "mLim" ),
+					   VS( COUNTRL2, "mPer" ) ) )
 
 
 EQUATION( "_dNnom" )
@@ -1172,7 +1236,7 @@ EQUATION( "_sT2min" )
 Minimum workers tenure skills of a firm in consumption-good sector
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) <= 1 )	// no learning by tenure mode?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) <= 1 )		// no learning by tenure mode?
 	END_EQUATION( INISKILL );
 
 V( "_L2" );										// ensure hiring is done
@@ -1194,7 +1258,7 @@ EQUATION( "_s2avg" )
 Weighted average workers compound skills of a firm in consumption-good sector
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no learning ?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) == 0 )		// no learning ?
 	END_EQUATION( INISKILL );
 
 V( "_L2" );										// ensure hiring is done
@@ -1293,9 +1357,15 @@ Credit supplied to firm in consumption-good sector
 Updated in '_Deb2max', '_Q2', '_EI', '_SI', '_Tax2'
 */
 
-EQUATION_DUMMY( "_D2", "" )
+EQUATION_DUMMY( "_D2l", "" )
 /*
-Demand fulfilled by firm in consumption-good sector
+Local demand (in product units) fulfilled by firm in consumption-good sector
+Updated in 'D2'
+*/
+
+EQUATION_DUMMY( "_D2x", "" )
+/*
+Export demand (in product units) fulfilled by firm in consumption-good sector
 Updated in 'D2'
 */
 

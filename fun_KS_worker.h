@@ -38,7 +38,7 @@ Effective desired consumption (in money terms) of worker
 
 v[1] = V( "_In" ) - V( "_Tax" );				// nominal available income
 
-switch ( ( int ) VS( GRANDPARENT, "flagCons" ) )
+switch ( ( int ) VS( COUNTRL2, "flagCons" ) )
 {
 	case 0:
 	default:
@@ -73,7 +73,7 @@ EQUATION( "_CdReal" )
 Desired real consumption (in good unit terms) of worker
 */
 
-if ( VS( GRANDPARENT, "flagCons" ) < 3 )
+if ( VS( COUNTRL2, "flagCons" ) < 3 )
 	END_EQUATION( 0 );
 
 v[1] = V( "_CrefReal" );						// real consumption reference
@@ -88,7 +88,7 @@ EQUATION( "_CrefReal" )
 Real consumption reference (in good unit terms) of worker
 */
 
-if ( VS( GRANDPARENT, "flagCons" ) < 3 )
+if ( VS( COUNTRL2, "flagCons" ) < 3 )
 	END_EQUATION( 0 );
 
 v[1] = VS( PARENT, "omegaC" );					// weight of time on expectation
@@ -188,7 +188,7 @@ if ( v[3] == 0 )								// no applications to do?
 }
 
 // process specific search mode
-switch ( ( int ) VS( GRANDPARENT, "flagSearchMode" ) )
+switch ( ( int ) VS( COUNTRL2, "flagSearchMode" ) )
 {
 	case 0:										// always search
 	default:
@@ -225,7 +225,7 @@ if ( h <= 0 )
 // apply to each queue, until all are done, skipping repeated firms
 firmSeT targetFirms;							// set of target firms
 firmSeT::iterator it;							// iterator to firm set
-dblVecT *weight = & V_EXTS( GRANDPARENT, countryE, firm2wgtd );// firms weights
+dblVecT *weight = & V_EXTS( COUNTRL2, countryE, firm2wgtd );// firms weights
 i = 0;											// number of iterations limiter
 j = weight->size( );							// number of operating firms
 h = min( h, k != 2 ? j : j - 1 );				// can't look for more than all
@@ -238,7 +238,7 @@ while ( ( int ) targetFirms.size( ) < h - 1 )
 	auto itd = upper_bound( weight->begin( ), weight->end( ), RND );
 
 	// target firm pointer
-	cur1 = V_EXTS( GRANDPARENT, countryE, firm2ptr[ itd - weight->begin( ) ] );
+	cur1 = V_EXTS( COUNTRL2, countryE, firm2ptr[ itd - weight->begin( ) ] );
 
 	if ( ( k != 2 || cur1 != cur ) && cur1 != NULL )// don't submit to employer
 		targetFirms.insert( cur1 );				// add firm to targets list
@@ -258,10 +258,10 @@ applData.cat = V( "_cat" );
 applData.wrk = THIS;
 
 // block access to firm2woX from other parallel threads
-lock_guard < mutex > lock( V_EXTS( GRANDPARENT, countryE, firmApplMtx ) );
+lock_guard < mutex > lock( V_EXTS( COUNTRL2, countryE, firmApplMtx ) );
 
 // apply to sector 1 queue
-EXEC_EXTS( GRANDPARENT, countryE, firm1appl, push_back, applData );
+EXEC_EXTS( COUNTRL2, countryE, firm1appl, push_back, applData );
 
 // insert worker application in the selected firms' queues (if any)
 for( i = 1, it = targetFirms.begin( ); it != targetFirms.end( ); ++i, ++it )
@@ -276,7 +276,7 @@ EQUATION( "_edS" )
 Worker compounded education and skills effect on productivity
 */
 
-if ( VS( GRANDPARENT, "flagEduc" ) == 0 )
+if ( VS( COUNTRL2, "flagEduc" ) == 0 )
 	END_EQUATION( V( "_s" ) );
 
 v[1] = V( "_ed" );
@@ -301,7 +301,7 @@ how skills affect productivity (flagWorkerSkProd)
 */
 
 // use correct skills affecting productivity
-switch ( ( int ) VS( GRANDPARENT, "flagWorkerSkProd" ) )
+switch ( ( int ) VS( COUNTRL2, "flagWorkerSkProd" ) )
 {
 	case 0:										// skills don't affect product.
 	default:
@@ -330,7 +330,7 @@ Worker skills in last period, due to tenure learning-by-doing
 Tenure skills are >= INISKILL and unbounded
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) <= 1 )	// no learning-by-tenure mode?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) <= 1 )		// no learning-by-tenure mode?
 	END_EQUATION( INISKILL );
 
 if ( V( "_age" ) == 1 )							// just "born"?
@@ -345,7 +345,7 @@ switch ( ( int ) V( "_employed" ) )				// employment status
 			v[0] = CURRENT / ( 1 + VS( PARENT, "tauU" ) );
 		break;
 	case 1:										// sector 1
-		switch ( ( int ) VS( GRANDPARENT, "flagLearn1" ) )
+		switch ( ( int ) VS( COUNTRL2, "flagLearn1" ) )
 		{
 			case 0:
 			default:
@@ -378,7 +378,7 @@ Worker skills in last period, due to technology vintage learning-by-using
 Vintage skills are in the [0,INISKILL] range
 */
 
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+i = VS( COUNTRL2, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning-by-vintage mode?
 	END_EQUATION( INISKILL );
 
@@ -395,7 +395,7 @@ Probability of searching for job in period (individual)
 */
 
 // handle discouragement mode
-switch ( ( int ) VS( GRANDPARENT, "flagSearchDisc" ) )
+switch ( ( int ) VS( COUNTRL2, "flagSearchDisc" ) )
 {
 	case 0:										// always search
 	default:
@@ -427,7 +427,7 @@ h = V( "_employed" );							// employment situation
 if ( h == 0 )									// unemployed?
 	END_EQUATION( 0 );
 
-v[14] = VS( GRANDPARENT, "flagHeterWage" );		// heterogeneous wage mode
+v[14] = VS( COUNTRL2, "flagHeterWage" );		// heterogeneous wage mode
 
 if ( v[14] == 0 )								// homogeneous wages
 	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
@@ -440,16 +440,16 @@ if ( h == 2 )									// employed in sector 2?
 
 	if ( VS( cur, "_postChg" ) )				// employer of post-change type?
 	{
-		v[15] = VS( GRANDPARENT, "flagIndexWageChg" );// wage indexation mode
-		v[16] = VS( GRANDPARENT, "flagFireRuleChg" );// firm firing rule
+		v[15] = VS( COUNTRL2, "flagIndexWageChg" );// wage indexation mode
+		v[16] = VS( COUNTRL2, "flagFireRuleChg" );// firm firing rule
 		i = 0;									// correct assumption
 	}
 }
 
 if ( i )										// use pre-change values
 {
-	v[15] = VS( GRANDPARENT, "flagIndexWage" );	// wage indexation mode
-	v[16] = VS( GRANDPARENT, "flagFireRule" );	// firm firing rule
+	v[15] = VS( COUNTRL2, "flagIndexWage" );	// wage indexation mode
+	v[16] = VS( COUNTRL2, "flagFireRule" );		// firm firing rule
 }
 
 if ( v[15] == 0 )								// no wage adjustment?
@@ -467,7 +467,7 @@ v[3] = VS( PARENT, "psi3" );					// unemploym. adjust. parameter
 v[4] = VS( PARENT, "psi4" );					// firm prod. adjust. parameter
 v[17] = VS( FINSECL2, "piT" );					// expected inflation
 v[5] = VLS( CONSECL2, "dCPIb", 1 );				// current inflation
-v[6] = VLS( GRANDPARENT, "dAb", 1 );			// general productivity variat.
+v[6] = VLS( COUNTRL2, "dAb", 1 );				// general productivity variat.
 v[7] = VLS( PARENT, "dUeB", 1 );				// unemployment variation
 
 if ( h == 1 )									// worker in sector 1?
@@ -531,7 +531,7 @@ EQUATION( "_wR" )
 Requested/required wage to accept job offer
 */
 
-if ( VS( GRANDPARENT, "flagHeterWage" ) == 0 )	// centralized wage setting?
+if ( VS( COUNTRL2, "flagHeterWage" ) == 0 )		// centralized wage setting?
 	END_EQUATION( VS( PARENT, "wCent" ) );		// single wage centrally defined
 
 h = V( "_employed" );							// employment situation
@@ -640,8 +640,8 @@ EQUATION( "_Tax" )
 /*
 Income tax paid by worker
 */
-v[1] = VS( GRANDPARENT, "sIn" );				// ensure shock is evaluated
-RESULT( max( ( VS( GRANDPARENT, "trIn" ) - v[1] ) * V( "_In" ), 0 ) )
+v[1] = VS( COUNTRL2, "sIn" );					// ensure shock is evaluated
+RESULT( max( ( VS( COUNTRL2, "trIn" ) - v[1] ) * V( "_In" ), 0 ) )
 
 
 EQUATION( "_Te" )
@@ -671,8 +671,8 @@ EQUATION( "_dQb" )
 Notional production (bounded) rate of change of worker
 Used for wages adjustment only
 */
-RESULT( mov_avg_bound( THIS, "_Q", VS( GRANDPARENT, "mLim" ),
-					   VS( GRANDPARENT, "mPer" ) ) )
+RESULT( mov_avg_bound( THIS, "_Q", VS( COUNTRL2, "mLim" ),
+					   VS( COUNTRL2, "mPer" ) ) )
 
 
 /*============================= DUMMY EQUATIONS ==============================*/

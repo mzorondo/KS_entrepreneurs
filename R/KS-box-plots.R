@@ -140,7 +140,10 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
                      tit = "Inflation",
                      ylab = "Consumer prices index average growth rate" )
 
-    temp <- mcData[[ k ]][ TmaskStat, "Xnet", ] / mcData[[ k ]][ TmaskStat, "Y", ]
+    temp <- ( mcData[[ k ]][ TmaskStat, "Xk", ] +
+              mcData[[ k ]][ TmaskStat, "Xc", ] -
+              mcData[[ k ]][ TmaskStat, "Mk", ] -
+              mcData[[ k ]][ TmaskStat, "Mc", ] ) / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Balance of trade",
@@ -157,6 +160,12 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
     stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
                      tit = "Government expenditure",
                      ylab = "Total government expenditure over GDP" )
+
+    temp <- mcData[[ k ]][ TmaskStat, "Gc", ] / mcData[[ k ]][ TmaskStat, "Y", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Government consumption",
+                     ylab = "Total government consumption over GDP" )
 
     temp <- mcData[[ k ]][ TmaskStat, "Gtrain", ] / mcData[[ k ]][ TmaskStat, "Y", ]
     temp[ ! is.finite( temp ) ] <- NA
@@ -203,6 +212,12 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
                      tit = "Bad debt",
                      ylab = "Total bank bad debt over GDP" )
 
+    temp <- mcData[[ k ]][ TmaskStat, "Sav", ] / mcData[[ k ]][ TmaskStat, "Y", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Savings",
+                     ylab = "Worker savings over GDP" )
+
     stat <- addStat( stat, k, colMeans( mcData[[ k ]][ TmaskStat, "Bda", ],
                                         na.rm = TRUE ),
                      tit = "Financial fragility",
@@ -237,6 +252,19 @@ box_plots <- function( mcData, rec.stats, mcStat, nExp, nSize, mCnt, TmaxStat,
                                         na.rm = TRUE ),
                      tit = "Unemployment (tertiary education)",
                      ylab = "Unemployment rate for workers with tertiary education" )
+
+    temp <- ( mcData[[ k ]][ TmaskStat, "W1", ] +
+              mcData[[ k ]][ TmaskStat, "W2", ] ) / mcData[[ k ]][ TmaskStat, "Y", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Wage share",
+                     ylab = "Total wages over GDP" )
+
+    temp <- mcData[[ k ]][ TmaskStat, "In", ] / mcData[[ k ]][ TmaskStat, "Y", ]
+    temp[ ! is.finite( temp ) ] <- NA
+    stat <- addStat( stat, k, colMeans( temp, na.rm = TRUE ),
+                     tit = "Income share",
+                     ylab = "Total income over GDP" )
 
     # unemployment gap among countries
     if( mCnt && nExp > 1 ) {

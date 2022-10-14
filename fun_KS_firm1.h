@@ -26,19 +26,19 @@ double Ainn, Binn, Aimi, Bimi, cImi, cInn, c2avg, g, pImi, pInn, p1avg;
 double Atau = CURRENT;							// previous period productivity
 double Btau = VL( "_Btau", 1 );
 double b = VS( CONSECL2, "b" );					// payback period
+double e = VLS( COUNTRL2, "e", 1 );				// exchange rate
 double m1 = VS( PARENT, "m1" );					// modularity in sector 1
 double m2 = VS( CONSECL2, "m2" );				// machine modularity in sector 2
 double mu1 = VS( PARENT, "mu1" );				// mark-up in sector 1
 double pTau = VL( "_p1", 1 );					// current price w/ exist. tech.
 double w1avg = VLS( PARENT, "w1avg", 1 );		// current domestic wage in s. 1
 double xi = VS( PARENT, "xi" );					// share of R&D for innovation
-int flagEduc = VS( GRANDPARENT, "flagEduc" );	// worker education setting
-int flagTrade1 = VS( GRANDPARENT, "flagTrade1" );// international trade setting
+int flagEduc = VS( COUNTRL2, "flagEduc" );		// worker education setting
+int flagTradeK = VS( COUNTRL2, "flagTradeK" );	// international trade setting
 
-double w2avg = flagTrade1 > 1 ? VLS( WORLDL2, "wCavgW", 1 ) :
-								VLS( CONSECL2, "w2avg", 1 );// avg. wage in s. 2
-
-double cTau = w2avg / Atau;					// cur. op. cost. w/ exist. tech.
+double w2avg = flagTradeK > 1 ? VLS( WORLDL2, "wCavgW", 1 ) * e :
+								VLS( CONSECL2, "w2avg", 1 );// client wage ref.
+double cTau = w2avg / Atau;						// cur. op. cost. w/ exist. tech.
 cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
 
 // normalized workers on R&D of the firm
@@ -76,10 +76,10 @@ v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * g * ( 1 - xi ) * L1rdN );
 
 if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 {
-	if ( flagTrade1 > 1 )						// international imitation?
+	if ( flagTradeK > 1 )						// international imitation?
 	{
-		c2avg = VLS( WORLDL2, "cCw", 1 );		// world machine operating cost
-		p1avg = VLS( WORLDL2, "pKavgW", 1 );	// average world machine price
+		c2avg = VLS( WORLDL2, "cCw", 1 ) * e;	// world machine operating cost
+		p1avg = VLS( WORLDL2, "pKavgW", 1 ) * e;// average world machine price
 		k = VS( WORLDL2, "FkW" );				// number of s.1 firms worldwide
 	}
 	else
@@ -95,7 +95,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	// look for firms in the capital sector of all countries
 	v[3] = i = 0;								// inverse distance/firm accum.
 	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
-		if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
+		if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
 			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 			{
 				if ( cur == THIS )
@@ -118,7 +118,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	{
 		v[5] = i = 0;							// probabilities/firm accum.
 		CYCLES( WORLDL2, cur1, "Country" )		// 2nd run: cumulative imi. prob.
-			if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
+			if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
 			{
 				CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 				{
@@ -136,7 +136,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 		{
 			h = 0;
 			CYCLES( WORLDL2, cur1, "Country" )	// 3rd run: find drawn country
-				if ( flagTrade1 > 1 || cur1 == GRANDPARENT )// consider country?
+				if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
 					if ( j < firmEnd[ ++h ] )	// firm in this country?
 					{
 						cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",
@@ -190,17 +190,17 @@ WRITE( "_imi", v[7] );
 // add entry to the map of vintage productivity and skill
 i = V( "_ID1" );								// firm ID
 j = VNT( T, i );								// vintage ID
-h = VS( GRANDPARENT, "flagWorkerLBU" );			// learning mode
+h = VS( COUNTRL2, "flagWorkerLBU" );			// learning mode
 if ( h == 0 || h == 2 )							// no learning by using
 	v[8] = 1;									// maximum skills
 else
 	v[8] = VS( PARENT, "sigma" );
 
 // block access to vintProd from other parallel threads
-lock_guard < mutex > lock( V_EXTS( GRANDPARENT, countryE, vintProdMtx ) );
+lock_guard < mutex > lock( V_EXTS( COUNTRL2, countryE, vintProdMtx ) );
 
-WRITE_EXTS( GRANDPARENT, countryE, vintProd[ j ].sVp, v[8] );
-WRITE_EXTS( GRANDPARENT, countryE, vintProd[ j ].sVavg, v[8] );
+WRITE_EXTS( COUNTRL2, countryE, vintProd[ j ].sVp, v[8] );
+WRITE_EXTS( COUNTRL2, countryE, vintProd[ j ].sVavg, v[8] );
 
 RESULT( Atau )
 
@@ -212,8 +212,8 @@ Also updates '_CD1', '_CD1c', '_CS1'
 */
 
 // maximum debt allowed to firm, considering net worth and operating margin
-v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW1", 1 ),
-									   VL( "_S1", 1 ) - VL( "_W1", 1 ) );
+v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW1", 1 ), VL( "_S1l", 1 ) +
+									   VL( "_S1x", 1 ) - VL( "_W1", 1 ) );
 
 // apply an absolute floor to maximum debt prudential limit
 v[0] = max( v[5], VS( FINSECL2, "Lambda0" ) * VLS( PARENT, "PPI", 1 ) /
@@ -241,11 +241,11 @@ Also creates the client-supplier connecting objects.
 
 firmMapT firms, *firmsC;						// firm lists (world/country)
 
-i = VS( GRANDPARENT, "flagTrade1" );			// international trade mode
+i = VS( COUNTRL2, "flagTradeK" );				// international trade mode
 v[1] = 0;										// world number sector 1 firms
 
-CYCLES( PARENTS( GRANDPARENT ), cur, "Country" )// search all countries
-	if ( i > 0 || cur == GRANDPARENT )			// international trade?
+CYCLES( WORLDL2, cur, "Country" )				// search all countries
+	if ( i > 0 || cur == COUNTRL2 )				// international trade?
 	{
 		v[1] += VS( V_EXTS( cur, countryE, capSec ), "F1" );// country s.1 firm #
 		firmsC = & V_EXTS( cur, countryE, firm2map );// country's s.2 firms
@@ -289,7 +289,7 @@ Planed production for a firm in capital-good sector
 Also updates '_NW1', '_NW1p', '_Deb1', '_CD1', '_CD1c', '_CS1'
 */
 
-v[1] = V( "_D1" );								// potential production (orders)
+v[1] = V( "_D1l" ) + V( "_D1x" );				// potential production (orders)
 v[2] = V( "_CS1a" );							// available credit supply
 v[3] = VL( "_NW1", 1 );							// net worth (cash available)
 v[4] = V( "_c1" );								// unit cost
@@ -314,7 +314,7 @@ else
 	}
 	else										// credit constrained firm
 	{
-		// produce as much as the available finance allows, positive but up to D1
+		// produce as much as the available finance allows, positive up to demand
 		v[0] = min( max( floor( ( v[3] + v[2] - v[6] ) / v[4] ), 0 ), v[1] );
 		v[10] = v[7] - v[3];					// desired credit
 
@@ -370,7 +370,7 @@ EQUATION( "_RD" )
 R&D expenditure of firm in capital-good sector
 */
 
-v[1] = VL( "_S1", 1 );							// sales in previous period
+v[1] = VL( "_S1l", 1 ) + VL( "_S1x", 1 );		// sales in previous period
 v[2] = VS( PARENT, "nu" );						// R&D share of sales
 
 if ( v[1] > 0 )
@@ -385,14 +385,14 @@ RESULT( max( v[0], VLS( PARENT, "w1avg", 1 ) ) )
 
 EQUATION( "_Tax1" )
 /*
-Total tax paid by firm in capital-good sector
+Tax on profits paid by firm in capital-good sector
 Also updates '_NW1', '_Deb1', '_CD1', '_CD1c', '_CS1'
 */
 
 v[1] = V( "_Pi1" );								// firm profit in period
 
 if ( v[1] > 0 )									// profits?
-	v[0] = v[1] * VS( GRANDPARENT, "tr" );		// tax to government
+	v[0] = v[1] * VS( COUNTRL2, "tr" );			// tax to government
 else
 	v[0] = 0;									// no tax on losses
 
@@ -417,15 +417,38 @@ Number of buying clients for firm in capital-good sector
 RESULT( COUNT_CND( "Cli", "__tOrd", "==", T ) )
 
 
-EQUATION( "_D1" )
+EQUATION( "_D1l" )
 /*
-Potential demand (orders) received by a firm in capital-good sector
+Local demand orders (in product units) received by firm in capital-good sector
 */
 
-CYCLES( WORLDL2, cur, "Country" )				// in all countries
-	VS( V_EXTS( cur, countryE, conSec ), "Id" );// make sure all orders are sent
+VS( CONSECL2, "Id" );							// ensure all orders are sent
 
-RESULT( SUM_CND( "__nOrd", "__tOrd", "==", T ) )
+v[0] = 0;
+CYCLE( cur, "Cli" )
+	if ( GRANDPARENTS( PARENTS( SHOOKS( cur ) ) ) == COUNTRL2 )// local client?
+		if ( VS( cur, "__tOrd" ) == T )
+			v[0] += VS( cur, "__nOrd" );		// received orders this period
+
+RESULT( v[0] )
+
+
+EQUATION( "_D1x" )
+/*
+Export demand orders (in product units) received by firm in capital-good sector
+*/
+
+CYCLES( WORLDL2, cur, "Country" )				// in all foreign countries
+	if ( cur != COUNTRL2 )
+		SUMS( cur, "Id" );						// ensure country orders sent
+
+v[0] = 0;
+CYCLE( cur, "Cli" )
+	if ( GRANDPARENTS( PARENTS( SHOOKS( cur ) ) ) != COUNTRL2 )// foreign client?
+		if ( VS( cur, "__tOrd" ) == T )
+			v[0] += VS( cur, "__nOrd" );		// received orders this period
+
+RESULT( v[0] )
 
 
 EQUATION( "_HC" )
@@ -476,7 +499,7 @@ EQUATION( "_Pi1" )
 /*
 Profit (before taxes) of firm in capital-good sector
 */
-RESULT( V( "_S1" ) + V( "_iD1" ) - V( "_W1" ) - V( "_i1" ) )
+RESULT( V( "_S1l" ) + V( "_S1x" ) + V( "_iD1" ) - V( "_W1" ) - V( "_i1" ) )
 
 
 EQUATION( "_Q1e" )
@@ -511,11 +534,60 @@ CYCLE( cur, "Cli" )
 RESULT( max( v[0], 0 ) )						// avoid negative in part. cases
 
 
-EQUATION( "_S1" )
+EQUATION( "_S1l" )
 /*
-Sales of firm in capital-good sector
+Local sales of firm in capital-good sector
 */
-RESULT( V( "_p1" ) * V( "_Q1e" ) )
+
+V( "_Q1e" );									// ensure machines are delivered
+
+v[0] = 0;
+CYCLE( cur, "Cli" )
+	if ( GRANDPARENTS( PARENTS( SHOOKS( cur ) ) ) == COUNTRL2 )// local client?
+	{
+		VS( PARENTS( SHOOKS( cur ) ), "_K" );	// ensure machines are accounted
+
+		if ( VS( cur, "__tOrd" ) == T )
+			v[0] += VS( cur, "__nOrd" ) - VS( cur, "__nCan" );// deliv'd orders
+	}
+
+RESULT( V( "_p1" ) * v[0] )
+
+
+EQUATION( "_S1x" )
+/*
+Export sales of firm in capital-good sector
+*/
+
+V( "_Q1e" );									// ensure machines are delivered
+
+v[1] = V( "_p1" );								// machine local price
+v[2] = VS( PARENT, "trX1" );					// export duty rate
+
+v[0] = v[3] = v[4] = v[5] = 0;					// accumulators
+CYCLE( cur, "Cli" )
+	if ( GRANDPARENTS( PARENTS( SHOOKS( cur ) ) ) != COUNTRL2 )// foreign client?
+	{
+		VS( PARENTS( SHOOKS( cur ) ), "_K" );	// ensure machines are accounted
+
+		if ( VS( cur, "__tOrd" ) == T )
+		{
+			v[6] = VS( GRANDPARENTS( PARENTS( SHOOKS( cur ) ) ), "trMK" );
+												// foreign import duty rate
+			v[0] += v[7] = ( VS( cur, "__nOrd" ) - VS( cur, "__nCan" ) ) * v[1];
+												// domestic value
+			v[8] = v[7] / ( 1 - v[2] );			// value with local export duty
+			v[3] += v[8] - v[7];				// local export duty
+			v[5] += v[9] = v[8] / ( 1 - v[6] );	// value with all duties
+			v[4] += v[9] - v[8];				// foreign import duty
+		}
+	}
+
+WRITE( "_TaxX1", v[3] );
+WRITE( "_TaxM1f", v[4] );
+WRITE( "_X1", v[5] );
+
+RESULT( v[0] )
 
 
 EQUATION( "_W1" )
@@ -524,29 +596,6 @@ Total wages paid by firm in capital-good sector
 */
 VS( PARENT, "L1rd" );							// ensure labor is allocated
 RESULT( V( "_L1" ) * VS( PARENT, "w1avg" ) )
-
-
-EQUATION( "_X1" )
-/*
-Exports (machines) of firm in capital-good sector
-*/
-
-V( "_Q1e" );									// ensure machines are delivered
-
-k = VS( GRANDPARENT, "IDcnt" );					// firm country
-
-v[0] = 0;
-CYCLE( cur, "Cli" )
-{
-	VS( PARENTS( SHOOKS( cur ) ), "_K" );		// ensure machines are accounted
-
-	// look for orders in this period, from clients in different country
-	if ( VS( cur, "__tOrd" ) == T &&
-		 ID_CNT( VS( cur, "__IDc" ) ) != ( ullongT ) k )
-		v[0] += VS( cur, "__nOrd" ) - VS( cur, "__nCan" );// delivered orders
-}
-
-RESULT( V( "_p1" ) * v[0] )
 
 
 EQUATION( "_c1" )
@@ -559,7 +608,7 @@ V( "_Atau" );									// ensure innovation process ok
 
 v[1] = VLS( PARENT, "ed1avg", 1 );				// average education in sector 1
 
-if ( v[1] == 0 || VS( GRANDPARENT, "flagEduc" ) == 0 )
+if ( v[1] == 0 || VS( COUNTRL2, "flagEduc" ) == 0 )
 	v[2] = 1;
 else
 {
@@ -683,6 +732,24 @@ EQUATION_DUMMY( "_NW1p", "_Q1" )
 /*
 Provision for production of firm in capital-good sector
 Updated in '_Q1'
+*/
+
+EQUATION_DUMMY( "_TaxM1f", "_S1x" )
+/*
+Foreign import duties (in domestic currency) paid by firm in capital-good sector
+Updated in '_S1x'
+*/
+
+EQUATION_DUMMY( "_TaxX1", "_S1x" )
+/*
+Local export duties (in domestic currency) paid by firm in capital-good sector
+Updated in '_S1x'
+*/
+
+EQUATION_DUMMY( "_X1", "_S1x" )
+/*
+Exports (in domestic currency including duties) of firm in capital-good sector
+Updated in '_S1x'
 */
 
 EQUATION_DUMMY( "_imi", "" )

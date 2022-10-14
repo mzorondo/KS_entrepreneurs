@@ -32,8 +32,8 @@ EQUATION( "Ged" )
 /*
 Public expenditure on education
 */
-RESULT( VS( PARENT, "flagEduc" ) == 0 ? 0 :
-		V( "epsilonEd" ) * VLS( PARENT, "Y", 1 ) )
+RESULT( VS( COUNTRL1, "flagEduc" ) == 0 ? 0 :
+		V( "epsilonEd" ) * VLS( COUNTRL1, "Y", 1 ) )
 
 
 EQUATION( "Gtrain" )
@@ -68,7 +68,7 @@ if ( j > h )									// growing?
 	v[3] = V( "wU" );							// unemployed wage (benefit)
 	v[4] = V( "Tc" );							// contract term
 	v[5] = max( V( "Ts" ), V( "Texp" ) );		// wage or expectation memory
-	v[6] = VS( PARENT, "flagWorkerLBU" );		// learning mode
+	v[6] = VS( COUNTRL1, "flagWorkerLBU" );		// learning mode
 
 	if ( v[6] == 1 || v[6] == 3 )				// vintage skills in use?
 		v[7] = V( "sigma" );					// public vintage skills
@@ -136,7 +136,7 @@ EQUATION( "searchProb" )
 Probability of searching for job in period (global)
 */
 
-if ( VS( PARENT, "flagSearchDisc" ) == 1 )		// global discouragement mode?
+if ( VS( COUNTRL1, "flagSearchDisc" ) == 1 )	// global discouragement mode?
 {
 	v[1] = V( "kappa" );
 	v[2] = VL( "Ue", 1 );						// unemployment rate
@@ -154,14 +154,14 @@ Centralized wage imposed to all workers
 Only used if 'flagHeterWage' is set to zero
 */
 
-if ( VS( PARENT, "flagHeterWage" ) == 0 )
+if ( VS( COUNTRL1, "flagHeterWage" ) == 0 )
 {
 	v[1] = V( "psi1" );							// inflation adjust. parameter
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[4] = VS( FINSECL1, "piT" );				// target inflation
 	v[5] = VLS( CONSECL1, "dCPIb", 1 );			// current inflation
-	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
+	v[6] = VLS( COUNTRL1, "dAb", 1 );			// general productivity variat.
 	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] = CURRENT * ( 1 + v[4] + v[1] * ( v[5] - v[4] ) + v[2] * v[6] +
@@ -180,7 +180,7 @@ Minimum wage set by government policy
 */
 
 v[0] = CURRENT;									// previous period min wage
-v[4] = VS( PARENT, "flagIndexMinWage" );		// flag and weight for indexat.
+v[4] = VS( COUNTRL1, "flagIndexMinWage" );		// flag and weight for indexat.
 v[8] = V( "w0min" );							// absolute minimum
 
 if ( v[4] != 0 )								// if minimum wage is indexed
@@ -189,7 +189,7 @@ if ( v[4] != 0 )								// if minimum wage is indexed
 	v[2] = V( "psi2" );							// general prod. adjust. param.
 	v[3] = V( "psi3" );							// unemploym. adjust. parameter
 	v[5] = VLS( CONSECL1, "dCPIb", 1 );			// inflation variation
-	v[6] = VLS( PARENT, "dAb", 1 );				// general productivity variat.
+	v[6] = VLS( COUNTRL1, "dAb", 1 );			// general productivity variat.
 	v[7] = VL( "dUeB", 1 );						// unemployment variation
 
 	v[0] *= 1 + ( v[1] * v[5] + v[2] * v[6] + v[3] * v[7] ) * v[4];
@@ -202,8 +202,8 @@ EQUATION( "wU" )
 /*
 Unemployment benefit ("wage") paid by government (or minimum income otherwise)
 */
-RESULT( VS( PARENT, "flagGovExp" ) >= 2 ? V( "phi" ) * VL( "wAvg", 1 ) :
-										  V( "w0min" ) )
+RESULT( VS( COUNTRL1, "flagGovExp" ) >= 2 ? V( "phi" ) * VL( "wAvg", 1 ) :
+											V( "w0min" ) )
 
 
 /*============================ SUPPORT EQUATIONS =============================*/
@@ -226,6 +226,7 @@ EQUATION( "Cw" )
 /*
 Effective nominal consumption (in money terms) of workers
 */
+VS( CONSECL1, "D2" );							// ensure shortages allocated
 RESULT( SUM( "_C" ) * V( "Lscale" ) )
 
 
@@ -381,7 +382,7 @@ EQUATION( "dUeB" )
 Notional unemployment (bounded) rate of change
 Used for wages adjustment only
 */
-RESULT( mov_avg_bound( THIS, "Ue", VS( PARENT, "mLim" ), VS( PARENT, "mPer" ) ) )
+RESULT( mov_avg_bound( THIS, "Ue", VS( COUNTRL1, "mLim" ), VS( COUNTRL1, "mPer" ) ) )
 
 
 EQUATION( "iDw" )
@@ -403,7 +404,7 @@ Also updates:
 	sVsd: workers vintage skills standard deviation in all sectors
 */
 
-h = VS( PARENT, "flagWorkerLBU" );				// learning-by-use mode
+h = VS( COUNTRL1, "flagWorkerLBU" );			// learning-by-use mode
 if ( h == 0 )									// no worker-level learning?
 	END_EQUATION( INISKILL );
 

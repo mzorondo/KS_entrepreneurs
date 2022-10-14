@@ -100,7 +100,7 @@
 
 We build a \emph{general disequilibrium}, stock-and-flow consistent, agent-based model, populated by heterogeneous workers, firms, and banks which behave according to bounded-rational rules. More specifically, we extend the ``Schumpeter meeting Keynes'' (K+S) model \citep{dosi2010schumpeter} by (i) decentralizing and enriching the interactions among firms and workers, and (ii) adding a more sophisticated financial sector. The model set-up allows for the simultaneous analysis of the macro and microeconomic dynamics, including the endogenous growth paths of productivity and GDP.
 
-In brief, the three-sector economy in K+S model is composed by four populations of heterogeneous agents, namely, $L^S$ workers/consumers, $F_t^1$ capital-good firms, $F_t^2$ consumption-good firms, and $B$ banks, plus the central bank and the government.\footnote{Subscript $t$ stands for (discrete) time $t=1,2,...,T$. Agent-specific variables are denoted by subscript $i$, for capital-good firms, $j$, for consumption-good firms, $k$, for banks, and $\ell$, for workers.} The basic structure of the model is depicted in Figure \ref{Figure1}.
+In brief, the three-sector economy in K+S model is composed by four populations of heterogeneous agents, namely, $L^S$ workers/consumers, $F_t^1$ capital-good firms, $F_t^2$ consumption-good firms, and $B$ banks, plus the central bank and the government. More than one country may exist.\footnote{Subscript $t$ stands for (discrete) time $t=1,2,...,T$. Agent-specific variables are denoted by subscript $i$, for capital-good firms, $j$, for consumption-good firms, $k$, for banks, and $\ell$, for workers. Countries are tagged by $y$ only when required.} The basic structure of the model is depicted in Figure \ref{Figure1}.
 
 \begin{figure}[!htbp]
 	\begin{center}
@@ -139,7 +139,9 @@ In brief, the three-sector economy in K+S model is composed by four populations 
 
 Capital-good firms invest in R\&D and produce heterogeneous machine-tools whose stochastic productivity evolves endogenously over time. Consumption-good firms combine machines bought from capital-good firms and labour in order to produce a industry-homogeneous, quality-differentiated good for consumers. The banking sector is represented by a fixed number of banks which take deposits and provide interest-paying loans to finance firms' production and investment plans. Workers search for jobs, and firms hire workers according to their individual demand expectation. The central bank manages the monetary policy, imposes regulatory reserves to the banks, and bails out the failing ones. The government levies taxes on firm/bank profits and worker income, pays unemployment benefits, provides education, offers training for the unemployed, consumes goods, imposes a minimum wage, absorbs excess profits and losses from the central bank, and keeps a non-explosive public debt trajectory in the long run.
 
-Firms in both real sectors hold a fixed relationship with a (randomly-chosen) single bank. Banks are heterogeneous under a fixed size distribution. Banks take deposits from firms (net wealth) and workers (savings) and pay interest. On request, banks evaluate the provision of loans to firms bounded by each bank's capital and Basel-type regulatory capital-adequacy constraints. Available (limited) credit is allocated by each bank according to a pecking order whereby demanding clients are ranked by credit score. Firm limits are based on past sales performance, according to a loan-to-value ratio rule, and the score is based on clients' relative solvency index. Total credit supply by the financial sector is elastic and unconstrained by the aggregate supply side, adapting to credit demand and prudential requirements. Credit rationed firms are not able to fully accomplish their investment plans.
+Countries trade capital and consumption goods. Machine producers send brochures to potential clients worldwide, and consumption-good firms choose suppliers from the brochures received. Countries compete on the consumption-good world market, and the export shares (imperfectly) evolve based on a replicator dynamics: more (price and quality) competitive countries export more, and conversely. International prices are affected by (relative) nominal exchange rates which evolve according to countries' trade balances. Exports incur in (constant) transaction costs. There is no international flow of labour or finance.
+
+Firms in both real sectors hold a fixed relationship with a (randomly-chosen) single bank. Banks are heterogeneous under a fixed size distribution. Banks take deposits from firms (net wealth) and workers (savings) and pay interest. On request, banks evaluate the provision of loans to firms bounded by each bank's capital and Basel-type regulatory capital-adequacy constraints. Available (limited) credit is allocated by each bank according to a pecking order whereby demanding clients are ranked by credit score. Firm limits are based on past sales performance, according to a loan-to-value ratio rule, and the score is based on clients' relative solvency index. Total credit supply by the financial sector is elastic and unconstrained by the aggregate supply side, adapting to credit demand and prudential requirements. Credit-rationed firms are not able to fully accomplish their investment plans.
 
 The capital-good sector is the locus of endogenous innovation in the model. Capital-good firms develop new machine-embodied techniques (innovation) or imitate the ones of their (worldwide) technologically-closer competitors in order to produce and sell more productive and cheaper machinery. Innovation is ``incremental'', gradually increasing existing technologies' productivity both on new machine construction and usage. On demand, capital-good firms supply universal-application machine-tools to consumption-good firms in all countries, producing with labour as the only input. Firms have access to bank loans to cover liquidity requirements (up to a limit). The capital-good market is characterized by imperfect information and Schumpeterian competition driven by technological innovation. Firms signal the price and productivity of machines to their current worldwide customers as well to a subset of potential new ones, and invest a fraction of past revenues in R\&D aimed at searching for better machines or copy existing ones. Prices are set using a fixed mark-up over (labour) costs of production.
 
@@ -157,9 +159,9 @@ Workers of firms presenting above-average profits may receive a share of the pos
 
 The central bank fixes the prime interest rate using a single or dual mandate Taylor rule, depending on the policy set-up. A share of banks' deposits are held by the central bank as compulsory reserves. The interest rate structure is such that the prime rate stands between the interest rate on deposits, as the lower bound, the interest rate on bank reserves, and the rate on loans, as the upper bound. The latter are defined according to mark-down and mark-up rules on the prime, respectively. Central bank bails out the banking sector whenever the total net worth turns negative by absorbing the failed bank liabilities and injecting a fixed amount of new capital. When workers are also shareholders, government may be forced to bail-out them if accumulated (forced) savings get negative. As the model is stock-flow consistent: the bail-out costs correspond to an increase of government expenditure and, likely, to an increment of the public debt. As banks and workers do not repay bail-out funds, the associated expenses worsen the conditions of public finance, potentially violating the set fiscal rules, thus triggering government expenditure cuts. However, as bail-outs repeat over time, the accumulated debt must be repaid to ensure a balanced public debt growth path. Hence the target tax rate is adjusted accordingly.
 
-The government charges taxes on profits and income, provides education, pays unemployment benefits and worker training, and do procurement of goods. Education, unemployment benefits, and training are represented as transfers to workers. Goods procurement represent demand to consumption good sector. Public consumption over GDP fluctuates countercyclically around a fixed value. The government still enforces a minimum wage indexed (partly or fully) to the aggregate productivity of the economy.
+The government charges taxes on profits and income, provides education, pays unemployment benefits and worker training, and do procurement of goods. Education, unemployment benefits, and training are represented as transfers to workers. Goods procurement represent demand to consumption good sector. Public consumption over GDP fluctuates counter-cyclically around a fixed value. The government still enforces a minimum wage indexed (partly or fully) to the aggregate productivity of the economy.
 
-The model is fully stock-and-flow consistent, at the macro (world and country), micro (sector), and individual (firm and worker) levels. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) worker-owned stock, according to the configuration.
+The model is fully stock-flow consistent, at the macro (world and country), micro (sector), and individual (firm and worker) levels. Entrant firm's capital can be derived from a mix between bank debt and (shareholder) worker-owned stock, according to the configuration.
 
 The model supports an institutional change (shock) at a predefined time step. When it occurs, for a period a fraction of new firms are introduced in the market using a different configuration from the existing firms (``post-change'' vs. ``pre-change'' types). When the hold on period is over, the probability of an entrant firm to belong to one of the two groups is given by the joint market share of that group.
 
@@ -176,9 +178,9 @@ Workers desire to consume part of their income and do not take credit. Worker $\
 \end{equation}
 where $w_{\ell,t}$ is the wage paid by the employer firm, if employed, $Bon_{\ell,t}$ is worker $\ell$ bonus, if any, due by (former) employer firm from above-average profits, $Div_{\ell,t}$, the dividend accrued due to any firm ownership, $NW_{\ell,t}^{exit}$, liquidation net worth from firms exiting market, if any, $G_{\ell,t}^{trf}$ are the unemployment subsidy and other transfers from the government, if applicable, $r_t^D$ is the interest rate on deposits, $Sav_{\ell,t}^{acc}$, the worker accumulated savings (see below). See Appendix A for details on items not discussed below.
 
-Income tax is charged by the government based of a flat rate $tr_{in} \in \mathbb{R}_+$, a parameter, over all (positive) income:
+Income tax is charged by the government based of a flat rate ${tr}_{in} \in \mathbb{R}_+$, a parameter, over all (positive) income:
 \begin{equation}
-	Tax_{\ell,t} = \max{ \left( \left( 1 - tr_{in} + s_t^{in} \right) In_{\ell,t}, \quad 0 \right) }
+	Tax_{\ell,t} = \max{ \left( \left[ 1 - {tr}_{in} + s_t^{in} \right] In_{\ell,t}, \quad 0 \right) }
 \end{equation}
 $s_t^{in} \ge 0$ is a possible policy shock temporarily reducing the tax (see below). So the disposable (net) income is $In_{\ell,t} - Tax_{\ell,t}$ in currency (nominal) terms.
 
@@ -191,13 +193,13 @@ Consumer-workers real desired consumption $\hat{C}_{\ell,t}^d$ is a linear combi
 $\alpha_c, \beta_c \in [0, 1]$ are parameters regulating the importance of each element on the desired consumption, $\gamma_c \in [0, 1]$ is a parameter defining the stickiness of consumers to reduce consumption below a certain level. The expected real disposable income is calculated as:
 \begin{equation}
 	\hat{I}n_{\ell,t}^{exp} = \dfrac{ In_{\ell,t} - Tax_{\ell,t} }{ CPI_t^{exp} },
-	\qquad CPI_t^{exp} = \frac{ 1 }{ T_{exp} } \sum_{ h = 1 }^{ T_{exp} } CPI_{t-h},
+	\qquad CPI_t^{exp} = \frac{ 1 }{ T_{exp} } \sum_{ v = 1 }^{ T_{exp} } CPI_{t-v},
 \end{equation}
 where $T_{exp} \in \mathbb{N}$ is the expectation time horizon, a parameter, and $CPI_t^{exp}$ is the consumer price index expectation, computed as a moving average. The real consumption (habit) reference is computed as a power-weighted mean over the same horizon:
 \begin{equation}
-	\hat{C}_{\ell,t}^{ref} = \frac{ \sum_{ h = 1 }^{ T_{exp} } \left( \omega_c \right)^{ h - 1 } \hat{C}_{\ell,t-h}^d }{ \sum_{ h = 1 }^{ T_{exp} } \left( \omega_c \right)^{ h - 1 } },
+	\hat{C}_{\ell,t}^{ref} = \frac{ \sum_{ v = 1 }^{ T_{exp} } \left( \omega_c \right)^{ v - 1 } \hat{C}_{\ell,t-v}^d }{ \sum_{ v = 1 }^{ T_{exp} } \left( \omega_c \right)^{ v - 1 } },
 \end{equation}
-$\omega_c \in [0, 1]$ is a time-weighting parameter. Finally, nominal desired consumption, the cash allocated by consumer to buy goods, is bounded by the available liquidity (credit is not available to consumers), computed as:
+$\omega_c \in [0, 1]$ is a time-weighting parameter. Finally, nominal desired consumption, the cash allocated by consumer to buy goods, is bounded by the available liquidity (credit is unavailable to consumers), computed as:
 \begin{equation}
 	C_{\ell,t}^d = \min{ \left( \dfrac{ \hat{C}_{\ell,t}^d }{ CPI_t^{exp} }, \quad In_{\ell,t} - Tax_{\ell,t} + Sav_{\ell,t-1}^{acc} \right) }.
 \end{equation}
@@ -215,19 +217,19 @@ where $Eq_{\ell,t}^{entry}$ is the investment in new equity (entrant firms), if 
 
 \subsection{Government consumption and fiscal policy}
 
-Government decides about desired public consumption expenditure $G_t^{cd}$. The effectively fulfilled public consumption $G_t^c$ depends on the supply in the market and may be lower than $G_t^{cd}$. Public consumption is entirely used during the period (no inventories), without any transformation. See Appendix A for details on the government budget.
+Government decides about desired public consumption expenditure $G_t^{c,d}$. The effectively fulfilled public consumption $G_t^c$ depends on the supply in the market and may be lower than $G_t^{c,d}$. Public consumption is entirely used during the period (no inventories), without any transformation. See Appendix A for details on the government budget.
 
 Public demand for goods is (tentatively) procured to the consumption-good sector according to the rule:
 \begin{equation}
-	G_t^{cd} = g_0 ~ Y_t^{mt} + s_t^g, \qquad s_t^g \ge 0,
+	G_t^{c,d} = g_0 ~ Y_t^{mt} + s_t^g, \qquad s_t^g \ge 0,
 \end{equation}
-where $g_0 \in [0, 1]$ is a parameter expressing the desired public consumption $G_t^{cd}$ over (nominal) GDP $Y_t$ ratio. $Y_t^{mt}$ is the medium-term GDP log-linear trend:
+where $g_0 \in [0, 1]$ is a parameter expressing the desired public consumption $G_t^{c,d}$ over (nominal) GDP $Y_t$ ratio. $Y_t^{mt}$ is the medium-term GDP log-linear trend:
 \begin{equation}
 	\begin{gathered}
 	\log{ Y_t^{mt} } = a + b \left( T_{mt} + 1 \right),\\
-	a = \bar{y} - b \left( T_{mt} + 1 \right),
-	\qquad \bar{y} = \frac{ 1 }{ T_{mt} } \sum_{ h = 1 }^{ T_{mt} } \log{ Y_{t-h} },\\
-	b = \dfrac{ T_{mt} \left( T_{mt} + 1 \right) \bar{y} - \sum_{ h = 1 }^{ T_{mt} } h \log{ Y_{t-T_{mt}+h-1} } }{ T_{mt} \left( T_{mt} + 1 \right)^2 - \sum_{ h = 1 }^{ T_{mt} } h^2 },
+	a = \bar{Y} - b \left( T_{mt} + 1 \right),
+	\qquad \bar{Y} = \frac{ 1 }{ T_{mt} } \sum_{ v = 1 }^{ T_{mt} } \log{ Y_{t-v} },\\
+	b = \dfrac{ T_{mt} \left( T_{mt} + 1 \right) \bar{Y} - \sum_{ v = 1 }^{ T_{mt} } v \log{ Y_{t-T_{mt}+v-1} } }{ T_{mt} \left( T_{mt} + 1 \right)^2 - \sum_{ v = 1 }^{ T_{mt} } v^2 },
 	\end{gathered}
 \end{equation}
 $T_{mt} \in \mathbb{N}$ is a parameter defining the medium-term horizon.
@@ -247,12 +249,61 @@ The model also allows for a (negative) income-tax shock $s_t^{in}$ reducing the 
 \begin{equation}
 	s_t^{in} =
 	\begin{cases}
-		tr_{in} ~ \dfrac{ y_{sh} ~ Y_{t-1} }{ Tax_{t-1}^w } & \mbox{ if shock is applied in } t \\
+		{tr}_{in} ~ \dfrac{ y_{sh} ~ Y_{t-1} }{ Tax_{t-1}^w } & \mbox{ if shock is applied in } t \\
 		s_{t-1}^{in} & \mbox{ if shock was applied in } \left[ t - T_{sh} + 1, t - 1 \right] \\
 		0 & \mbox{ otherwise },
 	\end{cases}
 \end{equation}
-$tr_{in} \in [0, 1]$ is the regular income tax rate, a parameter, and $Tax_t^w$ is income tax total revenue from workers.
+${tr}_{in} \in [0, 1]$ is the regular income tax rate, a parameter, and $Tax_t^w$ is income tax total revenue from workers.
+
+\subsection{International trade}
+
+The model can be configured with multiple countries, with same structure but different
+parametrizations. Countries have their own currency and may trade machines (see Appendix A) and consumption goods.
+
+For convenience, the domestic currency exchange rate $e_{y,t}$ of each country is defined in relation to an international notional stable currency (see details below). Therefore, the nominal exchange rate between countries $y$ and $w$, the number of units of $y$'s currency to buy one unit of $w$'s money, is defined as $e_{y,t} / e_{w,t}$. So, the gross price paid by firm $j$ or consumer $\ell$ in country $y$ for buying a machine or consumption good imported from capital-good firm $i$ or consumption-good firm $j$ at country $w$, inclusive of duties and transaction costs, is:
+\begin{equation}
+	p_{j|\ell,t}^m = \dfrac{ e_{y,t} ~ p_{i|j,t} }{ e_{w,t} \left( 1 - {tr}_y^{mk|mc} \right) \left( 1 - {tr}_w^{x1|x2} \right) },
+\end{equation}
+being ${tr}_y^{mk}, {tr}_y^{mc} \in [0,1[$ country-specific parameters representing duties imposed by country $y$ on gross final prices of imported machines (superscript $mk$) or consumer products ($mc$). ${tr}_w^{x1}, {tr}_w^{x2} \in [0,1[$ are parameters modeling transaction costs and other duties on capital- ($x1$) and consumption-good ($x2$) sector exports due in country $w$. Firms get the same price $p_{i|j,t}$, in home currency, for goods sold domestically or abroad. Duties and costs are collected by the respective government of the exporting ($w$) and the importing ($y$) countries.
+
+Competition among countries for consumption-good exports takes place worldwide, and is modelled at the country level. The competitiveness $E_{y,t}^c$ of country $y$ in consumption goods is defined by a weighted combination of the normalized reference export price $p_{y,t-1}'$ and quality $q_{y,t}'$:
+\begin{equation}
+	E_{y,t}^c = \delta_1 \left( 1 - p_{y,t-1}' \right) + \delta_2 ~ q_{y,t-1}',
+\end{equation}
+where $(\delta_1, \delta_2) \in \mathbb{R}_+^2$ are parameters. Reference export price $p_{y,t} = e_{y,t} ~ \bar{p}_{y,t} ~ / \left( 1 - {tr}_y^{xc} \right)$ is computed considering the nominal exchange rate $e_{y,t}$, the weighted-average domestic price of consumption good $\bar{p}_{y,t}$, and the export barriers ${tr}_y^{xc}$. $q_{y,t}$ is the weighted-average domestic quality. All competitiveness components are log-normalized to the interval $[0.1, 0.9]$.
+
+Countries compete to supply the worldwide demand for consumption-good imports. The export share of country $y$ is directed by a replicator dynamics driven by the \emph{relative} competitiveness:
+\begin{equation}
+	f_{y,t}^{cx} = \max \left( f_{y,t-1}^{cx} \left[ 1 + \chi_x ~ \dfrac{ E_{y,t}^c - \bar{E}_t^c }{ \bar{E}_t^c } \right], ~ f_0 \right), \qquad \bar{E}_t^c = \sum_{ y } f_{y,t-1}^{cx} ~ E_{y,t},
+\end{equation}
+$\bar{E}_t^c$ is the worldwide weighted-average competitiveness, $\chi_x \in \mathbb{R}_+$ is the replication parameter, and $f_0 \in ~ ]0, 1[$ is a market-share fixed baseline. The corresponding desired exports value in domestic currency is:
+\begin{equation}
+	X_{y,t}^{c,d} = f_{y,t}^{cx} ~ \sum_{w \in \Omega} \dfrac{ e_{y,t} }{ e_{w,t} } M_{w,t}^{c,d},
+\end{equation}
+where $\Omega$ is the set of all countries in the world, and $M_{w,t}^{c,d}$ is the desired imports of country $w$.
+
+Similarly, the share of consumption-good imports in country $y$'s domestic market of is also driven by the competitiveness $E_{y,t}^c$ of its industry, modelled by a bounded quasi-replicator equation:
+\begin{equation}
+	f_{y,t}^{cm} = \min \left( \max \left( f_{y,t-1}^{cm} \left[ 1 + \chi_m \frac{ \left( 1 - {tr}_y^{mc} \right) \bar{E}_t^c - E_{y,t}^c }{ E_{y,t}^c } \right], ~ f_0 \right), ~ f_y^{max} \right), \quad f_y^{max} > f_0,
+\end{equation}
+$\chi_m \in \mathbb{R}_+$ is the replicator parameter, and $f_y^{max} \in ~ ]0, 1[$ is a maximum imports share parameter. Consequently, the desired imports value in domestic currency is:
+\begin{equation}
+	M_{y,t}^{c,d} = f_{y,t}^{cm} ~ C_{y,t}^d,
+\end{equation}
+where $C_{y,t}^d = C_{y,t}^{w,d} + G_{y,t}^{c,d}$ is the desired aggregate consumption, considering workers and government demand for consumption-goods, respectively (see Appendix A).
+
+The effective imports $M_{y,t}^c$ and exports $X_{y,t}^c$ depend on the supply and demand conditions of countries and are obtained by allocating the entire worldwide demand or supply, iteratively, but \emph{likely} not both. The process avoids \emph{simultaneous} worldwide excess demand and supply. There is no market clearing at the international level: excess demand leads to additional savings of agents, \emph{or} oversupply becomes inventories at firms. If country $y$ desired supply of consumption-goods is insufficient to match the net desired demand $C_{y,t}^d - M_{y,t}^{c,d} + X_{y,t}^{c,d}$, domestic  market has precedence (up to $C_{y,t}^d - M_{y,t}^{c,d}$) and, potentially, $M_{y,t}^c > M_{y,t}^{c,d}$ if there is excess supply abroad. Conversely, if domestic supply is in excess of net desired demand, but there is excess demand worldwide, $X_{y,t}^c > X_{y,t}^{c,d}$. Import shortages are split proportionally among countries. Exports are allocated to consumption-good firms according to the same dynamics used in the exporter country domestic market (see Appendix A).
+
+Nominal exchange rate $e_{y,t}$ of country $y$, defined as the price of a fixed international monetary standard in domestic currency terms, evolves according to the current account conditions:
+\begin{equation}
+	e_{y,t} = e_{y,t-1} \left( 1 - \gamma_y^e ~ \dfrac{ {TB}_{y,t-1} }{ e_{y,t-1} ~ Y_{t-1} } \right), \qquad Y_t = \sum_w \dfrac{ Y_{w,t} }{ e_{w,t} }
+\end{equation}
+being $\gamma_e \in \mathbb{R}$ a parameter, and $Y_t$, the world product in international monetary-standard terms, $Y_{y,t}$ is the GDP in domestic currency. ${TB}_{y,t}$ is the balance of trade or net exports of country $y$ in domestic currency:
+\begin{equation}
+	{TB}_{y,t} = X_{y,t} - M_{y,t},
+\end{equation}
+where $X_{y,t} = X_{y,t}^k + X_{y,t}^c$ are the effective exports of capital and consumption goods of country $y$, respectively, and $M_{y,t} = M_{y,t}^k + M_{y,t}^c$, the effective imports of such goods. Countries' currencies are fully convertible, so there is no foreign currency constraint for countries with a deficit on the balance of trade (${TB}_{y,t} < 0$).
 
 \bigskip
 
@@ -363,27 +414,27 @@ Imitation also follows a two-step procedure. As before, the access to imitation 
 \end{equation}
 where $c_{i,t}^2$ is the unit cost of a client firm when using the machine, and $p_{i,t}^1$ is its price. $\bar{c}_t^{2w}$ and $\bar{p}_t^{1w}$ are the respective (world) average values. They are calculated as:
 \begin{equation}
-	c_{i,t}^2 = \dfrac{ \bar{w}_t^{2w} }{ A_i^\tau },
+	c_{i,t}^2 = \dfrac{ e_{y,t} ~ \bar{w}_t^{2w} }{ A_i^\tau },
 \end{equation}
 \begin{equation}
 	p_{i,t}^1 = \dfrac{ \left( 1 + \mu_1 \right) \bar{w}_{i,t}^1 }{ m_1 B_i^\tau }.
 \end{equation}
-$A_i^\tau$ is the machine labour productivity when producing consumption-goods, and $B_i^\tau$ is the labour productivity of firm $i$ when building the machine. $\tau$ represents the best technology known by firm $i$. $\bar{w}_t^{2w}$ is the (world) average wage at the consumption sector, and $\bar{w}_{i,t}^1$ is the average wage at firm $i$. $\mu_1 \in \mathbb{R}_+$ is the mark-up, and $m_1 \in \mathbb{R}_+$, the capital productivity, both parameters.
+$A_i^\tau$ is the machine labour productivity when producing consumption-goods, and $B_i^\tau$ is the labour productivity of firm $i$ when building the machine. $\tau$ represents the best technology known by firm $i$. $\bar{w}_t^{2w}$ is the (world) average wage at the consumption sector, and $\bar{w}_{i,t}^1$ is the average wage at firm $i$. $\mu_1 \in \mathbb{R}_+$ is the mark-up, and $m_1 \in \mathbb{R}_+$, the capital productivity, both parameters. When imitating a foreign firm, all monetary values are converted to the domestic currency of the imitator firm using the exchange rate $e_{m,t} / e_{n,t}$ between countries, $e_{y,t}$ being country $y$ exchange rate to the international reference currency (see below).
 
-Once firm $i$ succeeds on imitating firm $h$, the different education expenditures between the host countries, if any, imply in distinct absorptive capacities:
+Once firm $i$ succeeds on imitating firm $v$, the different education expenditures between the host countries, if any, imply in distinct absorptive capacities:
 \begin{equation}
-	A_{i,t}^{im} = \frac{ g_i }{ g_h } A_{h,t-1},
+	A_{i,t}^{im} = \frac{ g_i }{ g_h } A_{v,t-1},
 	\label{imiProdA}
 \end{equation}
 \begin{equation}
-	B_{i,t}^{im} = \frac{ g_i }{ g_h } B_{h,t-1}.
+	B_{i,t}^{im} = \frac{ g_i }{ g_h } B_{v,t-1}.
 	\label{imiProdB}
 \end{equation}
-$(A_{i,t}^{im}, B_{i,t}^{im})$ are the productivities achieved by firm $i$ when imitating firm $h$  machines defined by $(A_{h,t-1}, B_{h,t-1})$. $( g_i, g_h )$ are the adjusted relative government expenditures $g$ of the countries where firms $i$ and $h$ are established.
+$(A_{i,t}^{im}, B_{i,t}^{im})$ are the productivities achieved by firm $i$ when imitating firm $v$  machines defined by $(A_{v,t-1}, B_{v,t-1})$. $( g_i, g_h )$ are the adjusted relative government expenditures $g$ of the countries where firms $i$ and $v$ are established.
 
 Firms accessing the second stage of the innovation or imitation process select the machine to produce using the rule:
 \begin{equation}
-	\min \left[ p_{i,t}^m + bc_{A_{i,t}^m}^m \right], \quad m = \tau, in, im,
+	\min \left( p_{i,t}^m + bc_{A_{i,t}^m}^m \right), \quad m = \tau, in, im,
 \end{equation}
 where $b \in \mathbb{R}_+$ is a payback parameter used by firms' clients (see below).
 
@@ -454,7 +505,7 @@ Replacement investment ${SI}^d_{j,t}$, to substitute a set $RS_{j,t}$ of existin
 	\end{gathered}
 	\label{scrap}
 \end{equation}
-where $p^*_{i,t}$ and $A^*_{i,t}$ are the price and the notional labour productivity upon the selected new machine from supplier $i$, among the ones known to firm $j$. $w_{j,t}$ is the average wage paid by this firm. Supplier $i$ is selected by comparing the received brochures from competing capital-good firms using the same total cost of ownership criterion. Machines over expected technical life $\eta \in \mathbb{N}$, a parameter, are also included for scrapping.
+where $p^*_{i,t}$ and $A^*_{i,t}$ are the price and the notional labour productivity upon the selected new machine from supplier $i$, among the ones known to firm $j$. $w_{j,t}$ is the average wage paid by this firm. Supplier $i$ is selected by comparing the received brochures from competing capital-good firms using the same total cost of ownership criterion. For a foreign supplier in country $w$ sending machines to country $y$, price $p^*_{i,t} = p_{i,t} ~ e_{y,t}/e_{w,t} \left( 1 + {tr}_w^{xk} \right) \left( 1 + {tr}_y^{mk} \right)$ considers price at origin country $p_{i,t}$, the exchange rate between countries $e_{y,t}/e_{w,t}$, and countries' respective export and import costs $({tr}_w^{xk}, {tr}_y^{mk}) \in \mathbb{R}_+^2$ , two parameters. Machines over expected technical life $\eta \in \mathbb{N}$, a parameter, are also included for scrapping.
 
 
 \subsection*{Labour demand, wages, and search-and-match process}
@@ -529,13 +580,13 @@ being $\psi_6 \in [0,1]$ a sharing parameter, $tr \in [0,1]$ the tax rate parame
 
 \subsection*{Competition, prices, and quality}
 
-Capital-good suppliers send brochures to clients (potentially) in all countries to advertise machines. Every period, they contact existing ${HC}_{i,t}$ (historical) clients, and a number $\gamma {HC}_{i,t}$ of new prospects. $\gamma \in \mathbb{R}_+^*$ is a fixed parameter. Consumption-good firms can choose machines only from the suppliers they know, that is, the ones from which they had previously received brochures, domestic or foreign. There are no additional costs or delays for imported machines.
+Capital-good suppliers send brochures to clients (potentially) in all countries to advertise machines. Every period, they contact existing ${HC}_{i,t}$ (historical) clients, and a number $\gamma {HC}_{i,t}$ of new prospects. $\gamma \in \mathbb{R}_+^*$ is a fixed parameter. Consumption-good firms can choose machines only from the suppliers they know, that is, the ones from which they had previously received brochures, domestic or foreign. There are no duties, additional costs or delays for imported machines.
 
 In the consumer-good sector, firm $j$ compete according to their relative competitiveness. Market share evolves following a replicator dynamics:
 \begin{equation}
-	f_{j,t} = f_{j,t-1} \left( 1 + \chi \frac{ E_{j,t} - \bar{E}_t }{ \bar{E}_t } \right), \qquad \bar{E}_t = \frac{1}{F_t^2} \sum_{j} E_{j,t} f_{j,t-1},
+	f_{j,t} = f_{j,t-1} \left( 1 + \chi \frac{ E_{j,t} - \bar{E}_t }{ \bar{E}_t } \right), \qquad \bar{E}_t = \sum_{j} E_{j,t} f_{j,t-1},
 \end{equation}
-where $\chi \in \mathbb{R}_+$ is a parameter, $F_t^2$ is the current number of firms, and $\bar{E}_t$ is the average competitiveness. Firm relative competitiveness $E_{j,t}$ is defined by the individual price $p_{j,t}'$, unfilled demand $l_{j,t}'$ and product quality $q_{j,t}'$:
+where $\chi \in \mathbb{R}_+$ is a parameter. Firm relative competitiveness $E_{j,t}$ is defined by the individual price $p_{j,t}'$, unfilled demand $l_{j,t}'$ and product quality $q_{j,t}'$:
 \begin{equation}
 	E_{j,t} = \omega_1 \left( 1 - p_{j,t-1}' \right) + \omega_2 \left( 1 - l_{j,t-1}' \right) + \omega_3 q_{j,t-1}',
 	\label{competitiveness}
@@ -558,12 +609,12 @@ with parameters $\upsilon \in \mathbb{R}_+$ and $f_{min}^2 \in \mathbb{R}_+$ (th
 
 Unfilled demand $l_{j,t}$ is the difference between actual demand $D_{j,t}$ firm $j$ gets and its effective production $Q_{j,t}$ plus existing inventories $N_{j,t}$ from past periods, if any:
 \begin{equation}
-	l_{j,t} = \max \left[ \frac{ D_{j,t} }{ p_{j,t} } - \left( Q_{j,t} + N_{j,t} \right), 0 \right].
+	l_{j,t} = \max \left( \frac{ D_{j,t} }{ p_{j,t} } - \left( Q_{j,t} + N_{j,t} \right), 0 \right).
 \end{equation}
 
 The quality of consumer-good produced by firm $j$ is determined by its average (log) skill level, considering each worker $\ell$ skills $s_{\ell,t}$:
 \begin{equation}
-	q_{j,t} = \frac{1}{L_{j,t-1}} \sum_{ \ell \in \{L_{j,t-1}\} } \log \left[ s_{\ell,t-1} \right],
+	q_{j,t} = \frac{1}{L_{j,t-1}} \sum_{ \ell \in \{L_{j,t-1}\} } \log \left( s_{\ell,t-1} \right),
 	\label{eqquality}
 \end{equation}
 being $\{L_{j,t}\}$ the set of workers employed by firm, and $L_{j,t}$ the number of workers in the set.
@@ -584,11 +635,11 @@ When profits are positive, firms must pay taxes $Tax_{i|j,t} = tr \Pi_{i|j,t}$, 
 
 Exit is independent from entry. Firms leave the market in the capital-good sector after $n_1 \in \mathbb{N}$ periods without sales, a parameter. In the consumption-good market, firm $j$ exits when market share $f_{j,t}$ goes below the parameter $f_{min}^2 \in [0, 1]$. In both cases, any residual net worth $NW_{i|j,t}^{exit}$ of the firm is returned to the bank and/or the shareholders, according to parameters $Deb_0^{1|2}$. Outstanding loans and stock not covered by residual net worth are written off (bad debt for banks, equity reduction for shareholders). In both sectors, firms also exit whenever bankrupt, defined by a negative net worth $NW_{i|j,t} < 0$. In this case, all outstanding debt and equity represent losses to the firm counterparties. Equity losses are shared by workers according to the share in the total equity $Eq_{\ell,t-1} / \sum_\ell{ Eq_{\ell,t-1} }$.
 
-Prospective firms in both sectors decide on entry based on the number $F_{t-1}^z$ ($z=1,2$) of firms in industry and the financial conditions of incumbents. The number of entrants in industry $h$ of sector $z$ is:
+Prospective firms in both sectors decide on entry based on the number $F_{t-1}^z$ ($z=k,c$) of firms in industry and the financial conditions of incumbents. The number of entrants in the capital- ($k$) or consumption-good ($c$) sector ()is:
 \begin{equation}
-	e_t^z =\max \left[ \left( o \pi_t^z + ( 1 - o ) {MA}_t^z \right) F_{t-1}^z, 0 \right], \qquad z=1,2,
+	{entry}_t^z =\max \left( \left[ o \pi_t^z + ( 1 - o ) {MA}_t^z \right] F_{t-1}^z, \quad 0 \right), \qquad z=k,c,
 \end{equation}
-being $o \in [0, 1]$ a mix parameter and $\pi_t^z$ a uniform random draw on the fixed support $[\munderbar{x}_2^z,\bar{x}_2^z]$ representing the idiosyncratic component in the entry process. The industry market attractiveness ${MA}_t^z$ is evaluated based on the dynamics of firms' balance sheets:
+being $o \in [0, 1]$ a mix parameter and $\pi_t^z$ a uniform random draw on the fixed support $[\munderbar{x}_2^z,\bar{x}_2^z]$ representing the idiosyncratic component in the entry process. Sectoral market attractiveness ${MA}_t^z$ is evaluated based on the dynamics of firms' balance sheets:
 \begin{equation}
 	{MA}_t^z = {MC}_t^z - {MC}_{t-1}^z\qquad \text{bounded to } [\munderbar{x}_2^z,\bar{x}_2^z],
 \end{equation}
@@ -611,7 +662,7 @@ being $i_{k,t}^b$ the income from loan interest, $r_t^{res}$, $r_t^{bonds}$, $r_
 
 Banks charge interest rates on loans according to the credit ranking of clients, grouped in four quartile classes $q = 1,2,3,4$. So, effective interest rate of firm $j$ in credit class $q_{j,t}$ is:
 \begin{equation}
-	r_{i|j,t}^{deb} = \left[ 1 + \left(  q_{Ij,t} - 1 \right)  k_{const} \right]   r_t^{deb},
+	r_{i|j,t}^{deb} = \left( 1 + \left[  q_{Ij,t} - 1 \right]  k_{const} \right) r_t^{deb},
 \end{equation}
 $r_{i|j,t}^{deb}$ is the base interest rate on deposits, and $k_{const} \in \mathbb{R}_+$ is a scaling parameter. Total income from loan interest of bank $k$ is computed as:
 \begin{equation}
@@ -632,9 +683,9 @@ where $\Delta Res_{k,t}$ and $\Delta Bonds_{k,t}$ are the changes on the stocks 
 
 \subsection*{Government and central bank}
 
-Government taxes firm and bank profits and worker income at fixed rates $(tr, tr_{in}) \in \mathbb{R}_+^2$, respectively:
+Government taxes firm and bank profits and worker income at fixed rates $(tr, {tr}_{in}) \in \mathbb{R}_+^2$, respectively:
 \begin{equation}
-	Tax_t = tr \left( \Pi_t^1 + \Pi_t^2 + \Pi_t^b \right) + tr_{in} ~ In_t^,
+	Tax_t = tr \left( \Pi_t^1 + \Pi_t^2 + \Pi_t^b \right) + {tr}_{in} ~ In_t^,
 \end{equation}
 where $\Pi_t^1$, $\Pi_t^2$ and $\Pi_t^b$ are the aggregate total profits of the capital-good, the consumer-good and the banking sectors, respectively, and $In_t$ is the gross income of workers. Government pays to unemployed workers a benefit $w_t^u$ which is a fraction of the current average wage $\bar{w}_{t}$:
 \begin{equation}
@@ -643,7 +694,7 @@ where $\Pi_t^1$, $\Pi_t^2$ and $\Pi_t^b$ are the aggregate total profits of the 
 where $\psi \in [0,1]$ is a parameter. The recurring total public expenditure $G_t$, composed by transfers $G_t^{trf}$, including unemployment benefits, and effective consumption $G_t^c$, and the public total deficit (surplus) are:
 \begin{equation}
 	G_t = G_t^{trf} + G_t^c,
-	\qquad G_t^{trf} = w_t^{u} \left( L^S-L^D_t \right) + G_t^{ed} + G_t^{train},
+	\qquad G_t^{trf} = w_t^u \left( L^S-L^D_t \right) + G_t^{ed} + G_t^{train},
 \end{equation}
 \begin{equation}
 	Def_t = G_t - Tax_t - \Pi_t^{cb} + G_{t-1}^{bail} + r_{t-1}^{bonds} Bonds_{t-1} - r_{t-1}^{res} Depo_{t-1}^g,
@@ -664,17 +715,15 @@ Finally, the consolidated public sector debt, if any, is updated:
 
 \subsection*{Macro closure}
 
-The effective consumption $C_t$ is bounded by the desired aggregated demand from workers $C_t^{wd}$ and government $G_t^{cd}$, and the current-price production $\widetilde{Q}^2_t$ of the consumption-good sector:
+The effective consumption $C_t$ is bounded by the desired aggregated demand from workers $C_t^{w,d}$ and government $G_t^{c,d}$, and the supply $S^c_t$ of the consumption-good sector:
 \begin{equation}
-	C_t =  \min \left( C_t^{wd} + G_t^{cd}, \quad \widetilde{Q}_t^2 \right) = C_t^w + G_t^c, \qquad \widetilde{Q}_t^2 = \sum_{j} p_{j,t} Q_{j,t},
+	C_t = \min \left( C_t^{w,d} + G_t^{c,d}, \quad S_t^2 \right) = C_t^w + G_t^c, \qquad S_t^c = \sum_{j} p_{j,t} Q_{j,t},
 \end{equation}
 where $C_t^w$ and $G_t^c$ are the effective consumption of workers and government, respectively. Consumption-good shortages are allocated proportionally among agents.
 
-When the model is configured with multiple countries, they can trade capital goods (machines) only. Countries share the same currency (no exchange rate), and there are no import tariffs. Machine exports $X_t^1$, and imports $Im_t^2$ define the country balance of trade $X_t^{net} = X_t^1 - Im_t^2$ (or net exports).
-
-The model applies the standard national account identities by the aggregation of agents' stocks and flows. The (nominal) GDP $Y_t$ is equal to the aggregate value added by firms (at current prices), that is, the sum of the aggregate production of capital- and consumption-goods, $\widetilde{Q}^1_t$ and $\widetilde{Q}^2_t$, respectively. There are no intermediate goods. $Y_t$ is also equal to the sum of the effective consumption $C_t$, the total nominal investment $\widetilde{I}_t$, the net exports $X_t^{net}$, and the change in firm's inventories at current prices $\Delta \widetilde{N}_t$:
+The model applies the standard national account identities by the aggregation of agents' stocks and flows. The (nominal) GDP $Y_t$ is equal to the aggregate value added by firms (at current prices), that is, the sum of aggregate supply of capital- and consumption-goods, $S^k_t$ and $S^c_t$, respectively. There are no intermediate goods. $Y_t$ is also equal to the sum of the effective consumption $C_t$, the total nominal investment $\widetilde{I}_t$, the net exports $X_t^{net}$, and the change in firm's inventories at current prices $\Delta \widetilde{N}_t$:
 \begin{equation}
-	\widetilde{Q}^1_t + \widetilde{Q}^2_t = Y_t = C_t + \widetilde{I}_t + X_t^{net} + \Delta \widetilde{N}_t.
+	S^k_t + S^c_t = Y_t = C_t + \widetilde{I}_t + X_t^{net} + \Delta \widetilde{N}_t.
 \end{equation}
 
 For further details, see \citet{dosi2010schumpeter}, \citet{dosi2015fiscal}, \citet{dosi2017flexibility} and \citet{fanti2022education}.
@@ -801,15 +850,36 @@ $\mu_{res}$						& Mark-down of interest on reserves to prime rate		& 0.600				&
 $\tau_b$						& Minimum bank capital adequacy rate					& 0.080				& 0.050			& 0.150			& 					& 					& 	 \\
 $\Lambda$						& Prudential limit on debt (sales multiple)				& 3					& 1				& 4				& 					& 					& 	 \\
 \midrule
+\multicolumn{2}{l}{\textbf{International trade}} \\
+$\gamma_e$						& Sensitivity of exchange rate to trade unbalance		& 0.100				& 0.020			& 0.500			& 					& 					& 	 \\
+$(\delta_1,\delta_2)$			& Country competitiveness weight for price and quality	& (1.000,1.000)		& (0.200,0.200)	& (5.000,5.000)	& (,)				& (,)				& (,) \\
+$\chi_m$ 						& Replicator dynamics coefficient for import share		& 0.010				& 0.001			& 0.01			& 					& 					& 	 \\
+$\chi_x$						& Replicator dynamics coefficient for export shares		& 0.010				& 0.001			& 0.01			& 					& 					& 	 \\
+$f_0$							& Replicator dynamics minimum import/export share 		& 0.200				& 0.050			& 0.400			& 					& 					& 	 \\
+$f_{max}$						& Replicator dynamics maximum import share				& 0.500				& 0.000			& 0.800			& 					& 					& 	 \\
+$({tr}_{mc},{tr}_{mk})$			& Duty rate on imports of consumption/capital goods		& (0.000,0.000)		& (0.000,0.000)	& (0.300,0.300)	& (,)				& (,)				& (,) \\
+$({tr}_{x1},{tr}_{x2})$			& Duty rate on exports of capital/consumption sectors	& (0.000,0.000)		& (0.000,0.000)	& (0.300,0.300)	& (,)				& (,)				& (,) \\
+\midrule
 \multicolumn{2}{l}{\textbf{Policy}} \\
 $T_{mt}$ 						& Medium-term GDP evaluation period						& 16.00				& 8.000			& 20.00			& 					& 					& 	 \\
 $T_{sh}$ 						& Fiscal policy shock period							& 20.00				& 10.00			& 40.00			& 					& 					& 	 \\
 $g_0$ 							& Target public consumption to GDP ratio				& 0.100				& 0.000			& 0.200			& 					& 					& 	 \\
 $tr$ 							& Tax rate on firm and bank profits						& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
-$tr_{in}$						& Tax rate on worker income								& 0.150				& 0.000			& 0.300			& 					& 					& 	 \\
+${tr}_{in}$						& Tax rate on worker income								& 0.150				& 0.000			& 0.300			& 					& 					& 	 \\
 $y_{sh}$ 						& Fiscal policy size per period as fraction of GDP		& 0.010				& 0.005			& 0.020			& 					& 					& 	 \\
 $\Phi_b$ 						& Bank bail-out reference as share of incumbent	wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
 $\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
+\bottomrule
+(continue...)
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+\textsc{Symbol} 				& \textsc{Description} 									& \textsc{Value}	& \textsc{Min.}	& \textsc{Max.}	& \textsc{$\mu^*$}	& \textsc{Direct}	& \textsc{Interaction} \\
 \midrule
 \multicolumn{2}{l}{\textbf{Initial conditions}} \\
 $\mu_0$							& Initial mark-up in consumption-good industries		& (0.2,0.3)			& (0.1,0.1)		& (0.5,1.0)		& 					& 					& 	 \\
@@ -876,17 +946,18 @@ $\sum$					& $0$					& $0$					& $0$						& $0$				& $0$					& $0$					& $0$				
 \newcommand{\net}{\operatorname{net}}
 \begin{tabular}{l|c|c|c|c|c|c|c|c|c|c|c}
 \toprule
-							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{Foreign firms}	& \textbf{$\sum$} \\
+							& \textbf{Workers}				& \multicolumn{2}{c|}{\textbf{Capital-good firms}}		& \multicolumn{2}{c|}{\textbf{Consumption-good firms}}	& \multicolumn{2}{c|}{\textbf{Banks}}							& \textbf{Central bank}					& \textbf{Government}				& \textbf{Foreign agents}	& \textbf{$\sum$} \\
 							& (households)					& \textit{current}				& \textit{capital}		& \textit{current}				& \textit{capital}		& \textit{current}					& \textit{capital}			&										&									&							& \\
 \hline
 \textbf{Transactions}		&								&								&						&								&						&									&							&										&									&							& \\
-Consumption					& $-C_t^w$						& 								&						& $+S^2_t$						&						&									&							&										& $-G_t^c$							&							& $0$ \\
-Investment					&								& $+S^{1,d}_t$					&						&								& $-I^{nom,d}_t$		&									&							&										&									&							& $0$ \\
+Consumption					& $-C_t^{w,l}$					& 								&						& $+S^{2,l}_t$					&						&									&							&										& $-G_t^c$							&							& $0$ \\
+Investment					&								& $+S^{1,l}_t$					&						&								& $-I^{nom,l}_t$		&									&							&										&									&							& $0$ \\
+Trade, imports				& $-M^c_t$						& 								&						&								& $-M^k_t$				&									&							&										&									& $+X^f_t$					& $0$ \\
+Trade, exports				&								& $+X^k_t$						&						& $+X^c_t$						&						&									&							&										&									& $-M^f_t$					& $0$ \\
 Government transfers		& $+G_t^{trf}$					&								&						&								&						&									&							&										& $-G_t^{trf}$						&							& $0$ \\
 Wages						& $+W_t$						& $-W^1_t$						&						& $-W^2_t$						&						&									&							&										&									&							& $0$ \\
-Taxes						& $-Tax^w_t$					& $-Tax^1_t$					&						& $-Tax^2_t$					&						& $-Tax^b_t$						&							&										& $+Tax_t$							&							& $0$ \\
-Trade, imports				&								& 								&						&								& $-Im^2_t$				&									&							&										&									& $+X^{1,f}_t$				& $0$ \\
-Trade, exports				&								& $+X^1_t$						&						&								&						&									&							&										&									& $-Im^{2,f}_t$				& $0$ \\
+Taxes, local gov.			& $-Tax^w_t$					& $-Tax^1_t, -Tax^{x1}_t$		&						& $-Tax^2_t, -Tax^{x2}_t$		&						& $-Tax^b_t$						&							&										& $+Tax_t$							& $-Tax^m_t$				& $0$ \\
+Taxes, foreign gov.			&								& $-Tax^{m1,f}_t$				&						& $-Tax^{m2,f}_t$				&						&									&							&										&									& $+Tax^{m,f}_t$			& $0$ \\
 Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									&							& $0$ \\
 Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						&							& $0$ \\
 Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&									&							& $0$ \\
@@ -917,8 +988,8 @@ $\sum$						& $0$							& $0$							& $0$					& $0$							& $0$					& $0$							
 \bottomrule
 \end{tabular}%
 \caption{Stock-flow consistency: transaction-flow matrix for a single country.\\
-To ensure consistency for the world, if $C$ is the number of countries, \enspace $\sum \Delta IntRes^c_t = 0$, \enspace $c = 1, 2, ..., C$.\\
-$\Delta X_t = X_t - X_{t-1}$, \quad $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$, \quad $S^{1,d}_t = S^1_t - X^1_t$, \quad $I^{nom,d}_t = I^{nom}_t - Im^2_t$.}
+To ensure consistency for the world, if $N$ is the number of countries, \enspace $\sum_{y=1}^N \Delta IntRes_{y,t} = 0$.\\
+$\Delta X_t = X_t - X_{t-1}$, \quad $\net \Pi^z_t = \Pi^z_t - Tax^z_t, z = 1, 2, b$, \quad $C_t^{w,l} = C_t^w - M^c_t$, \quad $I^{nom,l}_t = I^{nom}_t - M^k_t$.}
 \label{tab:SFC2-0.2}
 \end{table}
 \end{landscape}

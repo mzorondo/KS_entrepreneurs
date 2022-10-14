@@ -92,6 +92,7 @@ struct firm2E									// extensions to Firm2 object
 #define INIPROD		1					// initial notional machine productivity
 #define INIWAGE		1					// initial notional wage (category 1)
 #define INISKILL	1					// initial notional worker skills
+#define INIEXCH		1					// initial notional exchange rate
 
 
 /*========================= HOOK-RELATED DEFINITIONS =========================*/
@@ -117,6 +118,10 @@ struct firm2E									// extensions to Firm2 object
 #define WORLDL0 PARENT
 #define WORLDL1 GRANDPARENT
 #define WORLDL2 PARENTS( GRANDPARENT )
+#define COUNTRL0 THIS
+#define COUNTRL1 PARENT
+#define COUNTRL2 GRANDPARENT
+#define COUNTRL3 PARENTS( GRANDPARENT )
 #define CAPSECL0 V_EXT( countryE, capSec )
 #define CAPSECL1 V_EXTS( PARENT, countryE, capSec )
 #define CAPSECL2 V_EXTS( GRANDPARENT, countryE, capSec )
@@ -172,8 +177,8 @@ struct firm2E									// extensions to Firm2 object
 // macros to pack/unpack vintage (machine technological generation) data
 #define VNT( T0, IDsuppl ) \
 	( 100000000 * ( ullongT ) trunc( T0 ) + \
-	  100000  	* ID_CNT( IDsuppl ) + \
-	  1		 	* FIRM_NUM( IDsuppl ) )
+	  100000	* ID_CNT( IDsuppl ) + \
+	  1			* FIRM_NUM( IDsuppl ) )
 #define T0( IDvint ) \
 	( ( ullongT ) round( ( ullongT ) trunc( IDvint ) / 100000000 ) )
 #define CNT( IDvint ) \

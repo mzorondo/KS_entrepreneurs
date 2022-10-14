@@ -36,36 +36,59 @@ Total credit supplied
 RESULT( VS( SECSTAL2, "CS1" ) + VS( SECSTAL2, "CS2" ) )
 
 
+EQUATION( "Creal" )
+/*
+Real (in initial prices terms) aggregated consumption
+*/
+RESULT( SUMS( CONSECL2, "_D2l" ) * VS( CONSECL2, "pC0" ) )
+
+
 EQUATION( "DefY" )
 /*
 Government deficit on GDP ratio
 */
-RESULT( VS( GRANDPARENT, "Def" ) / VS( GRANDPARENT, "Y" ) )
+RESULT( VS( COUNTRL2, "Def" ) / VS( COUNTRL2, "Y" ) )
 
 
 EQUATION( "Yinc" )
 /*
 Gross domestic income (nominal terms)
 */
-RESULT( VS( LABSUPL2, "In" ) + VS( CAPSECL2, "Pi1" ) + VS( CONSECL2, "Pi2" ) +
-		VS( FINSECL2, "PiB" ) + VS( GRANDPARENT, "Gc" ) - VS( GRANDPARENT, "Tax" ) +
-		VS( CAPSECL2, "PPI" ) * VS( CONSECL2, "SI" ) / VS( CONSECL2, "m2" ) +
-		VS( GRANDPARENT, "Xnet") )
+RESULT( VS( LABSUPL2, "In" ) - VS( LABSUPL2, "Gtrf" ) + VS( CAPSECL2, "Pi1" ) +
+		VS( CAPSECL2, "i1" ) + VS( CONSECL2, "Pi2" ) + VS( CONSECL2, "i2" ) +
+		VS( FINSECL2, "PiB" ) + VS( COUNTRL2, "TaxM" ) + VS( COUNTRL2, "TaxX" ) +
+		VS( CAPSECL2, "PPI" ) * VS( CONSECL2, "SI" ) / VS( CONSECL2, "m2" ) )
 
 
 EQUATION( "Ydefl" )
 /*
 GDP price deflator
 */
-RESULT( VS( GRANDPARENT, "Y" ) / VS( GRANDPARENT, "Yreal" ) )
+RESULT( VS( COUNTRL2, "Y" ) / VS( COUNTRL2, "Yreal" ) )
 
 
 EQUATION( "dA" )
 /*
 Overall labor productivity growth rate
 */
-v[1] = VLS( GRANDPARENT, "A", 1 );
-RESULT( v[1] > 0 ? VS( GRANDPARENT, "A" ) / v[1] - 1 : 0 )
+v[1] = VLS( COUNTRL2, "A", 1 );
+RESULT( v[1] > 0 ? VS( COUNTRL2, "A" ) / v[1] - 1 : 0 )
+
+
+EQUATION( "fMK" )
+/*
+Market share of capital-good imports
+*/
+v[1] = VS( CONSECL2, "Inom" );
+RESULT( v[1] > 0 ? VS( COUNTRL2, "Mk" ) / v[1] : 0 )
+
+
+EQUATION( "fXK" )
+/*
+Market share of worldwide capital-good exports
+*/
+v[1] = SUMS( WORLDL2, "Xk" );
+RESULT( v[1] > 0 ? VS( COUNTRL2, "Xk" ) / v[1] : 0 )
 
 
 /*========================= FINANCIAL SECTOR STATS ===========================*/
@@ -121,7 +144,7 @@ Total credit supply provided by financial sector
 Negative value (-1) means unlimited credit
 */
 
-if ( VS( GRANDPARENT, "flagCreditRule" ) < 1 )
+if ( VS( COUNTRL2, "flagCreditRule" ) < 1 )
 	END_EQUATION( -1 );
 
 RESULT( SUMS( FINSECL2, "_TC" ) )
@@ -162,6 +185,20 @@ EQUATION( "CS1" )
 Total credit supplied to firms in capital-good sector
 */
 RESULT( SUMS( CAPSECL2, "_CS1" ) )
+
+
+EQUATION( "D1l" )
+/*
+Local demand (in product units) of capital-good sector
+*/
+RESULT( SUMS( CAPSECL2, "_D1l" ) )
+
+
+EQUATION( "D1x" )
+/*
+Export demand (in product units) of capital-good sector
+*/
+RESULT( SUMS( CAPSECL2, "_D1x" ) )
 
 
 EQUATION( "Deb1max" )
@@ -273,7 +310,7 @@ EQUATION( "s1avg" )
 Average workers compound skills in capital-good sector
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
 	END_EQUATION( INISKILL );
 
 v[0] = i = 0;									// accumulators
@@ -377,6 +414,20 @@ EQUATION( "CS2" )
 Total credit supplied to firms in consumption-good sector
 */
 RESULT( SUMS( CONSECL2, "_CS2" ) )
+
+
+EQUATION( "D2l" )
+/*
+Local demand (in product units) of consumption-good sector
+*/
+RESULT( SUMS( CONSECL2, "_D2l" ) )
+
+
+EQUATION( "D2x" )
+/*
+Export demand (in product units) of consumption-good sector
+*/
+RESULT( SUMS( CONSECL2, "_D2x" ) )
 
 
 EQUATION( "Deb2max" )
@@ -569,7 +620,7 @@ EQUATION( "s2avg" )
 Average weighted firms' workers compound skills in consumption-good sector
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) == 0 )	// no worker-level learning?
 	END_EQUATION( INISKILL );
 
 RESULT( WHTAVES( CONSECL2, "_s2avg", "_f2" ) )
@@ -713,7 +764,7 @@ EQUATION( "SavAccY" )
 /*
 Accumulated savings of workers over GDP
 */
-RESULT( VS( LABSUPL2, "SavAcc" ) / VS( GRANDPARENT, "Y" ) )
+RESULT( VS( LABSUPL2, "SavAcc" ) / VS( COUNTRL2, "Y" ) )
 
 
 EQUATION( "TuAvg" )
@@ -1066,7 +1117,7 @@ EQUATION( "_sT2avg" )
 Weighted average workers tenure skills of a firm in consumption-good sector
 */
 
-if ( VS( GRANDPARENT, "flagWorkerLBU" ) <= 1 )	// no learning by tenure mode?
+if ( VS( COUNTRL2, "flagWorkerLBU" ) <= 1 )	// no learning by tenure mode?
 	END_EQUATION( INISKILL );
 
 v[0] = v[1] = 0;
@@ -1085,7 +1136,7 @@ EQUATION( "_sV2avg" )
 Weighted average workers vintage skills of a firm in consumption-good sector
 */
 
-i = VS( GRANDPARENT, "flagWorkerLBU" );			// worker-level learning mode
+i = VS( COUNTRL2, "flagWorkerLBU" );			// worker-level learning mode
 if ( i == 0 || i == 2 )							// no learning by vintage mode?
 	END_EQUATION( INISKILL );
 
@@ -1100,7 +1151,7 @@ CYCLE( cur, "Wrk2" )
 if ( v[0] == 0 || v[1] == 0 )					// no worker hired or no prod.?
 {
 	j = VS( HOOK( TOPVINT ), "__IDvint" );		// current top vintage
-	v[0] = V_EXTS( GRANDPARENT, countryE, vintProd[ j ].sVp );
+	v[0] = V_EXTS( COUNTRL2, countryE, vintProd[ j ].sVp );
 }												// assume public skills
 else
 	v[0] /= v[1];								// weighthed average

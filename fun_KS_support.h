@@ -251,12 +251,13 @@ object *set_supplier( object *firm )
 	double _p1;
 	object *broch, *cnt, *suppl;
 
-	int flagTrade1 = VS( GRANDPARENTS( firm ), "flagTrade1" );// trade mode
+	int flagTradeK = VS( GRANDPARENTS( firm ), "flagTradeK" );// trade mode
 
-	if ( flagTrade1 > 0 && flagTrade1 != 3 )	// int'l machine trade available?
+	if ( flagTradeK > 0 && flagTradeK != 3 )	// int'l machine trade available?
 	{
 		object *cheap, *wrld = PARENTS( GRANDPARENTS( firm ) );
-		double pKavgW = VLS( wrld, "pKavgW", 1 );// world average machine price
+		double pKavg = VLS( wrld, "pKavgW", 1 ) *
+					   VLS( GRANDPARENTS( firm ), "e", 1 );// world avg. price
 
 		F1w = 0;
 		CYCLES( wrld, cnt, "Country" )			// find total suppliers in world
@@ -267,9 +268,15 @@ object *set_supplier( object *firm )
 			// draw machine supplier worldwide
 			cnt = RNDDRAW_FAIRS( wrld, "Country" );	// draw supplier country
 			suppl = RNDDRAWS( V_EXTS( cnt, countryE, capSec ), "Firm1", "_Atau" );
-			_p1 = VS( suppl, "_p1" );			// drawn supplier price
+			_p1 = VS( suppl, "_p1" );			// machine FOB price
 
-			if ( _p1 > pKavgW )					// over the world average?
+			if ( GRANDPARENTS( suppl ) != GRANDPARENTS( firm ) )// foreign? CIF
+				_p1 *= ( VS( GRANDPARENTS( firm ), "e" ) /
+						 VS( GRANDPARENTS( suppl ), "e" ) ) /
+					   ( ( 1 - VS( GRANDPARENTS( firm ), "trMK" ) ) *
+						 ( 1 - VS( PARENTS( suppl ), "trX1" ) ) );
+
+			if ( _p1 > pKavg )					// over the world average?
 			{
 				if ( cheap == NULL || _p1 < VS( cheap, "_p1" ) )
 					cheap = suppl;				// save cheapest so far
@@ -320,10 +327,17 @@ double invest( object *firm, double desired )
 	if ( desired <= 0 )
 		return 0;
 
+	object *suppl = PARENTS( SHOOKS( HOOKS( firm, SUPPL ) ) );// current supplier
 	double m2 = VS( PARENTS( firm ), "m2" );	// machine output per period
 	double _CS2a = VS( firm, "_CS2a" );			// available credit supply
 	double _NW2 = VS( firm, "_NW2" );			// net worth (cash available)
-	double _p1 = VS( PARENTS( SHOOKS( HOOKS( firm, SUPPL ) ) ), "_p1" );
+	double _p1 = VS( suppl, "_p1" );			// machine FOB price
+
+	if ( GRANDPARENTS( suppl ) != GRANDPARENTS( firm ) )// foreign? CIF price
+		_p1 *= ( VS( GRANDPARENTS( firm ), "e" ) /
+				 VS( GRANDPARENTS( suppl ), "e" ) ) /
+			   ( ( 1 - VS( GRANDPARENTS( firm ), "trMK" ) ) *
+				 ( 1 - VS( PARENTS( suppl ), "trX1" ) ) );
 
 	invCost = _p1 * desired / m2;				// desired investment cost
 
@@ -381,7 +395,7 @@ double invest( object *firm, double desired )
 
 void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 {
-	double __Avint, __pVint;
+	double __Avint, __TaxMvint, __pVint, pDutyF;
 	int __ageVint, __nMach, __nVint;
 	object *cap, *cons, *cur, *suppl, *vint;
 
@@ -398,13 +412,26 @@ void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 		__nVint = ceil( nMach / __ageVint );	// machines per vintage
 		__Avint = INIPROD;						// initial product. in sector 2
 		__pVint = VLS( cap, "p1avg", 1 );		// initial machine price
+		__TaxMvint = 0;							// local supplier, no import tax
 	}
 	else
 	{
 		__ageVint = 1 - T;
 		__nVint = __nMach;
 		__Avint = VS( suppl, "_Atau" );
-		__pVint = VS( suppl, "_p1" );
+		__pVint = VS( suppl, "_p1" );			// machine FOB price
+
+		if ( GRANDPARENTS( suppl ) != GRANDPARENTS( firm ) )// foreign? CIF price
+		{
+			pDutyF= __pVint * VS( GRANDPARENTS( firm ), "e" ) /
+							  VS( GRANDPARENTS( suppl ), "e" );// FOB in local $
+			pDutyF /= 1 - VS( PARENTS( suppl ), "trX1" );// add foreign duty
+			__pVint = pDutyF / ( 1 - VS( GRANDPARENTS( firm ), "trMK" ) );
+												// final CIF price in local $
+			__TaxMvint = ( __pVint - pDutyF ) * __nVint;// local duty paid
+		}
+		else
+			__TaxMvint = 0;						// local supplier, no import tax
 	}
 
 	while ( __nMach > 0 )
@@ -429,6 +456,7 @@ void add_vintage( variable *var, object *firm, double nMach, bool newInd )
 		WRITES( vint, "__IDvint", VNT( T, VS( cur, "_ID1" ) ) );// vintage ID
 		WRITES( vint, "__Avint", __Avint );		// vintage productivity
 		WRITES( vint, "__AeVint", __Avint );	// vintage effective product.
+		WRITES( vint, "__TaxMvint", __TaxMvint );// import tax paid in vintage
 		WRITES( vint, "__nVint", __nVint );		// number of machines in vintage
 		WRITES( vint, "__pVint", __pVint );		// price of machines in vintage
 		WRITES( vint, "__tVint", 1 - __ageVint );// vintage build time
@@ -1247,7 +1275,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		// initial demand equal to 1 machine per client under fair share entry
 		_D10 = VS( cons, "F2" ) / VS( sector, "F1" );
 
-		if ( VS( PARENTS( sector ), "flagTrade1" ) > 1 )// int'l imitation?
+		if ( VS( PARENTS( sector ), "flagTradeK" ) > 1 )// int'l imitation?
 		{
 			// find best technologies worldwide
 			AtauMax = BtauMax = 0;
@@ -1364,8 +1392,8 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 double entry_firm2( variable *var, object *sector, int n, bool newInd )
 {
 	bool _postChg;
-	double _A2, _D20, _D2e, _Deb2, _E, _Eq2, _K, _N, _NW2, _NW2f, _NW20, _Q2u,
-		   _c2, _f2, _life2cycle, _p2, _q2, Deb2, Eq2, K, N, NW2, f2posChg,
+	double _A2, _D20, _D2e, _Deb2, _E2, _Eq2, _K, _N, _NW2, _NW2f, _NW20, _Q2u,
+		   _c2, _f2, _life2cycle, _p1, _p2, _q2, Deb2, Eq2, K, N, NW2, f2posChg,
 		   w2avg, w2o1avg, w2o2avg, w2o3avg, w2realAvg, mult;
 	int _ID2, _t2ent;
 	object *firm, *bank, *suppl,
@@ -1377,6 +1405,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	double Deb20 = VS( sector, "Deb20" );		// bank fin. to equity ratio
 	double Phi1 = VS( sector, "Phi1" );			// lower support for K share
 	double Phi2 = VS( sector, "Phi2" );			// upper support for K share
+	double e = VS( PARENTS( sector ), "e" );	// exchange rate
 	double ent2HldShr = VS( sector, "ent2HldShr" );// hold share post-chg firms
 	double f2minPosChg = VS( sector, "f2minPosChg" );// min m.s. post-chg firms
 	double iota = VS( sector, "iota" );			// desired inventories factor
@@ -1385,6 +1414,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	double p10 = VLS( cap, "p1avg", 1 );		// initial machine price
 	double u = VS( sector, "u" );				// desired capital utilization
 	double sAvg = VLS( lab, "sAvg", 1 );		// initial worker compound skills
+	double trMK = VS( PARENTS( sector ), "trMK" );// import tax in country
 	int IDcnt = VS( PARENTS( sector ), "IDcnt" );// country ID
 	int TregChg = VS( PARENTS( sector ), "TregChg" );// time for regime change
 
@@ -1405,7 +1435,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		_D20 = ( ( SIr0 * c10 + RD0 ) * ( 1 - phi - trIn ) +
 				VS( lab, "Ls0" ) * wAvg * phi ) /
 			  ( mu20 + phi + trIn ) * c20 / n;
-		_E = VLS( sector, "Eavg", 1 );			// initial competitiveness
+		_E2 = VLS( sector, "E2avg", 1 );		// initial competitiveness
 		_K = K0;								// initial capital in sector 2
 		_N = iota * _D20;						// initial inventories
 		_NW20 = VS( sector, "NW20" );			// initial wealth in sector 2
@@ -1423,7 +1453,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	else
 	{
 		_D20 = 0;
-		_E = VS( sector, "Eavg" );				// average competitiveness
+		_E2 = VS( sector, "E2avg" );			// average competitiveness
 		_K = WHTAVES( sector, "_K", "_f2" );	// w. avg. capital in sector 2
 		_N = 0;									// inventories
 		_NW20 = WHTAVES( sector, "_NW2", "_f2" );// average wealth in sector 2
@@ -1493,7 +1523,13 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 		_NW2f = max( _NW2f, mult * _NW20 );
 
 		// initial equity must pay initial capital and wages
-		NW2 += _NW2 = newInd ? _NW2f : VS( suppl, "_p1" ) * _K / m2 + _NW2f;
+		_p1 = VS( suppl, "_p1" );				// machine FOB price
+
+		if ( GRANDPARENTS( suppl ) != PARENTS( sector ) )// foreign? CIF price
+			_p1 *= ( e / VS( GRANDPARENTS( suppl ), "e" ) ) /
+				   ( ( 1 - trMK ) * ( 1 - VS( PARENTS( suppl ), "trX1" ) ) );
+
+		NW2 += _NW2 = newInd ? _NW2f : _p1 * _K / m2 + _NW2f;
 		Deb2 += _Deb2 = _NW2 * Deb20;
 		Eq2 += _Eq2 = _NW2 * ( 1 - Deb20 );		// accumulated equity (all firms)
 
@@ -1517,7 +1553,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 		for ( int i = 1; i <= 4; ++i )
 		{
-			WRITELLS( firm, "_D2", _D2e, _t2ent, i );
+			WRITELLS( firm, "_D2l", _D2e, _t2ent, i );
 			WRITELLS( firm, "_D2d", _D2e, _t2ent, i );
 		}
 
@@ -1536,7 +1572,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 			WRITES( firm, "_A2p", _A2 );
 			WRITES( firm, "_D2e", _D2e );
 			WRITES( firm, "_Deb2", _Deb2 );
-			WRITES( firm, "_E", _E );
+			WRITES( firm, "_E2", _E2 );
 			WRITES( firm, "_Kd", _K );
 			WRITES( firm, "_NW2", _NW2 );
 			WRITES( firm, "_Q2u", _Q2u );

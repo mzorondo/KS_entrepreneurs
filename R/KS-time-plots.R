@@ -27,24 +27,24 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ Real GDP, consumption and investment ------
 
-  plot_lists( c( "Yreal", "Ireal", "Creal" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "Yreal", "Creal", "Ireal" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               col = colors, mrk = transMk, lty = lTypes,
               xlab = "Time", ylab = "Log real (initial prices) aggregate",
-              tit = "Real GDP, investment and consumption",
+              tit = "Real GDP, consumption, and investment",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
-              leg2 = c( "GDP", "Investment", "Consumption" ) )
+              leg2 = c( "GDP", "Consumption", "Investment" ) )
 
 
-  # ------ Nominal GDP, consumption and investment ------
+  # ------ Nominal GDP, consumption, investment ------
 
-  plot_lists( c( "Y", "Inom", "C" ), Xdata, mdata, Mdata, cdata, Cdata,
+  plot_lists( c( "Y", "C", "Inom", "X" ), Xdata, mdata, Mdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI, log0 = TRUE,
               col = colors, mrk = transMk, lty = lTypes,
               xlab = "Time", ylab = "Log nominal (current prices) aggregate",
-              tit = "Nominal GDP, investment and consumption",
+              tit = "Nominal GDP, consumption, investment, and net exports",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
-              leg2 = c( "GDP", "Investment", "Consumption" ) )
+              leg2 = c( "GDP", "Consumption", "Investment", "Exports" ) )
 
 
   # ------ GDP gap ------
@@ -93,23 +93,38 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
 
   # ------ International trade ------
 
-  plot_lists( c( "X1", "Im2" ), Xdata, mdata, Mdata, sdMC = Sdata,
+  plot_lists( c( "Xk", "Mk" ), Xdata, mdata, Mdata, sdMC = Sdata,
               statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
               CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
               mCnt = mCnt, xlab = "Time", ylab = "Log monetary values",
-              tit = "International trade",
+              tit = "International machine trade",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = c( "Exports", "Imports" ) )
+
+  plot_lists( c( "Xc", "Mc" ), Xdata, mdata, Mdata, sdMC = Sdata,
+              statMC = mcStat, leg = legends, mask = TmaskPlot, nMC = nSize,
+              CI = CI, log0 = TRUE, col = colors, mrk = transMk, lty = lTypes,
+              mCnt = mCnt, xlab = "Time", ylab = "Log monetary values",
+              tit = "International consumption-good trade",
+              subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
+              leg2 = c( "Exports", "Imports" ) )
+
+  plot_lists( "e", Xdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              col = colors, mrk = transMk, lty = lTypes, mCnt = mCnt,
+              xlab = "Time", ylab = "Nominal exchange rate",
+              tit = "Exchange rate",
+              subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ) )
 
 
   # ------ Trade balance in GDP terms ------
 
   for( k in 1 : nExp ) {
-    Xdata[[ k ]][ "XnetY" ] <- Xdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
-    mdata[[ k ]][ "XnetY" ] <- mdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
-    Mdata[[ k ]][ "XnetY" ] <- Mdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
-    cdata[[ k ]][ "XnetY" ] <- cdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
-    Cdata[[ k ]][ "XnetY" ] <- Cdata[[ k ]]$Xnet / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "XnetY" ] <- ( Xdata[[ k ]]$X - Xdata[[ k ]]$M ) / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "XnetY" ] <- ( mdata[[ k ]]$X - mdata[[ k ]]$M ) / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "XnetY" ] <- ( Mdata[[ k ]]$X - Mdata[[ k ]]$M ) / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "XnetY" ] <- ( cdata[[ k ]]$X + cdata[[ k ]]$M ) / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "XnetY" ] <- ( Cdata[[ k ]]$X + Cdata[[ k ]]$M ) / Xdata[[ k ]]$Y
   }
 
   plot_lists( "XnetY", Xdata, mdata, Mdata, sdMC = Sdata, statMC = mcStat,
@@ -225,7 +240,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
               mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
               ylab = "Effective total firm credit demand and bank credit supply over GDP",
-              tit = "Credit demand and supply flow on GDP",
+              tit = "Credit demand and supply flow over GDP",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = c( "Demand", "Supply" ) )
 
@@ -247,6 +262,30 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               tit = "Firm loans and bank bad debt",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
               leg2 = c( "Loans", "Bad debt" ) )
+
+
+  # ------ Savings in GDP terms ------
+
+  for( k in 1 : nExp ) {
+    Xdata[[ k ]][ "SavY" ] <- Xdata[[ k ]]$Sav / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "SavY" ] <- mdata[[ k ]]$Sav / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "SavY" ] <- Mdata[[ k ]]$Sav / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "SavY" ] <- cdata[[ k ]]$Sav / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "SavY" ] <- Cdata[[ k ]]$Sav / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "SavAccY" ] <- Xdata[[ k ]]$SavAcc / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "SavAccY" ] <- mdata[[ k ]]$SavAcc / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "SavAccY" ] <- Mdata[[ k ]]$SavAcc / Xdata[[ k ]]$Y
+    cdata[[ k ]][ "SavAccY" ] <- cdata[[ k ]]$SavAcc / Xdata[[ k ]]$Y
+    Cdata[[ k ]][ "SavAccY" ] <- Cdata[[ k ]]$SavAcc / Xdata[[ k ]]$Y
+  }
+
+  plot_lists( c( "SavY", "SavAccY" ), Xdata, mdata, Mdata, cdata, Cdata,
+              leg = legends, mask = TmaskPlot, nMC = nSize, CI = CI,
+              mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Savings over GDP",
+              tit = "Worker savings",
+              subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
+              leg2 = c( "Current savings", "Accumulated savings" ) )
 
 
   # ------ Bank fragility ------
@@ -508,7 +547,7 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               leg2 = firmTypes )
 
 
-  # ------ Wage and bonus share in GDP terms ------
+  # ------ Wage, bonus and total income share in GDP terms ------
 
   for( k in 1 : nExp ) {
     Xdata[[ k ]][ "WY" ] <- ( Xdata[[ k ]]$W1 + Xdata[[ k ]]$W2 ) /
@@ -523,15 +562,19 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
     mdata[[ k ]][ "Bon2Y" ] <- mdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
     Mdata[[ k ]][ "Bon2Y" ] <- Mdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
     Sdata[[ k ]][ "Bon2Y" ] <- Sdata[[ k ]]$Bon2 / Xdata[[ k ]]$Y
+    Xdata[[ k ]][ "InY" ] <- Xdata[[ k ]]$In / Xdata[[ k ]]$Y
+    mdata[[ k ]][ "InY" ] <- mdata[[ k ]]$In / Xdata[[ k ]]$Y
+    Mdata[[ k ]][ "InY" ] <- Mdata[[ k ]]$In / Xdata[[ k ]]$Y
+    Sdata[[ k ]][ "InY" ] <- Sdata[[ k ]]$In / Xdata[[ k ]]$Y
   }
 
-  plot_lists( c( "WY", "Bon2Y" ), Xdata, mdata, Mdata, sdMC = Sdata,
+  plot_lists( c( "WY", "Bon2Y", "InY" ), Xdata, mdata, Mdata, sdMC = Sdata,
               leg = legends, statMC = mcStat, mask = TmaskPlot, nMC = nSize,
               CI = CI, mrk = transMk, col = colors, lty = lTypes, mCnt = mCnt,
-              xlab = "Time", ylab = "Total wages and bonus on GDP",
+              xlab = "Time", ylab = "Total wages, bonus, and income over GDP",
               tit = "Wage share",
               subtit = paste( "MC runs =", nSize, "/ MC", XtagAll, cntLeg ),
-              leg2 = c( "Wages", "Bonus" ), trend = "loess" )
+              leg2 = c( "Wages", "Bonus", "Income" ), trend = "loess" )
 
 
   # ------ Wages spread ------
