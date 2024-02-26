@@ -187,7 +187,7 @@ RECALCS( WORLDL1, "FkW" );						// world firms after entry/exits
 UPDATES( WORLDL1 );								// force saving recalculated
 
 V( "f1rescale" );								// redistribute entrant m.s.
-INIT_TSEARCHT( "Firm1", i );					// prepare turbo search indexing
+INIT_TSEARCH( "Firm1" );						// prepare turbo search indexing
 
 RESULT( v[0] )
 

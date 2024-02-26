@@ -435,6 +435,7 @@ Changed parameters:
 		rT		-> rTchg
 		tauB	-> tauBchg
 		Ts		-> TsChg
+		delta	-> deltaChg (only if delta > -1)
 		omega	-> omegaPreChg/omegaPosChg
 		phi		-> phiChg
 		e0		-> e0Chg
@@ -465,11 +466,13 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 	WRITES( FINSECL0, "rT", VS( FINSECL0, "rTchg" ) );
 	WRITES( FINSECL0, "tauB", VS( FINSECL0, "tauBchg" ) );
 	WRITES( LABSUPL0, "Ts", VS( LABSUPL0, "TsChg" ) );
-	WRITES( LABSUPL0, "delta", VS( LABSUPL0, "deltaChg" ) );
 	WRITES( LABSUPL0, "omega", VS( LABSUPL0, "omegaPosChg" ) );
 	WRITES( LABSUPL0, "phi", VS( LABSUPL0, "phiChg" ) );
 	WRITES( CONSECL0, "e0", VS( CONSECL0, "e0Chg" ) );
 	WRITES( CONSECL0, "mu20", VS( CONSECL0, "mu20Chg" ) );
+
+	if ( VS( LABSUPL0, "delta" ) > -1 )
+		WRITES( LABSUPL0, "delta", VS( LABSUPL0, "deltaChg" ) );
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
@@ -711,7 +714,7 @@ DELETE( SEARCHS( cur2, "Firm2" ) );
 DELETE( SEARCHS( cur1, "Wrk1" ) );
 
 v[1] = entry_firm1( var, cur1, F10, true );		// add capital-good firms
-INIT_TSEARCHTS( cur1, "Firm1", F10 );			// prepare turbo search indexing
+INIT_TSEARCHS( cur1, "Firm1" );					// prepare turbo search indexing
 
 v[1] += entry_firm2( var, cur2, F20, true );	// add consumer-good firms
 VS( cur2, "firm2maps" );						// update the mapping vectors

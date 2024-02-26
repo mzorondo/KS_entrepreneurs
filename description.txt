@@ -11,7 +11,7 @@ LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaK
 
 Change log
 ==========
-v5.3.0            - initial version based on v5.2.2
+v5.3.0            - initial version based on v5.2.3
 
 
 Relevant references
@@ -209,10 +209,11 @@ Consumption-good international trade (parameter flagTradeC)
 
 Capital-good international trade and imitation (parameter flagTradeK)
 ----------------------------------------------
-0 = only domestic trade of machines and technological imitation
-1 = international trade of machines but only domestic technological imitation
-2 = international trade of machines and technological imitation
-3 = international trade of machines (to incumbents only) and technological imitation
+0 = only domestic trade of machines and tech. imitation
+1 = int'l trade of machines but only domestic tech. imitation
+2 = int'l trade of machines and tech. imitation
+3 = int'l trade of machines (to incumbents only) but only domestic tech. imitation
+4 = int'l trade of machines (to incumbents only) and tech. imitation
 
 Capital-good sector firm-specific regime change (parameter flagAllFirmsChg)
 -----------------------------------------------

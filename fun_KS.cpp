@@ -68,7 +68,6 @@ Also configures LSD main flags.
 
 PARAMETER;										// execute only once
 
-DEFAULT_RESULT( NAN );							// default equation result
 USE_ZERO_INSTANCE;								// allow zero-instance objects
 NO_SEARCH;										// don't perform variable search
 RND_GENERATOR( 2 );								// LSD source of randomness
@@ -220,14 +219,14 @@ MODELEND
 
 void close_sim( void )
 {
-	object *cur, *cur1, *cur2;
+object *cur, *cur1, *cur2;
 
-	CYCLES( root, cur, "Country" )				// scan all country objects
-	{
-		CYCLES( cur, cur1, "Consumption" )
-			CYCLES( cur1, cur2, "Firm2" )		// free Firm2 extensions
-				DELETE_EXTS( cur2, firm2E );
+CYCLES( root, cur, "Country" )					// scan all country objects
+{
+	CYCLES( cur, cur1, "Consumption" )
+		CYCLES( cur1, cur2, "Firm2" )			// free Firm2 extensions
+			DELETE_EXTS( cur2, firm2E );
 
-		DELETE_EXTS( cur, countryE );			// reclaim allocated memory
-	}
+	DELETE_EXTS( cur, countryE );				// reclaim allocated memory
+}
 }

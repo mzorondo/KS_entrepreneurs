@@ -1068,7 +1068,7 @@ Param: flagSearchModeChg 0 n + n n	1	1
 Param: flagTradeC 0 n + n n	0	0
 Param: flagTradeCchg 0 n + n n	0	0
 Param: flagTradeK 0 n + n n	0	0
-Param: flagTradeKchg 0 n + n n	3	3
+Param: flagTradeKchg 0 n + n n	4	4
 Param: flagWageOffer 0 n + n n	0	0
 Param: flagWageOfferChg 0 n + n n	0	0
 Param: flagWagePremium 0 n + n n	1	1
@@ -1252,8 +1252,8 @@ Param: alphaC 0 n + n n	0.5	0.5
 Param: alphaEd 0 n + n n	6.56	6.56
 Param: betaC 0 n + n n	0.5	0.5
 Param: betaEd 0 n + n n	3.6	3.6
-Param: delta 0 n + n n	0	0
-Param: deltaChg 0 n + n n	0.001	-0.001
+Param: delta 0 n + n n	0	-1
+Param: deltaChg 0 n + n n	0.001	-1
 Param: deltaF 0 n + n n	0	0
 Param: epsilon 0 n + n n	0.02	0.02
 Param: epsilonAd 0 n + n n	0.05	0.05

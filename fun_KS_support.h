@@ -253,7 +253,7 @@ object *set_supplier( object *firm )
 
 	int flagTradeK = VS( GRANDPARENTS( firm ), "flagTradeK" );// trade mode
 
-	if ( flagTradeK > 0 && flagTradeK != 3 )	// int'l machine trade available?
+	if ( flagTradeK == 1 || flagTradeK == 2 )	// int'l machine trade available?
 	{
 		object *cheap, *wrld = PARENTS( GRANDPARENTS( firm ) );
 		double pKavg = VLS( wrld, "pKavgW", 1 ) *

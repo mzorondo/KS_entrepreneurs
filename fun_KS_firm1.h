@@ -36,7 +36,8 @@ double xi = VS( PARENT, "xi" );					// share of R&D for innovation
 int flagEduc = VS( COUNTRL2, "flagEduc" );		// worker education setting
 int flagTradeK = VS( COUNTRL2, "flagTradeK" );	// international trade setting
 
-double w2avg = flagTradeK > 1 ? VLS( WORLDL2, "wCavgW", 1 ) * e :
+bool intlImi = ( flagTradeK <= 1 || flagTradeK == 3 ) ? false : true;
+double w2avg = flagTradeK > 0 ? VLS( WORLDL2, "wCavgW", 1 ) * e :
 								VLS( CONSECL2, "w2avg", 1 );// client wage ref.
 double cTau = w2avg / Atau;						// cur. op. cost. w/ exist. tech.
 cImi = cInn = pImi = pInn = DBL_MAX;			// assume innov./imit. failure
@@ -95,7 +96,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	// look for firms in the capital sector of all countries
 	v[3] = i = 0;								// inverse distance/firm accum.
 	CYCLES( WORLDL2, cur1, "Country" )			// 1st run: abs. inv. dist.
-		if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
+		if ( intlImi || cur1 == COUNTRL2 )		// consider country?
 			CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 			{
 				if ( cur == THIS )
@@ -118,7 +119,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 	{
 		v[5] = i = 0;							// probabilities/firm accum.
 		CYCLES( WORLDL2, cur1, "Country" )		// 2nd run: cumulative imi. prob.
-			if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
+			if ( intlImi || cur1 == COUNTRL2 )	// consider country?
 			{
 				CYCLES( V_EXTS( cur1, countryE, capSec ), cur, "Firm1" )
 				{
@@ -136,7 +137,7 @@ if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 		{
 			h = 0;
 			CYCLES( WORLDL2, cur1, "Country" )	// 3rd run: find drawn country
-				if ( flagTradeK > 1 || cur1 == COUNTRL2 )// consider country?
+				if ( intlImi || cur1 == COUNTRL2 )// consider country?
 					if ( j < firmEnd[ ++h ] )	// firm in this country?
 					{
 						cur = TSEARCHS( V_EXTS( cur1, countryE, capSec ), "Firm1",

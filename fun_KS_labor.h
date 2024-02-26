@@ -53,15 +53,32 @@ Result is scaled according to the defined scale
 v[1] = V( "Lscale" );							// labor scaling
 v[2] = V( "delta" );							// population growth rate
 
+if ( v[2] <= -1 )								// just adjust to other countries?
+{
+	k = v[3] = 0;								// other countries accumulators
+	CYCLES( GRANDPARENT, cur, "Country" )		// check what other countries do
+	{
+		cur1 = V_EXTS( cur, countryE, labSup );	// country's labor supply object
+
+		if ( VS( cur1, "delta" ) <= -1 )		// dependent-growth country?
+			++k;								// countries to split change
+		else
+			v[3] += VLS( cur1, "Ls", 1 ) - VS( cur1, "Ls" );// independent change
+	}
+
+	v[0] = CURRENT + v[3] / k;					// split the adjustment
+}
+else
+	v[0] = CURRENT * ( 1 + v[2] );				// just update population
+
 i = COUNT( "Worker" );							// count the worker objects
 h = i * v[1];									// adjust for scale
 
 // growing workforce and demand is higher than labor supply?
 if ( VS( CAPSECL1, "L1d" ) + VS( CONSECL1, "L2d" ) > h )
-	v[2] += V( "deltaF" );						// lump grow in labor supply
+	v[0] *= 1 + V( "deltaF" );					// lump grow in labor supply
 
-v[0] = round( CURRENT * ( 1 + v[2] ) );			// update population
-j = ceil( v[0] / v[1] ) * v[1];					// rounded-up effective population
+j = max( ceil( v[0] / v[1] ), 1 ) * v[1];		// rounded-up effective population
 
 if ( j > h )									// growing?
 {
@@ -107,7 +124,7 @@ else
 		}
 	}
 
-RESULT( v[0] )
+RESULT( j )
 
 
 EQUATION( "emig" )
