@@ -2367,9 +2367,10 @@ END_DESCRIPTION
 Parameter_flagTradeK
 Capital-good international trade and imitation
 0 = only domestic trade of machines and imitation
-1 = international trade of machines but domestic imitation
-2 = international trade of machines and imitation
-3 = international trade of machines (to incumbents only) and technological imitation
+1 = int'l trade of machines but only domestic imitation
+2 = int'l trade of machines and imitation
+3 = int'l trade of machines (to incumbents only) but only domestic imitation
+4 = int'l trade of machines (to incumbents only) and imitation
 _INIT_
 All 2 instances equal to 3
 END_DESCRIPTION

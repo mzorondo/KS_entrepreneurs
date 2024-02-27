@@ -77,7 +77,7 @@ v[2] = 1 - exp( - VS( PARENT, "zeta2" ) * g * ( 1 - xi ) * L1rdN );
 
 if ( T > 1 && bernoulli( v[2] ) )				// imitation succeeded?
 {
-	if ( flagTradeK > 1 )						// international imitation?
+	if ( flagTradeK > 0 )						// international imitation?
 	{
 		c2avg = VLS( WORLDL2, "cCw", 1 ) * e;	// world machine operating cost
 		p1avg = VLS( WORLDL2, "pKavgW", 1 ) * e;// average world machine price
