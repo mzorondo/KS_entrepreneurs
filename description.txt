@@ -1,17 +1,19 @@
-Labor- and finance-augmented K+S Model (version 5.3.0)
+Labor- and finance-augmented K+S Model (version 5.3.1)
 ======================================================
 
 This version copyright by Marcelo C. Pereira.
 The original K+S code was developed by Andrea Roventini and other contributors.
 
-This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including worker behavioral consumption and savings, dynamic autonomous government expenditure, and international trade of consumption goods.
+This is a full rewrite of the original "Schumpeter meeting Keynes" (K+S) model, plus the labor and finance extensions, to LSD, including worker behavioral consumption and savings, dynamic autonomous government expenditure, public firms and international trade of consumption goods.
 
-LSD version 8.0 or higher is required. Download at: https://github.com/SantAnnaKS/LSD
+LSD version 8.1 or higher is required. Download at: https://github.com/SantAnnaKS/LSD
 
 
 Change log
 ==========
 v5.3.0            - initial version based on v5.2.3
+v5.3.1 (26/02/24) - add government-owned firms with differentiated behavior
+
 
 
 Relevant references
