@@ -352,7 +352,7 @@ EQUATION( "_iDb" )
 Bank interest payments from deposits
 */
 
-v[0] = V( "_fD" ) * VLS( GRANDPARENT, "SavAcc", 1 ) * VLS( PARENT, "rD", 1 );
+v[0] = V( "_fD" ) * VLS( LABSUPL2, "SavAcc", 1 ) * VLS( PARENT, "rD", 1 );
 												// workers deposits
 
 CYCLE( cur, "Cli1" )							// sector 1 deposits
