@@ -1141,7 +1141,7 @@ EQUATION( "_iD2" )
 /*
 Interest received from deposits by firm in consumption-good sector
 */
-RESULT( VL( "_NW2", 1 ) * VLS( FINSECL2, "rD", 1 ) )
+RESULT( max( VL( "_NW2", 1 ) * VLS( FINSECL2, "rD", 1 ), 0 ) )
 
 
 EQUATION( "_life2cycle" )

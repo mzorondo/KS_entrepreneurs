@@ -15,7 +15,6 @@ v5.3.0            - initial version based on v5.2.3
 v5.3.1 (26/02/24) - add government-owned firms with differentiated behavior
 
 
-
 Relevant references
 ===================
 
