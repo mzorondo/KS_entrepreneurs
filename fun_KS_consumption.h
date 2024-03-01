@@ -144,7 +144,8 @@ Net (number of) entrant firms in consumer-good sector
 Perform entry and exit of firms in the consumer-good sector
 All relevant aggregate variables in sector must be computed before existing
 firms are deleted, so all active firms in period are considered
-Also updates 'F2', 'Eq2entry', 'Eq2exit', 'NW2exit', 'exit2', 'entry2', 'exit2fail'
+Also updates 'F2', 'Eq2entryG', 'Eq2exitG', 'NW2exitG', 'Eq2entryW', 'Eq2exitW',
+'NW2exitW', 'exit2', 'entry2', 'exit2fail'
 */
 
 SUM( "_D2d" );									// desired demand before chg
@@ -153,46 +154,55 @@ UPDATE;											// ensure aggregates are computed
 
 double MC2 = V( "MC2" );						// market conditions in sector 2
 double MC2_1 = VL( "MC2", 1 );					// market conditions in sector 2
-double NW20u = V( "NW20" ) * VS( CAPSECL1, "PPI" ) / VS( CAPSECL1, "pK0" );
-												// minimum wealth in sector 2
 double f2min = V( "f2min" );					// min market share in sector 2
 double n2 = V( "n2" );							// market participation period
 double omicron = VS( COUNTRL1, "omicron" );		// entry sensitivity to mkt cond
 double stick = VS( COUNTRL1, "stick" );			// stickiness in number of firms
 double x2inf = VS( COUNTRL1, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( COUNTRL1, "x2sup" );			// entry upper distrib. support
+int flagFirmOwner = VS( COUNTRL1, "flagFirmOwner" );// government firms?
 int F2 = V( "F2" );								// current number of firms
 int F20 = V( "F20" );							// initial number of firms
 int F2max = V( "F2max" );						// max firms in sector 2
 int F2min = V( "F2min" );						// min firms in sector 2
 
-vector < bool > quit( F2, false );				// vector of firms' quit status
+double statThrs = V( "gamma2g" ) * V( "L2" ) / F2;// statization threshold
+vector < int > quit( F2, 0 );					// firms' quit options
 
-WRITE( "Eq2entry", 0 );							// reset exit/entry accumulators
-WRITE( "Eq2exit", 0 );
-WRITE( "NW2exit", 0 );
+WRITE( "Eq2entryW", 0 );						// reset exit/entry accumulators
+WRITE( "Eq2exitW", 0 );
+WRITE( "NW2exitW", 0 );
+WRITE( "Eq2entryG", 0 );						// private shareholders accum.
+WRITE( "Eq2exitG", 0 );
+WRITE( "NW2exitG", 0 );
 
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
 h = F2;											// initial number of firms
-v[1] = v[2] = v[3] = i = k = 0;					// accum., counters, registers
+v[1] = i = k = 0;								// accum., counters, registers
 CYCLE( cur, "Firm2" )
 {
-	v[4] = VS( cur, "_NW2" );					// current net wealth
+	v[2] = VS( cur, "_NW2" );					// current net wealth
 
-	if ( v[4] < 0 || VS( cur, "_life2cycle" ) > 1 )// bankrupt or incumbent?
+	if ( v[2] < 0 || VS( cur, "_life2cycle" ) > 1 )// bankrupt or incumbent?
 	{
-		for ( v[5] = j = 0; j < n2; ++j )
-			v[5] += VLS( cur, "_f2", j ) / n2;	// n2 periods avg. market share
+		for ( v[3] = j = 0; j < n2; ++j )
+			v[3] += VLS( cur, "_f2", j ) / n2;	// n2 periods avg. market share
 
-		if ( v[4] < 0 || v[5] < f2min )
+		if ( v[2] < 0 || v[3] < f2min )
 		{
-			quit[ i ] = true;					// mark for likely exit
-			--h;								// one less firm
-
-			if ( v[5] > v[3] )					// best firm so far?
+			if ( v[3] > f2min && flagFirmOwner > 1 && VS( cur, "_own2" ) == 0 &&
+				 VS( cur, "_L2" ) > statThrs )	// is statization possible?
+				quit[ i ] = 2;					// mark for statization
+			else
 			{
-				k = i;							// save firm index
-				v[3] = v[5];					// and market share
+				quit[ i ] = 1;					// mark for likely exit
+				--h;							// one less firm
+
+				if ( v[3] > v[1] )				// best firm so far?
+				{
+					k = i;						// save firm index
+					v[1] = v[3];				// and market share
+				}
 			}
 		}
 	}
@@ -201,30 +211,27 @@ CYCLE( cur, "Firm2" )
 }
 
 // quit candidate firms exit, except the best one if all going to quit
-v[6] = i = j = 0;								// firm counters
+// and good bankrupt firms that are rescued by the government (statization)
+v[4] = v[6] = i = j = 0;						// firm counters
 CYCLE_SAFE( cur, "Firm2" )
 {
-	if ( quit[ i ] )
-	{
-		if ( h > 0 || i != k )					// firm must exit?
+	if ( quit[ i ] == 2 )						// firm statization
+		rescue_firm( var, cur, true );			// state rescue
+	else
+		if ( quit[ i ] == 1 )
 		{
-			++j;								// count exits
-			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
-				++v[6];
-
-			exit_firm( var, cur, & v[2] );		// delete object properly
-		}
-		else
-			if ( h == 0 && i == k )				// best firm must get new equity
+			if ( h > 0 || i != k )				// firm must exit?
 			{
-				// new equity required
-				v[1] += v[7] = NW20u + VS( cur, "_Deb2" ) - VS( cur, "_NW2" );
+				++j;							// count exits
+				if ( VS( cur, "_NW2" ) < 0 )	// count bankruptcies
+					++v[4];
 
-				WRITES( cur, "_Deb2", 0 );		// reset debt
-				INCRS( cur, "_Eq2", v[7] );		// add new equity
-				INCRS( cur, "_NW2", v[7] );
+				exit_firm( var, cur, & v[6] );	// delete object properly
 			}
-	}
+			else
+				if ( h == 0 && i == k )			// best firm must be rescued?
+					rescue_firm( var, cur, false );// shareholder rescue
+		}
 
 	++i;
 }
@@ -232,10 +239,10 @@ CYCLE_SAFE( cur, "Firm2" )
 V( "f2rescale" );								// redistribute exiting m.s.
 
 // compute the potential number of entrants
-v[8] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;	// change in market conditions
+v[5] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;	// change in market conditions
 
 k = max( 0, round( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
-						  omicron * min( max( v[8], x2inf ), x2sup ) ) ) );
+						  omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= min( RND * stick * ( ( double ) ( F2 - j ) / F20 - 1 ) * F20, k );
@@ -251,11 +258,10 @@ entry_firm2( var, THIS, k, false );				// add entrant-firm objects
 
 v[0] = k - j;									// net number of entrants
 INCR( "F2", v[0] );								// update the number of firms
-INCR( "Eq2entry", v[1] );						// add cost of additional equity
-INCR( "fires2", v[2] );							// update fires
+INCR( "fires2", v[6] );							// update fires
 WRITE( "exit2", ( double ) j / F2 );
 WRITE( "entry2", ( double ) k / F2 );
-WRITES( SECSTAL1, "exit2fail", v[6] / F2 );
+WRITES( SECSTAL1, "exit2fail", v[4] / F2 );
 RECALCS( FINSECL1, "BadDeb2" );					// update bad debt after exits
 
 V( "f2rescale" );								// redistribute entrant m.s.
@@ -284,7 +290,8 @@ CYCLE( cur, "Firm2" )
 	if ( i == 0 || j == 0 )						// avoid re-sorting the applics.
 	{
 		// sort firm's candidate list according to the defined strategy
-		k = VS( cur, "_postChg" ) ? VS( COUNTRL1, "flagHireOrder2Chg" ) :
+		k = VS( cur, "_own2" ) == 1 ? VS( COUNTRL1, "flagHireOrder2g" ) :
+			VS( cur, "_postChg" ) ? VS( COUNTRL1, "flagHireOrder2Chg" ) :
 									VS( COUNTRL1, "flagHireOrder2" );
 		order_applications( k, & V_EXTS( cur, firm2E, appl ) );
 	}
@@ -441,8 +448,23 @@ EQUATION( "Div2" )
 /*
 Total dividends paid by firms in consumption-good sector
 */
+RESULT( V( "Div2g" ) + V( "Div2w" ) )
+
+
+EQUATION( "Div2g" )
+/*
+Total dividends paid by government-owned firms in consumption-good sector
+*/
 V( "Tax2" );									// ensure dividends are computed
-RESULT( SUM( "_Div2" ) )
+RESULT( SUM_CND( "_Div2", "_own2", "==", 1 ) )
+
+
+EQUATION( "Div2w" )
+/*
+Total dividends paid by private firms in consumption-good sector
+*/
+V( "Tax2" );									// ensure dividends are computed
+RESULT( SUM_CND( "_Div2", "_own2", "==", 0 ) )
 
 
 EQUATION( "EI" )
@@ -1079,21 +1101,39 @@ RESULT( i )
 
 /*============================= DUMMY EQUATIONS ==============================*/
 
-EQUATION_DUMMY( "Eq2entry", "" )
+EQUATION_DUMMY( "Eq2entryG", "" )
 /*
-Cost of new equity from firm entries in consumption-good sector
+Cost of new equity from firms rescued by government in consumption-good sector
 Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "Eq2exit", "" )
+EQUATION_DUMMY( "Eq2entryW", "" )
 /*
-Destroyed equity from firm exits in consumption-good sector
+Cost of new equity from private-firm entries in consumption-good sector
 Updated in 'entry2exit'
 */
 
-EQUATION_DUMMY( "NW2exit", "" )
+EQUATION_DUMMY( "Eq2exitG", "" )
 /*
-Liquidation net worth returned from firm exits in consumption-good sector
+Destroyed equity from government-owned firm exits in consumption-good sector
+Updated in 'entry2exit'
+*/
+
+EQUATION_DUMMY( "Eq2exitW", "" )
+/*
+Destroyed equity from private-firm exits in consumption-good sector
+Updated in 'entry2exit'
+*/
+
+EQUATION_DUMMY( "NW2exitG", "" )
+/*
+Liquidation net worth returned from government firm exits in consumption sector
+Updated in 'entry2exit'
+*/
+
+EQUATION_DUMMY( "NW2exitW", "" )
+/*
+Liquidation net worth returned from private-firm exits in consumption sector
 Updated in 'entry2exit'
 */
 

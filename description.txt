@@ -154,12 +154,13 @@ mu20	-> mu20Chg					(initial consumption-good firm mark-up)
 
 Firm-specific changes (pre-change firms are not updated if flagAllFirmsChg=0)
 ---------------------
+flagFirmOwner		-> flagFirmOwnerChg
 flagFireOrder2		-> flagFireOrder2Chg
 flagFireRule		-> flagFireRuleChg
 flagHireOrder2		-> flagHireOrder2Chg
 flagIndexWage		-> flagIndexWageChg
 flagWageOffer		-> flagWageOfferChg
-b		-> bChg						(machine pay-back period)
+b					-> bChg					(machine pay-back period)
 
 
 Model control flags
@@ -202,6 +203,13 @@ Government fiscal policy shock (parameter flagFiscalShock)
 1 = one (random) time public consumption positive shock (length Tsh and strength ySh)
 2 = one (random) time income tax rate negative shock (length Tsh and strength ySh)
 3 = 1 plus 2
+
+Firm ownership (parameter flagFirmOwner)
+--------------
+0 = only private (worker-owned) firms in both sectors
+1 = private and public (government-owned) firms in capital-good sector
+2 = private and public firms in consumption-good sector
+3 = private and public firms in both sectors
 
 Consumption-good international trade (parameter flagTradeC)
 ----------------------------------------------
@@ -253,7 +261,7 @@ Consumption-good sector hiring sequence (parameter flagHireSeq)
 2 = firms without workers hire first then random order
 3 = firms without workers hire first then higher wages order
 
-Hiring order (parameters flagHireOrder1, flagHireOrder2)
+Hiring order (parameters flagHireOrder1, flagHireOrder2, flagHireOrder2g)
 ------------
 0 = random order
 1 = higher wage workers first
@@ -265,7 +273,7 @@ Hiring order (parameters flagHireOrder1, flagHireOrder2)
 7 = old hired workers first
 8 = recent hired workers first
 
-Firing order (parameters flagFireOrder1, flagFireOrder2)
+Firing order (parameters flagFireOrder1, flagFireOrder2, flagFireOrder2g)
 ------------
 0-8 = Same options as the hiring order above
 
@@ -364,13 +372,14 @@ trMC, trMK = duty rates on import of consumer/capital goods ([0,1[)
 x2inf/x2sup = lower/upper support for entry draw distribution (-1<x2inf<=x2sup<1)
 ySh = fiscal policy shock as share of GDP per period (>0)
 
-Financial market parameters (object Financial)
+Financial sector parameters (object Financial)
 ---------------------------
 B = number of heterogeneous banks (>=1)
 DebRule = maximum government debt on GDP ratio for fiscal rule (>0)
 DefPrule = maximum government primary deficit on GDP ratio for fiscal rule (>0)
 EqB0 = initial equity of bank as multiple of firms total net worth (>0)
 Lambda/LambdaChg = multiple of net assets or sales for credit limit (pre/post-change) (>0)
+LambdaG = multiple of net assets or sales for credit limit for government-owned firms (>0)
 Lambda0 = credit limit initial absolute floor (>=0)
 PhiB = fraction of incumbent banks net worth provided to bailed-out bank (]0,1])
 Trule = time to start enforcing fiscal rules (>1)
@@ -395,8 +404,8 @@ rhoBonds = sovereign bonds risk premium (>=0)
 tauB/tauBchg = minimum bank capital adequacy rate (pre/post-change) (]0,1[)
 thetaBonds = average maturity periods of sovereign bonds (>0)
 
-Capital market parameters (object Capital)
--------------------------
+Capital-good sector parameters (object Capital)
+------------------------------
 Deb10 = debt-to-equity initial ratio in capital-good sector ([0,1], 0=only equity)
 F10 = initial number of firms in capital-good sector (1<=F1min<=F10<=F1max)
 F1max/F1min = maximum/minimum number of firms in capital-good sector (1<=F1min<=F10<=F1max)
@@ -408,6 +417,7 @@ alpha1/beta1 = Beta distribution parameters for innovation drawing (>0)
 alpha2/beta2 = Beta distribution parameters for imitation drawing (>0)
 d1 = dividend rate in capital-good sector ([0,1])
 gamma = new customer share for firm in capital-good sector (]0,1])
+gamma1g = minimum multiple of average to statization of cap. bankrupt firms (>0)
 m1 = worker output in capital-good units per period (>0)
 mu1 = mark-up of firms in the capital-good sector (>0)
 n1 = number of periods for evaluating market share in capital-good sector (1-8)
@@ -415,17 +425,19 @@ nu = share of revenue applied in R&D by firm in the capital-good sector (]0,1[)
 trX1 = duty rate on export of capital goods ([0,1[)
 x1inf/x1sup = lower/upper support for new machine productivity change (x1inf<x1sup)
 x5 = upper share limit for productivity improvement of capital-good entrant (>=0)
+x6 = gap share from technological frontier of government-owned firms after statization (>=0)
 xi = share of R&D expenses in innovation ([0,1])
 zeta1/zeta2 = expected elasticity of R&D expense in innovation/imitation success (>=0)
 
-Consumer market parameters (object Consumption)
---------------------------
+Consumption-good sector parameters (object Consumption)
+----------------------------------
 Deb20 = debt-to-equity initial ratio in consumption-good sector ([0,1], 0=only equity)
 F20 = initial number of firms in consumption-good sector (1<=F2min<=F20<=F2max)
 F2max/F2min = maximum/minimum number of firms in consumption-good sector (1<=F1min<=F10<=F1max)
 NW20 = average minimum initial net worth in consumption-good sector (>=0)
 Phi1/Phi2 = lower/upper support for consumption-good entrant net worth share (0<Phi1<Phi2<=1)
 b/bChg = number of pay-back periods before machine scrapping (pre/post-change) (>1)
+bG = number of pay-back periods before machine scrapping for government-owned firms (>1)
 chi = replicator dynamics selectivity coefficient (>0)
 d2 = dividend rate in consumption-good sector ([0,1])
 e0/e0Chg = weight of potential demand on expectations (animal spirits) (pre/post-change) ([0,1])
@@ -439,6 +451,7 @@ eta = technical lifetime of machines (>1)
 f2min = minimum market share to stay in consumption-good sector ([0,1[)
 f2minPosChg = minimum probability of new post-change-type firm ([0,1])
 f2trdChg = minimum market share of post-change-type firms ([0,1], 0=all firms equal)
+gamma2g = minimum multiple of average to statization of cons. bankrupt firms (>0)
 iota = share of inventories on planned output (>=0)
 kappaMax/kappaMin = capital max/min threshold share growth (0<=kappaMin<kappaMax)
 m2 = machine output in consumption-good units per period (>0)
@@ -476,7 +489,8 @@ omega = average number of firms employed workers apply for jobs (>0)
 omegaPreChg/omegaPosChg = avg. # job applications per worker in pre/post-change firm (>0)
 omegaU = average number of job applications by unemployed worker (>0)
 phi/phiChg = unemployment benefit as a share of average wage (pre/post-change) (>=0)
-phi2/phi3 = wage relative premium floor due to education category (>=0)
+phi2/phi3 = wage relative premium floor due to education category in private firms (>=0)
+phi2g/phi3g = wage relative premium floor due to education category in government firms (>=0)
 psi1 = share of inflation passed to wages (psi2 on 2010 paper) ([0,1])
 psi2/psi4 = elasticity of wages to aggregate/firm-level productivity growth (>=0)
 psi3 = elasticity of wages to the unemployment rate (<=0)
@@ -489,7 +503,8 @@ tauG = learning factor for workers under government-supplied training (>=0)
 tauT = tenure learning factor for employed workers (>=0)
 tauU = skills deterioration rate for unemployed workers (>=0)
 theta = share of extra capacity (slack) when hiring (>=0)
-theta2/theta3 = share of labor demand for category 2/3 workers (0<=theta2+theta3<=1)
+theta2/theta3 = share of demand for category 2/3 workers in private firm (0<=theta2+theta3<=1)
+theta2g/theta3g = share of demand for category 2/3 workers in gov. firms(0<=theta2+theta3<=1)
 varthetaEd = sensitivity of education level distribution to education expenditure (>=0)
 w0min = social benefit absolute floor (subsistence) (>0)
 wCap = wage change multiple cap on offers, requests and adjustments (>=0, 0=no cap)

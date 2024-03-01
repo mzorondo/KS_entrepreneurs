@@ -32,7 +32,8 @@ v[1] = VLS( PARENT, "_w2avg", 1 );				// average firm wage
 // unit cost advantage of new machines
 v[2] = v[1] / V( "__Avint" ) - v[1] / VS( cur, "_Atau" );
 
-v[3] = VS( PARENT, "_postChg" ) ? VS( GRANDPARENT, "bChg" ) :
+v[3] = VS( PARENT, "_own2" ) == 1 ? VS( GRANDPARENT, "bG" ) :
+	   VS( PARENT, "_postChg" ) ? VS( GRANDPARENT, "bChg" ) :
 								  VS( GRANDPARENT, "b" );// payback periods
 
 // if new machine cost is not better in absolute terms or

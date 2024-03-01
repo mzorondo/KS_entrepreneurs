@@ -599,8 +599,8 @@ EQUATION( "_Div" )
 /*
 Dividends received by worker
 */
-v[1] = VS( PARENT, "Eq" );
-RESULT( v[1] > 0 ? ( VS( CAPSECL2, "Div1" ) + VS( CONSECL2, "Div2" ) +
+v[1] = VS( PARENT, "EqW" );
+RESULT( v[1] > 0 ? ( VS( CAPSECL2, "Div1w" ) + VS( CONSECL2, "Div2w" ) +
 					 VS( FINSECL2, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 )
 
 
@@ -686,19 +686,19 @@ Updated in 'D2'
 EQUATION_DUMMY( "_Eq", "" )
 /*
 Equity from firms hold by worker
-Updated in 'initCountry', 'entry1exit', 'entry2exit'
+Updated in 'initCountry', 'EqAlloc'
 */
 
 EQUATION_DUMMY( "_EqEntry", "" )
 /*
 Cost of new equity from firm entries to worker
-Updated in 'entry1exit', 'entry2exit'
+Updated in 'EqAlloc'
 */
 
 EQUATION_DUMMY( "_NWexit", "" )
 /*
 Residual net worth from equity hold on exiting firms by worker
-Updated in 'entry1exit', 'entry2exit'
+Updated in 'EqAlloc'
 */
 
 EQUATION_DUMMY( "_Tc", "" )

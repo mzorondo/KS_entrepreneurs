@@ -33,14 +33,16 @@ VS( COUNTRL1, "entryExit" );					// ensure period is settled
 double Deb1 = VS( CAPSECL1, "Deb1" );			// bank debt/loans
 double Div1_1 = VLS( CAPSECL1, "Div1", 1 );		// dividends
 double Eq1 = VS( CAPSECL1, "Eq1" );				// equity
+double Eq1entryG_1 = VLS( CAPSECL1, "Eq1entryG", 1 );// new government equity
+double Eq1entryW_1 = VLS( CAPSECL1, "Eq1entryW", 1 );// new shareholder equity
 double NW1 = VS( CAPSECL1, "NW1" );				// bank deposits
+double NW1exitG_1 = VLS( CAPSECL1, "NW1exitG", 1 );// gov. liquidation payouts
+double NW1exitW_1 = VLS( CAPSECL1, "NW1exitW", 1 );// shrh. liquidation payouts
 double S1 = VS( CAPSECL1, "S1" );				// sales
 double S1l = VS( CAPSECL1, "S1l" );				// domestic sales
 double Tax1 = VS( CAPSECL1, "Tax1" );			// taxes
 double TaxM1f = VS( CAPSECL1, "TaxM1f" );		// foreign import duty on mach.
 double W1 = VS( CAPSECL1, "W1" );				// wages
-double Eq1entry_1 = VLS( CAPSECL1, "Eq1entry", 1 );// new equity
-double NW1exit_1 = VLS( CAPSECL1, "NW1exit", 1 );// liquidation payouts
 double dDeb1 = Deb1 - VLS( CAPSECL1, "Deb1", 1 );// change in debt/loans
 double dNW1 = NW1 - VLS( CAPSECL1, "NW1", 1 );	// change in deposits
 double i1 = VS( CAPSECL1, "i1" );				// interest paid on debt
@@ -52,17 +54,19 @@ double Bon2_1 = VLS( CONSECL1, "Bon2", 1 );		// worker bonuses
 double Deb2 = VS( CONSECL1, "Deb2" );			// bank debt/loans
 double Div2_1 = VLS( CONSECL1, "Div2", 1 );		// dividends
 double Eq2 = VS( CONSECL1, "Eq2" );				// equity
+double Eq2entryG_1 = VLS( CONSECL1, "Eq2entryG", 1 );// new government equity
+double Eq2entryW_1 = VLS( CONSECL1, "Eq2entryW", 1 );// new shareholder equity
 double Inom = VS( CONSECL1, "Inom" );			// investment (nominal terms)
 double Knom = VS( CONSECL1, "Knom" );			// capital (nominal terms)
 double NW2 = VS( CONSECL1, "NW2" );				// bank deposits
+double NW2exitG_1 = VLS( CONSECL1, "NW2exitG", 1 );// gov. liquidation payouts
+double NW2exitW_1 = VLS( CONSECL1, "NW2exitW", 1 );// shrh. liquidation payouts
 double S2 = VS( CONSECL1, "S2" );				// sales
 double S2l = VS( CONSECL1, "S2l" );				// domestic sales
 double S2x = VS( CONSECL1, "S2x" );				// export sales
 double Tax2 = VS( CONSECL1, "Tax2" );			// taxes
 double TaxM2f = VS( CONSECL1, "TaxM2f" );		// foreign import duty on goods
 double W2 = VS( CONSECL1, "W2" );				// wages
-double Eq2entry_1 = VLS( CONSECL1, "Eq2entry", 1 );// new equity
-double NW2exit_1 = VLS( CONSECL1, "NW2exit", 1 );// liquidation payouts
 double dDeb2 = Deb2 - VLS( CONSECL1, "Deb2", 1 );// change in debt/loans
 double dNW2 = NW2 - VLS( CONSECL1, "NW2", 1 );	// change in deposits
 double i2 = VS( CONSECL1, "i2" );				// interest paid on debt
@@ -117,24 +121,28 @@ double rRes_1 = VLS( FINSECL1, "rRes", 1 );		// interest rate on c.b. reserves
 // matrices data - workers/households
 double Bon_1 = VLS( LABSUPL1, "Bon", 1 );		// total bonuses
 double Cw = VS( LABSUPL1, "Cw" );				// worker consumption of goods
-double Div_1 = VLS( LABSUPL1, "Div", 1 );		// total dividends
-double Eq = VS( LABSUPL1, "Eq" );				// total equity
+double DivW_1 = VLS( LABSUPL1, "DivW", 1 );		// total shareholder dividends
+double EqW = VS( LABSUPL1, "EqW" );				// total shareholder equity
+double EqEntryW_1 = VLS( LABSUPL1, "EqEntryW", 1 );// total new shareh. equity
 double Gtrf = VS( LABSUPL1, "Gtrf" );			// government transfers
+double NWexitW_1 = VLS( LABSUPL1, "NWexitW", 1 );// shareh. liquidation payouts
 double SavAcc = VS( LABSUPL1, "SavAcc" );		// bank deposits (= acc. savings)
 double SavAcc_1 = VLS( LABSUPL1, "SavAcc", 1 );
 double TaxW = VS( LABSUPL1, "TaxW" );			// taxes on income
 double W = VS( LABSUPL1, "W" );					// total wages
-double EqEntry_1 = VLS( LABSUPL1, "EqEntry", 1 );// total new equity
-double NWexit_1 = VLS( LABSUPL1, "NWexit", 1 );	// total liquidation payouts
 double dSavAcc = SavAcc - SavAcc_1;				// change in deposits
 double iDw = VS( LABSUPL1, "iDw" );				// interest got on savings
 
 // matrices data - country/government
 double Deb = VS( COUNTRL1, "Deb" );				// government debt (total bonds)
 double Deb_1 = VLS( COUNTRL1, "Deb", 1 );
+double DivG_1 = VLS( COUNTRL1, "DivG", 1 );		// total government dividends
+double EqG = VS( COUNTRL1, "EqG" );				// total government equity
+double EqEntryG_1 = VLS( COUNTRL1, "EqEntryG", 1 );// total new gov. equity
 double Gc = VS( COUNTRL1, "Gc" );				// government consumption
 double Mc = VS( COUNTRL1, "Mc" );				// consumption-good imports
 double Mk = VS( COUNTRL1, "Mk" );				// machine imports
+double NWexitG_1 = VLS( COUNTRL1, "NWexitG", 1 );// gov. liquidation payouts
 double Tax = VS( COUNTRL1, "Tax" );				// government income (taxes)
 double TaxM = VS( COUNTRL1, "TaxM" );			// import duties
 double TaxMf = VS( COUNTRL1, "TaxMf" );			// import duties foreign govmt.
@@ -154,7 +162,7 @@ double Mf = Xk + Xc;							// imports of foreign agents
 double Xf = Mk + Mc;							// exports of foreign firms
 
 // balance-sheet row sums (accounting identities)
-double Equities = + Eq - Eq1 - Eq2;
+double Equities = + EqW - Eq1 - Eq2 + EqG;
 double Deposits = + SavAcc + NW1 + NW2 - Depo;
 double BankLoans = - Deb1 - Deb2 + Loans;
 double CreditMoney = + MB - MB;
@@ -171,12 +179,12 @@ v[1] = abs( Equities ) + abs( Deposits ) + abs( BankLoans ) +
 	   abs( IntReserves );
 
 // balance-sheet column sums (balance/net worth)
-double Bal = + SavAcc + Eq;
+double Bal = + SavAcc + EqW;
 double Bal1 = + NW1 - Deb1 - Eq1;
 double Bal2 = + Knom + NW2 - Deb2 - Eq2;
 double BalB = - Depo + Loans + MB + Res + ExRes - LoansCB + BondsB;
 double BalCB = - MB - Res - ExRes + LoansCB + BondsCB - DepoG - IntRes;
-double BalG = - Deb + DepoG;
+double BalG = + EqG - Deb + DepoG;
 double BalW = + IntRes;
 
 v[2] = - Bal - Bal1 - Bal2 - BalB - BalCB - BalG - BalW + Knom;
@@ -192,9 +200,11 @@ double TaxesDom = - TaxW - Tax1 - TaxXK - Tax2 - TaxXC - TaxB + Tax - TaxM;
 double TaxesFor = - TaxM1f - TaxM2f + TaxMf;
 double Profits = - netPi1 + netPi1 - netPi2 + netPi2 - netPiB + netPiB;
 double Bonuses = + Bon_1 - Bon2_1;
-double Dividends = + Div_1 - Div1_1 - Div2_1 - DivB_1;
-double NewEquity = - EqEntry_1 + Eq1entry_1 + Eq2entry_1;
-double ExitNW = + NWexit_1 - NW1exit_1 - NW2exit_1;
+double Dividends = + DivW_1 - Div1_1 - Div2_1 - DivB_1 + DivG_1;
+double NewEquity = - EqEntryW_1 + Eq1entryG_1 + Eq1entryW_1
+				   + Eq2entryG_1 + Eq2entryW_1 - EqEntryG_1;
+double ExitNW = + NWexitW_1 - NW1exitG_1 - NW1exitW_1 - NW2exitG_1
+				- NW2exitW_1 + NWexitG_1;
 double BadDebt = + BadDeb1_1 + BadDeb2_1 - BadDeb_1;
 double Bailout = + Gbail - Gbail + Gbail_1 - Gbail_1;
 double CBprofit = - PiCB + PiCB;
@@ -228,16 +238,18 @@ v[3] = abs( Consumption ) + abs( Investment ) + abs( Imports ) + abs( Exports ) 
 	   abs( IntResChg );
 
 // capital transaction sub-matrix column sums (net lending)
-double workersNL = - CwL - Mc + Gtrf + W - TaxW + Bon_1 + Div_1 - EqEntry_1
-				   + NWexit_1 + iDw;
-double firms1nl = + netPi1 - Div1_1 + Eq1entry_1 - NW1exit_1 + BadDeb1_1;
-double firms2nl = - InomL - Mk + netPi2 - Bon2_1 - Div2_1 + Eq2entry_1
-				  - NW2exit_1 + BadDeb2_1;
+double workersNL = - CwL - Mc + Gtrf + W - TaxW + Bon_1 + DivW_1
+				   - EqEntryW_1 + NWexitW_1 + iDw;
+double firms1nl = + netPi1 - Div1_1 + Eq1entryG_1 - Eq1entryW_1
+				  - NW1exitG_1 - NW1exitW_1 + BadDeb1_1;
+double firms2nl = - InomL - Mk + netPi2 - Bon2_1 - Div2_1
+				  + Eq2entryG_1 + Eq2entryW_1
+				  - NW2exitG_1 - NW2exitW_1 + BadDeb2_1;
 double banksNL = + netPiB - DivB_1 + Gbail;
 double cBankNL = - PiCB - Gbail + Gbail_1 - rRes_1 * Res_1 + r_1 * LoansCB_1
 				 + rBonds_1 * BondsCB_1 - rRes_1 * DepoG_1;
-double govtNL = - Gc - Gtrf + Tax + PiCB - Gbail_1 - rBonds_1 * Deb_1
-				+ rRes_1 * DepoG_1;
+double govtNL = - Gc - Gtrf + Tax + PiCB + DivG_1 - EqEntryG_1 + NWexitG_1
+				- Gbail_1 - rBonds_1 * Deb_1 + rRes_1 * DepoG_1;
 double foreignNL = + Xf - Mf - TaxM + TaxMf;
 
 v[4] = workersNL + firms1nl + firms2nl + banksNL + cBankNL + govtNL + foreignNL;
@@ -476,7 +488,10 @@ double C = VS( COUNTRL1, "C" );
 double Cd = VS( COUNTRL1, "Cd" );
 double Deb = VS( COUNTRL1, "Deb" );
 double Def = VS( COUNTRL1, "Def" );
+double DivG = VS( COUNTRL1, "DivG" );
 double Ec = VS( COUNTRL1, "Ec" );
+double EqG = VS( COUNTRL1, "EqG" );
+double EqEntryG = VS( COUNTRL1, "EqEntryG" );
 double G = VS( COUNTRL1, "G" );
 double Gc = VS( COUNTRL1, "Gc" );
 double Gcd = VS( COUNTRL1, "Gcd" );
@@ -484,6 +499,7 @@ double M = VS( COUNTRL1, "M" );
 double Mc = VS( COUNTRL1, "Mc" );
 double McD = VS( COUNTRL1, "McD" );
 double Mk = VS( COUNTRL1, "Mk" );
+double NWexitG = VS( COUNTRL1, "NWexitG" );
 double Tax = VS( COUNTRL1, "Tax" );
 double TaxM = VS( COUNTRL1, "TaxM" );
 double TaxMf = VS( COUNTRL1, "TaxMf" );
@@ -532,7 +548,8 @@ double dA = VS( MACSTAL1, "dA" );
 double Yw = VS( WORLDL1, "Yw" );
 int nCnt = COUNTS( WORLDL1, "Country" );
 
-double nonNeg[ ] = { G, Gc, Gcd, Inom, M, Mc, McD, Mk, Tax, TaxM, TaxMf, TaxX,
+double nonNeg[ ] = { DivG, EqG, EqEntryG, G, Gc, Gcd, Inom, M, Mc, McD, Mk,
+					 NWexitG, Tax, TaxM, TaxMf, TaxX,
 					 X, Xc, XcD, Xk, fMC, fXC, sG, sIn };
 double posit[ ] = { A, C, Cd, Ec, Y, Ymt, Yinc, Yreal, Yw, e };
 double finite[ ] = { dA, dAb, dN, dNnom, dY };
@@ -1028,10 +1045,9 @@ CYCLES( CONSECL1, cur, "Firm2" )
 double Bon = VS( LABSUPL1, "Bon" );
 double CdW = VS( LABSUPL1, "CdW" );
 double Cw = VS( LABSUPL1, "Cw" );
-double Div = VS( LABSUPL1, "Div" );
-double Eq = VS( LABSUPL1, "Eq" );
-double EqEntry = VS( LABSUPL1, "EqEntry" );
-double NWexit = VS( LABSUPL1, "NWexit" );
+double DivW = VS( LABSUPL1, "DivW" );
+double EqW = VS( LABSUPL1, "EqW" );
+double EqEntryW = VS( LABSUPL1, "EqEntryW" );
 double Ged = VS( LABSUPL1, "Ged" );
 double Gtrain = VS( LABSUPL1, "Gtrain" );
 double Gtrf = VS( LABSUPL1, "Gtrf" );
@@ -1039,6 +1055,7 @@ double In = VS( LABSUPL1, "In" );
 double L = VS( LABSUPL1, "L" );
 double Ls = VS( LABSUPL1, "Ls" );
 double Ltrain = VS( LABSUPL1, "Ltrain" );
+double NWexitW = VS( LABSUPL1, "NWexitW" );
 double Sav = VS( LABSUPL1, "Sav" );
 double SavAcc = VS( LABSUPL1, "SavAcc" );
 double TaxW = VS( LABSUPL1, "TaxW" );
@@ -1117,17 +1134,17 @@ double w2o3max = VS( CONSECL1, "w2o3max" );
 
 double Bon_1 = VLS( LABSUPL1, "Bon", 1 );
 double Bon2_1 = VLS( CONSECL1, "Bon2", 1 );
-double Div_1 = VLS( LABSUPL1, "Div", 1 );
-double Eq_1 = VLS( LABSUPL1, "Eq", 1 );
+double DivW_1 = VLS( LABSUPL1, "DivW", 1 );
+double EqW_1 = VLS( LABSUPL1, "EqW", 1 );
+double EqEntryW_1 = VLS( LABSUPL1, "EqEntryW", 1 );
+double NWexitW_1 = VLS( LABSUPL1, "NWexitW", 1 );
 double SavAcc_1 = VLS( LABSUPL1, "SavAcc", 1 );
-double EqEntry_1 = VLS( LABSUPL1, "EqEntry", 1 );
-double NWexit_1 = VLS( LABSUPL1, "NWexit", 1 );
 double rD_1 = VLS( FINSECL1, "rD", 1 );
 
 v[21] = SUMS( CONSECL1, "_L2" );
 
-double nonNeg[ ] = { Bon, CdW, Cw, Div, Eq, EqEntry, Ged, Gtrain, Gtrf,
-					 InLogSD, In, InMax, InMin, L1, L2, Ltrain, NWexit, TaxW,
+double nonNeg[ ] = { Bon, CdW, Cw, DivW, EqW, EqEntryW, Ged, Gtrain, Gtrf,
+					 InLogSD, In, InMax, InMin, L1, L2, Ltrain, NWexitW, TaxW,
 					 TeAvg, TuAvg, sTsd, U, Ue, Us, U1, U2, U3, Vac, W, W1, W2,
 					 iDw, quits1, quits2, retires1, retires2, sTavg, sTmax,
 					 sVavg, sVsd, wAvg2, wAvg3, wAvg2real, wAvg3real, wGini,
@@ -1206,7 +1223,7 @@ check_error( round( W1 + W2 + Bon2_1 ) > round( v[6] + v[9] ) ||
 			 round( W ) != round( W1 + W2 ) || round( Bon_1 ) != round( Bon2_1 ),
 			 "INCONSISTENT-PAYROLL", 0, & errors );
 
-check_error( abs( wAvg + ( Bon_1 + Div_1 + NWexit_1 + Gtrf + iDw ) / L - InAvg ) >
+check_error( abs( wAvg + ( Bon_1 + DivW_1 + NWexitW_1 + Gtrf + iDw ) / L - InAvg ) >
 			 2 * TOL * InAvg || wrAvg < wsAvg,
 			 "INCONSISTENT-WAGES", 0, & errors );
 
@@ -1214,12 +1231,12 @@ check_error( wRerr.size( ) > 0, "LARGE-REQ-WAGE-CHANGE", wRerr.size( ), & errors
 
 // finance
 LOG( "\n   + W=%.2g Bon=%.2g Div=%.2g EqEntry=%.2g NWexit=%.2g Sav=%.2g",
-	 W / Y, Bon_1 / Y, Div_1 / Y, EqEntry_1 / Y, NWexit_1 / Y, SavAcc / Y );
+	 W / Y, Bon_1 / Y, DivW_1 / Y, EqEntryW_1 / Y, NWexitW_1 / Y, SavAcc / Y );
 
-check_error( round( W1 + W2 + Bon2_1 + Div_1 + NWexit_1 + Gtrf + iDw ) !=
+check_error( round( W1 + W2 + Bon2_1 + DivW_1 + NWexitW_1 + Gtrf + iDw ) !=
 			 round( In ) || round( v[10] ) != round( In ) ||
 			 round( v[6] + v[9] + v[7] + v[16] + v[8] + rD_1 * v[15] ) !=
-			 round( In ) || round( NWexit_1 ) != round( v[16] ) ||
+			 round( In ) || round( NWexitW_1 ) != round( v[16] ) ||
 			 round( TaxW ) != round( v[4] ),
 			 "INCONSISTENT-INCOME", 0, & errors );
 
@@ -1227,7 +1244,7 @@ check_error( round( Cw ) != round( v[11] ) || round( CdW ) != round( v[12] ) ||
 			 Cw > CdW || floor( CdW ) > ceil( In + SavAcc_1 ) || TaxW >= In,
 			 "INCONSISTENT-CONSUMPTION", 0, & errors );
 
-check_error( EqEntry / Y > 2 * TOL, "HIGH-EQUITY", 0, & errors );
+check_error( EqEntryW / Y > 2 * TOL, "HIGH-EQUITY", 0, & errors );
 
 check_error( Sav / Y > 5 * TOL, "HIGH-SAVINGS", 0, & errors );
 
@@ -1235,10 +1252,10 @@ check_error( round( Sav ) != round( v[13] ) || round( SavAcc ) != round( v[14] )
 			 round( SavAcc_1 ) != round( v[15] ) ||
 			 round( abs( Sav ) ) > round( abs( SavAcc - SavAcc_1 ) ) ||
 			 round( Sav ) != round( In - TaxW - Cw ) || round( SavAcc ) !=
-			 round( SavAcc_1 - EqEntry_1 + Sav ),
+			 round( SavAcc_1 - EqEntryW_1 + Sav ),
 			 "INCONSISTENT-SAVINGS", 0, & errors );
 
-check_error( abs( - Cw + Gtrf + W - TaxW + Bon_1 + Div_1 - EqEntry_1 + NWexit_1
+check_error( abs( - Cw + Gtrf + W - TaxW + Bon_1 + DivW_1 - EqEntryW_1 + NWexitW_1
 				  + iDw - ( SavAcc - SavAcc_1 ) ) > TOL,
 				 "INCONSISTENT-SFC-FLOW", 0, & errors );
 
@@ -1329,7 +1346,13 @@ double A1 = VS( CAPSECL1, "A1" );
 double D1 = VS( CAPSECL1, "D1" );
 double Deb1 = VS( CAPSECL1, "Deb1" );
 double Div1 = VS( CAPSECL1, "Div1" );
+double Div1g = VS( CAPSECL1, "Div1g" );
+double Div1w = VS( CAPSECL1, "Div1w" );
 double Eq1 = VS( CAPSECL1, "Eq1" );
+double Eq1entryG = VS( CAPSECL1, "Eq1entryG" );
+double Eq1entryW = VS( CAPSECL1, "Eq1entryW" );
+double Eq1exitG = VS( CAPSECL1, "Eq1exitG" );
+double Eq1exitW = VS( CAPSECL1, "Eq1exitW" );
 double F1 = VS( CAPSECL1, "F1" );
 double JO1 = VS( CAPSECL1, "JO1" );
 double JO11 = VS( CAPSECL1, "JO11" );
@@ -1341,6 +1364,8 @@ double L1dRD = VS( CAPSECL1, "L1dRD" );
 double L1rd = VS( CAPSECL1, "L1rd" );
 double MC1 = VS( CAPSECL1, "MC1" );
 double NW1 = VS( CAPSECL1, "NW1" );
+double NW1exitG = VS( CAPSECL1, "NW1exitG" );
+double NW1exitW = VS( CAPSECL1, "NW1exitW" );
 double PPI = VS( CAPSECL1, "PPI" );
 double Pi1 = VS( CAPSECL1, "Pi1" );
 double Q1 = VS( CAPSECL1, "Q1" );
@@ -1353,8 +1378,6 @@ double TaxM1f = VS( CAPSECL1, "TaxM1f" );
 double TaxX1 = VS( CAPSECL1, "TaxX1" );
 double W1 = VS( CAPSECL1, "W1" );
 double X1 = VS( CAPSECL1, "X1" );
-double Eq1entry = VS( CAPSECL1, "Eq1entry" );
-double NW1exit = VS( CAPSECL1, "NW1exit" );
 double entry1exit = VS( CAPSECL1, "entry1exit" );
 double fires1 = VS( CAPSECL1, "fires1" );
 double hires1 = VS( CAPSECL1, "hires1" );
@@ -1370,9 +1393,11 @@ double w1avg = VS( CAPSECL1, "w1avg" );
 
 double Deb1_1 = VLS( CAPSECL1, "Deb1", 1 );
 double Div1_1 = VLS( CAPSECL1, "Div1", 1 );
+double Eq1entryG_1 = VLS( CAPSECL1, "Eq1entryG", 1 );
+double Eq1entryW_1 = VLS( CAPSECL1, "Eq1entryW", 1 );
 double NW1_1 = VLS( CAPSECL1, "NW1", 1 );
-double Eq1entry_1 = VLS( CAPSECL1, "Eq1entry", 1 );
-double NW1exit_1 = VLS( CAPSECL1, "NW1exit", 1 );
+double NW1exitG_1 = VLS( CAPSECL1, "NW1exitG", 1 );
+double NW1exitW_1 = VLS( CAPSECL1, "NW1exitW", 1 );
 
 double CD1 = VS( SECSTAL1, "CD1" );
 double CD1c = VS( SECSTAL1, "CD1c" );
@@ -1389,9 +1414,10 @@ double Inom = VS( CONSECL1, "Inom" );
 double Ls = VS( LABSUPL1, "Ls" );
 double M2 = VS( CONSECL1, "M2" );
 
-double nonNeg[ ] = { CD1, CD1c, CS1, D1, D1l, D1x, Deb1, Div1, Eq1, Eq1entry,
-					 HH1, HP1, JO1, JO11, JO12, JO13, L1, L1d, L1dRD, L1rd,
-					 NW1exit, Q1, Q1e, RD, S1, S1l, S1x, Tax1, TaxM1f, TaxX1,
+double nonNeg[ ] = { CD1, CD1c, CS1, D1, D1l, D1x, Deb1, Div1, Div1g, Div1w,
+					 Eq1, Eq1entryG, Eq1entryW, Eq1exitG, Eq1exitW, HH1, HP1,
+					 JO1, JO11, JO12, JO13, L1, L1d, L1dRD, L1rd, NW1exitG,
+					 NW1exitW, Q1, Q1e, RD, S1, S1l, S1x, Tax1, TaxM1f, TaxX1,
 					 W1, X1, age1avg, fires1, hires1, i1, iD1, imi, inn, quits1,
 					 retires1 };
 double posit[ ] = { A1, F1, PPI, p1avg, sT1min, w1avg };
@@ -1462,7 +1488,8 @@ LOG( "\n   ^ Deb1=%.3g CD1=%.3g CS1=%.3g CD1c=%.3g PPI=%.2g",
 
 check_error( CS1 > CD1 || CD1c > CD1, "INCONSISTENT-FINANCE", 0, & errors );
 
-check_error( abs( ( Pi1 - Tax1 ) - Div1_1 + Eq1entry_1 - NW1exit_1 + BadDeb1_1
+check_error( abs( ( Pi1 - Tax1 ) - Div1_1 + Eq1entryG_1 + Eq1entryW_1
+				  - NW1exitG_1 - NW1exitW_1 + BadDeb1_1
 				  - ( NW1 - NW1_1 ) + ( Deb1 - Deb1_1 ) ) > TOL,
 				 "INCONSISTENT-SFC-CAPITAL", 0, & errors );
 
@@ -1595,6 +1622,8 @@ double CI = VS( CONSECL1, "CI" );
 double CPI = VS( CONSECL1, "CPI" );
 double Deb2 = VS( CONSECL1, "Deb2" );
 double Div2 = VS( CONSECL1, "Div2" );
+double Div2g = VS( CONSECL1, "Div2g" );
+double Div2w = VS( CONSECL1, "Div2w" );
 double D2 = VS( CONSECL1, "D2" );
 double D2e = VS( CONSECL1, "D2e" );
 double D2lD = VS( CONSECL1, "D2lD" );
@@ -1602,6 +1631,10 @@ double D2xD = VS( CONSECL1, "D2xD" );
 double E2avg = VS( CONSECL1, "E2avg" );
 double EI = VS( CONSECL1, "EI" );
 double Eq2 = VS( CONSECL1, "Eq2" );
+double Eq2entryG = VS( CONSECL1, "Eq2entryG" );
+double Eq2entryW = VS( CONSECL1, "Eq2entryW" );
+double Eq2exitG = VS( CONSECL1, "Eq2exitG" );
+double Eq2exitW = VS( CONSECL1, "Eq2exitW" );
 double F2 = VS( CONSECL1, "F2" );
 double Id = VS( CONSECL1, "Id" );
 double Inom = VS( CONSECL1, "Inom" );
@@ -1618,6 +1651,8 @@ double L2d = VS( CONSECL1, "L2d" );
 double MC2 = VS( CONSECL1, "MC2" );
 double N = VS( CONSECL1, "N" );
 double NW2 = VS( CONSECL1, "NW2" );
+double NW2exitG = VS( CONSECL1, "NW2exitG" );
+double NW2exitW = VS( CONSECL1, "NW2exitW" );
 double Pi2 = VS( CONSECL1, "Pi2" );
 double Pi2rateAvg = VS( CONSECL1, "Pi2rateAvg" );
 double Q2 = VS( CONSECL1, "Q2" );
@@ -1638,8 +1673,6 @@ double X2 = VS( CONSECL1, "X2" );
 double c2 = VS( CONSECL1, "c2" );
 double c2e = VS( CONSECL1, "c2e" );
 double dCPI = VS( CONSECL1, "dCPI" );
-double Eq2entry = VS( CONSECL1, "Eq2entry" );
-double NW2exit = VS( CONSECL1, "NW2exit" );
 double entry2exit = VS( CONSECL1, "entry2exit" );
 double fires2 = VS( CONSECL1, "fires2" );
 double hires2 = VS( CONSECL1, "hires2" );
@@ -1670,10 +1703,12 @@ double w2realAvg = VS( CONSECL1, "w2realAvg" );
 double Bon2_1 = VLS( CONSECL1, "Bon2", 1 );
 double Deb2_1 = VLS( CONSECL1, "Deb2", 1 );
 double Div2_1 = VLS( CONSECL1, "Div2", 1 );
+double Eq2entryG_1 = VLS( CONSECL1, "Eq2entryG", 1 );
+double Eq2entryW_1 = VLS( CONSECL1, "Eq2entryW", 1 );
 double Kavb = VLS( CONSECL1, "K", 1 );
 double NW2_1 = VLS( CONSECL1, "NW2", 1 );
-double Eq2entry_1 = VLS( CONSECL1, "Eq2entry", 1 );
-double NW2exit_1 = VLS( CONSECL1, "NW2exit", 1 );
+double NW2exitG_1 = VLS( CONSECL1, "NW2exitG", 1 );
+double NW2exitW_1 = VLS( CONSECL1, "NW2exitW", 1 );
 
 double CD2 = VS( SECSTAL1, "CD2" );
 double CD2c = VS( SECSTAL1, "CD2c" );
@@ -1691,12 +1726,12 @@ double Ls = VS( LABSUPL1, "Ls" );
 double Mc = VS( COUNTRL1, "Mc" );
 
 double nonNeg[ ] = { Bon2, CD2, CD2c, CS2, CPI, CI, D2, D2lD, D2e, D2xD, Deb2,
-					 Div2, EI, Eq2, Eq2entry, HH2, HP2, Id, Inom, Ireal, JO2,
-					 JO21, JO22, JO23, K, Kavb, Kd, Knom, L2, L2d, N, NW2exit,
-					 Q2, Q2d, Q2e, Q2p, Q2u, SI, S2, S2l, S2x, Tax2, TaxM2,
-					 TaxM2f, TaxX2, W2, X2, fires2, hires2, i2, iD2, quits2,
-					 retires2, l2avg, l2max, l2min, noWrk2, w2o2avg, w2o3avg,
-					 w2o2max, w2o3max };
+					 Div2, Div2g, Div2w, EI, Eq2, Eq2entryG, Eq2entryW,
+					 Eq2exitG, Eq2exitW, HH2, HP2, Id, Inom, Ireal, JO2, JO21,
+					 JO22, JO23, K, Kavb, Kd, Knom, L2, L2d, N, NW2exitG,
+					 NW2exitW, Q2, Q2d, Q2e, Q2p, Q2u, SI, S2, S2l, S2x, Tax2,
+					 TaxM2, retires2, l2avg, l2max, l2min, noWrk2, w2o2avg,
+					 w2o3avg, w2o2max, w2o3max };
 double posit[ ] = { A2, A2p, E2avg, F2, oldVint, p2avg, p2max, p2min, q2avg,
 					q2max, q2min, s2avg, sV2avg, w2avg, w2o1avg, w2o1max,
 					w2realAvg, age2avg, mu2avg };
@@ -1788,8 +1823,9 @@ LOG( "\n   & NW2=%.3g Deb2=%.3g CD2=%.3g CD2c=%.3g CPI=%.2g",
 
 check_error( CS2 > CD2 || CD2c > CD2, "INCONSISTENT-FINANCE", 0, & errors );
 
-check_error( abs( - Inom + ( Pi2 - Tax2 ) - Bon2_1 - Div2_1 + Eq2entry_1
-				  - NW2exit_1 + BadDeb2_1 - ( NW2 - NW2_1 )
+check_error( abs( - Inom + ( Pi2 - Tax2 ) - Bon2_1 - Div2_1
+				  + Eq2entryG_1 + Eq2entryW_1
+				  - NW2exitG_1 - NW2exitW_1 + BadDeb2_1 - ( NW2 - NW2_1 )
 				  + ( Deb2 - Deb2_1 ) ) > TOL,
 				 "INCONSISTENT-SFC-CAPITAL", 0, & errors );
 

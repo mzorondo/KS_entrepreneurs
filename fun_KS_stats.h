@@ -152,13 +152,6 @@ RESULT( SUMS( FINSECL2, "_TC" ) )
 
 /*======================= CAPITAL-GOOD SECTOR STATS ==========================*/
 
-EQUATION( "AtauAvg" )
-/*
-Average labor productivity of machines supplied by capital-good sector
-*/
-RESULT( AVES( CAPSECL2, "_Atau" ) )
-
-
 EQUATION( "BtauAvg" )
 /*
 Average labor productivity of machines produced by capital-good sector
@@ -206,6 +199,13 @@ EQUATION( "Deb1max" )
 Total maximum prudential credit supplied to firms in capital-good sector
 */
 RESULT( SUMS( CAPSECL2, "_Deb1max" ) )
+
+
+EQUATION( "F1g" )
+/*
+Number of government-owned firms in capital-good sector
+*/
+RESULT( COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 1 ) )
 
 
 EQUATION( "HCavg" )
@@ -442,6 +442,13 @@ EQUATION( "EId" )
 Total desired expansion investment in consumption-good sector
 */
 RESULT( SUMS( CONSECL2, "_EId" ) )
+
+
+EQUATION( "F2g" )
+/*
+Number of government-owned firms in capital-good sector
+*/
+RESULT( COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 1 ) )
 
 
 EQUATION( "HH2" )

@@ -256,7 +256,8 @@ EQUATION( "Def" )
 /*
 Government total deficit (negative if surplus)
 */
-RESULT( V( "DefP" ) - VS( FINSECL0, "PiCB" ) + VLS( FINSECL0, "Gbail", 1 ) +
+RESULT( V( "DefP" ) + VL( "EqEntryG", 1 ) - VL( "NWexitG", 1 ) -
+		VS( FINSECL0, "PiCB" ) + VLS( FINSECL0, "Gbail", 1 ) +
 		VLS( FINSECL0, "rBonds", 1 ) * ( VLS( FINSECL0, "BondsB", 1 ) +
 									 VLS( FINSECL0, "BondsCB", 1 ) ) -
 		VLS( FINSECL0, "rRes", 1 ) * VLS( FINSECL0, "DepoG", 1 ) )
@@ -266,7 +267,7 @@ EQUATION( "DefP" )
 /*
 Government primary deficit (negative if surplus)
 */
-RESULT( V( "G" ) - V( "Tax" ) )
+RESULT( V( "G" ) - V( "Tax" ) - VL( "DivG", 1 ) )
 
 
 EQUATION( "DefPy" )
@@ -274,6 +275,30 @@ EQUATION( "DefPy" )
 Government primary deficit on GDP ratio
 */
 RESULT( V( "DefP" ) / V( "Y" ) )
+
+
+EQUATION( "DivG" )
+/*
+Total dividends received by government
+*/
+RESULT( VS( CAPSECL0, "Div1g" ) + VS( CONSECL0, "Div2g" ) )
+
+
+EQUATION( "EqG" )
+/*
+Equity from firms hold by government
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( VL( "EqG", 1 ) + V( "EqEntryG" ) -
+		VS( CAPSECL0, "Eq1exitG" ) - VS( CONSECL0, "Eq2exitG" ) )
+
+
+EQUATION( "EqEntryG" )
+/*
+Cost of new equity from firm rescues to government
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( VS( CAPSECL0, "Eq1entryG" ) + VS( CONSECL0, "Eq2entryG" ) )
 
 
 EQUATION( "G" )
@@ -304,6 +329,14 @@ EQUATION( "Mk" )
 Imports (in domestic currency) of capital goods
 */
 RESULT( SUM( "M2" ) )
+
+
+EQUATION( "NWexitG" )
+/*
+Residual net worth from equity hold on exiting government-owned firms
+This variable must be explicitly recalculated after entry/exit
+*/
+RESULT( VS( CAPSECL0, "NW1exitG" ) + VS( CONSECL0, "NW2exitG" ) )
 
 
 EQUATION( "Tax" )
@@ -407,6 +440,9 @@ CYCLES( WORLDL0, cur, "Country" )
 v[0] = VS( CAPSECL0, "entry1exit" ) + VS( CONSECL0, "entry2exit" );
 
 RECALCS( FINSECL0, "BadDeb" );					// bad debt update after exits
+RECALC( "EqEntryG" );
+RECALC( "NWexitG" );
+RECALC( "EqG" );
 
 VS( LABSUPL0, "EqAlloc" );						// reallocate equity to workers
 VS( FINSECL0, "cScores" );						// set the credit pecking order
@@ -441,12 +477,13 @@ Changed parameters:
 		e0		-> e0Chg
 		mu20	-> mu20Chg
 	Firm-specific:
+		flagFirmOwner		-> flagFirmOwnerChg
 		flagFireOrder2		-> flagFireOrder2Chg
 		flagFireRule		-> flagFireRuleChg
 		flagHireOrder2		-> flagHireOrder2Chg
 		flagIndexWage		-> flagIndexWageChg
 		flagWageOffer		-> flagWageOfferChg
-		b		-> bChg
+		b					-> bChg
 */
 
 if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
@@ -476,6 +513,7 @@ if ( T == ( int ) V( "TregChg" ) )				// in time, replace parameters
 
 	if ( ( int ) V( "flagAllFirmsChg" ) == 1 )
 	{
+		WRITE( "flagFirmOwner", V( "flagFirmOwnerChg" ) );
 		WRITE( "flagFireOrder2", V( "flagFireOrder2Chg" ) );
 		WRITE( "flagFireRule", V( "flagFireRuleChg" ) );
 		WRITE( "flagHireOrder2", V( "flagHireOrder2Chg" ) );
@@ -652,6 +690,7 @@ WRITEL( "e", INIEXCH, -1 );
 WRITES( cur1, "pK0", p10 );
 WRITES( cur2, "pC0", p20 );
 WRITELS( cur1, "A1", Btau0, -1 );
+WRITELS( cur1, "AtauAvg", INIPROD, -1 );
 WRITELS( cur1, "F1", F10, -1 );
 WRITELS( cur1, "PPI", p10, -1 );
 WRITELS( cur1, "p1avg", p10, -1 );
@@ -787,7 +826,7 @@ CYCLES( cur4, cur, "Worker" )
 	++k;
 }
 
-WRITELS( cur4, "Eq", v[1], -1 );				// save existing equity
+WRITELS( cur4, "EqW", v[1], -1 );				// initial shareholder equity
 
 RESULT( 1 )
 

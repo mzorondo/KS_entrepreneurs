@@ -212,12 +212,15 @@ Prudential maximum bank debt of firm in capital-good sector
 Also updates '_CD1', '_CD1c', '_CS1'
 */
 
+// prudential credit multiple, differentiated for government-owned firms
+v[1] = V( "_own1" ) == 1 ? VS( FINSECL2, "LambdaG" ) : VS( FINSECL2, "Lambda" );
+
 // maximum debt allowed to firm, considering net worth and operating margin
-v[5] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW1", 1 ), VL( "_S1l", 1 ) +
-									   VL( "_S1x", 1 ) - VL( "_W1", 1 ) );
+v[2] = v[1] * max( VL( "_NW1", 1 ), VL( "_S1l", 1 ) +
+									VL( "_S1x", 1 ) - VL( "_W1", 1 ) );
 
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[5], VS( FINSECL2, "Lambda0" ) * VLS( PARENT, "PPI", 1 ) /
+v[0] = max( v[2], VS( FINSECL2, "Lambda0" ) * VLS( PARENT, "PPI", 1 ) /
 				  VS( PARENT, "pK0" ) );
 
 WRITE( "_CD1", 0 );								// reset total credit demand

@@ -31,12 +31,15 @@ Prudential maximum bank debt of firm in consumption-good sector
 Also updates '_CD2', '_CD2c', '_CS2'
 */
 
+// prudential credit multiple, differentiated for government-owned firms
+v[1] = V( "_own2" ) == 1 ? VS( FINSECL2, "LambdaG" ) : VS( FINSECL2, "Lambda" );
+
 // maximum debt allowed to firm, considering net worth and operating margin
-v[1] = VS( FINSECL2, "Lambda" ) * max( VL( "_NW2", 1 ),  VL( "_S2l", 1 ) +
-									   VL( "_S2x", 1 ) - VL( "_W2", 1 ) );
+v[2] = v[1] * max( VL( "_NW2", 1 ), VL( "_S2l", 1 ) +
+									VL( "_S2x", 1 ) - VL( "_W2", 1 ) );
 
 // apply an absolute floor to maximum debt prudential limit
-v[0] = max( v[1], VS( FINSECL2, "Lambda0" ) * VLS( CAPSECL2, "PPI", 1 ) /
+v[0] = max( v[2], VS( FINSECL2, "Lambda0" ) * VLS( CAPSECL2, "PPI", 1 ) /
 				  VS( CAPSECL2, "pK0" ) );
 
 WRITE( "_CD2", 0 );								// reset firm credit demand
@@ -589,7 +592,8 @@ VS( CAPSECL2, "inn" );							// ensure innovation is done and
 												// brochures distributed
 k = VS( COUNTRL2, "flagTradeK" );				// international trade mode
 v[1] = VS( PARENT, "m2" );						// machine modularity
-v[2] = V( "_postChg" ) ? VS( PARENT, "bChg" ) : VS( PARENT, "b" );// req payback
+v[2] = V( "_own2" ) == 1 ? V( "bG" ) : 			// required payback period
+	   V( "_postChg" ) ? VS( PARENT, "bChg" ) : VS( PARENT, "b" );
 v[3] = VL( "_w2avg", 1 );						// average firm wage
 
 v[4] = DBL_MAX;									// supplier price/cost ratio
@@ -907,16 +911,18 @@ EQUATION( "_L2d2" )
 /*
 Labor category 2 demand of firm in consumption-good sector
 */
+v[1] = V( "_own2" ) == 1 ? VS( LABSUPL2, "theta2g" ) : VS( LABSUPL2, "theta2" );
 RESULT( VS( COUNTRL2, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
-		ceil( VS( LABSUPL2, "theta2" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
+		ceil( v[1] * V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
 EQUATION( "_L2d3" )
 /*
 Labor category 3 demand of firm in consumption-good sector
 */
+v[1] = V( "_own2" ) == 1 ? VS( LABSUPL2, "theta3g" ) : VS( LABSUPL2, "theta3" );
 RESULT( VS( COUNTRL2, "flagEduc" ) != 0 && V( "_life2cycle" ) > 0 ?
-		ceil( VS( LABSUPL2, "theta3" ) * V( "_Q2" ) / V( "_A2" ) ) : 0 )
+		ceil( v[1] * V( "_Q2" ) / V( "_A2" ) ) : 0 )
 
 
 EQUATION( "_L2vac" )

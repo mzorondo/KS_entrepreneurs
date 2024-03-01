@@ -247,14 +247,14 @@ VS( CONSECL1, "D2" );							// ensure shortages allocated
 RESULT( SUM( "_C" ) * V( "Lscale" ) )
 
 
-EQUATION( "Div" )
+EQUATION( "DivW" )
 /*
-Net equity stock change result (in money terms) for worker
+Total dividends received by workers
 */
 RESULT( SUM( "_Div" ) * V( "Lscale" ) )
 
 
-EQUATION( "Eq" )
+EQUATION( "EqW" )
 /*
 Equity from firms hold by workers
 This variable must be explicitly recalculated after entry/exit
@@ -262,7 +262,7 @@ This variable must be explicitly recalculated after entry/exit
 RESULT( SUM( "_Eq" ) * V( "Lscale" ) )
 
 
-EQUATION( "EqEntry" )
+EQUATION( "EqEntryW" )
 /*
 Cost of new equity from firm entries to workers
 This variable must be explicitly recalculated after entry/exit
@@ -298,9 +298,9 @@ Number of workers under government-supplied training
 RESULT( ( V( "Ls" ) - V( "L" ) ) * V( "Gamma" ) )// workers under training
 
 
-EQUATION( "NWexit" )
+EQUATION( "NWexitW" )
 /*
-Residual net worth from equity hold on exiting firms by workers
+Residual net worth from equity hold on exiting private firms
 This variable must be explicitly recalculated after entry/exit
 */
 RESULT( SUM( "_NWexit" ) * V( "Lscale" ) )
@@ -501,10 +501,10 @@ EQUATION( "EqAlloc" )
 Allocate destroyed/created equity & liq. net worth from exit/entry to workers
 */
 
-v[1] = VS( CAPSECL1, "NW1exit" ) + VS( CONSECL1, "NW2exit" );// liq. net worth
-v[2] = VS( CAPSECL1, "Eq1exit" ) + VS( CONSECL1, "Eq2exit" );// equity destroyed
-v[3] = VS( CAPSECL1, "Eq1entry" ) + VS( CONSECL1, "Eq2entry" );// equity created
-v[4] = VL( "Eq", 1 );							// current total equity
+v[1] = VS( CAPSECL1, "NW1exitW" ) + VS( CONSECL1, "NW2exitW" );// liq. net worth
+v[2] = VS( CAPSECL1, "Eq1exitW" ) + VS( CONSECL1, "Eq2exitW" );// eq. destroyed
+v[3] = VS( CAPSECL1, "Eq1entryW" ) + VS( CONSECL1, "Eq2entryW" );// eq. created
+v[4] = VL( "EqW", 1 );							// current shareholder equity
 
 v[5] = SUM_CND( "_SavAcc", "_SavAcc", ">", 0 ) * V( "Lscale" );
 												// total positive savings
@@ -539,9 +539,9 @@ CYCLE( cur, "Worker" )							// update each worker
 }
 
 // update again variables affected by entry/exit
-RECALC( "Eq" );
-RECALC( "EqEntry" );
-RECALC( "NWexit" );
+RECALC( "EqEntryW" );
+RECALC( "NWexitW" );
+RECALC( "EqW" );
 
 RESULT( v[1] - v[2] )
 

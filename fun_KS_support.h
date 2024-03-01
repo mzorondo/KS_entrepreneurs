@@ -880,12 +880,14 @@ void order_workers( int order, int obj, object *caller )
 const char *_L2var[ ] = { "_L21", "_L22", "_L23" },
 		   *_w2oVar[ ] = { "_w2o1", "_w2o2", "_w2o3" },
 		   *phiPar[ ] = { "", "phi2", "phi3" },
+		   *phiGpar[ ] = { "", "phi2g", "phi3g" },
 		   *w2oAvgVar[ ] = { "w2o1avg", "w2o2avg", "w2o3avg" };
 
 double wage_offer( object *firm, int cat )
 {
 	double _L2_1, _L2vac_1, _dA2b, _w2o, _w2o_1, dAb_1, dCPIb_1, dUeB_1,
-		   invMult, maxW, mult, psi1, psi2, psi3, psi4, psi5, w2oAvg_1, wCap;
+		   invMult, maxW, mult, phi, psi1, psi2, psi3, psi4, psi5, w2oAvg_1,
+		   wCap;
 	int WageOffer, hOrder, i, n, v, _life2cycle;
 	object *cons = PARENTS( firm ), *country = PARENTS( cons ),
 		   *lab = V_EXTS( country, countryE, labSup );
@@ -894,6 +896,9 @@ double wage_offer( object *firm, int cat )
 		return 0;								// only category 1 workers?
 
 	v = cat - 1;								// vars start from zero
+	phi = v > 0 ? ( VS( firm, "_own2" ) == 1 ? VS( lab, phiGpar[ v ] ) :
+											   VS( lab, phiPar[ v ] ) ) : 0;
+												// category wage premium
 	_L2_1 = VLS( firm, _L2var[ v ], 1 );		// existing workers in category
 
 	if ( VS( country, "flagHeterWage" ) == 0 )	// centralized wage setting?
@@ -960,7 +965,8 @@ double wage_offer( object *firm, int cat )
 		n = max( n, 1 );						// minimum one worker for calc.
 
 		// sort firm's candidate list according to the defined strategy
-		hOrder = VS( firm, "_postChg" ) ? VS( country, "flagHireOrder2Chg" ) :
+		hOrder = VS( firm, "_own2" ) == 1 ? VS( country, "flagHireOrder2g" ) :
+				 VS( firm, "_postChg" ) ? VS( country, "flagHireOrder2Chg" ) :
 										  VS( country, "flagHireOrder2" );
 		order_applications( hOrder, & V_EXTS( firm, firm2E, appl ) );
 
@@ -1013,8 +1019,7 @@ double wage_offer( object *firm, int cat )
 
 	// consider category relative floor
 	if ( cat >= 2 )
-		_w2o = max( _w2o, ( 1 + VS( lab, phiPar[ v ] ) ) *
-						  VS( firm, _w2oVar[ v - 1 ] ) );
+		_w2o = max( _w2o, ( 1 + phi ) * VS( firm, _w2oVar[ v - 1 ] ) );
 
 	// save offer in global offers sets
 	wageOffer woData;
@@ -1152,7 +1157,8 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 	xsCap *= 1 - VS( lab, "theta" );			// create slack (extra workers)
 
 	// order workers to fire according firm preference
-	int fOrder = VS( firm, "_postChg" ) ? VS( country, "flagFireOrder2Chg" ) :
+	int fOrder = VS( firm, "_own2" ) == 1 ? VS( country, "flagFireOrder2g" ) :
+				 VS( firm, "_postChg" ) ? VS( country, "flagFireOrder2Chg" ) :
 										  VS( country, "flagFireOrder2" );
 	if ( mode == MODE_PBACK )					// explicit payback firing?
 		fOrder = 0;								// ignore order set
@@ -1219,6 +1225,32 @@ double fire_workers( variable *var, object *firm, int mode, double xsCap,
 
 /*=================== FIRM ENTRY-EXIT SUPPORT C FUNCTIONS ====================*/
 
+// find best machine technologies (domestic or int'l) in 'entry_firm1' and
+// 'rescue_firm'
+
+void best_tech( object *sector, double & AtauMax, double & BtauMax )
+{
+	object *cap, *cnt;
+
+	if ( VS( PARENTS( sector ), "flagTradeK" ) > 1 )// int'l imitation?
+	{
+		// find best technologies worldwide
+		AtauMax = BtauMax = 0;
+		CYCLES( GRANDPARENTS( sector ), cnt, "Country" )
+		{
+			cap = V_EXTS( cnt, countryE, capSec );// country's capital sector
+			AtauMax = max( AtauMax, MAXS( cap, "_Atau" ) );
+			BtauMax = max( BtauMax, MAXS( cap, "_Btau" ) );
+		}
+	}
+	else
+	{
+		AtauMax = MAXS( sector, "_Atau" );	// best machine productivity
+		BtauMax = MAXS( sector, "_Btau" );	// best productivity in sector 1
+	}
+}
+
+
 // add and configure entrant capital-good firm object(s) and required hooks
 // in equations 'entry1exit' and 'initCountry'
 
@@ -1227,7 +1259,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	double _Atau, _Btau, _D10, _Deb1, _Eq1, _L1rd, _NW1, _NW10, _RD0, _c1, _f1,
 		   _p1, _sV, AtauMax, BtauMax, Deb1, Eq1, NW1, w1avg, mult;
 	int _ID1, _t1ent;
-	object *firm, *bank, *cap, *cnt,
+	object *firm, *bank,
 		   *cons = V_EXTS( PARENTS( sector ), countryE, conSec ),
 		   *lab = V_EXTS( PARENTS( sector ), countryE, labSup );
 
@@ -1275,22 +1307,8 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		// initial demand equal to 1 machine per client under fair share entry
 		_D10 = VS( cons, "F2" ) / VS( sector, "F1" );
 
-		if ( VS( PARENTS( sector ), "flagTradeK" ) > 1 )// int'l imitation?
-		{
-			// find best technologies worldwide
-			AtauMax = BtauMax = 0;
-			CYCLES( GRANDPARENTS( sector ), cnt, "Country" )
-			{
-				cap = V_EXTS( cnt, countryE, capSec );// country's capital sector
-				AtauMax = max( AtauMax, MAXS( cap, "_Atau" ) );
-				BtauMax = max( BtauMax, MAXS( cap, "_Btau" ) );
-			}
-		}
-		else
-		{
-			AtauMax = MAXS( sector, "_Atau" );	// best machine productivity
-			BtauMax = MAXS( sector, "_Btau" );	// best productivity in sector 1
-		}
+		// find technological frontier reference
+		best_tech( sector, AtauMax, BtauMax );
 	}
 
 	// add entrant firms (end of period, don't try to sell)
@@ -1335,6 +1353,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 		// initialize variables
 		WRITES( firm, "_Eq1", _Eq1 );
 		WRITES( firm, "_t1ent", _t1ent );
+		WRITES( firm, "_own1", 0 );
 		WRITELLS( firm, "_Atau", _Atau, _t1ent, 1 );
 		WRITELLS( firm, "_Btau", _Btau, _t1ent, 1 );
 		WRITELLS( firm, "_f1", _f1, _t1ent, 1 );
@@ -1379,7 +1398,7 @@ double entry_firm1( variable *var, object *sector, int n, bool newInd )
 	else										// just account new equity
 	{
 		INCRS( sector, "Eq1", Eq1 );
-		INCRS( sector, "Eq1entry", Eq1 );
+		INCRS( sector, "Eq1entryW", Eq1 );
 	}
 
 	return Eq1;
@@ -1535,6 +1554,7 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 		// initialize variables
 		WRITES( firm, "_Eq2", _Eq2 );
+		WRITES( firm, "_own2", 0 );
 		WRITES( firm, "_t2ent", _t2ent );
 		WRITES( firm, "_life2cycle", _life2cycle );
 		WRITES( firm, "_postChg", _postChg );
@@ -1605,48 +1625,100 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 	else										// just account new equity
 	{
 		INCRS( sector, "Eq2", Eq2 );
-		INCRS( sector, "Eq2entry", Eq2 );
+		INCRS( sector, "Eq2entryW", Eq2 );
 	}
 
 	return Eq2;
 }
 
 
+// rescue firm and allocate new required in equation 'entry1exit', 'entry2exit'
+
+const char *_EqVar[ ] = { "_Eq1", "_Eq2" },
+		   *_ownVar[ ] = { "_own1", "_own2" },
+		   *EqEntryGvar[ ] = { "Eq1entryG", "Eq2entryG" },
+		   *EqEntryWvar[ ] = { "Eq1entryW", "Eq2entryW" },
+		   *NW0var[ ] = { "NW10", "NW20" };
+
+double rescue_firm( variable *var, object *firm, bool stat )
+{
+	double _NW0, _newEq, AtauMax, BtauMax, gap;
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
+	object *cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
+
+	_NW0 = VS( PARENTS( firm ), NW0var[ sec ] ) * // deposits of new firms
+		   VS( cap, "PPI" ) / VS( cap, "pK0" );
+
+	// new equity required
+	_newEq = _NW0 + VS( firm, _DebVar[ sec ] ) - VS( firm, _NWvar[ sec ] );
+
+	WRITES( firm, _DebVar[ sec ], 0 );			// reset debt
+	WRITES( firm, _NWvar[ sec ], _NW0 );		// update deposits
+	INCRS( firm, _EqVar[ sec ], _newEq );		// issue new equity
+
+	if ( stat )
+	{
+		WRITES( firm, _ownVar[ sec ], 1 );
+		INCRS( PARENTS( firm ), EqEntryGvar[ sec ], _newEq );// gov. new equity
+
+		if ( sec == 0 )							// capital-good firm?
+		{
+			// endow rescued firm with new technology
+			gap = 1 - VS( PARENTS( firm ), "x6" );// technological frontier gap
+			best_tech( PARENTS( firm ), AtauMax, BtauMax );
+			WRITES( firm, "_Atau", AtauMax * gap );
+			WRITES( firm, "_Btau", BtauMax * gap );
+		}
+	}
+	else
+		INCRS( PARENTS( firm ), EqEntryWvar[ sec ], _newEq );// shareh. new eq.
+
+	return _newEq;
+}
+
+
 // remove firm object and existing hooks in equation 'entry1exit', 'entry2exit'
 
 const char *_BadDebVar[ ] = { "_BadDeb1", "_BadDeb2" },
-		   *_EqVar[ ] = { "_Eq1", "_Eq2" },
 		   *EqVar[ ] = { "Eq1", "Eq2" },
-		   *EqExitVar[ ] = { "Eq1exit", "Eq2exit" },
-		   *NWexitVar[ ] = { "NW1exit", "NW2exit" },
+		   *EqExitGVar[ ] = { "Eq1exitG", "Eq2exitG" },
+		   *EqExitWVar[ ] = { "Eq1exitW", "Eq2exitW" },
+		   *NWexitGVar[ ] = { "NW1exitG", "NW2exitG" },
+		   *NWexitWVar[ ] = { "NW1exitW", "NW2exitW" },
 		   *CliBrochObj[ ] = { "Cli", "Broch" };
 
 double exit_firm( variable *var, object *firm, double *firesAcc )
 {
-	double  _Eq, _NWexit, fires, liqVal;
+	double  _Eq, fires, liqVal;
 	object *bank, *cli;
-	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
+	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1,
+		_own = VS( firm, _ownVar[ sec ] ) ;
 
 	// remove equity from sector total
 	_Eq = VS( firm, _EqVar[ sec ] );			// firm equity
 	INCRS( PARENTS( firm ), EqVar[ sec ], - _Eq );
-	INCRS( PARENTS( firm ), EqExitVar[ sec ], _Eq );
+
+	if ( _own == 1 )
+		INCRS( PARENTS( firm ), EqExitGVar[ sec ], _Eq );// government equity
+	else
+		INCRS( PARENTS( firm ), EqExitWVar[ sec ], _Eq );// shareholder equity
 
 	// account liquidation equity credit of shareholder or bad debt cost of bank
-	liqVal = VS( firm, _NWvar[ sec ] ) - VS( firm, _DebVar[ sec ] );
+	liqVal = ROUND( VS( firm, _NWvar[ sec ] ) - VS( firm, _DebVar[ sec ] ),
+					0, 0.01 );
 
+	// government always repays his firms debts, bad debt only from private ones
+	if ( _own == 1 )
+		INCRS( PARENTS( firm ), NWexitGVar[ sec ], liqVal );// + or -
+	else
 	if ( liqVal < 0 )							// account bank losses, if any
 	{
-		_NWexit = 0;							// no exit net worth
 		bank = HOOKS( firm, BANK );				// exiting firm bank
 		VS( bank, _BadDebVar[ sec ] );			// ensure reset in t
 		INCRS( bank, _BadDebVar[ sec ], - liqVal );// accumulate bank losses
 	}
 	else
-	{
-		_NWexit = ROUND( liqVal, 0, 0.01 );		// exit net worth remaining
-		INCRS( PARENTS( firm ), NWexitVar[ sec ], _NWexit );
-	}
+			INCRS( PARENTS( firm ), NWexitWVar[ sec ], liqVal );// return $
 
 	DELETE( HOOKS( firm, BCLIENT ) );			// leave client list of bank
 
