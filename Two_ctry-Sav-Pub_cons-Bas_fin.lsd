@@ -60,6 +60,7 @@ Label Root
 			Param: EqB0
 			Param: Lambda
 			Param: LambdaChg
+			Param: LambdaG
 			Param: Lambda0
 			Param: PhiB
 			Param: Trule
@@ -200,7 +201,9 @@ Label Root
 			Param: phi
 			Param: phiChg
 			Param: phi2
+			Param: phi2g
 			Param: phi3
+			Param: phi3g
 			Param: psi1
 			Param: psi2
 			Param: psi3
@@ -216,7 +219,9 @@ Label Root
 			Param: varthetaEd
 			Param: theta
 			Param: theta2
+			Param: theta2g
 			Param: theta3
+			Param: theta3g
 			Param: w0min
 			Param: wCap
 			Func: EqAlloc
@@ -224,9 +229,9 @@ Label Root
 			Var: CPIexp
 			Var: CdW
 			Var: Cw
-			Var: Div
-			Var: Eq
-			Var: EqEntry
+			Var: DivW
+			Var: EqW
+			Var: EqEntryW
 			Var: Ged
 			Var: Gtrain
 			Var: Gtrf
@@ -234,7 +239,7 @@ Label Root
 			Var: L
 			Var: Ls
 			Var: Ltrain
-			Var: NWexit
+			Var: NWexitW
 			Var: Sav
 			Var: SavAcc
 			Var: TaxW
@@ -282,6 +287,7 @@ Label Root
 				Param: _Eq1
 				Param: _ID1
 				Param: _bank1
+				Param: _own1
 				Param: _pOrd1
 				Param: _t1ent
 				Func: _CS1a
@@ -350,27 +356,35 @@ Label Root
 			Param: beta2
 			Param: d1
 			Param: gamma
+			Param: gamma1g
 			Param: lastID1
 			Param: m1
 			Param: mu1
 			Param: n1
 			Param: nu
+			Param: nuG
 			Param: pK0
 			Param: trX1
 			Param: x1inf
 			Param: x1sup
 			Param: x5
+			Param: x6
 			Param: xi
 			Param: zeta1
 			Param: zeta2
 			Func: f1rescale
 			Var: A1
+			Var: AtauAvg
 			Var: D1
 			Var: Deb1
 			Var: Div1
+			Var: Div1g
+			Var: Div1w
 			Var: Eq1
-			Var: Eq1entry
-			Var: Eq1exit
+			Var: Eq1entryG
+			Var: Eq1entryW
+			Var: Eq1exitG
+			Var: Eq1exitW
 			Var: F1
 			Var: JO1
 			Var: JO11
@@ -382,7 +396,8 @@ Label Root
 			Var: L1rd
 			Var: MC1
 			Var: NW1
-			Var: NW1exit
+			Var: NW1exitG
+			Var: NW1exitW
 			Var: PPI
 			Var: Pi1
 			Var: Q1
@@ -462,6 +477,7 @@ Label Root
 				Param: _Eq2
 				Param: _ID2
 				Param: _bank2
+				Param: _own2
 				Param: _pOrd2
 				Param: _postChg
 				Param: _t2ent
@@ -562,6 +578,7 @@ Label Root
 			Param: Phi2
 			Param: b
 			Param: bChg
+			Param: bG
 			Param: chi
 			Param: d2
 			Param: e0
@@ -580,7 +597,9 @@ Label Root
 			Param: f2min
 			Param: f2minPosChg
 			Param: f2trdChg
+			Param: gamma2g
 			Param: iota
+			Param: iotaG
 			Param: kappaMax
 			Param: kappaMin
 			Param: lastID2
@@ -604,6 +623,8 @@ Label Root
 			Var: CPI
 			Var: Deb2
 			Var: Div2
+			Var: Div2g
+			Var: Div2w
 			Var: D2
 			Var: D2e
 			Var: D2lD
@@ -611,8 +632,10 @@ Label Root
 			Var: E2avg
 			Var: EI
 			Var: Eq2
-			Var: Eq2entry
-			Var: Eq2exit
+			Var: Eq2entryG
+			Var: Eq2entryW
+			Var: Eq2exitG
+			Var: Eq2exitW
 			Var: F2
 			Var: Id
 			Var: Inom
@@ -633,7 +656,8 @@ Label Root
 			Var: M2
 			Var: N
 			Var: NW2
-			Var: NW2exit
+			Var: NW2exitG
+			Var: NW2exitW
 			Var: Pi2
 			Var: Pi2rateAvg
 			Var: Q2
@@ -720,7 +744,6 @@ Label Root
 				Var: A2sd
 				Var: A2sdPosChg
 				Var: A2sdPreChg
-				Var: AtauAvg
 				Var: B2payers
 				Var: Bda
 				Var: Bfail
@@ -756,6 +779,8 @@ Label Root
 				Var: ed2avg
 				Var: exit1fail
 				Var: exit2fail
+				Var: f1g
+				Var: f2g
 				Var: mu2avg
 				Var: nBrochAvg
 				Var: noWrk2
@@ -880,8 +905,11 @@ Label Root
 		Param: flagFireOrder1Chg
 		Param: flagFireOrder2
 		Param: flagFireOrder2Chg
+		Param: flagFireOrder2g
 		Param: flagFireRule
 		Param: flagFireRuleChg
+		Param: flagFirmOwner
+		Param: flagFirmOwnerChg
 		Param: flagFiscalRule
 		Param: flagFiscalShock
 		Param: flagFiscalShockChg
@@ -891,6 +919,7 @@ Label Root
 		Param: flagHireOrder1Chg
 		Param: flagHireOrder2
 		Param: flagHireOrder2Chg
+		Param: flagHireOrder2g
 		Param: flagHireSeq
 		Param: flagHireSeqChg
 		Param: flagIndexMinWage
@@ -939,7 +968,10 @@ Label Root
 		Var: Def
 		Var: DefP
 		Var: DefPy
+		Var: DivG
 		Var: Ec
+		Var: EqG
+		Var: EqEntryG
 		Var: G
 		Var: Gc
 		Var: Gcd
@@ -947,6 +979,7 @@ Label Root
 		Var: Mc
 		Var: McD
 		Var: Mk
+		Var: NWexitG
 		Var: Tax
 		Var: TaxM
 		Var: TaxMf
@@ -1044,8 +1077,11 @@ Param: flagFireOrder1 0 n + n n	4	4
 Param: flagFireOrder1Chg 0 n + n n	5	5
 Param: flagFireOrder2 0 n + n n	4	4
 Param: flagFireOrder2Chg 0 n + n n	5	5
+Param: flagFireOrder2g 0 n + n n	4	4
 Param: flagFireRule 0 n + n n	3	3
 Param: flagFireRuleChg 0 n + n n	2	2
+Param: flagFirmOwner 0 n + n n	0	0
+Param: flagFirmOwnerChg 0 n + n n	0	0
 Param: flagFiscalRule 0 n + n n	0	0
 Param: flagFiscalShock 0 n + n n	0	0
 Param: flagFiscalShockChg 0 n + n n	0	0
@@ -1055,6 +1091,7 @@ Param: flagHireOrder1 0 n + n n	3	3
 Param: flagHireOrder1Chg 0 n + n n	6	6
 Param: flagHireOrder2 0 n + n n	3	3
 Param: flagHireOrder2Chg 0 n + n n	6	6
+Param: flagHireOrder2g 0 n + n n	3	3
 Param: flagHireSeq 0 n + n n	3	3
 Param: flagHireSeqChg 0 n + n n	2	2
 Param: flagIndexMinWage 0 n + n n	1	1
@@ -1103,7 +1140,10 @@ Var: DebY 1 s + n n	0	0
 Var: Def 1 s + n n	0	0
 Var: DefP 0 s + n n
 Var: DefPy 1 s + n n	0	0
+Var: DivG 1 n + n n	0	0
 Var: Ec 0 s + n n
+Var: EqG 1 n + n n	0	0
+Var: EqEntryG 1 n + n n	0	0
 Var: G 0 s + n n
 Var: Gc 0 s + n n
 Var: Gcd 0 s + n n
@@ -1111,6 +1151,7 @@ Var: M 1 s + n n	0	0
 Var: Mc 0 s + n n
 Var: McD 0 n + n n
 Var: Mk 0 s + n n
+Var: NWexitG 1 n + n n	0	0
 Var: Tax 1 s + n n	0	0
 Var: TaxM 0 s + n n
 Var: TaxMf 0 s + n n
@@ -1143,6 +1184,7 @@ Param: DefPrule 0 n + n n	0.03	0.03
 Param: EqB0 0 n + n n	1	1
 Param: Lambda 0 n + n n	3	3
 Param: LambdaChg 0 n + n n	4	4
+Param: LambdaG 0 n + n n	3	3
 Param: Lambda0 0 n + n n	1000	1000
 Param: PhiB 0 n + n n	0.5	0.5
 Param: Trule 0 n + n n	100	100
@@ -1266,10 +1308,12 @@ Param: omegaPosChg 0 n + n n	5	5
 Param: omegaPreChg 0 n + n n	2	2
 Param: omegaC 0 n + n n	0.33	0.33
 Param: omegaU 0 n + n n	10	10
-Param: phi 1 n + n n	0.4	0.4
+Param: phi 0 n + n n	0.4	0.4
 Param: phiChg 0 n + n n	0.2	0.2
 Param: phi2 0 n + n n	0.25	0.25
+Param: phi2g 0 n + n n	0.25	0.25
 Param: phi3 0 n + n n	0.2	0.2
+Param: phi3g 0 n + n n	0.2	0.2
 Param: psi1 0 n + n n	0	0
 Param: psi2 0 n + n n	1	1
 Param: psi3 0 n + n n	0	0
@@ -1285,7 +1329,9 @@ Param: tauU 0 n + n n	0.01	0.01
 Param: varthetaEd 0 n + n n	0.5	0.5
 Param: theta 0 n + n n	0	0
 Param: theta2 0 n + n n	0.55	0.55
+Param: theta2g 0 n + n n	0.55	0.55
 Param: theta3 0 n + n n	0.25	0.25
+Param: theta3g 0 n + n n	0.25	0.25
 Param: w0min 0 n + n n	0.5	0.5
 Param: wCap 0 n + n n	11	11
 Func: EqAlloc 0 n + n n
@@ -1293,9 +1339,9 @@ Var: Bon 1 s + n n	0	0
 Var: CPIexp 0 s + n n
 Var: CdW 0 s + n n
 Var: Cw 0 s + n n
-Var: Div 1 s + n n	0	0
-Var: Eq 1 s + n n	0	0
-Var: EqEntry 1 n + n n	0	0
+Var: DivW 1 s + n n	0	0
+Var: EqW 1 s + n n	0	0
+Var: EqEntryW 1 n + n n	0	0
 Var: Ged 1 s + n n	0	0
 Var: Gtrain 1 s + n n	0	0
 Var: Gtrf 0 s + n n
@@ -1303,7 +1349,7 @@ Var: In 0 s + n n
 Var: L 0 s + n n
 Var: Ls 1 s + n n	0	0
 Var: Ltrain 0 s + n n
-Var: NWexit 1 s + n n	0	0
+Var: NWexitW 1 n + n n	0	0
 Var: Sav 1 s + n n	0	0
 Var: SavAcc 1 s + n n	0	0
 Var: TaxW 0 s + n n
@@ -1386,27 +1432,35 @@ Param: beta1 0 n + n n	3	3
 Param: beta2 0 n + n n	4	4
 Param: d1 0 n + n n	0	0
 Param: gamma 0 n + n n	0.5	0.5
+Param: gamma1g 0 n + n n	1	1
 Param: lastID1 0 n + n n	0	0
 Param: m1 0 n + n n	0.1	0.1
 Param: mu1 0 n + n n	0.1	0.1
 Param: n1 0 n + n n	8	8
 Param: nu 0 n + n n	0.04	0.04
+Param: nuG 0 n + n n	0.04	0.04
 Param: pK0 0 n + n n	0	0
 Param: trX1 0 n + n n	0	0
 Param: x1inf 0 n + n n	-0.15	-0.15
 Param: x1sup 0 n + n n	0.15	0.15
 Param: x5 0 n + n n	0.3	0.3
+Param: x6 0 n + n n	0	0
 Param: xi 0 n + n n	0.5	0.5
 Param: zeta1 0 n + n n	0.3	0.3
 Param: zeta2 0 n + n n	0.3	0.3
 Func: f1rescale 0 n + n n
 Var: A1 4 s + n n	0	0	0	0	0	0	0	0
+Var: AtauAvg 1 s + n n	0	0
 Var: D1 0 s + n n
 Var: Deb1 1 s + n n	0	0
 Var: Div1 1 n + n n	0	0
+Var: Div1g 0 n + n n
+Var: Div1w 0 n + n n
 Var: Eq1 1 s + n n	0	0
-Var: Eq1entry 1 s + n n	0	0
-Var: Eq1exit 0 s + n n
+Var: Eq1entryG 1 n + n n	0	0
+Var: Eq1entryW 1 s + n n	0	0
+Var: Eq1exitG 0 n + n n
+Var: Eq1exitW 0 s + n n
 Var: F1 1 s + n n	0	0
 Var: JO1 0 s + n n
 Var: JO11 0 n + n n
@@ -1418,7 +1472,8 @@ Var: L1dRD 0 s + n n
 Var: L1rd 1 s + n n	0	0
 Var: MC1 1 s + n n	0	0
 Var: NW1 1 s + n n	0	0
-Var: NW1exit 1 s + n n	0	0
+Var: NW1exitG 1 n + n n	0	0
+Var: NW1exitW 1 s + n n	0	0
 Var: PPI 1 s + n n	0	0
 Var: Pi1 0 s + n n
 Var: Q1 0 s + n n
@@ -1452,6 +1507,7 @@ Object: Firm1 C	1	1
 Param: _Eq1 0 n + n n	0	0
 Param: _ID1 0 n + n n	0	0
 Param: _bank1 0 n + n n	0	0
+Param: _own1 0 n + n n	0	0
 Param: _pOrd1 0 n + n n	0	0
 Param: _t1ent 0 n + n n	0	0
 Func: _CS1a 0 n + n n
@@ -1516,6 +1572,7 @@ Param: Phi1 0 n + n n	0.1	0.1
 Param: Phi2 0 n + n n	0.9	0.9
 Param: b 0 n + n n	4	4
 Param: bChg 0 n + n n	4	4
+Param: bG 0 n + n n	4	4
 Param: chi 0 n + n n	1	1
 Param: d2 0 n + n n	0	0
 Param: e0 0 n + n n	0.5	0.5
@@ -1534,7 +1591,9 @@ Param: eta 0 n + n n	19	19
 Param: f2min 0 n + n n	1e-05	1e-05
 Param: f2minPosChg 0 n + n n	0	0
 Param: f2trdChg 0 n + n n	0	0
+Param: gamma2g 0 n + n n	1	1
 Param: iota 0 n + n n	0.1	0.1
+Param: iotaG 0 n + n n	0.1	0.1
 Param: kappaMax 0 n + n n	0.5	0.5
 Param: kappaMin 0 n + n n	0	0
 Param: lastID2 0 n + n n	0	0
@@ -1558,6 +1617,8 @@ Var: CI 0 s + n n
 Var: CPI 8 s + n n	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 Var: Deb2 1 s + n n	0	0
 Var: Div2 1 n + n n	0	0
+Var: Div2g 0 n + n n
+Var: Div2w 0 n + n n
 Var: D2 0 s + n n
 Var: D2e 0 s + n n
 Var: D2lD 0 s + n n
@@ -1565,8 +1626,10 @@ Var: D2xD 0 s + n n
 Var: E2avg 1 s + n n	0	0
 Var: EI 0 s + n n
 Var: Eq2 1 s + n n	0	0
-Var: Eq2entry 1 s + n n	0	0
-Var: Eq2exit 0 s + n n
+Var: Eq2entryG 1 n + n n	0	0
+Var: Eq2entryW 1 s + n n	0	0
+Var: Eq2exitG 0 n + n n
+Var: Eq2exitW 0 s + n n
 Var: F2 1 s + n n	0	0
 Var: Id 0 s + n n
 Var: Inom 0 s + n n
@@ -1587,7 +1650,8 @@ Var: MC2 1 s + n n	0	0
 Var: M2 0 s + n n
 Var: N 1 s + n n	0	0
 Var: NW2 1 s + n n	0	0
-Var: NW2exit 1 s + n n	0	0
+Var: NW2exitG 1 n + n n	0	0
+Var: NW2exitW 1 s + n n	0	0
 Var: Pi2 0 s + n n
 Var: Pi2rateAvg 1 n + n n	0	0
 Var: Q2 0 s + n n
@@ -1647,6 +1711,7 @@ Object: Firm2 C	1	1
 Param: _Eq2 0 n + n n	0	0
 Param: _ID2 0 n + n n	0	0
 Param: _bank2 0 n + n n	0	0
+Param: _own2 0 n + n n	0	0
 Param: _pOrd2 0 n + n n	0	0
 Param: _postChg 0 s + n n	0	0
 Param: _t2ent 0 n + n n	0	0
@@ -1810,7 +1875,6 @@ Var: A2preChg 0 s + n n
 Var: A2sd 0 s + n n
 Var: A2sdPosChg 0 s + n n
 Var: A2sdPreChg 0 s + n n
-Var: AtauAvg 0 s + n n
 Var: B2payers 0 s + n n
 Var: Bda 0 s + n n
 Var: Bfail 0 s + n n
@@ -1846,6 +1910,8 @@ Var: age2avg 0 s + n n
 Var: ed2avg 0 s + n n
 Var: exit1fail 0 s + n n
 Var: exit2fail 0 s + n n
+Var: f1g 0 s + n n
+Var: f2g 0 s + n n
 Var: mu2avg 0 s + n n
 Var: nBrochAvg 0 s + n n
 Var: noWrk2 0 s + n n
@@ -2143,7 +2209,7 @@ All 1 instances equal to 5.
 END_DESCRIPTION
 
 Parameter_flagFireOrder2
-Firing order in consumption-good sector
+Firing order in consumption-good sector private firms
 0 = random order
 1 = higher wage workers first
 2 = lower wage workers first
@@ -2158,9 +2224,24 @@ All 1 instances equal to 4.
 END_DESCRIPTION
 
 Parameter_flagFireOrder2Chg
-Firing order in consumption-good sector after regime change
+Firing order in consumption-good sector private firms after regime change
 _INIT_
 All 1 instances equal to 5.
+END_DESCRIPTION
+
+Parameter_flagFireOrder2g
+Firing order in consumption-good sector government-owned firms
+0 = random order
+1 = higher wage workers first
+2 = lower wage workers first
+3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 = higher payback period workers first
+6 = lower payback period workers first
+7 = old hired workers first
+8 = recent hired workers first
+_INIT_
+All 2 instances equal to 5
 END_DESCRIPTION
 
 Parameter_flagFireRule
@@ -2180,6 +2261,22 @@ Parameter_flagFireRuleChg
 Consumption-good sector firing rule operation after regime change
 _INIT_
 All 1 instances equal to 2.
+END_DESCRIPTION
+
+Parameter_flagFirmOwner
+Firm ownership
+0 = only private (worker-owned) firms in both sectors
+1 = private and public (government-owned) firms in capital-good sector
+2 = private and public firms in consumption-good sector
+3 = private and public firms in both sectors
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Parameter_flagFirmOwnerChg
+Firm ownership after regime change
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter_flagFiscalRule
@@ -2251,7 +2348,7 @@ All 1 instances equal to 6.
 END_DESCRIPTION
 
 Parameter_flagHireOrder2
-Hiring order in consumption-good sector
+Hiring order in consumption-good sector private firms
 0 = random order
 1 = higher wage workers first
 2 = lower wage workers first
@@ -2266,9 +2363,24 @@ All 1 instances equal to 3.
 END_DESCRIPTION
 
 Parameter_flagHireOrder2Chg
-Hiring order in consumption-good sector after regime change
+Hiring order in consumption-good sector private firms after regime change
 _INIT_
 All 1 instances equal to 6.
+END_DESCRIPTION
+
+Parameter_flagHireOrder2g
+Hiring order in consumption-good sector government-owned firms
+0 = random order
+1 = higher wage workers first
+2 = lower wage workers first
+3 = higher skills workers first (requires flagWorkerLBU=1 to be meaningful)
+4 = lower skills workers first (requires flagWorkerLBU=1 to be meaningful)
+5 = higher payback period workers first
+6 = lower payback period workers first
+7 = old hired workers first
+8 = recent hired workers first
+_INIT_
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_flagHireSeq
@@ -2613,8 +2725,26 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_DivG
+Total dividends received by government
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
 Variable_Ec
 Competitiveness of country
+END_DESCRIPTION
+
+Variable_EqG
+Equity from firms hold by government
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Variable_EqEntryG
+Cost of new equity from firm rescues to government
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Variable_G
@@ -2645,6 +2775,12 @@ END_DESCRIPTION
 
 Variable_Mk
 Imports (in domestic currency) of capital goods
+END_DESCRIPTION
+
+Variable_NWexitG
+Residual net worth from equity hold on exiting government-owned firms
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Variable_Tax
@@ -2799,16 +2935,23 @@ All 1 instances equal to 1.
 END_DESCRIPTION
 
 Parameter_Lambda
-Credit limit as a multiple of sales or net worth
+Credit limit as a multiple of sales or net worth for private firms
 (>0)
 _INIT_
 All 1 instances equal to 3
 END_DESCRIPTION
 
 Parameter_LambdaChg
-Credit limit as a multiple of sales or net worth after regime change
+Credit limit as a multiple of sales or net worth for private firms after regime change
 _INIT_
-All 1 instances equal to 4
+All 2 instances equal to 2
+END_DESCRIPTION
+
+Parameter_LambdaG
+Credit limit as a multiple of sales or net worth for government-owned firms
+(>0)
+_INIT_
+All 2 instances equal to 3
 END_DESCRIPTION
 
 Parameter_Lambda0
@@ -3560,17 +3703,31 @@ All 1 instances equal to 0.2.
 END_DESCRIPTION
 
 Parameter_phi2
-Wage relative premium floor due to secondary education
+Wage relative premium floor due to secondary education in private firms
 (>=0)
 _INIT_
 All 1 instances equal to 0.25
 END_DESCRIPTION
 
+Parameter_phi2g
+Wage relative premium floor due to secondary education in government-owned firms
+(>=0)
+_INIT_
+All 2 instances equal to 0.25
+END_DESCRIPTION
+
 Parameter_phi3
-Wage relative premium floor due to tertiary education
+Wage relative premium floor due to tertiary education in private firms
 (>=0)
 _INIT_
 All 1 instances equal to 0.2
+END_DESCRIPTION
+
+Parameter_phi3g
+Wage relative premium floor due to tertiary education in government-owned firms
+(>=0)
+_INIT_
+All 2 instances equal to 0.2
 END_DESCRIPTION
 
 Parameter_psi1
@@ -3634,7 +3791,7 @@ Parameter_tauEd
 Education level leverage on productivity
 (>=0)
 _INIT_
-All 1 instances equal to 0.5
+All 2 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_tauG
@@ -3662,7 +3819,7 @@ Parameter_varthetaEd
 Sensitivity of education level distribution to education expenditure
 (>=0)
 _INIT_
-All 1 instances equal to 0.5
+All 2 instances equal to 0.5
 END_DESCRIPTION
 
 Parameter_theta
@@ -3673,17 +3830,31 @@ All 1 instances equal to 0.
 END_DESCRIPTION
 
 Parameter_theta2
-Share of labor demand for category 2 (secondary) workers
+Share of labor demand for category 2 (secondary) workers in private firms
 (0<=theta2+theta3<=1)
 _INIT_
 All 1 instances equal to 0.55
 END_DESCRIPTION
 
+Parameter_theta2g
+Share of labor demand for category 2 (secondary) workers in government-owned firms
+(0<=theta2+theta3<=1)
+_INIT_
+All 2 instances equal to 0.55
+END_DESCRIPTION
+
 Parameter_theta3
-Share of labor demand for category 3 (university) workers
+Share of labor demand for category 3 (university) workers in private firms
 (0<=theta2+theta3<=1)
 _INIT_
 All 1 instances equal to 0.25
+END_DESCRIPTION
+
+Parameter_theta3g
+Share of labor demand for category 3 (university) workers in government-owned firms
+(0<=theta2+theta3<=1)
+_INIT_
+All 2 instances equal to 0.25
 END_DESCRIPTION
 
 Parameter_w0min
@@ -3722,19 +3893,19 @@ Variable_Cw
 Effective nominal consumption (in money terms) of workers
 END_DESCRIPTION
 
-Variable_Div
-Total dividends paid by firms and banks
+Variable_DivW
+Total dividends received by workers
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_Eq
+Variable_EqW
 Total firm equity hold by workers/households
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_EqEntry
+Variable_EqEntryW
 Cost of new equity from firm entries in both sectors
 (flow of money from households, creating equity stock)
 _INIT_
@@ -3775,7 +3946,7 @@ Variable_Ltrain
 Number of unemployed workers on government training
 END_DESCRIPTION
 
-Variable_NWexit
+Variable_NWexitW
 Liquidation net worth returned from firm exits in both sectors
 (flow of money to households, creating consumption)
 _INIT_
@@ -4223,6 +4394,13 @@ _INIT_
 All 1 instances equal to 0.5.
 END_DESCRIPTION
 
+Parameter_gamma1g
+Minimum multiple of average to statization of cappital-good bankrupt firms
+(>0)
+_INIT_
+All 2 instances equal to 1
+END_DESCRIPTION
+
 Parameter_lastID1
 Last ID number assigned to firm in capital-good sector (self-filled)
 _INIT_
@@ -4251,10 +4429,17 @@ All 1 instances equal to 8.
 END_DESCRIPTION
 
 Parameter_nu
-Share of revenue applied in R&D in capital-good sector
+Share of revenue applied in R&D by private firm in capital-good sector
 (]0,1[)
 _INIT_
 All 1 instances equal to 0.04.
+END_DESCRIPTION
+
+Parameter_nuG
+Share of revenue applied in R&D by gov.-owned firm in capital-good sector
+(]0,1[)
+_INIT_
+All 2 instances equal to 0.04
 END_DESCRIPTION
 
 Parameter_pK0
@@ -4292,6 +4477,12 @@ _INIT_
 All 1 instances equal to 0.3.
 END_DESCRIPTION
 
+Parameter_x6
+Gap share from technological frontier of government-owned firms after statization (>=0)
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
 Parameter_xi
 Share of R&D expenses in innovation in the capital-good sector
 ([0,1])
@@ -4323,6 +4514,12 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_AtauAvg
+Average labor productivity of machines supplied by capital-good sector
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
 Variable_D1
 Total demand (orders) received by capital-good sector
 END_DESCRIPTION
@@ -4339,20 +4536,38 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Div1g
+Total dividends paid by government-owned firms in capital-good sector
+END_DESCRIPTION
+
+Variable_Div1w
+Total dividends paid by private firms in capital-good sector
+END_DESCRIPTION
+
 Variable_Eq1
 Equity hold by workers/households from firms in capital-good sector
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_Eq1entry
-Cost of new equity from firm entries in capital-good sector
+Variable_Eq1entryG
+Cost of new equity from firms rescued by government in capital-good sector
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Variable_Eq1entryW
+Cost of new equity from private-firm entries in capital-good sector
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_Eq1exit
-Destroyed equity from firm exits in capital-good sector
+Variable_Eq1exitG
+Destroyed equity from government-owned firm exits in capital-good sector
+END_DESCRIPTION
+
+Variable_Eq1exitW
+Destroyed equity from private-firm exits in capital-good sector
 END_DESCRIPTION
 
 Variable_F1
@@ -4409,8 +4624,14 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_NW1exit
-Liquidation net worth returned from firm exits in capital-good sector
+Variable_NW1exitG
+Liquidation net worth returned from government firm exits in capital sector
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Variable_NW1exitW
+Liquidation net worth returned from private-firm exits in capital sector
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -4562,6 +4783,14 @@ Parameter__bank1
 Bank ID of capital-good firm
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__own1
+Ownership of firm in capital-good sector
+0 = workers
+1 = government
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter__pOrd1
@@ -4872,15 +5101,21 @@ All 1 instances equal to 0.9.
 END_DESCRIPTION
 
 Parameter_b
-Number of pay-back periods before machine scrapping
+Number of pay-back periods before machine scrapping for private firms
 (>1)
 _INIT_
 All 1 instances equal to 4
 END_DESCRIPTION
 
 Parameter_bChg
-Number of pay-back periods before machine scrapping
- after regime change
+Number of pay-back periods before machine scrapping for private firms after regime change
+(>1)
+_INIT_
+All 1 instances equal to 3
+END_DESCRIPTION
+
+Parameter_bG
+Number of pay-back periods before machine scrapping for government-owned firms
 (>1)
 _INIT_
 All 1 instances equal to 4
@@ -5012,11 +5247,25 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Parameter_gamma2g
+Minimum multiple of average to statization of consumption-good bankrupt firms
+(>0)
+_INIT_
+All 2 instances equal to 1
+END_DESCRIPTION
+
 Parameter_iota
-Share of inventories on planned output in consumption-good sector
+Share of inventories on planned output of private consumption-good firm
 (>=0)
 _INIT_
 All 1 instances equal to 0.1.
+END_DESCRIPTION
+
+Parameter_iotaG
+Share of inventories on planned output of gov.-owned consumption-good firm
+(>=0)
+_INIT_
+All 2 instances equal to 0.1
 END_DESCRIPTION
 
 Parameter_kappaMax
@@ -5162,6 +5411,14 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
+Variable_Div2g
+Total dividends paid by government-owned firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_Div2w
+Total dividends paid by private firms in consumption-good sector
+END_DESCRIPTION
+
 Variable_D2
 Total demand (in product units) fulfilled by firms in consumption-good sector
 END_DESCRIPTION
@@ -5194,14 +5451,24 @@ _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_Eq2entry
-Cost of new equity from firm entries in consumption-good sector
+Variable_Eq2entryG
+Cost of new equity from firms rescued by government in consumption-good sector
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Variable_Eq2entryW
+Cost of new equity from private-firm entries in consumption-good sector
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
-Variable_Eq2exit
-Destroyed equity from firm exits in consumption-good sector
+Variable_Eq2exitG
+Destroyed equity from government-owned firm exits in consumption-good sector
+END_DESCRIPTION
+
+Variable_Eq2exitW
+Destroyed equity from private-firm exits in consumption-good sector
 END_DESCRIPTION
 
 Variable_F2
@@ -5294,8 +5561,14 @@ _INIT_
 All 1 instances equal to 0.
 END_DESCRIPTION
 
-Variable_NW2exit
-Liquidation net worth returned from firm exits in consumption-good sector
+Variable_NW2exitG
+Liquidation net worth returned from government firm exits in consumption sector
+_INIT_
+All 2 instances equal to 0
+END_DESCRIPTION
+
+Variable_NW2exitW
+Liquidation net worth returned from private-firm exits in consumption sector
 _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
@@ -5571,6 +5844,14 @@ Parameter__bank2
 Bank ID of consumption-good firm
 _INIT_
 All 1 instances equal to 0.
+END_DESCRIPTION
+
+Parameter__own2
+Ownership of firm in consumption-good sector
+0 = workers
+1 = government
+_INIT_
+All 2 instances equal to 0
 END_DESCRIPTION
 
 Parameter__pOrd2
@@ -6374,10 +6655,6 @@ Variable_A2sdPreChg
 Standard deviation of machine-level log labor productivity of pre-change firms in consumption-good sector
 END_DESCRIPTION
 
-Variable_AtauAvg
-Average labor productivity of machines supplied by capital-good sector
-END_DESCRIPTION
-
 Variable_B2payers
 Number of bonus-paying firms in consumption-good sector
 END_DESCRIPTION
@@ -6516,6 +6793,14 @@ END_DESCRIPTION
 
 Variable_exit2fail
 Rate of exiting bankrupt firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_f1g
+Market share of government-owned firms in capital-good sector
+END_DESCRIPTION
+
+Variable_f2g
+Market share of government-owned firms in capital-good sector
 END_DESCRIPTION
 
 Variable_mu2avg
@@ -6829,7 +7114,6 @@ END_DESCRIPTION
 
 
 DOCUOBSERVE
-Root
 _postChg
 _A2
 _A2p
@@ -6874,7 +7158,7 @@ EQ_FILE
 	Copyright Marcelo C. Pereira
 	Distributed under the GNU General Public License
 
-	VERSION: 5.3.0 - Full LSD version
+	VERSION: 5.3.1 - Full LSD version
 
 	This is the topmost code file for the K+S coded in LSD.
 	It contains only the scheduling equations 'runCountry' and 'timeStep',
@@ -6934,7 +7218,6 @@ Also configures LSD main flags.
 
 PARAMETER;										// execute only once
 
-DEFAULT_RESULT( NAN );							// default equation result
 USE_ZERO_INSTANCE;								// allow zero-instance objects
 NO_SEARCH;										// don't perform variable search
 RND_GENERATOR( 2 );								// LSD source of randomness

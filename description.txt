@@ -46,11 +46,13 @@ Consumption-good firms produce a single, quality-differentiated good employing c
 
 The process of firm entry-exit is endogenous in both industrial sectors. Firms leave whenever market shares get close to zero or net assets turn negative (bankruptcy). Residual positive firm net values are distributed to shareholders, and negative proceedings are supported by the defaulted banks. Conversely, the (stochastic) number of entrants depends on the number of incumbents and on the prevailing financial conditions. When the sectoral liquidity-to-debt ratio is growing, new firm entry gets easier, and vice versa. Entrant firms may finance entry through bank finance, or by issuing stock to be acquired by workers, or by mixing the two modes.
 
+When very productive or large firms exit because of bankruptcy in both sectors, there is the possibility of the government rescuing firms, and taking their property (statization). Government-owned firms behave mostly like other firms except for a few parameters (higher credit limit, higher propensity to R&D, more patience to recover investment, higher slack when expanding capital, and differentiated labor education mix, wage premiums, and hiring/firing strategies). In the case of capital-good firms, they have access to the technology frontier immediately after statization, and then follow the regular innovation rules. Government-owned firms exit the market as private firms, but the government repays any outstanding debt.
+
 The labor market is modeled as a fully decentralized search-and-match process between workers and firms. For simplicity, banks, the central bank and the government occupy no workers. The aggregate supply of labor may be fixed or not, and all workers are available to be hired in any period. Workers present different education levels, affecting firms' productivities. Workers may present learn-by-using (machine operation) vintage skills, learning-by-doing (on-the-job) tenure skills, or both. Unemployed workers may get government-supplied training to preserve/update skills. 
 
 When unemployed, workers submit a certain number of job applications to a random subset of firms. Employed workers may apply or not for better positions, according to the institutional set-up. Larger firms have a proportionally higher probability of receiving job applications, which are collected in separated, firm-specific application queues. The labor market is characterized by imperfect information as firms only observe workers' education, skills and wage requests over their own queues, and workers are aware only of the wage offers they may receive from firms where they applied for a job.
 
-Firms, on the grounds of the received orders (capital-good sector), the expected demand (consumption-good sector), and the current labor productivity levels, decide whether to (i) hire new workers, (ii) fire part of the existing ones, or (iii) keep the current labour force. Each hiring firm defines a unique wage offer for the best applicant workers, based on firm- and economy-wide productivities (in the case of unionised firms) and on the received applications (in non-unionised ones). Workers select the best wage offer they get from firms to which they submitted applications, if any. When already employed, depending on the institutional regime, they may quit the current job if a better  offer is received. There are no further rounds of bargaining between workers and firms in the same period. Thus, firms have no guarantee of fulfilling all the open positions, workers may not find a job even when there are still unfilled positions, and no labor market clearing is ever guaranteed. Moreover, there are no firing or hiring transaction costs.
+Firms, on the grounds of the received orders (capital-good sector), the expected demand (consumption-good sector), and the current labor productivity levels, decide whether to (i) hire new workers, (ii) fire part of the existing ones, or (iii) keep the current labor force. Each hiring firm defines a unique wage offer for the best applicant workers, based on firm- and economy-wide productivities (in the case of unionized firms) and on the received applications (in non-unionized ones). Workers select the best wage offer they get from firms to which they submitted applications, if any. When already employed, depending on the institutional regime, they may quit the current job if a better  offer is received. There are no further rounds of bargaining between workers and firms in the same period. Thus, firms have no guarantee of fulfilling all the open positions, workers may not find a job even when there are still unfilled positions, and no labor market clearing is ever guaranteed. Moreover, there are no firing or hiring transaction costs.
 
 Workers of firms presenting above-average profits may receive a share of the positive free cash flows as bonus, proportionally (and in addition) to their individual wages. The remaining free cash flows of firms may be paid as dividends to a group of non-worker, firm-owner individuals, when workers are not shareholders, or to workers, otherwise. Unemployed workers may get unemployment benefits from the government. Consumer-workers (tentatively) spend part of the income on consumption goods. Unspent income is saved in interest-paying bank accounts, and it is used to smooth future consumption expenditure. If total supply of consumer goods is insufficient to satisfy the resulting demand, the excess is (force) saved. Workers cannot get credit from banks for consumption.
 
@@ -77,6 +79,8 @@ Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=lag
 No-skills-Fix_entry-No_fin.lsd = no worker/firm skills, no savings or public consumption, homogeneous consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), fixed number of firms, no regulatory shock, close to configuration in 2017 paper model (Fordist regime)
 
 Savings-Pub_cons-Int_fin.lsd.lsd = worker savings and tenure skills, no worker education, public consumption, quality differentiated consumption-good, intermediate financial market (10 banks, fixed interest rates, bank credit limit, no fiscal policy), variable number of firms, close to configuration in 2021 paper
+
+GOF-2_ctry-Educ-Ten_skills-Free_entry-Bas_fin.lsd = two Fordist countries (1=leading, 2=laggard), worker education and tenure skills, no savings or public consumption, quality differentiated consumption-good, basic financial market (10 banks, fixed interest rates, no bank credit limit, no fiscal policy), variable number of firms, international trade (machines and goods), and a policy shock allowing for government-owned firms (both sectors) introduced at t=100
 
 Ten-skills-Free_entry-No_fin.lsd = worker tenure skills, no savings or public consumption, quality differentiated consumption-good, minimal financial market (1 bank, fixed interest rate, no bank credit limit, no fiscal policy), entrant firm capital provided by workers (stock equity), variable number of firms, regulatory shock at t=200, close to configuration in 2018 paper (Fordist to Competitive regime transition)
 
@@ -421,7 +425,8 @@ gamma1g = minimum multiple of average to statization of cap. bankrupt firms (>0)
 m1 = worker output in capital-good units per period (>0)
 mu1 = mark-up of firms in the capital-good sector (>0)
 n1 = number of periods for evaluating market share in capital-good sector (1-8)
-nu = share of revenue applied in R&D by firm in the capital-good sector (]0,1[)
+nu = share of revenue applied in R&D by private firm in capital-good sector (]0,1[)
+nuG = share of revenue applied in R&D by gov.-owned firm in capital-good sector (]0,1[)
 trX1 = duty rate on export of capital goods ([0,1[)
 x1inf/x1sup = lower/upper support for new machine productivity change (x1inf<x1sup)
 x5 = upper share limit for productivity improvement of capital-good entrant (>=0)
@@ -452,7 +457,8 @@ f2min = minimum market share to stay in consumption-good sector ([0,1[)
 f2minPosChg = minimum probability of new post-change-type firm ([0,1])
 f2trdChg = minimum market share of post-change-type firms ([0,1], 0=all firms equal)
 gamma2g = minimum multiple of average to statization of cons. bankrupt firms (>0)
-iota = share of inventories on planned output (>=0)
+iota = share of inventories on planned output of private consumption-good firm (>=0)
+iotaG = share of inventories on planned output of gov.-owned consumption-good firm (>=0)
 kappaMax/kappaMin = capital max/min threshold share growth (0<=kappaMin<kappaMax)
 m2 = machine output in consumption-good units per period (>0)
 mu20/mu20Chg = initial mark-up of firms in the consumption-good sector (pre/post-change) (>0)

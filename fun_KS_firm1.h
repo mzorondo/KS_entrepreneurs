@@ -375,8 +375,8 @@ R&D expenditure of firm in capital-good sector
 */
 
 v[1] = VL( "_S1l", 1 ) + VL( "_S1x", 1 );		// sales in previous period
-v[2] = VS( PARENT, "nu" );						// R&D share of sales
-
+v[2] = V( "_own1" ) == 1 ? VS( PARENT, "nuG" ) : VS( PARENT, "nu" );
+												// R&D share of sales
 if ( v[1] > 0 )
 	v[0] = v[2] * v[1];
 else											// no sales

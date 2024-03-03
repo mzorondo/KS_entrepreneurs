@@ -201,13 +201,6 @@ Total maximum prudential credit supplied to firms in capital-good sector
 RESULT( SUMS( CAPSECL2, "_Deb1max" ) )
 
 
-EQUATION( "F1g" )
-/*
-Number of government-owned firms in capital-good sector
-*/
-RESULT( COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 1 ) )
-
-
 EQUATION( "HCavg" )
 /*
 Average number of historical clients of capital-good firms
@@ -303,6 +296,14 @@ EQUATION( "age1avg" )
 Average age of firms in capital-good sector
 */
 RESULT( T - AVES( CAPSECL2, "_t1ent" ) )
+
+
+EQUATION( "f1g" )
+/*
+Share of government-owned firms in capital-good sector
+*/
+RESULT( COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 1 ) /
+		VS( CAPSECL2, "F1" ) )
 
 
 EQUATION( "s1avg" )
@@ -444,13 +445,6 @@ Total desired expansion investment in consumption-good sector
 RESULT( SUMS( CONSECL2, "_EId" ) )
 
 
-EQUATION( "F2g" )
-/*
-Number of government-owned firms in capital-good sector
-*/
-RESULT( COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 1 ) )
-
-
 EQUATION( "HH2" )
 /*
 Normalized Herfindahl-Hirschman index for consumption-good sector
@@ -570,6 +564,14 @@ Average education level in consumption-good sector
 */
 v[0] = AVE_CNDS( LABSUPL2, "_ed", "_employed", "==", 2 );
 RESULT( is_nan( v[0] ) ? 0 : v[0] )
+
+
+EQUATION( "f2g" )
+/*
+Share of government-owned firms in capital-good sector
+*/
+RESULT( COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 1 ) /
+		VS( CONSECL2, "F2" ) )
 
 
 EQUATION( "mu2avg" )

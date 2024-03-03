@@ -211,7 +211,8 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 	END_EQUATION( CURRENT );					// keep initially desired capital
 
 // desired capacity with slack and utilization, based on expectations/inventories
-RESULT( max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) /
+v[1] = V( "_own2" ) == 1 ? VS( PARENT, "iotaG" ) : VS( PARENT, "iota" );
+RESULT( max( ( 1 + v[1] ) * V( "_D2e" ) - VL( "_N", 1 ), 0 ) /
 		VS( PARENT, "u" ) )
 
 
@@ -288,10 +289,11 @@ if ( V( "_life2cycle" ) == 0 )					// if fresh entrant
 	END_EQUATION( 0 );							// not yet producing
 
 // desired production with slack, based on expectations, considering inventories
-v[1] = max( ( 1 + VS( PARENT, "iota" ) ) * V( "_D2e" ) - VL( "_N", 1 ), 0 );
+v[1] = V( "_own2" ) == 1 ? VS( PARENT, "iotaG" ) : VS( PARENT, "iota" );
+v[2] = max( ( 1 + v[1] ) * V( "_D2e" ) - VL( "_N", 1 ), 0 );
 
 // limited to the available capital stock
-RESULT( min( v[1], VL( "_K", 1 ) ) )
+RESULT( min( v[2], VL( "_K", 1 ) ) )
 
 
 EQUATION( "_SI" )

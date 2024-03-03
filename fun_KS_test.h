@@ -2144,7 +2144,6 @@ if ( T == v[1] && VS( COUNTRL1, "IDcnt" ) == 1 )
 
 double Lscale = VS( LABSUPL1, "Lscale" );		// labor scale
 double eta = VS( CONSECL1, "eta" );				// machine technical life
-double iota = VS( CONSECL1, "iota" );			// production slack
 double m2 = VS( CONSECL1, "m2" );				// machine scale
 double mu20 = VS( CONSECL1, "mu20" );			// initial mark-up
 double wCap = VS( LABSUPL1, "wCap" );			// wage cap
@@ -2323,6 +2322,10 @@ CYCLES( CONSECL1, cur, "Firm2" )
 	double __pVint = ( cur1 != NULL && VS( cur1, "__tVint" ) == T ) ?
 					VS( cur1, "__pVint" ) : 0;
 
+	double f2g = VS( SECSTAL1, "f2g" );
+	double iotaAvg = ( 1 - f2g ) * VS( CONSECL1, "iota" ) +
+					 f2g * VS( CONSECL1, "iotaG" );
+
 	double nonNeg[ ] = { _A2, _A2p, _Bon2, _CD2, _CD2c, _CI, _CS2, _D2d, _D2e,
 						 _D2l, _D2x, _Deb2, _Deb2max, _Div2, _E2, _EI, _EId,
 						 _Eq2, _JO21, _JO22, _JO23, _K, _Kavb, _Kd, _L2, _L2d1,
@@ -2394,7 +2397,7 @@ CYCLES( CONSECL1, cur, "Firm2" )
 		 _D2e, _Q2d, _Q2, _Q2e, _L2d1 + _L2d2 + _L2d3, _L2, _c2, _s2avg );
 
 	check_error( ( _Q2d > 0 &&
-				 floor( _Q2d ) > ceil( ( 1 + iota ) * _D2e - _N_1 ) ) ||
+				 floor( _Q2d ) > ceil( ( 1 + iotaAvg ) * _D2e - _N_1 ) ) ||
 				 _Q2 > _Q2d || floor( _Q2e ) > ceil( _K * _s2avg ) || _Q2e > _Q2,
 				 "INCONSISTENT-PRODUCTION", 0, & errors );
 
