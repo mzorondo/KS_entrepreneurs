@@ -1636,22 +1636,25 @@ double entry_firm2( variable *var, object *sector, int n, bool newInd )
 
 const char *_EqVar[ ] = { "_Eq1", "_Eq2" },
 		   *_ownVar[ ] = { "_own1", "_own2" },
+		   *EqVar[ ] = { "Eq1", "Eq2" },
 		   *EqEntryGvar[ ] = { "Eq1entryG", "Eq2entryG" },
 		   *EqEntryWvar[ ] = { "Eq1entryW", "Eq2entryW" },
+		   *EqExitGVar[ ] = { "Eq1exitG", "Eq2exitG" },
+		   *EqExitWVar[ ] = { "Eq1exitW", "Eq2exitW" },
 		   *NW0var[ ] = { "NW10", "NW20" };
 
 double rescue_firm( variable *var, object *firm, bool stat )
 {
-	double _NW0, _newEq, AtauMax, BtauMax, gap;
+	double _NW0, _newEq, _oldEq, AtauMax, BtauMax, gap;
 	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
 	object *cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
 
 	_NW0 = VS( PARENTS( firm ), NW0var[ sec ] ) * // deposits of new firms
 		   VS( cap, "PPI" ) / VS( cap, "pK0" );
 
-	// new equity required
+	_oldEq = VS( firm, _EqVar[ sec ] );			// firm current equity
 	_newEq = _NW0 + VS( firm, _DebVar[ sec ] ) - VS( firm, _NWvar[ sec ] );
-
+												// new equity required
 	WRITES( firm, _DebVar[ sec ], 0 );			// reset debt
 	WRITES( firm, _NWvar[ sec ], _NW0 );		// update deposits
 	INCRS( firm, _EqVar[ sec ], _newEq );		// issue new equity
@@ -1659,8 +1662,10 @@ double rescue_firm( variable *var, object *firm, bool stat )
 	if ( stat )
 	{
 		WRITES( firm, _ownVar[ sec ], 1 );
+		INCRS( PARENTS( firm ), EqExitWVar[ sec ], _oldEq );// shareholder equity
 		INCRS( PARENTS( firm ), EqEntryGvar[ sec ], _newEq );// gov. new equity
-
+		INCRS( PARENTS( firm ), EqVar[ sec ], - _oldEq + _newEq );
+												// change in sectoral equity
 		if ( sec == 0 )							// capital-good firm?
 		{
 			// endow rescued firm with new technology
@@ -1680,9 +1685,6 @@ double rescue_firm( variable *var, object *firm, bool stat )
 // remove firm object and existing hooks in equation 'entry1exit', 'entry2exit'
 
 const char *_BadDebVar[ ] = { "_BadDeb1", "_BadDeb2" },
-		   *EqVar[ ] = { "Eq1", "Eq2" },
-		   *EqExitGVar[ ] = { "Eq1exitG", "Eq2exitG" },
-		   *EqExitWVar[ ] = { "Eq1exitW", "Eq2exitW" },
 		   *NWexitGVar[ ] = { "NW1exitG", "NW2exitG" },
 		   *NWexitWVar[ ] = { "NW1exitW", "NW2exitW" },
 		   *CliBrochObj[ ] = { "Cli", "Broch" };

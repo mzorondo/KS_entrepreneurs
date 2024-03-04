@@ -160,11 +160,12 @@ double omicron = VS( COUNTRL1, "omicron" );		// entry sensitivity to mkt cond
 double stick = VS( COUNTRL1, "stick" );			// stickiness in number of firms
 double x2inf = VS( COUNTRL1, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( COUNTRL1, "x2sup" );			// entry upper distrib. support
-int flagFirmOwner = VS( COUNTRL1, "flagFirmOwner" );// government firms?
 int F2 = V( "F2" );								// current number of firms
 int F20 = V( "F20" );							// initial number of firms
 int F2max = V( "F2max" );						// max firms in sector 2
 int F2min = V( "F2min" );						// min firms in sector 2
+int flagFirmOwner = VS( COUNTRL1, "flagFirmOwner" );// government firms?
+int l, n;
 
 double statThrs = V( "gamma2g" ) * V( "L2" ) / F2;// statization threshold
 vector < int > quit( F2, 0 );					// firms' quit options
@@ -178,31 +179,40 @@ WRITE( "NW2exitG", 0 );
 
 // mark bankrupt and market-share-irrelevant incumbent firms to quit the market
 h = F2;											// initial number of firms
-v[1] = i = k = 0;								// accum., counters, registers
+v[1] = v[2] = i = k = l = 0;					// accum., counters, registers
 CYCLE( cur, "Firm2" )
 {
-	v[2] = VS( cur, "_NW2" );					// current net wealth
+	v[3] = VS( cur, "_NW2" );					// current net wealth
 
-	if ( v[2] < 0 || VS( cur, "_life2cycle" ) > 1 )// bankrupt or incumbent?
+	if ( v[3] < 0 || VS( cur, "_life2cycle" ) > 1 )// bankrupt or incumbent?
 	{
-		for ( v[3] = j = 0; j < n2; ++j )
-			v[3] += VLS( cur, "_f2", j ) / n2;	// n2 periods avg. market share
+		for ( v[4] = j = 0; j < n2; ++j )
+			v[4] += VLS( cur, "_f2", j ) / n2;	// n2 periods avg. market share
 
-		if ( v[2] < 0 || v[3] < f2min )
+		if ( v[3] < 0 || v[4] < f2min )
 		{
-			if ( v[3] > f2min && flagFirmOwner > 1 && VS( cur, "_own2" ) == 0 &&
+			if ( v[3] < 0 && flagFirmOwner > 1 && VS( cur, "_own2" ) == 0 &&
 				 VS( cur, "_L2" ) > statThrs )	// is statization possible?
-				quit[ i ] = 2;					// mark for statization
+			{
+				quit[ i ] = 2;					// mark for possible statization
+
+				v[5] = VS( cur, "_L2" );		// firm number of workers
+				if ( v[5] > v[2] )				// best candidate so far?
+				{
+					l = i;						// save firm index
+					v[2] = v[5];				// and number of workers
+				}
+			}
 			else
 			{
 				quit[ i ] = 1;					// mark for likely exit
 				--h;							// one less firm
+			}
 
-				if ( v[3] > v[1] )				// best firm so far?
-				{
-					k = i;						// save firm index
-					v[1] = v[3];				// and market share
-				}
+			if ( v[4] > v[1] )					// larger firm so far?
+			{
+				k = i;							// save firm index
+				v[1] = v[4];					// and market share
 			}
 		}
 	}
@@ -212,26 +222,34 @@ CYCLE( cur, "Firm2" )
 
 // quit candidate firms exit, except the best one if all going to quit
 // and good bankrupt firms that are rescued by the government (statization)
-v[4] = v[6] = i = j = 0;						// firm counters
+v[6] = i = j = n = 0;							// firm counters
 CYCLE_SAFE( cur, "Firm2" )
 {
-	if ( quit[ i ] == 2 )						// firm statization
-		rescue_firm( var, cur, true );			// state rescue
-	else
-		if ( quit[ i ] == 1 )
+	if ( quit[ i ] == 2 )						// firm statization possible?
+	{
+		if ( i == l )							// best firm for statization?
+			rescue_firm( var, cur, true );		// state rescue, transfer firm
+		else
 		{
-			if ( h > 0 || i != k )				// firm must exit?
-			{
-				++j;							// count exits
-				if ( VS( cur, "_NW2" ) < 0 )	// count bankruptcies
-					++v[4];
-
-				exit_firm( var, cur, & v[6] );	// delete object properly
-			}
-			else
-				if ( h == 0 && i == k )			// best firm must be rescued?
-					rescue_firm( var, cur, false );// shareholder rescue
+			quit[ i ] = 1;						// mark for likely exit
+			--h;								// one less firm
 		}
+	}
+
+	if ( quit[ i ] == 1 )
+	{
+		if ( h > 0 || i != k )					// firm must exit?
+		{
+			++j;								// count exits
+			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
+				++n;
+
+			exit_firm( var, cur, & v[6] );		// delete object properly
+		}
+		else
+			if ( h == 0 && i == k )				// best firm must be rescued?
+				rescue_firm( var, cur, false );	// shareholder rescue
+	}
 
 	++i;
 }
@@ -239,10 +257,10 @@ CYCLE_SAFE( cur, "Firm2" )
 V( "f2rescale" );								// redistribute exiting m.s.
 
 // compute the potential number of entrants
-v[5] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;	// change in market conditions
+v[7] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;	// change in market conditions
 
 k = max( 0, round( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
-						  omicron * min( max( v[5], x2inf ), x2sup ) ) ) );
+						  omicron * min( max( v[7], x2inf ), x2sup ) ) ) );
 
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= min( RND * stick * ( ( double ) ( F2 - j ) / F20 - 1 ) * F20, k );
@@ -261,7 +279,7 @@ INCR( "F2", v[0] );								// update the number of firms
 INCR( "fires2", v[6] );							// update fires
 WRITE( "exit2", ( double ) j / F2 );
 WRITE( "entry2", ( double ) k / F2 );
-WRITES( SECSTAL1, "exit2fail", v[4] / F2 );
+WRITES( SECSTAL1, "exit2fail", ( double ) n / F2 );
 RECALCS( FINSECL1, "BadDeb2" );					// update bad debt after exits
 
 V( "f2rescale" );								// redistribute entrant m.s.
