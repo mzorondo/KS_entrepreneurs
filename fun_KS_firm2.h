@@ -594,7 +594,7 @@ VS( CAPSECL2, "inn" );							// ensure innovation is done and
 												// brochures distributed
 k = VS( COUNTRL2, "flagTradeK" );				// international trade mode
 v[1] = VS( PARENT, "m2" );						// machine modularity
-v[2] = V( "_own2" ) == 1 ? V( "bG" ) : 			// required payback period
+v[2] = V( "_own2" ) == 1 ? VS( PARENT, "bG" ) : // required payback period
 	   V( "_postChg" ) ? VS( PARENT, "bChg" ) : VS( PARENT, "b" );
 v[3] = VL( "_w2avg", 1 );						// average firm wage
 

@@ -166,6 +166,7 @@ Label Root
 				Var: _wR
 				Var: _wReal
 				Var: _wS
+				Var: _emigTrf
 
 			}
 
@@ -730,6 +731,7 @@ Label Root
 				Var: Ydefl
 				Var: Gini
 				Var: TC
+				Var: XnetY
 				Var: dA
 				Var: fMK
 				Var: fXK
@@ -1415,6 +1417,7 @@ Var: _w 8 n + n N	0	0	0	0	0	0	0	0
 Var: _wR 1 n + n n	0
 Var: _wReal 0 s + n n
 Var: _wS 0 n + n n
+Var: _emigTrf 0 n + n n
 
 Object: Capital C	1
 Param: Deb10 0 n + n n	0
@@ -1865,6 +1868,7 @@ Var: Yinc 0 s + n n
 Var: Ydefl 0 s + n n
 Var: Gini 0 s + n n
 Var: TC 0 s + n n
+Var: XnetY 0 s + n p
 Var: dA 0 s + n n
 Var: fMK 0 s + n n
 Var: fXK 0 s + n n
@@ -4285,6 +4289,10 @@ Variable__wS
 Satisfying wage of worker
 END_DESCRIPTION
 
+Variable__emigTrf
+Transfers received from migrants leaving the country
+END_DESCRIPTION
+
 Object_Capital
 Capital-good sector object
 END_DESCRIPTION
@@ -6617,6 +6625,10 @@ END_DESCRIPTION
 
 Variable_TC
 Total credit supply provided by financial sector
+END_DESCRIPTION
+
+Variable_XnetY
+Net exports on GDP ratio
 END_DESCRIPTION
 
 Variable_dA

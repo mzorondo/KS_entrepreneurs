@@ -483,6 +483,7 @@ if ( T == v[1] && VS( COUNTRL1, "IDcnt" ) == 1 )
 
 int errors = 0;									// error counter
 
+j = VS( COUNTRL1, "IDcnt" );
 double A = VS( COUNTRL1, "A" );
 double C = VS( COUNTRL1, "C" );
 double Cd = VS( COUNTRL1, "Cd" );
@@ -568,8 +569,8 @@ if ( T == v[1] )
 }
 
 // national accounting
-LOG( "\n  @@ (t=%g) dA=%.2g dY=%.2g C%%=%.2g I%%=%.2g G%%=%.2g dN%%=%.2g Sav%%=%.2g", T,
-	  dA, dY, C / Y, Inom / Y, G / Y, dNnom / Y, Sav / Y );
+LOG( "\n  @@ (t=%g) IDcnt=%d dA=%.2g dY=%.2g C%%=%.2g I%%=%.2g G%%=%.2g dN%%=%.2g Sav%%=%.2g", T,
+	  j, dA, dY, C / Y, Inom / Y, G / Y, dNnom / Y, Sav / Y );
 
 for ( i = 0; i < LEN_ARR( nonNeg ); ++i )
 	check_error( nonNeg[ i ] < 0, "NEGATIVE-VALUE", i + 1, & errors );

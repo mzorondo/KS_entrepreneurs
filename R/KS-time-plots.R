@@ -693,6 +693,28 @@ time_plots <- function( mcData, Pdata, Xdata, mdata, Mdata, Sdata, cdata, Cdata,
               leg2 = firmTypes, trend = "loess" )
 
 
+  # ------ Share of public firms in capital -------
+
+  plot_lists( "f1g", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Number of government-owned capital-good firms over total",
+              tit = "Share of public capital-good firms",
+              subtit = paste( "MC runs =",  nSize, "/ MC", Ptag[ "f2posChg" ],
+                              cntLeg ) )
+
+
+  # ------ Share of public firms in consumption -------
+
+  plot_lists( "f2g", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,
+              mask = TmaskPlot, nMC = nSize, CI = CI, mrk = transMk,
+              col = colors, lty = lTypes, mCnt = mCnt, xlab = "Time",
+              ylab = "Number of government-owned consumption-good firms over total",
+              tit = "Share of public consumption-good firms",
+              subtit = paste( "MC runs =",  nSize, "/ MC", Ptag[ "f2posChg" ],
+                              cntLeg ) )
+
+
   # ------ Market share of post-change firms ------
 
   plot_lists( "f2posChg", Pdata, mdata, Mdata, cdata, Cdata, leg = legends,

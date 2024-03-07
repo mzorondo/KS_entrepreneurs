@@ -544,9 +544,9 @@ being $\psi_6 \in [0,1]$ a sharing parameter, $tr \in [0,1]$ the tax rate parame
 
 Workers consume part of their income and do not take credit. Worker $\ell$ (gross) income in any period $t$ is originated by monetary transfers from firms, banks, or the government:
 \begin{equation}
-	In_{\ell,t} = w_{\ell,t} + Bon_{\ell,t-1} + Div_{\ell,t-1} + NW_{\ell,t-1}^{exit} + G_{\ell,t}^{trf} + r_{t-1}^D ~ Sav_{\ell,t-1}^{acc}, \\
+	In_{\ell,t} = w_{\ell,t} + Bon_{\ell,t-1} + Div_{\ell,t-1} + NW_{\ell,t-1}^{exit} + G_{\ell,t}^{trf} + emig_{\ell,t}^{trf} + r_{t-1}^D ~ Sav_{\ell,t-1}^{acc}, \\
 \end{equation}
-where $w_{\ell,t}$ is the wage paid by the employer firm, if employed, $Bon_{\ell,t}$ is worker $\ell$ bonus, if any, $Div_{\ell,t}$, the dividend accrued due to any firm ownership, $NW_{\ell,t}^{exit}$, liquidation net worth from private firms exiting market, $G_{\ell,t}^{trf}$ are the unemployment subsidy and other transfers from the government, if applicable, $r_t^D$ is the interest rate on deposits, $Sav_{\ell,t}^{acc}$, the worker accumulated savings.
+where $w_{\ell,t}$ is the wage paid by the employer firm, if employed, $Bon_{\ell,t}$ is worker $\ell$ bonus, if any, $Div_{\ell,t}$, the dividend accrued due to any firm ownership, $NW_{\ell,t}^{exit}$, liquidation net worth from private firms exiting market, $G_{\ell,t}^{trf}$ are the unemployment subsidy and other transfers from the government, if applicable, $emig_{\ell,t}^{trf}$ are transfers from other workers emigrating out of the country, if any, $r_t^D$ is the interest rate on deposits, and $Sav_{\ell,t}^{acc}$, the worker accumulated savings.
 
 Income tax is charged based on a flat rate ${tr}_{in} \in \mathbb{R}_+$, a parameter, over positive income:
 \begin{equation}
@@ -913,8 +913,10 @@ $T_{sh}$ 						& Fiscal policy shock period							& 20.00				& 10.00			& 40.00		
 $g_0$ 							& Target public consumption to GDP ratio				& 0.100				& 0.000			& 0.200			& 					& 					& 	 \\
 $tr$ 							& Tax rate on firm and bank profits						& 0.100				& 0.000			& 0.300			& 					& 					& 	 \\
 ${tr}_{in}$						& Tax rate on worker income								& 0.150				& 0.000			& 0.300			& 					& 					& 	 \\
+$x_6$ 							& Technical gap of statized capital-good firm			& 0.000				& -0.300		& 0.300			& 					& 					& 	 \\
 $y_{sh}$ 						& Fiscal policy size per period as fraction of GDP		& 0.010				& 0.005			& 0.020			& 					& 					& 	 \\
 $\Phi_b$ 						& Bank bail-out reference as share of incumbent	wealth	& 0.500				& 0.000			& 1.000			& 					& 					& 	 \\
+$(\gamma^1_g,\gamma^2_g)$ 		& Minimum productivity/size ratio to allow statization	& 1.000				& 0.500			& 2.000			& (,)				& 					& 	 \\
 $\phi$ 							& Unemployment subsidy rate on average wage				& 0.400				& 0.000			& 1.000			& 					& 					& 	 \\
 \bottomrule
 (continue...)
@@ -962,7 +964,7 @@ $\mu^*$ statistic estimated using factors rescaled to $[0,1]$. $\mu^*$ significa
 						& (households)			& \textit{capital-good}	& \textit{consumption-good}	&					& 						&						&							& \\
 \hline
 Fixed capital			&						&						& $+K^{nom}_t$				&					&						&						&							& $+K^{nom}_t$ \\
-Equities				& $+Eq_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						&						&							& $0$ \\
+Equities				& $+Eq^w_t$				& $-Eq^1_t$				& $-Eq^2_t$					&					&						& $+Eq^g_t$				&							& $0$ \\
 Deposits				& $+Sav^{acc}_t$		& $+NW^1_t$				& $+NW^2_t$					& $-Depo_t$			&						&						&							& $0$ \\
 Loans					&						& $-Deb^1_t$			& $-Deb^2_t$				& $+Loans_t$		&						&						&							& $0$ \\
 Monetary base			&						&						&							& $+MB_t$			& $-MB_t$				&						&							& $0$ \\
@@ -1008,10 +1010,10 @@ Taxes, foreign gov.			&								& $-Tax^{m1,f}_t$				&						& $-Tax^{m2,f}_t$				
 Profits, firms and banks	&								& $-\net \Pi^1_t$				& $+\net \Pi^1_t$		& $-\net \Pi^2_t$				& $+\net \Pi^2_t$		& $-\net \Pi^b_t$					& $+\net \Pi^b_t$			&										&									&							& $0$ \\
 Op. result, central bank	&								&								&						&								&						&									&							& $-\Pi^{cb}_t$							& $+\Pi^{cb}_t$						&							& $0$ \\
 Bonuses						& $+Bon_{t-1}$					&								& 						&								& $-Bon^2_{t-1}$		&									&							&										&									&							& $0$ \\
-Dividends					& $+Div_{t-1}$					&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										&									&							& $0$ \\
-New equity expense			& $-Eq^{entry}_{t-1}$			&								& $+Eq^{1,entry}_{t-1}$	&								& $+Eq^{2,entry}_{t-1}$	&									&							&										&									&							& $0$ \\
-Exit remaining net worth	& $+NW^{exit}_{t-1}$			&								& $-NW^{1,exit}_{t-1}$	&								& $-NW^{2,exit}_{t-1}$	&									&							&										&									&							& $0$ \\
-Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										&									&							& $0$ \\
+Dividends					& $+Div^w_{t-1}$				&								& $-Div^1_{t-1}$		&								& $-Div^2_{t-1}$		&									& $-Div^b_{t-1}$			&										& $+Div^g_{t-1}$					&							& $0$ \\
+New equity expense			& $-Eq^{w,entry}_{t-1}$			&								& $+Eq^{1,entry}_{t-1}$	&								& $+Eq^{2,entry}_{t-1}$	&									&							&										& $-Eq^{g,entry}_{t-1}$				&							& $0$ \\
+Exit remaining net worth	& $+NW^{w,exit}_{t-1}$			&								& $-NW^{1,exit}_{t-1}$	&								& $-NW^{2,exit}_{t-1}$	&									&							&										& $+NW^{g,exit}_{t-1}$				&							& $0$ \\
+Bad debt					&								&								& $+BadDeb^1_{t-1}$		&								& $+BadDeb^2_{t-1}$		& $-BadDeb_{t-1}$					&							&										& $-BadDeb^g_{t-1}$					&							& $0$ \\
 Bail-out					&								&								&						&								&						&									& $+G^{bail}_t$				& $-G^{bail}_t +G^{bail}_{t-1}$			& $-G^{bail}_{t-1}$					&							& $0$ \\
 Interest, deposits			& $+r^D_{t-1} Sav^{acc}_{t-1}$	& $+r^D_{t-1} NW^1_{t-1}$		&						& $+r^D_{t-1} NW^2_{t-1}$		&						& $-r^D_{t-1} Depo_{t-1}$			&							&										&									&							& $0$ \\
 Interest, loans				&								& $-r^{deb}_{t-1} Deb^1_{t-1}$	&						& $-r^{deb}_{t-1} Deb^2_{t-1}$	&						& $+r^{deb}_{t-1} Loans_{t-1}$		&							&										&									&							& $0$ \\

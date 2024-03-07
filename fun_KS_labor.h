@@ -130,20 +130,27 @@ RESULT( j )
 EQUATION( "emig" )
 /*
 Number of leaving emigrants
+Also updates '_emigTrf'
 */
 
 VS( CAPSECL1, "fires1" );						// make sure firing is done
 VS( CONSECL1, "fires2" );						// in both sectors
 
 v[1] = V( "Lscale" );							// labor scaling
+v[2] = V( "Ls" );								// staying workers
 
-v[0] = 0;										// emigrant counter
+v[0] = v[3] = 0;								// emigrant/savings counters
 CYCLE_SAFE( cur, "Worker" )
 	if ( VS( cur, "_emig" ) )					// emigrating?
 	{
+		v[3] += VLS( cur, "_SavAcc", 1 );		// worker savings
 		DELETE( cur );							// remove from country
 		v[0] += v[1];
 	}
+
+v[3] *= v[1] / v[2];							// share of savings to transfer
+CYCLE( cur, "Worker" )
+	WRITES( cur, "_emigTrf", v[3] );			// transfer $ to staying workers
 
 RESULT( v[0] )
 
@@ -229,6 +236,7 @@ EQUATION( "Bon" )
 /*
 Total (nominal) bonuses
 */
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( SUM( "_Bon" ) * V( "Lscale" ) )
 
 
@@ -236,6 +244,7 @@ EQUATION( "CdW" )
 /*
 Desired consumption (in money terms) of workers
 */
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( SUM( "_Cd" ) * V( "Lscale" ) )
 
 
@@ -251,6 +260,7 @@ EQUATION( "DivW" )
 /*
 Total dividends received by workers
 */
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( SUM( "_Div" ) * V( "Lscale" ) )
 
 
@@ -274,6 +284,7 @@ EQUATION( "Gtrf" )
 /*
 Government transfers (in money terms) to workers
 */
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( SUM( "_Gtrf" ) * V( "Lscale" ) )
 
 
@@ -281,6 +292,7 @@ EQUATION( "In" )
 /*
 Income received by workers (including bonus and unemployment benefits)
 */
+VS( CONSECL1, "hires2" );						// ensure hires are done
 RESULT( SUM( "_In" ) * V( "Lscale" ) )
 
 
@@ -310,6 +322,7 @@ EQUATION( "Sav" )
 /*
 Savings of workers (in money terms) in period
 */
+V( "Cw" );										// ensure consumption done
 RESULT( SUM( "_Sav" ) * V( "Lscale" ) )
 
 
@@ -317,6 +330,7 @@ EQUATION( "SavAcc" )
 /*
 Accumulated savings (in money terms) of workers at the end of the period
 */
+V( "Sav" );										// ensure saving done
 RESULT( ROUND( SUM( "_SavAcc" ) * V( "Lscale" ), 0, 0.01 ) )
 
 
@@ -324,6 +338,7 @@ EQUATION( "TaxW" )
 /*
 Total taxes paid by workers on income
 */
+V( "Cw" );										// ensure consumption done
 RESULT( SUM( "_Tax" ) * V( "Lscale" ) )
 
 
@@ -384,6 +399,7 @@ EQUATION( "W" )
 /*
 Total (nominal) wages (excluding bonus & unemployment benefits)
 */
+VS( CONSECL1, "hires2" );						// ensure hiring done
 RESULT( SUM( "_w" ) * V( "Lscale" ) )
 
 
@@ -406,6 +422,7 @@ EQUATION( "iDw" )
 /*
 Interest received from savings by workers
 */
+V( "Sav" );										// ensure saving done
 RESULT( SUM( "_iD" ) * V( "Lscale" ) )
 
 
@@ -420,6 +437,8 @@ Also updates:
 	sVavg: average workers vintage skills in all sectors
 	sVsd: workers vintage skills standard deviation in all sectors
 */
+
+VS( CONSECL1, "hires2" );						// ensure hiring done
 
 h = VS( COUNTRL1, "flagWorkerLBU" );			// learning-by-use mode
 if ( h == 0 )									// no worker-level learning?
@@ -490,6 +509,7 @@ EQUATION( "wAvg" )
 /*
 Average wage received by workers (excluding bonus & unemployment benefits)
 */
+VS( CONSECL1, "hires2" );						// ensure hiring done
 v[0] = AVE( "_w" );
 RESULT( ! isnan( v[0] ) ? v[0] : CURRENT )
 

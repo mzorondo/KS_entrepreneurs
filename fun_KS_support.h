@@ -1645,7 +1645,7 @@ const char *_EqVar[ ] = { "_Eq1", "_Eq2" },
 
 double rescue_firm( variable *var, object *firm, bool stat )
 {
-	double _NW0, _newEq, _oldEq, AtauMax, BtauMax, gap;
+	double _NW0, _newEq, _oldEq, AtauMax, BtauMax, x6;
 	int sec = strcmp( NAMES( firm ), "Firm1" ) == 0 ? 0 : 1;
 	object *cap = V_EXTS( GRANDPARENTS( firm ), countryE, capSec );
 
@@ -1668,11 +1668,14 @@ double rescue_firm( variable *var, object *firm, bool stat )
 												// change in sectoral equity
 		if ( sec == 0 )							// capital-good firm?
 		{
+			x6 = VS( PARENTS( firm ), "x6" );	// technological frontier gap
+			if ( x6 < 1 )						// don't apply if invalid
+		{
 			// endow rescued firm with new technology
-			gap = 1 - VS( PARENTS( firm ), "x6" );// technological frontier gap
 			best_tech( PARENTS( firm ), AtauMax, BtauMax );
-			WRITES( firm, "_Atau", AtauMax * gap );
-			WRITES( firm, "_Btau", BtauMax * gap );
+				WRITES( firm, "_Atau", AtauMax * ( 1 - x6 ) );
+				WRITES( firm, "_Btau", BtauMax * ( 1 - x6 ) );
+			}
 		}
 	}
 	else

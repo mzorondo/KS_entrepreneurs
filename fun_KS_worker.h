@@ -608,9 +608,9 @@ EQUATION( "_In" )
 /*
 Total (gross) income of worker
 */
-v[1] = V( "_Gtrf" );							// ensure hires are done
+v[1] = V( "_Gtrf" );							// ensure hires are done first
 RESULT( V( "_w" ) + VL( "_Bon", 1 ) + VL( "_Div", 1 ) + VL( "_NWexit", 1 ) +
-		v[1] + V( "_iD" ) )
+		v[1] + V( "_emigTrf" ) + V( "_iD" ) )
 
 
 EQUATION( "_iD" )
@@ -717,6 +717,12 @@ EQUATION_DUMMY( "_emig", "" )
 /*
 Flag to indicate if worker is emigrating
 Updated in 'Ls'
+*/
+
+EQUATION_DUMMY( "_emigTrf", "" )
+/*
+Transfers received from migrants leaving the country
+Updated in 'emig'
 */
 
 EQUATION_DUMMY( "_employed", "" )

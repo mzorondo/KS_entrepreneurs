@@ -44,13 +44,13 @@ folder    <- "data"                 # data files folder
 baseName  <- "Sim"                  # data files base name (same as .lsd file)
 nExp      <- 2                      # number of experiments/countries
 mCnt      <- FALSE                  # experiments from multiple countries?
-nCnt      <- 0                      # country to use (mCnt = FALSE) (0=all)
+nCnt      <- 2                      # country to use (mCnt = FALSE) (0=all)
 iniDrop   <- 0                      # initial time steps to drop (0=none)
 nKeep     <- -1                     # number of time steps to keep (-1=all)
 coresExp  <- 0                      # max cores for experiments (0=all)
 coresMC   <- 0                      # max cores for Monte Carlo (0=all)
 savDat    <- FALSE                  # save data files and re-use if available?
-mcStat    <- "mean"                 # Monte Carlo statistic ("mean", "median")
+mcStat    <- "median"               # Monte Carlo statistic ("mean", "median")
 mcDist    <- ""                     # distance metric to find MC typical run
 CI        <- 0.95                   # confidence level
 bootR     <- 999                    # bootstrap replicates (bootCI != NULL)
@@ -58,7 +58,7 @@ bootCI    <- NULL                   # bootstrap confidence interval method (SLOW
                                     # (NULL (no bootstrap), "basic", or "bca")
 
 # caption and file names
-expVal    <- c( "No shock", "Random shock" )              # experiment captions
+expVal    <- c( "Only private firms", "Private & public firms" )# experiment captions
 cntVal    <- c( "Country 1", "Country 2" )                # country captions
 firmTypes <- c( "Pre-change firms", "Post-change firms" ) # firm-type captions
 caption   <- "K+S aggregate analysis"                     # log caption
@@ -77,9 +77,9 @@ nlogVar   <- c( "A2sdPreChg", "A2sdPosChg", "Bda", "Bfail", "CPI", "DebY",
                 "HP2", "L", "Lent", "Lexit", "Lpart", "Ls", "L2", "Q2u",
                 "TeAvg", "U", "U1", "U2", "U3", "Ue", "V", "dA", "dCPI", "dY",
                 "dw", "e", "entry1", "entry2", "entry1exit", "entry2exit", "exit1",
-                "exit1fail", "exit2", "exit2fail", "f2posChg", "imi", "inn",
-                "mu2avg", "q2avg", "q2preChg", "q2posChg", "r", "sTavg",
-                "sVavg", "V1", "V2", "V3", "wGini", "wLogSD" )
+                "exit1fail", "exit2", "exit2fail", "f1g", "f2g", "f2posChg",
+                "imi", "inn", "mu2avg", "q2avg", "q2preChg", "q2posChg", "r",
+                "sTavg", "sVavg", "V1", "V2", "V3", "wGini", "wLogSD" )
 origVar   <- c( logVar, nlogVar )
 addVar    <- c( )
 

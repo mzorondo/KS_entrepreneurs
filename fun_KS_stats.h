@@ -50,6 +50,13 @@ Government deficit on GDP ratio
 RESULT( VS( COUNTRL2, "Def" ) / VS( COUNTRL2, "Y" ) )
 
 
+EQUATION( "XnetY" )
+/*
+Net exports on GDP ratio
+*/
+RESULT( ( VS( COUNTRL2, "X" ) - VS( COUNTRL2, "M" ) ) / VS( COUNTRL2, "Y" ) )
+
+
 EQUATION( "Yinc" )
 /*
 Gross domestic income (nominal terms)
