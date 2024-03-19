@@ -303,7 +303,7 @@ Weighted average export duties for consumption goods worldwide
 v[1] = v[2] = v[3] = i = 0;						// accumulators for Xc/trX2
 CYCLE( cur, "Country" )							// in all countries
 {
-	v[1] += v[3] = VS( cur, "Xc" ) / VS( cur, "e" );// exports in int'l terms
+	v[1] += v[4] = VS( cur, "Xc" ) / VS( cur, "e" );// exports in int'l terms
 	v[2] += v[5] = AVES( cur, "trX2" );
 	v[3] += v[4] * v[5];
 	++i;
