@@ -221,7 +221,7 @@ void close_sim( void )
 {
 object *cur, *cur1, *cur2;
 
-CYCLES( root, cur, "Country" )					// scan all country objects
+CYCLES( ROOT, cur, "Country" )					// scan all country objects
 {
 	CYCLES( cur, cur1, "Consumption" )
 		CYCLES( cur1, cur2, "Firm2" )			// free Firm2 extensions
