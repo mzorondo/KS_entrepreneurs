@@ -279,6 +279,12 @@ This variable must be explicitly recalculated after entry/exit
 */
 RESULT( SUM( "_EqEntry" ) * V( "Lscale" ) )
 
+EQUATION( "entryNTR" )
+/*
+Total amount of workers turning into entrepreneurs
+*/
+RESULT( SUM( "_entryNTR" ) * V( "Lscale" ) )
+
 
 EQUATION( "Gtrf" )
 /*
@@ -424,6 +430,16 @@ Interest received from savings by workers
 */
 V( "Sav" );										// ensure saving done
 RESULT( SUM( "_iD" ) * V( "Lscale" ) )
+
+
+EQUATION( "ratioNTRworkers" )
+/*
+Ratio of entrepreneurs/workers(total)
+*/
+
+v[0] = COUNT( "Worker" );
+v[1] = COUNT_CND( "Worker", "_entrepreneur", "==", 1 );
+RESULT( v[1]/v[0] )
 
 
 EQUATION( "sAvg" )

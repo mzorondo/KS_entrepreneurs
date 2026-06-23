@@ -6,6 +6,7 @@ run_gdb.bat
 lsd_gnu*
 lsd_gnu*.*
 LSD
+LSD.err
 lsdNW
 *.pdf
 *.png
@@ -25,3 +26,5 @@ R/run-EE.sh
 elements.txt
 *.ses
 log.txt
+\#.gitignore\#
+.\#.gitignore

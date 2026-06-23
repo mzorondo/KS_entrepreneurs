@@ -1,5 +1,5 @@
-Labor- and finance-augmented K+S Model (version 5.3.1)
-======================================================
+Labor- and finance-augmented K+S Model (version 5.3.1) + Entrepreneurship
+=========================================================================
 
 This version copyright by Marcelo C. Pereira.
 The original K+S code was developed by Andrea Roventini and other contributors.

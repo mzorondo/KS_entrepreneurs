@@ -167,6 +167,9 @@ Label Root
 				Var: _wReal
 				Var: _wS
 				Var: _emigTrf
+				Var: _entryNTR
+				Var: _wOUT
+				Param: _entrepreneur
 
 			}
 
@@ -265,6 +268,9 @@ Label Root
 			Var: wCent
 			Var: wMinPol
 			Var: wU
+			Param: zetaNTR
+			Var: entryNTR
+			Var: ratioNTRworkers
 
 		}
 
@@ -1006,6 +1012,7 @@ Label Root
 		Var: sIn
 		Var: sInT
 		Var: timeStep
+		Param: flagEntrepreneurs
 
 	}
 
@@ -1178,6 +1185,7 @@ Var: sGt 0 n + n n
 Var: sIn 0 n + n n
 Var: sInT 0 n + n n
 Var: timeStep 0 n + n n
+Param: flagEntrepreneurs 0 n + n n	1
 
 Object: Financial C	1
 Param: B 0 n + n n	10
@@ -1356,7 +1364,7 @@ Var: Sav 1 s + n n	0
 Var: SavAcc 1 s + n n	0
 Var: TaxW 0 s + n n
 Var: TeAvg 1 s + n n	0
-Var: U 0 s + n p
+Var: U 1 s + n p	0
 Var: Ue 4 s + n n	0	0	0	0
 Var: Us 0 n + n n
 Var: W 0 s + n n
@@ -1376,6 +1384,9 @@ Var: wAvg 1 s + n n	0
 Var: wCent 1 s + n n	0
 Var: wMinPol 1 s + n n	0
 Var: wU 8 s + n n	0	0	0	0	0	0	0	0
+Param: zetaNTR 0 n + n n	0.004
+Var: entryNTR 0 s + n n
+Var: ratioNTRworkers 0 s + n p
 
 Object: Worker C	1
 Param: _ID 0 n + n n	0
@@ -1418,6 +1429,9 @@ Var: _wR 1 n + n n	0
 Var: _wReal 0 s + n n
 Var: _wS 0 n + n n
 Var: _emigTrf 0 n + n n
+Var: _entryNTR 0 s + n n
+Var: _wOUT 1 s + n n	0
+Param: _entrepreneur 0 s + n n	0
 
 Object: Capital C	1
 Param: Deb10 0 n + n n	1
@@ -1649,7 +1663,7 @@ Var: L2d 0 s + n n
 Var: L2d1 0 s + n n
 Var: L2d2 0 s + n n
 Var: L2d3 0 s + n n
-Var: MC2 1 s + n n	0
+Var: MC2 2 s + n n	0	0
 Var: M2 0 s + n n
 Var: N 1 s + n n	0
 Var: NW2 1 s + n n	0
@@ -1952,12 +1966,12 @@ Var: TuAvg 0 s + n n
 Var: U1 0 s + n n
 Var: U2 0 s + n n
 Var: U3 0 s + n n
-Var: V 0 s + n p
+Var: V 1 s + n p	1
 Var: V1 0 s + n n
 Var: V2 0 s + n n
 Var: V3 0 s + n n
 Var: dw 0 s + n n
-Var: edAvg 0 s + n n
+Var: edAvg 1 s + n n	1
 Var: w2avgLarg 0 n + n n
 Var: w2o1min 0 n + n n
 Var: w2o2min 0 n + n n
@@ -1995,7 +2009,7 @@ Var: wsMin 0 n + n n
 
 SIM_NUM 1
 SEED 1
-MAX_STEP 500
+MAX_STEP 500 0 0 0 0 0 1 0
 EQUATION fun_KS.cpp
 MODELREPORT modelreport.html
 
@@ -2904,6 +2918,11 @@ END_DESCRIPTION
 
 Variable_timeStep
 Optional scheduling of equations
+END_DESCRIPTION
+
+Parameter_flagEntrepreneurs
+0 = no entrepreneurs
+1 = entrepreneurs in consumption sector
 END_DESCRIPTION
 
 Object_Financial
@@ -4079,6 +4098,20 @@ _INIT_
 All 1 instances equal to 0
 END_DESCRIPTION
 
+Parameter_zetaNTR
+Expected elasticity of... worker's supply? Entrepreneurial propensity?
+_INIT_
+All 1 instances equal to 0.3
+END_DESCRIPTION
+
+Variable_entryNTR
+Total amount of workers turning into entrepreneurs
+END_DESCRIPTION
+
+Variable_ratioNTRworkers
+Ratio of entrepreneurs/workers(total)
+END_DESCRIPTION
+
 Object_Worker
 Individual worker object
 May represent a group of workers if 'Lscale' is different than 1
@@ -4291,6 +4324,19 @@ END_DESCRIPTION
 
 Variable__emigTrf
 Transfers received from migrants leaving the country
+END_DESCRIPTION
+
+Variable__entryNTR
+Decision process for the worker to go into entrepreneurship
+END_DESCRIPTION
+
+Variable__wOUT
+Income the individual can expect to earn if unemployed
+END_DESCRIPTION
+
+Parameter__entrepreneur
+0 = worker
+1 = entrepreneur
 END_DESCRIPTION
 
 Object_Capital
@@ -7381,16 +7427,16 @@ MODELEND
 
 void close_sim( void )
 {
-	object *cur, *cur1, *cur2;
+object *cur, *cur1, *cur2;
 
-	CYCLES( root, cur, "Country" )				// scan all country objects
-	{
-		CYCLES( cur, cur1, "Consumption" )
-			CYCLES( cur1, cur2, "Firm2" )		// free Firm2 extensions
-				DELETE_EXTS( cur2, firm2E );
+CYCLES( ROOT, cur, "Country" )					// scan all country objects
+{
+	CYCLES( cur, cur1, "Consumption" )
+		CYCLES( cur1, cur2, "Firm2" )			// free Firm2 extensions
+			DELETE_EXTS( cur2, firm2E );
 
-		DELETE_EXTS( cur, countryE );			// reclaim allocated memory
-	}
+	DELETE_EXTS( cur, countryE );				// reclaim allocated memory
+}
 }
 
 END_EQ_FILE

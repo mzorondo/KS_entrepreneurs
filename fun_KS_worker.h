@@ -158,6 +158,8 @@ at least for one firm
 
 VS( CONSECL2, "fires2" );						// ensure firing done
 
+v[0] = V( "_entryNTR" );                       // goes into entrepreneurship?
+
 if ( V( "_emig") )								// emigrating?
 	END_EQUATION( 0 );
 
@@ -291,6 +293,42 @@ else
 }
 
 RESULT( v[0] )
+
+
+EQUATION( "_entryNTR" )
+/*
+Decision process for the worker to go into entrepreneurship		
+*/
+
+if ( V( "_entrepreneur" ) == 1 || VS( GRANDPARENT, "flagEntrepreneurs" ) == 0 )
+	END_EQUATION( 0 );
+
+// personal accounts factor
+v[0] = VL( "_SavAcc", 1 ) / VLS( PARENT, "wAvg", 1 );
+
+// market perceived conditions
+//v[1] = ( VLS( CONSECL2, "MC2", 1 ) - VLS( CONSECL2, "MC2", 2 ));
+v[1] = VLS( PARENT, "U", 1 ) / VLS( LABSTAL2, "V", 1 );
+
+// human capital factor 
+v[3] = V( "_ed" );
+
+// decision process (success probability)
+v[2] = 1 - exp( - VS( PARENT, "zetaNTR" ) * v[0] * v[1] ) ; 
+
+v[2] = max( v[2], 0 );
+
+if ( bernoulli( v[2] ) )						// goes into entrepreneurship?
+{
+	WRITE( "_entrepreneur", 1 );
+	// should I check if firm can enter? At this moment, it can always enter, later can change it
+	// create new firm
+	// connect with hook to a firm
+	// write the firm's owner = 2
+	
+}
+
+RESULT( V( "_entrepreneur" ) )
 
 
 EQUATION( "_s" )
@@ -522,6 +560,16 @@ if ( v[11] > 0 )
 end_wage:
 // under minimum wage?
 v[0] = max( v[0], VS( PARENT, "wMinPol" ) );	// adjust if necessary
+
+RESULT( v[0] )
+
+
+EQUATION( "_wOUT" )
+/*
+Income the individual can expect to earn if unemployed
+*/
+
+v[0] = VS( PARENT, "wU" ); // VS( PARENT, "wUBI" ) + // remember to add this and maybe somehow dividens
 
 RESULT( v[0] )
 
