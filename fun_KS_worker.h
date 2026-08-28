@@ -321,6 +321,7 @@ v[2] = max( v[2], 0 );
 if ( bernoulli( v[2] ) )						// goes into entrepreneurship?
 {
 	WRITE( "_entrepreneur", 1 );
+	WRITE( "_pendingentry", 1 );
 	// should I check if firm can enter? At this moment, it can always enter, later can change it
 	// create new firm
 	// connect with hook to a firm

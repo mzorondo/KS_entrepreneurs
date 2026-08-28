@@ -170,6 +170,7 @@ Label Root
 				Var: _entryNTR
 				Var: _wOUT
 				Param: _entrepreneur
+				Param: _pendingentry
 
 			}
 
@@ -719,6 +720,7 @@ Label Root
 			Var: w2o2max
 			Var: w2o3max
 			Var: w2realAvg
+			Var: entryNTRexit
 
 		}
 
@@ -796,6 +798,10 @@ Label Root
 				Var: q2preChg
 				Var: s1avg
 				Var: s2avg
+				Var: f1NTR
+				Var: f2NTR
+				Var: NTRworkers
+				Var: NTRfNTR
 
 			}
 
@@ -1432,6 +1438,7 @@ Var: _emigTrf 0 n + n n
 Var: _entryNTR 0 s + n n
 Var: _wOUT 1 s + n n	0
 Param: _entrepreneur 0 s + n n	0
+Param: _pendingentry 0 n + n n	0
 
 Object: Capital C	1
 Param: Deb10 0 n + n n	1
@@ -1723,6 +1730,7 @@ Var: w2o1max 0 n + n n
 Var: w2o2max 0 n + n n
 Var: w2o3max 0 n + n n
 Var: w2realAvg 0 s + n n
+Var: entryNTRexit 0 n + n n
 
 Object: Firm2 C	1
 Param: _Eq2 0 n + n n	0
@@ -1937,6 +1945,10 @@ Var: q2posChg 0 s + n n
 Var: q2preChg 0 s + n n
 Var: s1avg 0 s + n n
 Var: s2avg 0 s + n n
+Var: f1NTR 0 s + n n
+Var: f2NTR 0 s + n n
+Var: NTRworkers 0 s + n p
+Var: NTRfNTR 0 s + n p
 
 Object: Lab C	1
 Var: BonPayers 0 s + n n
@@ -4339,6 +4351,11 @@ Parameter__entrepreneur
 1 = entrepreneur
 END_DESCRIPTION
 
+Parameter__pendingentry
+0 = no entrepreneurial firm pending entry
+1 = entrepreneurial firm pending entry
+END_DESCRIPTION
+
 Object_Capital
 Capital-good sector object
 END_DESCRIPTION
@@ -5873,6 +5890,10 @@ Variable_w2realAvg
 Weighted real average wage paid by consumption-good sector
 END_DESCRIPTION
 
+Variable_entryNTRexit
+Net number of entrant firms due to the entrepreneurial process
+END_DESCRIPTION
+
 Object_Firm2
 Consumption-good firm object
 
@@ -6889,6 +6910,22 @@ END_DESCRIPTION
 
 Variable_s2avg
 Average workers compound skills in consumption-good sector
+END_DESCRIPTION
+
+Variable_f1NTR
+Share of entrepreneur-owned firms in capital-good sector
+END_DESCRIPTION
+
+Variable_f2NTR
+Share of entrepreneur-owned firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_NTRworkers
+Ratio of entrepreneurs/workers(total)
+END_DESCRIPTION
+
+Variable_NTRfNTR
+Ratio of entrepreneurs/entrepreneurial firms
 END_DESCRIPTION
 
 Object_Lab

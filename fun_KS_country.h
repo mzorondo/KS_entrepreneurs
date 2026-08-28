@@ -443,6 +443,8 @@ RECALCS( FINSECL0, "BadDeb" );					// bad debt update after exits
 RECALC( "EqEntryG" );
 RECALC( "NWexitG" );
 RECALC( "EqG" );
+RECALCS( SECSTAL0, "NTRfNTR" );
+RECALCS( SECSTAL0, "NTRworkers" );
 
 VS( LABSUPL0, "EqAlloc" );						// reallocate equity to workers
 VS( FINSECL0, "cScores" );						// set the credit pecking order

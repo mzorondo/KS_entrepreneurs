@@ -313,6 +313,14 @@ RESULT( COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 1 ) /
 		VS( CAPSECL2, "F1" ) )
 
 
+EQUATION( "f1NTR" )
+/*
+Share of entrepreneur-owned firms in capital-good sector
+*/
+RESULT( COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 2 ) /
+		VS( CAPSECL2, "F1" ) )
+
+
 EQUATION( "s1avg" )
 /*
 Average workers compound skills in capital-good sector
@@ -575,11 +583,17 @@ RESULT( is_nan( v[0] ) ? 0 : v[0] )
 
 EQUATION( "f2g" )
 /*
-Share of government-owned firms in capital-good sector
+Share of government-owned firms in consumption-good sector
 */
 RESULT( COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 1 ) /
 		VS( CONSECL2, "F2" ) )
 
+EQUATION( "f2NTR" )
+/*
+Share of entrepreneur-owned firms in consumption-good sector
+*/
+RESULT( COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 2 ) /
+		VS( CONSECL2, "F2" ) )
 
 EQUATION( "mu2avg" )
 /*
@@ -774,6 +788,28 @@ Category 3 labor force size
 */
 RESULT( COUNT_CNDS( LABSUPL2, "Worker", "_cat", "==", 3 ) *
 		VS( LABSUPL2, "Lscale" ) )
+
+
+EQUATION( "NTRworkers" )
+/*
+Ratio of entrepreneurs/workers(total)
+*/
+
+v[0] = COUNTS( LABSUPL2, "Worker" );
+v[1] = COUNT_CNDS( LABSUPL2, "Worker", "_entrepreneur", "==", 1 );
+
+RESULT( v[1] / v[0] )
+
+
+EQUATION( "NTRfNTR" )
+/*
+Ratio of entrepreneurs/entrepreneurial firms
+*/
+
+v[0] = COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 2 ) + COUNT_CNDS( CAPSECL2, "Firm1", "_own1", "==", 2 );
+v[1] = COUNT_CNDS( LABSUPL2, "Worker", "_entrepreneur", "==", 1 );
+//v[2] = ;
+RESULT( ( ( v[0] == 0 ) ? 0 : v[1] / v[0] ) )
 
 
 EQUATION( "SavAccY" )

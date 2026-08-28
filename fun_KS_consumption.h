@@ -138,6 +138,49 @@ Market entry conditions index in consumer-good sector
 RESULT( log( max( VL( "NW2", 1 ), 0 ) + 1 ) - log( VL( "Deb2", 1 ) + 1 ) )
 
 
+EQUATION( "entryNTRexit" )
+/*
+Net number of entrant firms due to the entrepreneurial process
+*/
+
+i = 0; // counter for entering firms
+
+CYCLES( LABSUPL1, cur, "Worker" ) // cycle _entrepreneurs with _pendingentry
+{
+	if ( VS( cur, "_entrepreneur" ) && VS( cur, "_pendingentry" ) )
+	{
+		entry_firm2( var, THIS, 1, false );				// add entrant-firm objects
+		
+		cur1 = SEARCH( "Firm2" );
+		while ( NEXTS( cur1 ) != NULL )
+		    cur1 = NEXTS( cur1 );		
+
+//	    PLOG( "\nT=%d NTR entrant for worker %d -> firm found ID=%d", (int)T, (int)VS(cur,"_ID"), (int)VS(cur1,"_ID2") );	   
+	
+	
+		WRITES( cur1, "_own2", 2 );						// set owner as entrepreneur
+		WRITE_HOOKS( cur, FNTR, cur1 );					// HOOK to connect entrepreneur to firm
+		WRITE_HOOKS( cur1, NTROWN, cur );				// HOOK to connect firm to entrepreneur
+		
+		//		v[0] = VS( cur, "_sT" );						// does this save the skills? I'm guessing no, check what does 
+		hire_worker( var, cur, 2, cur1, 0 );
+		//		WRITES( cur, "_sT", v[0] ); 					// does this save the skills? I'm guessing no, check what does
+		//  put worker's saving as seed money somehow (match seed money of other firms but use debt + savings,
+		//                                          or match debt and have higher seed money)
+	    //	// NOT NOW -> // should I check if firm can enter? At this moment, it can always enter, later can change it
+	
+		WRITES( cur, "_pendingentry", 0 );
+		++i;
+	}
+}
+
+// CYCLE_SAFES() entrepreneurs with firms marked for exit/public buy 
+// so have to unhook and mark them as not entrepreneurs (and unemployed?)
+
+RESULT( i ) // number of entering firms
+
+
+
 EQUATION( "entry2exit" )
 /*
 Net (number of) entrant firms in consumer-good sector
@@ -165,7 +208,7 @@ int F20 = V( "F20" );							// initial number of firms
 int F2max = V( "F2max" );						// max firms in sector 2
 int F2min = V( "F2min" );						// min firms in sector 2
 int flagFirmOwner = VS( COUNTRL1, "flagFirmOwner" );// government firms?
-int l, n;
+int l, n, z;
 
 double statThrs = V( "gamma2g" ) * V( "L2" ) / F2;// statization threshold
 vector < int > quit( F2, 0 );					// firms' quit options
@@ -191,7 +234,7 @@ CYCLE( cur, "Firm2" )
 
 		if ( v[3] < 0 || v[4] < f2min )
 		{
-			if ( v[3] < 0 && flagFirmOwner > 1 && VS( cur, "_own2" ) == 0 &&
+			if ( v[3] < 0 && flagFirmOwner > 1 && VS( cur, "_own2" ) != 1 &&
 				 VS( cur, "_L2" ) > statThrs )	// is statization possible?
 			{
 				quit[ i ] = 2;					// mark for possible statization
@@ -228,7 +271,33 @@ CYCLE_SAFE( cur, "Firm2" )
 	if ( quit[ i ] == 2 )						// firm statization possible?
 	{
 		if ( i == l )							// best firm for statization?
+        {
+	               
+			if ( VS( cur, "_own2") == 2 )           // is entrepreneurial firm?
+          	{
+				cur1 = HOOKS( cur, NTROWN );
+
+				v[8] = VS( cur, "_Eq2" );       // read equity before zeroing
+                               
+				if ( v[8] > 0 )                                        // if equity is positive
+				{
+					INCRS( cur1, "_Sav", v[8] );  // pay equity to owner
+					WRITES( cur, "_Eq2", 0 );   // zero out so rescue_firm credits nothing to Eq2exitW
+				}      
+	
+				fire_worker( var, cur1 );       // return to labor market
+                WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
+                
+//                DELETE( HOOKS( cur, NTROWN ) );
+                WRITE_HOOKS( cur, NTROWN, NULL );      // unhook firm from entrepreneur
+                
+//                DELETE( HOOKS( cur, FNTR ) );        
+                WRITE_HOOKS( cur1, FNTR, NULL );    // unhook firm from entrepreneur
+                
+				WRITES( cur, "_own2", 0 );                      // turn the firm into usual private firm
+			}  
 			rescue_firm( var, cur, true );		// state rescue, transfer firm
+		}			
 		else
 		{
 			quit[ i ] = 1;						// mark for likely exit
@@ -243,12 +312,61 @@ CYCLE_SAFE( cur, "Firm2" )
 			++j;								// count exits
 			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
 				++n;
+			if ( VS( cur, "_own2") == 2 )           // is entrepreneurial firm?
+          	{
+				cur1 = HOOKS( cur, NTROWN );
+
+				v[8] = VS( cur, "_Eq2" );       // read equity before zeroing
+                               
+				if ( v[8] > 0 )                                        // if equity is positive
+				{
+					INCRS( cur1, "_Sav", v[8] );  // pay equity to owner
+					WRITES( cur, "_Eq2", 0 );   // zero out so rescue_firm credits nothing to Eq2exitW
+				}      
+	
+				fire_worker( var, cur1 );       // return to labor market
+                WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
+                
+//                DELETE( HOOKS( cur, NTROWN ) );
+                WRITE_HOOKS( cur, NTROWN, NULL );      // unhook firm from entrepreneur
+                
+//                DELETE( HOOKS( cur, FNTR ) );        
+                WRITE_HOOKS( cur1, FNTR, NULL );    // unhook firm from entrepreneur
+                
+				WRITES( cur, "_own2", 0 );                      // turn the firm into usual private firm
+			}  
 
 			exit_firm( var, cur, & v[6] );		// delete object properly
 		}
 		else
 			if ( h == 0 && i == k )				// best firm must be rescued?
-				rescue_firm( var, cur, false );	// shareholder rescue
+			{
+				if ( VS( cur, "_own2") == 2 )           // is entrepreneurial firm?
+	           	{
+					cur1 = HOOKS( cur, NTROWN );
+ 
+					v[8] = VS( cur, "_Eq2" );       // read equity before zeroing
+                                
+					if ( v[8] > 0 )                                        // if equity is positive
+					{
+						INCRS( cur1, "_Sav", v[8] );  // pay equity to owner
+						WRITES( cur, "_Eq2", 0 );   // zero out so rescue_firm credits nothing to Eq2exitW
+					}      
+		
+				fire_worker( var, cur1 );       // return to labor market
+                WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
+                 
+ //                DELETE( HOOKS( cur, NTROWN ) );
+                WRITE_HOOKS( cur, NTROWN, NULL );  // unhook firm from entrepreneur
+                 
+ //                DELETE( HOOKS( cur, FNTR ) );        
+                WRITE_HOOKS( cur1, FNTR, NULL );   // unhook firm from entrepreneur
+                 
+				WRITES( cur, "_own2", 0 );      // turn the firm into usual private firm
+				}  
+								
+				rescue_firm( var, cur, false );		// shareholder rescue
+			}	
 	}
 
 	++i;
@@ -265,11 +383,15 @@ k = max( 0, round( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
 // apply return-to-the-average stickiness random shock to the number of entrants
 k -= min( RND * stick * ( ( double ) ( F2 - j ) / F20 - 1 ) * F20, k );
 
+z = V( "entryNTRexit" );
+
+k -= z;
+
 // ensure limits are enforced to the number of entrants
 if ( F2 - j + k < F2min )
 	k = F2min - F2 + j;
 
-if ( F2 + k > F2max )
+if ( F2 - j + k > F2max )		// was the previous version correct? ( F2 + k > F2max )
 	k = F2max - F2 + j;
 
 entry_firm2( var, THIS, k, false );				// add entrant-firm objects
