@@ -193,6 +193,31 @@ Excess reserves (free cash) hold by financial sector
 RESULT( SUM( "_ExRes" ) )
 
 
+
+//EQUATION( "F2NTRBadDeb" )
+/*
+Number of entrepreneurial firms in consumption-good sector
+*/
+//RESULT( COUNT_CND( "_BadDeb2", "_own2", "==", 2 ) )
+
+
+
+//EQUATION( "F2tradBadDeb" )
+/*
+Number of entrepreneurial firms in consumption-good sector
+*/
+//RESULT( COUNT_CND( "_BadDeb2", "_own2", "==", 0 ) )
+
+
+
+//EQUATION( "F2pubBadDeb" )
+/*
+Number of entrepreneurial firms in consumption-good sector
+*/
+//RESULT( COUNT_CND( "_BadDeb2", "_own2", "==", 1 ) )
+
+
+
 EQUATION( "Gbail" )
 /*
 Total government bailout funds to banking sector

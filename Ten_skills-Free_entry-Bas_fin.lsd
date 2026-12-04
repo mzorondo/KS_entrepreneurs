@@ -171,6 +171,8 @@ Label Root
 				Var: _wOUT
 				Param: _entrepreneur
 				Param: _pendingentry
+				Var: _SavAccwAvg
+				Var: _SavAccEq2entryAvg
 
 			}
 
@@ -271,7 +273,10 @@ Label Root
 			Var: wU
 			Param: zetaNTR
 			Var: entryNTR
-			Var: ratioNTRworkers
+			Var: UV
+			Var: entryNTRprobability
+			Var: entryNTRargument
+			Var: SavAcEq2entryAvg
 
 		}
 
@@ -632,6 +637,7 @@ Label Root
 			Var: Deb2
 			Var: Div2
 			Var: Div2g
+			Var: Div2ntr
 			Var: Div2w
 			Var: D2
 			Var: D2e
@@ -693,6 +699,7 @@ Label Root
 			Var: entry2
 			Var: entry2exit
 			Var: exit2
+			Var: entryNTRexit
 			Var: f2critChg
 			Var: f2posChg
 			Var: fires2
@@ -720,7 +727,15 @@ Label Root
 			Var: w2o2max
 			Var: w2o3max
 			Var: w2realAvg
-			Var: entryNTRexit
+			Var: Eq2entryAvg
+			Var: F2trad
+			Var: F2NTR
+			Var: Pi2NTR
+			Var: Pi2trad
+			Var: Pi2NTRAvg
+			Var: Pi2NTRrateAvg
+			Var: Pi2tradAvg
+			Var: Pi2tradrateAvg
 
 		}
 
@@ -802,6 +817,9 @@ Label Root
 				Var: f2NTR
 				Var: NTRworkers
 				Var: NTRfNTR
+				Var: HH2NTR
+				Var: w2realNTR
+				Var: w2realtrad
 
 			}
 
@@ -1019,6 +1037,7 @@ Label Root
 		Var: sInT
 		Var: timeStep
 		Param: flagEntrepreneurs
+		Param: flagEntrepreneursChg
 
 	}
 
@@ -1128,7 +1147,7 @@ Param: flagWorkerLBU 0 n + n n	2
 Param: flagWorkerSkProd 0 n + n n	2
 Param: IDcnt 0 n + n n	0
 Param: Tmt 0 n + n n	16
-Param: TregChg 0 n + n n	200
+Param: TregChg 0 n + n n	150
 Param: Tsh 0 n + n n	20
 Param: chiM 0 n + n n	0.01
 Param: fMax 0 n + n n	0.5
@@ -1191,7 +1210,8 @@ Var: sGt 0 n + n n
 Var: sIn 0 n + n n
 Var: sInT 0 n + n n
 Var: timeStep 0 n + n n
-Param: flagEntrepreneurs 0 n + n n	1
+Param: flagEntrepreneurs 0 n + n n	0
+Param: flagEntrepreneursChg 0 n + n n	1
 
 Object: Financial C	1
 Param: B 0 n + n n	10
@@ -1390,9 +1410,12 @@ Var: wAvg 1 s + n n	0
 Var: wCent 1 s + n n	0
 Var: wMinPol 1 s + n n	0
 Var: wU 8 s + n n	0	0	0	0	0	0	0	0
-Param: zetaNTR 0 n + n n	0.004
+Param: zetaNTR 0 n + n n	1
 Var: entryNTR 0 s + n n
-Var: ratioNTRworkers 0 s + n p
+Var: UV 0 s + n n
+Var: entryNTRprobability 0 s + n n
+Var: entryNTRargument 0 s + n n
+Var: SavAcEq2entryAvg 0 s + n n
 
 Object: Worker C	1
 Param: _ID 0 n + n n	0
@@ -1435,10 +1458,12 @@ Var: _wR 1 n + n n	0
 Var: _wReal 0 s + n n
 Var: _wS 0 n + n n
 Var: _emigTrf 0 n + n n
-Var: _entryNTR 0 s + n n
-Var: _wOUT 1 s + n n	0
-Param: _entrepreneur 0 s + n n	0
+Var: _entryNTR 0 n + n n
+Var: _wOUT 1 n + n n	0
+Param: _entrepreneur 1 n + n n	0
 Param: _pendingentry 0 n + n n	0
+Var: _SavAccwAvg 0 n + n n
+Var: _SavAccEq2entryAvg 0 n + n n
 
 Object: Capital C	1
 Param: Deb10 0 n + n n	1
@@ -1587,7 +1612,7 @@ Param: _IDw1 0 n + n n	0
 Param: _key1 0 n + n n	0
 
 Object: Consumption C	1
-Param: Deb20 0 n + n n	1
+Param: Deb20 0 n + n n	0.7
 Param: F20 0 n + n n	200
 Param: F2max 0 n + n n	400
 Param: F2min 0 n + n n	1
@@ -1642,6 +1667,7 @@ Var: CPI 8 s + n n	0	0	0	0	0	0	0	0
 Var: Deb2 1 s + n n	0
 Var: Div2 1 n + n n	0
 Var: Div2g 0 n + n n
+Var: Div2ntr 0 s + n n
 Var: Div2w 0 n + n n
 Var: D2 0 s + n n
 Var: D2e 0 s + n n
@@ -1703,8 +1729,9 @@ Var: dNnom 0 s + n n
 Var: entry2 0 s + n n
 Var: entry2exit 0 s + n n
 Var: exit2 0 s + n p
+Var: entryNTRexit 0 n + n n
 Var: f2critChg 0 n + n n
-Var: f2posChg 0 s + n p
+Var: f2posChg 0 s + n n
 Var: fires2 0 s + n n
 Var: hires2 0 s + n n
 Var: i2 0 s + n n
@@ -1730,7 +1757,15 @@ Var: w2o1max 0 n + n n
 Var: w2o2max 0 n + n n
 Var: w2o3max 0 n + n n
 Var: w2realAvg 0 s + n n
-Var: entryNTRexit 0 n + n n
+Var: Eq2entryAvg 1 s + n n	0.1
+Var: F2trad 0 s + n n
+Var: F2NTR 0 s + n n
+Var: Pi2NTR 0 s + n n
+Var: Pi2trad 0 s + n n
+Var: Pi2NTRAvg 0 s + n n
+Var: Pi2NTRrateAvg 0 s + n n
+Var: Pi2tradAvg 0 s + n n
+Var: Pi2tradrateAvg 0 s + n n
 
 Object: Firm2 C	1
 Param: _Eq2 0 n + n n	0
@@ -1890,7 +1925,7 @@ Var: Yinc 0 s + n n
 Var: Ydefl 0 s + n n
 Var: Gini 0 s + n n
 Var: TC 0 s + n n
-Var: XnetY 0 s + n p
+Var: XnetY 0 s + n n
 Var: dA 0 s + n n
 Var: fMK 0 s + n n
 Var: fXK 0 s + n n
@@ -1903,7 +1938,7 @@ Var: A2sdPosChg 0 s + n n
 Var: A2sdPreChg 0 s + n n
 Var: B2payers 0 s + n n
 Var: Bda 0 s + n n
-Var: Bfail 0 s + n p
+Var: Bfail 0 s + n n
 Var: BadDebAcc 0 s + n n
 Var: BtauAvg 0 s + n n
 Var: CD1 0 s + n n
@@ -1938,7 +1973,7 @@ Var: exit1fail 0 s + n n
 Var: exit2fail 0 s + n n
 Var: f1g 0 s + n n
 Var: f2g 0 s + n n
-Var: mu2avg 0 s + n p
+Var: mu2avg 0 s + n n
 Var: nBrochAvg 0 s + n n
 Var: noWrk2 0 s + n n
 Var: q2posChg 0 s + n n
@@ -1947,8 +1982,11 @@ Var: s1avg 0 s + n n
 Var: s2avg 0 s + n n
 Var: f1NTR 0 s + n n
 Var: f2NTR 0 s + n n
-Var: NTRworkers 0 s + n p
-Var: NTRfNTR 0 s + n p
+Var: NTRworkers 1 s + n p	0
+Var: NTRfNTR 0 s + n n
+Var: HH2NTR 0 s + n n
+Var: w2realNTR 0 s + n p
+Var: w2realtrad 0 s + n n
 
 Object: Lab C	1
 Var: BonPayers 0 s + n n
@@ -2935,6 +2973,10 @@ END_DESCRIPTION
 Parameter_flagEntrepreneurs
 0 = no entrepreneurs
 1 = entrepreneurs in consumption sector
+END_DESCRIPTION
+
+Parameter_flagEntrepreneursChg
+
 END_DESCRIPTION
 
 Object_Financial
@@ -4120,8 +4162,20 @@ Variable_entryNTR
 Total amount of workers turning into entrepreneurs
 END_DESCRIPTION
 
-Variable_ratioNTRworkers
-Ratio of entrepreneurs/workers(total)
+Variable_UV
+Market slack (should be in Labor if needed)
+END_DESCRIPTION
+
+Variable_entryNTRprobability
+Argument for the NTR entry bernoulli probability
+END_DESCRIPTION
+
+Variable_entryNTRargument
+Argument for the NTR entry bernoulli probability
+END_DESCRIPTION
+
+Variable_SavAcEq2entryAvg
+Ratio between total accumulated savings and average entry equity on sector 2
 END_DESCRIPTION
 
 Object_Worker
@@ -4354,6 +4408,14 @@ END_DESCRIPTION
 Parameter__pendingentry
 0 = no entrepreneurial firm pending entry
 1 = entrepreneurial firm pending entry
+END_DESCRIPTION
+
+Variable__SavAccwAvg
+Ratio of the worker's saving and the global average wage
+END_DESCRIPTION
+
+Variable__SavAccEq2entryAvg
+Ratio of the worker's saving and the average entry Eq cost
 END_DESCRIPTION
 
 Object_Capital
@@ -5486,6 +5548,10 @@ Variable_Div2g
 Total dividends paid by government-owned firms in consumption-good sector
 END_DESCRIPTION
 
+Variable_Div2ntr
+Total dividends paid by entrepreneur-owned firms in consumption-good sector
+END_DESCRIPTION
+
 Variable_Div2w
 Total dividends paid by private firms in consumption-good sector
 END_DESCRIPTION
@@ -5764,6 +5830,10 @@ Variable_exit2
 Rate of firms exiting the consumption-good sector
 END_DESCRIPTION
 
+Variable_entryNTRexit
+Net number of entrant firms due to the entrepreneurial process
+END_DESCRIPTION
+
 Variable_f2critChg
 Threshold reached (1) for joint market share of post-change firms
 END_DESCRIPTION
@@ -5890,8 +5960,42 @@ Variable_w2realAvg
 Weighted real average wage paid by consumption-good sector
 END_DESCRIPTION
 
-Variable_entryNTRexit
-Net number of entrant firms due to the entrepreneurial process
+Variable_Eq2entryAvg
+Average initial equity required to found a new Firm2, taken directly from
+this period's pooled entry-equity flow — the same number EqAlloc uses to
+charge workers for funding new-firm capital.
+END_DESCRIPTION
+
+Variable_F2trad
+Number of non-entrepreneurial firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_F2NTR
+Number of entrepreneurial firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_Pi2NTR
+Total profits of entrepreneurial consumer-good sector
+END_DESCRIPTION
+
+Variable_Pi2trad
+Total profits of non-entrepreneurial consumer-good sector
+END_DESCRIPTION
+
+Variable_Pi2NTRAvg
+Weighted average profits of entrepreneurial consumer-good sector
+END_DESCRIPTION
+
+Variable_Pi2NTRrateAvg
+Average (weighted by market share) profit rate of entrepreneurial firms in consumption-good
+END_DESCRIPTION
+
+Variable_Pi2tradAvg
+Weighted average profits of non-entrepreneurial consumer-good sector
+END_DESCRIPTION
+
+Variable_Pi2tradrateAvg
+Average (weighted by market share) profit rate of non-entrepreneurial firms in consumption-good
 END_DESCRIPTION
 
 Object_Firm2
@@ -6926,6 +7030,19 @@ END_DESCRIPTION
 
 Variable_NTRfNTR
 Ratio of entrepreneurs/entrepreneurial firms
+END_DESCRIPTION
+
+Variable_HH2NTR
+Normalized Herfindahl-Hirschman index for consumption-good entrepreneurial firms, 
+with market shares renormalized within the group
+END_DESCRIPTION
+
+Variable_w2realNTR
+Weighted average real wage paid by entrepreneurial firms in consumption-good sector
+END_DESCRIPTION
+
+Variable_w2realtrad
+Weighted average real wage paid by non-entrepreneurial firms in consumption-good sector
 END_DESCRIPTION
 
 Object_Lab

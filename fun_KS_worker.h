@@ -158,9 +158,10 @@ at least for one firm
 
 VS( CONSECL2, "fires2" );						// ensure firing done
 
+// should we limit this to a maximum percentage of entrepreneurs or entrepreneurial firms?
 v[0] = V( "_entryNTR" );                       // goes into entrepreneurship?
 
-if ( V( "_emig") )								// emigrating?
+if ( V( "_emig") || V( "_entrepreneur" ) )		// emigrating? or entrepreneur?
 	END_EQUATION( 0 );
 
 k = V( "_employed" );							// employment status
@@ -295,26 +296,42 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "_SavAccwAvg" )
+/*
+Ratio of the worker's saving and the global average wage
+*/
+RESULT( VL( "_SavAcc", 1 ) / VLS( PARENT, "wAvg", 1 ) )
+
+EQUATION( "_SavAccEq2entryAvg" )
+/*
+Ratio of the worker's saving and the average entry Eq cost
+*/
+RESULT( VL( "_SavAcc", 1 ) / VLS( CONSECL2, "Eq2entryAvg", 1 ) )
+
+
+
 EQUATION( "_entryNTR" )
 /*
 Decision process for the worker to go into entrepreneurship		
 */
 
-if ( V( "_entrepreneur" ) == 1 || VS( GRANDPARENT, "flagEntrepreneurs" ) == 0 )
+if ( V( "_entrepreneur" ) || VS( GRANDPARENT, "flagEntrepreneurs" ) == 0 )
 	END_EQUATION( 0 );
 
 // personal accounts factor
-v[0] = VL( "_SavAcc", 1 ) / VLS( PARENT, "wAvg", 1 );
+//v[0] = VL( "_SavAcc", 1 ) / VLS( PARENT, "wAvg", 1 );
+v[0] = VL( "_SavAcc", 1 ) / VLS( CONSECL2, "Eq2entryAvg", 1 );
+
 
 // market perceived conditions
 //v[1] = ( VLS( CONSECL2, "MC2", 1 ) - VLS( CONSECL2, "MC2", 2 ));
-v[1] = VLS( PARENT, "U", 1 ) / VLS( LABSTAL2, "V", 1 );
+v[1] = VS( PARENT, "UV" ); 
 
 // human capital factor 
 v[3] = V( "_ed" );
 
 // decision process (success probability)
-v[2] = 1 - exp( - VS( PARENT, "zetaNTR" ) * v[0] * v[1] ) ; 
+v[2] = 1 - exp( - VS( PARENT, "zetaNTR" ) * v[0] / v[1] ); // + VLS( SECSTAL2, "NTRworkers", 1 ) ) ; 
 
 v[2] = max( v[2], 0 );
 
@@ -375,6 +392,8 @@ if ( VS( COUNTRL2, "flagWorkerLBU" ) <= 1 )		// no learning-by-tenure mode?
 if ( V( "_age" ) == 1 )							// just "born"?
 	END_EQUATION( VLS( PARENT, "sTmin", 1 ) );	// get minimum existing skills
 
+
+// make so NTR get also tenure skills
 switch ( ( int ) V( "_employed" ) )				// employment status
 {
 	case 0:										// not employed
@@ -461,9 +480,11 @@ Effective wage received
 Adjust employed workers wages according to indexation rules
 */
 
+// NTR should receive no wage, only dividends, check this eq
+
 h = V( "_employed" );							// employment situation
 
-if ( h == 0 )									// unemployed?
+if ( h == 0 || V( "_entrepreneur" ) )									// unemployed?
 	END_EQUATION( 0 );
 
 v[14] = VS( COUNTRL2, "flagHeterWage" );		// heterogeneous wage mode
@@ -648,9 +669,15 @@ EQUATION( "_Div" )
 /*
 Dividends received by worker
 */
+
+// this should be ok but check for NTR and fNTR
+
 v[1] = VS( PARENT, "EqW" );
-RESULT( v[1] > 0 ? ( VS( CAPSECL2, "Div1w" ) + VS( CONSECL2, "Div2w" ) +
-					 VS( FINSECL2, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 )
+v[2] = ( V( "_entrepreneur" ) && V( "_pendingentry" ) == 0 ) ? VS( HOOK( FNTR ), "_Div2" ) : 0;
+
+v[0] = ( v[1] > 0 ? ( VS( CAPSECL2, "Div1w" ) + VS( CONSECL2, "Div2w" ) + VS( FINSECL2, "DivB" ) ) * V( "_Eq" ) / v[1] : 0 );
+    
+RESULT( v[0] + v[2] )
 
 
 EQUATION( "_In" )
@@ -704,6 +731,8 @@ EQUATION( "_Tu" )
 /*
 Number of periods of unemployment (0 if employed)
 */
+
+// here modify for NTR
 
 VS( CONSECL2, "hires2" );						// ensure hiring done
 

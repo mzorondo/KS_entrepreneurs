@@ -131,6 +131,23 @@ CYCLES( LABSUPL1, cur, "Worker" )
 RESULT( v[0] )
 
 
+EQUATION( "Eq2entryAvg" )
+/*
+Average initial equity required to found a new Firm2, taken directly from
+this period's pooled entry-equity flow — the same number EqAlloc uses to
+charge workers for funding new-firm capital.
+*/
+
+v[0] = V( "entry2" );					// # of ordinary firms entering this period
+v[1] = V( "Eq2entryW" );				// pooled equity they required
+
+v[2] = v[0] > 0 ? v[1] / v[0] : CURRENT; // carry forward if no firm entered this period
+
+v[2] = v[2] > 0 ? v[2] : CURRENT; // if equity is zero carry last positive result
+
+RESULT( v[2] )
+
+
 EQUATION( "MC2" )
 /*
 Market entry conditions index in consumer-good sector
@@ -154,28 +171,19 @@ CYCLES( LABSUPL1, cur, "Worker" ) // cycle _entrepreneurs with _pendingentry
 		cur1 = SEARCH( "Firm2" );
 		while ( NEXTS( cur1 ) != NULL )
 		    cur1 = NEXTS( cur1 );		
-
-//	    PLOG( "\nT=%d NTR entrant for worker %d -> firm found ID=%d", (int)T, (int)VS(cur,"_ID"), (int)VS(cur1,"_ID2") );	   
-	
 	
 		WRITES( cur1, "_own2", 2 );						// set owner as entrepreneur
 		WRITE_HOOKS( cur, FNTR, cur1 );					// HOOK to connect entrepreneur to firm
 		WRITE_HOOKS( cur1, NTROWN, cur );				// HOOK to connect firm to entrepreneur
+
+		INCRS( THIS, "Eq2entryW", - VS( cur1, "_Eq2" ) );   // undo the socialized equity
 		
-		//		v[0] = VS( cur, "_sT" );						// does this save the skills? I'm guessing no, check what does 
 		hire_worker( var, cur, 2, cur1, 0 );
-		//		WRITES( cur, "_sT", v[0] ); 					// does this save the skills? I'm guessing no, check what does
-		//  put worker's saving as seed money somehow (match seed money of other firms but use debt + savings,
-		//                                          or match debt and have higher seed money)
-	    //	// NOT NOW -> // should I check if firm can enter? At this moment, it can always enter, later can change it
 	
 		WRITES( cur, "_pendingentry", 0 );
 		++i;
 	}
 }
-
-// CYCLE_SAFES() entrepreneurs with firms marked for exit/public buy 
-// so have to unhook and mark them as not entrepreneurs (and unemployed?)
 
 RESULT( i ) // number of entering firms
 
@@ -204,11 +212,13 @@ double stick = VS( COUNTRL1, "stick" );			// stickiness in number of firms
 double x2inf = VS( COUNTRL1, "x2inf" );			// entry lower distrib. support
 double x2sup = VS( COUNTRL1, "x2sup" );			// entry upper distrib. support
 int F2 = V( "F2" );								// current number of firms
+int F2trad = V( "F2trad" );						// current number of traditional (non-NTR) firms
 int F20 = V( "F20" );							// initial number of firms
 int F2max = V( "F2max" );						// max firms in sector 2
 int F2min = V( "F2min" );						// min firms in sector 2
 int flagFirmOwner = VS( COUNTRL1, "flagFirmOwner" );// government firms?
-int l, n, z;
+int l, n;
+int NTRin, NTRout, NTRstz;   // entrepreneurial entry, exit, and statization
 
 double statThrs = V( "gamma2g" ) * V( "L2" ) / F2;// statization threshold
 vector < int > quit( F2, 0 );					// firms' quit options
@@ -265,7 +275,7 @@ CYCLE( cur, "Firm2" )
 
 // quit candidate firms exit, except the best one if all going to quit
 // and good bankrupt firms that are rescued by the government (statization)
-v[6] = i = j = n = 0;							// firm counters
+v[6] = i = j = n = NTRin = NTRout = NTRstz = 0;				// firm counters
 CYCLE_SAFE( cur, "Firm2" )
 {
 	if ( quit[ i ] == 2 )						// firm statization possible?
@@ -288,13 +298,12 @@ CYCLE_SAFE( cur, "Firm2" )
 				fire_worker( var, cur1 );       // return to labor market
                 WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
                 
-//                DELETE( HOOKS( cur, NTROWN ) );
-                WRITE_HOOKS( cur, NTROWN, NULL );      // unhook firm from entrepreneur
-                
-//                DELETE( HOOKS( cur, FNTR ) );        
+                WRITE_HOOKS( cur, NTROWN, NULL );      // unhook firm from entrepreneur            
                 WRITE_HOOKS( cur1, FNTR, NULL );    // unhook firm from entrepreneur
                 
 				WRITES( cur, "_own2", 0 );                      // turn the firm into usual private firm
+				
+				++NTRstz;						// count as converted
 			}  
 			rescue_firm( var, cur, true );		// state rescue, transfer firm
 		}			
@@ -312,8 +321,9 @@ CYCLE_SAFE( cur, "Firm2" )
 			++j;								// count exits
 			if ( VS( cur, "_NW2" ) < 0 )		// count bankruptcies
 				++n;
-			if ( VS( cur, "_own2") == 2 )           // is entrepreneurial firm?
+			if ( VS( cur, "_own2") == 2 )       // is entrepreneurial firm?
           	{
+          		++NTRout;							// counts entrepreneurial exit
 				cur1 = HOOKS( cur, NTROWN );
 
 				v[8] = VS( cur, "_Eq2" );       // read equity before zeroing
@@ -327,10 +337,7 @@ CYCLE_SAFE( cur, "Firm2" )
 				fire_worker( var, cur1 );       // return to labor market
                 WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
                 
-//                DELETE( HOOKS( cur, NTROWN ) );
                 WRITE_HOOKS( cur, NTROWN, NULL );      // unhook firm from entrepreneur
-                
-//                DELETE( HOOKS( cur, FNTR ) );        
                 WRITE_HOOKS( cur1, FNTR, NULL );    // unhook firm from entrepreneur
                 
 				WRITES( cur, "_own2", 0 );                      // turn the firm into usual private firm
@@ -343,29 +350,39 @@ CYCLE_SAFE( cur, "Firm2" )
 			{
 				if ( VS( cur, "_own2") == 2 )           // is entrepreneurial firm?
 	           	{
-					cur1 = HOOKS( cur, NTROWN );
- 
-					v[8] = VS( cur, "_Eq2" );       // read equity before zeroing
-                                
-					if ( v[8] > 0 )                                        // if equity is positive
+	           		cur1 = HOOKS( cur, NTROWN );
+	           		
+	           		if ( VS( cur1, "_SavAcc" ) > 0 )		// can they still fund the firm?
+					{	
+						v[8] = rescue_firm( var, cur, false );		// shareholder rescue
+						INCRS( THIS, "Eq2entryW", - v[8] );			// de-socialize the injection
+					}
+					else   							// entrepreneur cannot fund? Go private and rescue
 					{
-						INCRS( cur1, "_Sav", v[8] );  // pay equity to owner
-						WRITES( cur, "_Eq2", 0 );   // zero out so rescue_firm credits nothing to Eq2exitW
-					}      
-		
-				fire_worker( var, cur1 );       // return to labor market
-                WRITES( cur1, "_entrepreneur", 0 ); // return to being a worker
-                 
- //                DELETE( HOOKS( cur, NTROWN ) );
-                WRITE_HOOKS( cur, NTROWN, NULL );  // unhook firm from entrepreneur
-                 
- //                DELETE( HOOKS( cur, FNTR ) );        
-                WRITE_HOOKS( cur1, FNTR, NULL );   // unhook firm from entrepreneur
-                 
-				WRITES( cur, "_own2", 0 );      // turn the firm into usual private firm
+						v[8] = VS( cur, "_Eq2" );         // read equity before zeroing
+                                 
+						if ( v[8] > 0 )                   // if equity is positive
+						{
+							INCRS( cur1, "_Sav", v[8] );  // pay equity to owner
+							WRITES( cur, "_Eq2", 0 );     // zero out so rescue_firm credits nothing to Eq2exitW
+						}      
+    
+						fire_worker( var, cur1 );            // return to labor market
+                  		WRITES( cur1, "_entrepreneur", 0 );  // return to being a worker
+                  
+		                WRITE_HOOKS( cur, NTROWN, NULL );    // unhook firm from entrepreneur            
+	                  	WRITE_HOOKS( cur1, FNTR, NULL );     // unhook firm from entrepreneur
+                  
+						WRITES( cur, "_own2", 0 );           // turn the firm into usual private firm
+						
+						++NTRstz;				             // count as converted
+						rescue_firm( var, cur, false );		// now a plain shareholder rescue
+					}
 				}  
-								
-				rescue_firm( var, cur, false );		// shareholder rescue
+				else
+				{				
+					rescue_firm( var, cur, false );		// shareholder rescue
+				}
 			}	
 	}
 
@@ -377,30 +394,32 @@ V( "f2rescale" );								// redistribute exiting m.s.
 // compute the potential number of entrants
 v[7] = ( MC2_1 == 0 ) ? 0 : MC2 / MC2_1 - 1;	// change in market conditions
 
-k = max( 0, round( F2 * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
+F2trad += NTRstz; 	 		// add statized entrepreneurial firms
+
+k = max( 0, round( F2trad * ( ( 1 - omicron ) * uniform( x2inf, x2sup ) +
 						  omicron * min( max( v[7], x2inf ), x2sup ) ) ) );
 
+j -= NTRout; // total exits minus entrepreneurial exists; count only traditional firms' exit
+
 // apply return-to-the-average stickiness random shock to the number of entrants
-k -= min( RND * stick * ( ( double ) ( F2 - j ) / F20 - 1 ) * F20, k );
+k -= min( RND * stick * ( ( double ) ( F2trad - j ) / F20 - 1 ) * F20, k );
 
-z = V( "entryNTRexit" );
-
-k -= z;
+NTRin = V( "entryNTRexit" );
 
 // ensure limits are enforced to the number of entrants
-if ( F2 - j + k < F2min )
-	k = F2min - F2 + j;
+if ( F2trad - j + k < F2min )
+	k = F2min - F2trad + j;
 
-if ( F2 - j + k > F2max )		// was the previous version correct? ( F2 + k > F2max )
-	k = F2max - F2 + j;
+if ( F2trad - j + k > F2max )		// was the previous version correct? ( F2 + k > F2max )
+	k = F2max - F2trad + j;
 
 entry_firm2( var, THIS, k, false );				// add entrant-firm objects
 
-v[0] = k - j;									// net number of entrants
+v[0] = k - j + NTRin - NTRout;					// net number of entrants
 INCR( "F2", v[0] );								// update the number of firms
 INCR( "fires2", v[6] );							// update fires
-WRITE( "exit2", ( double ) j / F2 );
-WRITE( "entry2", ( double ) k / F2 );
+WRITE( "exit2", ( double ) ( j + NTRout ) / F2 );
+WRITE( "entry2", ( double ) ( k + NTRin ) / F2 );
 WRITES( SECSTAL1, "exit2fail", ( double ) n / F2 );
 RECALCS( FINSECL1, "BadDeb2" );					// update bad debt after exits
 
@@ -588,7 +607,7 @@ EQUATION( "Div2" )
 /*
 Total dividends paid by firms in consumption-good sector
 */
-RESULT( V( "Div2g" ) + V( "Div2w" ) )
+RESULT( V( "Div2g" ) + V( "Div2w" ) +  V( "Div2ntr" ) )
 
 
 EQUATION( "Div2g" )
@@ -597,6 +616,15 @@ Total dividends paid by government-owned firms in consumption-good sector
 */
 V( "Tax2" );									// ensure dividends are computed
 RESULT( SUM_CND( "_Div2", "_own2", "==", 1 ) )
+
+
+
+EQUATION( "Div2ntr" )
+/*
+Total dividends paid by entrepreneur-owned firms in consumption-good sector
+*/
+V( "Tax2" );									// ensure dividends are computed
+RESULT( SUM_CND( "_Div2", "_own2", "==", 2 ) )
 
 
 EQUATION( "Div2w" )
@@ -640,6 +668,21 @@ EQUATION( "F2" )
 Number of firms in consumption-good sector
 */
 RESULT( COUNT( "Firm2" ) )
+
+
+EQUATION( "F2trad" )
+/*
+Number of non-entrepreneurial firms in consumption-good sector
+*/
+RESULT( COUNT_CND( "Firm2", "_own2", "!=", 2 ) )
+
+
+EQUATION( "F2NTR" )
+/*
+Number of entrepreneurial firms in consumption-good sector
+*/
+RESULT( COUNT_CND( "Firm2", "_own2", "==", 2 ) )
+
 
 
 EQUATION( "Id" )
@@ -775,6 +818,57 @@ EQUATION( "Pi2" )
 Total profits of consumer-good sector
 */
 RESULT( SUM( "_Pi2" ) )
+
+
+EQUATION( "Pi2trad" )
+/*
+Total profits of non-entrepreneurial consumer-good sector
+*/
+RESULT( SUM_CND( "_Pi2", "_own2", "!=", 2 ) )
+
+
+EQUATION( "Pi2NTR" )
+/*
+Total profits of entrepreneurial consumer-good sector
+*/
+RESULT( SUM_CND( "_Pi2", "_own2", "==", 2 ) )
+
+
+EQUATION( "Pi2tradAvg" )
+/*
+Weighted average profits of non-entrepreneurial consumer-good sector
+*/
+V( "CPI" );										// ensure m.s. are updated
+v[1] = SUM_CND( "_f2", "_own2", "!=", 2 );
+RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2", "_f2", "_own2", "!=", 2 ) / v[1] : 0 )
+
+
+EQUATION( "Pi2NTRAvg" )
+/*
+Weighted average profits of entrepreneurial consumer-good sector
+*/
+V( "CPI" );										// ensure m.s. are updated
+v[1] = SUM_CND( "_f2", "_own2", "==", 2 );
+RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2", "_f2", "_own2", "==", 2 ) / v[1] : 0 )
+
+
+EQUATION( "Pi2tradrateAvg" )
+/*
+Average (weighted by market share) profit rate of non-entrepreneurial firms in consumption-good
+*/
+V( "CPI" );										// ensure m.s. are updated
+v[1] = SUM_CND( "_f2", "_own2", "!=", 2 );
+RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2rate", "_f2" , "_own2", "!=", 2 ) / v[1] : 0 )
+
+
+EQUATION( "Pi2NTRrateAvg" )
+/*
+Average (weighted by market share) profit rate of entrepreneurial firms in consumption-good
+*/
+V( "CPI" );										// ensure m.s. are updated
+v[1] = SUM_CND( "_f2", "_own2", "==", 2 );
+RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2rate", "_f2" , "_own2", "==", 2 ) / v[1] : 0 )
+
 
 
 EQUATION( "Pi2rateAvg" )

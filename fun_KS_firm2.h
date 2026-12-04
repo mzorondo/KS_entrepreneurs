@@ -1211,10 +1211,13 @@ v[1] = VS( LABSUPL2, "wU" );					// unemployment benefit in t
 h = 0;
 CYCLE_SAFE( cur, "Wrk2" )
 	if ( VS( SHOOKS( cur ), "_w" ) <= v[1] ||	// under unemp. benefit?
-		 VS( SHOOKS( cur ), "_emig" ) )			// or emigrating?
+		 VS( SHOOKS( cur ), "_emig" ) )  			// or emigrating?
 	{
-		fire_worker( var, SHOOKS( cur ) );
-		++h;
+		if ( VS( SHOOKS( cur ), "_entrepreneur" ) == 0 )
+		{
+			fire_worker( var, SHOOKS( cur ) );
+			++h;
+		}
 	}
 
 RESULT( h * VS( LABSUPL2, "Lscale" ) )
@@ -1291,7 +1294,7 @@ V( "_L2" );										// ensure hiring is done
 v[0] = i = 0;									// accumulators
 CYCLE( cur, "Wrk2" )
 {
-	v[0] += VS( SHOOKS( cur ), "_w" );
+	v[0] += ( VS( SHOOKS( cur ), "_entrepreneur" ) == 0 ) ? VS( SHOOKS( cur ), "_w" ) : VLS( PARENT, "w2avg", 1 ) ;
 	++i;
 }
 

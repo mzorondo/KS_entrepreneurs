@@ -272,8 +272,21 @@ double foreign = + foreignNL + dIntRes;
 v[5] = abs( workers ) + abs( firms1c ) + abs( firms1k ) + abs( firms2c ) +
 	   abs( firms2k ) + abs( banksC ) + abs( banksK ) + abs( cBank ) +
 	   abs( govt ) + abs( foreign );
+	   
 
 v[6] = VS( COUNTRL1, "Y" );						// reference for % of GDP results
+
+if ( ROUND( v[5] / v[6], 0, SFCTHRD ) != 0 )
+/*	PLOG( "\n   @ T = %g ; firms2nl=%.4g dNW2=%.4g dDeb2=%.4g cBankNL=%.4g dMB=%.4g dRes=%.4g dExRes=%.4g dLoansCB=%.4g dBondsCB=%.4g dDepoG=%.4g dIntRes=%.4g", T, 
+		 ROUND( abs( firms2nl ) / v[6], 0, SFCTHRD ), ROUND( abs( dNW2 ) / v[6], 0, SFCTHRD ), ROUND( abs( dDeb2 ) / v[6], 0, SFCTHRD ), 
+		 ROUND( abs( cBankNL ) / v[6], 0, SFCTHRD ), ROUND( abs( dMB ) / v[6], 0, SFCTHRD ), ROUND( abs( dRes ) / v[6], 0, SFCTHRD ), 
+		 ROUND( abs( dExRes ) / v[6], 0, SFCTHRD ), ROUND( abs( dLoans ) / v[6], 0, SFCTHRD ), ROUND( abs( dBondsCB ) / v[6], 0, SFCTHRD ), 
+		 ROUND( abs( dDepoG ) / v[6], 0, SFCTHRD ), ROUND( abs( dIntRes ) / v[6], 0, SFCTHRD ) );*/
+	PLOG( "\n   @ T = %g ; SFCworkers=%.4g SFCfirms1c=%.4g SFCfirms1k=%.4g SFCfirms2c=%.4g SFCfirms2k=%.4g SFCbanksC=%.4g SFCbanksK=%.4g SFCcBank=%.4g SFCgovt=%.4g SFCforeign=%.4g", T, 
+		 ROUND( ( workers ) / v[6], 0, SFCTHRD ), ROUND( ( firms1c ) / v[6], 0, SFCTHRD ), ROUND( ( firms1k ) / v[6], 0, SFCTHRD ), 
+		 ROUND( ( firms2c ) / v[6], 0, SFCTHRD ), ROUND( ( firms2k ) / v[6], 0, SFCTHRD ), ROUND( ( banksC ) / v[6], 0, SFCTHRD ), 
+		 ROUND( ( banksK ) / v[6], 0, SFCTHRD ), ROUND( ( cBank ) / v[6], 0, SFCTHRD ), ROUND( ( govt ) / v[6], 0, SFCTHRD ), 
+		 ROUND( ( foreign ) / v[6], 0, SFCTHRD ) ); 
 
 v[1] = ROUND( v[1] / v[6], 0, SFCTHRD );		// round close to zero values
 v[2] = ROUND( v[2] / v[6], 0, SFCTHRD );

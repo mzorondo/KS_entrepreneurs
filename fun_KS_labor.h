@@ -50,6 +50,8 @@ Increase workforce if full employment and flagAddWorkers is set to 1
 Result is scaled according to the defined scale
 */
 
+// what to do with NTR 
+
 v[1] = V( "Lscale" );							// labor scaling
 v[2] = V( "delta" );							// population growth rate
 
@@ -279,11 +281,33 @@ This variable must be explicitly recalculated after entry/exit
 */
 RESULT( SUM( "_EqEntry" ) * V( "Lscale" ) )
 
+
 EQUATION( "entryNTR" )
 /*
 Total amount of workers turning into entrepreneurs
 */
 RESULT( SUM( "_entryNTR" ) * V( "Lscale" ) )
+
+
+EQUATION( "entryNTRargument" )
+/*
+Argument for the NTR entry bernoulli probability
+*/
+RESULT( V( "zetaNTR" ) * AVE( "_SavAccEq2entryAvg" ) ) // / V( "UV" ) )
+
+
+EQUATION( "SavAcEq2entryAvg" )
+/*
+Ratio of total accumulated savings and average equity in sector 2
+*/
+RESULT( AVE( "_SavAccEq2entryAvg" ) )
+
+
+EQUATION( "entryNTRprobability" )
+/*
+Argument for the NTR entry bernoulli probability
+*/
+RESULT( 1 - exp ( - V( "entryNTRargument" ) ) ) // + VLS( SECSTAL1, "NTRworkers", 1 ) )
 
 
 EQUATION( "Gtrf" )
@@ -432,14 +456,14 @@ V( "Sav" );										// ensure saving done
 RESULT( SUM( "_iD" ) * V( "Lscale" ) )
 
 
-EQUATION( "ratioNTRworkers" )
+//EQUATION( "ratioNTRworkers" )
 /*
 Ratio of entrepreneurs/workers(total)
 */
 
-v[0] = COUNT( "Worker" );
-v[1] = COUNT_CND( "Worker", "_entrepreneur", "==", 1 );
-RESULT( v[1]/v[0] )
+//v[0] = COUNT( "Worker" );
+//v[1] = COUNT_CND( "Worker", "_entrepreneur", "==", 1 );
+//RESULT( v[1]/v[0] )
 
 
 EQUATION( "sAvg" )
@@ -521,12 +545,21 @@ else
 RESULT( v[0] )
 
 
+EQUATION( "UV" )
+/*
+Market slack
+*/
+v[0] = ( T > 5 ) ? max( VL( "U", 1 ) / VLS( LABSTAL1, "V", 1 ), 0.0000001 ) : 0.5; // the second value is a floor for the labor market tighness 
+
+RESULT( v[0] ) //( VLS( LABSTAL1, "V", 1 ) > 0 ) ? VL( "U", 1 ) / VLS( LABSTAL1, "V", 1 ) : 0 )
+
+
 EQUATION( "wAvg" )
 /*
 Average wage received by workers (excluding bonus & unemployment benefits)
 */
 VS( CONSECL1, "hires2" );						// ensure hiring done
-v[0] = AVE( "_w" );
+v[0] = AVE_CND( "_w", "_entrepreneur", "==", 0);
 RESULT( ! isnan( v[0] ) ? v[0] : CURRENT )
 
 
@@ -568,9 +601,35 @@ CYCLE( cur, "Worker" )							// update each worker
 		v[9] = max( VS( cur, "_SavAcc" ), 0 ) / v[5];
 
 	v[11] = v[9] * v[3];						// new equity because entry
+	
+	v[12] = 0;
+
+
+	if ( VS( cur, "_entrepreneur" ) && VS( cur, "_pendingentry" ) == 0 )
+	{
+		// puedo usar el cambio de _pendingentry o _entrepreneur para entender si entro ahora
+		// y asi poner que el primer _Eq2 sea 0 y asi la diferencia vaya bien en el SFC
+		cur1 = HOOKS( cur, FNTR );
+		v[12] = VS( cur1, "_Eq2" );
+		v[12] -= VLS( cur1, "_Eq2", 1 ) ; // ( VS( cur1, "_t2ent" ) == T ) ? 0 : VLS( cur1, "_Eq2", 1 ) ;
+		
+//		PLOG( "\nT=%g NTR Eq2 now=%g - lag=%g - dif=%g", T, VS(cur1,"_Eq2"), ( VS( cur1, "_t2ent" ) == T ) ? 0 : VLS( cur1, "_Eq2", 1 ) , v[12] );
+		
+		v[13] = min( v[12], max( VS( cur, "_SavAcc" ), 0 ) );	// what they can actually fund
+		v[14] = v[12] - v[13];									// shortfall, if any
+
+		if ( v[14] > 0 )									// what the entrepreneur couldn't fund
+		{
+//			INCRS( cur1, "_Eq2", - v[14] );			// I'm not taking off equity, delete?		// re-classify shortfall...
+//			INCRS( cur1, "_Deb2", v[14] );						// ...as ordinary firm debt
+			update_debt( cur1, v[14], v[14] );  // FIX THIS 
+		}
+
+		v[12] = v[13];											// only charge what was funded
+	}
 
 	WRITES( cur, "_NWexit", v[6] * v[1] );		// paid liquidation net worth
-	WRITES( cur, "_EqEntry", v[11] );
+	WRITES( cur, "_EqEntry", v[11] + v[12] );
 	WRITES( cur, "_Eq", v[7] + v[11] );			// equity after exits & entries
 }
 

@@ -469,6 +469,28 @@ RESULT( i > 1 ? max( 0, ( WHTAVES( CONSECL2, "_f2", "_f2" ) - 1.0 / i ) /
 						( 1 - 1.0 / i ) ) : 1 )
 
 
+EQUATION( "HH2NTR" )
+/*
+Normalized Herfindahl-Hirschman index for consumption-good entrepreneurial firms, 
+with market shares renormalized within the group
+*/
+
+//i = COUNT_CNDS( CONSECL2, "Firm2", "_own2", "==", 2 );  // total number of NTR firms
+i = 0;
+CYCLES( CONSECL2, cur, "Firm2" ) // counting because some firms might have zero market share but add up in the total
+	if ( VS( cur, "_own2" ) == 2 && VS( cur, "_f2" ) > 0 )
+		++i;
+		
+v[1] = SUM_CNDS( CONSECL2, "_f2", "_own2", "==", 2 );	// total market share of NTR firms
+	
+if ( i <= 1 || v[1] <= 0 ) // could give me 0: no firms, or 1: monopoly
+	END_EQUATION( i );	
+	
+v[2] = WHTAVE_CNDS( CONSECL2, "_f2", "_f2", "_own2", "==", 2 ) / ( v[1] * v[1] ); // normalized marketshare squared 
+
+RESULT( max( 0, ( v[2] - 1.0 / i ) / ( 1 - 1.0 / i ) ) ) 
+
+
 EQUATION( "HP2" )
 /*
 Hymer-Pashigian index for consumption-good sector
@@ -697,6 +719,25 @@ Lowest wage offered to category 3 workers in consumption-good sector
 */
 RESULT( MINS( CONSECL2, "_w2o3" ) )
 
+
+
+EQUATION( "w2realNTR" )
+/*
+Weighted average real wage paid by entrepreneurial firms in consumption-good sector
+*/
+v[1] = SUM_CNDS( CONSECL2, "_L2", "_own2", "==", 2 );
+RESULT( v[1] > 0 ? WHTAVE_CNDS( CONSECL2, "_w2avg", "_L2", "_own2", "==", 2 ) /
+				   v[1] / VS( MACSTAL2, "Ydefl" ) : 0 )
+
+
+EQUATION( "w2realtrad" )
+/*
+Weighted average real wage paid by non-entrepreneurial firms in consumption-good sector
+*/
+v[1] = SUM_CNDS( CONSECL2, "_L2", "_own2", "!=", 2 );
+RESULT( v[1] > 0 ? WHTAVE_CNDS( CONSECL2, "_w2avg", "_L2", "_own2", "!=", 2 ) /
+				   v[1] / VS( MACSTAL2, "Ydefl" ) : 0 )
+				   
 
 EQUATION( "w2realPosChg" )
 /*
