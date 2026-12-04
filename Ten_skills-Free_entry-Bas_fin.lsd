@@ -733,9 +733,7 @@ Label Root
 			Var: Pi2NTR
 			Var: Pi2trad
 			Var: Pi2NTRAvg
-			Var: Pi2NTRrateAvg
 			Var: Pi2tradAvg
-			Var: Pi2tradrateAvg
 
 		}
 
@@ -1763,9 +1761,7 @@ Var: F2NTR 0 s + n n
 Var: Pi2NTR 0 s + n n
 Var: Pi2trad 0 s + n n
 Var: Pi2NTRAvg 0 s + n n
-Var: Pi2NTRrateAvg 0 s + n n
 Var: Pi2tradAvg 0 s + n n
-Var: Pi2tradrateAvg 0 s + n n
 
 Object: Firm2 C	1
 Param: _Eq2 0 n + n n	0
@@ -5986,16 +5982,8 @@ Variable_Pi2NTRAvg
 Weighted average profits of entrepreneurial consumer-good sector
 END_DESCRIPTION
 
-Variable_Pi2NTRrateAvg
-Average (weighted by market share) profit rate of entrepreneurial firms in consumption-good
-END_DESCRIPTION
-
 Variable_Pi2tradAvg
 Weighted average profits of non-entrepreneurial consumer-good sector
-END_DESCRIPTION
-
-Variable_Pi2tradrateAvg
-Average (weighted by market share) profit rate of non-entrepreneurial firms in consumption-good
 END_DESCRIPTION
 
 Object_Firm2

@@ -852,24 +852,6 @@ v[1] = SUM_CND( "_f2", "_own2", "==", 2 );
 RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2", "_f2", "_own2", "==", 2 ) / v[1] : 0 )
 
 
-EQUATION( "Pi2tradrateAvg" )
-/*
-Average (weighted by market share) profit rate of non-entrepreneurial firms in consumption-good
-*/
-V( "CPI" );										// ensure m.s. are updated
-v[1] = SUM_CND( "_f2", "_own2", "!=", 2 );
-RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2rate", "_f2" , "_own2", "!=", 2 ) / v[1] : 0 )
-
-
-EQUATION( "Pi2NTRrateAvg" )
-/*
-Average (weighted by market share) profit rate of entrepreneurial firms in consumption-good
-*/
-V( "CPI" );										// ensure m.s. are updated
-v[1] = SUM_CND( "_f2", "_own2", "==", 2 );
-RESULT( ( v[1] > 0 ) ? WHTAVE_CND( "_Pi2rate", "_f2" , "_own2", "==", 2 ) / v[1] : 0 )
-
-
 
 EQUATION( "Pi2rateAvg" )
 /*
